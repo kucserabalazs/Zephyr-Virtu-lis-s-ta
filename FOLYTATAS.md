@@ -1322,3 +1322,15 @@ A tulajdonos 15:2x-es kérése alapján (lásd a 15:50-es listát), a „VR Zeph
 - **Javítások:** egy sétányi lámpa a Természetvédelmi ház belsejébe került – a lámpák most kikerülik a házakat; a csárda hordói textúra nélkül épültek (HZ.logT még nem létezett) – most fa színt kapnak; a tábla szövege hosszabb leckénél kisebb betűvel teljesen kifér.
 - **HANGJEGYZÉK (05o, `vManifest`, `vFile`, `vHash`):** `hang/lecke/hangok.json` házanként a szöveg ujjlenyomatát (FNV-1a, 36-os alap) köti a felvételhez – régi felvétel csak a pontosan ugyanahhoz a szöveghez szól. A megváltozott 48 szöveghez (vih 15, cso 12, isk 7, els 5, mel 5, vil 4) MÉG NINCS természetes felvétel: addig a böngésző magyar géphangja olvas (ha van), a tábla mindent kiír. **Ebben a munkamenetben a Piper hangmodell (huggingface.co) nem tölthető le (a hálózat tiltja).** Pótlás: `python3 -m http.server 8097 &` → `AFRAME_LOCAL=… node forras/tools/leckek_dump.js` → `python3 forras/tools/hangok.py` (Piper + modellek ~/piper alatt) → `bash forras/tools/build.sh`.
 - Még nincs kipróbálva a szemüvegben: a két új ház belseje, a mobil, a csomótábla, valamint a 16:2x-es mozgás (kar-séta, teleport-ív, rántásos fordulás).
+
+## 2026-12-07 18:10 – ONLINE FIZETÉS (Barion) + SZÁMLA-PISZKOZAT (Számlázz.hu) – ág: barion-fizetes (NEM éles)
+Balázs döntései: „együttes út”; 30% előleg VAGY teljes összeg (a vendég választ); Apple Pay / Google Pay is; Számlázz.hu #profi csomag.
+Kész (a barion-fizetes ágon, élesre még NEM került fel – csak Balázs „mehet”-je után):
+- weboldal/virtualis-seta/api/fizetes.php (új): Barion v2 Payment/Start, v4 PaymentState, visszahívás, vendég fizetőoldal (előleg/teljes/hátralék + számlázási adatok), Barion Pixel, Számla Agent XML (előlegszámla, szamlaKulsoAzon a dupla kiállítás ellen).
+- api/index.php: új útvonalak: fizetes, fizetes_indit, fizetes_vissza, barion_callback (vendég/Barion); fizetesek, fizetes_beallitas, fizetes_frissit, szamla_kiallit, szamla_elvet (tulajdonos).
+  A jóváhagyó levélben „Fizetés online” gomb (csak ha be van kapcsolva és a kulcs megvan); a visszaigazoló levél a ténylegesen befizetett összeggel számol.
+- Titkos kulcsok: api/data/kulcsok.php (nem a beállításokban; a felület csak azt mutatja, meg vannak-e adva).
+- admin/index.html: Több → „Online fizetések, számlák”: állapot, fizetések listája, számla-piszkozat → „Számla kiállítása” (megerősítéssel) / „Kézzel számlázom”, Beállítás lap (be/ki, teszt/éles, Barion-tárca e-mail, POSKey teszt/éles, Pixel, Számla Agent kulcs, áfakulcs AAM).
+- Próba: helyi ál-Barion szerverrel végig lefutott (indítás → 303 a Barionra → visszahívás → „fizetett” → piszkozat); a meglévő ical-tesztek 24/24 rendben.
+Hátra: Balázs adatai (Barion teszt- és éles bolt, POSKey, Pixel, Számla Agent kulcs) → valódi próba a test.barion.com-on → bemutatás → „mehet” → feltöltés az ELIN.hu-ra.
+Nyitott kérdés: végszámla (hátralék) automatikus kiállítása még nincs – addig kézzel; áfakulcs (AAM) és az IFA kezelése a számlán könyvelővel egyeztetendő.

@@ -660,6 +660,22 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
       return o.sort((a, b) => (a.date + a.name).localeCompare(b.date + b.name));
     }
     const wp = () => ({ today: D.today, types: D.waste, upcoming: wasteDates(D.waste, D.today, addD(D.today, 120)), kinds: { weekly: "hetente", biweekly: "kéthetente", monthly: "havonta", dates: "csak megadott napokon" }, feed: "https://balatoni-udules.hu/virtualis-seta/api/index.php?r=teendok_ical&key=…", cron: "", last_sent: "" });
+    /* bemutató: online fizetések (Barion) – mintaadatok */
+    const DP = { pay: { barion_on: 1, barion_env: "test", barion_payee: "bolt@pelda.hu", barion_pixel: "", szamla_on: 1, szamla_afa: "AAM", szamla_eszamla: 1, szamla_kuld: 1 },
+      keys: { barion_test: true, barion_prod: false, szamla: false }, payments: null };
+    function demoPay() {
+      if (!DP.payments) { const t = Math.floor(Date.now() / 1000);
+        DP.payments = [
+          { pid: "demo-1", order: "ZB-270710-A1B2", name: "Kovács Anna", email: "anna@pelda.hu", mode: "eloleg", amount: 28100, env: "test", status: "Succeeded", done: 1, created: t - 3600, paid_at: t - 3500, funding: "ApplePay",
+            bill: { name: "Kovács Anna", zip: "1111", city: "Budapest", addr: "Fő utca 1.", tax: "" },
+            invoice: { state: "draft", type: "eloleg", total: 28100, number: "", error: "", lines: [{ megnevezes: "Szállásdíj előleg – Korvett apartman, 2027. július 10. – 2027. július 13. (ZB-270710-A1B2)", brutto: 28100, afa: "AAM" }] } },
+          { pid: "demo-2", order: "ZB-270801-C3D4", name: "Nagy Péter", email: "peter@pelda.hu", mode: "teljes", amount: 66000, env: "test", status: "Succeeded", done: 1, created: t - 86400 * 2, paid_at: t - 86400 * 2, funding: "BankCard",
+            bill: { name: "Nagy Péter", zip: "7621", city: "Pécs", addr: "Király utca 5.", tax: "" },
+            invoice: { state: "issued", type: "eloleg", total: 66000, number: "E-ZEPH-2026-1", error: "", lines: [{ megnevezes: "Szállásdíj előleg – Dingi apartman, 2027. augusztus 1. – 2027. augusztus 4. (ZB-270801-C3D4)", brutto: 66000, afa: "AAM" }] } },
+          { pid: "demo-3", order: "ZB-270815-E5F6", name: "Szabó Éva", email: "eva@pelda.hu", mode: "eloleg", amount: 19500, env: "test", status: "Canceled", done: 1, created: t - 86400 * 3, invoice: null, bill: {} },
+        ]; }
+      return { payments: DP.payments, pay: DP.pay, keys: DP.keys, ready: !!(DP.pay.barion_on && DP.pay.barion_payee && DP.keys["barion_" + DP.pay.barion_env]) };
+    }
     async function call(r, b) {
       if (!D) seed();
       await new Promise((ok) => setTimeout(ok, 120));
@@ -687,6 +703,9 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
         case "sync": return { ok: true, message: "Bemutató módban nincs naptárszinkron." };
         case "test_mail": case "remind_test": case "guest_ev_send": return { ok: true, message: "Bemutató módban nem megy ki e-mail." };
         case "password": return { ok: true, message: "Bemutató módban a jelszó nem változik." };
+        case "fizetesek": case "fizetes_frissit": return Object.assign({ ok: true, message: "Állapot: Succeeded (bemutató)" }, demoPay());
+        case "fizetes_beallitas": { const p = b.pay || {}; Object.keys(DP.pay).forEach((k) => { if (k in p) DP.pay[k] = p[k]; }); ["barion_test", "barion_prod"].forEach((k) => { if (p[k]) DP.keys[k] = true; }); if (p.szamla_key) DP.keys.szamla = true; return Object.assign({ ok: true, message: "Online fizetés beállítása elmentve (bemutató)." }, demoPay()); }
+        case "szamla_kiallit": case "szamla_elvet": { const x = DP.payments.find((y) => y.pid === b.pid); if (x && x.invoice) { if (r === "szamla_elvet") x.invoice.state = "manual"; else { x.invoice.state = "issued"; x.invoice.number = "E-ZEPH-2026-1"; } } return Object.assign({ ok: true, message: r === "szamla_elvet" ? "Piszkozat elvetve (bemutató)." : "Kiállítva: E-ZEPH-2026-1 (bemutató)" }, demoPay()); }
         case "logout": return { ok: true };
       }
       return { ok: true };
@@ -802,6 +821,7 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
   function moreSheet() {
     sheet("Továbbiak", `<div class="stack">
       <button class="btn line block" data-g="prog" style="justify-content:flex-start">${ico("star")}Programok, rendezvények</button>
+      <button class="btn line block" data-g="fiz" style="justify-content:flex-start">${ico("money")}Online fizetések, számlák</button>
       <button class="btn line block" data-g="beall" style="justify-content:flex-start">${ico("gear")}Beállítások, árak</button>
       <button class="btn line block" data-g="new" style="justify-content:flex-start">${ico("plus")}Új foglalás / zárolás</button>
       <a class="btn line block" href="../uj/" target="_blank" rel="noopener" style="justify-content:flex-start">${ico("link")}Weboldal megnyitása</a>
@@ -816,17 +836,18 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
   async function go(v) {
     A.view = v; store.set("zadm-view", v);
     if (v === "prog" && !A.events) await run(loadEvents);
+    if (v === "fiz") await run(loadPay);
     render(); scrollTo(0, 0);
   }
   function render() {
     if (!A.data) return;
     $$("#nav button[data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === A.view));
-    const more = $("#nav .nav-more"); if (more) more.classList.toggle("on", ["prog", "beall"].includes(A.view));
+    const more = $("#nav .nav-more"); if (more) more.classList.toggle("on", ["prog", "beall", "fiz"].includes(A.view));
     const pc = pendCount(), dot = $("#pendDot"); if (dot) { dot.hidden = !pc; dot.textContent = pc; }
     const t = A.data.today; $("#topSub").textContent = wd(t) + ", " + huS(t); topScene();
     $("#fab").hidden = !["ma", "fog", "nap"].includes(A.view);
     const m = $("#main");
-    ({ ma: viewToday, fog: viewList, nap: viewCal, hull: viewWaste, prog: viewProg, beall: viewSettings }[A.view] || viewToday)(m);
+    ({ ma: viewToday, fog: viewList, nap: viewCal, hull: viewWaste, prog: viewProg, beall: viewSettings, fiz: viewPay }[A.view] || viewToday)(m);
   }
 
   /* ==========================================================================
@@ -1337,6 +1358,77 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
      BEÁLLÍTÁSOK
      ========================================================================== */
   let SED = null;
+  /* ==========================================================================
+     Online fizetések (Barion) és számlák (Számlázz.hu) – 2026-12-07
+     ========================================================================== */
+  async function loadPay() { A.pay = await api("fizetesek"); }
+  const PAY_ST = { Succeeded: ["paid", "Sikeres"], Prepared: ["pending", "Megkezdve"], Started: ["pending", "Folyamatban"], InProgress: ["pending", "Folyamatban"], Waiting: ["pending", "Várakozik"],
+    Canceled: ["rejected", "Megszakítva"], Failed: ["rejected", "Sikertelen"], Expired: ["expired", "Lejárt"] };
+  const PAY_MODE = { eloleg: "előleg", teljes: "teljes összeg", maradek: "hátralék" };
+  function viewPay(m) {
+    const P = A.pay; if (!P) { m.innerHTML = `<h2 class="vt">Online fizetések</h2><div class="empty">Betöltés…</div>`; return; }
+    const p = P.pay, k = P.keys, live = p.barion_env === "prod";
+    const dt = (t) => new Date(t * 1000).toLocaleString("hu-HU", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    let h = `<h2 class="vt">Online fizetések</h2>`;
+    h += `<div class="alert ${P.ready ? "info" : "warn"}">${ico(P.ready ? "check" : "alert")}<div><b>${P.ready ? (live ? "Online fizetés: ÉLES" : "Online fizetés: TESZT (próbapénz)") : "Az online fizetés még nincs bekapcsolva"}</b>
+      <span class="sm">${P.ready ? "A jóváhagyó levélben a vendég „Fizetés online” gombot kap: 30% előleg vagy teljes összeg, bankkártya / Apple Pay / Google Pay." : "Add meg a Barion adatokat a Beállításban."}</span>
+      <div class="acts"><button class="btn line sm" id="payCfg">${ico("gear")}Beállítás</button></div></div></div>`;
+    const list = P.payments || [];
+    const drafts = list.filter((x) => x.invoice && x.invoice.state === "draft").length;
+    if (drafts) h += `<div class="alert pend">${ico("bell")}<div><b>${drafts} számla vár a jóváhagyásodra</b><span class="sm">Nézd át, és nyomd meg a „Számla kiállítása” gombot.</span></div></div>`;
+    h += `<div class="stack" style="margin-top:12px">` + (list.map((x) => {
+      const st = PAY_ST[x.status] || ["block", x.status], inv = x.invoice;
+      let ih = "";
+      if (inv && inv.state === "draft") ih = `<div class="sm" style="margin-top:8px;padding:10px;border-radius:12px;background:#fff8e8"><b>Számla-piszkozat (${inv.type === "eloleg" ? "előlegszámla" : "végszámla"})</b>
+          ${inv.lines.map((l) => `<div>${esc(l.megnevezes)} – <b>${money(l.brutto)}</b> (${esc(l.afa)})</div>`).join("")}
+          <div class="mut">Vevő: ${esc(x.bill.name)}, ${esc(x.bill.zip)} ${esc(x.bill.city)}, ${esc(x.bill.addr)}${x.bill.tax ? ", adószám: " + esc(x.bill.tax) : ""}</div>
+          ${inv.error ? `<div style="color:#a3261e"><b>${esc(inv.error)}</b></div>` : ""}
+          <div class="big-acts" style="margin-top:8px"><button class="btn line sm" data-pe="${esc(x.pid)}">Kézzel számlázom</button><button class="btn pri sm" data-pi="${esc(x.pid)}">${ico("check")}Számla kiállítása</button></div></div>`;
+      else if (inv && inv.state === "issued") ih = `<div class="sm" style="margin-top:6px">${ico("check")} Számla kiállítva: <b>${esc(inv.number)}</b></div>`;
+      else if (inv && inv.state === "manual") ih = `<div class="sm mut" style="margin-top:6px">Számla: kézzel, a Számlázz.hu-ban</div>`;
+      return `<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(x.name || "")}</b><span class="tag ${st[0]}">${st[1]}</span></div>
+        <div class="row" style="justify-content:space-between;margin-top:4px"><span class="sm mut">${esc(x.order)} · ${dt(x.created)}${x.env === "test" ? " · TESZT" : ""}</span><b style="font-size:17px;white-space:nowrap">${money(x.amount)}</b></div>
+        <div class="sm mut">${PAY_MODE[x.mode] || x.mode}${x.funding ? " · " + esc(x.funding) : ""}${x.mismatch ? ' · <b style="color:#a3261e">ÖSSZEGELTÉRÉS – ellenőrizd a Barionban!</b>' : ""}</div>
+        ${!x.done ? `<div class="acts" style="margin-top:6px"><button class="btn line sm" data-pr="${esc(x.pid)}">${ico("sync")}Állapot lekérdezése</button></div>` : ""}${ih}</div>`;
+    }).join("") || `<div class="empty">Még nem volt online fizetés.</div>`) + `</div>`;
+    m.innerHTML = h;
+    m.onclick = (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.id === "payCfg") return paySheet();
+      if (b.dataset.pr) return run(async () => { const j = await api("fizetes_frissit", { pid: b.dataset.pr }); A.pay = j; toast(j.message); viewPay(m); });
+      if (b.dataset.pe) return run(async () => { const j = await api("szamla_elvet", { pid: b.dataset.pe }); A.pay = j; toast(j.message); viewPay(m); });
+      if (b.dataset.pi) return run(async () => {
+        const x = list.find((y) => y.pid === b.dataset.pi);
+        const ok = await confirmSheet("Számla kiállítása", `A Számlázz.hu most kiállítja az ${x.invoice.type === "eloleg" ? "előlegszámlát" : "végszámlát"} <b>${esc(x.bill.name)}</b> részére, <b>${money(x.invoice.total)}</b> összegben${A.pay.pay.szamla_kuld ? ", és elküldi a vendégnek e-mailben" : ""}. A kiállított számla nem vonható vissza, csak sztornózható.`, "Kiállítom", "pri");
+        if (!ok) return;
+        const j = await api("szamla_kiallit", { pid: x.pid, confirm: 1 }); A.pay = j; toast(j.message, !j.ok); viewPay(m);
+      });
+    };
+  }
+  function paySheet() {
+    const p = A.pay.pay, k = A.pay.keys;
+    const keyF = (id, l, set, ph) => `<label class="f"><span>${l} ${set ? '<i class="tag paid" style="margin-left:6px">megadva</i>' : '<i class="tag pending" style="margin-left:6px">nincs megadva</i>'}</span><input type="password" autocomplete="off" data-p="${id}" placeholder="${set ? "(megadva – csak cseréhez írd be újra)" : esc(ph)}"></label>`;
+    sheet("Online fizetés beállítása", `<div class="stack">
+      <label class="sw"><input type="checkbox" data-p="barion_on" ${+p.barion_on ? "checked" : ""}><span><b>Online fizetés bekapcsolva</b><small>a jóváhagyó levélben megjelenik a „Fizetés online” gomb</small></span></label>
+      <label class="f"><span>Üzemmód</span><select data-p="barion_env"><option value="test" ${p.barion_env !== "prod" ? "selected" : ""}>TESZT – próbapénz (test.barion.com)</option><option value="prod" ${p.barion_env === "prod" ? "selected" : ""}>ÉLES – valódi fizetés</option></select></label>
+      <label class="f"><span>Barion-tárca e-mail címe (ide érkezik a pénz)</span><input type="email" data-p="barion_payee" value="${esc(p.barion_payee)}"></label>
+      ${keyF("barion_test", "Barion TESZT bolt titkos kulcsa (POSKey)", k.barion_test, "a test.barion.com boltod Részletek oldaláról")}
+      ${keyF("barion_prod", "Barion ÉLES bolt titkos kulcsa (POSKey)", k.barion_prod, "a barion.com boltod Részletek oldaláról")}
+      <label class="f"><span>Barion Pixel azonosító (kötelező a Barionnál)</span><input data-p="barion_pixel" value="${esc(p.barion_pixel)}" placeholder="BP-XXXXXXXXXX-XX"></label>
+      <hr style="border:0;border-top:1px solid var(--line);margin:4px 0">
+      <label class="sw"><input type="checkbox" data-p="szamla_on" ${+p.szamla_on ? "checked" : ""}><span><b>Számla-piszkozat sikeres fizetés után</b><small>kiállítás csak a te gombnyomásodra</small></span></label>
+      ${keyF("szamla_key", "Számla Agent kulcs (Számlázz.hu)", k.szamla, "Számlázz.hu → Fiók hozzáférések → Számla Agent kulcsok")}
+      <label class="f"><span>Áfakulcs a számlán</span><input data-p="szamla_afa" value="${esc(p.szamla_afa)}"><span class="hint">AAM = alanyi adómentes. Könyvelővel egyeztesd.</span></label>
+      <label class="sw"><input type="checkbox" data-p="szamla_kuld" ${+p.szamla_kuld ? "checked" : ""}><span><b>A Számlázz.hu küldje el a számlát a vendégnek</b><small>e-mailben</small></span></label>
+      <button class="btn pri block" data-save="1">${ico("check")}Mentés</button></div>`, (el, close) => {
+      el.addEventListener("click", (e) => {
+        if (!e.target.closest("[data-save]")) return;
+        const out = {}; $$("[data-p]", el).forEach((i) => { out[i.dataset.p] = i.type === "checkbox" ? (i.checked ? 1 : 0) : i.value.trim(); });
+        run(async () => { const j = await api("fizetes_beallitas", { pay: out }); A.pay = j; toast(j.message); close(); render(); });
+      });
+    });
+  }
+
   function viewSettings(m) {
     if (!SED) SED = JSON.parse(JSON.stringify(S()));
     const s = SED, aps = s.apartments;

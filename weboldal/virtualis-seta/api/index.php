@@ -131,7 +131,8 @@ function db_load() {
     if (!is_array($db)) {
         $db = array('settings' => array(), 'bookings' => array(), 'tokens' => array(), 'pass' => ZB_INITIAL_HASH, 'seq' => 0, 'rl' => array());
     }
-    $db['settings'] = array_merge(defaults(), is_array($db['settings']) ? $db['settings'] : array());
+    $db['settings'] = array_merge(defaults(), pay_defaults(), is_array($db['settings']) ? $db['settings'] : array());
+    if (!isset($db['payments']) || !is_array($db['payments'])) { $db['payments'] = array(); }
     foreach (array('bookings', 'tokens', 'rl') as $k) { if (!isset($db[$k]) || !is_array($db[$k])) { $db[$k] = array(); } }
     if (empty($db['settings']['ical_key'])) { $db['settings']['ical_key'] = bin2hex(random_bytes(12)); }
     if (!is_array($db['settings']['ical'])) { $db['settings']['ical'] = array(); }
@@ -838,22 +839,32 @@ function mail_admin_new_group($s, $bs) {
 }
 function mail_approved($s, $b) {
     $deadline = hu_date(date('Y-m-d', time() + max(1, (int) $s['pay_days']) * 86400));
-    return send_mail($s, $b['email'], 'Foglalás jóváhagyva – előleg utalása – ' . $b['ref'],
+    $card = barion_ready($s);   /* online kártyás fizetés (Barion): gomb a levél elején, az átutalás marad lehetőségnek */
+    $cardh = $card ? '<table role="presentation" width="100%" style="margin:6px 0 14px;"><tr><td align="center" style="padding:16px;background:#F2F6FB;border:2px solid #0B2F5E;border-radius:14px;">'
+        . '<div style="font-size:16px;font-weight:800;color:#0B2F5E;margin-bottom:10px;">Fizessen most bankkártyával, Apple Pay-jel vagy Google Pay-jel</div>'
+        . '<a href="' . eh(pay_link($b)) . '" style="display:inline-block;background:#0B2F5E;color:#FFFFFF;text-decoration:none;font-size:18px;font-weight:800;padding:15px 26px;border-radius:12px;border-bottom:4px solid #D4A13A;">Fizetés online &rarr;</a>'
+        . '<div style="font-size:14px;color:#5B6B7C;margin-top:10px;">Választható: ' . (int) $s['deposit_pct'] . '% előleg (' . eh(money($b['deposit'])) . ') vagy a teljes összeg (' . eh(money($b['total'])) . '). Biztonságos fizetés a Barion oldalán.</div>'
+        . '</td></tr></table><div style="font-size:14px;color:#5B6B7C;margin:0 0 6px;">Vagy fizessen átutalással:</div>' : '';
+    return send_mail($s, $b['email'], 'Foglalás jóváhagyva – előleg ' . ($card ? 'fizetése' : 'utalása') . ' – ' . $b['ref'],
         "Kedves {$b['name']}!\n\nÖrömmel értesítjük, hogy foglalási kérését jóváhagytuk.\n"
+        . ($card ? "\nFIZETÉS ONLINE (bankkártya, Apple Pay, Google Pay) – " . (int) $s['deposit_pct'] . "% előleg vagy a teljes összeg:\n" . pay_link($b) . "\n\nVagy átutalással:\n" : '')
         . "A foglalás véglegesítéséhez kérjük, utalja át az előleget " . rtrim($deadline, ".") . "-ig az alábbi adatokkal:\n\n"
         . 'Összeg: ' . money($b['deposit']) . "\nKözlemény: {$b['ref']}\n\n" . pay_text($s, $b) . "\n"
         . "Az előleg beérkezése után visszaigazoló e-mailt küldünk. A fennmaradó összeget érkezéskor kell rendezni" . (szep_list($s) ? ' (SZÉP-kártyát is elfogadunk)' : '') . ".\n\n"
         . summary($s, $b) . footer($s),
         email_html($s, $b, array('state' => 'pay', 'title' => 'Örömmel jóváhagytuk foglalását!', 'pre' => 'Az előleg utalásával a foglalás végleges lesz.',
-            'lead' => 'Foglalási kérését jóváhagytuk. A véglegesítéshez kérjük, utalja át az előleget az alábbi adatokkal. Az előleg beérkezése után visszaigazoló levelet küldünk; a fennmaradó összeget érkezéskor kell rendezni.',
-            'extra' => pay_html($s, $b, $deadline))));
+            'lead' => $card ? 'Foglalási kérését jóváhagytuk. A véglegesítéshez kérjük, fizesse meg az előleget (vagy akár a teljes összeget) online, bankkártyával, Apple Pay-jel vagy Google Pay-jel – vagy utalja át az alábbi adatokkal. A fizetés után visszaigazoló levelet küldünk.'
+                : 'Foglalási kérését jóváhagytuk. A véglegesítéshez kérjük, utalja át az előleget az alábbi adatokkal. Az előleg beérkezése után visszaigazoló levelet küldünk; a fennmaradó összeget érkezéskor kell rendezni.',
+            'extra' => $cardh . pay_html($s, $b, $deadline))));
 }
 function mail_paid($s, $b) {
+    $due = max(0, (int) $b['total'] - paid_amt($b));   /* kártyás fizetésnél a ténylegesen befizetett összeg számít (előleg vagy teljes) */
+    $what = $due === 0 ? 'A teljes szállásdíjat' : 'Az előleget';
     return send_mail($s, $b['email'], 'Foglalás visszaigazolva – ' . $b['ref'] . ' – Zephyr Apartmanház',
-        "Kedves {$b['name']}!\n\nAz előleget megkaptuk, foglalása ezzel végleges. Szeretettel várjuk!\n\n"
-        . summary($s, $b) . 'Érkezéskor fizetendő: ' . money(max(0, (int) $b['total'] - (int) $b['deposit'])) . "\n" . footer($s),
-        email_html($s, $b, array('state' => 'ok', 'title' => 'Foglalása végleges – szeretettel várjuk!', 'pre' => 'Az előleget megkaptuk. Jó készülődést a Balatonra!',
-            'lead' => 'Az előleget megkaptuk, foglalása ezzel végleges. Szeretettel várjuk Zamárdiban! Ha bármi kérdése van az érkezés előtt, írjon vagy hívjon bátran.', 'due' => max(0, (int) $b['total'] - (int) $b['deposit']))));
+        "Kedves {$b['name']}!\n\n{$what} megkaptuk, foglalása ezzel végleges. Szeretettel várjuk!\n\n"
+        . summary($s, $b) . 'Érkezéskor fizetendő: ' . money($due) . "\n" . footer($s),
+        email_html($s, $b, array('state' => 'ok', 'title' => 'Foglalása végleges – szeretettel várjuk!', 'pre' => $what . ' megkaptuk. Jó készülődést a Balatonra!',
+            'lead' => $what . ' megkaptuk, foglalása ezzel végleges. Szeretettel várjuk Zamárdiban! Ha bármi kérdése van az érkezés előtt, írjon vagy hívjon bátran.', 'due' => $due)));
 }
 function mail_rejected($s, $b, $reason) {
     send_mail($s, $b['email'], 'Foglalási kérés – ' . $b['ref'] . ' – Zephyr Apartmanház',
@@ -1413,6 +1424,9 @@ function waste_payload($db) {
         'last_sent' => isset($db['remind_sent']) ? $db['remind_sent'] : '',
         'sync' => isset($db['waste_sync']) ? array_diff_key($db['waste_sync'], array('data' => 1)) : null, 'auto' => (int) $s['waste_auto'], 'src' => $s['waste_src']);
 }
+
+/* online fizetés (Barion) + számla-előkészítés (Számlázz.hu) – 2026-12-07 */
+require_once __DIR__ . '/fizetes.php';
 
 /* ================================================================ útvonalak */
 if (defined('ZB_TEST')) { return; }   /* tesztek: csak a függvények kellenek (api/teszt/ical-teszt.php) */
@@ -2091,6 +2105,85 @@ case 'guest_ev_preview':   /* tulajdonos: mit kapna a vendég (oldal-link) */
     $i = find_idx($db, isset($P['id']) ? (string) $P['id'] : (isset($_GET['id']) ? (string) $_GET['id'] : ''));
     if ($i < 0) { fail('Nincs ilyen foglalás.', 404); }
     out(array('ok' => true, 'link' => guest_link($db['bookings'][$i]), 'count' => count(guest_events($db, $db['bookings'][$i]))));
+
+/* ------------------------------ 2026-12-07: ONLINE FIZETÉS (Barion) – részletek: fizetes.php */
+case 'fizetes':   /* vendég: fizetőoldal a jóváhagyó levél linkjéről (előleg / teljes összeg + számlázási adatok) */
+    $db = db_load(); $b = pay_guest_booking($db);
+    echo pay_page($db, $b); exit;
+
+case 'fizetes_indit':   /* vendég: űrlap elküldése → Barion fizetőoldal */
+    if ($method !== 'POST') { fail('POST kell.', 405); }
+    $db = db_load(); $b = pay_guest_booking($db);
+    $mode = isset($_POST['mod']) ? preg_replace('/[^a-z]/', '', (string) $_POST['mod']) : '';
+    $bill = array('name' => clean(isset($_POST['nm']) ? $_POST['nm'] : '', 120), 'zip' => clean(isset($_POST['zp']) ? $_POST['zp'] : '', 10), 'city' => clean(isset($_POST['ct']) ? $_POST['ct'] : '', 80),
+        'addr' => clean(isset($_POST['ad']) ? $_POST['ad'] : '', 120), 'tax' => preg_replace('/[^0-9A-Za-z-]/', '', clean(isset($_POST['tx']) ? $_POST['tx'] : '', 20)));
+    $lang = isset($_POST['lang']) ? preg_replace('/[^a-z]/', '', (string) $_POST['lang']) : 'hu';
+    $prev = $bill + array('mode' => $mode);
+    if (mb_strlen($bill['name']) < 3 || $bill['zip'] === '' || mb_strlen($bill['city']) < 2 || mb_strlen($bill['addr']) < 3) { echo pay_page($db, $b, 'Kérjük, töltse ki a számlázási nevet és a teljes címet.', $prev); exit; }
+    if (!barion_ready($db['settings'])) { echo pay_page($db, $b); exit; }
+    if (!rate_hit($db, 'fizetes', 12, 3600)) { db_save($db); echo pay_page($db, $b, 'Túl sok próbálkozás. Kérjük, próbálja újra egy óra múlva, vagy hívjon minket.', $prev); exit; }
+    list($url, $err) = barion_start($db, $b, $mode, $bill, $lang);
+    db_save($db);
+    if (!$url) { echo pay_page($db, $b, $err, $prev); exit; }
+    header('Location: ' . $url, true, 303); exit;
+
+case 'fizetes_vissza':   /* vendég: a Barion ide irányít vissza – a valódi állapotot a Bariontól kérdezzük le */
+    $db = db_load(); $b = pay_guest_booking($db);
+    $pid = isset($_GET['paymentId']) ? preg_replace('/[^a-fA-F0-9-]/', '', (string) $_GET['paymentId']) : '';
+    if ($pid === '' && !empty($_GET['q'])) { foreach ($db['payments'] as $k => $x) { if ($x['req'] === (string) $_GET['q']) { $pid = $k; } } }
+    $pm = isset($db['payments'][$pid]) && $db['payments'][$pid]['main'] === $b['id'] ? $db['payments'][$pid] : null;
+    if (!$pm) { echo pay_result_page($db, $b, '', null); exit; }
+    list($st) = pay_sync($db, $pid); db_save($db);
+    echo pay_result_page($db, $b, $st, $db['payments'][$pid]); exit;
+
+case 'barion_callback':   /* Barion szerver: állapotváltozás – csak az azonosítót fogadjuk el, az állapotot lekérdezzük */
+    $raw = (string) file_get_contents('php://input'); $j = json_decode($raw, true); parse_str($raw, $form);
+    $pid = '';
+    foreach (array($_POST, $form, is_array($j) ? $j : array(), $_GET) as $src) { foreach (array('paymentId', 'PaymentId', 'paymentid') as $f) { if ($pid === '' && !empty($src[$f]) && is_string($src[$f])) { $pid = $src[$f]; } } }
+    $pid = preg_replace('/[^a-fA-F0-9-]/', '', $pid);
+    $db = db_load();
+    if ($pid !== '' && isset($db['payments'][$pid])) { pay_sync($db, $pid); db_save($db); }
+    header('Content-Type: text/plain; charset=utf-8'); http_response_code(200); echo 'OK'; exit;
+
+case 'fizetesek':   /* tulajdonos: fizetések listája + online fizetés beállítása (a kulcsokból csak az látszik, hogy meg vannak-e adva) */
+    $db = db_load(); require_admin($db);
+    out(array('ok' => true) + pay_admin_list($db));
+
+case 'fizetes_beallitas':   /* tulajdonos: online fizetés és számlázás beállítása */
+    if ($method !== 'POST') { fail('POST kell.', 405); }
+    $db = db_load(); require_admin($db);
+    $in = isset($P['pay']) && is_array($P['pay']) ? $P['pay'] : array(); $s = $db['settings'];
+    foreach (array('barion_on', 'szamla_on', 'szamla_eszamla', 'szamla_kuld') as $k) { if (isset($in[$k])) { $s[$k] = $in[$k] ? 1 : 0; } }
+    if (isset($in['barion_env'])) { $s['barion_env'] = $in['barion_env'] === 'prod' ? 'prod' : 'test'; }
+    if (isset($in['barion_payee'])) { $v = clean($in['barion_payee'], 160); if ($v !== '' && !filter_var($v, FILTER_VALIDATE_EMAIL)) { fail('A Barion-tárca e-mail címe hibás.'); } $s['barion_payee'] = $v; }
+    if (isset($in['barion_pixel'])) { $v = strtoupper(clean($in['barion_pixel'], 30)); if ($v !== '' && !preg_match('/^BP-[A-Z0-9]{10}-\d{2}$/', $v)) { fail('A Barion Pixel azonosító formája: BP-XXXXXXXXXX-XX'); } $s['barion_pixel'] = $v; }
+    if (isset($in['szamla_afa'])) { $v = strtoupper(clean($in['szamla_afa'], 10)); if (!preg_match('/^(AAM|TAM|EU|EUK|MAA|F\.AFA|K\.AFA|ÁKK|TEHK|HO|KBAET|0|5|18|27)$/u', $v)) { fail('Ismeretlen áfakulcs: ' . $v); } $s['szamla_afa'] = $v; }
+    $k = keys_load(); $kc = false;
+    foreach (array('barion_test', 'barion_prod') as $kk) { if (isset($in[$kk]) && trim((string) $in[$kk]) !== '') { $v = trim((string) $in[$kk]); if (!preg_match('/^[a-f0-9-]{32,40}$/i', $v)) { fail('A Barion titkos kulcs (POSKey) formája hibás.'); } $k[$kk] = $v; $kc = true; } }
+    if (isset($in['szamla_key']) && trim((string) $in['szamla_key']) !== '') { $v = trim((string) $in['szamla_key']); if (!preg_match('/^[A-Za-z0-9]{20,80}$/', $v)) { fail('A Számla Agent kulcs formája hibás.'); } $k['szamla'] = $v; $kc = true; }
+    foreach (array('barion_test', 'barion_prod', 'szamla') as $kk) { if (!empty($in['torol_' . $kk])) { $k[$kk] = ''; $kc = true; } }
+    if ($kc && !keys_save($k)) { fail('A kulcsokat nem sikerült elmenteni (írási jog a data mappában).', 500); }
+    if (!empty($s['barion_on']) && $s['barion_env'] === 'prod' && $k['barion_prod'] === '') { fail('Éles fizetéshez előbb add meg az éles Barion kulcsot.'); }
+    $db['settings'] = $s; db_save($db);
+    out(array('ok' => true, 'message' => 'Online fizetés beállítása elmentve.') + pay_admin_list($db));
+
+case 'fizetes_frissit':   /* tulajdonos: egy fizetés állapotának újralekérdezése a Bariontól */
+    if ($method !== 'POST') { fail('POST kell.', 405); }
+    $db = db_load(); require_admin($db);
+    $pid = isset($P['pid']) ? (string) $P['pid'] : '';
+    if (!isset($db['payments'][$pid])) { fail('Nincs ilyen fizetés.', 404); }
+    list($st, $err) = pay_sync($db, $pid); db_save($db);
+    out(array('ok' => $err === '', 'message' => $err !== '' ? $err : 'Állapot: ' . $st) + pay_admin_list($db));
+
+case 'szamla_kiallit': case 'szamla_elvet':   /* tulajdonos: a számla-piszkozat kiállítása (Számla Agent) vagy elvetése (kézi számlázás) */
+    if ($method !== 'POST') { fail('POST kell.', 405); }
+    $db = db_load(); require_admin($db);
+    $pid = isset($P['pid']) ? (string) $P['pid'] : '';
+    if (empty($db['payments'][$pid]['invoice']) || $db['payments'][$pid]['invoice']['state'] !== 'draft') { fail('Ehhez a fizetéshez nincs kiállítható piszkozat.'); }
+    if ($r === 'szamla_elvet') { $db['payments'][$pid]['invoice']['state'] = 'manual'; db_save($db); out(array('ok' => true, 'message' => 'Piszkozat elvetve – a számlát a Számlázz.hu-ban állítsd ki.') + pay_admin_list($db)); }
+    if (empty($P['confirm'])) { fail('A kiállítást meg kell erősíteni.'); }
+    list($ok, $msg) = invoice_issue($db, $pid); db_save($db);
+    out(array('ok' => $ok, 'message' => $msg) + pay_admin_list($db));
 
 case 'teendok_ical':
     $db = db_load();
