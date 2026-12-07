@@ -1334,3 +1334,16 @@ Kész (a barion-fizetes ágon, élesre még NEM került fel – csak Balázs „
 - Próba: helyi ál-Barion szerverrel végig lefutott (indítás → 303 a Barionra → visszahívás → „fizetett” → piszkozat); a meglévő ical-tesztek 24/24 rendben.
 Hátra: Balázs adatai (Barion teszt- és éles bolt, POSKey, Pixel, Számla Agent kulcs) → valódi próba a test.barion.com-on → bemutatás → „mehet” → feltöltés az ELIN.hu-ra.
 Nyitott kérdés: végszámla (hátralék) automatikus kiállítása még nincs – addig kézzel; áfakulcs (AAM) és az IFA kezelése a számlán könyvelővel egyeztetendő.
+
+## 2026-12-07 23:40 – ÁLLÁS (Balázs kerete 99%-on – mentés, innen folytatjuk)
+**Barion-fizetés:** 18:10-kor Balázs „ok így mehet” → a main ágon van (commit 09ebd1e), a GitHub Pages-es admin app ebből frissül. **Az ELIN.hu-ra MÉG NINCS feltöltve.**
+- Feltöltőcsomag kész: `Zephyr-Barion-feltoltes-2026-12-07.zip` (virtualis-seta/api/index.php, virtualis-seta/api/fizetes.php, admin/index.html, OLVASS-EL.txt) – a Mac-en: Letöltések/BALATONI_UDULES.hu.
+- Balázsra vár: 1) feltöltés FileZillával (utána írja: „feltöltöttem” → ellenőrizni, hogy az új rész fut-e a balatoni-udules.hu-n); 2) Barion tesztbolt a test.barion.com-on: titkos kulcs (POSKey), Pixel azonosító, a tárca e-mail címe; éles bolt POSKey; 3) Számla Agent kulcs (Számlázz.hu); 4) belépés a Számlázz.hu-ba a jobb oldali böngészőben („beléptem”) → megnézni a Barion-összekötést (Beállítások / Online fizetési lehetőségek / Barion) – ez még NINCS megnézve.
+- A kulcsokat ő írja be: admin app → Több → Online fizetések, számlák → Beállítás (elsőre TESZT üzemmód). Utána valódi próba a Barion tesztrendszerén – ez még NEM volt (csak helyi ál-Barionnal futott végig).
+
+**ÚJ KÉRÉS (23:32) – MÉG NEM KEZDŐDÖTT EL:** „Nézd át és tedd még használhatóbbá és átláthatóbbá a foglalási rendszert a külső jelentős megváltoztatása nélkül, különös tekintettel az admin felületre.”
+- Megbeszélt menet: 1) átnézés telefon méretben, próbaadatokkal (admin: `weboldal/admin/?demo`), célzott kódolvasással (NEM a teljes fájlok); 2) számozott javítási lista → Balázs választ; 3) megvalósítás külön ágon, a színek / betűtípus / elrendezés érintése nélkül (ami látható változás lenne, a listában külön jelölve); 4) előnézet → élesítés csak „mehet” után.
+- Balázs válasza kell: „mehet A” = csak az admin app (becslés: ~60 ezer karakter olvasás + ~12 képernyőfotó) / „mehet B” = admin + a vendég foglalási útja (~100 ezer karakter + ~20 képernyőfotó).
+- Fokozat: Opus 5.5 normál vagy Fable 5.2 normál; Max nem kell.
+- Fájlméretek (bájt): admin/index.html 174 457 · api/index.php 190 276 · api/fizetes.php 32 631 · uj/index.html (kezdőlap) 1 193 291 · virtualis-seta/index.html 2 100 482 (beágyazott képekkel).
+- Első észrevétel, ellenőrizendő: az admin bemutató módjában az érkezés „14:00-tól” és „takarítás 10:00 és 14:00 között” szerepel, a weboldal láblécében „Érkezés 15:00-tól”.
