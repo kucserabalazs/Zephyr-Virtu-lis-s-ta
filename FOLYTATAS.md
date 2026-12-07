@@ -1347,3 +1347,16 @@ Nyitott kérdés: végszámla (hátralék) automatikus kiállítása még nincs 
 - Fokozat: Opus 5.5 normál vagy Fable 5.2 normál; Max nem kell.
 - Fájlméretek (bájt): admin/index.html 174 457 · api/index.php 190 276 · api/fizetes.php 32 631 · uj/index.html (kezdőlap) 1 193 291 · virtualis-seta/index.html 2 100 482 (beágyazott képekkel).
 - Első észrevétel, ellenőrizendő: az admin bemutató módjában az érkezés „14:00-tól” és „takarítás 10:00 és 14:00 között” szerepel, a weboldal láblécében „Érkezés 15:00-tól”.
+
+## 2026-12-07 23:55 – ADMIN ÁTNÉZÉS KÉSZ (telefon méret, bemutató adatok) – javítási lista, Balázs választására vár, megvalósítás MÉG NINCS
+1. Foglalás adatlapja: a teendő gombok (Jóváhagyás / Elutasítás / Előleg megjött) a lap alján vannak, görgetni kell → a lap tetejére, a név alá.
+2. Pénz az adatlapon: csak Végösszeg és Előleg látszik → „Befizetve / Érkezéskor fizetendő” sor, kártyás (Barion) fizetés jelölve.
+3. Lista: a „Végleges” címke nem mutatja, előleg vagy teljes összeg van-e befizetve → „Előleg fizetve · hátralék X Ft” / „Teljesen fizetve”.
+4. Teendő fül: nem látszik, mióta vár a kérés és meddig él a fizetési határidő → „2 napja vár”, „határidő: dec. 10.”.
+5. Jóváhagyásra váró kártyán gyors Jóváhagyás / Elutasítás gomb (megerősítéssel), megnyitás nélkül. (látható)
+6. Ma képernyő: az érkezőnél látszódjon, mennyit kell még beszedni.
+7. Szűrőfülek: Elmúlt / Lemondott / Mind kilóg a képernyőről → két sorba törve. (látható)
+8. Új bejegyzés: a Foglalásnál is megjelenik az „Ok / felirat” mező (csak zároláshoz kell) → elrejteni; mentés előtt a számolt végösszeg és előleg kiírása.
+9. Online fizetések: a kiállításra váró számla csak a Több menü mélyén látszik → jelzés a Ma képernyőn + szám a Több gombon.
+10. Kis szürke szövegek (12–13 px) → 14–15 px. (látható)
+11. Bemutató adat és a beállítás mintaszövege 14:00-t ír érkezésre → 15:00 (az éles program 15:00-t használ, api/index.php 55. sor).
