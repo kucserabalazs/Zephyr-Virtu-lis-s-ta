@@ -1,0 +1,3 @@
+Magyar irányítószámok és a 6 nagyváros utcái.
+Forrás: Magyar Posta irányítószám-jegyzéke (posta.hu), a hu-postal-codes 1.0.6 csomagon át (MIT licenc, Peter Bakondy), a Posta-fájl dátuma: 2023-02-28.
+Csak javaslatnak használjuk az adatlapon – a vendég bármit beírhat.

@@ -170,7 +170,7 @@ function vk_page($db, $b, $l, $offer, $msg = '') {
         . '<div class="box"><div class="priv">' . $h($strings['t_privacy']) . '<br>' . $h($T('t_doc_note')) . '</div><label class="chk"><input type="checkbox" id="acc"><span>' . $h($T('t_accept')) . '</span></label></div>'
         . '<div id="err" class="msg err" hidden></div><button type="submit" class="send" id="send">' . $h($T('t_send')) . '</button></form></main>'
         . '<footer>Zephyr Apartmanház · ' . $h($s['address']) . ' · <a href="tel:' . $h(preg_replace('/\s+/', '', $s['phone'])) . '">' . $h($s['phone']) . '</a>' . ($s['ntak'] ? '<br>NTAK: ' . $h($s['ntak']) : '') . '</footer>'
-        . '<script>var T=' . json_encode($strings, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . ',I=' . json_encode($init, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . ';' . VK_PAGE_JS . '</script></body></html>';
+        . '<script>var T=' . json_encode($strings, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . ',I=' . json_encode($init, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . ';' . VK_PAGE_JS . VK_ADDR_JS . '</script></body></html>';
     return $o;
 }
 
@@ -220,6 +220,33 @@ fetch("?r=adatlap_ment",{method:"POST",headers:{"Content-Type":"application/json
 .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||T.t_err_send);return j})})
 .then(function(){document.querySelector("main").innerHTML='<div class="box done"><b>'+esc(T.t_ok)+'</b>'+esc(T.t_ok2)+'<p class="hint">'+esc(T.t_doc_note)+'</p></div>';scrollTo(0,0)})
 .catch(function(e){btn.disabled=false;er.hidden=false;er.textContent=e.message||T.t_err_send})};
+})();
+JS;
+
+/* magyar címjavaslat: irányítószám ↔ település, a 6 nagyvárosban utca is. CSAK JAVASLAT (datalist) – a vendég bármit beírhat,
+   semmit nem írunk felül, amit ő írt be, és a szerver sem ellenőrzi a címet a listához (pl. „Darázs dűlő 22/1” is jó). */
+const VK_ADDR_JS = <<<'JS'
+(function(){
+var F=document.getElementById("f");if(!F)return;
+var BIG={budapest:1,debrecen:1,gyor:1,miskolc:1,pecs:1,szeged:1},TL=null,TLw=[],UT={},UTw={},seq=0;
+function nz(s){s=String(s||"").toLowerCase().trim();try{s=s.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch(e){}return s}
+var HUW=["magyar","hungar","ungarn","hongrie","ungheria","hungria","wegry","madar","ungaria","venger","венгр","macar","匈牙利","ハンガリー","헝가리"];
+function isHU(c){var v=nz(c&&c.value);if(!v)return I.l==="hu";if(v==="hu"||v==="h")return true;for(var i=0;i<HUW.length;i++)if(v.indexOf(HUW[i])===0)return true;return false}
+function get(u,cb){var x=new XMLHttpRequest();x.open("GET",u);x.onload=function(){try{cb(JSON.parse(x.responseText))}catch(e){}};x.send()}
+function loadT(cb){if(TL)return cb();TLw.push(cb);if(TLw.length>1)return;get("?r=irsz&f=t",function(a){var bz={},bc={},names=[];for(var i=0;i<a.length;i++){var z=String(a[i][0]),c=a[i][1],k=nz(c);(bz[z]=bz[z]||[]).push(c);if(!bc[k]){bc[k]=[];names.push(c)}bc[k].push(z)}TL={bz:bz,bc:bc,names:names};var w=TLw;TLw=[];for(var j=0;j<w.length;j++)w[j]()})}
+function loadU(k,cb){if(UT[k])return cb(UT[k]);(UTw[k]=UTw[k]||[]).push(cb);if(UTw[k].length>1)return;get("?r=irsz&f="+k,function(a){var m={},names=[];for(var i=0;i<a.length;i++){var n=a[i][0],kk=nz(n);if(!m[kk]){m[kk]={n:n,z:[],d:[]};names.push(m[kk])}if(m[kk].z.indexOf(String(a[i][1]))<0)m[kk].z.push(String(a[i][1]));if(a[i][2]&&m[kk].d.indexOf(a[i][2])<0)m[kk].d.push(a[i][2])}UT[k]={m:m,names:names};var w=UTw[k];UTw[k]=[];for(var j=0;j<w.length;j++)w[j](UT[k])})}
+function dl(inp,vals){if(!inp.getAttribute("list")){var id="dl"+(++seq),d=document.createElement("datalist");d.id=id;document.body.appendChild(d);inp.setAttribute("list",id)}var L=document.getElementById(inp.getAttribute("list"));L.innerHTML="";for(var i=0;i<vals.length&&i<40;i++){var o=document.createElement("option");if(typeof vals[i]==="string")o.value=vals[i];else{o.value=vals[i][0];o.label=vals[i][1]}L.appendChild(o)}}
+function grp(el){var g=el.closest(".guest")||document.getElementById("billf");if(!g)return null;var a=g.querySelector('[data-k]')?"data-k":"data-b";function q(k){return g.querySelector("["+a+'="'+k+'"]')}return{c:q("country"),z:q("zip"),ci:q("city"),a:q("addr")}}
+function put(inp,v){if(!inp||(inp.value&&inp.getAttribute("data-auto")!=="1"))return;inp.value=v;inp.setAttribute("data-auto","1");var l=inp.closest("label");if(l)l.classList.remove("bad")}
+function bigKey(ci){var k=nz(ci&&ci.value).replace(/[^a-z]/g,"");return BIG[k]?k:""}
+function street(G,fill){var k=bigKey(G.ci);if(!k||!G.a)return;loadU(k,function(U){var q=nz(G.a.value);if(q.length>=2){var out=[];for(var i=0;i<U.names.length&&out.length<40;i++){var s=U.names[i],sn=nz(s.n);if(sn.indexOf(q)===0||(q.length>=3&&sn.indexOf(" "+q)>0))out.push([s.n,s.z.length===1?s.z[0]:s.z.slice(0,3).join(", ")+(s.z.length>3?"…":"")])}dl(G.a,out)}
+if(fill){var best=null;for(var kk in U.m){if(q.indexOf(kk)===0&&(!best||kk.length>best.length))best=kk}if(best){var z=U.m[best].z;if(z.length===1)put(G.z,z[0]);else dl(G.z,z)}}})}
+function onIn(e,fin){var t=e.target,k=t.getAttribute("data-k")||t.getAttribute("data-b");if(["zip","city","addr","country"].indexOf(k)<0)return;if(!fin&&e.isTrusted!==false)t.removeAttribute("data-auto");var G=grp(t);if(!G||!isHU(G.c))return;
+if(k==="zip"){var z=t.value.replace(/\D/g,"");if(z.length===4)loadT(function(){var cs=TL.bz[z];if(!cs)return;dl(G.ci,cs);if(cs.length===1)put(G.ci,cs[0]);street(G,false)})}
+else if(k==="city"){loadT(function(){var q=nz(t.value);if(q.length>=2&&!fin){var out=[];for(var i=0;i<TL.names.length&&out.length<40;i++){if(nz(TL.names[i]).indexOf(q)===0)out.push([TL.names[i],TL.bc[nz(TL.names[i])].length===1?TL.bc[nz(TL.names[i])][0]:""])}dl(t,out)}var zs=TL.bc[q];if(zs){if(zs.length===1)put(G.z,zs[0]);else dl(G.z,zs)}})}
+else if(k==="addr"){street(G,fin)}}
+F.addEventListener("input",function(e){onIn(e,false)});F.addEventListener("change",function(e){onIn(e,true)});
+F.addEventListener("focusin",function(e){var G=grp(e.target);if(G&&isHU(G.c))loadT(function(){})});
 })();
 JS;
 
@@ -314,6 +341,15 @@ function vk_route($r, $method, $P) {
         $st = eff_status($s, $b);
         $closed = $b['checkout'] < today() || in_array($st, array('rejected', 'cancelled'), true);
         vk_html(vk_page($db, $b, $l, !empty($_GET['ajanlat']), $closed ? vk_t($l, 't_closed') : ''));
+
+    case 'irsz':   /* vendég: a magyar címjavaslat adatai (Posta irányítószám-jegyzék) – nyilvános, nem személyes adat */
+        $f = isset($_GET['f']) ? (string) $_GET['f'] : '';
+        $ok = array('t' => 'telepulesek', 'budapest' => 'utcak-budapest', 'debrecen' => 'utcak-debrecen', 'gyor' => 'utcak-gyor', 'miskolc' => 'utcak-miskolc', 'pecs' => 'utcak-pecs', 'szeged' => 'utcak-szeged');
+        if (!isset($ok[$f]) || !is_file(__DIR__ . '/irsz/' . $ok[$f] . '.json')) { fail('Nincs ilyen lista.', 404); }
+        $file = __DIR__ . '/irsz/' . $ok[$f] . '.json';
+        if (defined('VK_TEST')) { out(array('_file' => $file)); }
+        header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: public, max-age=604800');
+        readfile($file); exit;
 
     case 'adatlap_ment':   /* vendég: az adatlap elküldése */
         if ($method !== 'POST') { fail('POST kell.', 405); }
