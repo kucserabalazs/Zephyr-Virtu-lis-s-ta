@@ -1388,3 +1388,8 @@ Nyitott kérdés: végszámla (hátralék) automatikus kiállítása még nincs 
 - **Speciális igény:** az adatlapon nem kötelező mező (24 nyelv, VK_KEYS2 v_req/v_req_ph), az értesítő levélben kiemelve; az adminban sárga kiemelés a vendég adatai között (Másol), címke a listán és a Ma kártyán; a „Vendég / ár szerkesztése” ablakban átírható.
 - Próba: szerver 86/86 rendben; admin és adatlap telefonméretben végigkattintva, hibaüzenet nincs.
 **Balázsra vár:** előnézet → „mehet” → main + feltöltőcsomag (api/index.php, fizetes.php, vendegkezeles.php, vendegkezeles-nyelv.php, koltsegek.php, api/irsz/, admin/index.html, uj/, virtualis-seta/, vr-zephyr-games/ index.html).
+
+## 2026-12-08 21:40 – ÁLLÁS (ág: `vendegkezeles`, commit 3ce7225, NEM éles)
+- **Adatlap, javaslatlisták:** a böngésző datalist-je helyett saját lenyíló lista (a Claude app beépített böngészőjében a datalist nem látszott – Balázs: Pécsnél nem jött utca). Nagyvárosi utcák az első betűtől; település-javaslatnál az ékezettel pontosan egyező elöl (Pé → Pécel, Pécs…); a választott utca után a házszám írható, az irányítószám kitöltődik; kézi szöveg mindig marad.
+- **Állampolgárság és lakóhely országa:** lenyíló országlista (244 ország) a vendég nyelvén, a böngésző beépített országneveivel (Intl.DisplayNames), legfelül Magyarország; szabadon is beírható. A választott ország kódja (nat_cc / country_cc, számlázásnál bill.country_cc) mentődik; az adminban és a számla-adatoknál magyarul jelenik meg (ccHu). A listából választott Magyarország bármely nyelven bekapcsolja a címjavaslatot.
+- Próba: szerver 87/87; böngészőben magyar és német adatlappal; Balázs beépített böngészőjében is megjelenik a lista.
