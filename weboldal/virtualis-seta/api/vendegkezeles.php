@@ -49,6 +49,18 @@ function vk_t($l, $k) {
     if (isset(VK_TR[$l][$i])) { return VK_TR[$l][$i]; }
     return isset(VK_TR['en'][$i]) ? VK_TR['en'][$i] : VK_TR['hu'][$i];
 }
+/* az apartman pontos megnevezése (Balázs, 21:43): az ajtók számozottak – a vendég azonnal lássa, melyik az övé */
+const VK_FLOOR = array('korvett' => 0, 'dingi' => 0, 'schooner' => 0, 'fregatt' => 1, 'kaloz' => 1, 'kadett' => 1);   /* a virtuális séta alaprajza szerint */
+function vk_apt_info($s, $b, $l) {
+    $aps = apartments($s); $a = isset($aps[$b['apt']]) ? $aps[$b['apt']] : array('name' => $b['apt'], 'no' => 0, 'cap' => 0);
+    $no = (int) (isset($a['no']) ? $a['no'] : 0); $cap = (int) (isset($a['cap']) ? $a['cap'] : 0);
+    $sx = array(1 => '1-es', 2 => '2-es', 3 => '3-as', 4 => '4-es', 5 => '5-ös', 6 => '6-os', 7 => '7-es', 8 => '8-as', 9 => '9-es');
+    $nos = $l === 'hu' ? (isset($sx[$no]) ? $sx[$no] : $no . '.') : (string) $no;
+    $parts = array();
+    if (isset(VK_FLOOR[$b['apt']])) { $parts[] = vk_t($l, VK_FLOOR[$b['apt']] ? 'a_up' : 'a_gf'); }
+    if ($cap) { $parts[] = sprintf(vk_t($l, 'a_cap'), $cap); }
+    return array('name' => $a['name'], 'no' => $no, 'title' => $a['name'] . ($no ? ' – ' . sprintf(vk_t($l, 'a_no'), $nos) : ''), 'sub' => implode(' · ', $parts));
+}
 function vk_date($ymd, $l) { return $l === 'hu' ? hu_date($ymd) : date('Y.m.d.', strtotime($ymd . ' 12:00')); }
 
 /* ---------------------------------------------------------------- titkosítás (okmányadatok) */
@@ -118,7 +130,7 @@ function vk_mail_link($s, $b, $l, $remind = false) {
     $nm = $b['name'] ? $b['name'] : (isset($b['bill']['name']) ? $b['bill']['name'] : '');
     $link = vk_link($b, $l);
     $subj = sprintf(vk_t($l, $remind ? 'm_remind_subj' : 'm_data_subj'), $b['ref']);
-    $aps = apartments($s); $apt = isset($aps[$b['apt']]) ? $aps[$b['apt']]['name'] : $b['apt'];
+    $ai = vk_apt_info($s, $b, $l); $apt = $ai['title'] . ($ai['sub'] ? ' (' . $ai['sub'] . ')' : '');
     $when = vk_date($b['checkin'], $l) . ' – ' . vk_date($b['checkout'], $l);
     $txt = sprintf(vk_t($l, 'm_hello'), $nm) . "\n\n" . vk_t($l, 'm_data_body') . "\n" . $link . "\n\n"
         . vk_t($l, 't_apt') . ': ' . $apt . "\n" . vk_t($l, 't_arr') . ' / ' . vk_t($l, 't_dep') . ': ' . $when . "\n\n" . vk_t($l, 'm_sign') . "\n{$s['address']}\n{$s['phone']}\n";
@@ -152,6 +164,8 @@ function vk_page($db, $b, $l, $offer, $msg = '') {
         . 'header{background:linear-gradient(135deg,#0b2f5e,#1b4c86);color:#fff;padding:20px 16px 26px;border-bottom:4px solid var(--gold)}.w{max-width:760px;margin:0 auto}header small{color:#ffd978;font-weight:800;letter-spacing:.16em;text-transform:uppercase;font-size:12px}'
         . 'h1{margin:4px 0 6px;font-size:27px}header p{margin:0;opacity:.92;font-size:16px}.lang{float:right;margin-left:10px}.lang select{font:inherit;font-size:15px;padding:6px 8px;border-radius:10px;border:0}'
         . 'main{padding:16px 16px 40px}.box{background:#fff;border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:0 2px 0 var(--line),0 10px 24px rgba(20,32,42,.06)}.trip{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:16px}.trip b{color:var(--sea)}'
+        . '.aptb{display:flex;gap:14px;align-items:center;margin:0 0 12px;padding:0 0 12px;border-bottom:1.5px solid var(--line)}.aptb small{display:block;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}.aptb b{display:block;font-size:21px;color:var(--sea);line-height:1.25}.aptb span{display:block;font-size:16px;font-weight:600}'
+        . '.door{flex:none;width:74px;height:84px;border-radius:12px 12px 6px 6px;background:var(--sea);color:#fff;display:grid;place-items:center;align-content:center;font-size:40px;font-weight:900;line-height:1;border-bottom:5px solid var(--gold);box-shadow:inset 0 0 0 3px rgba(255,255,255,.14)}.door small{color:#ffd978;font-size:10px;letter-spacing:.04em;margin-bottom:4px;text-align:center}'
         . '.intro{font-size:16px;color:var(--ink2)}h2{font-size:18px;color:var(--sea);margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}h2 small{color:var(--ink2);font-weight:600;font-size:14px}'
         . '.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g .full{grid-column:1/-1}@media(max-width:560px){.g{grid-template-columns:1fr}}label{display:grid;gap:4px;font-size:15px;font-weight:700;color:var(--ink2);position:relative}'
         . '.sug{position:absolute;left:0;right:0;top:100%;z-index:30;margin-top:4px;background:#fff;border:1.5px solid #cfd6de;border-radius:12px;box-shadow:0 12px 28px rgba(20,32,42,.18);max-height:264px;overflow:auto}'
@@ -162,11 +176,13 @@ function vk_page($db, $b, $l, $offer, $msg = '') {
         . '.chk{display:flex;gap:10px;align-items:flex-start;font-weight:600;color:var(--ink)}.chk input{width:22px;height:22px;flex:none;margin-top:2px}.priv{font-size:14.5px;color:var(--ink2);background:#f2f6fb;border-radius:12px;padding:10px 12px;margin:10px 0}'
         . '.send{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;text-align:center;background:var(--sea);color:#fff;font-weight:800;font-size:19px;padding:16px;border-radius:14px;border-bottom:4px solid var(--gold)}.send[disabled]{opacity:.6}'
         . '.msg{padding:12px 14px;border-radius:12px;margin:0 0 14px;font-weight:700}.msg.err{background:#fdecea;color:var(--red)}.msg.ok{background:#e7f6ec;color:#1d7446}.done{text-align:center;padding:30px 16px}.done b{display:block;font-size:22px;color:#1d7446;margin-bottom:6px}'
+        . '.thx{margin:22px 0 6px;padding:24px 20px 20px;border-radius:18px;text-align:center;background:linear-gradient(180deg,#0b2f5e,#123f78);color:#fff;border-bottom:4px solid var(--gold);box-shadow:0 10px 24px rgba(11,47,94,.18)}.thx h2{display:block;color:#ffd978;font-size:22px;margin:4px 0 10px}.thx p{margin:0 0 10px;font-size:17px;line-height:1.6}.thx .sig{margin:0;font-style:italic;color:#ffe7a8;font-weight:700}.thx-s{font-size:26px;color:#ffd978}'
         . 'footer{color:var(--ink2);font-size:14px;text-align:center;padding:6px 16px 30px}[hidden]{display:none!important}</style></head><body>'
         . '<header><div class="w"><label class="lang"><select id="lng" aria-label="' . $h($T('t_lang')) . '">' . $langs . '</select></label><small>Zephyr Apartmanház · Zamárdi</small>'
-        . '<h1>' . $h($offer ? $T('t_offer_head') : $T('t_title')) . '</h1><p>' . $h($apt['name']) . ' · ' . $h(vk_date($b['checkin'], $l)) . ' – ' . $h(vk_date($b['checkout'], $l)) . '</p></div></header><main class="w">';
+        . '<h1>' . $h($offer ? $T('t_offer_head') : $T('t_title')) . '</h1><p>' . $h(vk_apt_info($s, $b, $l)['title']) . ' · ' . $h(vk_date($b['checkin'], $l)) . ' – ' . $h(vk_date($b['checkout'], $l)) . '</p></div></header><main class="w">';
     if ($msg) { return $o . '<div class="box done"><b>' . $h($msg) . '</b></div></main></body></html>'; }
-    $o .= '<div class="box"><div class="trip"><span>' . $h($T('t_apt')) . ': <b>' . $h($apt['name']) . '</b></span><span>' . $h($T('t_arr')) . ': <b>' . $h(vk_date($b['checkin'], $l)) . ' ' . $h($s['checkin']) . '</b></span><span>' . $h($T('t_dep')) . ': <b>' . $h(vk_date($b['checkout'], $l)) . ' ' . $h($s['checkout']) . '</b></span></div>'
+    $ai = vk_apt_info($s, $b, $l);
+    $o .= '<div class="box"><div class="aptb">' . ($ai['no'] ? '<div class="door" aria-label="' . $h($T('a_door')) . '"><small>' . $h($T('a_door')) . '</small>' . $ai['no'] . '</div>' : '') . '<div><small>' . $h($T('a_label')) . '</small><b>' . $h($ai['title']) . '</b><span>' . $h($ai['sub']) . '</span></div></div><div class="trip"><span>' . $h($T('t_arr')) . ': <b>' . $h(vk_date($b['checkin'], $l)) . ' ' . $h($s['checkin']) . '</b></span><span>' . $h($T('t_dep')) . ': <b>' . $h(vk_date($b['checkout'], $l)) . ' ' . $h($s['checkout']) . '</b></span></div>'
         . '<p class="intro">' . $h($offer ? $T('t_offer_intro') . ' ' . $T('t_intro') : $T('t_intro')) . '</p></div>'
         . '<div id="done" class="msg ok" hidden></div><form id="f" novalidate>'
         . '<div class="box"><h2>' . $h($T('v_head')) . '</h2><p class="hint" style="margin:0 0 10px">' . $h($T('v_info')) . '</p>'
@@ -179,7 +195,8 @@ function vk_page($db, $b, $l, $offer, $msg = '') {
         . '<div class="g" style="margin-top:10px"><label>' . $h($T('f_email')) . '<input data-b="email" type="email" autocomplete="email"></label><label>' . $h($T('f_phone')) . '<input data-b="phone" type="tel" autocomplete="tel"></label></div></div>'
         . '<div class="box"><h2>' . $h($T('v_req')) . '</h2><textarea id="req" rows="3" maxlength="1000" placeholder="' . $h($T('v_req_ph')) . '"></textarea></div>'
         . '<div class="box"><div class="priv">' . $h($strings['t_privacy']) . '<br>' . $h($T('t_doc_note')) . '</div><label class="chk"><input type="checkbox" id="acc"><span>' . $h($T('t_accept')) . '</span></label></div>'
-        . '<div id="err" class="msg err" hidden></div><button type="submit" class="send" id="send">' . $h($T('t_send')) . '</button></form></main>'
+        . '<div id="err" class="msg err" hidden></div><button type="submit" class="send" id="send">' . $h($T('t_send')) . '</button></form>'
+        . '<div class="thx"><div class="thx-s">⚓</div><h2>' . $h($T('v_ty_h')) . '</h2><p>' . $h($T('v_ty')) . '</p><p class="sig">' . $h($T('v_ty_sig')) . '</p></div></main>'
         . '<footer>Zephyr Apartmanház · ' . $h($s['address']) . ' · <a href="tel:' . $h(preg_replace('/\s+/', '', $s['phone'])) . '">' . $h($s['phone']) . '</a>' . ($s['ntak'] ? '<br>NTAK: ' . $h($s['ntak']) : '') . '</footer>'
         . '<script>var T=' . json_encode($strings, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . ',I=' . json_encode($init, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . ';' . VK_PAGE_JS . VK_ADDR_JS . '</script></body></html>';
     return $o;
@@ -230,7 +247,7 @@ var er=document.getElementById("err");if(bad){er.hidden=false;er.textContent=T.t
 er.hidden=true;var btn=document.getElementById("send");btn.disabled=true;
 fetch("?r=adatlap_ment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({b:I.b,k:I.k,l:I.l,offer:I.offer,guests:gs,bill:bill,accept:acc,vendegem:vg?1:0,req:document.getElementById("req").value})})
 .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||T.t_err_send);return j})})
-.then(function(){document.querySelector("main").innerHTML='<div class="box done"><b>'+esc(T.t_ok)+'</b>'+esc(T.t_ok2)+'<p class="hint">'+esc(T.t_doc_note)+'</p></div>';scrollTo(0,0)})
+.then(function(){var th=document.querySelector(".thx"),m=document.querySelector("main");m.innerHTML='<div class="box done"><b>'+esc(T.t_ok)+'</b>'+esc(T.t_ok2)+'<p class="hint">'+esc(T.t_doc_note)+'</p></div>';if(th)m.appendChild(th);scrollTo(0,0)})
 .catch(function(e){btn.disabled=false;er.hidden=false;er.textContent=e.message||T.t_err_send})};
 })();
 JS;
@@ -292,7 +309,7 @@ function vk_age($bd, $on) { $a = new DateTime($on . ' 12:00'); $b = new DateTime
 
 /* ---------------------------------------------------------------- árajánlat-levél */
 function vk_offer_mail($s, $b, $l, $hold_until) {
-    $aps = apartments($s); $apt = isset($aps[$b['apt']]) ? $aps[$b['apt']]['name'] : $b['apt'];
+    $ai = vk_apt_info($s, $b, $l); $apt = $ai['title'] . ($ai['sub'] ? ' (' . $ai['sub'] . ')' : '');
     $T = function ($k) use ($l) { return vk_t($l, $k); };
     $link = vk_link($b, $l) . '&ajanlat=1';
     $nn = nights($b['checkin'], $b['checkout']);
