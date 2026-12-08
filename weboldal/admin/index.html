@@ -76,7 +76,7 @@ main { padding: 14px 14px calc(96px + var(--safe-b)); max-width: 1100px; width: 
   .nav button { grid-auto-flow: column; justify-content: start; gap: 12px; padding: 12px 14px; font-size: 14.5px; }
   .nav button.on { background: #eef2f8; }
   .nav button.on::before { top: 10px; left: 0; width: 3px; height: 26px; }
-  .nav .nav-more { display: none; } .nav .nav-more-only { display: grid; }
+  .nav .nav-more-only { display: grid; } .nav { overflow-y: auto; }
   .nav .dot { position: static; box-shadow: none; margin-left: auto; }
   main { padding: 22px 26px 60px; }
   .fab { bottom: 28px; right: 28px; }
@@ -595,7 +595,7 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
     const cloud = (x, y, s, dur) => `<g opacity="${night ? .2 : .9}">${ZRM ? "" : `<animateTransform attributeName="transform" type="translate" values="${-x - 200} 0;${1400 - x} 0" dur="${dur}s" begin="-${(dur * (x + 200) / 1600).toFixed(1)}s" repeatCount="indefinite"/>`}<g transform="translate(${x} ${y}) scale(${s})" fill="#fff"><ellipse rx="40" ry="11"/><ellipse cx="-18" cy="-7" rx="18" ry="11"/><ellipse cx="12" cy="-10" rx="22" ry="14"/></g></g>`;
     const wave = (y, col, op, dur, amp) => `<path d="M-200 ${y} ${Array.from({ length: 18 }, () => `q 50 ${-amp} 100 0 t 0 0`).join(" ")} V 140 H -200 Z" fill="${col}" opacity="${op}">${ZRM ? "" : `<animateTransform attributeName="transform" type="translate" values="0 0;100 0" dur="${dur}s" repeatCount="indefinite"/>`}</path>`;
     const sh = night ? "#0e2a4d" : dusk ? "#5d5070" : "#5c8ea6", sh2 = night ? "#143561" : dusk ? "#76657f" : "#78a6b9";
-    const boats = occ.map((o, i) => zxBoat(610 + (i - (occ.length - 1) / 2) * 70, 114 - (i % 2) * 5, .46 + (i % 2) * .05, i % 2 ? -1 : 1, o.color, 26 + i * 5, (i % 2 ? -1 : 1) * 40, o.no)).join("");   /* helyben ringó-sodródó vitorlások – a kép közepén, hogy keskeny telefonon se lógjon ki egy sem (2026-12-09) */
+    const boats = occ.map((o, i) => zxBoat(610 + (i - (occ.length - 1) / 2) * 76, 114 - (i % 2) * 4, .48, i % 2 ? -1 : 1, o.color, 14 + i * 3, (i % 2 ? -1 : 1) * 10, o.no)).join("");   /* horgonyzó vitorlások: mind a kép közepén, saját sávban, csak kicsit ringanak – nem takarják egymást, telefonon sem lógnak ki (2026-12-09) */
     return `<svg class="zx-scene" viewBox="0 0 1200 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs><linearGradient id="zxSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>
       <linearGradient id="zxSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${night ? "#163a66" : dusk ? "#3a5a86" : "#2a77a7"}"/><stop offset="1" stop-color="${night ? "#081a33" : "#0b2f5e"}"/></linearGradient></defs>
@@ -603,7 +603,6 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
       <path d="M0 92 Q80 82 160 88 T320 86 L420 88 Q480 64 540 60 Q600 62 650 80 Q720 90 800 88 T1000 90 Q1100 84 1200 88 V110 H0 Z" fill="${sh2}"/>
       <g fill="${sh}"><path d="M470 96 Q510 74 545 70 Q575 70 600 82 Q630 92 680 96 Z"/><rect x="537" y="52" width="4.5" height="18"/><rect x="546" y="52" width="4.5" height="18"/><path d="M536 53 L539.2 46 L542.4 53 Z M545 53 L548.2 46 L551.4 53 Z"/><rect x="534" y="65" width="20" height="8"/></g>
       ${wave(100, "url(#zxSea)", 1, 8, 4)}${boats}
-      ${zxBoat(-120, 132, .56, 1, "#e2483d", 58, 1500, "")}
       ${wave(126, night ? "#081a33" : "#0b2f5e", .95, 5, 5)}
     </svg>`;
   }
@@ -1068,8 +1067,9 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
      ========================================================================== */
   const VIEWS = [
     ["ma", "Ma", "home"], ["fog", "Foglalások", "list"], ["nap", "Naptár", "cal"], ["hull", "Hulladék", "bin"],
-    ["prog", "Programok", "star"], ["beall", "Beállítások", "gear"],
-  ];
+    ["prog", "Programok", "star"], ["fiz", "Online fizetések", "money"], ["kolt", "Kötelező befizetések", "cal"], ["stat", "Bevételi kimutatás", "money"],
+    ["tak", "Takarítási lista", "swap"], ["hiba", "Hibajegyzék", "alert"], ["kesz", "Fogyóanyag", "list"], ["ment", "Mentések", "save"], ["beall", "Beállítások", "gear"],
+  ];   /* telefonon az első 4 alul, a többi a „Több” alatt; asztali gépen mind a bal oldali sávban */
   function shell() {
     A.root.innerHTML = `<div class="app">
       <header class="top"><div class="zx-wrap" id="topScene"></div>
@@ -1080,7 +1080,7 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
         <button class="icon-btn" id="reload" aria-label="Frissítés">${ico("sync")}</button>
       </header>
       <nav class="nav" id="nav">
-        ${VIEWS.map(([k, l, i]) => `<button type="button" data-v="${k}" class="${["prog", "beall"].includes(k) ? "nav-more-only" : ""}">${ico(i)}<span>${l}</span>${k === "fog" ? `<span class="dot" id="pendDot" hidden></span>` : ""}</button>`).join("")}
+        ${VIEWS.map(([k, l, i]) => `<button type="button" data-v="${k}" class="${["ma", "fog", "nap", "hull"].includes(k) ? "" : "nav-more-only"}">${ico(i)}<span>${l}</span>${k === "fog" ? `<span class="dot" id="pendDot" hidden></span>` : ""}</button>`).join("")}
         <button type="button" class="nav-more" data-more="1">${ico("more")}<span>Több</span><span class="dot" id="invDot" hidden></span></button>
       </nav>
       <main id="main"></main>
@@ -1129,7 +1129,7 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
   function render() {
     if (!A.data) return;
     $$("#nav button[data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === A.view));
-    const more = $("#nav .nav-more"); if (more) more.classList.toggle("on", ["prog", "beall", "fiz", "kolt", "stat", "tak", "hiba", "kesz", "ment"].includes(A.view));
+    const more = $("#nav .nav-more"); if (more) more.classList.toggle("on", innerWidth < 900 && ["prog", "beall", "fiz", "kolt", "stat", "tak", "hiba", "kesz", "ment"].includes(A.view));
     const pc = pendCount(), dot = $("#pendDot"); if (dot) { dot.hidden = !pc; dot.textContent = pc; }
     const ic = invDrafts() + (A.kolt ? A.kolt.due.length : 0), idot = $("#invDot"); if (idot) { idot.hidden = !ic; idot.textContent = ic; }
     const t = A.data.today; $("#topSub").textContent = wd(t) + ", " + huS(t); topScene();
