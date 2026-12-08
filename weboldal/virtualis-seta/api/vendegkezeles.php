@@ -15,6 +15,7 @@
 
 require_once __DIR__ . '/vendegkezeles-nyelv.php';
 require_once __DIR__ . '/koltsegek.php';   /* kötelező befizetések (2026-12-08) */
+require_once __DIR__ . '/uzemeltetes.php';   /* hibajegyzék, fogyóanyag, kimutatás, mentés, reggeli összefoglaló (2026-12-08) */
 
 const VK_PM = array('atutalas' => 'Átutalás', 'barion' => 'Bankkártya online (Barion)', 'kartya' => 'Bankkártya (terminál)', 'szep_otp' => 'OTP SZÉP-kártya',
     'szep_mbh' => 'MBH SZÉP-kártya', 'szep_kh' => 'K&H SZÉP-kártya', 'keszpenz' => 'Készpénz', 'egyeb' => 'Egyéb');
@@ -396,6 +397,7 @@ function vk_daily(&$db) {
         }
     }
     $log = array_merge($log, kt_daily($db));   /* kötelező befizetések emlékeztetője */
+    $log = array_merge($log, uz_daily($db));   /* heti mentés, reggeli összefoglaló */
     return $log;
 }
 function vk_daily_due($db) { return !isset($db['vk_day']) || $db['vk_day'] !== today(); }
@@ -404,6 +406,7 @@ function vk_daily_due($db) { return !isset($db['vk_day']) || $db['vk_day'] !== t
 function vk_html($h) { if (defined('VK_TEST')) { out(array('_html' => $h)); } echo $h; exit; }
 function vk_route($r, $method, $P) {
     kt_route($r, $method, $P);   /* koltseg… végpontok */
+    uz_route($r, $method, $P);   /* uz… végpontok */
     switch ($r) {
 
     case 'adatlap':   /* vendég: az adatlap oldala */
