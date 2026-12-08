@@ -115,6 +115,14 @@ h3.st .n { background: var(--sea); color: #fff; border-radius: 99px; padding: 3p
 .tag.pending { background: #fff1dc; color: #9a5a00; } .tag.approved { background: #e3edfd; color: #1d4fa8; } .tag.paid { background: #e1f4e9; color: #1d7446; }
 .tag.block { background: #ebedf0; color: #4d5966; } .tag.rejected, .tag.cancelled, .tag.expired { background: #fbe7e5; color: #a3261e; }
 .tag.src { background: #f1ece0; color: var(--gold-d); }
+.tag.s-web { background: #f6ead0; color: #7a5208; } .tag.s-szallas { background: #ffe9d6; color: #a14700; } .tag.s-airbnb { background: #fde6ea; color: #b01f3f; }
+.tag.s-booking { background: #e0eafb; color: #003580; } .tag.s-manual, .tag.s-egyeb { background: #eceff1; color: #4c5964; }
+.vsub { font-weight: 800; color: var(--sea); font-size: 15px; margin: 14px 0 2px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+#datBox .vkh { flex-wrap: wrap; } .dtools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; } .dtools .btn { padding: 8px 4px; font-size: 13.5px; justify-content: center; min-width: 0; }
+#printArea { display: none; }
+@media print { body > *:not(#printArea) { display: none !important; } #printArea { display: block !important; color: #000; font: 12pt/1.45 Arial, sans-serif; }
+  #printArea h1 { font-size: 17pt; margin: 0 0 4pt; } #printArea h2 { font-size: 13pt; margin: 12pt 0 4pt; border-bottom: 1px solid #999; }
+  #printArea table { border-collapse: collapse; width: 100%; } #printArea td { padding: 3pt 6pt; border-bottom: 1px solid #ddd; vertical-align: top; } #printArea td:first-child { width: 38%; color: #444; } }
 .apt-b { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 8px; background: var(--ac, var(--sea)); color: #fff; font: 900 14px/1 var(--display); letter-spacing: .02em; }
 
 /* figyelmeztető kártyák */
@@ -496,6 +504,9 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
     <symbol id="i-sail" viewBox="0 0 24 24"><path d="M12 3v14M13 4c4 4 6 8 6 12h-6zM11 6c-3 3-5 6.5-5.5 10H11zM3 18h18l-2.5 3h-13z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
     <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-door" viewBox="0 0 24 24"><path d="M5 21V4a1 1 0 0 1 1-1h9l4 2v16M3 21h18M12 12h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="7" y="14" width="10" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M14 5l7 7-7 7M21 12H10a6 6 0 0 0-6 6v1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
     <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </defs>
@@ -522,7 +533,7 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
   const WD = ["vasárnap", "hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat"];
   const WDS = ["V", "H", "K", "Sze", "Cs", "P", "Szo"];
   const ST = { offer: "Ajánlat elküldve", pending: "Jóváhagyásra vár", approved: "Előlegre vár", paid: "Végleges", rejected: "Elutasítva", cancelled: "Törölve", expired: "Lejárt", block: "Zárolva" };
-  const SRC = { airbnb: "Airbnb", szallas: "Szállás.hu", egyeb: "Külső naptár", manual: "Kézi", web: "Weboldal" };
+  const SRC = { web: "Saját weboldal", szallas: "Szállás.hu", airbnb: "Airbnb", booking: "Booking.com", manual: "Kézi felvétel", egyeb: "Külső naptár" };   /* új platform: ide + a szerveren ical_sources() */
   const BLOCKING = ["pending", "approved", "paid", "block"];
   const CATS = { fesztival: "Fesztivál", koncert: "Koncert", sport: "Sport", gasztro: "Gasztro", kultura: "Kultúra", csalad: "Családi", egyeb: "Egyéb" };
   const WCOLORS = ["#5b6b7a", "#2a86ad", "#f2b233", "#3c9a5f", "#8a6630", "#e2483d", "#7a5cc2"];
@@ -654,12 +665,14 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
         mk("dingi", addD(t, -1), 5, "Szabó Eszter", "paid", { paid_amt: 150000, paid_card: 150000, pays: [{ id: "q1", d: addD(t, -20), amt: 150000, m: "barion", f: "szallas", n: "Barion – teljes összeg" }], adat_ok: 1, adat_n: 2, bill: { ...dbill, name: "Szabó Eszter" }, todo: { inv_e: 1, vendegem: 1 } }),
         mk("fregatt", addD(t, 1), 3, "Tóth Gábor", "approved", { children: 1, log: [{ t: Date.now() / 1000 - 86400 * 2, s: "pending", u: "vendég", x: "Foglalási kérés" }, { t: Date.now() / 1000 - 86400, s: "approved", u: "tulajdonos", x: "Jóváhagyva" }] }),
         mk("kaloz", addD(t, 2), 2, "Horváth Lilla", "pending", { created: Date.now() / 1000 - 86400 * 2 }),
-        mk("schooner", addD(t, -2), 2, "Molnár család", "paid", { source: "szallas", phone: "", email: "" }),
-        mk("schooner", t, 6, "Airbnb vendég", "paid", { source: "airbnb", phone: "", email: "", total: 0, deposit: 0 }),
+        mk("schooner", addD(t, -2), 2, "Molnár család", "paid", { source: "szallas", ext_uid: "sz-demo-1", phone: "", email: "" }),
+        mk("schooner", t, 6, "Airbnb vendég", "paid", { source: "airbnb", ext_uid: "ab-demo-1", phone: "", email: "", total: 0, deposit: 0 }),
         mk("fregatt", addD(t, 5), 4, "Varga Bence", "paid", { paid_amt: 36000, paid_card: 36000, pays: [{ id: "q2", d: addD(t, -10), amt: 36000, m: "barion", f: "szallas", n: "Barion – előleg" }], adat_ok: 1, adat_n: 2, bill: dbill, adat_sent: [{ k: "r0", t: Date.now() / 1000 - 86400 * 9 }], todo: { inv_e: 1 } }),
         mk("kaloz", addD(t, 12), 3, "Ajánlat Kata", "offer", { offer_at: Date.now() / 1000 - 86400, todo: { offer: 1 }, lang: "de", offer_note: "Babaágyat is tudunk adni.", source: "manual" }),
         mk("kaloz", addD(t, 6), 3, "", "block", { label: "Karbantartás", name: "", phone: "", email: "", total: 0, source: "manual" }),
         mk("dingi", addD(t, 9), 2, "Kiss Réka", "pending"),
+        mk("korvett", addD(t, 8), 3, "Fekete Márton", "approved", { adat_at: Date.now() / 1000 - 86400, vendegem_kesz: Date.now() / 1000 - 86400, bill: { name: "Fekete és Társa Kft.", country: "Magyarország", zip: "8600", city: "Siófok", addr: "Fő utca 5.", email: "fekete@example.com", phone: "+36 70 555 1234" } }),
+        mk("dingi", addD(t, 15), 4, "Booking vendég", "paid", { source: "booking", ext_uid: "bk-demo-1", phone: "", email: "", total: 0, deposit: 0 }),
       ];
       const w = (wday) => { let d = t; while (pd(d).getDay() !== wday) d = addD(d, 1); return d; };
       D = {
@@ -753,11 +766,12 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
           return { ok: true, message: { add: "Befizetés rögzítve: " + money(b.amt) + " (bemutató).", del: "Befizetés törölve (bemutató).", edit: "Befizetés javítva (bemutató)." }[b.do], booking: x };
         }
         case "teendo": { const x = D.bookings.find((y) => y.id === b.id); x.todo = x.todo || {}; if (b.v) x.todo[b.k] = 1; else delete x.todo[b.k]; return { ok: true, message: b.v ? "Kipipálva (bemutató)." : "Pipa levéve (bemutató).", booking: x }; }
-        case "vendeg_adat": { const x = D.bookings.find((y) => y.id === b.id); ["name", "phone", "email", "lang", "adults", "children", "total", "tax", "deposit"].forEach((k) => { if (k in b) x[k] = b[k]; }); return { ok: true, message: "Elmentve (bemutató).", booking: x }; }
+        case "vendeg_adat": { const x = D.bookings.find((y) => y.id === b.id); ["name", "phone", "email", "lang", "adults", "children", "total", "tax", "deposit", "source"].forEach((k) => { if (k in b) x[k] = b[k]; }); return { ok: true, message: "Elmentve (bemutató).", booking: x }; }
         case "adatlap_olvas": {
-          const x = D.bookings.find((y) => y.id === b.id); if (!x.adat_ok) throw new Error("A vendég még nem töltötte ki az adatlapot.");
+          const x = D.bookings.find((y) => y.id === b.id); if (!x.adat_ok && !x.bill) throw new Error("A vendég még nem töltötte ki az adatlapot.");
+          if (!x.adat_ok) return { ok: true, at: Date.now() / 1000 - 86400, vendegem_hely: x.vendegem_hely, bill: x.bill, guests: [], vendegem_kesz: x.vendegem_kesz || 0, adat_del: "" };
           const nm = x.name.split(" ");
-          return { ok: true, at: Date.now() / 1000 - 86400 * 2, vendegem_hely: x.vendegem_hely, bill: x.bill,
+          return { ok: true, at: Date.now() / 1000 - 86400 * 2, vendegem_hely: x.vendegem_hely, bill: x.bill, vendegem_kesz: 0, adat_del: "",
             guests: [{ name: x.name, bplace: "Budapest", bdate: "1984-03-12", nat: "magyar", country: "Magyarország", zip: "1111", city: "Budapest", addr: "Minta utca 12.", doctype: "id", docno: "123456AB", child: 0 },
               { name: "Minta " + (nm[1] || "Anna"), bplace: "Szeged", bdate: "1986-07-02", nat: "magyar", country: "Magyarország", zip: "1111", city: "Budapest", addr: "Minta utca 12.", doctype: "pass", docno: "BE1234567", child: 0 }] };
         }
@@ -781,7 +795,7 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
   const aptOf = (id) => S().apartments.find((a) => a.id === id) || { name: id, color: "#0b2f5e", no: "?" };
   const active = (b) => BLOCKING.includes(b.status);
   const books = () => A.data.bookings;
-  const isExt = (b) => ["airbnb", "szallas", "egyeb"].includes(b.source);
+  const isExt = (b) => !!b.ext_uid && ["airbnb", "szallas", "booking", "egyeb"].includes(b.source);   /* naptárszinkronnal jött (a szerver is_ext() párja) */
   const who = (b) => b.status === "block" ? (b.label || "Zárolva") + (b.name ? " – " + b.name : "") : (b.name || "Vendég");
   const pax = (b) => (+b.adults || 0) + (+b.children || 0);
   const wasteOn = (d) => (A.waste ? A.waste.upcoming.filter((x) => x.date === d) : []);
@@ -794,7 +808,7 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
     };
   }
   const tag = (st) => `<span class="tag ${st}">${ST[st] || st}</span>`;
-  const srcTag = (b) => b.source && SRC[b.source] && b.source !== "web" ? `<span class="tag src">${SRC[b.source]}</span>` : "";
+  const srcTag = (b) => { const k = b.source && SRC[b.source] ? b.source : b.status === "block" && !isExt(b) ? "manual" : "web"; return `<span class="tag src s-${k}">${SRC[k]}</span>`; };
   const aptB = (id) => { const a = aptOf(id); return `<span class="apt-b" style="--ac:${a.color}" title="${esc(a.name)}">${esc(a.no)}</span>`; };
   const pendCount = () => (A.data ? books().filter((b) => b.status === "pending").length : 0);
   /* pénz: a szerver a kártyás (Barion) befizetést a paid_amt / paid_card mezőbe írja; a régebben kézzel véglegesített foglalásnál az előleg számít befizetettnek */
@@ -858,7 +872,7 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
   function todos(b) {
     const m = money2(b), t = b.todo || {}, st = b.status, L = [];
     if (b.offer_at || t.offer) L.push(["offer", "Ajánlat", !!b.accepted || ["approved", "paid"].includes(st), b.accepted ? "elfogadva" : "elküldve", 0]);
-    L.push(["adat", "Adatok", !!b.adat_ok || !!b.adat_del, b.adat_ok ? (b.adat_n || "") + " fő" : b.adat_del ? "törölve" : b.adat_sent && b.adat_sent.length ? "link elküldve" : "hiányzik", 0]);
+    L.push(["adat", "Adatok", !!b.adat_ok || !!b.adat_del || !!b.vendegem_kesz, b.adat_ok ? (b.adat_n || "") + " fő" : b.vendegem_kesz ? "VENDÉGEM-ben" : b.adat_del ? "törölve" : b.adat_sent && b.adat_sent.length ? "link elküldve" : "hiányzik", 0]);
     if (hasMoney(b)) L.push(["elo", "Előleg", st === "paid" || m.paid >= Math.max(1, +b.deposit || 0), m.paid ? money(m.paid) : "", 0]);
     if (hasMoney(b)) L.push(["inv_e", "Előlegszámla", !!t.inv_e, "", 1]);
     L.push(["vendegem", "VENDÉGEM", !!t.vendegem, "", 1]);
@@ -1190,9 +1204,13 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
       ${m.ifaDue ? `<div class="ifa">Ebből IFA: <b>${money(m.ifaDue)}</b> – <b>készpénzben</b> (SZÉP-kártyával nem fizethető)</div>` : m.tax ? `<div class="ifa ok">IFA (${money(m.tax)}) kifizetve</div>` : ""}` : `<div class="help">Ennél a foglalásnál még nincs ár. A „Vendég / ár szerkesztése” gombbal beírhatod (pl. a Szállás.hu-s árat).</div>`}
       ${m.ps.length ? `<div class="pays">${m.ps.map((p) => `<button type="button" class="payrow" ${p.id ? `data-pay="${p.id}"` : "disabled"}><span>${p.d ? esc(huS(p.d)) : "–"}</span><span>${esc(PM[p.m] || p.m)}${p.f === "ifa" ? ' <i class="tag due">IFA</i>' : ""}${p.n ? `<small>${esc(p.n)}</small>` : ""}</span><b>${money(p.amt)}</b></button>`).join("")}</div>` : `<div class="mut sm" style="margin-top:6px">Még nincs rögzített befizetés.</div>`}</div>` : "";
     /* vendégadatok */
-    const datHtml = showTodo ? `<div class="vk"><div class="vkh">${ico("list")}Vendégadatok <span class="tag ${b.adat_ok ? "paid" : "pending"}" style="margin-left:auto">${b.adat_ok ? "megérkezett · " + (b.adat_n || "") + " fő" : b.adat_del ? "törölve " + esc(huS(b.adat_del)) : "hiányzik"}</span></div>
-      <div class="mut sm">VENDÉGEM: <b>${esc(b.vendegem_hely || "")}</b>${b.adat_sent && b.adat_sent.length ? ` · link kiküldve ${b.adat_sent.length}×, utoljára ${esc(new Date(b.adat_sent[b.adat_sent.length - 1].t * 1000).toLocaleDateString("hu-HU"))}` : ""}</div>
-      <div class="big-acts" style="margin-top:8px">${b.adat_ok ? `<button type="button" class="btn ok" data-dat="open">${ico("list")}Adatok megnyitása</button>` : ""}<button type="button" class="btn line" data-dat="send">${ico("mail")}Link küldése e-mailben</button><button type="button" class="btn line" data-dat="copy">${ico("copy")}Link másolása</button></div></div>` : "";
+    const vals = [], hasDat = !!(b.adat_ok || b.bill || b.vendegem_kesz);
+    const datHtml = showTodo ? `<div class="vk" id="datBox"><div class="vkh">${ico("list")}Vendég és vendégadatok <span class="dtools"><button type="button" class="btn sm line" data-dt="print" title="Nyomtatás">${ico("print")}Nyomtatás</button><button type="button" class="btn sm line" data-dt="save" title="Mentés fájlba">${ico("save")}Mentés</button><button type="button" class="btn sm line" data-dt="fwd" title="Továbbítás">${ico("fwd")}Továbbítás</button></span></div>
+      ${cpRows([["Név", b.name], ["Telefon", b.phone], ["E-mail", b.email]], vals)}
+      <div class="vsub">Vendégadatlap <span class="tag ${b.adat_ok || b.vendegem_kesz ? "paid" : "pending"}">${b.adat_ok ? "megérkezett · " + (b.adat_n || "") + " fő" : b.vendegem_kesz ? "VENDÉGEM-ben kitöltve" : b.adat_del ? "törölve " + esc(huS(b.adat_del)) : "hiányzik"}</span></div>
+      <div class="mut sm">VENDÉGEM szálláshely: <b>${esc(b.vendegem_hely || "")}</b>${b.adat_sent && b.adat_sent.length ? ` · link kiküldve ${b.adat_sent.length}×, utoljára ${esc(new Date(b.adat_sent[b.adat_sent.length - 1].t * 1000).toLocaleDateString("hu-HU"))}` : ""}</div>
+      <div id="datIn">${hasDat ? `<div class="mut sm" style="padding:8px 0">Betöltés…</div>` : ""}</div>
+      <div class="big-acts" style="margin-top:8px"><button type="button" class="btn line" data-dat="send">${ico("mail")}Link küldése e-mailben</button><button type="button" class="btn line" data-dat="copy">${ico("copy")}Link másolása</button></div></div>` : "";
     /* számla-adatok */
     const invHtml = hasMoney(b) ? `<div class="vk"><div class="vkh">${ico("money")}Számla-adatok <span class="mut xs" style="margin-left:auto">kézi kiállításhoz</span></div><div class="big-acts">
       <button type="button" class="btn line" data-inv="e">Előlegszámla adatai${(b.todo || {}).inv_e ? " ✓" : ""}</button><button type="button" class="btn line" data-inv="v">Végszámla adatai${(b.todo || {}).inv_v ? " ✓" : ""}</button></div></div>` : "";
@@ -1201,15 +1219,16 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
       ${["pending", "approved"].includes(st) && b.checkout >= A.data.today ? waitInfo(b) : ""}
       ${b.accepted ? `<div class="wait" style="color:#1d7446">A vendég ${esc(new Date(b.accepted * 1000).toLocaleDateString("hu-HU"))}-n elfogadta az ajánlatot.</div>` : ""}
       ${acts.length ? `<div class="big-acts">${acts.map(([k, l, c, i]) => `<button class="btn ${c}" data-act="${k}">${ico(i)}${l}</button>`).join("")}</div>` : ""}
-      ${todoHtml}${payHtml}${datHtml}${invHtml}
+      ${datHtml}${todoHtml}${payHtml}${invHtml}
       <dl class="kv">
-        ${kv("Vendég", esc(who(b)))}
+        ${showTodo ? "" : kv("Vendég", esc(who(b)))}
+        ${kv("Honnan érkezett", srcTag(b) + (ext ? ` <span class="mut sm">naptárszinkronnal</span>` : ""))}
         ${kv("Érkezés", esc(wd(b.checkin)) + ", " + hu(b.checkin) + " " + esc(S().checkin) + "-tól")}
         ${kv("Távozás", esc(wd(b.checkout)) + ", " + hu(b.checkout) + " " + esc(S().checkout) + "-ig")}
         ${kv("Éjszakák", n)}
         ${st !== "block" || +b.adults ? kv("Létszám", `${+b.adults || 0} felnőtt${+b.children ? ", " + b.children + " gyermek" : ""}`) : ""}
-        ${kv("Telefon", b.phone ? `<a href="tel:${tel(b.phone)}">${esc(b.phone)}</a>` : "")}
-        ${kv("E-mail", b.email ? `<a href="mailto:${esc(b.email)}">${esc(b.email)}</a>` : "")}
+        ${showTodo ? "" : kv("Telefon", b.phone ? `<a href="tel:${tel(b.phone)}">${esc(b.phone)}</a>` : "")}
+        ${showTodo ? "" : kv("E-mail", b.email ? `<a href="mailto:${esc(b.email)}">${esc(b.email)}</a>` : "")}
         ${kv("Nyelv", b.lang && VKL[b.lang] ? esc(VKL[b.lang]) : "")}
         ${kv("Végösszeg", +b.total ? money(b.total) + (+b.tax ? ` <span class="mut sm">(ebből IFA ${money(b.tax)})</span>` : "") : "")}
         ${kv("Előleg", +b.deposit ? money(b.deposit) : "")}
@@ -1232,17 +1251,22 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
       ${(b.log || []).length ? `<div class="log"><b>Előzmények</b>${b.log.map((l) => `<span>${new Date(l.t * 1000).toLocaleString("hu-HU", { dateStyle: "short", timeStyle: "short" })} – ${esc(ST[l.s] || l.s)}${l.x ? ": " + esc(l.x) : ""}</span>`).join("")}</div>` : ""}`;
     sheet(esc(who(b)), html, (el, close) => {
       const reopen = () => { close(); detailSheet(b.id); };
+      let J = null;   /* a betöltött adatlap */
+      cpBind(el, vals);
+      if (showTodo && hasDat) api("adatlap_olvas", { id: b.id }).then((j) => { J = j; const x = $("#datIn", el); if (x) x.innerHTML = adatHtml(b, j, vals); })
+        .catch((er) => { const x = $("#datIn", el); if (x) x.innerHTML = `<div class="mut sm" style="padding:8px 0">${esc(er.message || "Az adatlap nem tölthető be.")}</div>`; });
       el.addEventListener("click", async (e) => {
+        const dtb = e.target.closest("[data-dt]");
+        if (dtb) return adatExport(b, J, dtb.dataset.dt);
         if (e.target.closest("[data-gev]")) return run(async () => { const j = await api("guest_ev_send", { id: b.id }); toast(j.message, !j.ok); close(); await loadAll(); render(); });
         const td = e.target.closest("[data-td]");
         if (td) return run(async () => { await vkSave("teendo", { id: b.id, k: td.dataset.td, v: +td.dataset.v }); reopen(); });
         const tdi = e.target.closest("[data-tdi]");
-        if (tdi) { const k = tdi.dataset.tdi; if (k === "adat") return b.adat_ok ? guestDataSheet(b) : toast("A vendég még nem töltötte ki – küldd el neki a linket (lent)."); if (k === "elo" || k === "hatralek") return payLogSheet(b, null, reopen); return; }
+        if (tdi) { const k = tdi.dataset.tdi; if (k === "adat") { const x = $("#datBox", el); if (x) x.scrollIntoView({ behavior: "smooth", block: "start" }); if (!hasDat) toast("A vendég még nem töltötte ki – küldd el neki a linket."); return; } if (k === "elo" || k === "hatralek") return payLogSheet(b, null, reopen); return; }
         const py = e.target.closest("[data-pay]");
         if (py) return payLogSheet(b, py.dataset.pay === "new" ? null : m.ps.find((p) => p.id === py.dataset.pay), reopen);
         const dt = e.target.closest("[data-dat]");
         if (dt) {
-          if (dt.dataset.dat === "open") return guestDataSheet(b);
           if (dt.dataset.dat === "copy") return copyTxt(b.adat_link);
           return sendLinkSheet(b, reopen);
         }
@@ -1279,21 +1303,55 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
       const del = $("#p_del", el); if (del) del.addEventListener("click", async () => { if (await confirmSheet("Befizetés törlése", `${money(p.amt)} – ${esc(PM[p.m] || p.m)} törlődik a naplóból.`, "Törlés", "bad")) go({ do: "del", pid: p.id }); });
     });
   }
-  /* a vendég által kitöltött adatlap – a VENDÉGEM sorrendjében, másolható sorokkal */
-  function guestDataSheet(b) {
-    run(async () => {
-      const j = await api("adatlap_olvas", { id: b.id }), vals = [];
-      const age = (bd) => { if (!bd) return ""; const a = pd(b.checkin), d = pd(bd); let y = a.getFullYear() - d.getFullYear(); if (a.getMonth() < d.getMonth() || (a.getMonth() === d.getMonth() && a.getDate() < d.getDate())) y--; return y; };
-      const html = `<div class="help">VENDÉGEM szálláshely: <b>${esc(j.vendegem_hely)}</b> · ${esc(aptOf(b.apt).name)} · ${esc(huS(b.checkin))} – ${esc(huS(b.checkout))}<br>Kitöltve: ${esc(new Date(j.at * 1000).toLocaleString("hu-HU", { dateStyle: "short", timeStyle: "short" }))} · az okmányadatok ${esc(S().adat_keep_days || 3)} nappal a távozás után magától törlődnek.</div>
-        ${j.guests.map((g, i) => `<div class="vk"><div class="vkh">${i + 1}. vendég ${g.child ? `<span class="tag pending">14 év alatti (${age(g.bdate)} év)</span>` : ""}</div>${cpRows([["Név", g.name], ["Születési hely", g.child ? "" : g.bplace], ["Születési dátum", g.bdate ? g.bdate.replace(/-/g, ".") + "." : ""], ["Állampolgárság", g.nat],
-          ["Lakóhely országa", g.child ? "" : g.country], ["Irányítószám", g.child ? "" : g.zip], ["Település", g.child ? "" : g.city], ["Utca, házszám", g.child ? "" : g.addr], ["Okmány típusa", g.child ? "" : DOCT[g.doctype] || g.doctype], ["Okmány száma", g.child ? "" : g.docno]], vals)}</div>`).join("")}
-        ${j.bill ? `<div class="vk"><div class="vkh">Számlázási adatok</div>${cpRows([["Számlázási név", j.bill.name], ["Cím", [j.bill.zip, j.bill.city, j.bill.addr].filter(Boolean).join(" ")], ["Ország", j.bill.country], ["E-mail", j.bill.email], ["Telefon", j.bill.phone]], vals)}</div>` : ""}
-        <div class="big-acts"><a class="btn line" href="https://vendegem.hu/" target="_blank" rel="noopener">${ico("link")}VENDÉGEM megnyitása</a><button type="button" class="btn ${(b.todo || {}).vendegem ? "line" : "ok"}" id="vg_ok">${ico("check")}${(b.todo || {}).vendegem ? "VENDÉGEM ✓ (levétel)" : "Felvettem a VENDÉGEM-be"}</button></div>`;
-      sheet("Vendégadatok – " + esc(who(b)), html, (el, close) => {
-        cpBind(el, vals);
-        $("#vg_ok", el).addEventListener("click", () => run(async () => { await vkSave("teendo", { id: b.id, k: "vendegem", v: (b.todo || {}).vendegem ? 0 : 1 }); close(); }));
-      });
-    });
+  /* a vendég által kitöltött adatlap – a VENDÉGEM sorrendjében, soronként másolható (a foglalás adatlapján jelenik meg) */
+  const gAge = (b, bd) => { if (!bd) return ""; const a = pd(b.checkin), d = pd(bd); let y = a.getFullYear() - d.getFullYear(); if (a.getMonth() < d.getMonth() || (a.getMonth() === d.getMonth() && a.getDate() < d.getDate())) y--; return y; };
+  const dotD = (v) => v ? v.replace(/-/g, ".") + "." : "";
+  /* szakaszok: [[cím, [[címke, érték], …]], …] – ugyanebből készül a képernyő, a nyomtatás, a mentés és a továbbítás */
+  function adatSections(b, j) {
+    const S2 = [["Foglalás", [["Azonosító", b.ref], ["Apartman", aptOf(b.apt).name], ["Érkezés", dotD(b.checkin)], ["Távozás", dotD(b.checkout)], ["Honnan érkezett", SRC[b.source] || SRC.web], ["VENDÉGEM szálláshely", b.vendegem_hely || ""]]],
+      ["Vendég", [["Név", b.name], ["Telefon", b.phone], ["E-mail", b.email], ["Létszám", `${+b.adults || 0} felnőtt${+b.children ? ", " + b.children + " gyermek" : ""}`]]]];
+    if (j) {
+      (j.guests || []).forEach((g, i) => S2.push([`${i + 1}. utas${g.child ? ` (14 év alatti, ${gAge(b, g.bdate)} éves)` : ""}`, [["Név", g.name], ["Születési hely", g.child ? "" : g.bplace], ["Születési dátum", dotD(g.bdate)], ["Állampolgárság", g.nat],
+        ["Lakóhely országa", g.child ? "" : g.country], ["Irányítószám", g.child ? "" : g.zip], ["Település", g.child ? "" : g.city], ["Utca, házszám", g.child ? "" : g.addr], ["Okmány típusa", g.child ? "" : DOCT[g.doctype] || g.doctype], ["Okmány száma", g.child ? "" : g.docno]]]));
+      if (j.bill) S2.push(["Számlázási adatok", [["Számlázási név", j.bill.name], ["Cím", [j.bill.zip, j.bill.city, j.bill.addr].filter(Boolean).join(" ")], ["Ország", j.bill.country], ["E-mail", j.bill.email], ["Telefon", j.bill.phone]]]);
+    }
+    return S2.map(([t, r]) => [t, r.filter((x) => x[1] !== "" && x[1] != null)]).filter((x) => x[1].length);
+  }
+  function adatHtml(b, j, vals) {
+    const kept = S().adat_keep_days || 3;
+    let h = j.vendegem_kesz ? `<div class="ifa ok">A vendég nyilatkozata szerint a VENDÉGEM online regisztrációt már kitöltötte (${esc(new Date(j.vendegem_kesz * 1000).toLocaleDateString("hu-HU"))}), ezért csak a számlázási adatait adta meg. Nézd meg a VENDÉGEM-ben, hogy ott van-e.</div>` : "";
+    h += adatSections(b, j).slice(2).map(([t, r]) => `<div class="vsub">${esc(t)}</div>${cpRows(r, vals)}`).join("");
+    if (!(j.guests || []).length && j.adat_del) h += `<div class="mut sm" style="margin-top:8px">Az utasok okmányadatai ${esc(huS(j.adat_del))}-n törlődtek (${kept} nappal a távozás után).</div>`;
+    if (j.at) h += `<div class="mut xs" style="margin-top:8px">Kitöltve: ${esc(new Date(j.at * 1000).toLocaleString("hu-HU", { dateStyle: "short", timeStyle: "short" }))}${(j.guests || []).length ? ` · az okmányadatok ${kept} nappal a távozás után magától törlődnek` : ""}</div>`;
+    h += `<div class="big-acts" style="margin-top:8px"><a class="btn line" href="https://vendegem.hu/" target="_blank" rel="noopener">${ico("link")}VENDÉGEM megnyitása</a><button type="button" class="btn ${(b.todo || {}).vendegem ? "line" : "ok"}" data-td="vendegem" data-v="${(b.todo || {}).vendegem ? 0 : 1}">${ico("check")}${(b.todo || {}).vendegem ? "VENDÉGEM ✓ (levétel)" : "Felvettem a VENDÉGEM-be"}</button></div>`;
+    return h;
+  }
+  /* nyomtatás / mentés fájlba / továbbítás – az egész adatlap */
+  function adatExport(b, j, how) {
+    const secs = adatSections(b, j), title = "Vendégadatlap – " + (b.name || b.ref) + " – " + b.ref;
+    const txt = title + "\n" + "Zephyr Apartmanház, " + (S().address || "") + "\n\n" + secs.map(([t, r]) => t.toUpperCase() + "\n" + r.map(([k, v]) => k + ": " + v).join("\n")).join("\n\n")
+      + (j && j.vendegem_kesz ? "\n\nA vendég nyilatkozata szerint a VENDÉGEM online regisztrációt már kitöltötte." : "") + "\n";
+    const body = `<h1>${esc(title)}</h1><div>Zephyr Apartmanház · ${esc(S().address || "")}</div>` + secs.map(([t, r]) => `<h2>${esc(t)}</h2><table>${r.map(([k, v]) => `<tr><td>${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`).join("")}</table>`).join("")
+      + (j && j.vendegem_kesz ? `<p>A vendég nyilatkozata szerint a VENDÉGEM online regisztrációt már kitöltötte.</p>` : "");
+    const fname = ("Vendegadatlap " + b.ref + " " + (b.name || "")).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9 _.-]/g, "").trim().replace(/\s+/g, "_") + ".html";
+    const page = `<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>body{font:16px/1.5 Arial,sans-serif;color:#111;max-width:760px;margin:24px auto;padding:0 16px}h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:20px 0 6px;border-bottom:1px solid #999}table{border-collapse:collapse;width:100%}td{padding:5px 8px;border-bottom:1px solid #ddd;vertical-align:top}td:first-child{width:38%;color:#444}</style></head><body>${body}</body></html>`;
+    if (!j && (b.adat_ok || b.bill || b.vendegem_kesz)) toast("Az adatlap még töltődik – most csak a foglalás és a vendég adatai mennek.");
+    if (how === "print") {
+      let pa = document.getElementById("printArea"); if (!pa) { pa = document.createElement("div"); pa.id = "printArea"; document.body.append(pa); }
+      pa.innerHTML = body; setTimeout(() => { window.print(); }, 50); return;
+    }
+    const file = (() => { try { return new File([page], fname, { type: "text/html" }); } catch (e) { return null; } })();
+    if (how === "save") {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([page], { type: "text/html" })); a.download = fname; document.body.append(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast("Mentve: " + fname); return;
+    }
+    /* továbbítás: a telefon megosztó menüje (e-mail, Üzenetek, WhatsApp…), ahol nincs, ott e-mail */
+    if (navigator.share) {
+      const d = file && navigator.canShare && navigator.canShare({ files: [file] }) ? { title, text: txt, files: [file] } : { title, text: txt };
+      navigator.share(d).catch((e) => { if (e && e.name !== "AbortError") location.href = "mailto:?subject=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(txt); });
+      return;
+    }
+    location.href = "mailto:?subject=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(txt);
   }
   /* az adatlap linkjének kiküldése (más e-mail címre / nyelven is) */
   function sendLinkSheet(b, done) {
@@ -1346,6 +1404,7 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
     const n = nightsOf(b.checkin, b.checkout);
     const html = `<div class="grid2"><label class="f"><span>Vendég neve</span><input id="g_name" value="${esc(b.name || "")}"></label><label class="f"><span>Telefon</span><input id="g_phone" type="tel" value="${esc(b.phone || "")}"></label></div>
       <div class="grid2" style="margin-top:10px"><label class="f"><span>E-mail</span><input id="g_email" type="email" value="${esc(b.email || "")}"></label><label class="f"><span>Nyelv</span><select id="g_lang">${Object.entries(VKL).map(([k, l]) => `<option value="${k}" ${(b.lang || "hu") === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label></div>
+      ${isExt(b) ? `<div class="help" style="margin-top:10px">Honnan érkezett: <b>${esc(SRC[b.source] || "")}</b> (naptárszinkron – nem írható át)</div>` : `<label class="f" style="margin-top:10px"><span>Honnan érkezett</span><select id="g_src">${["web", "szallas", "airbnb", "booking", "manual", "egyeb"].map((k) => `<option value="${k}" ${(b.source || "web") === k ? "selected" : ""}>${esc(SRC[k])}</option>`).join("")}</select></label>`}
       <div class="grid2" style="margin-top:10px"><label class="f"><span>Felnőtt</span><input id="g_ad" type="number" min="0" max="12" value="${+b.adults || 0}"></label><label class="f"><span>Gyermek</span><input id="g_ch" type="number" min="0" max="10" value="${+b.children || 0}"></label></div>
       <div class="grid2" style="margin-top:10px"><label class="f"><span>Végösszeg IFA-val (Ft)</span><input id="g_total" type="number" step="100" value="${+b.total || ""}"></label><label class="f"><span>Ebből IFA (Ft)</span><input id="g_tax" type="number" step="100" value="${+b.tax || ""}"></label></div>
       <label class="f" style="margin-top:10px"><span>Előleg (Ft)</span><input id="g_dep" type="number" step="100" value="${+b.deposit || ""}"></label>
@@ -1354,7 +1413,7 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
     sheet("Vendég / ár szerkesztése", html, (el, close) => {
       $("#g_ifa", el).addEventListener("click", () => { $("#g_tax", el).value = (+$("#g_ad", el).value || 0) * n * (+S().tax || 0); });
       $("#g_ok", el).addEventListener("click", () => run(async () => {
-        await vkSave("vendeg_adat", { id: b.id, name: $("#g_name", el).value, phone: $("#g_phone", el).value, email: $("#g_email", el).value.trim(), lang: $("#g_lang", el).value, adults: +$("#g_ad", el).value, children: +$("#g_ch", el).value, total: +$("#g_total", el).value || 0, tax: +$("#g_tax", el).value || 0, deposit: +$("#g_dep", el).value || 0 });
+        await vkSave("vendeg_adat", { id: b.id, name: $("#g_name", el).value, phone: $("#g_phone", el).value, email: $("#g_email", el).value.trim(), lang: $("#g_lang", el).value, adults: +$("#g_ad", el).value, children: +$("#g_ch", el).value, total: +$("#g_total", el).value || 0, tax: +$("#g_tax", el).value || 0, deposit: +$("#g_dep", el).value || 0, ...($("#g_src", el) ? { source: $("#g_src", el).value } : {}) });
         close(); if (done) done();
       }));
     });
@@ -1823,13 +1882,14 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
       ${txt("notify_email", "Új foglalásról ide jön értesítés", "", "email")}
       <button class="btn line sm" id="testMail" style="justify-self:start">${ico("mail")}Próba e-mail</button>
       <div class="help">A hulladék- és vendégfogadás-emlékeztető a <b>Hulladék</b> fülön állítható.</div>`);
-    h += sec("sync", "Naptárszinkron", "Szállás.hu, Airbnb, Google Naptár", `
+    h += sec("sync", "Naptárszinkron", "Szállás.hu, Airbnb, Booking.com, Google Naptár", `
       <p class="mut sm" style="margin:0"><b>Behozott naptárak</b> – a platformok iCal exportlinkje. A foglalásaik itt zárolják a napokat.</p>
       ${aps.filter((a) => +a.active).map((a) => `<div class="card" style="box-shadow:none;background:var(--soft)"><div class="row" style="margin-bottom:8px">${aptB(a.id)}<b>${esc(a.name)}</b></div><div class="stack">
-        ${[["szallas", "Szállás.hu"], ["airbnb", "Airbnb"], ["egyeb", "Egyéb"]].map(([k, l]) => `<label class="f"><span>${l} naptár linkje${((s.ical || {})[a.id] || {})[k] ? ` <button type="button" class="btn sm line" data-raw="${a.id}|${k}" style="margin-left:6px;padding:2px 8px">nyers .ics</button>` : ""}</span><input data-ical="${a.id}" data-src="${k}" value="${esc(((s.ical || {})[a.id] || {})[k] || "")}" placeholder="https://…"></label>`).join("")}</div>
+        ${[["szallas", "Szállás.hu"], ["airbnb", "Airbnb"], ["booking", "Booking.com"], ["egyeb", "Egyéb"]].map(([k, l]) => `<label class="f"><span>${l} naptár linkje${((s.ical || {})[a.id] || {})[k] ? ` <button type="button" class="btn sm line" data-raw="${a.id}|${k}" style="margin-left:6px;padding:2px 8px">nyers .ics</button>` : ""}</span><input data-ical="${a.id}" data-src="${k}" value="${esc(((s.ical || {})[a.id] || {})[k] || "")}" placeholder="https://…"></label>`).join("")}</div>
         ${links[a.id] ? `<p class="mut xs" style="margin:10px 0 6px"><b>Kiküldés</b> – ezt add meg a platformnál:</p>
         <div class="stack"><div class="copy"><input readonly value="${esc(links[a.id].szallas)}" id="lk_${a.id}_sz"><button class="btn sm line" data-copy="lk_${a.id}_sz">Szállás.hu</button></div>
-        <div class="copy"><input readonly value="${esc(links[a.id].airbnb)}" id="lk_${a.id}_ab"><button class="btn sm line" data-copy="lk_${a.id}_ab">Airbnb</button></div></div>` : ""}</div>`).join("")}
+        <div class="copy"><input readonly value="${esc(links[a.id].airbnb)}" id="lk_${a.id}_ab"><button class="btn sm line" data-copy="lk_${a.id}_ab">Airbnb</button></div>
+        ${links[a.id].booking ? `<div class="copy"><input readonly value="${esc(links[a.id].booking)}" id="lk_${a.id}_bk"><button class="btn sm line" data-copy="lk_${a.id}_bk">Booking.com</button></div>` : ""}</div>` : ""}</div>`).join("")}
       ${links.google ? `<div class="copy"><input readonly value="${esc(links.google)}" id="lk_g"><button class="btn sm line" data-copy="lk_g">Google (részletes)</button></div>` : ""}
       ${Object.keys(s.sync_log || {}).length ? `<div class="log">${Object.entries(s.sync_log).map(([k, l]) => `<span>${l.ok ? "✔" : "✖"} ${esc(k)}: ${esc(l.msg || "")}</span>`).join("")}</div>` : ""}
       <div class="row"><button class="btn line sm" id="syncNow">${ico("sync")}Szinkron most</button><label class="sw" style="padding:0"><input type="checkbox" data-s="regen_ical_key"><span><b>Új titkos kulcs mentéskor</b><small>a régi linkek megszűnnek</small></span></label></div>`);

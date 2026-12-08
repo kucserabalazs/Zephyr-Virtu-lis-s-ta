@@ -267,7 +267,7 @@ function clean_ml($v, $max = 1000) { $v = trim(preg_replace('/[\x00-\x09\x0B-\x1
 
 
 /* ---------------------------------------------------------------- iCal naptárszinkron (Airbnb, Szállás.hu, Google Naptár) */
-function ical_sources() { return array('airbnb' => 'Airbnb', 'szallas' => 'Szállás.hu', 'egyeb' => 'Egyéb naptár'); }
+function ical_sources() { return array('airbnb' => 'Airbnb', 'szallas' => 'Szállás.hu', 'booking' => 'Booking.com', 'egyeb' => 'Egyéb naptár'); }   /* új platform: ide + ical_classify + a két elsőbbségi sor */
 /* Dátum az iCal-ból (2026-11-06, a tulajdonos 10 pontos ellenőrzőlistája szerint):
    – egész napos (VALUE=DATE vagy 8 jegyű) dátum: SOHA nem alakítjuk időponttá / időzónává (különben a „ma” elcsúszhat);
    – időponttal (DATE-TIME): ha „Z” (UTC) vagy TZID van, a magyar helyi idő szerinti napot vesszük. */
@@ -325,6 +325,11 @@ function ical_classify($src, $e) {
         /* Szállás.hu: a tulajdonosi adminban zárolt nap (családtag, nem fizető vendég) név nélkül, üres vagy „Zárva/Not available” felirattal jön. */
         if (ext_closed_sum($e['summary'])) { return array('block', 'Szállás.hu: zárt nap (név nélkül)'); }
         return array('reserved', 'Szállás.hu: foglalás');
+    }
+    if ($src === 'booking') {
+        /* Booking.com: a naptára minden foglalt napot egyformán („CLOSED - Not available”) küld, a foglalást és a kézzel zárt napot nem
+           különbözteti meg – ezért biztonság kedvéért foglalásnak vesszük. Az első valódi Booking-naptárral ellenőrizni kell. */
+        return array('reserved', 'Booking.com: foglalt');
     }
     return array('block', 'Egyéb naptár: zárolt időszak');   /* pl. saját Google Naptár – nem vendégfoglalás */
 }
@@ -576,7 +581,7 @@ function sync_feed(&$db, $apt, $src, $url, $mock = null) {   /* $mock: tesztekhe
    Ha MINDKÉT oldalon valódi foglalás van ugyanarra a napra – az VALÓDI ÜTKÖZÉS (kettős foglalás) → riasztás.
    Elsőbbség (melyik adata az erősebb): Szállás.hu > Airbnb > egyéb naptár. */
 function ext_overlaps(&$db) {
-    $s = $db['settings']; $names = ical_sources(); $prio = array('szallas' => 0, 'airbnb' => 1, 'egyeb' => 2); $today = today(); $mails = array();
+    $s = $db['settings']; $names = ical_sources(); $prio = array('szallas' => 0, 'airbnb' => 1, 'booking' => 2, 'egyeb' => 3); $today = today(); $mails = array();
     $ix = array(); foreach ($db['bookings'] as $i => $b) { if (is_ext($b) && $b['checkout'] >= $today) { $ix[] = $i; } unset($db['bookings'][$i]['dup_of'], $db['bookings'][$i]['xconflict']); }
     foreach ($ix as $a) { foreach ($ix as $c) {
         if ($a >= $c) { continue; } $A = $db['bookings'][$a]; $C = $db['bookings'][$c];
@@ -603,7 +608,7 @@ function sync_all(&$db) {
     $old = (array) glob(ZB_DATA_DIR . '/presync-*.php'); sort($old); while (count($old) > 10) { @unlink(array_shift($old)); }
     foreach (apartments($db['settings']) as $apt => $a) {
         $feeds = isset($db['settings']['ical'][$apt]) && is_array($db['settings']['ical'][$apt]) ? $db['settings']['ical'][$apt] : array();
-        uksort($feeds, function ($a, $b) { $o = array('szallas' => 0, 'airbnb' => 1, 'egyeb' => 2); return (isset($o[$a]) ? $o[$a] : 9) - (isset($o[$b]) ? $o[$b] : 9); });   /* a Szállás.hu az elsődleges */
+        uksort($feeds, function ($a, $b) { $o = array('szallas' => 0, 'airbnb' => 1, 'booking' => 2, 'egyeb' => 3); return (isset($o[$a]) ? $o[$a] : 9) - (isset($o[$b]) ? $o[$b] : 9); });   /* a Szállás.hu az elsődleges */
         foreach ($feeds as $src => $url) {
             if (!isset(ical_sources()[$src]) || !preg_match('#^https?://#i', (string) $url)) { continue; }
             $r = sync_feed($db, $apt, $src, $url);
@@ -653,7 +658,7 @@ function api_self_url() {
 function ical_links($s) {
     $base = api_self_url() . '?r=ical&key=' . $s['ical_key'];
     $o = array();
-    foreach (apartments($s) as $apt => $a) { $o[$apt] = array('airbnb' => $base . '&apt=' . $apt . '&for=airbnb', 'szallas' => $base . '&apt=' . $apt . '&for=szallas', 'altalanos' => $base . '&apt=' . $apt); }
+    foreach (apartments($s) as $apt => $a) { $o[$apt] = array('airbnb' => $base . '&apt=' . $apt . '&for=airbnb', 'szallas' => $base . '&apt=' . $apt . '&for=szallas', 'booking' => $base . '&apt=' . $apt . '&for=booking', 'altalanos' => $base . '&apt=' . $apt); }
     $o['google'] = $base . '&apt=all&reszletes=1';
     return $o;
 }
