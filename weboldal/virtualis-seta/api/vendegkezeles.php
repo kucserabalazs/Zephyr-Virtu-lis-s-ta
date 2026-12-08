@@ -380,7 +380,7 @@ function vk_daily(&$db) {
         if (vk_mail_link($s, $b, $l, $stage !== 'r0')) {
             $sent[] = array('k' => $stage, 't' => time());
             $db['bookings'][$i]['adat_sent'] = $sent;
-            $db['bookings'][$i]['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'rendszer', 'x' => $stage === 'r0' ? 'Vendégadatlap linkje elküldve' : 'Emlékeztető: vendégadatlap');
+            $db['bookings'][$i]['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'rendszer', 'x' => $stage === 'r0' ? 'Vendégbejelentő lap linkje elküldve' : 'Emlékeztető: vendégbejelentő lap');
             $log[] = $b['ref'] . ': adatlap ' . ($stage === 'r0' ? 'elküldve' : 'emlékeztető');
         }
     }
@@ -460,10 +460,10 @@ function vk_route($r, $method, $P) {
                 else { $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'vendég', 'x' => 'Elfogadta az ajánlatot, de a napok közben foglaltak lettek – egyeztess vele'); }
             } else { $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'vendég', 'x' => 'Elfogadta az ajánlatot'); }
         }
-        $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'vendég', 'x' => $vg ? 'Vendégadatlap kitöltve: a VENDÉGEM regisztrációt a vendég nyilatkozata szerint már kitöltötte – csak számlázási adatok' : 'Vendégadatlap kitöltve (' . count($gs) . ' fő)');
+        $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'vendég', 'x' => $vg ? 'Vendégbejelentő lap kitöltve: a VENDÉGEM regisztrációt a vendég nyilatkozata szerint már kitöltötte – csak számlázási adatok' : 'Vendégbejelentő lap kitöltve (' . count($gs) . ' fő)');
         $db['bookings'][$i] = $b; db_save($db);
         send_mail($s, $s['notify_email'], ($offer ? 'Ajánlat elfogadva + vendégadatok – ' : 'Vendégadatok megérkeztek – ') . $b['ref'],
-            ($offer ? "A vendég elfogadta az árajánlatot. Hagyd jóvá az admin appban (Foglalások → Teendő).\n\n" : '') . ($req !== '' ? "SPECIÁLIS IGÉNY: " . $req . "\n\n" : '') . ($vg ? "A vendég nyilatkozata szerint a VENDÉGEM online regisztrációt már kitöltötte, ezért csak a számlázási adatait adta meg. Nézd meg a VENDÉGEM-ben, hogy ott van-e.\n\n" : "A vendég kitöltötte a vendégadatlapot (" . count($gs) . " fő). Az admin appban a foglalás adatlapján látod, a VENDÉGEM sorrendjében.\n\n") . summary($s, $b));
+            ($offer ? "A vendég elfogadta az árajánlatot. Hagyd jóvá az admin appban (Foglalások → Teendő).\n\n" : '') . ($req !== '' ? "SPECIÁLIS IGÉNY: " . $req . "\n\n" : '') . ($vg ? "A vendég nyilatkozata szerint a VENDÉGEM online regisztrációt már kitöltötte, ezért csak a számlázási adatait adta meg. Nézd meg a VENDÉGEM-ben, hogy ott van-e.\n\n" : "A vendég kitöltötte a vendégbejelentő lapot (" . count($gs) . " fő). Az admin appban a foglalás adatlapján látod, a VENDÉGEM sorrendjében.\n\n") . summary($s, $b));
         out(array('ok' => true));
 
     case 'penz':   /* tulajdonos: befizetési napló (add / edit / del) */
@@ -551,7 +551,7 @@ function vk_route($r, $method, $P) {
         $l = vk_lang(isset($P['lang']) ? $P['lang'] : ''); if ($l) { $b['lang'] = $l; } $l = vk_pick_lang($l, $b);
         if (!vk_mail_link($s, $b, $l, !empty($b['adat_sent']))) { fail('A szerver nem tudta elküldeni az e-mailt.'); }
         $sent = isset($b['adat_sent']) ? (array) $b['adat_sent'] : array(); $sent[] = array('k' => 'kezi', 't' => time()); $b['adat_sent'] = $sent;
-        $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'tulajdonos', 'x' => 'Vendégadatlap linkje elküldve: ' . $b['email'] . ' (' . $l . ')');
+        $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'tulajdonos', 'x' => 'Vendégbejelentő lap linkje elküldve: ' . $b['email'] . ' (' . $l . ')');
         $db['bookings'][$i] = $b; db_save($db);
         out(array('ok' => true, 'message' => 'Elküldve ide: ' . $b['email'] . ' (' . VK_LANG_NAMES[$l] . ').', 'booking' => public_booking($s, $b)));
 

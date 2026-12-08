@@ -1272,7 +1272,7 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
     const datHtml = showTodo ? `<div class="vk" id="datBox"><div class="vkh">${ico("list")}Vendég és vendégadatok <span class="dtools"><button type="button" class="btn sm line" data-dt="print" title="Nyomtatás">${ico("print")}Nyomtatás</button><button type="button" class="btn sm line" data-dt="save" title="Mentés fájlba">${ico("save")}Mentés</button><button type="button" class="btn sm line" data-dt="fwd" title="Továbbítás">${ico("fwd")}Továbbítás</button></span></div>
       ${cpRows([["Név", b.name], ["Telefon", b.phone], ["E-mail", b.email]], vals)}
       ${b.special ? `<div class="spec"><b>★ Speciális igény</b>${cpRows([["A vendég kérése", b.special]], vals)}</div>` : ""}
-      <div class="vsub">Vendégadatlap <span class="tag ${b.adat_ok || b.vendegem_kesz ? "paid" : "pending"}">${b.adat_ok ? "megérkezett · " + (b.adat_n || "") + " fő" : b.vendegem_kesz ? "VENDÉGEM-ben kitöltve" : b.adat_del ? "törölve " + esc(huS(b.adat_del)) : "hiányzik"}</span></div>
+      <div class="vsub">Vendégbejelentő lap <span class="tag ${b.adat_ok || b.vendegem_kesz ? "paid" : "pending"}">${b.adat_ok ? "megérkezett · " + (b.adat_n || "") + " fő" : b.vendegem_kesz ? "VENDÉGEM-ben kitöltve" : b.adat_del ? "törölve " + esc(huS(b.adat_del)) : "hiányzik"}</span></div>
       <div class="mut sm">VENDÉGEM szálláshely: <b>${esc(b.vendegem_hely || "")}</b>${b.adat_sent && b.adat_sent.length ? ` · link kiküldve ${b.adat_sent.length}×, utoljára ${esc(new Date(b.adat_sent[b.adat_sent.length - 1].t * 1000).toLocaleDateString("hu-HU"))}` : ""}</div>
       <div id="datIn">${hasDat ? `<div class="mut sm" style="padding:8px 0">Betöltés…</div>` : ""}</div>
       <div class="big-acts" style="margin-top:8px"><button type="button" class="btn line" data-dat="send">${ico("mail")}Link küldése e-mailben</button><button type="button" class="btn line" data-dat="copy">${ico("copy")}Link másolása</button></div></div>` : "";
@@ -1309,7 +1309,7 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
       </dl>
       ${showTodo ? `<button class="btn line" data-edit="1">${ico("list")}Vendég / ár szerkesztése</button>` : ""}
       ${b.phone || b.email ? `<div class="big-acts">${b.phone ? `<a class="btn ok" href="tel:${tel(b.phone)}">${ico("phone")}Hívás</a>` : ""}${b.email ? `<a class="btn line" href="mailto:${esc(b.email)}?subject=${encodeURIComponent("Zephyr Apartmanház – " + b.ref)}">${ico("mail")}E-mail</a>` : ""}${b.phone ? `<a class="btn line" href="sms:${tel(b.phone)}">${ico("mail")}SMS</a>` : ""}</div>` : ""}
-      ${ext && b.closed ? `<div class="help">Zárt nap a(z) ${esc(SRC[b.source])} felületén (pl. családtag vagy nem fizető vendég). A naptárszinkron ilyenkor név és adatok nélkül hozza – ez így rendben van, nem hiba és nem ütközés. A nap nálunk is foglalt. Ha szeretnéd, a + gombbal (Zárolás) ugyanerre a napra felírhatod a nevet is – ezt a rendszer engedi –, vagy ide írhatsz megjegyzést.</div>` : ext ? `<div class="help">Ez a foglalás a(z) ${esc(SRC[b.source])} oldaláról érkezett naptárszinkronnal – a dátumot ott lehet módosítani. A vendég nevét, elérhetőségét, létszámát és az árat itt beírhatod, és a vendégadatlap linkjét is elküldheted.</div>` : ""}
+      ${ext && b.closed ? `<div class="help">Zárt nap a(z) ${esc(SRC[b.source])} felületén (pl. családtag vagy nem fizető vendég). A naptárszinkron ilyenkor név és adatok nélkül hozza – ez így rendben van, nem hiba és nem ütközés. A nap nálunk is foglalt. Ha szeretnéd, a + gombbal (Zárolás) ugyanerre a napra felírhatod a nevet is – ezt a rendszer engedi –, vagy ide írhatsz megjegyzést.</div>` : ext ? `<div class="help">Ez a foglalás a(z) ${esc(SRC[b.source])} oldaláról érkezett naptárszinkronnal – a dátumot ott lehet módosítani. A vendég nevét, elérhetőségét, létszámát és az árat itt beírhatod, és a vendégbejelentő lap linkjét is elküldheted.</div>` : ""}
       ${!ext && b.email && !b.ev_optout && ["approved", "paid"].includes(st) && b.checkout >= A.data.today ? `<button class="btn line" data-gev="1">${ico("cal")}Programlevél küldése most</button>` : ""}
       <label class="f"><span>Saját megjegyzés (csak te látod)</span><textarea id="note" placeholder="pl. kulcsátadás 16 órakor, babaágy kell…">${esc(b.admin_note || "")}</textarea></label>
       <button class="btn line" data-act="note">${ico("check")}Megjegyzés mentése</button>
@@ -1395,12 +1395,12 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
   }
   /* nyomtatás / mentés fájlba / továbbítás – az egész adatlap */
   function adatExport(b, j, how) {
-    const secs = adatSections(b, j), title = "Vendégadatlap – " + (b.name || b.ref) + " – " + b.ref;
+    const secs = adatSections(b, j), title = "Vendégbejelentő lap – " + (b.name || b.ref) + " – " + b.ref;
     const txt = title + "\n" + "Zephyr Apartmanház, " + (S().address || "") + "\n\n" + secs.map(([t, r]) => t.toUpperCase() + "\n" + r.map(([k, v]) => k + ": " + v).join("\n")).join("\n\n")
       + (j && j.vendegem_kesz ? "\n\nA vendég nyilatkozata szerint a VENDÉGEM online regisztrációt már kitöltötte." : "") + "\n";
     const body = `<h1>${esc(title)}</h1><div>Zephyr Apartmanház · ${esc(S().address || "")}</div>` + secs.map(([t, r]) => `<h2>${esc(t)}</h2><table>${r.map(([k, v]) => `<tr><td>${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`).join("")}</table>`).join("")
       + (j && j.vendegem_kesz ? `<p>A vendég nyilatkozata szerint a VENDÉGEM online regisztrációt már kitöltötte.</p>` : "");
-    const fname = ("Vendegadatlap " + b.ref + " " + (b.name || "")).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9 _.-]/g, "").trim().replace(/\s+/g, "_") + ".html";
+    const fname = ("Vendegbejelento lap " + b.ref + " " + (b.name || "")).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9 _.-]/g, "").trim().replace(/\s+/g, "_") + ".html";
     const page = `<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>body{font:16px/1.5 Arial,sans-serif;color:#111;max-width:760px;margin:24px auto;padding:0 16px}h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:20px 0 6px;border-bottom:1px solid #999}table{border-collapse:collapse;width:100%}td{padding:5px 8px;border-bottom:1px solid #ddd;vertical-align:top}td:first-child{width:38%;color:#444}</style></head><body>${body}</body></html>`;
     if (!j && (b.adat_ok || b.bill || b.vendegem_kesz)) toast("Az adatlap még töltődik – most csak a foglalás és a vendég adatai mennek.");
     if (how === "print") {
@@ -1422,11 +1422,11 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
   }
   /* az adatlap linkjének kiküldése (más e-mail címre / nyelven is) */
   function sendLinkSheet(b, done) {
-    const html = `<p style="margin:0">A vendég e-mailben megkapja a saját vendégadatlapjának linkjét, a választott nyelven. Airbnb-s vendégnél inkább a „Link másolása” gombot használd, és tedd be az Airbnb üzenetébe.</p>
+    const html = `<p style="margin:0">A vendég e-mailben megkapja a saját vendégbejelentő lapjának linkjét, a választott nyelven. Airbnb-s vendégnél inkább a „Link másolása” gombot használd, és tedd be az Airbnb üzenetébe.</p>
       <label class="f"><span>E-mail cím</span><input id="l_em" type="email" value="${esc(b.email || "")}" placeholder="vendeg@pelda.hu"></label>
       <label class="f"><span>Nyelv</span><select id="l_lang">${Object.entries(VKL).map(([k, l]) => `<option value="${k}" ${(b.lang || "hu") === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
       <div class="big-acts"><button type="button" class="btn line" id="l_cp">${ico("copy")}Link másolása</button><button type="button" class="btn gold" id="l_go">${ico("mail")}Küldés</button></div>`;
-    sheet("Vendégadatlap küldése", html, (el, close) => {
+    sheet("Vendégbejelentő lap küldése", html, (el, close) => {
       $("#l_cp", el).addEventListener("click", () => copyTxt(b.adat_link + "&l=" + $("#l_lang", el).value));
       $("#l_go", el).addEventListener("click", () => run(async () => { await vkSave("adatlap_kuld", { id: b.id, email: $("#l_em", el).value.trim(), lang: $("#l_lang", el).value }); close(); if (done) done(); }));
     });
@@ -1456,7 +1456,7 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
       ["2. tétel", m.tax ? `Idegenforgalmi adó${fo ? ` – ${fo} fő × ${n} éj × ${S().tax} Ft` : ""}` : ""], ["2. tétel összege", m.tax || ""],
       ["Teljesítés dátuma", b.checkout], ["Fő fizetési mód", main ? PM[main[0]] || main[0] : ""], ["Megjegyzés", note],
     ];
-    const warn = !bill.name && !b.name ? `<div class="help" style="color:#a3261e">Hiányzik a vevő neve – a vendégadatlap kitöltése után itt lesz.</div>` : !bill.addr ? `<div class="help">A vevő címe még hiányzik (a vendégadatlap kitöltése után itt lesz).</div>` : "";
+    const warn = !bill.name && !b.name ? `<div class="help" style="color:#a3261e">Hiányzik a vevő neve – a vendégbejelentő lap kitöltése után itt lesz.</div>` : !bill.addr ? `<div class="help">A vevő címe még hiányzik (a vendégbejelentő lap kitöltése után itt lesz).</div>` : "";
     const key = kind === "e" ? "inv_e" : "inv_v", done0 = !!(b.todo || {})[key];
     const html = `${warn}${cpRows(rows.map(([k, v]) => [k, typeof v === "number" ? String(v) : v]), vals)}
       ${kind === "v" && m.due > 0 ? `<div class="help" style="color:#a3261e">Figyelem: még ${money(m.due)} hátralék van. A végszámlát a teljes összeg beérkezése után állítsd ki.</div>` : ""}
