@@ -103,7 +103,7 @@ h3.st .n { background: var(--sea); color: #fff; border-radius: 99px; padding: 3p
 .seg { display: inline-grid; grid-auto-flow: column; background: #e8e3d7; border-radius: 12px; padding: 3px; gap: 2px; }
 .seg button { all: unset; cursor: pointer; padding: 9px 16px; border-radius: 10px; font: 800 14px/1 var(--body); color: var(--mut); text-align: center; }
 .seg button.on { background: #fff; color: var(--sea); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
-.chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 2px 6px; }
 .chips::-webkit-scrollbar { display: none; }
 .chip { all: unset; cursor: pointer; white-space: nowrap; padding: 8px 14px; border-radius: 99px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); font: 700 13.5px/1 var(--body); color: var(--mut); display: inline-flex; gap: 6px; align-items: center; }
 .chip.on { background: var(--sea); color: #fff; box-shadow: none; }
@@ -413,23 +413,36 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
 @keyframes zxBob { 50% { transform: translateY(-2px) rotate(-4deg); } }
 .nav button.on svg { color: var(--sea); filter: drop-shadow(0 2px 4px rgba(201,162,90,.5)); }
 @media (min-width: 900px) { .nav button.on::before { top: 15px; left: -2px; width: 4px; height: 26px; background: var(--gold); animation: none; border-radius: 3px; } }
+/* foglalási teendők: várakozás, határidő, gyors gombok, beszedendő összeg */
+.wait { display: block; margin-top: 6px; font: 700 14px/1.3 var(--body); color: #8a4f00; }
+.wait.late { color: #a3261e; }
+.qa { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.qa .btn { min-height: 42px; }
+.kv .due { color: #a3261e; }
+.tag.due { background: #fff1dc; color: #8a4f00; }
+/* kis szürke szövegek: legalább 14 px */
+.sm { font-size: 14px; } .xs { font-size: 14px; }
+h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw small, .radio small, details.sec > summary small, .wkh .w small, .login-note { font-size: 14px; }
+.gcard .meta, .bk .l2 { font-size: 14px; }
+.tag { font-size: 12.5px; } .chip .c { font-size: 12.5px; }
 /* telefon: diszkréten nagyobb, kontrasztosabb betűk */
 @media (max-width: 899px) {
   :root { --mut: #46535f; }
   html, body { font-size: 16px; }
-  .sm { font-size: 14.5px; } .xs { font-size: 13.5px; }
-  .top .tt b { font-size: 20px; } .top .tt span { font-size: 13px; }
+  .sm { font-size: 15px; } .xs { font-size: 14px; }
+  .top .tt b { font-size: 20px; } .top .tt span { font-size: 14px; }
+  h2.vt small, .daybar .dn small, .f > span, details.sec > summary small, .wkh .w small, .wait { font-size: 14.5px; }
   .nav button { font-size: 12px; }
   h3.st { font-size: 14px; } h3.st .n { font-size: 12px; }
   .alert b { font-size: 16.5px; }
-  .gcard .nm, .bk .nm { font-size: 17px; } .gcard .meta, .bk .l2 { font-size: 14px; }
-  .stat span { font-size: 12px; } .empty { font-size: 15px; }
-  .sw b { font-size: 15.5px; } .sw small, .radio small, .f .hint, .help, .log, .legend { font-size: 13.5px; }
+  .gcard .nm, .bk .nm { font-size: 17px; } .gcard .meta, .bk .l2 { font-size: 15px; }
+  .stat span { font-size: 12.5px; } .empty { font-size: 15px; }
+  .sw b { font-size: 15.5px; } .sw small, .radio small, .f .hint, .help, .log, .legend { font-size: 14.5px; }
   .btn { font-size: 15.5px; } .btn.sm { font-size: 14.5px; }
   .cal .hd { font-size: 12.5px; } .cal .nm { font-size: 14px; } .bar { font-size: 13px; }
   .kv { font-size: 15px; } .wkh .w { font-size: 15px; } .wkh .w small { font-size: 13px; } .mv { font-size: 15px; }
   .up .u .w { font-size: 13px; } .datelist span { font-size: 14px; }
-  details.sec > summary { font-size: 16.5px; } details.sec > summary small { font-size: 13.5px; }
+  details.sec > summary { font-size: 16.5px; } details.sec > summary small { font-size: 14.5px; }
   .toast { font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) { .alert .zx-truck, .gcard::after, .bk::after, .nav button.on::before { animation: none; } .alert .zx-truck { left: auto; right: 10px; } }
@@ -598,8 +611,8 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
   async function run(fn) { try { return await fn(); } catch (e) { toast(e.message, true); } }
 
   async function loadAll() {
-    const [d, w] = await Promise.all([api("bookings"), api("waste").catch(() => null)]);
-    A.data = d; A.waste = w;
+    const [d, w, p] = await Promise.all([api("bookings"), api("waste").catch(() => null), api("fizetesek").catch(() => null)]);
+    A.data = d; A.waste = w; if (p && p.payments) A.pay = p;
     if (!A.day) A.day = d.today;
     if (!A.month) A.month = d.today.slice(0, 7);
   }
@@ -618,19 +631,19 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
       const B = [
         mk("korvett", addD(t, -3), 3, "Kovács Anna", "paid", { adults: 2, children: 2 }),
         mk("korvett", t, 4, "Nagy Péter", "paid"),
-        mk("dingi", addD(t, -1), 5, "Szabó Eszter", "paid"),
-        mk("fregatt", addD(t, 1), 3, "Tóth Gábor", "approved", { children: 1 }),
-        mk("kaloz", addD(t, 2), 2, "Horváth Lilla", "pending"),
+        mk("dingi", addD(t, -1), 5, "Szabó Eszter", "paid", { paid_amt: 150000, paid_card: 150000 }),
+        mk("fregatt", addD(t, 1), 3, "Tóth Gábor", "approved", { children: 1, log: [{ t: Date.now() / 1000 - 86400 * 2, s: "pending", u: "vendég", x: "Foglalási kérés" }, { t: Date.now() / 1000 - 86400, s: "approved", u: "tulajdonos", x: "Jóváhagyva" }] }),
+        mk("kaloz", addD(t, 2), 2, "Horváth Lilla", "pending", { created: Date.now() / 1000 - 86400 * 2 }),
         mk("schooner", addD(t, -2), 2, "Molnár család", "paid", { source: "szallas", phone: "", email: "" }),
         mk("schooner", t, 6, "Airbnb vendég", "paid", { source: "airbnb", phone: "", email: "", total: 0, deposit: 0 }),
-        mk("fregatt", addD(t, 5), 4, "Varga Bence", "paid"),
+        mk("fregatt", addD(t, 5), 4, "Varga Bence", "paid", { paid_amt: 36000, paid_card: 36000 }),
         mk("kaloz", addD(t, 6), 3, "", "block", { label: "Karbantartás", name: "", phone: "", email: "", total: 0, source: "manual" }),
         mk("dingi", addD(t, 9), 2, "Kiss Réka", "pending"),
       ];
       const w = (wday) => { let d = t; while (pd(d).getDay() !== wday) d = addD(d, 1); return d; };
       D = {
         today: t, warnings: [], initial: false,
-        settings: { apartments: apts, seasons, price_rules: [], tax: 600, deposit_pct: 30, min_nights: 2, max_nights: 30, lead_days: 1, horizon_days: 400, season_from: "05-15", season_to: "10-15", weekend_pct: 0, checkin: "14:00", checkout: "10:00", phone: "+36 20 536 3120", email: "kucserabalazs79@gmail.com", notify_email: "kucserabalazs79@gmail.com", address: "8621 Zamárdi, Gáspár András utca 58.", bank_holder: "", bank_name: "", bank_account: "", bank_iban: "", bank_swift: "", bank_address: "", szep_otp: "SZK/2022/002754", szep_mbh: "S14598", szep_kh: "84059114", ntak: "MA22033593 / MA22033128", pending_days: 3, pay_days: 5, rules_url: "", privacy_url: "", prices_checked: 1, ical: {}, ical_key: "demo", sync_log: {}, remind_hour: 18, remind_waste: 1, guest_mode: "day", week_day: 0, remind_email: "", guest_ev: 1, guest_ev_days: 7, guest_ev_approved: 0, guest_ev_bike_km: 25, ferry_url: "https://bahart.hu/" },
+        settings: { apartments: apts, seasons, price_rules: [], tax: 600, deposit_pct: 30, min_nights: 2, max_nights: 30, lead_days: 1, horizon_days: 400, season_from: "05-15", season_to: "10-15", weekend_pct: 0, checkin: "15:00", checkout: "10:00", phone: "+36 20 536 3120", email: "kucserabalazs79@gmail.com", notify_email: "kucserabalazs79@gmail.com", address: "8621 Zamárdi, Gáspár András utca 58.", bank_holder: "", bank_name: "", bank_account: "", bank_iban: "", bank_swift: "", bank_address: "", szep_otp: "SZK/2022/002754", szep_mbh: "S14598", szep_kh: "84059114", ntak: "MA22033593 / MA22033128", pending_days: 3, pay_days: 5, rules_url: "", privacy_url: "", prices_checked: 1, ical: {}, ical_key: "demo", sync_log: {}, remind_hour: 18, remind_waste: 1, guest_mode: "day", week_day: 0, remind_email: "", guest_ev: 1, guest_ev_days: 7, guest_ev_approved: 0, guest_ev_bike_km: 25, ferry_url: "https://bahart.hu/" },
         bookings: B, ical_links: {},
         waste: [
           { id: "a1", name: "Kommunális hulladék", kind: "weekly", weekday: pd(addD(t, 1)).getDay(), nth: 1, start: t, season_from: "", season_to: "", dates: [], skip: [], note: "Reggel 6 óráig legyen kint.", color: "#5b6b7a", active: 1 },
@@ -696,6 +709,7 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
           if (b.do === "delete") { D.bookings.splice(i, 1); return { ok: true, message: "Véglegesen törölve." }; }
           if (b.do === "note") { x.admin_note = b.reason; return { ok: true, message: "Megjegyzés elmentve.", booking: x }; }
           x.status = { approve: "approved", paid: "paid", reject: "rejected", cancel: "cancelled", resend: x.status }[b.do];
+          if (b.do === "paid" && x.paid_amt == null) x.paid_amt = +x.deposit || 0;
           x.log.push({ t: Date.now() / 1000, s: x.status, u: "tulajdonos", x: ST[x.status] });
           return { ok: true, message: "Kész (bemutató mód – a vendég nem kap e-mailt).", booking: x };
         }
@@ -737,6 +751,50 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
   const srcTag = (b) => b.source && SRC[b.source] && b.source !== "web" ? `<span class="tag src">${SRC[b.source]}</span>` : "";
   const aptB = (id) => { const a = aptOf(id); return `<span class="apt-b" style="--ac:${a.color}" title="${esc(a.name)}">${esc(a.no)}</span>`; };
   const pendCount = () => (A.data ? books().filter((b) => b.status === "pending").length : 0);
+  /* pénz: a szerver a kártyás (Barion) befizetést a paid_amt / paid_card mezőbe írja; a régebben kézzel véglegesített foglalásnál az előleg számít befizetettnek */
+  const paidAmt = (b) => (b.paid_amt != null ? +b.paid_amt || 0 : b.status === "paid" ? +b.deposit || 0 : 0);
+  const dueAmt = (b) => Math.max(0, (+b.total || 0) - paidAmt(b));
+  const hasMoney = (b) => !isExt(b) && b.status !== "block" && +b.total > 0;
+  function payTag(b) {
+    if (b.status !== "paid" || !hasMoney(b)) return "";
+    const p = paidAmt(b), d = dueAmt(b);
+    if (d <= 0) return `<span class="tag paid">Teljesen fizetve</span>`;
+    return p > 0 ? `<span class="tag paid">Előleg fizetve · hátralék ${money(d)}</span>` : `<span class="tag approved">Érkezéskor fizet: ${money(d)}</span>`;
+  }
+  const stTag = (b) => (b.status === "paid" && hasMoney(b) ? payTag(b) : tag(b.status));
+  const tsYmd = (t) => ymd(new Date(t * 1000));
+  const lastLog = (b, s) => { const l = (b.log || []).filter((x) => x.s === s).pop(); return l ? +l.t : 0; };
+  /* Teendő: mióta vár a kérés, és meddig él (jóváhagyásra várónál a magától lejárás, előlegre várónál a vendégnek küldött fizetési határidő) */
+  function waitInfo(b) {
+    const now = Date.now() / 1000, t = A.data.today;
+    const ago = (x) => { const d = Math.floor((now - x) / 86400); return d < 1 ? "ma" : d + " napja"; };
+    if (b.status === "pending" && b.created) {
+      const exp = tsYmd(+b.created + Math.max(1, +S().pending_days || 3) * 86400);
+      return `<span class="wait">Kérés ${ago(+b.created)} érkezett · magától lejár: ${huS(exp)}</span>`;
+    }
+    if (b.status === "approved") {
+      const at = lastLog(b, "approved"); if (!at) return "";
+      const dl = tsYmd(at + Math.max(1, +S().pay_days || 5) * 86400);
+      return `<span class="wait ${dl < t ? "late" : ""}">Jóváhagyva ${ago(at)} · fizetési határidő: ${huS(dl)}${dl < t ? " – lejárt" : ""}</span>`;
+    }
+    return "";
+  }
+  /* ár a beállítások szerint – ugyanaz a számítás, mint a szerveren (api/index.php: price_for, quote) */
+  const mdIn = (md, f, t) => (f <= t ? md >= f && md <= t : md >= f || md <= t);
+  function priceFor(apt, d) {
+    const s = S(), a = s.apartments.find((x) => x.id === apt); if (!a) return 0;
+    let p = +a.price || 0; const md = d.slice(5);
+    (s.seasons || []).forEach((se) => { if (se.from && se.to && mdIn(md, se.from, se.to) && se.prices && +se.prices[apt]) p = +se.prices[apt]; });
+    (s.price_rules || []).forEach((r) => { if (!r.from || !r.to || !+r.price) return; if (r.apt !== "all" && r.apt !== apt) return; if (d >= r.from && d <= r.to) p = +r.price; });
+    const w = pd(d).getDay(); if (+s.weekend_pct && (w === 5 || w === 6)) p = Math.round((p * (1 + s.weekend_pct / 100)) / 500) * 500;
+    return p;
+  }
+  function quoteJs(apt, ci, co, adults) {
+    let sum = 0; for (let d = ci; d < co; d = addD(d, 1)) sum += priceFor(apt, d);
+    const tax = (+adults || 1) * nightsOf(ci, co) * (+S().tax || 0), total = sum + tax;
+    return { total, tax, deposit: Math.round((total * (+S().deposit_pct || 0)) / 100 / 100) * 100 };
+  }
+  const invDrafts = () => (A.pay && A.pay.payments ? A.pay.payments.filter((x) => x.invoice && x.invoice.state === "draft").length : 0);
 
   /* ==========================================================================
      Belépés
@@ -805,7 +863,7 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
       </header>
       <nav class="nav" id="nav">
         ${VIEWS.map(([k, l, i]) => `<button type="button" data-v="${k}" class="${["prog", "beall"].includes(k) ? "nav-more-only" : ""}">${ico(i)}<span>${l}</span>${k === "fog" ? `<span class="dot" id="pendDot" hidden></span>` : ""}</button>`).join("")}
-        <button type="button" class="nav-more" data-more="1">${ico("more")}<span>Több</span></button>
+        <button type="button" class="nav-more" data-more="1">${ico("more")}<span>Több</span><span class="dot" id="invDot" hidden></span></button>
       </nav>
       <main id="main"></main>
       <button class="fab" id="fab" aria-label="Új foglalás vagy zárolás">${ico("plus")}</button>
@@ -821,7 +879,7 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
   function moreSheet() {
     sheet("Továbbiak", `<div class="stack">
       <button class="btn line block" data-g="prog" style="justify-content:flex-start">${ico("star")}Programok, rendezvények</button>
-      <button class="btn line block" data-g="fiz" style="justify-content:flex-start">${ico("money")}Online fizetések, számlák</button>
+      <button class="btn line block" data-g="fiz" style="justify-content:flex-start">${ico("money")}Online fizetések, számlák${invDrafts() ? ` <span class="tag due" style="margin-left:auto">${invDrafts()} számla vár</span>` : ""}</button>
       <button class="btn line block" data-g="beall" style="justify-content:flex-start">${ico("gear")}Beállítások, árak</button>
       <button class="btn line block" data-g="new" style="justify-content:flex-start">${ico("plus")}Új foglalás / zárolás</button>
       <a class="btn line block" href="../uj/" target="_blank" rel="noopener" style="justify-content:flex-start">${ico("link")}Weboldal megnyitása</a>
@@ -844,6 +902,7 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
     $$("#nav button[data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === A.view));
     const more = $("#nav .nav-more"); if (more) more.classList.toggle("on", ["prog", "beall", "fiz"].includes(A.view));
     const pc = pendCount(), dot = $("#pendDot"); if (dot) { dot.hidden = !pc; dot.textContent = pc; }
+    const ic = invDrafts(), idot = $("#invDot"); if (idot) { idot.hidden = !ic; idot.textContent = ic; }
     const t = A.data.today; $("#topSub").textContent = wd(t) + ", " + huS(t); topScene();
     $("#fab").hidden = !["ma", "fog", "nap"].includes(A.view);
     const m = $("#main");
@@ -887,6 +946,8 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
     if (wt.length) h += `<div class="alert waste today">${ZX_TRUCK}${ico("bin")}<div><b>Ma viszik: ${wt.map((x) => esc(x.name)).join(", ")}</b><span class="sm">Ha még nincs kint, most tedd ki; elszállítás után vidd vissza a kukát.</span></div></div>`;
     const pc = pendCount();
     if (pc) h += `<div class="alert pend">${ico("bell")}<div><b>${pc} foglalási kérés vár jóváhagyásra</b><div class="acts"><button class="btn sm gold" data-go="fog-todo">Megnézem</button></div></div></div>`;
+    const ic = invDrafts();
+    if (ic) h += `<div class="alert pend">${ico("money")}<div><b>${ic} számla vár kiállításra</b><span class="sm">Online fizetés érkezett – a számlát a te jóváhagyásod után állítja ki a Számlázz.hu.</span><div class="acts"><button class="btn sm gold" data-go="fiz">Megnézem</button></div></div></div>`;
     const sys = (A.data.initial ? ["Még az ideiglenes jelszóval vagy belépve – változtasd meg a Beállítások → Jelszó részben."] : []).concat(A.data.warnings || []);
     const conflict = sys.filter((w) => /^ÜTKÖZÉS/.test(w));
     conflict.forEach((w) => { h += `<div class="alert warn">${ico("alert")}<div class="sm"><b>Ütközés!</b>${esc(w.replace(/^ÜTKÖZÉS:\s*/, ""))}</div></div>`; });
@@ -903,7 +964,7 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
     return `<div class="gcard" style="--ac:${a.color}" data-open="${b.id}">
       ${aptB(b.apt)}
       <div style="min-width:0"><div class="nm">${esc(who(b))}</div><div class="meta"><span>${esc(a.name)}</span>${meta.map((m) => `<span>${esc(m)}</span>`).join("")}</div>
-        <div class="row" style="gap:6px;margin-top:6px">${b.status !== "paid" ? tag(b.status) : ""}${srcTag(b)}${b.admin_note ? `<span class="tag block">📝 megjegyzés</span>` : ""}</div></div>
+        <div class="row" style="gap:6px;margin-top:6px">${b.status !== "paid" ? tag(b.status) : ""}${kind === "arr" && hasMoney(b) && ["approved", "paid"].includes(b.status) ? (dueAmt(b) > 0 ? `<span class="tag due">Beszedendő: ${money(dueAmt(b))}</span>` : `<span class="tag paid">Kifizetve</span>`) : ""}${srcTag(b)}${b.admin_note ? `<span class="tag block">📝 megjegyzés</span>` : ""}</div></div>
       <div class="acts">${b.phone ? `<a class="call" href="tel:${tel(b.phone)}" aria-label="Hívás" data-stop="1">${ico("phone")}</a>` : ""}${b.email && !b.phone ? `<a class="call mail" href="mailto:${esc(b.email)}" aria-label="E-mail" data-stop="1">${ico("mail")}</a>` : ""}</div>
     </div>`;
   }
@@ -928,6 +989,7 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
       else if (b.dataset.open) detailSheet(b.dataset.open);
       else if (b.dataset.day) { A.day = b.dataset.day; A.mode = "day"; store.set("zadm-mode", "day"); render(); scrollTo(0, 0); }
       else if (b.dataset.go === "beall") go("beall");
+      else if (b.dataset.go === "fiz") go("fiz");
       else if (b.dataset.go) { A.filter = "todo"; go("fog"); }
     };
   }
@@ -1006,6 +1068,8 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
     qi.addEventListener("input", () => { A.q = qi.value; const pos = qi.selectionStart; viewList(m); const n = $("#q", m); n.focus(); n.setSelectionRange(pos, pos); });
     m.onclick = (e) => {
       const f = e.target.closest("[data-f]"); if (f) { A.filter = f.dataset.f; viewList(m); return; }
+      const qa = e.target.closest("[data-qa]");
+      if (qa) { const b = books().find((x) => x.id === qa.dataset.id); if (b) bookingAct(b, qa.dataset.qa); return; }
       const o = e.target.closest("[data-open]"); if (o) detailSheet(o.dataset.open);
     };
   }
@@ -1014,8 +1078,10 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
     const dim = ["rejected", "cancelled", "expired"].includes(b.status) || b.checkout < t;
     return `<div class="bk ${dim ? "dim" : ""}" style="--ac:${a.color}" data-open="${b.id}">
       <div class="dt"><b>${d.getDate()}</b><span>${HU_MS[d.getMonth()]}</span></div>
-      <div style="min-width:0"><div class="l1">${aptB(b.apt)}<span class="nm">${esc(who(b))}</span>${tag(b.status)}${srcTag(b)}</div>
-        <div class="l2"><span>${esc(a.name)}</span><span>${huS(b.checkin)} – ${huS(b.checkout)} · ${n} éj</span>${b.status !== "block" ? `<span>${pax(b)} fő</span>` : ""}${+b.total ? `<span>${money(b.total)}</span>` : ""}<span>${esc(b.ref)}</span></div></div>
+      <div style="min-width:0"><div class="l1">${aptB(b.apt)}<span class="nm">${esc(who(b))}</span>${stTag(b)}${srcTag(b)}</div>
+        <div class="l2"><span>${esc(a.name)}</span><span>${huS(b.checkin)} – ${huS(b.checkout)} · ${n} éj</span>${b.status !== "block" ? `<span>${pax(b)} fő</span>` : ""}${+b.total ? `<span>${money(b.total)}</span>` : ""}<span>${esc(b.ref)}</span></div>
+        ${b.checkout >= t ? waitInfo(b) : ""}
+        ${b.status === "pending" && !isExt(b) && b.checkout >= t ? `<div class="qa"><button type="button" class="btn sm ok" data-qa="approve" data-id="${b.id}">${ico("check")}Jóváhagyás</button><button type="button" class="btn sm bad" data-qa="reject" data-id="${b.id}">${ico("x")}Elutasítás</button></div>` : ""}</div>
     </div>`;
   }
   function detailSheet(id) {
@@ -1031,7 +1097,9 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
     } else acts.push(["delete", "Eltávolítás a naptárból", "bad", "x"]);
     const kv = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : "";
     const html = `
-      <div class="row">${aptB(b.apt)}<b style="font-size:17px">${esc(a.name)}</b>${tag(st)}${srcTag(b)}</div>
+      <div class="row">${aptB(b.apt)}<b style="font-size:17px">${esc(a.name)}</b>${stTag(b)}${srcTag(b)}</div>
+      ${["pending", "approved"].includes(st) && b.checkout >= A.data.today ? waitInfo(b) : ""}
+      ${acts.length ? `<div class="big-acts">${acts.map(([k, l, c, i]) => `<button class="btn ${c}" data-act="${k}">${ico(i)}${l}</button>`).join("")}</div>` : ""}
       <dl class="kv">
         ${kv("Vendég", esc(who(b)))}
         ${kv("Érkezés", esc(wd(b.checkin)) + ", " + hu(b.checkin) + " " + esc(S().checkin) + "-tól")}
@@ -1042,6 +1110,8 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
         ${kv("E-mail", b.email ? `<a href="mailto:${esc(b.email)}">${esc(b.email)}</a>` : "")}
         ${kv("Végösszeg", +b.total ? money(b.total) + (+b.tax ? ` <span class="mut sm">(ebből IFA ${money(b.tax)})</span>` : "") : "")}
         ${kv("Előleg", +b.deposit ? money(b.deposit) : "")}
+        ${hasMoney(b) && ["approved", "paid"].includes(st) ? kv("Befizetve", `<b>${money(paidAmt(b))}</b>${+b.paid_card ? ` <span class="tag approved">💳 kártyával ${money(b.paid_card)}</span>` : ""}`) : ""}
+        ${hasMoney(b) && ["approved", "paid"].includes(st) ? kv("Érkezéskor fizetendő", dueAmt(b) > 0 ? `<b class="due">${money(dueAmt(b))}</b>` : `<b style="color:#1d7446">0 Ft – teljesen fizetve</b>`) : ""}
         ${b.discount ? kv("Kedvezmény", "-" + money(b.discount) + ` (${b.discount_pct}%)`) : ""}
         ${kv("Születési hely, idő", [b.birth_place, b.birth_date].filter(Boolean).map(esc).join(", "))}
         ${kv("Okmány", esc(b.id_doc))}
@@ -1054,7 +1124,6 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
       ${b.phone || b.email ? `<div class="big-acts">${b.phone ? `<a class="btn ok" href="tel:${tel(b.phone)}">${ico("phone")}Hívás</a>` : ""}${b.email ? `<a class="btn line" href="mailto:${esc(b.email)}?subject=${encodeURIComponent("Zephyr Apartmanház – " + b.ref)}">${ico("mail")}E-mail</a>` : ""}${b.phone ? `<a class="btn line" href="sms:${tel(b.phone)}">${ico("mail")}SMS</a>` : ""}</div>` : ""}
       ${ext && b.closed ? `<div class="help">Zárt nap a(z) ${esc(SRC[b.source])} felületén (pl. családtag vagy nem fizető vendég). A naptárszinkron ilyenkor név és adatok nélkül hozza – ez így rendben van, nem hiba és nem ütközés. A nap nálunk is foglalt. Ha szeretnéd, a + gombbal (Zárolás) ugyanerre a napra felírhatod a nevet is – ezt a rendszer engedi –, vagy ide írhatsz megjegyzést.</div>` : ext ? `<div class="help">Ez a foglalás a(z) ${esc(SRC[b.source])} oldaláról érkezett naptárszinkronnal – módosítani ott lehet. Itt megjegyzést írhatsz hozzá.</div>` : ""}
       ${!ext && b.email && !b.ev_optout && ["approved", "paid"].includes(st) && b.checkout >= A.data.today ? `<button class="btn line" data-gev="1">${ico("cal")}Programlevél küldése most</button>` : ""}
-      ${acts.length ? `<div class="big-acts">${acts.map(([k, l, c, i]) => `<button class="btn ${c}" data-act="${k}">${ico(i)}${l}</button>`).join("")}</div>` : ""}
       <label class="f"><span>Saját megjegyzés (csak te látod)</span><textarea id="note" placeholder="pl. kulcsátadás 16 órakor, babaágy kell…">${esc(b.admin_note || "")}</textarea></label>
       <button class="btn line" data-act="note">${ico("check")}Megjegyzés mentése</button>
       ${(b.log || []).length ? `<div class="log"><b>Előzmények</b>${b.log.map((l) => `<span>${new Date(l.t * 1000).toLocaleString("hu-HU", { dateStyle: "short", timeStyle: "short" })} – ${esc(ST[l.s] || l.s)}${l.x ? ": " + esc(l.x) : ""}</span>`).join("")}</div>` : ""}`;
@@ -1062,8 +1131,15 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
       el.addEventListener("click", async (e) => {
         if (e.target.closest("[data-gev]")) return run(async () => { const j = await api("guest_ev_send", { id: b.id }); toast(j.message, !j.ok); close(); await loadAll(); render(); });
         const bt = e.target.closest("[data-act]"); if (!bt) return;
-        const act = bt.dataset.act; const body = { id: b.id, do: act };
-        if (act === "note") body.reason = $("#note", el).value;
+        bookingAct(b, bt.dataset.act, act0 => act0 === "note" ? $("#note", el).value : "", close);
+      });
+    });
+  }
+  /* foglalás-művelet megerősítéssel – az adatlap és a lista gyors gombjai is ezt használják */
+  async function bookingAct(b, act, noteOf, close) {
+    const st = b.status, ext = isExt(b), body = { id: b.id, do: act };
+    {
+        if (act === "note") body.reason = noteOf ? noteOf(act) : "";
         if (act === "reject" || act === "cancel") {
           const v = await confirmSheet(act === "reject" ? "Elutasítás" : st === "block" ? "Zárolás feloldása" : "Lemondás", st === "block" ? "A napok újra foglalhatók lesznek." : "A napok felszabadulnak.", act === "reject" ? "Elutasítom" : "Rendben", "bad",
             st === "block" ? "" : `<label class="f"><span>Indoklás (a vendég e-mailjébe kerül)</span><textarea data-k="reason" placeholder="pl. Sajnos erre az időszakra már nincs szabad apartmanunk."></textarea></label><label class="sw"><input type="checkbox" data-k="notify" ${b.email ? "checked" : "disabled"}><span><b>E-mail a vendégnek</b><small>${b.email ? esc(b.email) : "nincs megadva e-mail cím"}</small></span></label>`);
@@ -1076,9 +1152,8 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
         }
         if (act === "approve" && !(await confirmSheet("Jóváhagyás", `A vendég e-mailben megkapja az előleg (${money(b.deposit)}) utalásához szükséges adatokat.`, "Jóváhagyom", "ok"))) return;
         if (act === "paid" && !(await confirmSheet("Előleg beérkezett", "A foglalás végleges lesz, a vendég visszaigazolást kap.", "Végleges", "ok"))) return;
-        await run(async () => { const j = await api("action", body); toast(j.message); close(); await loadAll(); render(); });
-      });
-    });
+        await run(async () => { const j = await api("action", body); toast(j.message); if (close) close(); await loadAll(); render(); });
+    }
   }
 
   /* ==========================================================================
@@ -1097,6 +1172,7 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
         <div class="grid2" style="margin-top:10px"><label class="f"><span>Telefon</span><input id="n_phone" type="tel"></label><label class="f"><span>E-mail</span><input id="n_email" type="email"></label></div>
         <div class="grid2" style="margin-top:10px"><label class="f"><span>Felnőtt</span><input id="n_ad" type="number" min="1" max="12" value="2"></label><label class="f"><span>Gyermek</span><input id="n_ch" type="number" min="0" max="10" value="0"></label></div>
       </div>
+      <div class="help" id="n_price" hidden></div>
       <label class="f" id="labelF"><span>Ok / felirat</span><input id="n_label" placeholder="pl. Saját használat, Karbantartás, Festés"></label>
       <label class="f"><span>Megjegyzés (csak te látod)</span><textarea id="n_note"></textarea></label>
       <button class="btn gold block" id="n_save">${ico("check")}Rögzítés</button>`;
@@ -1105,9 +1181,16 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
       const upd = () => {
         $$("[data-kind]", el).forEach((b) => b.classList.toggle("on", b.dataset.kind === kind));
         $("#guestF", el).hidden = kind === "block";
+        $("#labelF", el).hidden = kind !== "block";
         $("#kindHelp", el).textContent = kind === "block" ? "A napok lezárulnak a weboldalon és a kiküldött naptárakban (Szállás.hu, Airbnb), vendég nélkül." : "Telefonon, személyesen egyeztetett foglalás – rögtön végleges, a rendszer az árat a beállítások szerint számolja. A vendég nem kap automatikus e-mailt.";
         const a = $("#n_ci", el).value, b = $("#n_co", el).value;
         $("#n_info", el).textContent = a && b && b > a ? `${nightsOf(a, b)} éjszaka · ${wd(a)} – ${wd(b)}` : "A távozás legyen az érkezés után.";
+        const pr = $("#n_price", el);
+        if (kind === "paid" && a && b && b > a) {
+          const q = quoteJs($("#n_apt", el).value, a, b, +$("#n_ad", el).value || 1);
+          pr.innerHTML = `<b>Számolt végösszeg: ${money(q.total)}</b> (ebből IFA ${money(q.tax)})<br>${+S().deposit_pct || 0}%-os előleg: ${money(q.deposit)} – a kézi foglalásnál a rendszer nem tart nyilván befizetett előleget, a teljes összeg érkezéskor fizetendő.`;
+          pr.hidden = false;
+        } else pr.hidden = true;
       };
       el.addEventListener("click", (e) => { const k = e.target.closest("[data-kind]"); if (k) { kind = k.dataset.kind; upd(); } });
       el.addEventListener("input", upd); upd();
@@ -1463,7 +1546,7 @@ h3.st::after { height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='ht
       <div class="grid2">${num("lead_days", "Legkorábban ennyi nappal előre", "nap", 0, 60, "0 = aznapra is")}${num("horizon_days", "Legfeljebb ennyi napra előre", "nap", 30, 420)}</div>
       <div class="grid2">${num("deposit_pct", "Előleg", "%", 0, 100)}${num("tax", "Idegenforgalmi adó / fő / éj", "Ft", 0, 100000, "18 év felett")}</div>
       <div class="grid2">${num("pending_days", "Kérés jóváhagyási ideje", "nap", 1, 14, "utána lejár")}${num("pay_days", "Előleg fizetési határidő", "nap", 1, 30)}</div>
-      <div class="grid2">${txt("checkin", "Érkezés ettől", "14:00")}${txt("checkout", "Távozás eddig", "10:00")}</div>
+      <div class="grid2">${txt("checkin", "Érkezés ettől", "15:00")}${txt("checkout", "Távozás eddig", "10:00")}</div>
       <div class="grid2">${txt("season_from", "Foglalható szezon kezdete (hó-nap)", "05-15")}${txt("season_to", "Szezon vége (hó-nap)", "10-15")}</div>`);
     h += sec("phone", "Kapcsolat és fizetés", "elérhetőség, bankszámla, SZÉP-kártya, NTAK", `
       <div class="grid2">${txt("phone", "Telefon", "", "tel")}${txt("email", "E-mail (a vendégeknek)", "", "email")}</div>
