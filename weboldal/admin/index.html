@@ -822,7 +822,7 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
           if (!x.adat_ok) return { ok: true, at: Date.now() / 1000 - 86400, vendegem_hely: x.vendegem_hely, bill: x.bill, guests: [], vendegem_kesz: x.vendegem_kesz || 0, adat_del: "" };
           const nm = x.name.split(" ");
           return { ok: true, at: Date.now() / 1000 - 86400 * 2, vendegem_hely: x.vendegem_hely, bill: x.bill, vendegem_kesz: 0, adat_del: "",
-            guests: [{ name: x.name, bplace: "Budapest", bdate: "1984-03-12", nat: "magyar", country: "Magyarország", zip: "1111", city: "Budapest", addr: "Minta utca 12.", doctype: "id", docno: "123456AB", child: 0 },
+            guests: [{ name: x.name, bplace: "Budapest", bdate: "1984-03-12", nat: "Magyarország", nat_cc: "HU", country_cc: "HU", country: "Magyarország", zip: "1111", city: "Budapest", addr: "Minta utca 12.", doctype: "id", docno: "123456AB", child: 0 },
               { name: "Minta " + (nm[1] || "Anna"), bplace: "Szeged", bdate: "1986-07-02", nat: "magyar", country: "Magyarország", zip: "1111", city: "Budapest", addr: "Minta utca 12.", doctype: "pass", docno: "BE1234567", child: 0 }] };
         }
         case "adatlap_kuld": { const x = D.bookings.find((y) => y.id === b.id); if (b.email) x.email = b.email; if (!x.email) throw new Error("Nincs e-mail cím – írd be, vagy másold ki a linket (pl. az Airbnb üzenetébe)."); if (b.lang) x.lang = b.lang; x.adat_sent = (x.adat_sent || []).concat([{ k: "kezi", t: Date.now() / 1000 }]); return { ok: true, message: "Bemutató módban nem megy ki e-mail – élesben ide menne: " + x.email + " (" + (VKL[x.lang] || x.lang) + ").", booking: x }; }
@@ -1371,14 +1371,16 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
   /* a vendég által kitöltött adatlap – a VENDÉGEM sorrendjében, soronként másolható (a foglalás adatlapján jelenik meg) */
   const gAge = (b, bd) => { if (!bd) return ""; const a = pd(b.checkin), d = pd(bd); let y = a.getFullYear() - d.getFullYear(); if (a.getMonth() < d.getMonth() || (a.getMonth() === d.getMonth() && a.getDate() < d.getDate())) y--; return y; };
   const dotD = (v) => v ? v.replace(/-/g, ".") + "." : "";
+  /* a vendég nyelvén választott ország magyarul (a VENDÉGEM-hez); ha a vendég mást írt, zárójelben az is */
+  const ccHu = (cc, txt) => { if (!cc) return txt || ""; let n = ""; try { n = new Intl.DisplayNames(["hu"], { type: "region" }).of(cc); } catch (e) {} if (!n || n === cc) return txt || ""; return txt && txt.toLowerCase() !== n.toLowerCase() ? `${n} (${txt})` : n; };
   /* szakaszok: [[cím, [[címke, érték], …]], …] – ugyanebből készül a képernyő, a nyomtatás, a mentés és a továbbítás */
   function adatSections(b, j) {
     const S2 = [["Foglalás", [["Azonosító", b.ref], ["Apartman", aptOf(b.apt).name], ["Érkezés", dotD(b.checkin)], ["Távozás", dotD(b.checkout)], ["Honnan érkezett", SRC[b.source] || SRC.web], ["VENDÉGEM szálláshely", b.vendegem_hely || ""]]],
       ["Vendég", [["Név", b.name], ["Telefon", b.phone], ["E-mail", b.email], ["Speciális igény", b.special || ""], ["Létszám", `${+b.adults || 0} felnőtt${+b.children ? ", " + b.children + " gyermek" : ""}`]]]];
     if (j) {
-      (j.guests || []).forEach((g, i) => S2.push([`${i + 1}. utas${g.child ? ` (14 év alatti, ${gAge(b, g.bdate)} éves)` : ""}`, [["Név", g.name], ["Születési hely", g.child ? "" : g.bplace], ["Születési dátum", dotD(g.bdate)], ["Állampolgárság", g.nat],
-        ["Lakóhely országa", g.child ? "" : g.country], ["Irányítószám", g.child ? "" : g.zip], ["Település", g.child ? "" : g.city], ["Utca, házszám", g.child ? "" : g.addr], ["Okmány típusa", g.child ? "" : DOCT[g.doctype] || g.doctype], ["Okmány száma", g.child ? "" : g.docno]]]));
-      if (j.bill) S2.push(["Számlázási adatok", [["Számlázási név", j.bill.name], ["Cím", [j.bill.zip, j.bill.city, j.bill.addr].filter(Boolean).join(" ")], ["Ország", j.bill.country], ["E-mail", j.bill.email], ["Telefon", j.bill.phone]]]);
+      (j.guests || []).forEach((g, i) => S2.push([`${i + 1}. utas${g.child ? ` (14 év alatti, ${gAge(b, g.bdate)} éves)` : ""}`, [["Név", g.name], ["Születési hely", g.child ? "" : g.bplace], ["Születési dátum", dotD(g.bdate)], ["Állampolgárság", ccHu(g.nat_cc, g.nat)],
+        ["Lakóhely országa", g.child ? "" : ccHu(g.country_cc, g.country)], ["Irányítószám", g.child ? "" : g.zip], ["Település", g.child ? "" : g.city], ["Utca, házszám", g.child ? "" : g.addr], ["Okmány típusa", g.child ? "" : DOCT[g.doctype] || g.doctype], ["Okmány száma", g.child ? "" : g.docno]]]));
+      if (j.bill) S2.push(["Számlázási adatok", [["Számlázási név", j.bill.name], ["Cím", [j.bill.zip, j.bill.city, j.bill.addr].filter(Boolean).join(" ")], ["Ország", ccHu(j.bill.country_cc, j.bill.country)], ["E-mail", j.bill.email], ["Telefon", j.bill.phone]]]);
     }
     return S2.map(([t, r]) => [t, r.filter((x) => x[1] !== "" && x[1] != null)]).filter((x) => x[1].length);
   }
@@ -1446,10 +1448,10 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
       m.tax ? (ifaCash >= m.tax ? `Az idegenforgalmi adót (${money(m.tax)}) készpénzben fizették.` : Object.keys(ifM).length ? `Az idegenforgalmi adót így fizették: ${mtxt(ifM)}.` : `Az idegenforgalmi adó (${money(m.tax)}) készpénzben fizetendő.`) : "",
     ].filter(Boolean).join(" ");
     const rows = kind === "e" ? [
-      ["Bizonylat", "Előlegszámla"], ["Vevő neve", bill.name || b.name], ["Vevő címe", [bill.zip, bill.city, bill.addr].filter(Boolean).join(" ")], ["Ország", bill.country], ["Vevő e-mail", bill.email || b.email],
+      ["Bizonylat", "Előlegszámla"], ["Vevő neve", bill.name || b.name], ["Vevő címe", [bill.zip, bill.city, bill.addr].filter(Boolean).join(" ")], ["Ország", ccHu(bill.country_cc, bill.country)], ["Vevő e-mail", bill.email || b.email],
       ["Tétel megnevezése", `Szállásdíj előleg – ${a.name} apartman, ${when} (${b.ref})`], ["Összeg (bruttó)", elo], ["Fizetési mód", firstDep ? PM[firstDep.m] || firstDep.m : ""], ["Fizetés / teljesítés dátuma", firstDep && firstDep.d ? firstDep.d : ""], ["Megjegyzés", note],
     ] : [
-      ["Bizonylat", "Végszámla (az előlegszámlából készítve)"], ["Vevő neve", bill.name || b.name], ["Vevő címe", [bill.zip, bill.city, bill.addr].filter(Boolean).join(" ")], ["Ország", bill.country], ["Vevő e-mail", bill.email || b.email],
+      ["Bizonylat", "Végszámla (az előlegszámlából készítve)"], ["Vevő neve", bill.name || b.name], ["Vevő címe", [bill.zip, bill.city, bill.addr].filter(Boolean).join(" ")], ["Ország", ccHu(bill.country_cc, bill.country)], ["Vevő e-mail", bill.email || b.email],
       ["1. tétel", `Szállásdíj – ${a.name} apartman, ${n} éj, ${when} (${b.ref})`], ["1. tétel összege (bruttó)", m.total - m.tax],
       ["2. tétel", m.tax ? `Idegenforgalmi adó${fo ? ` – ${fo} fő × ${n} éj × ${S().tax} Ft` : ""}` : ""], ["2. tétel összege", m.tax || ""],
       ["Teljesítés dátuma", b.checkout], ["Fő fizetési mód", main ? PM[main[0]] || main[0] : ""], ["Megjegyzés", note],

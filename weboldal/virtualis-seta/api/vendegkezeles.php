@@ -146,7 +146,9 @@ function vk_page($db, $b, $l, $offer, $msg = '') {
         . 'h1{margin:4px 0 6px;font-size:27px}header p{margin:0;opacity:.92;font-size:16px}.lang{float:right;margin-left:10px}.lang select{font:inherit;font-size:15px;padding:6px 8px;border-radius:10px;border:0}'
         . 'main{padding:16px 16px 40px}.box{background:#fff;border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:0 2px 0 var(--line),0 10px 24px rgba(20,32,42,.06)}.trip{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:16px}.trip b{color:var(--sea)}'
         . '.intro{font-size:16px;color:var(--ink2)}h2{font-size:18px;color:var(--sea);margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}h2 small{color:var(--ink2);font-weight:600;font-size:14px}'
-        . '.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g .full{grid-column:1/-1}@media(max-width:560px){.g{grid-template-columns:1fr}}label{display:grid;gap:4px;font-size:15px;font-weight:700;color:var(--ink2)}'
+        . '.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g .full{grid-column:1/-1}@media(max-width:560px){.g{grid-template-columns:1fr}}label{display:grid;gap:4px;font-size:15px;font-weight:700;color:var(--ink2);position:relative}'
+        . '.sug{position:absolute;left:0;right:0;top:100%;z-index:30;margin-top:4px;background:#fff;border:1.5px solid #cfd6de;border-radius:12px;box-shadow:0 12px 28px rgba(20,32,42,.18);max-height:264px;overflow:auto}'
+        . '.sug button{all:unset;display:block;width:100%;box-sizing:border-box;padding:12px 14px;font-size:17px;font-weight:600;color:var(--ink);cursor:pointer;border-bottom:1px solid #eef1f4}.sug button:hover,.sug button:focus{background:#f2f6fb}.sug small{color:var(--ink2);font-weight:600;font-size:14px;margin-left:8px}'
         . 'input,select,textarea{font:inherit;font-size:17px;padding:11px 12px;border-radius:11px;border:1.5px solid #cfd6de;background:#fff;color:var(--ink);width:100%}textarea{resize:vertical;min-height:84px}input:focus,select:focus,textarea:focus{outline:3px solid #ffd978;border-color:var(--sea)}'
         . '.bad input,.bad select{border-color:var(--red);background:#fff5f5}.hint{font-size:14.5px;color:var(--ink2);margin:6px 0 0}.rm{all:unset;cursor:pointer;color:var(--red);font-weight:800;font-size:14.5px}'
         . '.add{all:unset;cursor:pointer;display:block;text-align:center;padding:12px;border-radius:12px;border:2px dashed var(--line);color:var(--sea);font-weight:800;margin:0 0 14px;background:#fffdf8}'
@@ -165,7 +167,7 @@ function vk_page($db, $b, $l, $offer, $msg = '') {
         . '<label class="chk" style="margin-top:10px"><input type="radio" name="vg" value="1"><span>' . $h($T('v_yes')) . '</span></label></div>'
         . '<div id="guests"></div><button type="button" class="add" id="add">' . $h($T('t_add')) . '</button>'
         . '<div class="box"><h2>' . $h($T('t_bill')) . '</h2><label class="chk" id="samel" style="margin-bottom:10px"><input type="checkbox" id="same" checked><span>' . $h($T('t_same')) . '</span></label>'
-        . '<div class="g" id="billf"><label class="full">' . $h($T('f_bname')) . '<input data-b="name" autocomplete="name"></label><label>' . $h($T('f_country')) . '<input data-b="country" autocomplete="country-name"></label><label>' . $h($T('f_zip')) . '<input data-b="zip" autocomplete="postal-code"></label>'
+        . '<div class="g" id="billf"><label class="full">' . $h($T('f_bname')) . '<input data-b="name" autocomplete="name"></label><label>' . $h($T('f_country')) . '<input data-b="country" autocomplete="off"></label><label>' . $h($T('f_zip')) . '<input data-b="zip" autocomplete="postal-code"></label>'
         . '<label>' . $h($T('f_city')) . '<input data-b="city" autocomplete="address-level2"></label><label>' . $h($T('f_addr')) . '<input data-b="addr" autocomplete="street-address"></label></div>'
         . '<div class="g" style="margin-top:10px"><label>' . $h($T('f_email')) . '<input data-b="email" type="email" autocomplete="email"></label><label>' . $h($T('f_phone')) . '<input data-b="phone" type="tel" autocomplete="tel"></label></div></div>'
         . '<div class="box"><h2>' . $h($T('v_req')) . '</h2><textarea id="req" rows="3" maxlength="1000" placeholder="' . $h($T('v_req_ph')) . '"></textarea></div>'
@@ -183,8 +185,8 @@ var G=document.getElementById("guests"),n=I.n,F=document.getElementById("f");
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function row(i){var d=document.createElement("div");d.className="box guest";d.innerHTML='<h2>'+esc(T.t_guest.replace("%d",i+1))+(i===0?' <small>'+esc(T.t_main)+'</small>':'')+(i>0?'<button type="button" class="rm">'+esc(T.t_remove)+'</button>':'')+'</h2>'
 +'<div class="g"><label class="full">'+esc(T.f_name)+'<input data-k="name" autocomplete="'+(i===0?'name':'off')+'"></label>'
-+'<label>'+esc(T.f_bdate)+'<input data-k="bdate" type="date" max="'+new Date().toISOString().slice(0,10)+'"></label><label>'+esc(T.f_nat)+'<input data-k="nat"></label>'
-+'<label class="ad">'+esc(T.f_bplace)+'<input data-k="bplace"></label><label class="ad">'+esc(T.f_country)+'<input data-k="country"></label>'
++'<label>'+esc(T.f_bdate)+'<input data-k="bdate" type="date" max="'+new Date().toISOString().slice(0,10)+'"></label><label>'+esc(T.f_nat)+'<input data-k="nat" autocomplete="off"></label>'
++'<label class="ad">'+esc(T.f_bplace)+'<input data-k="bplace"></label><label class="ad">'+esc(T.f_country)+'<input data-k="country" autocomplete="off"></label>'
 +'<label class="ad">'+esc(T.f_zip)+'<input data-k="zip"></label><label class="ad">'+esc(T.f_city)+'<input data-k="city"></label>'
 +'<label class="ad full">'+esc(T.f_addr)+'<input data-k="addr"></label>'
 +'<label class="ad">'+esc(T.f_doctype)+'<select data-k="doctype"><option value="id">'+esc(T.d_id)+'</option><option value="pass">'+esc(T.d_pass)+'</option><option value="drv">'+esc(T.d_drv)+'</option></select></label>'
@@ -209,10 +211,11 @@ document.getElementById("lng").onchange=function(){var u=new URL(location.href);
 if(I.done){var dn=document.getElementById("done");dn.hidden=false;dn.textContent=T.t_done_before+" ("+I.done+")"}
 if(I.vg){document.querySelector('input[name="vg"][value="1"]').checked=true}mode();if(I.req)document.getElementById("req").value=I.req;
 F.onsubmit=function(ev){ev.preventDefault();var bad=0,gs=[],vg=vgy(),sm=same.checked&&!vg;[].forEach.call(F.querySelectorAll(".bad"),function(x){x.classList.remove("bad")});
-if(!vg)[].forEach.call(G.children,function(d){var o={};[].forEach.call(d.querySelectorAll("[data-k]"),function(x){o[x.dataset.k]=x.value.trim()});var c=o.bdate&&age(o.bdate)<14;o.child=c?1:0;
+if(!vg)[].forEach.call(G.children,function(d){var o={};[].forEach.call(d.querySelectorAll("[data-k]"),function(x){o[x.dataset.k]=x.value.trim()});var nc=d.querySelector('[data-k="nat"]');if(nc&&nc.getAttribute("data-cc"))o.nat_cc=nc.getAttribute("data-cc");var cc0=d.querySelector('[data-k="country"]');if(cc0&&cc0.getAttribute("data-cc"))o.country_cc=cc0.getAttribute("data-cc");var c=o.bdate&&age(o.bdate)<14;o.child=c?1:0;
 var need=["name","bdate","nat"].concat(c?[]:["bplace","country","zip","city","addr","docno"]);need.forEach(function(k){var x=d.querySelector('[data-k="'+k+'"]');if(!o[k]){x.closest("label").classList.add("bad");bad++}});gs.push(o)});
 var bill={};[].forEach.call(document.querySelectorAll("[data-b]"),function(x){bill[x.dataset.b]=x.value.trim()});
-if(sm&&gs[0]){bill.name=gs[0].name;bill.country=gs[0].country;bill.zip=gs[0].zip;bill.city=gs[0].city;bill.addr=gs[0].addr}
+var bc0=document.querySelector('[data-b="country"]');if(bc0&&bc0.getAttribute("data-cc"))bill.country_cc=bc0.getAttribute("data-cc");
+if(sm&&gs[0]){bill.name=gs[0].name;bill.country=gs[0].country;bill.country_cc=gs[0].country_cc||"";bill.zip=gs[0].zip;bill.city=gs[0].city;bill.addr=gs[0].addr}
 ["email","phone"].concat(sm?[]:["name","country","zip","city","addr"]).forEach(function(k){if(!bill[k]){document.querySelector('[data-b="'+k+'"]').closest("label").classList.add("bad");bad++}});
 if(bill.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(bill.email)){document.querySelector('[data-b="email"]').closest("label").classList.add("bad");bad++}
 var acc=document.getElementById("acc").checked;if(!acc){document.getElementById("acc").closest("label").style.color="#c62828";bad++}
@@ -233,22 +236,38 @@ var F=document.getElementById("f");if(!F)return;
 var BIG={budapest:1,debrecen:1,gyor:1,miskolc:1,pecs:1,szeged:1},TL=null,TLw=[],UT={},UTw={},seq=0;
 function nz(s){s=String(s||"").toLowerCase().trim();try{s=s.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch(e){}return s}
 var HUW=["magyar","hungar","ungarn","hongrie","ungheria","hungria","wegry","madar","ungaria","venger","венгр","macar","匈牙利","ハンガリー","헝가리"];
-function isHU(c){var v=nz(c&&c.value);if(!v)return I.l==="hu";if(v==="hu"||v==="h")return true;for(var i=0;i<HUW.length;i++)if(v.indexOf(HUW[i])===0)return true;return false}
+function isHU(c){if(c&&c.getAttribute("data-cc"))return c.getAttribute("data-cc")==="HU";var v=nz(c&&c.value);if(!v)return I.l==="hu";if(v==="hu"||v==="h")return true;for(var i=0;i<HUW.length;i++)if(v.indexOf(HUW[i])===0)return true;return false}
 function get(u,cb){var x=new XMLHttpRequest();x.open("GET",u);x.onload=function(){try{cb(JSON.parse(x.responseText))}catch(e){}};x.send()}
 function loadT(cb){if(TL)return cb();TLw.push(cb);if(TLw.length>1)return;get("?r=irsz&f=t",function(a){var bz={},bc={},names=[];for(var i=0;i<a.length;i++){var z=String(a[i][0]),c=a[i][1],k=nz(c);(bz[z]=bz[z]||[]).push(c);if(!bc[k]){bc[k]=[];names.push(c)}bc[k].push(z)}TL={bz:bz,bc:bc,names:names};var w=TLw;TLw=[];for(var j=0;j<w.length;j++)w[j]()})}
 function loadU(k,cb){if(UT[k])return cb(UT[k]);(UTw[k]=UTw[k]||[]).push(cb);if(UTw[k].length>1)return;get("?r=irsz&f="+k,function(a){var m={},names=[];for(var i=0;i<a.length;i++){var n=a[i][0],kk=nz(n);if(!m[kk]){m[kk]={n:n,z:[],d:[]};names.push(m[kk])}if(m[kk].z.indexOf(String(a[i][1]))<0)m[kk].z.push(String(a[i][1]));if(a[i][2]&&m[kk].d.indexOf(a[i][2])<0)m[kk].d.push(a[i][2])}UT[k]={m:m,names:names};var w=UTw[k];UTw[k]=[];for(var j=0;j<w.length;j++)w[j](UT[k])})}
-function dl(inp,vals){if(!inp.getAttribute("list")){var id="dl"+(++seq),d=document.createElement("datalist");d.id=id;document.body.appendChild(d);inp.setAttribute("list",id)}var L=document.getElementById(inp.getAttribute("list"));L.innerHTML="";for(var i=0;i<vals.length&&i<40;i++){var o=document.createElement("option");if(typeof vals[i]==="string")o.value=vals[i];else{o.value=vals[i][0];o.label=vals[i][1]}L.appendChild(o)}}
+function es(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+/* saját lenyíló javaslatlista (a böngésző datalist-je nem minden böngészőben látszik); csak javasol, a beírt szöveg marad */
+function dl(inp,vals){inp._o=vals.slice(0,40);if(document.activeElement===inp)show(inp);else hide(inp)}
+function hide(inp){var l=inp&&inp.closest&&inp.closest("label"),S=l&&l.querySelector(".sug");if(S)S.parentNode.removeChild(S)}
+function show(inp){var o=inp._o||[],l=inp.closest("label");if(!l)return;var S=l.querySelector(".sug");if(!o.length){hide(inp);return}if(!S){S=document.createElement("div");S.className="sug";S.setAttribute("role","listbox");l.appendChild(S)}var h="";for(var i=0;i<o.length;i++){var v=typeof o[i]==="string"?o[i]:o[i][0],lb=typeof o[i]==="string"?"":o[i][1];h+='<button type="button" data-sv="'+es(v)+'">'+es(v)+(lb?'<small>'+es(lb)+'</small>':'')+'</button>'}S.innerHTML=h}
+function pick(inp,v){var k=inp.getAttribute("data-k")||inp.getAttribute("data-b");inp.value=k==="addr"?v+" ":v;if(k==="nat"||k==="country"){var c=(inp._cc||[]).filter(function(x){return x[0]===v})[0];if(c)inp.setAttribute("data-cc",c[1]);var l0=inp.closest("label");if(l0)l0.classList.remove("bad");hide(inp);inp._o=[];if(k==="country"){var G0=grp(inp);if(G0&&G0.z&&G0.z.value)onIn({target:G0.z,isTrusted:false},true)}return}inp.removeAttribute("data-auto");var l=inp.closest("label");if(l)l.classList.remove("bad");hide(inp);inp._o=[];onIn({target:inp,isTrusted:false},true);if(k==="addr"){try{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}}}
 function grp(el){var g=el.closest(".guest")||document.getElementById("billf");if(!g)return null;var a=g.querySelector('[data-k]')?"data-k":"data-b";function q(k){return g.querySelector("["+a+'="'+k+'"]')}return{c:q("country"),z:q("zip"),ci:q("city"),a:q("addr")}}
 function put(inp,v){if(!inp||(inp.value&&inp.getAttribute("data-auto")!=="1"))return;inp.value=v;inp.setAttribute("data-auto","1");var l=inp.closest("label");if(l)l.classList.remove("bad")}
 function bigKey(ci){var k=nz(ci&&ci.value).replace(/[^a-z]/g,"");return BIG[k]?k:""}
-function street(G,fill){var k=bigKey(G.ci);if(!k||!G.a)return;loadU(k,function(U){var q=nz(G.a.value);if(q.length>=2){var out=[];for(var i=0;i<U.names.length&&out.length<40;i++){var s=U.names[i],sn=nz(s.n);if(sn.indexOf(q)===0||(q.length>=3&&sn.indexOf(" "+q)>0))out.push([s.n,s.z.length===1?s.z[0]:s.z.slice(0,3).join(", ")+(s.z.length>3?"…":"")])}dl(G.a,out)}
+function street(G,fill){var k=bigKey(G.ci);if(!k||!G.a)return;loadU(k,function(U){var q=nz(G.a.value);if(q.length>=1){var out=[];for(var i=0;i<U.names.length&&out.length<40;i++){var s=U.names[i],sn=nz(s.n);if(sn.indexOf(q)===0||(q.length>=3&&sn.indexOf(" "+q)>0))out.push([s.n,s.z.length===1?s.z[0]:s.z.slice(0,3).join(", ")+(s.z.length>3?"…":"")])}dl(G.a,out)}
 if(fill){var best=null;for(var kk in U.m){if(q.indexOf(kk)===0&&(!best||kk.length>best.length))best=kk}if(best){var z=U.m[best].z;if(z.length===1)put(G.z,z[0]);else dl(G.z,z)}}})}
 function onIn(e,fin){var t=e.target,k=t.getAttribute("data-k")||t.getAttribute("data-b");if(["zip","city","addr","country"].indexOf(k)<0)return;if(!fin&&e.isTrusted!==false)t.removeAttribute("data-auto");var G=grp(t);if(!G||!isHU(G.c))return;
-if(k==="zip"){var z=t.value.replace(/\D/g,"");if(z.length===4)loadT(function(){var cs=TL.bz[z];if(!cs)return;dl(G.ci,cs);if(cs.length===1)put(G.ci,cs[0]);street(G,false)})}
-else if(k==="city"){loadT(function(){var q=nz(t.value);if(q.length>=2&&!fin){var out=[];for(var i=0;i<TL.names.length&&out.length<40;i++){if(nz(TL.names[i]).indexOf(q)===0)out.push([TL.names[i],TL.bc[nz(TL.names[i])].length===1?TL.bc[nz(TL.names[i])][0]:""])}dl(t,out)}var zs=TL.bc[q];if(zs){if(zs.length===1)put(G.z,zs[0]);else dl(G.z,zs)}})}
+if(k==="zip"){if(!fin&&t._o&&t._o.length)show(t);var z=t.value.replace(/\D/g,"");if(z.length===4)loadT(function(){var cs=TL.bz[z];if(!cs)return;dl(G.ci,cs);if(cs.length===1)put(G.ci,cs[0]);street(G,false)})}
+else if(k==="city"){loadT(function(){var q=nz(t.value);if(q.length>=2&&!fin){var raw=t.value.toLowerCase().trim(),hit=[];for(var i=0;i<TL.names.length;i++){var nm=TL.names[i];if(nz(nm).indexOf(q)===0)hit.push([nm.toLowerCase().indexOf(raw)===0?(nm.toLowerCase()===raw?0:1):2,nm])}hit.sort(function(a,b){return a[0]-b[0]||(a[1]<b[1]?-1:1)});var out=[];for(var j=0;j<hit.length&&j<40;j++){var zz=TL.bc[nz(hit[j][1])];out.push([hit[j][1],zz.length===1?zz[0]:zz.length+" irányítószám"])}dl(t,out)}var zs=TL.bc[q];if(zs){if(zs.length===1)put(G.z,zs[0]);else dl(G.z,zs)}})}
 else if(k==="addr"){street(G,fin)}}
+/* állampolgárság: országlista a vendég nyelvén (a böngésző beépített országnevei), legfelül Magyarország; szabadon is beírható */
+var CC="AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW".split(" "),NAT=null;
+function natList(){if(NAT)return NAT;NAT=[];try{var dn=new Intl.DisplayNames([I.l,"en"],{type:"region"});for(var i=0;i<CC.length;i++){var n=dn.of(CC[i]);if(n&&n!==CC[i])NAT.push([n,CC[i]])}var hu=NAT.filter(function(x){return x[1]==="HU"});NAT=hu.concat(NAT.filter(function(x){return x[1]!=="HU"}).sort(function(a,b){return a[0].localeCompare(b[0],I.l)}))}catch(e){NAT=[]}return NAT}
+function natSug(t){var L=natList();if(!L.length)return;var q=nz(t.value),out=[];for(var i=0;i<L.length;i++){var n=nz(L[i][0]);if(!q||n.indexOf(q)===0||(q.length>=3&&n.indexOf(q)>0))out.push(L[i])}t._cc=out;t._o=[];for(var j=0;j<out.length;j++)t._o.push(out[j][0]);show(t);var S=t.closest("label").querySelector(".sug");if(S)S.style.maxHeight="300px"}
+function isCC(t){var k=t.getAttribute&&(t.getAttribute("data-k")||t.getAttribute("data-b"));return k==="nat"||k==="country"}
+F.addEventListener("input",function(e){var t=e.target;if(isCC(t)){t.removeAttribute("data-cc");natSug(t)}});
+F.addEventListener("focusin",function(e){if(isCC(e.target))natSug(e.target)});
 F.addEventListener("input",function(e){onIn(e,false)});F.addEventListener("change",function(e){onIn(e,true)});
-F.addEventListener("focusin",function(e){var G=grp(e.target);if(G&&isHU(G.c))loadT(function(){})});
+F.addEventListener("focusin",function(e){var t=e.target,G=grp(t);if(G&&isHU(G.c))loadT(function(){});if(t._o&&t._o.length)show(t)});
+F.addEventListener("focusout",function(e){var t=e.target;setTimeout(function(){if(document.activeElement!==t)hide(t)},250)});
+F.addEventListener("keydown",function(e){if(e.key==="Escape")hide(e.target)});
+F.addEventListener("mousedown",function(e){if(e.target.closest(".sug"))e.preventDefault()});
+F.addEventListener("click",function(e){var b=e.target.closest("[data-sv]");if(!b)return;e.preventDefault();var inp=b.closest("label").querySelector("input");pick(inp,b.getAttribute("data-sv"))});
 })();
 JS;
 
@@ -256,6 +275,8 @@ function vk_clean_guest($g) {
     $o = array();
     foreach (array('name' => 120, 'bplace' => 80, 'nat' => 60, 'country' => 60, 'zip' => 16, 'city' => 80, 'addr' => 160) as $k => $max) { $o[$k] = clean(isset($g[$k]) ? $g[$k] : '', $max); }
     $o['bdate'] = isset($g['bdate']) && valid_date((string) $g['bdate']) ? (string) $g['bdate'] : '';
+    $o['country_cc'] = isset($g['country_cc']) && preg_match('/^[A-Z]{2}$/', (string) $g['country_cc']) ? (string) $g['country_cc'] : '';
+    $o['nat_cc'] = isset($g['nat_cc']) && preg_match('/^[A-Z]{2}$/', (string) $g['nat_cc']) ? (string) $g['nat_cc'] : '';   /* a listából választott ország kódja (az adminban magyarul írjuk ki) */
     $o['doctype'] = isset($g['doctype']) && in_array($g['doctype'], array('id', 'pass', 'drv'), true) ? $g['doctype'] : 'id';
     $o['docno'] = strtoupper(preg_replace('/\s+/', '', clean(isset($g['docno']) ? $g['docno'] : '', 30)));
     return $o;
@@ -378,6 +399,7 @@ function vk_route($r, $method, $P) {
         $bi = isset($P['bill']) && is_array($P['bill']) ? $P['bill'] : array();
         $bill = array(); foreach (array('name' => 160, 'country' => 60, 'zip' => 16, 'city' => 80, 'addr' => 160, 'phone' => 40) as $k => $max) { $bill[$k] = clean(isset($bi[$k]) ? $bi[$k] : '', $max); }
         $bill['email'] = clean(isset($bi['email']) ? $bi['email'] : '', 160);
+        $bill['country_cc'] = isset($bi['country_cc']) && preg_match('/^[A-Z]{2}$/', (string) $bi['country_cc']) ? (string) $bi['country_cc'] : '';
         if (!filter_var($bill['email'], FILTER_VALIDATE_EMAIL) || $bill['name'] === '' || $bill['addr'] === '' || ($vg && ($bill['zip'] === '' || $bill['city'] === '' || $bill['country'] === '')) || strlen(preg_replace('/\D/', '', $bill['phone'])) < 6) { fail(vk_t($l, 't_err')); }
         if ($vg) { $b['vendegem_kesz'] = time(); }   /* a korábban beküldött utasadatok (ha voltak) megmaradnak */
         else { $b['adat'] = vk_enc(array('guests' => $gs, 'at' => time())); $b['adat_n'] = count($gs); unset($b['vendegem_kesz'], $b['adat_del']); }
