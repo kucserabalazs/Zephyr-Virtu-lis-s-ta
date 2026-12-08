@@ -181,7 +181,7 @@ function vk_page($db, $b, $l, $offer, $msg = '') {
         . '.aptb{display:flex;gap:14px;align-items:center;margin:0 0 12px;padding:0 0 12px;border-bottom:1.5px solid var(--line)}.aptb small{display:block;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}.aptb b{display:block;font-size:21px;color:var(--acc,var(--sea));line-height:1.25}.aptb span{display:block;font-size:16px;font-weight:600}'
         . '.door{flex:none;width:74px;height:84px;border-radius:12px 12px 6px 6px;background:var(--door,var(--sea));color:var(--doorfg,#fff);display:grid;place-items:center;align-content:center;font-size:40px;font-weight:900;line-height:1;border-bottom:5px solid var(--gold);box-shadow:inset 0 0 0 3px rgba(255,255,255,.14)}.door small{color:var(--doorsm,#ffd978);font-size:10px;letter-spacing:.04em;margin-bottom:4px;text-align:center}'
         . '.intro{font-size:16px;color:var(--ink2)}h2{font-size:18px;color:var(--acc,var(--sea));margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}h2 small{color:var(--ink2);font-weight:600;font-size:14px}'
-        . '.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g .full{grid-column:1/-1}@media(max-width:560px){.g{grid-template-columns:1fr}}label{display:grid;gap:4px;font-size:15px;font-weight:700;color:var(--ink2);position:relative}'
+        . '.bdp{display:grid;gap:6px}.bdp input{text-align:center;padding-left:6px;padding-right:6px}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g .full{grid-column:1/-1}@media(max-width:560px){.g{grid-template-columns:1fr}}label{display:grid;gap:4px;font-size:15px;font-weight:700;color:var(--ink2);position:relative}'
         . '.sug{position:absolute;left:0;right:0;top:100%;z-index:30;margin-top:4px;background:#fff;border:1.5px solid #cfd6de;border-radius:12px;box-shadow:0 12px 28px rgba(20,32,42,.18);max-height:264px;overflow:auto}'
         . '.sug button{all:unset;display:block;width:100%;box-sizing:border-box;padding:12px 14px;font-size:17px;font-weight:600;color:var(--ink);cursor:pointer;border-bottom:1px solid #eef1f4}.sug button:hover,.sug button:focus{background:#f2f6fb}.sug small{color:var(--ink2);font-weight:600;font-size:14px;margin-left:8px}'
         . 'input,select,textarea{font:inherit;font-size:17px;padding:11px 12px;border-radius:11px;border:1.5px solid #cfd6de;background:#fff;color:var(--ink);width:100%}textarea{resize:vertical;min-height:84px}input:focus,select:focus,textarea:focus{outline:3px solid #ffd978;border-color:var(--sea)}'
@@ -203,10 +203,11 @@ function vk_page($db, $b, $l, $offer, $msg = '') {
         . '<label class="chk"><input type="radio" name="vg" value="0" checked><span>' . $h($T('v_no')) . '</span></label>'
         . '<label class="chk" style="margin-top:10px"><input type="radio" name="vg" value="1"><span>' . $h($T('v_yes')) . '</span></label></div>'
         . '<div id="guests"></div><button type="button" class="add" id="add">' . $h($T('t_add')) . '</button>'
+        . '<div class="box"><h2>' . $h($T('v_contact')) . '</h2><div class="g"><label>' . $h($T('f_phone')) . '<input data-b="phone" type="tel" inputmode="tel" autocomplete="tel"></label><label>' . $h($T('f_email')) . '<input data-b="email" type="email" inputmode="email" autocomplete="email"></label></div></div>'
         . '<div class="box"><h2>' . $h($T('t_bill')) . '</h2><label class="chk" id="samel" style="margin-bottom:10px"><input type="checkbox" id="same" checked><span>' . $h($T('t_same')) . '</span></label>'
         . '<div class="g" id="billf"><label class="full">' . $h($T('f_bname')) . '<input data-b="name" autocomplete="name"></label><label>' . $h($T('f_country')) . '<input data-b="country" autocomplete="off"></label><label>' . $h($T('f_zip')) . '<input data-b="zip" autocomplete="postal-code"></label>'
         . '<label>' . $h($T('f_city')) . '<input data-b="city" autocomplete="address-level2"></label><label>' . $h($T('f_addr')) . '<input data-b="addr" autocomplete="street-address"></label></div>'
-        . '<div class="g" style="margin-top:10px"><label>' . $h($T('f_email')) . '<input data-b="email" type="email" autocomplete="email"></label><label>' . $h($T('f_phone')) . '<input data-b="phone" type="tel" autocomplete="tel"></label></div></div>'
+        . '</div>'
         . '<div class="box"><h2>' . $h($T('v_req')) . '</h2><textarea id="req" rows="3" maxlength="1000" placeholder="' . $h($T('v_req_ph')) . '"></textarea></div>'
         . '<div class="box"><div class="priv">' . $h($strings['t_privacy']) . '<br>' . $h($T('t_doc_note')) . '</div><label class="chk"><input type="checkbox" id="acc"><span>' . $h($T('t_accept')) . '</span></label></div>'
         . '<div id="err" class="msg err" hidden></div><button type="submit" class="send" id="send">' . $h($T('t_send')) . '</button></form>'
@@ -223,7 +224,7 @@ var G=document.getElementById("guests"),n=I.n,F=document.getElementById("f");
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function row(i){var d=document.createElement("div");d.className="box guest";d.innerHTML='<h2>'+esc(T.t_guest.replace("%d",i+1))+(i===0?' <small>'+esc(T.t_main)+'</small>':'')+(i>0?'<button type="button" class="rm">'+esc(T.t_remove)+'</button>':'')+'</h2>'
 +'<div class="g"><label class="full">'+esc(T.f_name)+'<input data-k="name" autocomplete="'+(i===0?'name':'off')+'"></label>'
-+'<label>'+esc(T.f_bdate)+'<input data-k="bdate" type="date" max="'+new Date().toISOString().slice(0,10)+'"></label><label>'+esc(T.f_nat)+'<input data-k="nat" autocomplete="off"></label>'
++'<label>'+esc(T.f_bdate)+'<input data-k="bdate" type="hidden">'+bdParts()+'</label><label>'+esc(T.f_nat)+'<input data-k="nat" autocomplete="off"></label>'
 +'<label class="ad">'+esc(T.f_bplace)+'<input data-k="bplace"></label><label class="ad">'+esc(T.f_country)+'<input data-k="country" autocomplete="off"></label>'
 +'<label class="ad">'+esc(T.f_zip)+'<input data-k="zip"></label><label class="ad">'+esc(T.f_city)+'<input data-k="city"></label>'
 +'<label class="ad full">'+esc(T.f_addr)+'<input data-k="addr"></label>'
@@ -231,12 +232,19 @@ function row(i){var d=document.createElement("div");d.className="box guest";d.in
 +'<label class="ad">'+esc(T.f_docno)+'<input data-k="docno" autocapitalize="characters"></label></div><p class="hint">'+esc(T.t_child)+'</p>';
 if(i===0&&I.name){d.querySelector('[data-k="name"]').value=I.name}
 return d}
+/* születési dátum: három számmező (év / hónap / nap) – telefonon gyorsabb, mint a naptár görgetése; a sorrend a nyelvhez igazodik */
+var YMD={hu:1,zh:1,ja:1,ko:1};
+function bdParts(){var p={y:'<input class="bdx" data-p="y" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="'+esc(T.v_y)+'" aria-label="'+esc(T.v_y)+'">',m:'<input class="bdx" data-p="m" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="'+esc(T.v_m)+'" aria-label="'+esc(T.v_m)+'">',d:'<input class="bdx" data-p="d" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="'+esc(T.v_d)+'" aria-label="'+esc(T.v_d)+'">'};
+return YMD[I.l]?'<span class="bdp" style="grid-template-columns:1.5fr 1fr 1fr">'+p.y+p.m+p.d+'</span>':'<span class="bdp" style="grid-template-columns:1fr 1fr 1.5fr">'+p.d+p.m+p.y+'</span>'}
+function bdSync(lab){var g=function(k){return (lab.querySelector('[data-p="'+k+'"]').value||"").replace(/\D/g,"")},y=g("y"),m=g("m"),d=g("d"),h=lab.querySelector('[data-k="bdate"]'),v="";
+if(y.length===4&&m&&d){var mm=("0"+m).slice(-2),dd=("0"+d).slice(-2),dt=new Date(y+"-"+mm+"-"+dd+"T12:00:00");if(!isNaN(dt)&&dt.getMonth()+1===+m&&dt.getDate()===+d&&+y>1900&&dt<=new Date())v=y+"-"+mm+"-"+dd}h.value=v}
 function age(bd){if(!/^\d{4}-\d{2}-\d{2}$/.test(bd))return 99;var a=new Date(I.checkin+"T12:00:00"),b=new Date(bd+"T12:00:00"),y=a.getFullYear()-b.getFullYear();if(a.getMonth()<b.getMonth()||(a.getMonth()===b.getMonth()&&a.getDate()<b.getDate()))y--;return y}
 function kid(d){var bd=d.querySelector('[data-k="bdate"]').value;var c=bd&&age(bd)<14;[].forEach.call(d.querySelectorAll(".ad"),function(x){x.hidden=c})}
 function vgy(){var r=document.querySelector('input[name="vg"]:checked');return !!r&&r.value==="1"}
 function draw(){while(G.children.length<n)G.appendChild(row(G.children.length));while(G.children.length>n)G.removeChild(G.lastChild);document.getElementById("add").hidden=vgy()||n>=I.cap;[].forEach.call(G.children,function(d,i){var h=d.querySelector("h2");h.firstChild.textContent=T.t_guest.replace("%d",i+1)+(i===0?" ":"");kid(d)})}
 G.addEventListener("click",function(e){if(e.target.classList.contains("rm")){G.removeChild(e.target.closest(".guest"));n--;draw()}});
-G.addEventListener("input",function(e){if(e.target.dataset.k==="bdate")kid(e.target.closest(".guest"))});
+G.addEventListener("input",function(e){var t=e.target;if(t.classList.contains("bdx")){var v=t.value.replace(/\D/g,"");if(v!==t.value)t.value=v;var k=t.getAttribute("data-p"),lab=t.closest("label");bdSync(lab);kid(t.closest(".guest"));
+var full=(k==="y"&&v.length===4)||(k==="m"&&(v.length===2||+v>1))||(k==="d"&&(v.length===2||+v>3));if(full){var all=[].slice.call(lab.querySelectorAll(".bdx")),n=all[all.indexOf(t)+1];if(n)n.focus()}}});
 F.addEventListener("input",function(e){var l=e.target.closest("label");if(l)l.classList.remove("bad")});
 F.addEventListener("change",function(e){var l=e.target.closest("label");if(l){l.classList.remove("bad");if(e.target.id==="acc")l.style.color=""}});
 document.getElementById("add").onclick=function(){n++;draw()};
