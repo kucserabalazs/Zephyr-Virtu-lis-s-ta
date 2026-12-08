@@ -131,7 +131,7 @@ function db_load() {
     if (!is_array($db)) {
         $db = array('settings' => array(), 'bookings' => array(), 'tokens' => array(), 'pass' => ZB_INITIAL_HASH, 'seq' => 0, 'rl' => array());
     }
-    $db['settings'] = array_merge(defaults(), pay_defaults(), is_array($db['settings']) ? $db['settings'] : array());
+    $db['settings'] = array_merge(defaults(), pay_defaults(), vk_defaults(), is_array($db['settings']) ? $db['settings'] : array());
     if (!isset($db['payments']) || !is_array($db['payments'])) { $db['payments'] = array(); }
     foreach (array('bookings', 'tokens', 'rl') as $k) { if (!isset($db[$k]) || !is_array($db[$k])) { $db[$k] = array(); } }
     if (empty($db['settings']['ical_key'])) { $db['settings']['ical_key'] = bin2hex(random_bytes(12)); }
@@ -1063,7 +1063,7 @@ function public_booking($s, $b) {
     $b['status'] = eff_status($s, $b);
     $b['nights'] = nights($b['checkin'], $b['checkout']);
     unset($b['ip']);
-    return $b;
+    return vk_admin_view($b);
 }
 
 /* ---------------------------------------------------------------- hulladékszállítás + emlékeztetők (admin app) */
@@ -1427,12 +1427,15 @@ function waste_payload($db) {
 
 /* online fizetés (Barion) + számla-előkészítés (Számlázz.hu) – 2026-12-07 */
 require_once __DIR__ . '/fizetes.php';
+/* vendégkezelés: befizetési napló, vendég-adatlap, teendők, árajánlat – 2026-12-08 */
+require_once __DIR__ . '/vendegkezeles.php';
 
 /* ================================================================ útvonalak */
 if (defined('ZB_TEST')) { return; }   /* tesztek: csak a függvények kellenek (api/teszt/ical-teszt.php) */
 $r = isset($_GET['r']) ? preg_replace('/[^a-z_]/', '', $_GET['r']) : '';
 $method = isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'GET';
 $P = body();
+vk_route($r, $method, $P);   /* vendégkezelés végpontjai (ha nem az, továbbmegy) */
 
 switch ($r) {
 
@@ -1629,7 +1632,7 @@ case 'book':
             'adults' => $it['adults'], 'children' => $it['children'], 'name' => $name, 'phone' => $phone, 'email' => $email,
             'birth_place' => $bplace, 'birth_date' => $bdate, 'id_doc' => $iddoc, 'note' => $note,
             'total' => $q['total'], 'tax' => $q['tax'], 'deposit' => $q['deposit'], 'discount' => $q['discount'], 'discount_pct' => $disc_pct, 'game' => $disc_pct ? $game : '',
-            'group' => $group, 'group_size' => count($items), 'created' => time(), 'source' => 'web',
+            'group' => $group, 'group_size' => count($items), 'created' => time(), 'source' => 'web', 'lang' => vk_lang(isset($P['lang']) ? $P['lang'] : '') ?: 'hu',
             'label' => '', 'admin_note' => '', 'status' => 'pending', 'log' => array(), 'ip' => client_ip());
         set_status($b, 'pending', $group ? 'Online foglalási kérés (csoportos: ' . $group . ')' : 'Online foglalási kérés', 'vendég');
         $db['bookings'][] = $b; $made[] = $b; $sum_total += $q['total']; $sum_dep += $q['deposit'];
@@ -1680,7 +1683,9 @@ case 'me':
 
 case 'bookings':
     $db = db_load(); require_admin($db);
-    $ch = maybe_sync($db); if (mark_conflicts($db)) { $ch = true; } if (remind_due($db)) { remind_run($db); $ch = true; } if ($ch) { db_save($db); }
+    $ch = maybe_sync($db); if (mark_conflicts($db)) { $ch = true; } if (remind_due($db)) { remind_run($db); $ch = true; }
+    if (vk_daily_due($db)) { $db['vk_day'] = today(); vk_daily($db); $ch = true; }   /* adatlap-kiküldés, emlékeztetők, okmányadatok törlése */
+    if ($ch) { db_save($db); }
     $s = $db['settings'];
     $list = array();
     foreach ($db['bookings'] as $b) { $list[] = public_booking($s, $b); }
@@ -1717,19 +1722,21 @@ case 'action':
     $xc = ext_conflict($db, $b);
     switch ($do) {
         case 'approve':
-            if (!in_array($st, array('pending', 'expired'), true)) { fail('Ez a foglalás már nem függőben van.'); }
+            if (!in_array($st, array('pending', 'expired', 'offer'), true)) { fail('Ez a foglalás már nem függőben van.'); }
             if (!$s['bank_account'] && !$s['bank_iban']) { fail('Előbb add meg a bankszámlaszámot a Beállításokban, mert a jóváhagyó e-mail azt tartalmazza.'); }
             if ($xc) { fail('Nem hagyható jóvá: ütközik ezzel: ' . $xc . '. A platformról érkezett foglalás az elsődleges – ezt a kérést utasítsd el.'); }
-            if ($st === 'expired' && busy_map($db, $b['apt'], $b['checkin'], $b['checkout'], $b['id'])) { fail('A kérés lejárt, és közben valaki más lefoglalta a napok egy részét.'); }
+            if (in_array($st, array('expired', 'offer'), true) && array_filter(busy_map($db, $b['apt'], $b['checkin'], $b['checkout'], $b['id']), function ($x) { return !is_closed_ext($x); })) { fail($st === 'offer' ? 'Az ajánlatban szereplő napok közben foglaltak lettek.' : 'A kérés lejárt, és közben valaki más lefoglalta a napok egy részét.'); }
             set_status($b, 'approved', 'Jóváhagyva, előleg-bekérő elküldve');
             $msg = mail_approved($s, $b) ? 'Jóváhagyva. A vendég megkapta az előleg utalásához szükséges adatokat.' : 'Jóváhagyva, de a szerver nem tudta elküldeni az e-mailt – értesítsd a vendéget telefonon.'; break;
         case 'resend':
             if ($st !== 'approved') { fail('Csak jóváhagyott foglalásnál.'); }
             $msg = mail_approved($s, $b) ? 'Az előleg-bekérő e-mailt újraküldtük.' : 'A szerver nem tudta elküldeni az e-mailt.'; break;
         case 'paid':
-            if (!in_array($st, array('approved', 'pending', 'expired'), true)) { fail('Ennél a foglalásnál ez nem lehetséges.'); }
+            if (!in_array($st, array('approved', 'pending', 'expired', 'offer'), true)) { fail('Ennél a foglalásnál ez nem lehetséges.'); }
             if ($xc) { fail('Nem véglegesíthető: ütközik ezzel: ' . $xc . '. A platformról érkezett foglalás az elsődleges.'); }
-            set_status($b, 'paid', 'Előleg megérkezett'); $msg = mail_paid($s, $b) ? 'A foglalás végleges, a vendég visszaigazolást kapott.' : 'A foglalás végleges, de a visszaigazoló e-mailt a szerver nem tudta elküldeni.'; break;
+            $pamt = (int) (isset($P['amt']) ? $P['amt'] : 0); $pm = isset($P['m']) ? (string) $P['m'] : 'atutalas';
+            if ($pamt > 0) { vk_pay_add($b, $pamt, $pm, 'szallas', 'Előleg', isset($P['d']) ? (string) $P['d'] : ''); }
+            set_status($b, 'paid', 'Előleg megérkezett' . ($pamt > 0 ? ': ' . money($pamt) . ' – ' . (isset(VK_PM[$pm]) ? VK_PM[$pm] : $pm) : '')); $msg = mail_paid($s, $b) ? 'A foglalás végleges, a vendég visszaigazolást kapott.' : 'A foglalás végleges, de a visszaigazoló e-mailt a szerver nem tudta elküldeni.'; break;
         case 'reject':
             set_status($b, 'rejected', $reason); if ($notify) { mail_rejected($s, $b, $reason); }
             $msg = 'Elutasítva' . ($notify ? ', a vendég e-mailt kapott.' : '.'); break;
@@ -1892,7 +1899,7 @@ case 'ext_restore':   /* tulajdonos: a szinkron által törölt (lemondottnak v�
 case 'cron':  /* tárhely ütemezőből: …/api/index.php?r=cron&key=… */
     $db = db_load();
     if (!hash_equals((string) $db['settings']['ical_key'], isset($_GET['key']) ? (string) $_GET['key'] : '')) { fail('Hozzáférés megtagadva.', 403); }
-    $log = sync_all($db); $rm = remind_due($db) ? remind_run($db) : null; $evf = ev_due($db) ? ev_import_all($db) : null; $wsy = waste_auto_due($db) ? waste_auto_run($db) : null; $gev = null; if (guest_ev_due($db)) { $db['guest_ev_day'] = today(); $gev = guest_ev_run($db); } db_save($db); out(array('ok' => true, 'log' => $log, 'remind' => $rm, 'programs' => $evf, 'guest_programs' => $gev, 'waste' => $wsy));
+    $log = sync_all($db); $rm = remind_due($db) ? remind_run($db) : null; $evf = ev_due($db) ? ev_import_all($db) : null; $wsy = waste_auto_due($db) ? waste_auto_run($db) : null; $gev = null; if (guest_ev_due($db)) { $db['guest_ev_day'] = today(); $gev = guest_ev_run($db); } $vkl = null; if (vk_daily_due($db)) { $db['vk_day'] = today(); $vkl = vk_daily($db); } db_save($db); out(array('ok' => true, 'log' => $log, 'remind' => $rm, 'programs' => $evf, 'guest_programs' => $gev, 'waste' => $wsy, 'adatlap' => $vkl));
 
 case 'ical':  /* naptár-kiküldés: Airbnb, Szállás.hu, Google Naptár */
     $db = db_load();

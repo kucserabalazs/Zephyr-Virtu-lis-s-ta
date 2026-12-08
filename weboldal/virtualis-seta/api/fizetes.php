@@ -172,7 +172,7 @@ function pay_sync(&$db, $pid) {
         foreach ($pm['parts'] as $id => $amt) {
             $i = find_idx($db, $id); if ($i < 0) { continue; }
             $b = $db['bookings'][$i];
-            $b['paid_amt'] = paid_amt($b) + (int) $amt; $b['paid_card'] = (isset($b['paid_card']) ? (int) $b['paid_card'] : 0) + (int) $amt;
+            vk_pay_add($b, (int) $amt, 'barion', 'szallas', 'Barion – ' . pay_mode_name($pm['mode']));   /* befizetési napló (paid_amt / paid_card így frissül) */
             $txt = 'Kártyás fizetés (Barion) megérkezett: ' . money($amt) . ' – ' . pay_mode_name($pm['mode']);
             if ($b['status'] !== 'paid') { set_status($b, 'paid', $txt, 'Barion'); } else { $b['log'][] = array('t' => time(), 's' => 'paid', 'u' => 'Barion', 'x' => $txt); }
             $db['bookings'][$i] = $b; $mailed[] = $b;

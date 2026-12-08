@@ -1,0 +1,467 @@
+<?php
+/*
+ * Zephyr – VENDÉGKEZELÉS (2026-12-08, Balázs „mehet, kezdj neki” – terv: claude/vendegkezeles-terv.md)
+ *  1. Befizetési napló: foglalásonként bármennyi befizetés (dátum, összeg, mód, szállásdíj/IFA) – javítható, törölhető.
+ *  2. Vendég-adatlap: saját link foglalásonként, a vendég nyelvén (24 nyelv); minden vendég adatai + számlázási adatok,
+ *     titkosítva tárolva, a távozás után N nappal (alapból 3) magától törölve; automatikus kiküldés és emlékeztetők.
+ *  3. Teendőlista: Ajánlat · Adatok · Előleg · Előlegszámla · VENDÉGEM · Hátralék · Végszámla.
+ *  4. Árajánlat: kész levél a vendég nyelvén, „Elfogadom – adataim megadása” gombbal; kérésre az időpont lefoglalásával.
+ *  A számlákat Balázs kézzel állítja ki (B út, 19:29) – az admin app minden adatot előkészít hozzájuk.
+ *
+ * Végpontok (?r=…):
+ *   vendég:  adatlap (GET b, k, l) · adatlap_ment (POST)
+ *   admin:   penz · teendo · vendeg_adat · adatlap_olvas · adatlap_kuld · ajanlat
+ */
+
+require_once __DIR__ . '/vendegkezeles-nyelv.php';
+
+const VK_PM = array('atutalas' => 'Átutalás', 'barion' => 'Bankkártya online (Barion)', 'kartya' => 'Bankkártya (terminál)', 'szep_otp' => 'OTP SZÉP-kártya',
+    'szep_mbh' => 'MBH SZÉP-kártya', 'szep_kh' => 'K&H SZÉP-kártya', 'keszpenz' => 'Készpénz', 'egyeb' => 'Egyéb');
+const VK_TODO = array('offer', 'inv_e', 'vendegem', 'inv_v');
+const VK_RTL = array('ar' => 1, 'ur' => 1);
+
+function vk_defaults() { return array('adat_auto' => 1, 'adat_keep_days' => 3, 'adat_r1' => 7, 'adat_r2' => 3, 'offer_hold_days' => 3); }
+
+/* ---------------------------------------------------------------- nyelv */
+function vk_lang($l) {
+    $l = strtolower(substr(preg_replace('/[^a-zA-Z]/', '', (string) $l), 0, 2));
+    return isset(VK_TR[$l]) ? $l : '';
+}
+function vk_pick_lang($want, $b) {
+    $l = vk_lang($want); if ($l) { return $l; }
+    $l = vk_lang(isset($b['lang']) ? $b['lang'] : ''); if ($l) { return $l; }
+    $al = isset($_SERVER['HTTP_ACCEPT_LANGUAGE']) ? (string) $_SERVER['HTTP_ACCEPT_LANGUAGE'] : '';
+    foreach (preg_split('/[,;]/', $al) as $p) { $l = vk_lang(trim($p)); if ($l) { return $l; } }
+    return 'en';
+}
+function vk_t($l, $k) {
+    static $ix = null; if ($ix === null) { $ix = array_flip(VK_KEYS); }
+    $i = $ix[$k];
+    if (isset(VK_TR[$l][$i])) { return VK_TR[$l][$i]; }
+    return isset(VK_TR['en'][$i]) ? VK_TR['en'][$i] : VK_TR['hu'][$i];
+}
+function vk_date($ymd, $l) { return $l === 'hu' ? hu_date($ymd) : date('Y.m.d.', strtotime($ymd . ' 12:00')); }
+
+/* ---------------------------------------------------------------- titkosítás (okmányadatok) */
+function vk_key() {
+    static $k = null; if ($k !== null) { return $k; }
+    $f = ZB_DATA_DIR . '/adatkulcs.php';
+    if (!file_exists($f)) {
+        if (!is_dir(ZB_DATA_DIR)) { @mkdir(ZB_DATA_DIR, 0750, true); }
+        @file_put_contents($f, "<?php http_response_code(404); exit; ?>\n" . base64_encode(random_bytes(32)));
+        @chmod($f, 0640);
+    }
+    $raw = (string) @file_get_contents($f); $p = strpos($raw, "\n");
+    $k = base64_decode(trim($p === false ? '' : substr($raw, $p + 1)));
+    if (strlen($k) !== 32) { fail('A titkosító kulcs nem olvasható (data/adatkulcs.php).', 500); }
+    return $k;
+}
+function vk_enc($arr) {
+    if (!function_exists('openssl_encrypt')) { fail('A tárhelyen nincs titkosítás (OpenSSL), az adatlap nem menthető.', 500); }
+    $iv = random_bytes(12); $tag = '';
+    $c = openssl_encrypt(json_encode($arr, JSON_UNESCAPED_UNICODE), 'aes-256-gcm', vk_key(), OPENSSL_RAW_DATA, $iv, $tag);
+    return base64_encode($iv . $tag . $c);
+}
+function vk_dec($s) {
+    $r = base64_decode((string) $s, true); if ($r === false || strlen($r) < 29 || !function_exists('openssl_decrypt')) { return null; }
+    $j = openssl_decrypt(substr($r, 28), 'aes-256-gcm', vk_key(), OPENSSL_RAW_DATA, substr($r, 0, 12), substr($r, 12, 16));
+    return $j === false ? null : json_decode($j, true);
+}
+
+/* ---------------------------------------------------------------- befizetési napló */
+function vk_pays_seed(&$b) {
+    if (isset($b['pays']) && is_array($b['pays'])) { return; }
+    $b['pays'] = array();
+    $p = paid_amt($b);   /* korábbi befizetés (kézi „Előleg megjött” vagy Barion) – átvesszük egy sorként, hogy semmi ne vesszen el */
+    if ($p > 0) {
+        $t = 0; foreach ((array) $b['log'] as $l) { if (isset($l['s']) && $l['s'] === 'paid') { $t = (int) $l['t']; break; } }
+        $b['pays'][] = array('id' => bin2hex(random_bytes(4)), 'd' => date('Y-m-d', $t ? $t : time()), 'amt' => $p, 'm' => !empty($b['paid_card']) ? 'barion' : 'atutalas', 'f' => 'szallas', 'n' => 'Korábbi befizetés (átvéve)');
+    }
+}
+function vk_recalc(&$b) {
+    $sum = 0; $card = 0;
+    foreach ($b['pays'] as $p) { $sum += (int) $p['amt']; if (in_array($p['m'], array('barion', 'kartya'), true)) { $card += (int) $p['amt']; } }
+    $b['paid_amt'] = $sum; $b['paid_card'] = $card;
+}
+function vk_pay_add(&$b, $amt, $m, $f = 'szallas', $n = '', $d = '') {
+    vk_pays_seed($b);
+    $b['pays'][] = array('id' => bin2hex(random_bytes(4)), 'd' => valid_date($d) ? $d : today(), 'amt' => (int) $amt, 'm' => isset(VK_PM[$m]) ? $m : 'egyeb', 'f' => $f === 'ifa' ? 'ifa' : 'szallas', 'n' => clean($n, 200));
+    vk_recalc($b);
+}
+
+/* ---------------------------------------------------------------- vendég-adatlap */
+function vk_key_for($b) { return substr(hash_hmac('sha256', 'adat|' . $b['id'], ZB_INITIAL_HASH . '|' . ZB_DB), 0, 22); }
+function vk_link($b, $l = '') { return api_self_url() . '?r=adatlap&b=' . rawurlencode($b['id']) . '&k=' . vk_key_for($b) . ($l ? '&l=' . $l : ''); }
+function vk_vendegem_hely($apt) { return in_array($apt, array('korvett', 'dingi', 'schooner'), true) ? 'Zephyr 1. Apartmanház Zamárdi' : 'Zephyr 2. Apartmanház Zamárdi'; }
+
+/* az admin felé: a titkosított tömböt nem küldjük ki, csak az állapotát és a linket */
+function vk_admin_view($b) {
+    $has = !empty($b['adat']);
+    unset($b['adat']);
+    $b['adat_ok'] = $has ? 1 : 0;
+    $b['adat_link'] = vk_link($b);
+    $b['vendegem_hely'] = vk_vendegem_hely($b['apt']);
+    return $b;
+}
+
+function vk_mail_link($s, $b, $l, $remind = false) {
+    $to = $b['email']; if (!$to) { return false; }
+    $nm = $b['name'] ? $b['name'] : (isset($b['bill']['name']) ? $b['bill']['name'] : '');
+    $link = vk_link($b, $l);
+    $subj = sprintf(vk_t($l, $remind ? 'm_remind_subj' : 'm_data_subj'), $b['ref']);
+    $aps = apartments($s); $apt = isset($aps[$b['apt']]) ? $aps[$b['apt']]['name'] : $b['apt'];
+    $when = vk_date($b['checkin'], $l) . ' – ' . vk_date($b['checkout'], $l);
+    $txt = sprintf(vk_t($l, 'm_hello'), $nm) . "\n\n" . vk_t($l, 'm_data_body') . "\n" . $link . "\n\n"
+        . vk_t($l, 't_apt') . ': ' . $apt . "\n" . vk_t($l, 't_arr') . ' / ' . vk_t($l, 't_dep') . ': ' . $when . "\n\n" . vk_t($l, 'm_sign') . "\n{$s['address']}\n{$s['phone']}\n";
+    $dir = isset(VK_RTL[$l]) ? 'rtl' : 'ltr';
+    $html = '<!DOCTYPE html><html lang="' . $l . '" dir="' . $dir . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>'
+        . '<body style="margin:0;background:#EEF2F7;font-family:Segoe UI,Helvetica,Arial,sans-serif;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px;">'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;border-radius:18px;overflow:hidden;">'
+        . '<tr><td style="background:#0B2F5E;padding:20px 26px;border-bottom:4px solid #D4A13A;color:#E4BB63;font-size:22px;font-weight:800;letter-spacing:5px;">ZEPHYR <span style="font-size:12px;letter-spacing:3px;color:#DDE8F2;">APARTMANHÁZ · ZAMÁRDI</span></td></tr>'
+        . '<tr><td style="padding:26px;font-size:17px;line-height:1.55;color:#22313F;"><p style="margin:0 0 12px;">' . eh(sprintf(vk_t($l, 'm_hello'), $nm)) . '</p><p style="margin:0 0 18px;">' . eh(vk_t($l, 'm_data_body')) . '</p>'
+        . '<p style="text-align:center;margin:0 0 18px;"><a href="' . eh($link) . '" style="display:inline-block;background:#0B2F5E;color:#fff;text-decoration:none;font-size:18px;font-weight:800;padding:15px 26px;border-radius:12px;border-bottom:4px solid #D4A13A;">' . eh(vk_t($l, 'm_data_btn')) . ' &rarr;</a></p>'
+        . '<p style="margin:0;font-size:15px;color:#5B6B7C;">' . eh(vk_t($l, 't_apt')) . ': <b>' . eh($apt) . '</b><br>' . eh($when) . '</p></td></tr>'
+        . '<tr><td style="background:#07182C;padding:18px 26px;color:#DDE8F2;font-size:14px;line-height:1.6;">' . eh(vk_t($l, 'm_sign')) . '<br>' . eh($s['address']) . ' · ' . eh($s['phone']) . '</td></tr></table></td></tr></table></body></html>';
+    return send_mail($s, $to, $subj, $txt, $html);
+}
+
+function vk_page($db, $b, $l, $offer, $msg = '') {
+    $s = $db['settings']; $h = function ($v) { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); };
+    $T = function ($k) use ($l) { return vk_t($l, $k); };
+    $aps = apartments($s); $apt = isset($aps[$b['apt']]) ? $aps[$b['apt']] : array('name' => $b['apt'], 'cap' => 6);
+    $n = max(1, (int) $b['adults'] + (int) $b['children']);
+    $keep = max(1, (int) $s['adat_keep_days']);
+    $strings = array(); foreach (VK_KEYS as $k) { $strings[$k] = $T($k); }
+    $strings['t_privacy'] = sprintf($strings['t_privacy'], $keep);
+    $init = array('n' => $n, 'cap' => max($n, (int) $apt['cap'] + 1), 'name' => $b['name'], 'email' => $b['email'], 'phone' => $b['phone'],
+        'bill' => isset($b['bill']) ? $b['bill'] : null, 'done' => !empty($b['adat_at']) ? vk_date(date('Y-m-d', (int) $b['adat_at']), $l) : '',
+        'b' => $b['id'], 'k' => vk_key_for($b), 'l' => $l, 'offer' => $offer ? 1 : 0, 'checkin' => $b['checkin']);
+    $langs = ''; foreach (VK_LANG_NAMES as $c => $nm) { $langs .= '<option value="' . $c . '"' . ($c === $l ? ' selected' : '') . '>' . $h($nm) . '</option>'; }
+    $o = '<!doctype html><html lang="' . $l . '" dir="' . (isset(VK_RTL[$l]) ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">'
+        . '<title>' . $h($T('t_title')) . ' – Zephyr Apartmanház</title><style>'
+        . ':root{--sea:#0b2f5e;--gold:#d4a13a;--red:#c62828;--ink:#14202a;--ink2:#4c5964;--line:#e2d8c4;--cream:#f5efe2}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Noto Sans",sans-serif}'
+        . 'header{background:linear-gradient(135deg,#0b2f5e,#1b4c86);color:#fff;padding:20px 16px 26px;border-bottom:4px solid var(--gold)}.w{max-width:760px;margin:0 auto}header small{color:#ffd978;font-weight:800;letter-spacing:.16em;text-transform:uppercase;font-size:12px}'
+        . 'h1{margin:4px 0 6px;font-size:27px}header p{margin:0;opacity:.92;font-size:16px}.lang{float:right;margin-left:10px}.lang select{font:inherit;font-size:15px;padding:6px 8px;border-radius:10px;border:0}'
+        . 'main{padding:16px 16px 40px}.box{background:#fff;border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:0 2px 0 var(--line),0 10px 24px rgba(20,32,42,.06)}.trip{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:16px}.trip b{color:var(--sea)}'
+        . '.intro{font-size:16px;color:var(--ink2)}h2{font-size:18px;color:var(--sea);margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}h2 small{color:var(--ink2);font-weight:600;font-size:14px}'
+        . '.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g .full{grid-column:1/-1}@media(max-width:560px){.g{grid-template-columns:1fr}}label{display:grid;gap:4px;font-size:15px;font-weight:700;color:var(--ink2)}'
+        . 'input,select{font:inherit;font-size:17px;padding:11px 12px;border-radius:11px;border:1.5px solid #cfd6de;background:#fff;color:var(--ink);width:100%}input:focus,select:focus{outline:3px solid #ffd978;border-color:var(--sea)}'
+        . '.bad input,.bad select{border-color:var(--red);background:#fff5f5}.hint{font-size:14.5px;color:var(--ink2);margin:6px 0 0}.rm{all:unset;cursor:pointer;color:var(--red);font-weight:800;font-size:14.5px}'
+        . '.add{all:unset;cursor:pointer;display:block;text-align:center;padding:12px;border-radius:12px;border:2px dashed var(--line);color:var(--sea);font-weight:800;margin:0 0 14px;background:#fffdf8}'
+        . '.chk{display:flex;gap:10px;align-items:flex-start;font-weight:600;color:var(--ink)}.chk input{width:22px;height:22px;flex:none;margin-top:2px}.priv{font-size:14.5px;color:var(--ink2);background:#f2f6fb;border-radius:12px;padding:10px 12px;margin:10px 0}'
+        . '.send{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;text-align:center;background:var(--sea);color:#fff;font-weight:800;font-size:19px;padding:16px;border-radius:14px;border-bottom:4px solid var(--gold)}.send[disabled]{opacity:.6}'
+        . '.msg{padding:12px 14px;border-radius:12px;margin:0 0 14px;font-weight:700}.msg.err{background:#fdecea;color:var(--red)}.msg.ok{background:#e7f6ec;color:#1d7446}.done{text-align:center;padding:30px 16px}.done b{display:block;font-size:22px;color:#1d7446;margin-bottom:6px}'
+        . 'footer{color:var(--ink2);font-size:14px;text-align:center;padding:6px 16px 30px}[hidden]{display:none!important}</style></head><body>'
+        . '<header><div class="w"><label class="lang"><select id="lng" aria-label="' . $h($T('t_lang')) . '">' . $langs . '</select></label><small>Zephyr Apartmanház · Zamárdi</small>'
+        . '<h1>' . $h($offer ? $T('t_offer_head') : $T('t_title')) . '</h1><p>' . $h($apt['name']) . ' · ' . $h(vk_date($b['checkin'], $l)) . ' – ' . $h(vk_date($b['checkout'], $l)) . '</p></div></header><main class="w">';
+    if ($msg) { return $o . '<div class="box done"><b>' . $h($msg) . '</b></div></main></body></html>'; }
+    $o .= '<div class="box"><div class="trip"><span>' . $h($T('t_apt')) . ': <b>' . $h($apt['name']) . '</b></span><span>' . $h($T('t_arr')) . ': <b>' . $h(vk_date($b['checkin'], $l)) . ' ' . $h($s['checkin']) . '</b></span><span>' . $h($T('t_dep')) . ': <b>' . $h(vk_date($b['checkout'], $l)) . ' ' . $h($s['checkout']) . '</b></span></div>'
+        . '<p class="intro">' . $h($offer ? $T('t_offer_intro') . ' ' . $T('t_intro') : $T('t_intro')) . '</p></div>'
+        . '<div id="done" class="msg ok" hidden></div><form id="f" novalidate><div id="guests"></div><button type="button" class="add" id="add">' . $h($T('t_add')) . '</button>'
+        . '<div class="box"><h2>' . $h($T('t_bill')) . '</h2><label class="chk" style="margin-bottom:10px"><input type="checkbox" id="same" checked><span>' . $h($T('t_same')) . '</span></label>'
+        . '<div class="g" id="billf"><label class="full">' . $h($T('f_bname')) . '<input data-b="name" autocomplete="name"></label><label>' . $h($T('f_country')) . '<input data-b="country" autocomplete="country-name"></label><label>' . $h($T('f_zip')) . '<input data-b="zip" autocomplete="postal-code"></label>'
+        . '<label>' . $h($T('f_city')) . '<input data-b="city" autocomplete="address-level2"></label><label>' . $h($T('f_addr')) . '<input data-b="addr" autocomplete="street-address"></label></div>'
+        . '<div class="g" style="margin-top:10px"><label>' . $h($T('f_email')) . '<input data-b="email" type="email" autocomplete="email"></label><label>' . $h($T('f_phone')) . '<input data-b="phone" type="tel" autocomplete="tel"></label></div></div>'
+        . '<div class="box"><div class="priv">' . $h($strings['t_privacy']) . '<br>' . $h($T('t_doc_note')) . '</div><label class="chk"><input type="checkbox" id="acc"><span>' . $h($T('t_accept')) . '</span></label></div>'
+        . '<div id="err" class="msg err" hidden></div><button type="submit" class="send" id="send">' . $h($T('t_send')) . '</button></form></main>'
+        . '<footer>Zephyr Apartmanház · ' . $h($s['address']) . ' · <a href="tel:' . $h(preg_replace('/\s+/', '', $s['phone'])) . '">' . $h($s['phone']) . '</a>' . ($s['ntak'] ? '<br>NTAK: ' . $h($s['ntak']) : '') . '</footer>'
+        . '<script>var T=' . json_encode($strings, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . ',I=' . json_encode($init, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . ';' . VK_PAGE_JS . '</script></body></html>';
+    return $o;
+}
+
+/* az adatlap böngészős része (szándékosan egyszerű, régi telefonokon is fut) */
+const VK_PAGE_JS = <<<'JS'
+(function(){
+var G=document.getElementById("guests"),n=I.n,F=document.getElementById("f");
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function row(i){var d=document.createElement("div");d.className="box guest";d.innerHTML='<h2>'+esc(T.t_guest.replace("%d",i+1))+(i===0?' <small>'+esc(T.t_main)+'</small>':'')+(i>0?'<button type="button" class="rm">'+esc(T.t_remove)+'</button>':'')+'</h2>'
++'<div class="g"><label class="full">'+esc(T.f_name)+'<input data-k="name" autocomplete="'+(i===0?'name':'off')+'"></label>'
++'<label>'+esc(T.f_bdate)+'<input data-k="bdate" type="date" max="'+new Date().toISOString().slice(0,10)+'"></label><label>'+esc(T.f_nat)+'<input data-k="nat"></label>'
++'<label class="ad">'+esc(T.f_bplace)+'<input data-k="bplace"></label><label class="ad">'+esc(T.f_country)+'<input data-k="country"></label>'
++'<label class="ad">'+esc(T.f_zip)+'<input data-k="zip"></label><label class="ad">'+esc(T.f_city)+'<input data-k="city"></label>'
++'<label class="ad full">'+esc(T.f_addr)+'<input data-k="addr"></label>'
++'<label class="ad">'+esc(T.f_doctype)+'<select data-k="doctype"><option value="id">'+esc(T.d_id)+'</option><option value="pass">'+esc(T.d_pass)+'</option><option value="drv">'+esc(T.d_drv)+'</option></select></label>'
++'<label class="ad">'+esc(T.f_docno)+'<input data-k="docno" autocapitalize="characters"></label></div><p class="hint">'+esc(T.t_child)+'</p>';
+if(i===0&&I.name){d.querySelector('[data-k="name"]').value=I.name}
+return d}
+function age(bd){if(!/^\d{4}-\d{2}-\d{2}$/.test(bd))return 99;var a=new Date(I.checkin+"T12:00:00"),b=new Date(bd+"T12:00:00"),y=a.getFullYear()-b.getFullYear();if(a.getMonth()<b.getMonth()||(a.getMonth()===b.getMonth()&&a.getDate()<b.getDate()))y--;return y}
+function kid(d){var bd=d.querySelector('[data-k="bdate"]').value;var c=bd&&age(bd)<14;[].forEach.call(d.querySelectorAll(".ad"),function(x){x.hidden=c})}
+function draw(){while(G.children.length<n)G.appendChild(row(G.children.length));while(G.children.length>n)G.removeChild(G.lastChild);document.getElementById("add").hidden=n>=I.cap;[].forEach.call(G.children,function(d,i){var h=d.querySelector("h2");h.firstChild.textContent=T.t_guest.replace("%d",i+1)+(i===0?" ":"");kid(d)})}
+G.addEventListener("click",function(e){if(e.target.classList.contains("rm")){G.removeChild(e.target.closest(".guest"));n--;draw()}});
+G.addEventListener("input",function(e){if(e.target.dataset.k==="bdate")kid(e.target.closest(".guest"));e.target.closest("label").classList.remove("bad")});
+document.getElementById("add").onclick=function(){n++;draw()};
+var same=document.getElementById("same"),bf=document.getElementById("billf");same.onchange=function(){bf.hidden=same.checked};
+if(I.bill){["name","country","zip","city","addr"].forEach(function(k){var x=bf.querySelector('[data-b="'+k+'"]');if(x&&I.bill[k])x.value=I.bill[k]});}
+document.querySelector('[data-b="email"]').value=(I.bill&&I.bill.email)||I.email||"";document.querySelector('[data-b="phone"]').value=(I.bill&&I.bill.phone)||I.phone||"";
+document.getElementById("lng").onchange=function(){var u=new URL(location.href);u.searchParams.set("l",this.value);location.href=u.toString()};
+if(I.done){var dn=document.getElementById("done");dn.hidden=false;dn.textContent=T.t_done_before+" ("+I.done+")"}
+draw();bf.hidden=true;
+F.onsubmit=function(ev){ev.preventDefault();var bad=0,gs=[];
+[].forEach.call(G.children,function(d){var o={};[].forEach.call(d.querySelectorAll("[data-k]"),function(x){o[x.dataset.k]=x.value.trim()});var c=o.bdate&&age(o.bdate)<14;o.child=c?1:0;
+var need=["name","bdate","nat"].concat(c?[]:["bplace","country","zip","city","addr","docno"]);need.forEach(function(k){var x=d.querySelector('[data-k="'+k+'"]');if(!o[k]){x.closest("label").classList.add("bad");bad++}});gs.push(o)});
+var bill={};[].forEach.call(document.querySelectorAll("[data-b]"),function(x){bill[x.dataset.b]=x.value.trim()});
+if(same.checked&&gs[0]){bill.name=gs[0].name;bill.country=gs[0].country;bill.zip=gs[0].zip;bill.city=gs[0].city;bill.addr=gs[0].addr}
+["email","phone"].concat(same.checked?[]:["name","country","zip","city","addr"]).forEach(function(k){if(!bill[k]){document.querySelector('[data-b="'+k+'"]').closest("label").classList.add("bad");bad++}});
+if(bill.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(bill.email)){document.querySelector('[data-b="email"]').closest("label").classList.add("bad");bad++}
+var acc=document.getElementById("acc").checked;if(!acc){document.getElementById("acc").closest("label").style.color="#c62828";bad++}
+var er=document.getElementById("err");if(bad){er.hidden=false;er.textContent=T.t_err;var f=document.querySelector(".bad input,.bad select");if(f)f.focus();else er.scrollIntoView({block:"center"});return}
+er.hidden=true;var btn=document.getElementById("send");btn.disabled=true;
+fetch("?r=adatlap_ment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({b:I.b,k:I.k,l:I.l,offer:I.offer,guests:gs,bill:bill,accept:acc})})
+.then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||T.t_err_send);return j})})
+.then(function(){document.querySelector("main").innerHTML='<div class="box done"><b>'+esc(T.t_ok)+'</b>'+esc(T.t_ok2)+'<p class="hint">'+esc(T.t_doc_note)+'</p></div>';scrollTo(0,0)})
+.catch(function(e){btn.disabled=false;er.hidden=false;er.textContent=e.message||T.t_err_send})};
+})();
+JS;
+
+function vk_clean_guest($g) {
+    $o = array();
+    foreach (array('name' => 120, 'bplace' => 80, 'nat' => 60, 'country' => 60, 'zip' => 16, 'city' => 80, 'addr' => 160) as $k => $max) { $o[$k] = clean(isset($g[$k]) ? $g[$k] : '', $max); }
+    $o['bdate'] = isset($g['bdate']) && valid_date((string) $g['bdate']) ? (string) $g['bdate'] : '';
+    $o['doctype'] = isset($g['doctype']) && in_array($g['doctype'], array('id', 'pass', 'drv'), true) ? $g['doctype'] : 'id';
+    $o['docno'] = strtoupper(preg_replace('/\s+/', '', clean(isset($g['docno']) ? $g['docno'] : '', 30)));
+    return $o;
+}
+function vk_age($bd, $on) { $a = new DateTime($on . ' 12:00'); $b = new DateTime($bd . ' 12:00'); return (int) $a->diff($b)->y; }
+
+/* ---------------------------------------------------------------- árajánlat-levél */
+function vk_offer_mail($s, $b, $l, $hold_until) {
+    $aps = apartments($s); $apt = isset($aps[$b['apt']]) ? $aps[$b['apt']]['name'] : $b['apt'];
+    $T = function ($k) use ($l) { return vk_t($l, $k); };
+    $link = vk_link($b, $l) . '&ajanlat=1';
+    $nn = nights($b['checkin'], $b['checkout']);
+    $guests = (int) $b['adults'] . ' ' . $T('o_adults') . ((int) $b['children'] ? ', ' . (int) $b['children'] . ' ' . $T('o_children') : '');
+    $rows = array(array($T('t_apt'), $apt), array($T('t_arr'), vk_date($b['checkin'], $l) . ' ' . $s['checkin']), array($T('t_dep'), vk_date($b['checkout'], $l) . ' ' . $s['checkout']),
+        array($T('o_nights'), (string) $nn), array($T('o_guests'), $guests), array($T('o_fee'), money((int) $b['total'] - (int) $b['tax'])), array($T('o_tax'), money($b['tax'])),
+        array($T('o_total'), money($b['total'])), array(sprintf($T('o_dep'), (int) $s['deposit_pct']), money($b['deposit'])));
+    $holdtxt = $hold_until ? sprintf($T('o_hold'), vk_date($hold_until, $l)) : $T('o_nohold');
+    $txt = sprintf($T('m_hello'), $b['name']) . "\n\n" . $T('o_lead') . "\n\n";
+    foreach ($rows as $r) { $txt .= $r[0] . ': ' . $r[1] . "\n"; }
+    $txt .= "\n" . $holdtxt . "\n\n" . $T('o_btn') . ":\n" . $link . "\n\n" . $T('o_after') . "\n" . (!empty($b['offer_note']) ? "\n" . $b['offer_note'] . "\n" : '') . "\n" . $T('o_q') . "\n\n" . $T('m_sign') . "\n{$s['address']}\n{$s['phone']}\n{$s['email']}\n";
+    $tr = ''; foreach ($rows as $i => $r) { $big = $i === 7; $tr .= '<tr><td style="padding:7px 0;color:#5B6B7C;font-size:15px;">' . eh($r[0]) . '</td><td style="padding:7px 0;text-align:' . (isset(VK_RTL[$l]) ? 'left' : 'right') . ';color:#07182C;font-size:' . ($big ? '18' : '16') . 'px;font-weight:' . ($big ? '800' : '600') . ';">' . eh($r[1]) . '</td></tr>'; }
+    $html = '<!DOCTYPE html><html lang="' . $l . '" dir="' . (isset(VK_RTL[$l]) ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>'
+        . '<body style="margin:0;background:#EEF2F7;font-family:Segoe UI,Helvetica,Arial,sans-serif;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px;">'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;border-radius:18px;overflow:hidden;">'
+        . '<tr><td style="background:#0B2F5E;padding:20px 26px;border-bottom:4px solid #D4A13A;color:#E4BB63;font-size:22px;font-weight:800;letter-spacing:5px;">ZEPHYR <span style="font-size:12px;letter-spacing:3px;color:#DDE8F2;">APARTMANHÁZ · ZAMÁRDI</span></td></tr>'
+        . '<tr><td style="padding:24px 26px 8px;"><h1 style="margin:0 0 8px;font-size:25px;color:#0B2F5E;">' . eh($T('o_title')) . '</h1><p style="margin:0 0 6px;font-size:17px;color:#22313F;">' . eh(sprintf($T('m_hello'), $b['name'])) . '</p><p style="margin:0;font-size:17px;color:#22313F;">' . eh($T('o_lead')) . '</p></td></tr>'
+        . '<tr><td style="padding:14px 26px;"><table role="presentation" width="100%" style="border:2px solid #D4A13A;border-radius:16px;background:#F7F9FC;"><tr><td style="padding:12px 18px;"><table role="presentation" width="100%">' . $tr . '</table></td></tr></table></td></tr>'
+        . '<tr><td style="padding:4px 26px 0;font-size:16px;color:#8A5D0C;font-weight:700;">' . eh($holdtxt) . '</td></tr>'
+        . (!empty($b['offer_note']) ? '<tr><td style="padding:10px 26px 0;font-size:16px;color:#22313F;">' . nl2br(eh($b['offer_note'])) . '</td></tr>' : '')
+        . '<tr><td align="center" style="padding:20px 26px;"><a href="' . eh($link) . '" style="display:inline-block;background:#0B2F5E;color:#fff;text-decoration:none;font-size:18px;font-weight:800;padding:15px 26px;border-radius:12px;border-bottom:4px solid #D4A13A;">' . eh($T('o_btn')) . ' &rarr;</a>'
+        . '<p style="margin:12px 0 0;font-size:14.5px;color:#5B6B7C;">' . eh($T('o_after')) . '</p></td></tr>'
+        . '<tr><td style="padding:0 26px 20px;font-size:15px;color:#22313F;">' . eh($T('o_q')) . '</td></tr>'
+        . '<tr><td style="background:#07182C;padding:18px 26px;color:#DDE8F2;font-size:14px;line-height:1.6;">' . eh($T('m_sign')) . '<br>' . eh($s['address']) . '<br>' . eh($s['phone']) . ' · ' . eh($s['email']) . ($s['ntak'] ? '<br><span style="color:#8FA3B8;font-size:12px;">NTAK: ' . eh($s['ntak']) . '</span>' : '') . '</td></tr></table></td></tr></table></body></html>';
+    return send_mail($s, $b['email'], sprintf($T('o_subj'), $b['ref']), $txt, $html);
+}
+
+/* ---------------------------------------------------------------- naponta: emlékeztetők + az okmányadatok törlése */
+function vk_daily(&$db) {
+    $s = $db['settings']; $log = array(); $t = today();
+    $keep = max(1, (int) $s['adat_keep_days']);
+    foreach ($db['bookings'] as $i => $b) {
+        /* törlés: a távozás után N nappal az okmányadatok (titkosított rész) törlődnek; a számlázási adat marad */
+        if (!empty($b['adat']) && $b['checkout'] < add_days($t, -$keep)) {
+            unset($db['bookings'][$i]['adat']); $db['bookings'][$i]['adat_del'] = $t;
+            $db['bookings'][$i]['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'rendszer', 'x' => 'Vendégadatok (okmányadatok) törölve – ' . $keep . ' nappal a távozás után');
+            $log[] = $b['ref'] . ': adatok törölve';
+            continue;
+        }
+        /* kiküldés és emlékeztetők: visszaigazolt vagy jóváhagyott foglalás, van e-mail, még nincs adat, az érkezés a jövőben */
+        if (empty($s['adat_auto']) || !empty($b['adat_at']) || empty($b['email']) || $b['checkin'] <= $t) { continue; }
+        $st = eff_status($s, $b);
+        if (!in_array($st, array('approved', 'paid'), true) && !(is_ext($b) && $st === 'block' && empty($b['closed']))) { continue; }
+        $sent = isset($b['adat_sent']) ? (array) $b['adat_sent'] : array();
+        $days = nights($t, $b['checkin']);
+        $ks = array_column($sent, 'k'); $last = $sent ? max(array_column($sent, 't')) : 0; $stage = '';
+        if (!$sent) { $stage = 'r0'; }   /* első kiküldés: amint a foglalás jóváhagyott / végleges */
+        elseif (time() - $last > 36 * 3600) {   /* emlékeztető: legfeljebb kettő, és két levél között legalább másfél nap */
+            if ($days <= (int) $s['adat_r2'] && !in_array('r2', $ks, true)) { $stage = 'r2'; }
+            elseif ($days <= (int) $s['adat_r1'] && !in_array('r1', $ks, true) && !in_array('r2', $ks, true)) { $stage = 'r1'; }
+        }
+        if (!$stage) { continue; }
+        $l = vk_pick_lang('', $b);
+        if (vk_mail_link($s, $b, $l, $stage !== 'r0')) {
+            $sent[] = array('k' => $stage, 't' => time());
+            $db['bookings'][$i]['adat_sent'] = $sent;
+            $db['bookings'][$i]['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'rendszer', 'x' => $stage === 'r0' ? 'Vendégadatlap linkje elküldve' : 'Emlékeztető: vendégadatlap');
+            $log[] = $b['ref'] . ': adatlap ' . ($stage === 'r0' ? 'elküldve' : 'emlékeztető');
+        }
+    }
+    return $log;
+}
+function vk_daily_due($db) { return !isset($db['vk_day']) || $db['vk_day'] !== today(); }
+
+/* ---------------------------------------------------------------- végpontok */
+function vk_html($h) { if (defined('VK_TEST')) { out(array('_html' => $h)); } echo $h; exit; }
+function vk_route($r, $method, $P) {
+    switch ($r) {
+
+    case 'adatlap':   /* vendég: az adatlap oldala */
+        $db = db_load(); $s = $db['settings'];
+        $i = find_idx($db, isset($_GET['b']) ? (string) $_GET['b'] : '');
+        header('Content-Type: text/html; charset=utf-8'); header('X-Robots-Tag: noindex'); header('Referrer-Policy: no-referrer');
+        if ($i < 0 || !hash_equals(vk_key_for($db['bookings'][$i]), isset($_GET['k']) ? (string) $_GET['k'] : '')) { http_response_code(404); $l = vk_pick_lang(isset($_GET['l']) ? $_GET['l'] : '', array()); vk_html('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><p style="font:18px sans-serif;padding:30px">' . eh(vk_t($l, 't_invalid')) . '</p>'); }
+        $b = $db['bookings'][$i]; $l = vk_pick_lang(isset($_GET['l']) ? $_GET['l'] : '', $b);
+        $st = eff_status($s, $b);
+        $closed = $b['checkout'] < today() || in_array($st, array('rejected', 'cancelled'), true);
+        vk_html(vk_page($db, $b, $l, !empty($_GET['ajanlat']), $closed ? vk_t($l, 't_closed') : ''));
+
+    case 'adatlap_ment':   /* vendég: az adatlap elküldése */
+        if ($method !== 'POST') { fail('POST kell.', 405); }
+        $db = db_load(); $s = $db['settings'];
+        if (!rate_hit($db, 'adatlap', 12, 3600)) { db_save($db); fail('Túl sok próbálkozás. Kérjük, próbálja később.', 429); }
+        $i = find_idx($db, isset($P['b']) ? (string) $P['b'] : '');
+        if ($i < 0 || !hash_equals(vk_key_for($db['bookings'][$i]), isset($P['k']) ? (string) $P['k'] : '')) { db_save($db); fail('Invalid link.', 404); }
+        $b = $db['bookings'][$i]; $l = vk_pick_lang(isset($P['l']) ? $P['l'] : '', $b);
+        if ($b['checkout'] < today()) { fail(vk_t($l, 't_closed')); }
+        $gs = array();
+        foreach (array_slice(isset($P['guests']) && is_array($P['guests']) ? $P['guests'] : array(), 0, 12) as $g) {
+            if (!is_array($g)) { continue; }
+            $g = vk_clean_guest($g);
+            $kid = $g['bdate'] && vk_age($g['bdate'], $b['checkin']) < 14;
+            $need = array('name', 'bdate', 'nat'); if (!$kid) { $need = array_merge($need, array('bplace', 'country', 'zip', 'city', 'addr', 'docno')); }
+            foreach ($need as $k) { if ($g[$k] === '') { fail(vk_t($l, 't_err')); } }
+            $g['child'] = $kid ? 1 : 0; $gs[] = $g;
+        }
+        if (!$gs) { fail(vk_t($l, 't_err')); }
+        if (empty($P['accept'])) { fail(vk_t($l, 't_err')); }
+        $bi = isset($P['bill']) && is_array($P['bill']) ? $P['bill'] : array();
+        $bill = array(); foreach (array('name' => 160, 'country' => 60, 'zip' => 16, 'city' => 80, 'addr' => 160, 'phone' => 40) as $k => $max) { $bill[$k] = clean(isset($bi[$k]) ? $bi[$k] : '', $max); }
+        $bill['email'] = clean(isset($bi['email']) ? $bi['email'] : '', 160);
+        if (!filter_var($bill['email'], FILTER_VALIDATE_EMAIL) || $bill['name'] === '' || $bill['addr'] === '' || strlen(preg_replace('/\D/', '', $bill['phone'])) < 6) { fail(vk_t($l, 't_err')); }
+        $b['adat'] = vk_enc(array('guests' => $gs, 'at' => time()));
+        $b['adat_at'] = time(); $b['adat_n'] = count($gs); $b['bill'] = $bill; $b['lang'] = $l;
+        if (empty($b['email'])) { $b['email'] = $bill['email']; }
+        if (empty($b['phone'])) { $b['phone'] = $bill['phone']; }
+        if (empty($b['name'])) { $b['name'] = $gs[0]['name']; }
+        if (empty($b['adults']) && empty($b['children'])) { foreach ($gs as $g) { if ($g['child']) { $b['children']++; } else { $b['adults']++; } } }   /* Szállás.hu / Airbnb foglalásnál a létszám így ismert lesz */
+        $offer = !empty($P['offer']) && in_array(eff_status($s, $b), array('offer', 'pending', 'expired'), true);
+        if ($offer) {
+            $b['accepted'] = time();
+            $st = eff_status($s, $b);
+            if ($st === 'offer' || $st === 'expired') {   /* az ajánlat elfogadása: ha még szabad, a napok lefoglalódnak (jóváhagyásra vár) */
+                $free = !array_filter(busy_map($db, $b['apt'], $b['checkin'], $b['checkout'], $b['id']), function ($x) { return !is_closed_ext($x); });
+                if ($free) { $b['created'] = time(); set_status($b, 'pending', 'A vendég elfogadta az ajánlatot és megadta az adatait', 'vendég'); }
+                else { $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'vendég', 'x' => 'Elfogadta az ajánlatot, de a napok közben foglaltak lettek – egyeztess vele'); }
+            } else { $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'vendég', 'x' => 'Elfogadta az ajánlatot'); }
+        }
+        $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'vendég', 'x' => 'Vendégadatlap kitöltve (' . count($gs) . ' fő)');
+        $db['bookings'][$i] = $b; db_save($db);
+        send_mail($s, $s['notify_email'], ($offer ? 'Ajánlat elfogadva + vendégadatok – ' : 'Vendégadatok megérkeztek – ') . $b['ref'],
+            ($offer ? "A vendég elfogadta az árajánlatot. Hagyd jóvá az admin appban (Foglalások → Teendő).\n\n" : "A vendég kitöltötte a vendégadatlapot (" . count($gs) . " fő). Az admin appban a foglalás adatlapján látod, a VENDÉGEM sorrendjében.\n\n") . summary($s, $b));
+        out(array('ok' => true));
+
+    case 'penz':   /* tulajdonos: befizetési napló (add / edit / del) */
+        if ($method !== 'POST') { fail('POST kell.', 405); }
+        $db = db_load(); require_admin($db);
+        $i = find_idx($db, isset($P['id']) ? (string) $P['id'] : ''); if ($i < 0) { fail('Nincs ilyen foglalás.', 404); }
+        $b = $db['bookings'][$i]; vk_pays_seed($b);
+        $do = isset($P['do']) ? (string) $P['do'] : '';
+        $amt = (int) round((float) (isset($P['amt']) ? $P['amt'] : 0));
+        $m = isset($P['m']) ? (string) $P['m'] : ''; $f = isset($P['f']) && $P['f'] === 'ifa' ? 'ifa' : 'szallas';
+        $d = isset($P['d']) ? (string) $P['d'] : ''; $n = clean(isset($P['n']) ? $P['n'] : '', 200);
+        if ($do === 'add' || $do === 'edit') {
+            if ($amt === 0 || abs($amt) > 5000000) { fail('Adj meg egy összeget (forintban).'); }
+            if (!isset(VK_PM[$m])) { fail('Válassz fizetési módot.'); }
+            if ($f === 'ifa' && strpos($m, 'szep_') === 0) { fail('Az idegenforgalmi adót SZÉP-kártyával nem lehet kifizetni – válassz más fizetési módot (pl. készpénz).'); }
+            if (!valid_date($d)) { $d = today(); }
+        }
+        if ($do === 'add') {
+            vk_pay_add($b, $amt, $m, $f, $n, $d);
+            $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'tulajdonos', 'x' => 'Befizetés rögzítve: ' . money($amt) . ' – ' . VK_PM[$m] . ($f === 'ifa' ? ' (IFA)' : ''));
+            $msg = 'Befizetés rögzítve: ' . money($amt) . '.';
+        } elseif ($do === 'edit' || $do === 'del') {
+            $pid = isset($P['pid']) ? (string) $P['pid'] : ''; $k = -1;
+            foreach ($b['pays'] as $j => $p) { if ($p['id'] === $pid) { $k = $j; } }
+            if ($k < 0) { fail('Nincs ilyen befizetés.'); }
+            $old = $b['pays'][$k];
+            if ($do === 'del') { array_splice($b['pays'], $k, 1); $msg = 'Befizetés törölve.'; $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'tulajdonos', 'x' => 'Befizetés törölve: ' . money($old['amt']) . ' – ' . (isset(VK_PM[$old['m']]) ? VK_PM[$old['m']] : $old['m'])); }
+            else { $b['pays'][$k] = array('id' => $pid, 'd' => $d, 'amt' => $amt, 'm' => $m, 'f' => $f, 'n' => $n); $msg = 'Befizetés javítva.'; $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'tulajdonos', 'x' => 'Befizetés javítva: ' . money($old['amt']) . ' → ' . money($amt)); }
+            vk_recalc($b);
+        } else { fail('Ismeretlen művelet.'); }
+        $db['bookings'][$i] = $b; db_save($db);
+        out(array('ok' => true, 'message' => $msg, 'booking' => public_booking($db['settings'], $b)));
+
+    case 'teendo':   /* tulajdonos: kézi pipák (ajánlat, előlegszámla, VENDÉGEM, végszámla) */
+        if ($method !== 'POST') { fail('POST kell.', 405); }
+        $db = db_load(); require_admin($db);
+        $i = find_idx($db, isset($P['id']) ? (string) $P['id'] : ''); if ($i < 0) { fail('Nincs ilyen foglalás.', 404); }
+        $k = isset($P['k']) ? (string) $P['k'] : ''; if (!in_array($k, VK_TODO, true)) { fail('Ismeretlen teendő.'); }
+        $b = $db['bookings'][$i]; if (!isset($b['todo']) || !is_array($b['todo'])) { $b['todo'] = array(); }
+        $nm = array('offer' => 'Ajánlat', 'inv_e' => 'Előlegszámla kiállítva', 'vendegem' => 'VENDÉGEM-be felvéve', 'inv_v' => 'Végszámla kiállítva');
+        if (!empty($P['v'])) { $b['todo'][$k] = time(); $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'tulajdonos', 'x' => $nm[$k] . ' ✓'); }
+        else { unset($b['todo'][$k]); $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'tulajdonos', 'x' => $nm[$k] . ' – pipa levéve'); }
+        $db['bookings'][$i] = $b; db_save($db);
+        out(array('ok' => true, 'message' => !empty($P['v']) ? $nm[$k] . ' ✓' : 'Pipa levéve.', 'booking' => public_booking($db['settings'], $b)));
+
+    case 'vendeg_adat':   /* tulajdonos: a vendég neve, elérhetősége, létszáma, ára (a Szállás.hu / Airbnb foglalásoknál is) */
+        if ($method !== 'POST') { fail('POST kell.', 405); }
+        $db = db_load(); require_admin($db); $s = $db['settings'];
+        $i = find_idx($db, isset($P['id']) ? (string) $P['id'] : ''); if ($i < 0) { fail('Nincs ilyen foglalás.', 404); }
+        $b = $db['bookings'][$i];
+        $b['name'] = clean(isset($P['name']) ? $P['name'] : $b['name'], 120);
+        $b['phone'] = clean(isset($P['phone']) ? $P['phone'] : $b['phone'], 40);
+        $em = clean(isset($P['email']) ? $P['email'] : $b['email'], 160); if ($em !== '' && !filter_var($em, FILTER_VALIDATE_EMAIL)) { fail('Az e-mail cím nem jó.'); } $b['email'] = $em;
+        $b['adults'] = max(0, min(12, (int) (isset($P['adults']) ? $P['adults'] : $b['adults'])));
+        $b['children'] = max(0, min(10, (int) (isset($P['children']) ? $P['children'] : $b['children'])));
+        if (isset($P['total'])) { $b['total'] = max(0, (int) $P['total']); }
+        if (isset($P['tax'])) { $b['tax'] = max(0, (int) $P['tax']); }
+        if (isset($P['deposit'])) { $b['deposit'] = max(0, (int) $P['deposit']); }
+        if (isset($P['lang'])) { $b['lang'] = vk_lang($P['lang']); }
+        $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'tulajdonos', 'x' => 'Vendég / ár adatai módosítva');
+        $db['bookings'][$i] = $b; db_save($db);
+        out(array('ok' => true, 'message' => 'Elmentve.', 'booking' => public_booking($s, $b)));
+
+    case 'adatlap_olvas':   /* tulajdonos: a kitöltött adatlap (visszafejtve) – csak az adminban jelenik meg */
+        if ($method !== 'POST') { fail('POST kell.', 405); }
+        $db = db_load(); require_admin($db);
+        $i = find_idx($db, isset($P['id']) ? (string) $P['id'] : ''); if ($i < 0) { fail('Nincs ilyen foglalás.', 404); }
+        $b = $db['bookings'][$i];
+        if (empty($b['adat'])) { fail(!empty($b['adat_del']) ? 'A vendégadatok ' . hu_date($b['adat_del']) . '-n törlődtek (a távozás után).' : 'A vendég még nem töltötte ki az adatlapot.'); }
+        $a = vk_dec($b['adat']); if (!is_array($a)) { fail('Az adatok nem olvashatók (titkosító kulcs).', 500); }
+        out(array('ok' => true, 'guests' => $a['guests'], 'bill' => isset($b['bill']) ? $b['bill'] : null, 'at' => (int) $b['adat_at'], 'vendegem_hely' => vk_vendegem_hely($b['apt'])));
+
+    case 'adatlap_kuld':   /* tulajdonos: az adatlap linkjének kiküldése e-mailben (megadható másik e-mail cím és nyelv) */
+        if ($method !== 'POST') { fail('POST kell.', 405); }
+        $db = db_load(); require_admin($db); $s = $db['settings'];
+        $i = find_idx($db, isset($P['id']) ? (string) $P['id'] : ''); if ($i < 0) { fail('Nincs ilyen foglalás.', 404); }
+        $b = $db['bookings'][$i];
+        $em = clean(isset($P['email']) ? $P['email'] : '', 160);
+        if ($em !== '') { if (!filter_var($em, FILTER_VALIDATE_EMAIL)) { fail('Az e-mail cím nem jó.'); } $b['email'] = $em; }
+        if (empty($b['email'])) { fail('Nincs e-mail cím – írd be, vagy másold ki a linket (pl. az Airbnb üzenetébe).'); }
+        $l = vk_lang(isset($P['lang']) ? $P['lang'] : ''); if ($l) { $b['lang'] = $l; } $l = vk_pick_lang($l, $b);
+        if (!vk_mail_link($s, $b, $l, !empty($b['adat_sent']))) { fail('A szerver nem tudta elküldeni az e-mailt.'); }
+        $sent = isset($b['adat_sent']) ? (array) $b['adat_sent'] : array(); $sent[] = array('k' => 'kezi', 't' => time()); $b['adat_sent'] = $sent;
+        $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'tulajdonos', 'x' => 'Vendégadatlap linkje elküldve: ' . $b['email'] . ' (' . $l . ')');
+        $db['bookings'][$i] = $b; db_save($db);
+        out(array('ok' => true, 'message' => 'Elküldve ide: ' . $b['email'] . ' (' . VK_LANG_NAMES[$l] . ').', 'booking' => public_booking($s, $b)));
+
+    case 'ajanlat':   /* tulajdonos: árajánlat küldése (kérésre az időpont lefoglalásával) */
+        if ($method !== 'POST') { fail('POST kell.', 405); }
+        $db = db_load(); require_admin($db); $s = $db['settings']; $aps = apartments($s, true);
+        $apt = isset($P['apt']) ? preg_replace('/[^a-z]/', '', (string) $P['apt']) : '';
+        $ci = isset($P['checkin']) ? (string) $P['checkin'] : ''; $co = isset($P['checkout']) ? (string) $P['checkout'] : '';
+        if (!isset($aps[$apt]) || !valid_date($ci) || !valid_date($co) || $co <= $ci) { fail('Hibás apartman vagy dátum.'); }
+        $ad = max(1, (int) (isset($P['adults']) ? $P['adults'] : 2)); $ch = max(0, (int) (isset($P['children']) ? $P['children'] : 0));
+        if ($ad + $ch > (int) $aps[$apt]['cap'] + 1) { fail('A(z) ' . $aps[$apt]['name'] . ' apartmanba legfeljebb ' . ((int) $aps[$apt]['cap'] + 1) . ' fő fér (pótággyal).'); }
+        $name = clean(isset($P['name']) ? $P['name'] : '', 120); $email = clean(isset($P['email']) ? $P['email'] : '', 160);
+        if ($name === '') { fail('Add meg a vendég nevét.'); }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) { fail('Adj meg érvényes e-mail címet – oda megy az ajánlat.'); }
+        $hold = !empty($P['hold']);
+        $busy = array_filter(busy_map($db, $apt, $ci, $co), function ($x) { return !is_closed_ext($x); });
+        if ($hold && $busy) { $f = reset($busy); fail('A napok foglaltak: ' . $f['ref'] . ' (' . hu_date($f['checkin']) . ' – ' . hu_date($f['checkout']) . '). Időpont lefoglalása nélkül még elküldheted az ajánlatot.'); }
+        $q = quote($s, $apt, $ci, $co, $ad);
+        if (isset($P['total']) && (int) $P['total'] > 0) { $q['total'] = (int) $P['total']; $q['deposit'] = (int) (round($q['total'] * (int) $s['deposit_pct'] / 100 / 100) * 100); }   /* kézzel módosított ár */
+        $l = vk_lang(isset($P['lang']) ? $P['lang'] : '') ?: 'hu';
+        $b = array('id' => bin2hex(random_bytes(8)), 'ref' => new_ref('ZA'), 'apt' => $apt, 'checkin' => $ci, 'checkout' => $co, 'adults' => $ad, 'children' => $ch,
+            'name' => $name, 'phone' => clean(isset($P['phone']) ? $P['phone'] : '', 40), 'email' => $email, 'birth_place' => '', 'birth_date' => '', 'id_doc' => '', 'note' => '',
+            'total' => $q['total'], 'tax' => $q['tax'], 'deposit' => $q['deposit'], 'created' => time(), 'source' => 'manual', 'label' => '', 'admin_note' => clean_ml(isset($P['admin_note']) ? $P['admin_note'] : '', 1000),
+            'status' => $hold ? 'pending' : 'offer', 'log' => array(), 'ip' => '', 'lang' => $l, 'offer_at' => time(), 'offer_hold' => $hold ? 1 : 0, 'offer_note' => clean_ml(isset($P['note']) ? $P['note'] : '', 800), 'todo' => array('offer' => time()));
+        $until = $hold ? date('Y-m-d', time() + max(1, (int) $s['pending_days']) * 86400) : '';
+        set_status($b, $b['status'], 'Árajánlat elküldve' . ($hold ? ' – időpont lefoglalva ' . hu_date($until) . '-ig' : ''));
+        $ok = vk_offer_mail($s, $b, $l, $until);
+        if (!$ok) { fail('A szerver nem tudta elküldeni az e-mailt – az ajánlat nem lett rögzítve.'); }
+        $db['bookings'][] = $b; mark_conflicts($db); db_save($db);
+        out(array('ok' => true, 'message' => 'Ajánlat elküldve: ' . $email . ' (' . VK_LANG_NAMES[$l] . ')' . ($hold ? ', a napok ' . hu_date($until) . '-ig lefoglalva.' : '.') . ($busy && !$hold ? ' Figyelem: a napok egy része most foglalt!' : ''), 'booking' => public_booking($s, $b)));
+    }
+    return false;
+}
