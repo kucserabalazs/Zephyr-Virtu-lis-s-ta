@@ -158,7 +158,7 @@ function vk_logo() { static $u = null; if ($u === null) { $f = __DIR__ . '/zephy
 /* az adatlap megjelenése (10 változat, Balázs választ); előnézethez ?th= */
 const VK_THEMES = array('tenger' => 'Tengerkék', 'homok' => 'Homok és korall', 'turkiz' => 'Türkiz akvarell', 'kalocsai' => 'Kalocsai virágsor', 'matyo' => 'Matyó rózsa',
     'kekfesto' => 'Kékfestő', 'napfeny' => 'Napfény', 'levendula' => 'Tihanyi levendula', 'sziluett' => 'Balaton-sziluett', 'csikos' => 'Tengerész csík');
-function vk_theme($s) { $t = isset($_GET['th']) ? (string) $_GET['th'] : ''; if (isset(VK_THEMES[$t])) { return $t; } return isset($s['adatlap_theme']) && isset(VK_THEMES[$s['adatlap_theme']]) ? $s['adatlap_theme'] : 'tenger'; }
+function vk_theme($s) { $t = isset($_GET['th']) ? (string) $_GET['th'] : ''; if (isset(VK_THEMES[$t])) { return $t; } return isset($s['adatlap_theme']) && isset(VK_THEMES[$s['adatlap_theme']]) ? $s['adatlap_theme'] : 'csikos'; }   /* Balázs választása (22:02): 10. Tengerész csík */
 function vk_page($db, $b, $l, $offer, $msg = '') {
     $s = $db['settings']; $h = function ($v) { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); };
     $T = function ($k) use ($l) { return vk_t($l, $k); };
