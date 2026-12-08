@@ -28,6 +28,13 @@ function vk_lang($l) {
     $l = strtolower(substr(preg_replace('/[^a-zA-Z]/', '', (string) $l), 0, 2));
     return isset(VK_TR[$l]) ? $l : '';
 }
+/* a megnyitó eszköz nyelve (a böngésző nyelvi beállítása, preferencia-sorrendben); ha egyik sem a 24 közül: '' */
+function vk_dev_lang() {
+    $al = isset($_SERVER['HTTP_ACCEPT_LANGUAGE']) ? (string) $_SERVER['HTTP_ACCEPT_LANGUAGE'] : ''; $c = array();
+    foreach (explode(',', $al) as $i => $p) { $x = explode(';', trim($p)); $q = 1.0; if (isset($x[1]) && preg_match('/q=([0-9.]+)/', $x[1], $m)) { $q = (float) $m[1]; } $l = vk_lang($x[0]); if ($l && $q > 0) { $c[] = array($q, -$i, $l); } }
+    if (!$c) { return ''; }
+    rsort($c); return $c[0][2];
+}
 function vk_pick_lang($want, $b) {
     $l = vk_lang($want); if ($l) { return $l; }
     $l = vk_lang(isset($b['lang']) ? $b['lang'] : ''); if ($l) { return $l; }
@@ -207,7 +214,7 @@ function mode(){var y=vgy();G.hidden=y;document.getElementById("samel").hidden=y
 [].forEach.call(document.querySelectorAll('input[name="vg"]'),function(x){x.onchange=mode});
 if(I.bill){["name","country","zip","city","addr"].forEach(function(k){var x=bf.querySelector('[data-b="'+k+'"]');if(x&&I.bill[k])x.value=I.bill[k]});}
 document.querySelector('[data-b="email"]').value=(I.bill&&I.bill.email)||I.email||"";document.querySelector('[data-b="phone"]').value=(I.bill&&I.bill.phone)||I.phone||"";
-document.getElementById("lng").onchange=function(){var u=new URL(location.href);u.searchParams.set("l",this.value);location.href=u.toString()};
+document.getElementById("lng").onchange=function(){var u=new URL(location.href);u.searchParams.set("lv",this.value);location.href=u.toString()};
 if(I.done){var dn=document.getElementById("done");dn.hidden=false;dn.textContent=T.t_done_before+" ("+I.done+")"}
 if(I.vg){document.querySelector('input[name="vg"][value="1"]').checked=true}mode();if(I.req)document.getElementById("req").value=I.req;
 F.onsubmit=function(ev){ev.preventDefault();var bad=0,gs=[],vg=vgy(),sm=same.checked&&!vg;[].forEach.call(F.querySelectorAll(".bad"),function(x){x.classList.remove("bad")});
@@ -362,7 +369,9 @@ function vk_route($r, $method, $P) {
         $i = find_idx($db, isset($_GET['b']) ? (string) $_GET['b'] : '');
         header('Content-Type: text/html; charset=utf-8'); header('X-Robots-Tag: noindex'); header('Referrer-Policy: no-referrer');
         if ($i < 0 || !hash_equals(vk_key_for($db['bookings'][$i]), isset($_GET['k']) ? (string) $_GET['k'] : '')) { http_response_code(404); $l = vk_pick_lang(isset($_GET['l']) ? $_GET['l'] : '', array()); vk_html('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><p style="font:18px sans-serif;padding:30px">' . eh(vk_t($l, 't_invalid')) . '</p>'); }
-        $b = $db['bookings'][$i]; $l = vk_pick_lang(isset($_GET['l']) ? $_GET['l'] : '', $b);
+        $b = $db['bookings'][$i];
+        /* Balázs (21:37): az adatlap a megnyitó eszköz nyelvén jelenjen meg, ha az nincs a 24 között, angolul; a vendég a nyelvválasztóval átválthat (lv) */
+        $l = vk_lang(isset($_GET['lv']) ? $_GET['lv'] : ''); if (!$l) { $l = vk_dev_lang(); } if (!$l) { $l = 'en'; }
         $st = eff_status($s, $b);
         $closed = $b['checkout'] < today() || in_array($st, array('rejected', 'cancelled'), true);
         vk_html(vk_page($db, $b, $l, !empty($_GET['ajanlat']), $closed ? vk_t($l, 't_closed') : ''));
