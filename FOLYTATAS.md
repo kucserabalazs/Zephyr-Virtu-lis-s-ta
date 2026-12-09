@@ -1506,4 +1506,4 @@ Nyitott kérdés: végszámla (hátralék) automatikus kiállítása még nincs 
   - tökéletes szinkron az adminnal: a bejelentőlapon is kért adatok ne legyenek kétszer kérve, vagy a szekció legyen előre kitöltve – a legátláthatóbb megoldás kell;
   - a kétféle nézetről (apartmanok / vitorlás-szimbólumok, „sokan nem értik”) Claude dönt: a kezdőkép az apartmanos legyen, vagy legyen összevonva;
   - javaslatokat is vár: „mestermű” legyen.
-  - **(Balázs dec. 9. 22:06, hozzáadva):** a régi vagy nem használt fájlok törlése (ténylegesen, nem kikapcsolással) és a kód teljes letisztázása – a foglalási rendszerben és az adminban is.
+  - **(Balázs dec. 9. 22:06, hozzáadva):** a régi vagy nem használt fájlok törlése (ténylegesen, nem kikapcsolással) és a kód teljes letisztázása.
