@@ -224,7 +224,7 @@ function uz_route($r, $method, $P) {
         $b = $db['bookings'][$i]; $do = isset($P['do']) ? (string) $P['do'] : '';
         if ($do === 'skip') { $u['review'][$b['id']] = array('st' => 'kihagy', 't' => time()); db_save($db); uz_out($db, 'Kihagyva.'); }
         if ($do !== 'send') { fail('Ismeretlen művelet.'); }
-        if ($u['beall']['google'] === '') { fail('Előbb add meg az értékelési linket (Kimutatás → Beállítások).'); }
+        if ($u['beall']['google'] === '') { fail('Előbb add meg az értékelési linket (Bevételi kimutatás oldal, fogaskerék gomb).'); }
         if (empty($b['email'])) { fail('A vendégnek nincs e-mail-címe.'); }
         if (!uz_review_mail($db, $b)) { fail('A levél nem ment el. Próbáld újra később.'); }
         $u['review'][$b['id']] = array('st' => 'kuldve', 't' => time());

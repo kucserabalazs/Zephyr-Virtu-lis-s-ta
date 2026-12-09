@@ -110,7 +110,7 @@ function kt_daily(&$db) {
     foreach ($db['kolt']['mailed'] as $k => $v) { if ($v < time() - 400 * 86400) { unset($db['kolt']['mailed'][$k]); } }   /* régi jelölések törlése */
     if ($rows) {
         $to = !empty($s['remind_email']) ? $s['remind_email'] : $s['notify_email'];
-        send_mail($s, $to, 'Esedékes befizetések – Zephyr', "Esedékes kötelező befizetések és óraleolvasások:\n\n" . implode("\n", $rows) . "\n\nAz admin appban: Több → Kötelező befizetések. Ha kifizetted, ott pipáld ki („Befizettem”), és a következő határidő magától beáll.\n");
+        send_mail($s, $to, 'Esedékes befizetések – Zephyr', "Esedékes kötelező befizetések és óraleolvasások:\n\n" . implode("\n", $rows) . "\n\nAz admin appban: Kötelező befizetések. Ha kifizetted, ott pipáld ki („Befizettem”), és a következő határidő magától beáll.\n");
         return array(count($rows) . ' befizetési emlékeztető');
     }
     return array();
