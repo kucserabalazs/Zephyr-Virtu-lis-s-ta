@@ -4164,7 +4164,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     const left0 = bb.left - hr.left - zTx;
     const zBot = 416 + OFF.Z, aTop = 425 + OFF.ap_a1, aBot = 498 + OFF.ap_a1;               /* a logó betűinek széle (logó-egységben) */
     const ty = L2Y(aBot + (aTop - zBot)), tx = L2X(piece.red.x + 4);
-    const nx = Math.round(tx - left0), ny = Math.round(ty - capTop0);
+    const nx = Math.round(tx - left0), ny = Math.round(ty - capTop0) - (innerWidth > 700 ? 16 : 0);   /* gépen a Zamárdi kicsit feljebb, a repülő molinója ne érjen bele (2026-12-09) */
     if (nx === zTx && ny === zTy) return;
     zTx = nx; zTy = ny; el.style.translate = `${zTx}px ${zTy}px`;
     /* telefonon az „Isten hozott!” és a gombok is felzárkóznak (különben nagy üres sáv maradna a Zamárdi alatt) */
