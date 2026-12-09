@@ -103,7 +103,7 @@ function pay_options($db, $b) {
     $dep = 0; $tot = 0; $rem = 0; $any = false;
     foreach ($t as $x) { $p = paid_amt($x); $dep += (int) $x['deposit']; $tot += (int) $x['total']; $rem += max(0, (int) $x['total'] - $p); if ($p > 0) { $any = true; } }
     if (!$any) {
-        $o['eloleg'] = array('label' => 'Előleg (' . (int) $db['settings']['deposit_pct'] . '%)', 'amount' => $dep, 'note' => 'A fennmaradó ' . money($tot - $dep) . ' érkezéskor fizetendő (SZÉP-kártyával is).');
+        if ($dep > 0) $o['eloleg'] = array('label' => 'Előleg (' . (int) $db['settings']['deposit_pct'] . '%)', 'amount' => $dep, 'note' => 'A fennmaradó ' . money($tot - $dep) . ' érkezéskor fizetendő (SZÉP-kártyával is).');
         $o['teljes'] = array('label' => 'Teljes összeg', 'amount' => $tot, 'note' => 'Érkezéskor nincs több fizetnivaló.');
     } elseif ($rem > 0) {
         $o['maradek'] = array('label' => 'Hátralék', 'amount' => $rem, 'note' => 'Az előleget már megkaptuk – ezzel a teljes szállásdíj rendezve lesz.');
@@ -168,21 +168,21 @@ function pay_sync(&$db, $pid) {
         }
         $db['payments'][$pid]['done'] = 1; $db['payments'][$pid]['paid_at'] = time();
         $db['payments'][$pid]['funding'] = isset($j['PaymentMethod']) ? (string) $j['PaymentMethod'] : (isset($j['FundingSource']) ? (string) $j['FundingSource'] : '');
-        $s = $db['settings']; $mailed = array();
+        $s = $db['settings']; $mailed = array(); $rk = true;   /* $rk: minden érintett foglalás rokon / ismerős → nincs számla, nincs levél */
         foreach ($pm['parts'] as $id => $amt) {
             $i = find_idx($db, $id); if ($i < 0) { continue; }
-            $b = $db['bookings'][$i];
+            $b = $db['bookings'][$i]; if (empty($b['rokon'])) { $rk = false; }
             vk_pay_add($b, (int) $amt, 'barion', 'szallas', 'Barion – ' . pay_mode_name($pm['mode']));   /* befizetési napló (paid_amt / paid_card így frissül) */
             $txt = 'Kártyás fizetés (Barion) megérkezett: ' . money($amt) . ' – ' . pay_mode_name($pm['mode']);
             if ($b['status'] !== 'paid') { set_status($b, 'paid', $txt, 'Barion'); } else { $b['log'][] = array('t' => time(), 's' => 'paid', 'u' => 'Barion', 'x' => $txt); }
             $db['bookings'][$i] = $b; $mailed[] = $b;
         }
-        if ($mailed) { mail_paid($s, $mailed[0]); }   /* csoportnál egy levél elég (benne a csoport) */
+        if ($mailed && !$rk) { mail_paid($s, $mailed[0]); }   /* csoportnál egy levél elég (benne a csoport) */
         send_mail($s, $s['notify_email'] ? $s['notify_email'] : ZB_ADMIN_EMAIL, 'Kártyás fizetés érkezett: ' . money($pm['amount']) . ' – ' . $pm['order'],
             "Szia!\n\nBarion-fizetés érkezett.\n\nFoglalás: {$pm['order']}\nVendég: {$pm['name']}\nÖsszeg: " . money($pm['amount']) . ' (' . pay_mode_name($pm['mode']) . ")\n"
             . ($pm['env'] === 'test' ? "\n(TESZTFIZETÉS – próbapénz, nem valódi pénz.)\n" : '')
-            . (!empty(pay_settings($s)['szamla_on']) ? "\nA számla piszkozatként elkészült – a tulajdonosi felületen (Fizetések) nézd át és állítsd ki.\n" : "\nA számlát a Számlázz.hu-ban állítsd ki.\n"));
-        if (!empty(pay_settings($s)['szamla_on'])) { $db['payments'][$pid]['invoice'] = invoice_draft($db, $db['payments'][$pid]); }
+            . ($rk ? "\nRokon / ismerős foglalás – számla nem kell.\n" : (!empty(pay_settings($s)['szamla_on']) ? "\nA számla piszkozatként elkészült – a tulajdonosi felületen (Fizetések) nézd át és állítsd ki.\n" : "\nA számlát a Számlázz.hu-ban állítsd ki.\n")));
+        if (!empty(pay_settings($s)['szamla_on']) && !$rk) { $db['payments'][$pid]['invoice'] = invoice_draft($db, $db['payments'][$pid]); }
     } elseif (in_array($st, BARION_FINAL_BAD, true)) {
         $db['payments'][$pid]['done'] = 1;
     }

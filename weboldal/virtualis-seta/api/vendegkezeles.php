@@ -19,10 +19,51 @@ require_once __DIR__ . '/uzemeltetes.php';   /* hibajegyzék, fogyóanyag, kimut
 
 const VK_PM = array('atutalas' => 'Átutalás', 'barion' => 'Bankkártya online (Barion)', 'kartya' => 'Bankkártya (terminál)', 'szep_otp' => 'OTP SZÉP-kártya',
     'szep_mbh' => 'MBH SZÉP-kártya', 'szep_kh' => 'K&H SZÉP-kártya', 'keszpenz' => 'Készpénz', 'egyeb' => 'Egyéb');
-const VK_TODO = array('offer', 'inv_e', 'vendegem', 'inv_v', 'elutaz');   /* elutaz: a távozás napján a VENDÉGEM-ben elutaztatva (ez zárja le az IFA-t) */
+const VK_TODO = array('offer', 'inv_e', 'vendegem', 'inv_v', 'elutaz', 'vg_torol');   /* vg_torol: utólag rokonná minősített vendég törölve a VENDÉGEM-ből (Balázs, 2026-12-09 02:31) */   /* elutaz: a távozás napján a VENDÉGEM-ben elutaztatva (ez zárja le az IFA-t) */
 const VK_RTL = array('ar' => 1, 'ur' => 1);
 
 function vk_defaults() { return array('adat_auto' => 1, 'adat_keep_days' => 3, 'adat_r1' => 7, 'adat_r2' => 3, 'offer_hold_days' => 3); }
+
+/* ---------------------------------------------------------------- ROKON / ISMERŐS (Balázs alapszabálya, 2026-12-09)
+   Rokon, barát, ismerős foglalása – akár fizet, akár nem: NINCS számla, NINCS vendégbejelentő lap és VENDÉGEM, NINCS IFA, a vendég nem kap
+   automatikus levelet. Csak a pénzt követjük (beírt összeg + befizetések), a kimutatásban külön szakaszban. A naptárban, a takarításban és a
+   napi összefoglalóban ugyanúgy szerepel. Bármilyen bejegyzésen be- és kikapcsolható, utólag is (saját foglalás, Szállás.hu / Airbnb foglalás,
+   a platformon zárt nap, kézi zárolás). Bekapcsoláskor a beírt végösszeg NEM változik (Balázs, 02:29) – csak az IFA és az előleg nullázódik. */
+function vk_rokon($b) { return !empty($b['rokon']); }
+/* valaki tényleg ott alszik (érkezés, távozás, takarítás): jóváhagyott / végleges saját foglalás, platformról jött valódi foglalás, vagy rokon / ismerős */
+function vk_guest_stay($s, $b) {
+    if (is_ext($b)) { return vk_rokon($b) || (empty($b['closed']) && empty($b['dup_of'])); }
+    return in_array(eff_status($s, $b), array('approved', 'paid'), true);
+}
+/* hivatalos vendég (VENDÉGEM, elutaztatás, IFA, számla): ugyanez a rokon / ismerős nélkül */
+function vk_official_stay($s, $b) { return !vk_rokon($b) && vk_guest_stay($s, $b); }
+function vk_rokon_set(&$b, $on, $s) {
+    $st = eff_status($s, $b); $ext = is_ext($b);
+    if ($on) {
+        if (vk_rokon($b)) { return 'A jelölés már be volt kapcsolva.'; }
+        if (!$ext && !in_array($st, array('pending', 'approved', 'paid', 'block'), true)) { fail('Lemondott, elutasított, lejárt foglalásnál vagy el nem fogadott ajánlatnál ez nem állítható be.'); }
+        $was = vk_official_stay($s, $b);   /* eddig hivatalos vendég volt → lehet, hogy már szerepel a VENDÉGEM-ben */
+        $b['rokon_prev'] = array('status' => $b['status'], 'tax' => (int) $b['tax'], 'deposit' => (int) $b['deposit'], 'name' => (string) $b['name']);
+        $b['rokon'] = 1; $b['tax'] = 0; $b['deposit'] = 0;   /* a végösszeg változatlan marad */
+        if ($was) { $b['rokon_vg'] = 1; if (isset($b['todo']['vg_torol'])) { unset($b['todo']['vg_torol']); } }   /* teendő: törlés a VENDÉGEM-ből még a napi zárás előtt – ki kell pipálni */
+        if (!$ext && $st === 'block') {   /* kézi zárolásból (pl. „Család”) vendéges bejegyzés lesz */
+            if ($b['name'] === '' && !in_array((string) $b['label'], array('', 'Zárolva'), true)) { $b['name'] = $b['label']; }
+            set_status($b, 'paid', 'Rokon / ismerős – a zárolásból foglalás lett (nincs számla, VENDÉGEM, IFA)');
+        } elseif (!$ext && $st === 'approved') { set_status($b, 'paid', 'Rokon / ismerős – végleges, előleg-bekérő nélkül (nincs számla, VENDÉGEM, IFA)'); }
+        else { $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'tulajdonos', 'x' => 'Rokon / ismerős jelölés bekapcsolva – nincs számla, VENDÉGEM, IFA'); }
+        return 'Rokon / ismerős: bekapcsolva. Az összeg változatlan; nincs számla, nincs VENDÉGEM, nincs IFA.' . ($was ? ' FONTOS: ha már szerepel a VENDÉGEM-ben, töröld ki onnan még a napi zárás előtt, és pipáld ki itt.' : '');
+    }
+    if (!vk_rokon($b)) { return 'A jelölés nem volt bekapcsolva.'; }
+    $p = isset($b['rokon_prev']) && is_array($b['rokon_prev']) ? $b['rokon_prev'] : null;
+    unset($b['rokon'], $b['rokon_prev'], $b['rokon_vg']); if (isset($b['todo']['vg_torol'])) { unset($b['todo']['vg_torol']); }
+    if ($p) {
+        $b['tax'] = min((int) $p['tax'], (int) $b['total']); $b['deposit'] = min((int) $p['deposit'], (int) $b['total']);
+        if (!$ext && $p['status'] === 'block' && $b['status'] === 'paid') { $b['name'] = $p['name']; set_status($b, 'block', 'Rokon / ismerős jelölés kikapcsolva – újra zárolás'); return 'Kikapcsolva – újra sima zárolás.'; }
+        if (!$ext && $p['status'] === 'approved' && $b['status'] === 'paid' && empty($b['pays']) && empty($b['paid_amt'])) { set_status($b, 'approved', 'Rokon / ismerős jelölés kikapcsolva – újra előlegre vár'); return 'Kikapcsolva – újra rendes foglalás (előlegre vár).'; }
+    }
+    $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'tulajdonos', 'x' => 'Rokon / ismerős jelölés kikapcsolva – újra rendes vendég (számla, VENDÉGEM, IFA)');
+    return 'Kikapcsolva – újra rendes vendég. Az IFA-t a „Vendég / ár szerkesztése” lapon ellenőrizd.';
+}
 
 /* ---------------------------------------------------------------- nyelv */
 function vk_lang($l) {
@@ -376,7 +417,7 @@ function vk_daily(&$db) {
             continue;
         }
         /* kiküldés és emlékeztetők: visszaigazolt vagy jóváhagyott foglalás, van e-mail, még nincs adat, az érkezés a jövőben */
-        if (empty($s['adat_auto']) || !empty($b['adat_at']) || empty($b['email']) || $b['checkin'] <= $t) { continue; }
+        if (empty($s['adat_auto']) || !empty($b['adat_at']) || empty($b['email']) || $b['checkin'] <= $t || vk_rokon($b)) { continue; }   /* rokon / ismerős: nincs vendégbejelentő lap */
         $st = eff_status($s, $b);
         if (!in_array($st, array('approved', 'paid'), true) && !(is_ext($b) && $st === 'block' && empty($b['closed']))) { continue; }
         $sent = isset($b['adat_sent']) ? (array) $b['adat_sent'] : array();
@@ -418,7 +459,7 @@ function vk_route($r, $method, $P) {
         /* Balázs (21:37): az adatlap a megnyitó eszköz nyelvén jelenjen meg, ha az nincs a 24 között, angolul; a vendég a nyelvválasztóval átválthat (lv) */
         $l = vk_lang(isset($_GET['lv']) ? $_GET['lv'] : ''); if (!$l) { $l = vk_dev_lang(); } if (!$l) { $l = 'en'; }
         $st = eff_status($s, $b);
-        $closed = $b['checkout'] < today() || in_array($st, array('rejected', 'cancelled'), true);
+        $closed = $b['checkout'] < today() || in_array($st, array('rejected', 'cancelled'), true) || vk_rokon($b);
         vk_html(vk_page($db, $b, $l, !empty($_GET['ajanlat']), $closed ? vk_t($l, 't_closed') : ''));
 
     case 'irsz':   /* vendég: a magyar címjavaslat adatai (Posta irányítószám-jegyzék) – nyilvános, nem személyes adat */
@@ -437,7 +478,7 @@ function vk_route($r, $method, $P) {
         $i = find_idx($db, isset($P['b']) ? (string) $P['b'] : '');
         if ($i < 0 || !hash_equals(vk_key_for($db['bookings'][$i]), isset($P['k']) ? (string) $P['k'] : '')) { db_save($db); fail('Invalid link.', 404); }
         $b = $db['bookings'][$i]; $l = vk_pick_lang(isset($P['l']) ? $P['l'] : '', $b);
-        if ($b['checkout'] < today()) { fail(vk_t($l, 't_closed')); }
+        if ($b['checkout'] < today() || vk_rokon($b)) { fail(vk_t($l, 't_closed')); }
         $vg = !empty($P['vendegem']);   /* a vendég nyilatkozta: a VENDÉGEM online regisztrációt már kitöltötte – ilyenkor csak a számlázási adatok kellenek */
         $gs = array();
         if (!$vg) foreach (array_slice(isset($P['guests']) && is_array($P['guests']) ? $P['guests'] : array(), 0, 12) as $g) {
@@ -487,7 +528,7 @@ function vk_route($r, $method, $P) {
         $b = $db['bookings'][$i]; vk_pays_seed($b);
         $do = isset($P['do']) ? (string) $P['do'] : '';
         $amt = (int) round((float) (isset($P['amt']) ? $P['amt'] : 0));
-        $m = isset($P['m']) ? (string) $P['m'] : ''; $f = isset($P['f']) && $P['f'] === 'ifa' ? 'ifa' : 'szallas';
+        $m = isset($P['m']) ? (string) $P['m'] : ''; $f = isset($P['f']) && $P['f'] === 'ifa' && !vk_rokon($b) ? 'ifa' : 'szallas';
         $d = isset($P['d']) ? (string) $P['d'] : ''; $n = clean(isset($P['n']) ? $P['n'] : '', 200);
         if ($do === 'add' || $do === 'edit') {
             if ($amt === 0 || abs($amt) > 5000000) { fail('Adj meg egy összeget (forintban).'); }
@@ -517,7 +558,7 @@ function vk_route($r, $method, $P) {
         $i = find_idx($db, isset($P['id']) ? (string) $P['id'] : ''); if ($i < 0) { fail('Nincs ilyen foglalás.', 404); }
         $k = isset($P['k']) ? (string) $P['k'] : ''; if (!in_array($k, VK_TODO, true)) { fail('Ismeretlen teendő.'); }
         $b = $db['bookings'][$i]; if (!isset($b['todo']) || !is_array($b['todo'])) { $b['todo'] = array(); }
-        $nm = array('offer' => 'Ajánlat', 'inv_e' => 'Előlegszámla kiállítva', 'vendegem' => 'VENDÉGEM-be felvéve', 'inv_v' => 'Végszámla kiállítva', 'elutaz' => 'VENDÉGEM: elutaztatva');
+        $nm = array('offer' => 'Ajánlat', 'inv_e' => 'Előlegszámla kiállítva', 'vendegem' => 'VENDÉGEM-be felvéve', 'inv_v' => 'Végszámla kiállítva', 'elutaz' => 'VENDÉGEM: elutaztatva', 'vg_torol' => 'Törölve a VENDÉGEM-ből (rokon / ismerős)');
         if (!empty($P['v'])) { $b['todo'][$k] = time(); $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'tulajdonos', 'x' => $nm[$k] . ' ✓'); }
         else { unset($b['todo'][$k]); $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'tulajdonos', 'x' => $nm[$k] . ' – pipa levéve'); }
         $db['bookings'][$i] = $b; db_save($db);
@@ -536,6 +577,7 @@ function vk_route($r, $method, $P) {
         if (isset($P['total'])) { $b['total'] = max(0, (int) $P['total']); }
         if (isset($P['tax'])) { $b['tax'] = max(0, (int) $P['tax']); }
         if (isset($P['deposit'])) { $b['deposit'] = max(0, (int) $P['deposit']); }
+        if (vk_rokon($b)) { $b['tax'] = 0; $b['deposit'] = 0; }
         if (isset($P['lang'])) { $b['lang'] = vk_lang($P['lang']); }
         if (isset($P['special'])) { $b['special'] = clean_ml((string) $P['special'], 1000); }
         /* honnan érkezett (csak a nem naptárszinkronos foglalásnál írható át; a szinkronnal jöttnél a naptár határozza meg) */
@@ -561,6 +603,7 @@ function vk_route($r, $method, $P) {
         $b = $db['bookings'][$i];
         $em = clean(isset($P['email']) ? $P['email'] : '', 160);
         if ($em !== '') { if (!filter_var($em, FILTER_VALIDATE_EMAIL)) { fail('Az e-mail cím nem jó.'); } $b['email'] = $em; }
+        if (vk_rokon($b)) { fail('Rokon / ismerős foglalásnál nincs vendégbejelentő lap.'); }
         if (empty($b['email'])) { fail('Nincs e-mail cím – írd be, vagy másold ki a linket (pl. az Airbnb üzenetébe).'); }
         $l = vk_lang(isset($P['lang']) ? $P['lang'] : ''); if ($l) { $b['lang'] = $l; } $l = vk_pick_lang($l, $b);
         if (!vk_mail_link($s, $b, $l, !empty($b['adat_sent']))) { fail('A szerver nem tudta elküldeni az e-mailt.'); }
@@ -568,6 +611,39 @@ function vk_route($r, $method, $P) {
         $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'tulajdonos', 'x' => 'Vendégbejelentő lap linkje elküldve: ' . $b['email'] . ' (' . $l . ')');
         $db['bookings'][$i] = $b; db_save($db);
         out(array('ok' => true, 'message' => 'Elküldve ide: ' . $b['email'] . ' (' . VK_LANG_NAMES[$l] . ').', 'booking' => public_booking($s, $b)));
+
+    case 'rokon':   /* tulajdonos: „Rokon / ismerős” jelölés be / ki (utólag is), vagy a rokon foglalási kérésének jóváhagyása levél nélkül */
+        if ($method !== 'POST') { fail('POST kell.', 405); }
+        $db = db_load(); require_admin($db); $s = $db['settings'];
+        $i = find_idx($db, isset($P['id']) ? (string) $P['id'] : ''); if ($i < 0) { fail('Nincs ilyen foglalás.', 404); }
+        $b = $db['bookings'][$i];
+        if (isset($P['do']) && $P['do'] === 'ok') {
+            if (!vk_rokon($b) || is_ext($b)) { fail('Ez csak rokon / ismerős saját foglalásánál használható.'); }
+            if (!in_array(eff_status($s, $b), array('pending', 'expired'), true)) { fail('Ez a foglalás már nem függőben van.'); }
+            if (array_filter(busy_map($db, $b['apt'], $b['checkin'], $b['checkout'], $b['id']), function ($x) { return !is_closed_ext($x); })) { fail('A napok közben foglaltak lettek – nem hagyható jóvá.'); }
+            set_status($b, 'paid', 'Rokon / ismerős – jóváhagyva, levél nélkül'); $msg = 'Jóváhagyva – a foglalás végleges. A vendég nem kapott levelet (rokon / ismerős).';
+        } else { $msg = vk_rokon_set($b, !empty($P['v']), $s); }
+        $db['bookings'][$i] = $b; mark_conflicts($db); db_save($db);
+        out(array('ok' => true, 'message' => $msg, 'booking' => public_booking($s, $b)));
+
+    case 'rokon_uj':   /* tulajdonos: új rokon / ismerős bejegyzés kézzel (összeg: amit megbeszéltetek – lehet 0, utólag is beírható) */
+        if ($method !== 'POST') { fail('POST kell.', 405); }
+        $db = db_load(); require_admin($db); $s = $db['settings']; $aps = apartments($s);
+        $apt = isset($P['apt']) ? preg_replace('/[^a-z]/', '', (string) $P['apt']) : '';
+        $ci = isset($P['checkin']) ? (string) $P['checkin'] : ''; $co = isset($P['checkout']) ? (string) $P['checkout'] : '';
+        if (!isset($aps[$apt]) || !valid_date($ci) || !valid_date($co) || $co <= $ci) { fail('Hibás apartman vagy dátum (a távozás napja legyen az érkezés után).'); }
+        $busy = array_filter(busy_map($db, $apt, $ci, $co), function ($x) { return !is_closed_ext($x); });   /* a platformon zárt napra ráírható */
+        if ($busy) { $f = reset($busy); fail('Ütközik egy meglévő foglalással: ' . $f['ref'] . ' (' . hu_date($f['checkin']) . ' – ' . hu_date($f['checkout']) . ').', 409); }
+        $name = clean(isset($P['name']) ? $P['name'] : '', 120); if ($name === '') { fail('Add meg a nevét.'); }
+        $em = clean(isset($P['email']) ? $P['email'] : '', 160); if ($em !== '' && !filter_var($em, FILTER_VALIDATE_EMAIL)) { fail('Az e-mail cím nem jó.'); }
+        $b = array('id' => bin2hex(random_bytes(8)), 'ref' => new_ref('ZR'), 'apt' => $apt, 'checkin' => $ci, 'checkout' => $co,
+            'adults' => max(1, min(12, (int) (isset($P['adults']) ? $P['adults'] : 2))), 'children' => max(0, min(10, (int) (isset($P['children']) ? $P['children'] : 0))),
+            'name' => $name, 'phone' => clean(isset($P['phone']) ? $P['phone'] : '', 40), 'email' => $em, 'birth_place' => '', 'birth_date' => '', 'id_doc' => '', 'note' => '',
+            'total' => max(0, (int) (isset($P['total']) ? $P['total'] : 0)), 'tax' => 0, 'deposit' => 0, 'created' => time(), 'source' => 'manual', 'label' => '',
+            'admin_note' => clean_ml(isset($P['admin_note']) ? $P['admin_note'] : '', 1000), 'status' => 'paid', 'rokon' => 1, 'log' => array(), 'ip' => '');
+        set_status($b, 'paid', 'Kézzel rögzítve – rokon / ismerős (nincs számla, VENDÉGEM, IFA)');
+        $db['bookings'][] = $b; mark_conflicts($db); db_save($db);
+        out(array('ok' => true, 'message' => 'Rögzítve (rokon / ismerős): ' . $aps[$apt]['name'] . ', ' . hu_date($ci) . ' – ' . hu_date($co), 'booking' => public_booking($s, $b)));
 
     case 'ajanlat':   /* tulajdonos: árajánlat küldése (kérésre az időpont lefoglalásával) */
         if ($method !== 'POST') { fail('POST kell.', 405); }

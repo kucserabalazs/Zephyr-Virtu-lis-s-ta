@@ -59,9 +59,7 @@ function kt_clean_item($P, $old = array()) {
 function kt_ifa_months($db) {
     $s = $db['settings']; $rate = isset($s['tax']) ? (int) $s['tax'] : 0; $t = today(); $cur = substr($t, 0, 7); $o = array();
     foreach ($db['bookings'] as $b) {
-        $st = eff_status($s, $b); $ext = is_ext($b);
-        $stay = $ext ? (empty($b['closed']) && empty($b['dup_of'])) : in_array($st, array('approved', 'paid'), true);
-        if (!$stay) { continue; }
+        if (!vk_official_stay($s, $b)) { continue; }   /* rokon / ismerős és zárt nap nem számít: nincs IFA, nincs VENDÉGEM */
         $mo = substr($b['checkout'], 0, 7); if ($mo > $cur) { continue; }
         if (!isset($o[$mo])) { $o[$mo] = array('m' => $mo, 'amt' => 0, 'n' => 0, 'est' => 0, 'unknown' => 0, 'nights' => 0, 'done' => 0, 'past' => 0); }
         $n = nights($b['checkin'], $b['checkout']); $ad = (int) $b['adults'];

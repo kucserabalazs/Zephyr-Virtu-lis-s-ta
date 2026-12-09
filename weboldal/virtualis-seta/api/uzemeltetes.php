@@ -11,7 +11,8 @@ function uz_data(&$db) {
     if (!isset($db['uz']) || !is_array($db['uz'])) { $db['uz'] = array(); }
     $u = &$db['uz'];
     $u += array('hibak' => array(), 'keszlet' => array(), 'hiany' => array(), 'notes' => array(), 'review' => array(), 'beall' => array(), 'sent' => array(), 'backup_at' => 0, 'init' => 0);
-    $u['beall'] += array('jutalek' => array(), 'tak_nev' => '', 'tak_tel' => '', 'tak_email' => '', 'google' => '', 'reggeli_on' => 1, 'mentes_on' => 1);
+    $u['beall'] += array('jutalek' => array(), 'tak_nev' => '', 'tak_tel' => '', 'tak_email' => '', 'google' => '', 'reggeli_on' => 1, 'mentes_on' => 1,
+        'ado' => 'aam', 'afa_szallas' => 5, 'afa_jutalek' => 27);   /* adózás (Balázs, 2026-12-09): aam = alanyi adómentes, kata, nulla = 0%-os áfa, afa = ÁFA-körös; a kimutatás ez alapján számol */
     foreach (UZ_SRC as $k) { if (!isset($u['beall']['jutalek'][$k])) { $u['beall']['jutalek'][$k] = 0; } }
     if (!$u['init']) {   /* első indításkor a szokásos fogyóanyagok (törölhetők, átírhatók) */
         foreach (UZ_KESZLET0 as $n) { $u['keszlet'][] = array('id' => uz_id(), 'name' => $n, 'unit' => 'db'); }
@@ -48,13 +49,13 @@ function uz_shop($u) {
 /* ---- mentés: teljes adat (JSON) + foglalások táblázatban (CSV, Excelben nyitható) ---- */
 function uz_csv($db) {
     $apt = apartments($db['settings'], true); $src = ical_sources() + array('web' => 'Saját weboldal', 'manual' => 'Kézi felvétel');
-    $rows = array(array('Azonosító', 'Apartman', 'Vendég', 'Telefon', 'E-mail', 'Érkezés', 'Távozás', 'Éj', 'Felnőtt', 'Gyerek', 'Forrás', 'Állapot', 'Végösszeg (Ft)', 'IFA (Ft)', 'Befizetve (Ft)', 'Létrehozva'));
+    $rows = array(array('Azonosító', 'Apartman', 'Vendég', 'Telefon', 'E-mail', 'Érkezés', 'Távozás', 'Éj', 'Felnőtt', 'Gyerek', 'Forrás', 'Állapot', 'Végösszeg (Ft)', 'IFA (Ft)', 'Befizetve (Ft)', 'Létrehozva', 'Rokon / ismerős'));
     $bs = $db['bookings']; usort($bs, function ($a, $b) { return strcmp($a['checkin'], $b['checkin']); });
     foreach ($bs as $b) {
         $rows[] = array(isset($b['ref']) ? $b['ref'] : $b['id'], isset($apt[$b['apt']]) ? $apt[$b['apt']]['name'] : $b['apt'], isset($b['name']) ? $b['name'] : '', isset($b['phone']) ? $b['phone'] : '', isset($b['email']) ? $b['email'] : '',
             $b['checkin'], $b['checkout'], nights($b['checkin'], $b['checkout']), isset($b['adults']) ? $b['adults'] : '', isset($b['children']) ? $b['children'] : '',
             isset($src[isset($b['source']) ? $b['source'] : '']) ? $src[$b['source']] : (isset($b['source']) ? $b['source'] : ''), $b['status'], (int) (isset($b['total']) ? $b['total'] : 0), (int) (isset($b['tax']) ? $b['tax'] : 0), paid_amt($b),
-            !empty($b['created']) ? date('Y-m-d H:i', (int) $b['created']) : '');
+            !empty($b['created']) ? date('Y-m-d H:i', (int) $b['created']) : '', !empty($b['rokon']) ? 'igen' : '');
     }
     $o = "\xEF\xBB\xBF";
     foreach ($rows as $r) { $o .= implode(';', array_map(function ($c) { $c = (string) $c; return preg_match('/[;"\n\r]/', $c) ? '"' . str_replace('"', '""', $c) . '"' : $c; }, $r)) . "\r\n"; }
@@ -88,9 +89,8 @@ function uz_daily(&$db) {
         foreach ($db['bookings'] as $b) {
             $st = eff_status($s, $b);
             if ($st === 'pending') { $pend++; }
-            $real = (in_array($st, array('approved', 'paid'), true) && !is_ext($b)) || (is_ext($b) && empty($b['closed']) && empty($b['dup_of']));
-            if (!$real) { continue; }
-            $nm = trim((string) (isset($b['name']) ? $b['name'] : '')) ?: 'Vendég';
+            if (!vk_guest_stay($s, $b)) { continue; }
+            $nm = trim((string) (isset($b['name']) ? $b['name'] : '')) ?: 'Vendég'; if (vk_rokon($b)) { $nm .= ' (rokon / ismerős)'; }
             $fo = (int) (isset($b['adults']) ? $b['adults'] : 0) + (int) (isset($b['children']) ? $b['children'] : 0);
             if ($b['checkin'] === $t) { $arr[$b['apt']] = '- ' . $an($b) . ': ' . $nm . ($fo ? ', ' . $fo . ' fő' : '') . (!empty($b['special']) ? ' – KÉRÉS: ' . clean($b['special'], 200) : ''); }
             if ($b['checkout'] === $t) { $dep[$b['apt']] = '- ' . $an($b) . ': ' . $nm; }
@@ -211,6 +211,8 @@ function uz_route($r, $method, $P) {
         if ($bb['tak_email'] !== '' && !filter_var($bb['tak_email'], FILTER_VALIDATE_EMAIL)) { fail('A takarító e-mail-címe hibás.'); }
         if ($bb['google'] !== '' && !preg_match('~^https?://~i', $bb['google'])) { fail('Az értékelési link https://-sel kezdődjön.'); }
         foreach (array('reggeli_on', 'mentes_on') as $k) { if (isset($P[$k])) { $bb[$k] = $P[$k] ? 1 : 0; } }
+        if (isset($P['ado'])) { if (!in_array($P['ado'], array('aam', 'kata', 'nulla', 'afa'), true)) { fail('Ismeretlen adózási mód.'); } $bb['ado'] = (string) $P['ado']; }
+        foreach (array('afa_szallas', 'afa_jutalek') as $k) { if (isset($P[$k])) { $bb[$k] = uz_pct($P[$k]); } }
         db_save($db); uz_out($db, 'Elmentve.');
 
     case 'uz_megj':   /* vendégenkénti megjegyzés (minden foglalásánál látszik) */
@@ -224,6 +226,7 @@ function uz_route($r, $method, $P) {
         $b = $db['bookings'][$i]; $do = isset($P['do']) ? (string) $P['do'] : '';
         if ($do === 'skip') { $u['review'][$b['id']] = array('st' => 'kihagy', 't' => time()); db_save($db); uz_out($db, 'Kihagyva.'); }
         if ($do !== 'send') { fail('Ismeretlen művelet.'); }
+        if (vk_rokon($b)) { fail('Rokon / ismerős foglalásnál nincs értékeléskérő levél.'); }
         if ($u['beall']['google'] === '') { fail('Előbb add meg az értékelési linket (Bevételi kimutatás oldal, fogaskerék gomb).'); }
         if (empty($b['email'])) { fail('A vendégnek nincs e-mail-címe.'); }
         if (!uz_review_mail($db, $b)) { fail('A levél nem ment el. Próbáld újra később.'); }

@@ -568,6 +568,12 @@ function sync_feed(&$db, $apt, $src, $url, $mock = null) {   /* $mock: tesztekhe
                 if (empty($b['feed_gone'])) { $db['bookings'][$i]['feed_gone'] = $today; $db['bookings'][$i]['log'][] = array('t' => time(), 's' => 'block', 'u' => 'szinkron', 'x' => 'eltűnt a ' . $names[$src] . ' naptárából (folyamatban lévő tartózkodás – megtartva)'); }
                 $keep++; continue;
             }
+            if (!empty($b['rokon']) && !empty($b['pays'])) {   /* rokon / ismerős, akinél már van rögzített befizetés: a pénzügyi adat nem törlődhet – saját (kézi) foglalásként megmarad */
+                unset($db['bookings'][$i]['ext_uid'], $db['bookings'][$i]['closed'], $db['bookings'][$i]['dup_of']);
+                $db['bookings'][$i]['source'] = 'manual'; $db['bookings'][$i]['status'] = 'paid'; $db['bookings'][$i]['label'] = '';
+                $db['bookings'][$i]['log'][] = array('t' => time(), 's' => 'paid', 'u' => 'szinkron', 'x' => 'eltűnt a ' . $names[$src] . ' naptárából – a rögzített befizetés miatt megtartva (ha nem jönnek, töröld)');
+                $keep++; continue;
+            }
             /* jövőbeli, eltűnt → lemondták: töröljük, de a lomtárba tesszük (gyors visszaállítás) */
             $b['removed_at'] = date('Y-m-d H:i'); $db['ext_removed'][] = $b; unset($db['bookings'][$i]); $del++;
         }
@@ -678,6 +684,7 @@ function ical_export($db, $apt, $for, $detail) {
         if ($detail) {
             $an = isset($aps[$b['apt']]) ? $aps[$b['apt']]['name'] : $b['apt'];
             $who = $st === 'block' ? ($b['label'] ? $b['label'] : 'Zárolva') . ($b['name'] ? ' – ' . $b['name'] : '') : $b['name'] . ($st === 'pending' ? ' (jóváhagyásra vár)' : ($st === 'approved' ? ' (előlegre vár)' : ''));
+            if (!empty($b['rokon'])) { $who = ($b['name'] ? $b['name'] : 'vendég') . ' (rokon / ismerős)'; }
             $sum = $an . ': ' . $who;
             $desc = $b['phone'] || $b['email'] ? "Telefon: {$b['phone']}\nE-mail: {$b['email']}\nVendégek: {$b['adults']} felnőtt, {$b['children']} gyermek\nVégösszeg: " . money($b['total']) . "\nElőleg: " . money($b['deposit']) . "\nAzonosító: {$b['ref']}" : '';
             if (!empty($b['admin_note'])) { $desc .= ($desc ? "\n" : '') . 'Megjegyzés: ' . $b['admin_note']; }
@@ -981,6 +988,7 @@ function guest_ev_run(&$db) {
         $st = eff_status($s, $b);
         if (!in_array($st, array('paid', 'approved'), true) || ($st === 'approved' && empty($s['guest_ev_approved']))) { continue; }
         if (empty($b['email']) || !empty($b['ev_sent']) || !empty($b['ev_optout']) || $b['checkin'] <= today() || $b['checkin'] > $lim) { continue; }
+        if (!empty($b['rokon'])) { continue; }   /* rokon / ismerős: nem kap automatikus levelet (kézzel küldhető) */
         if (!empty($b['group']) && guest_group_done($db, $b)) { $db['bookings'][$i]['ev_sent'] = today(); continue; }
         list($ok, $msg) = mail_guest_programs($db, $b);
         if ($ok) { $db['bookings'][$i]['ev_sent'] = today(); $db['bookings'][$i]['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'rendszer', 'x' => 'Programlevél elküldve'); }   /* ha még nincs program, holnap újra megnézi */
@@ -1339,9 +1347,11 @@ function guest_line($s, $b) {
     $st = eff_status($s, $b);
     $who = $st === 'block' ? ($b['label'] ? $b['label'] : 'Zárolva') . ($b['name'] ? ' – ' . $b['name'] : '') : ($b['name'] ? $b['name'] : 'vendég');
     if (is_closed_ext($b) && !$b['name']) { $who = 'zárt nap (név nélkül – pl. családtag / nem fizető vendég)'; }
+    $rk = !empty($b['rokon']);
+    if ($rk) { $who = ($b['name'] ? $b['name'] : 'vendég') . ' (rokon / ismerős)'; }
     $src = !empty($b['source']) && isset(ical_sources()[$b['source']]) ? ' [' . ical_sources()[$b['source']] . ']' : '';
     $pp = (int) $b['adults'] + (int) $b['children'];
-    return '  • ' . apt_name($s, $b['apt']) . ': ' . $who . $src . ($pp && $st !== 'block' ? ', ' . $pp . ' fő' : '') . ($b['phone'] ? ', tel.: ' . $b['phone'] : '')
+    return '  • ' . apt_name($s, $b['apt']) . ': ' . $who . $src . ($pp && ($st !== 'block' || $rk) ? ', ' . $pp . ' fő' : '') . ($b['phone'] ? ', tel.: ' . $b['phone'] : '')
         . ' (' . nights($b['checkin'], $b['checkout']) . ' éj)' . ($st === 'pending' ? ' – JÓVÁHAGYÁSRA VÁR' : ($st === 'approved' ? ' – előlegre vár' : ''));
 }
 function moves_on($db, $day) {   /* aznapi érkezők és távozók */
@@ -1412,7 +1422,7 @@ function teendok_ical($db) {
     if ($s['guest_mode'] !== 'off') {
         $gt = $s['guest_mode'] === 'week' ? '-P7D' : $trig;
         foreach ($db['bookings'] as $b) {
-            if (!in_array(eff_status($s, $b), ZB_BLOCKING, true) || $b['checkin'] < $from || $b['checkin'] > $to || eff_status($s, $b) === 'block') { continue; }
+            if (!in_array(eff_status($s, $b), ZB_BLOCKING, true) || $b['checkin'] < $from || $b['checkin'] > $to || (eff_status($s, $b) === 'block' && empty($b['rokon']))) { continue; }
             $o .= "BEGIN:VEVENT\r\nUID:zg-" . $b['id'] . '@' . $host . "\r\nDTSTAMP:$stamp\r\n";
             $o .= 'DTSTART;VALUE=DATE:' . str_replace('-', '', $b['checkin']) . "\r\nDTEND;VALUE=DATE:" . str_replace('-', '', add_days($b['checkin'], 1)) . "\r\n";
             $o .= ical_fold('SUMMARY:' . ical_esc('🛎 Érkezik: ' . apt_name($s, $b['apt']) . ' – ' . ($b['name'] ? $b['name'] : 'vendég')));
@@ -1724,6 +1734,7 @@ case 'action':
         array_splice($db['bookings'], $i, 1); mark_conflicts($db); db_save($db);
         out(array('ok' => true, 'message' => 'A(z) ' . $src . ' foglalás törölve ebből a naptárból' . (!empty($P['ignore']) ? ', a szinkron sem hozza vissza.' : '. Ha a platformon még megvan, a következő szinkronnál visszakerül.')));
     }
+    if (!empty($b['rokon']) && in_array($do, array('approve', 'resend', 'paid'), true)) { fail('Rokon / ismerős foglalás: nincs előleg-bekérő és visszaigazoló levél. A jóváhagyáshoz a foglalás adatlapján a Jóváhagyás gombot használd.'); }
     $xc = ext_conflict($db, $b);
     switch ($do) {
         case 'approve':
