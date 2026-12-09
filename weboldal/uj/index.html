@@ -596,6 +596,7 @@ body { background-image: var(--grain); }
 .lb-reg { height: 83px; overflow: hidden; }
 .lb-reg canvas { display: block; width: 100%; height: 100%; }
 .lb-stage img { cursor: zoom-in; }
+.lb:not(.lb-full) .lb-stage img, .lb:not(.lb-full) .lb-stage video { max-height: calc(100vh - 290px); max-height: calc(100dvh - 290px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }  /* a kép a saját sávjában marad, nem lóg bele a lenti versenybe */
 .lb-fsback, .lb-fscap { display: none; }
 .lb.lb-full { grid-template-rows: minmax(0, 1fr); padding: 0; background: #000; }
 .lb.lb-full .lb-hd, .lb.lb-full .lb-th { display: none; }
