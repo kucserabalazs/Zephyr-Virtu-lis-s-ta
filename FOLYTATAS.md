@@ -1507,3 +1507,19 @@ Nyitott kérdés: végszámla (hátralék) automatikus kiállítása még nincs 
   - a kétféle nézetről (apartmanok / vitorlás-szimbólumok, „sokan nem értik”) Claude dönt: a kezdőkép az apartmanos legyen, vagy legyen összevonva;
   - javaslatokat is vár: „mestermű” legyen.
   - **(Balázs dec. 9. 22:06, hozzáadva):** a régi vagy nem használt fájlok törlése (ténylegesen, nem kikapcsolással) és a kód teljes letisztázása.
+
+## 2026-12-09 22:13–22:45 – FOGLALÁSI RENDSZER ÁTVIZSGÁLÁSA: FELMÉRÉS KÉSZ, A BEOLVASÁS BALÁZS JÓVÁHAGYÁSÁRA VÁR (ág: `vendegkezeles` = `705bff6`, semmi nem változott a programban)
+- **Fokozat:** Fable 5.2, Max – az átvizsgáláshoz és a tervezéshez ez kell; a későbbi fájltörléshez / kódtisztításhoz elég a normál (akkor szólni kell Balázsnak).
+- **Felmérés (csak gépi mérés, a nagy fájlok NINCSENEK beolvasva):**
+  - `weboldal/uj/index.html`: 1 162 247 karakter, 10 572 sor – stílus 224 696 · program 902 788 · HTML 34 763.
+    - foglalási stílus: 1191–1930. sor, 90 412 kar.
+    - vendég foglaló program (`ZephyrBooking`): 4241–5223. sor, 112 623 kar.; ebből a hajó-/tórajzoló rész 4853–5006. sor, 29 244 kar.
+    - régi tulajdonosi felület (`ZephyrAdmin`): 5224–5698. sor, 49 393 kar. – MÉG ELÉRHETŐ: 4 „Tulajdonosi belépés” hely a foglalóban (4796., 4993., 4998., 5216. sor), `#foglalas-admin`, `ZephyrAdmin.open(` a 2881. és az 5165. sorban. A külön admin app (`weboldal/admin/`) mellett kétszeres.
+    - a vitorlásverseny-program 3 példányban van a lapon: 5699–7253., 7253–8807., 8807–10361. sor, egyenként ~169 ezer kar. (1553 sor), a példányok között csak 6–8 sor tér el → ~338 ezer kar. ismétlés (a lap 29%-a).
+  - `weboldal/admin/index.html`: 377 516 kar., 3175 sor (stílus 80 647 · program 286 079). Foglaláshoz tartozó részek: 1244–1368., 1591–1715., 1716–1880., 2319–2594. sor = 78 547 kar.
+  - `weboldal/virtualis-seta/api/`: index.php 193 605 bájt · vendegkezeles.php 93 541 · vendegkezeles-nyelv.php 105 758 · fizetes.php 32 896 · felhasznalok.php 19 007 · uzemeltetes.php 20 483 · koltsegek.php 14 040.
+- **Adatvédelmi szűrő:** az `index.php` tartalmát parancssorból (Bash) nem engedi kiolvasni (csak a darabszámlálás megy át) → olvasni és szerkeszteni kizárólag a Read / Edit eszközzel.
+- **Etalon-eltérés:** az `etalon-foglalas-elott-20261209` ág a `8f644cd`-re mutat; a `705bff6` (dec. 9. 19:58, telefonos hátterek) NINCS benne. Ha arra állnánk vissza, a 19:58-as telefonos javítás elveszne → új visszaállási pont kell a `705bff6`-ra (Balázs döntése).
+- **Nem használt fájlok:** a név szerinti keresés nem dönti el (a fájlneveket a program futás közben rakja össze, pl. `img/…-8k.jpg`) → a törlési listát a lapok tényleges betöltéseiből kell készíteni (a felhős munkakörnyezetben van tesztböngésző: python playwright + `/usr/bin/google-chrome`, és van php).
+- **Balázsra vár:** „mehet A” = célzott átnézés (~310 ezer karakter olvasás + ~24 képernyőfotó) vagy „mehet B” = minden sor (~1 109 ezer karakter, több menetben); és: legyen-e új visszaállási pont a `705bff6`-ra.
+- **Utána:** átnézés → számozott javaslatlista → Balázs választ → megvalósítás (gépes és telefonos szabályok külön) → előnézet → „mehet” → élesítés.
