@@ -10,11 +10,11 @@ const UZ_MENTES_DB = 8;   /* ennyi heti mentés marad meg (a régebbiek törlőd
 function uz_data(&$db) {
     if (!isset($db['uz']) || !is_array($db['uz'])) { $db['uz'] = array(); }
     $u = &$db['uz'];
-    $u += array('hibak' => array(), 'keszlet' => array(), 'notes' => array(), 'review' => array(), 'beall' => array(), 'sent' => array(), 'backup_at' => 0, 'init' => 0);
+    $u += array('hibak' => array(), 'keszlet' => array(), 'hiany' => array(), 'notes' => array(), 'review' => array(), 'beall' => array(), 'sent' => array(), 'backup_at' => 0, 'init' => 0);
     $u['beall'] += array('jutalek' => array(), 'tak_nev' => '', 'tak_tel' => '', 'tak_email' => '', 'google' => '', 'reggeli_on' => 1, 'mentes_on' => 1);
     foreach (UZ_SRC as $k) { if (!isset($u['beall']['jutalek'][$k])) { $u['beall']['jutalek'][$k] = 0; } }
     if (!$u['init']) {   /* első indításkor a szokásos fogyóanyagok (törölhetők, átírhatók) */
-        foreach (UZ_KESZLET0 as $n) { $u['keszlet'][] = array('id' => uz_id(), 'name' => $n, 'qty' => '', 'min' => '', 'unit' => 'db'); }
+        foreach (UZ_KESZLET0 as $n) { $u['keszlet'][] = array('id' => uz_id(), 'name' => $n, 'unit' => 'db'); }
         $u['init'] = 1;
     }
     return $u;
@@ -34,6 +34,16 @@ function uz_gkey($b) {   /* vendég azonosítása: e-mail, ennek híján név */
 }
 function uz_pct($v) { return max(0, min(50, round((float) str_replace(',', '.', (string) $v), 2))); }
 function uz_int_or_empty($v) { return $v === '' || $v === null ? '' : max(0, (int) $v); }
+/* fogyóanyag: apartmanonként, mi hiányzik (hiany[apt][tétel] = darab); a bevásárlólista ezek összege */
+function uz_shop($u) {
+    $o = array();
+    foreach ($u['keszlet'] as $k) {
+        $t = 0; $by = array();
+        foreach ($u['hiany'] as $apt => $m) { if (!empty($m[$k['id']])) { $t += (int) $m[$k['id']]; $by[$apt] = (int) $m[$k['id']]; } }
+        if ($t) { $o[] = array('id' => $k['id'], 'name' => $k['name'], 'unit' => $k['unit'], 'n' => $t, 'by' => $by); }
+    }
+    return $o;
+}
 
 /* ---- mentés: teljes adat (JSON) + foglalások táblázatban (CSV, Excelben nyitható) ---- */
 function uz_csv($db) {
@@ -88,7 +98,7 @@ function uz_daily(&$db) {
         }
         $swap = array_intersect_key($arr, $dep);
         $hib = array_filter($u['hibak'], function ($h) { return $h['st'] !== 'javitva'; });
-        $low = array_filter($u['keszlet'], function ($k) { return $k['qty'] !== '' && $k['min'] !== '' && (int) $k['qty'] <= (int) $k['min']; });
+        $low = uz_shop($u);
         $due = function_exists('kt_due_list') ? kt_due_list($db, max(0, (int) $db['kolt']['days'])) : array();
         $txt = 'Jó reggelt! A mai nap (' . hu_date($t) . ") a Zephyr Apartmanházban:\n\n"
             . 'ÉRKEZIK (' . count($arr) . "):\n" . ($arr ? implode("\n", $arr) : '- senki') . "\n\n"
@@ -98,7 +108,7 @@ function uz_daily(&$db) {
             . ($pend ? 'Jóváhagyásra vár: ' . $pend . " foglalási kérés\n" : '')
             . ($due ? 'Esedékes befizetés / leolvasás: ' . implode(', ', array_map(function ($x) { return $x['name'] . ' (' . hu_date($x['date']) . ')'; }, $due)) . "\n" : '')
             . ($hib ? 'Nyitott hiba: ' . count($hib) . ' – ' . implode('; ', array_map(function ($h) use ($apt) { return (isset($apt[$h['apt']]) ? $apt[$h['apt']]['name'] : 'Közös') . ': ' . mb_substr($h['text'], 0, 60); }, array_slice($hib, 0, 5))) . "\n" : '')
-            . ($low ? 'Fogyóban: ' . implode(', ', array_map(function ($k) { return $k['name'] . ' (' . $k['qty'] . ' ' . $k['unit'] . ')'; }, $low)) . "\n" : '')
+            . ($low ? 'Bevásárlólista: ' . implode(', ', array_map(function ($k) { return $k['name'] . ' ' . $k['n'] . ' ' . $k['unit']; }, $low)) . "\n" : '')
             . "\nRészletek az admin appban.\n";
         $quiet = !$arr && !$dep && !$stay && !$pend && !$due && !$hib && !$low;
         if (!$quiet) {   /* üres napon (szezonon kívül) nem küld levelet */
@@ -124,7 +134,7 @@ function uz_review_mail($db, $b) {
 
 function uz_out($db, $msg = '') {
     $u = uz_data($db);
-    out(array('ok' => true, 'message' => $msg, 'uz' => array('hibak' => array_values($u['hibak']), 'keszlet' => array_values($u['keszlet']), 'notes' => (object) $u['notes'], 'review' => (object) $u['review'], 'beall' => $u['beall'], 'backup_at' => (int) $u['backup_at']), 'backups' => uz_backups()));
+    out(array('ok' => true, 'message' => $msg, 'uz' => array('hibak' => array_values($u['hibak']), 'keszlet' => array_values($u['keszlet']), 'hiany' => (object) array_map(function ($m) { return (object) $m; }, $u['hiany']), 'shop' => uz_shop($u), 'notes' => (object) $u['notes'], 'review' => (object) $u['review'], 'beall' => $u['beall'], 'backup_at' => (int) $u['backup_at']), 'backups' => uz_backups()));
 }
 function uz_find($list, $id) { foreach ($list as $i => $x) { if ($x['id'] === $id) { return $i; } } fail('Nincs ilyen tétel.', 404); }
 
@@ -168,18 +178,31 @@ function uz_route($r, $method, $P) {
 
     case 'uz_keszlet':
         $do = isset($P['do']) ? (string) $P['do'] : 'add';
-        $fill = function ($x) use ($P) {
-            if (isset($P['name'])) { $n = clean($P['name'], 80); if ($n !== '') { $x['name'] = $n; } }
-            if (isset($P['qty'])) { $x['qty'] = uz_int_or_empty($P['qty']); }
-            if (isset($P['min'])) { $x['min'] = uz_int_or_empty($P['min']); }
-            if (isset($P['unit'])) { $x['unit'] = clean($P['unit'], 20) ?: 'db'; }
-            return $x;
-        };
-        if ($do === 'add') { $x = $fill(array('id' => uz_id(), 'name' => '', 'qty' => '', 'min' => '', 'unit' => 'db')); if ($x['name'] === '') { fail('Add meg a nevét.'); } $u['keszlet'][] = $x; db_save($db); uz_out($db, 'Felvéve: ' . $x['name']); }
-        $i = uz_find($u['keszlet'], isset($P['id']) ? (string) $P['id'] : '');
-        if ($do === 'del') { $n = $u['keszlet'][$i]['name']; array_splice($u['keszlet'], $i, 1); db_save($db); uz_out($db, 'Törölve: ' . $n); }
-        if ($do === 'step') { $q = $u['keszlet'][$i]['qty'] === '' ? 0 : (int) $u['keszlet'][$i]['qty']; $u['keszlet'][$i]['qty'] = max(0, $q + (int) $P['d']); db_save($db); uz_out($db); }
-        $u['keszlet'][$i] = $fill($u['keszlet'][$i]); db_save($db); uz_out($db, 'Elmentve.');
+        $aptok = array_keys(apartments($db['settings'], true)); $aptok[] = 'kozos';
+        if ($do === 'add') {
+            $n = clean(isset($P['name']) ? $P['name'] : '', 80); if ($n === '') { fail('Add meg a nevét.'); }
+            $u['keszlet'][] = array('id' => uz_id(), 'name' => $n, 'unit' => clean(isset($P['unit']) ? $P['unit'] : '', 20) ?: 'db'); db_save($db); uz_out($db, 'Felvéve: ' . $n);
+        }
+        if ($do === 'potolva') {   /* pótolva: egy apartman, egy tétel vagy minden */
+            $apt = isset($P['apt']) ? (string) $P['apt'] : ''; $id = isset($P['id']) ? (string) $P['id'] : '';
+            foreach ($u['hiany'] as $a => $m) {
+                if ($apt !== '' && $a !== $apt) { continue; }
+                if ($id !== '') { unset($u['hiany'][$a][$id]); } else { $u['hiany'][$a] = array(); }
+                if (!$u['hiany'][$a]) { unset($u['hiany'][$a]); }
+            }
+            db_save($db); uz_out($db, 'Pótolva.');
+        }
+        $i = uz_find($u['keszlet'], isset($P['id']) ? (string) $P['id'] : ''); $kid = $u['keszlet'][$i]['id'];
+        if ($do === 'del') { $n = $u['keszlet'][$i]['name']; array_splice($u['keszlet'], $i, 1); foreach ($u['hiany'] as $a => $m) { unset($u['hiany'][$a][$kid]); if (!$u['hiany'][$a]) { unset($u['hiany'][$a]); } } db_save($db); uz_out($db, 'Törölve: ' . $n); }
+        if ($do === 'hiany') {   /* egy apartmanban hány darab hiányzik ebből (− / +) */
+            $apt = isset($P['apt']) ? (string) $P['apt'] : ''; if (!in_array($apt, $aptok, true)) { fail('Hiányzó apartman.'); }
+            $q = max(0, min(99, (isset($u['hiany'][$apt][$kid]) ? (int) $u['hiany'][$apt][$kid] : 0) + (int) (isset($P['d']) ? $P['d'] : 0)));
+            if ($q) { $u['hiany'][$apt][$kid] = $q; } else { unset($u['hiany'][$apt][$kid]); if (empty($u['hiany'][$apt])) { unset($u['hiany'][$apt]); } }
+            db_save($db); uz_out($db);
+        }
+        if (isset($P['name'])) { $n = clean($P['name'], 80); if ($n !== '') { $u['keszlet'][$i]['name'] = $n; } }
+        if (isset($P['unit'])) { $u['keszlet'][$i]['unit'] = clean($P['unit'], 20) ?: 'db'; }
+        db_save($db); uz_out($db, 'Elmentve.');
 
     case 'uz_beall':
         $bb = &$u['beall'];

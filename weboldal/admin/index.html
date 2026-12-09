@@ -66,7 +66,8 @@ main { padding: 14px 14px calc(96px + var(--safe-b)); max-width: 1100px; width: 
 .nav button.on { color: var(--sea); }
 .nav button.on::before { content: ""; position: absolute; top: -6px; width: 28px; height: 3px; border-radius: 3px; background: var(--gold); }
 .nav .dot { top: 0; right: calc(50% - 22px); box-shadow: 0 0 0 2px #fff; }
-.nav .nav-more-only { display: none; }
+.nav .nav-more-only { display: none; } .nav .nl { display: none; } .nav .dot.warn { background: #e0a100; }
+.msh { font: 800 11.5px/1 var(--body); letter-spacing: .09em; text-transform: uppercase; color: #a08a5c; margin: 10px 2px -2px; }
 .fab { position: fixed; z-index: 41; right: 16px; bottom: calc(80px + var(--safe-b)); width: 56px; height: 56px; border-radius: 18px; border: 0; cursor: pointer; display: grid; place-items: center; background: linear-gradient(160deg, #ffd978, #c9a25a); color: var(--sea); box-shadow: 0 10px 26px rgba(138,102,48,.45); }
 .fab svg { width: 28px; height: 28px; }
 @media (min-width: 900px) {
@@ -76,7 +77,17 @@ main { padding: 14px 14px calc(96px + var(--safe-b)); max-width: 1100px; width: 
   .nav button { grid-auto-flow: column; justify-content: start; gap: 12px; padding: 12px 14px; font-size: 14.5px; }
   .nav button.on { background: #eef2f8; }
   .nav button.on::before { top: 10px; left: 0; width: 3px; height: 26px; }
-  .nav .nav-more-only { display: grid; } .nav { overflow-y: auto; }
+  .nav .nav-more-only { display: grid; } .nav { overflow-y: auto; gap: 1px; padding: 14px 12px 28px; }
+  .nav .nav-more { display: none; } .nav .ns { display: none; } .nav .nl { display: inline; }
+  .app { grid-template-columns: 264px 1fr; }
+  .nav button { box-sizing: border-box; width: 100%; padding: 9px 12px; grid-auto-flow: row; justify-items: start; grid-template-columns: 23px minmax(0, 1fr) auto; align-items: center; }
+  .nav .nl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nav-h { font: 800 11px/1 var(--body); letter-spacing: .09em; text-transform: uppercase; color: #a08a5c; padding: 16px 12px 6px; }
+  .nav-acts { grid-template-columns: 1fr 1fr; gap: 6px; } .nav .nav-acts button { grid-template-columns: auto auto; justify-content: center; gap: 6px; padding: 10px 6px; font-size: 14px; color: #0b2f5e; font-weight: 800; background: linear-gradient(160deg, #ffd978, #c9a25a); }
+  .nav .nav-acts .nav-off { background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); } .nav .nav-acts button::before { display: none; } .nav .nav-acts svg { width: 19px; height: 19px; }
+  .nav-foot { gap: 1px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); } .nav-foot .uzfs { padding: 4px 12px 8px; }
+  .nav-link { display: grid; grid-template-columns: 23px 1fr; justify-content: start; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 12px; color: var(--mut); font: 700 14.5px/1 var(--body); text-decoration: none; } .nav-link svg { width: 23px; height: 23px; }
+  .nav-link:hover, .nav button:hover { background: #f4f6fa; }
   .nav .dot { position: static; box-shadow: none; margin-left: auto; }
   main { padding: 22px 26px 60px; }
   .fab { bottom: 28px; right: 28px; }
@@ -138,6 +149,7 @@ h3.st .n { background: var(--sea); color: #fff; border-radius: 99px; padding: 3p
 .uzk { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 14px; box-shadow: var(--sh); padding: 8px 10px; } .uzk.low { background: #fdf1f0; box-shadow: inset 0 0 0 1.5px #e9b2ad; }
 .uzkn { all: unset; cursor: pointer; flex: 1; min-width: 0; } .uzkn b { display: block; font-size: 15.5px; } .uzkn small { color: var(--mut); font-size: 12.5px; font-weight: 600; }
 .uzk .navbtn { font-size: 22px; font-weight: 800; } .uzq { min-width: 46px; text-align: center; font-size: 19px; font-weight: 800; } .uzq small { display: block; font-size: 11px; color: var(--mut); font-weight: 700; }
+.uzchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; } .uzchips .chip.shop { font-weight: 800; } .uzk .navbtn[disabled] { opacity: .35; }
 .uzfs { display: flex; align-items: center; gap: 6px; padding: 6px 4px; } .uzfs span { flex: 1; font-weight: 700; } .uzfs button { all: unset; cursor: pointer; min-width: 44px; height: 40px; display: grid; place-items: center; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); font-weight: 800; }
 .uzfs button.on { background: var(--gold, #f0c040); box-shadow: none; }
 #printArea { display: none; }
@@ -778,13 +790,15 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
             { id: "h1", apt: "korvett", text: "Csöpög a fürdőszobai csap.", st: "nyitott", d: addD(t, -2), fixed: "", kep: 0 },
             { id: "h2", apt: "kozos", text: "A kapu melletti lámpa nem világít.", st: "nyitott", d: addD(t, -6), fixed: "", kep: 0 },
             { id: "h3", apt: "fregatt", text: "Laza a teraszajtó kilincse.", st: "javitva", d: addD(t, -20), fixed: addD(t, -18), kep: 0 } ],
-          keszlet: K.map((n, i) => ({ id: "k" + i, name: n, qty: Q[n] ? Q[n][0] : "", min: Q[n] ? Q[n][1] : "", unit: Q[n] ? Q[n][2] : "db" })),
+          keszlet: K.map((n, i) => ({ id: "k" + i, name: n, unit: Q[n] ? Q[n][2] : "db" })),
+          hiany: { korvett: { k0: 1, k3: 2 }, fregatt: { k0: 1, k5: 1 }, schooner: { k7: 1 } },
           notes: { "e:varga.bence@example.com": "Nagyon rendes család, minden évben a Fregattot kéri." }, review: {},
           beall: { jutalek: { web: 0, szallas: 15, airbnb: 15.5, booking: 15, manual: 0, egyeb: 0 }, tak_nev: "", tak_tel: "", tak_email: "", google: "https://g.page/r/zephyr-pelda/review", reggeli_on: 1, mentes_on: 1 },
           backup_at: Date.now() / 1000 - 86400 * 3, kepek: {} };
         D.backups = [{ f: "Zephyr-teljes-mentes-" + addD(t, -3) + ".json", size: 182000, t: Date.now() / 1000 - 86400 * 3 }, { f: "Zephyr-foglalasok-" + addD(t, -3) + ".csv", size: 9200, t: Date.now() / 1000 - 86400 * 3 }];
       }
-      const U = D_UZ, res = (message) => ({ ok: true, message, uz: { ...U, kepek: undefined }, backups: D.backups });
+      const U = D_UZ, shop = () => U.keszlet.map((k) => { const by = {}; let n = 0; for (const a in U.hiany) if (U.hiany[a][k.id]) { by[a] = U.hiany[a][k.id]; n += U.hiany[a][k.id]; } return n ? { id: k.id, name: k.name, unit: k.unit, n, by } : null; }).filter(Boolean);
+      const res = (message) => ({ ok: true, message, uz: { ...U, kepek: undefined, shop: shop() }, backups: D.backups });
       if (r === "uz") return res("");
       if (r === "uz_kep") return { ok: true, src: U.kepek[P.id] || "" };
       if (r === "uz_mentes_get") return { ok: true, f: P.f, data: "Bemutató módban a mentés tartalma nem valódi." };
@@ -798,12 +812,12 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
         Object.assign(h, { apt: P.apt, text: P.text }); if (P.kep_del) { h.kep = 0; delete U.kepek[h.id]; } if (P.kep) { h.kep = 1; U.kepek[h.id] = P.kep; } return res("Elmentve (bemutató).");
       }
       if (r === "uz_keszlet") {
-        const num = (v) => (v === "" || v == null ? "" : Math.max(0, +v));
-        if (P.do === "add") { U.keszlet.push({ id: id(), name: P.name, qty: num(P.qty), min: num(P.min), unit: P.unit || "db" }); return res("Felvéve: " + P.name + " (bemutató)."); }
+        if (P.do === "add") { U.keszlet.push({ id: id(), name: P.name, unit: P.unit || "db" }); return res("Felvéve: " + P.name + " (bemutató)."); }
+        if (P.do === "potolva") { for (const a in U.hiany) { if (P.apt && a !== P.apt) continue; if (P.id) delete U.hiany[a][P.id]; else U.hiany[a] = {}; if (!Object.keys(U.hiany[a]).length) delete U.hiany[a]; } return res("Pótolva (bemutató)."); }
         const i = U.keszlet.findIndex((x) => x.id === P.id), k = U.keszlet[i];
-        if (P.do === "del") { U.keszlet.splice(i, 1); return res("Törölve (bemutató)."); }
-        if (P.do === "step") { k.qty = Math.max(0, (k.qty === "" ? 0 : +k.qty) + +P.d); return res(""); }
-        Object.assign(k, { name: P.name, qty: num(P.qty), min: num(P.min), unit: P.unit }); return res("Elmentve (bemutató).");
+        if (P.do === "del") { U.keszlet.splice(i, 1); for (const a in U.hiany) delete U.hiany[a][P.id]; return res("Törölve (bemutató)."); }
+        if (P.do === "hiany") { const H = (U.hiany[P.apt] = U.hiany[P.apt] || {}), q = Math.max(0, Math.min(99, (H[P.id] || 0) + +P.d)); if (q) H[P.id] = q; else { delete H[P.id]; if (!Object.keys(H).length) delete U.hiany[P.apt]; } return res(""); }
+        Object.assign(k, { name: P.name, unit: P.unit }); return res("Elmentve (bemutató).");
       }
       if (r === "uz_beall") { const J = {}; for (const k in P.jutalek) J[k] = Math.max(0, Math.min(50, Math.round(+P.jutalek[k] * 100) / 100 || 0)); Object.assign(U.beall, P, { jutalek: J }); return res("Elmentve (bemutató)."); }
       if (r === "uz_megj") { if (P.text.trim()) U.notes[P.k] = P.text.trim(); else delete U.notes[P.k]; return res("Megjegyzés elmentve (bemutató)."); }
@@ -1065,11 +1079,26 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
   /* ==========================================================================
      Keret
      ========================================================================== */
-  const VIEWS = [
-    ["ma", "Ma", "home"], ["fog", "Foglalások", "list"], ["nap", "Naptár", "cal"], ["hull", "Hulladék", "bin"],
-    ["prog", "Programok", "star"], ["fiz", "Online fizetések", "money"], ["kolt", "Kötelező befizetések", "cal"], ["stat", "Bevételi kimutatás", "money"],
-    ["tak", "Takarítási lista", "swap"], ["hiba", "Hibajegyzék", "alert"], ["kesz", "Fogyóanyag", "list"], ["ment", "Mentések", "save"], ["beall", "Beállítások", "gear"],
-  ];   /* telefonon az első 4 alul, a többi a „Több” alatt; asztali gépen mind a bal oldali sávban */
+  /* menü: csoportok (asztali gépen a bal oldali sáv, telefonon a „Több” lap); telefonon alul csak NAV_MOB (2026-12-09) */
+  const NAV_G = [
+    ["Napi munka", [["ma", "Ma", "home"], ["fog", "Foglalások", "list"], ["nap", "Naptár", "cal"], ["tak", "Takarítási lista", "swap"]]],
+    ["Pénz", [["fiz", "Online fizetések", "money"], ["kolt", "Kötelező befizetések", "cal"], ["stat", "Bevételi kimutatás", "money"]]],
+    ["A ház", [["hiba", "Hibajegyzék", "alert"], ["kesz", "Fogyóanyag", "list"], ["hull", "Hulladéknaptár", "bin"]]],
+    ["Vendégeknek", [["prog", "Programok", "star"]]],
+    ["Rendszer", [["beall", "Beállítások, árak", "gear"], ["ment", "Mentések", "save"]]],
+  ];
+  const NAV_MOB = ["ma", "fog", "nap", "hull"], NAV_SHORT = { hull: "Hulladék" };
+  function navBadge(k) {   /* [szám, piros?, felirat] */
+    if (!A.data) return [0];
+    if (k === "fog") return [pendCount(), true, "vár"];
+    if (k === "fiz") return [invDrafts(), false, "számla vár"];
+    if (k === "kolt") { const d = A.kolt ? A.kolt.due : []; return [d.length, d.some((x) => x.late), "esedékes"]; }
+    if (k === "hiba") return [uzOpen().length, true, "nyitott"];
+    if (k === "kesz") return [uzLow().length, false, "hiányzik"];
+    return [0];
+  }
+  const fsHtml = () => `<div class="uzfs"><span>Betűméret</span>${FS.map(([v, l]) => `<button type="button" data-fs="${v}" class="${(store.get("zadm-fs") || "1") === v ? "on" : ""}" style="font-size:${13 * +v}px">${l}</button>`).join("")}</div>`;
+  function setFs(fs, root) { store.set("zadm-fs", fs.dataset.fs); applyFs(); $$("[data-fs]", root).forEach((x) => x.classList.toggle("on", x.dataset.fs === fs.dataset.fs)); }
   function shell() {
     A.root.innerHTML = `<div class="app">
       <header class="top"><div class="zx-wrap" id="topScene"></div>
@@ -1080,39 +1109,35 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
         <button class="icon-btn" id="reload" aria-label="Frissítés">${ico("sync")}</button>
       </header>
       <nav class="nav" id="nav">
-        ${VIEWS.map(([k, l, i]) => `<button type="button" data-v="${k}" class="${["ma", "fog", "nap", "hull"].includes(k) ? "" : "nav-more-only"}">${ico(i)}<span>${l}</span>${k === "fog" ? `<span class="dot" id="pendDot" hidden></span>` : ""}</button>`).join("")}
+        <div class="nav-acts nav-more-only"><button type="button" class="nav-new" data-na="new">${ico("plus")}<span>Új foglalás</span></button><button type="button" class="nav-off" data-na="offer">${ico("mail")}<span>Árajánlat</span></button></div>
+        ${NAV_G.map(([h, L]) => `<div class="nav-h nav-more-only">${h}</div>` + L.map(([k, l, i]) => `<button type="button" data-v="${k}" class="${NAV_MOB.includes(k) ? "" : "nav-more-only"}">${ico(i)}<span class="nl">${l}</span><span class="ns">${NAV_SHORT[k] || l}</span><span class="dot" data-bd="${k}" hidden></span></button>`).join("")).join("")}
+        <div class="nav-foot nav-more-only">${fsHtml()}<a class="nav-link" href="../uj/" target="_blank" rel="noopener">${ico("link")}<span>Weboldal megnyitása</span></a><button type="button" data-na="out">${ico("door")}<span>Kijelentkezés</span></button></div>
         <button type="button" class="nav-more" data-more="1">${ico("more")}<span>Több</span><span class="dot" id="invDot" hidden></span></button>
       </nav>
       <main id="main"></main>
       <button class="fab" id="fab" aria-label="Új foglalás vagy zárolás">${ico("plus")}</button>
     </div>`;
     $("#nav").addEventListener("click", (e) => {
+      const fs = e.target.closest("[data-fs]"); if (fs) return setFs(fs, $("#nav"));
       const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.more) return moreSheet();
-      go(b.dataset.v);
+      if (b.dataset.na) return b.dataset.na === "out" ? logout() : b.dataset.na === "new" ? newSheet({}) : offerSheet({});
+      if (b.dataset.v) go(b.dataset.v);
     });
     $("#reload").addEventListener("click", () => run(async () => { SED = null; WED = null; await loadAll(); if (A.view === "prog") await loadEvents(); render(); toast("Frissítve."); }));
     $("#fab").addEventListener("click", () => newSheet({}));
   }
   function moreSheet() {
+    const tag = (k) => { const [n, red, w] = navBadge(k); return n ? ` <span class="tag ${red ? "rejected" : "due"}" style="margin-left:auto">${n} ${w}</span>` : ""; };
+    const grp = NAV_G.map(([h, L]) => { const X = L.filter(([k]) => !NAV_MOB.includes(k)); return X.length ? `<div class="msh">${h}</div>` + X.map(([k, l, i]) => `<button class="btn line block" data-g="${k}" style="justify-content:flex-start">${ico(i)}${l}${tag(k)}</button>`).join("") : ""; }).join("");
     sheet("Továbbiak", `<div class="stack">
-      <button class="btn line block" data-g="prog" style="justify-content:flex-start">${ico("star")}Programok, rendezvények</button>
-      <button class="btn line block" data-g="fiz" style="justify-content:flex-start">${ico("money")}Online fizetések, számlák${invDrafts() ? ` <span class="tag due" style="margin-left:auto">${invDrafts()} számla vár</span>` : ""}</button>
-      <button class="btn line block" data-g="kolt" style="justify-content:flex-start">${ico("cal")}Kötelező befizetések${A.kolt && A.kolt.due.length ? ` <span class="tag ${A.kolt.due.some((x) => x.late) ? "rejected" : "due"}" style="margin-left:auto">${A.kolt.due.length} esedékes</span>` : ""}</button>
-      <button class="btn line block" data-g="stat" style="justify-content:flex-start">${ico("money")}Bevételi kimutatás</button>
-      <button class="btn line block" data-g="tak" style="justify-content:flex-start">${ico("swap")}Takarítási lista</button>
-      <button class="btn line block" data-g="hiba" style="justify-content:flex-start">${ico("alert")}Hibajegyzék${uzOpen().length ? ` <span class="tag rejected" style="margin-left:auto">${uzOpen().length} nyitott</span>` : ""}</button>
-      <button class="btn line block" data-g="kesz" style="justify-content:flex-start">${ico("list")}Fogyóanyag${uzLow().length ? ` <span class="tag due" style="margin-left:auto">${uzLow().length} fogy</span>` : ""}</button>
-      <button class="btn line block" data-g="ment" style="justify-content:flex-start">${ico("save")}Mentések</button>
-      <div class="uzfs"><span>Betűméret</span>${FS.map(([v, l]) => `<button type="button" data-fs="${v}" class="${(store.get("zadm-fs") || "1") === v ? "on" : ""}" style="font-size:${13 * +v}px">${l}</button>`).join("")}</div>
-      <button class="btn line block" data-g="beall" style="justify-content:flex-start">${ico("gear")}Beállítások, árak</button>
-      <button class="btn line block" data-g="offer" style="justify-content:flex-start">${ico("mail")}Árajánlat küldése</button>
-      <button class="btn line block" data-g="new" style="justify-content:flex-start">${ico("plus")}Új foglalás / zárolás</button>
+      <div class="big-acts"><button class="btn gold" data-g="new">${ico("plus")}Új foglalás</button><button class="btn line" data-g="offer">${ico("mail")}Árajánlat</button></div>
+      ${grp}<div class="msh">Kijelzés</div>${fsHtml()}
       <a class="btn line block" href="../uj/" target="_blank" rel="noopener" style="justify-content:flex-start">${ico("link")}Weboldal megnyitása</a>
       <button class="btn bad block" data-g="out" style="justify-content:flex-start">${ico("door")}Kijelentkezés</button>
     </div>`, (el, close) => {
       el.addEventListener("click", (e) => {
-        const fs = e.target.closest("[data-fs]"); if (fs) { store.set("zadm-fs", fs.dataset.fs); applyFs(); $$("[data-fs]", el).forEach((x) => x.classList.toggle("on", x === fs)); return; }
+        const fs = e.target.closest("[data-fs]"); if (fs) return setFs(fs, el);
         const b = e.target.closest("[data-g]"); if (!b) return; close();
         if (b.dataset.g === "out") logout(); else if (b.dataset.g === "new") newSheet({}); else if (b.dataset.g === "offer") offerSheet({}); else go(b.dataset.g);
       });
@@ -1130,7 +1155,7 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
     if (!A.data) return;
     $$("#nav button[data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === A.view));
     const more = $("#nav .nav-more"); if (more) more.classList.toggle("on", innerWidth < 900 && ["prog", "beall", "fiz", "kolt", "stat", "tak", "hiba", "kesz", "ment"].includes(A.view));
-    const pc = pendCount(), dot = $("#pendDot"); if (dot) { dot.hidden = !pc; dot.textContent = pc; }
+    $$("#nav [data-bd]").forEach((x) => { const [n, red] = navBadge(x.dataset.bd); x.hidden = !n; x.textContent = n || ""; x.classList.toggle("warn", !red); });
     const ic = invDrafts() + (A.kolt ? A.kolt.due.length : 0), idot = $("#invDot"); if (idot) { idot.hidden = !ic; idot.textContent = ic; }
     const t = A.data.today; $("#topSub").textContent = wd(t) + ", " + huS(t); topScene();
     $("#fab").hidden = !["ma", "fog", "nap"].includes(A.view);
@@ -1231,7 +1256,7 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
       else if (b.dataset.go === "beall") go("beall");
       else if (b.dataset.go === "fiz") go("fiz");
       else if (b.dataset.go === "kolt") go("kolt");
-      else if (["kesz", "hiba", "tak", "stat"].includes(b.dataset.go)) go(b.dataset.go);
+      else if (["kesz", "hiba", "tak", "stat"].includes(b.dataset.go)) { if (b.dataset.shop) A.keszApt = "shop"; go(b.dataset.go); }
       else if (b.dataset.go) { A.filter = "todo"; go("fog"); }
     };
   }
@@ -1435,7 +1460,7 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
   const realStay = (b) => stays(b) && b.status !== "block";
   const UZ_APT = () => [...apts(true).map((a) => [a.id, a.name]), ["kozos", "Közös rész / udvar"]];
   const uzAptName = (id) => (id === "kozos" ? "Közös rész" : aptOf(id).name);
-  const uzLow = () => (A.uz ? A.uz.keszlet.filter((k) => k.qty !== "" && k.min !== "" && +k.qty <= +k.min) : []);
+  const uzLow = () => (A.uz && A.uz.shop ? A.uz.shop : []);   /* bevásárlólista: az apartmanokban hiányzó tételek összesítve */
   const uzOpen = () => (A.uz ? A.uz.hibak.filter((h) => h.st !== "javitva") : []);
   const revPend = () => (!A.uz ? [] : books().filter((b) => realStay(b) && !isExt(b) && b.email && b.checkout < A.data.today && b.checkout >= addD(A.data.today, -10) && !A.uz.review[b.id]));
   async function loadUz() { const j = await api("uz"); A.uz = j.uz; A.backups = j.backups || []; }
@@ -1666,35 +1691,52 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
     });
   }
 
-  /* ---------- fogyóanyag ---------- */
+  /* ---------- fogyóanyag: apartmanonként, mi hiányzik; a bevásárlólista ezek összege ---------- */
+  function shopText() {
+    return "Bevásárlólista – Zephyr Apartmanház\n\n" + uzLow().map((k) => `- ${k.name}: ${k.n} ${k.unit} (${Object.entries(k.by).map(([a, n]) => uzAptName(a) + " " + n).join(", ")})`).join("\n") + "\n";
+  }
   function viewKesz(m) {
     if (!A.uz) { m.innerHTML = `<h2 class="vt">Fogyóanyag</h2><div class="empty">Betöltés…</div>`; return; }
-    const low = uzLow(), K = A.uz.keszlet.slice().sort((p, q) => (uzLow().includes(q) ? 1 : 0) - (uzLow().includes(p) ? 1 : 0));
-    let h = `<h2 class="vt">Fogyóanyag</h2><div class="row" style="margin:-4px 0 12px"><button class="btn gold" data-kn2="1">${ico("plus")}Új tétel</button><span class="sp"></span>${low.length ? `<button class="btn line sm" data-kshop="1">${ico("fwd")}Bevásárlólista</button>` : ""}</div>`;
-    if (low.length) h += `<div class="alert warn">${ico("alert")}<div><b>Fogyóban: ${low.length} tétel</b><span class="sm">${low.map((k) => esc(k.name)).join(", ")}</span></div></div>`;
-    h += `<p class="mut sm" style="margin:6px 2px 10px">A − és + gombbal állítsd a készletet. Ha eléri a „jelezzen” számot, az admin és a reggeli összefoglaló szól.</p>`;
-    h += K.length ? `<div class="stack">${K.map((k) => `<div class="uzk ${low.includes(k) ? "low" : ""}"><button type="button" class="uzkn" data-ke="${k.id}"><b>${esc(k.name)}</b><small>${k.min !== "" ? `jelez, ha ${k.min} ${esc(k.unit)} vagy kevesebb` : "nincs jelzési szint"}</small></button>
-        <button class="navbtn" data-ks="${k.id}" data-d="-1" aria-label="Kevesebb">−</button><span class="uzq">${k.qty === "" ? "?" : k.qty}<small>${esc(k.unit)}</small></span><button class="navbtn" data-ks="${k.id}" data-d="1" aria-label="Több">+</button></div>`).join("")}</div>`
-      : `<div class="empty">Nincs tétel.</div>`;
+    const tabs = [...UZ_APT(), ["shop", "Bevásárlólista"]], cur = A.keszApt || apts()[0].id, H = A.uz.hiany || {}, L = uzLow();
+    const cnt = (a) => Object.values(H[a] || {}).reduce((s, n) => s + +n, 0);
+    let h = `<h2 class="vt">Fogyóanyag</h2>
+      <div class="chips uzchips">${tabs.map(([id, n]) => `<button class="chip ${cur === id ? "on" : ""} ${id === "shop" ? "shop" : ""}" data-ka="${id}">${id === "shop" ? ico("list") : ""}${esc(n)}${id === "shop" ? (L.length ? `<span class="c">${L.length}</span>` : "") : cnt(id) ? `<span class="c">${cnt(id)}</span>` : ""}</button>`).join("")}</div>`;
+    if (cur === "shop") {
+      h += L.length ? `<p class="mut sm" style="margin:4px 2px 10px">Az apartmanokban hiányzó tételek összesítve. Ha megvetted és pótoltad, nyomd meg a „Pótolva” gombot – minden apartmanból törlődik.</p>
+        <div class="stack">${L.map((k) => `<div class="uzk"><div class="uzkn"><b>${esc(k.name)} – ${k.n} ${esc(k.unit)}</b><small>${Object.entries(k.by).map(([a, n]) => esc(uzAptName(a)) + ": " + n).join(" · ")}</small></div><button class="btn sm ok" data-kp="${k.id}">${ico("check")}Pótolva</button></div>`).join("")}</div>
+        <div class="big-acts" style="margin-top:12px"><button class="btn gold" data-kshop="1">${ico("fwd")}Továbbítás</button><button class="btn line" data-kprint="1">${ico("print")}Nyomtatás</button></div>
+        <button class="btn line block" data-kpall="1" style="margin-top:8px">${ico("check")}Minden pótolva</button>`
+        : `<div class="empty" style="margin-top:10px">A bevásárlólista üres – egyik apartmanból sem hiányzik semmi.</div>`;
+    } else {
+      const M = H[cur] || {};
+      h += `<p class="mut sm" style="margin:4px 2px 10px">${esc(uzAptName(cur))}: a + gombbal jelöld, miből mennyi hiányzik. A bevásárlólista magától összesíti az összes apartmanét.</p>
+        <div class="stack">${A.uz.keszlet.map((k) => { const n = +M[k.id] || 0; return `<div class="uzk ${n ? "low" : ""}"><button type="button" class="uzkn" data-ke="${k.id}"><b>${esc(k.name)}</b><small>${n ? "hiányzik" : "rendben"}</small></button>
+          <button class="navbtn" data-ks="${k.id}" data-d="-1" aria-label="Kevesebb hiányzik" ${n ? "" : "disabled"}>−</button><span class="uzq">${n || "–"}<small>${esc(k.unit)}</small></span><button class="navbtn" data-ks="${k.id}" data-d="1" aria-label="Több hiányzik">+</button></div>`; }).join("")}</div>
+        <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:8px"><button class="btn line" data-kn2="1">${ico("plus")}Új tétel a listára</button>${cnt(cur) ? `<button class="btn ok" data-kpapt="${cur}">${ico("check")}${esc(uzAptName(cur))}: minden pótolva</button>` : ""}</div>`;
+    }
     m.innerHTML = h;
     m.onclick = (e) => {
-      const b = e.target.closest("[data-kn2],[data-kshop],[data-ke],[data-ks]"); if (!b) return;
+      const b = e.target.closest("[data-ka],[data-kn2],[data-kshop],[data-kprint],[data-ke],[data-ks],[data-kp],[data-kpall],[data-kpapt]"); if (!b) return;
+      if (b.dataset.ka) { A.keszApt = b.dataset.ka; return render(); }
       if (b.dataset.kn2) return keszSheet(null);
       if (b.dataset.ke) return keszSheet(A.uz.keszlet.find((x) => x.id === b.dataset.ke));
-      if (b.dataset.kshop) return shareText("Bevásárlólista", "Bevásárlólista – Zephyr Apartmanház\n\n" + uzLow().map((k) => "- " + k.name + " (most: " + k.qty + " " + k.unit + ")").join("\n") + "\n");
-      if (b.dataset.ks) run(() => uzSave("uz_keszlet", { do: "step", id: b.dataset.ks, d: +b.dataset.d }, true));
+      if (b.dataset.kshop) return shareText("Bevásárlólista", shopText());
+      if (b.dataset.kprint) return printHtml(`<h1>Bevásárlólista</h1><div>Zephyr Apartmanház · ${esc(hu(A.data.today))}</div><table>${uzLow().map((k) => `<tr><td>☐ <b>${esc(k.name)}</b></td><td><b>${k.n} ${esc(k.unit)}</b></td><td>${Object.entries(k.by).map(([a, n]) => esc(uzAptName(a)) + ": " + n).join(", ")}</td></tr>`).join("")}</table>`);
+      if (b.dataset.ks) return run(() => uzSave("uz_keszlet", { do: "hiany", id: b.dataset.ks, apt: cur, d: +b.dataset.d }, true));
+      if (b.dataset.kp) return run(() => uzSave("uz_keszlet", { do: "potolva", id: b.dataset.kp }));
+      if (b.dataset.kpapt) return run(() => uzSave("uz_keszlet", { do: "potolva", apt: b.dataset.kpapt }));
+      if (b.dataset.kpall) return run(async () => { if (await confirmSheet("Minden pótolva", "Minden apartmanból törlöd a hiánylistát?", "Igen, pótolva", "ok")) await uzSave("uz_keszlet", { do: "potolva" }); });
     };
   }
   function keszSheet(x) {
     const html = `<label class="f"><span>Megnevezés</span><input id="kz_n" value="${esc(x ? x.name : "")}" placeholder="pl. kávékapszula"></label>
-      <div class="g2"><label class="f"><span>Készlet most</span><input id="kz_q" type="number" inputmode="numeric" min="0" value="${x ? esc(x.qty) : ""}"></label><label class="f"><span>Mértékegység</span><input id="kz_u" value="${esc(x ? x.unit : "db")}"></label></div>
-      <label class="f"><span>Jelezzen, ha ennyi vagy kevesebb marad</span><input id="kz_m" type="number" inputmode="numeric" min="0" value="${x ? esc(x.min) : ""}"></label>
-      <div class="big-acts"><button class="btn gold" data-z="save">${ico("check")}Mentés</button></div>${x ? `<button class="btn bad block" data-z="del">${ico("x")}Törlés</button>` : ""}`;
+      <label class="f"><span>Mértékegység</span><input id="kz_u" value="${esc(x ? x.unit : "db")}" placeholder="db, csomag, tekercs…"></label>
+      <div class="big-acts"><button class="btn gold" data-z="save">${ico("check")}Mentés</button></div>${x ? `<button class="btn bad block" data-z="del">${ico("x")}Törlés a listáról</button>` : ""}`;
     sheet(x ? x.name : "Új fogyóanyag", html, (el, close) => {
       el.addEventListener("click", async (e) => {
         const b = e.target.closest("[data-z]"); if (!b) return;
-        if (b.dataset.z === "del") { if (!(await confirmSheet("Törlés", "Biztosan törlöd: " + esc(x.name) + "?", "Törlés", "bad"))) return; return run(async () => { await uzSave("uz_keszlet", { do: "del", id: x.id }); close(); }); }
-        const P = { name: $("#kz_n", el).value.trim(), qty: $("#kz_q", el).value, min: $("#kz_m", el).value, unit: $("#kz_u", el).value.trim() || "db" };
+        if (b.dataset.z === "del") { if (!(await confirmSheet("Törlés", "Biztosan törlöd a listáról: " + esc(x.name) + "? Minden apartmanból kikerül.", "Törlés", "bad"))) return; return run(async () => { await uzSave("uz_keszlet", { do: "del", id: x.id }); close(); }); }
+        const P = { name: $("#kz_n", el).value.trim(), unit: $("#kz_u", el).value.trim() || "db" };
         if (!P.name) return toast("Add meg a nevét.", true);
         run(async () => { await uzSave("uz_keszlet", x ? { ...P, do: "edit", id: x.id } : { ...P, do: "add" }); close(); });
       });
@@ -1733,7 +1775,7 @@ h2.vt small, .daybar .dn small, .f > span, .f .hint, .help, .log, .legend, .sw s
     const rp = revPend();
     if (rp.length) h += `<div class="alert pend">${ico("star")}<div><b>${rp.length} vendégnek mehet értékeléskérő levél</b><span class="sm">${A.uz.beall.google ? "Elküldés előtt nézd át – csak a te gombnyomásodra megy ki." : "Előbb add meg a Google-értékelés linkjét (Több → Kimutatás → beállítások)."}</span>
       <div class="stack" style="margin-top:8px">${rp.slice(0, 5).map((b) => `<div class="uznp"><span>${esc(who(b))}<small>${esc(aptOf(b.apt).name)} · távozott: ${esc(huS(b.checkout))} · ${esc(VKL[b.lang] || "magyar")}</small></span>${A.uz.beall.google ? `<button class="btn sm gold" data-rv="${b.id}" data-do="send">Elküldöm</button>` : ""}<button class="btn sm line" data-rv="${b.id}" data-do="skip">Kihagyom</button></div>`).join("")}</div></div></div>`;
-    const lo = uzLow(); if (lo.length) h += `<div class="alert warn">${ico("alert")}<div><b>Fogyóban: ${lo.map((k) => esc(k.name)).join(", ")}</b><div class="acts"><button class="btn sm gold" data-go="kesz">Megnézem</button></div></div></div>`;
+    const lo = uzLow(); if (lo.length) h += `<div class="alert warn">${ico("list")}<div><b>Bevásárlólista: ${lo.length} tétel</b><span class="sm">${lo.map((k) => esc(k.name) + " " + k.n + " " + esc(k.unit)).join(", ")}</span><div class="acts"><button class="btn sm gold" data-go="kesz" data-shop="1">Megnézem</button></div></div></div>`;
     const ho = uzOpen(); if (ho.length) h += `<div class="alert pend">${ico("alert")}<div><b>${ho.length} nyitott hiba</b><span class="sm">${ho.slice(0, 3).map((x) => esc(uzAptName(x.apt)) + ": " + esc(x.text.slice(0, 40))).join(" · ")}</span><div class="acts"><button class="btn sm gold" data-go="hiba">Megnézem</button></div></div></div>`;
     return h;
   }
