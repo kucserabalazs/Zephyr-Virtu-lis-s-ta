@@ -1499,6 +1499,7 @@ html.zfb-lock, html.zfb-lock body { overflow: hidden; }
 .zfb-x { transition: background .2s, transform .3s; } .zfb-x:hover { transform: rotate(90deg); }
 .zfb-apt { overflow: hidden; padding-bottom: 74px; }
 .zfb-apt::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--ac); opacity: .85; }
+.zfb-apt:not(.zfb-apt-admin) em { white-space: nowrap; font-size: 15px; }
 
 .zfb-art { position: absolute; right: 6px; bottom: 5px; width: 100px; height: 70px; pointer-events: none; opacity: .9; }
 .zfb-art .rk { transform-box: view-box; transform-origin: 50px 56px; animation: zfbRock 3.4s ease-in-out infinite; }
@@ -2700,7 +2701,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   const OFF = { red: -18, sail: -18, Z: -18, E: -18, P: -18, H: -18, Y: -18, R: -18, ap_a1: 22, ap_p: 22, ap_a2: 22, ap_r: 22, ap_t: 22, ap_m: 22, ap_a3: 22, ap_n: 22 };
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const atlas = new Image(); atlas.decoding = "async"; atlas.src = "img/zephyr-logo-parts.png?v=20261209b";
-  let W = 0, H = 0, dpr = 1, box = { x: 0, y: 0, s: 1 }, t0 = 0, done = false, raf = 0, started = false, lastT = 0, glintAt = 0;
+  let W = 0, H = 0, dpr = 1, box = { x: 0, y: 0, s: 1 }, t0 = 0, done = false, raf = 0, started = false, lastT = 0;
   const parts = [];    /* foam / spray részecskék */
   /* ------------------------------------------------------------ méretezés: a logó ott áll, ahol a h1 helye van */
   function size() {
@@ -3013,7 +3014,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     let bx, wdx = 0, phase, fx = dir, by = wl, sc = 1, reelK = 0;
     /* életszerű vontatás: a kötél csak húzni tud. Induláskor laza (a hajó előbb elindul, a kötél megfeszül, a felirat megrándul),
        útközben feszes, a hajó lassításakor a felirat a lendületével utoléri – a kötél belóg –, majd a víz fékezi és megáll a helyén. */
-    const stern = look.kayak ? 40 : 46, Ld = rope + stern * bs, kGap = KG * bs;   /* kajakok közti kötél */
+    const stern = look.kayak ? 40 : 46, kGap = KG * bs;   /* kajakok közti kötél */
     const st = TOWST[names[0]] || (TOWST[names[0]] = { xw: null, vw: 0, xr: null, vr: 0, last: lt, jerk: 0 });   /* a vontatás állapota képkockáról képkockára megmarad */
     const dtS = clamp(lt - st.last, 0, .05); st.last = lt;
     const Bx = (tau) => startX + (arriveX - startX) * (.5 - .5 * Math.cos(Math.PI * clamp(tau / arr, 0, 1)));
@@ -3113,8 +3114,8 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     }
     if (look.kayak && phase === "back" && st.kk > .12) {
       /* a vízirendőrség a kajakosok menetirányából, szemből érkezik; középen megáll előttük, majd a menekülők után megy */
-      const k = st.kk, chaseDir = dir, pyy = laneY() + 4 * bs, meetX = W * .56, stopX = meetX - dir * 330 * bs;
-      const enterX = dir < 0 ? W + 240 * bs : -240 * bs, exitX = dir < 0 ? -300 * bs : W + 300 * bs;
+      const k = st.kk, pyy = laneY() + 4 * bs, meetX = W * .56, stopX = meetX - dir * 330 * bs;
+      const enterX = dir < 0 ? W + 240 * bs : -240 * bs;
       let pxx, pdir = dir;
       if (k < .42) { const q = 1 - Math.pow(1 - (k - .12) / .3, 2.2); pxx = enterX + (stopX - enterX) * q; }
       else if (k < .6) pxx = stopX + dir * 4 * bs * Math.sin((k - .42) * 30) * (.6 - k);
