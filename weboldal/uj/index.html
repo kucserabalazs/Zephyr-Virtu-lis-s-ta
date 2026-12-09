@@ -1049,7 +1049,94 @@ html.logo-anim.la-sink .hero-cta .btn .buoy-wet { animation: none; opacity: 0; }
 @keyframes sbgGull { 0% { transform: translate(-8vw, 10px); } 50% { transform: translate(50vw, -14px); } 100% { transform: translate(108vw, 6px); } }
 @keyframes sbgFlap { from { transform: scaleY(1); } to { transform: scaleY(.55); } }
 @keyframes sbgSway { from { transform: skewX(-1.6deg); } to { transform: skewX(1.4deg); } }
-@media (max-width: 700px) { .sbg-apt .sbg-boats { opacity: .6; } }   /* telefonon a vitorlások a bevezető szöveg mögé esnek: halványabbak */
+@media (max-width: 700px) { .sbg-apt .sbg-boats { opacity: .6; } }
+/* ----- a többi szekció mozgó háttere (2026-12-09, ChatGPT-rétegek, saját mozgás) ----- */
+.foot > .sbg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.foot:has(> .sbg) > .wrap { position: relative; z-index: 1; }
+.sbg-fade { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 72%, transparent 100%); }
+.sbg-gull { position: absolute; left: 0; top: 0; width: 46px; height: 18px; animation: sbgGull 46s linear infinite; }
+.sbg-gull svg { width: 100%; height: 100%; display: block; animation: sbgFlap 1.6s ease-in-out infinite alternate; }
+/* Szolgáltatások: holdfényes éjszakai Balaton, csillagok, horgonyzó hajók árbóclámpával, stégoszlopok pislákoló lámpással */
+.sbg-szolg .sbg-far { top: 0; height: var(--fh); background: url("img/hatter/szolg-ejszaka.webp") 60% 0 / cover no-repeat; opacity: .9; }
+.sbg-szolg .sbg-stars { top: 0; height: calc(var(--fh) * .42); }
+.sbg-szolg .sbg-stars > i { background:
+  radial-gradient(1.4px 1.4px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 27% 34%, #fff 50%, transparent 51%), radial-gradient(1.6px 1.6px at 44% 12%, #fff 50%, transparent 51%),
+  radial-gradient(1.2px 1.2px at 58% 26%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 73% 9%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 88% 30%, #fff 50%, transparent 51%),
+  radial-gradient(1.3px 1.3px at 6% 46%, #fff 50%, transparent 51%), radial-gradient(1.1px 1.1px at 36% 52%, #fff 50%, transparent 51%), radial-gradient(1.4px 1.4px at 66% 44%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 94% 58%, #fff 50%, transparent 51%);
+  animation: sbgTwinkle 3.4s ease-in-out infinite alternate; }
+.sbg-szolg .sbg-stars > i + i { transform: translate(3.3%, 6%); animation-delay: -1.7s; animation-duration: 4.1s; }
+.sbg-szolg .sbg-boats { top: calc(var(--fh) * .5); height: calc(var(--fh) * .12); }
+.sbg-szolg .sbg-boats > i { left: 8%; right: auto; width: calc(var(--fh) * .12 * 2.726); background: url("img/hatter/szolg-hajok.webp") center / 100% 100% no-repeat; animation: sbgAnchor 9s ease-in-out infinite alternate; }
+.sbg-szolg .sbg-pier { top: auto; bottom: 0; width: min(30vw, 400px); aspect-ratio: 560 / 524; }
+.sbg-szolg .sbg-pier-l { left: 0; right: auto; } .sbg-szolg .sbg-pier-r { left: auto; right: 0; }
+.sbg-szolg .sbg-pier-l > i { background: url("img/hatter/szolg-steg-bal.webp") center / 100% 100% no-repeat; }
+.sbg-szolg .sbg-pier-r > i { background: url("img/hatter/szolg-steg-jobb.webp") center / 100% 100% no-repeat; }
+.sbg-szolg .sbg-pier > i::after { content: ""; position: absolute; width: 34%; aspect-ratio: 1; left: calc(var(--lx) - 17%); top: calc(var(--ly) - 17%); border-radius: 50%; background: radial-gradient(circle, rgba(255,206,110,.55), rgba(255,170,60,.18) 45%, transparent 70%); mix-blend-mode: screen; animation: sbgFlicker 2.3s ease-in-out infinite; }
+.sbg-szolg .sbg-pier-l > i::after { --lx: 38.7%; --ly: 57%; } .sbg-szolg .sbg-pier-r > i::after { --lx: 62.3%; --ly: 58%; animation-delay: -1.1s; }
+/* Rendezvények: nyári alkonyat, lampionfüzér, tűzijáték */
+.sbg-rend .sbg-far { top: 0; height: var(--fh); background: url("img/hatter/rend-alkonyat.webp") 55% 0 / cover no-repeat; }
+.sbg-rend .sbg-garland { top: 0; left: auto; right: 0; width: 40vw; aspect-ratio: 1536 / 520; height: auto; }   /* a cím és a bevezető mellett, jobbra fent (nem takarja a szöveget) */
+@media (max-width: 900px) { .sbg-rend .sbg-garland { width: 72%; opacity: .85; } }
+.sbg-rend .sbg-garland > i { background: url("img/hatter/rend-lampionok.webp") center top / 100% 100% no-repeat; transform-origin: 50% 0; animation: sbgSwing 6s ease-in-out infinite alternate; }
+.sbg-rend .sbg-fw { top: 0; height: var(--fh); }
+.sbg-rend .sbg-fw > i { left: var(--x); top: var(--y); right: auto; bottom: auto; width: var(--w); aspect-ratio: var(--ar); background-size: 100% 100%; opacity: 0; transform: scale(.4); animation: sbgBloom 6.5s ease-out infinite; animation-delay: var(--dl); }
+.sbg-rend .sbg-fw > i:nth-child(1) { --x: 3%; --y: 12%; --w: 17.5vw; --ar: 269 / 251; --dl: 0s; background-image: url("img/hatter/rend-tuz-1.webp"); }
+.sbg-rend .sbg-fw > i:nth-child(2) { --x: 20.8%; --y: 31%; --w: 13.2vw; --ar: 203 / 188; --dl: -2.2s; background-image: url("img/hatter/rend-tuz-2.webp"); }
+.sbg-rend .sbg-fw > i:nth-child(3) { --x: 32.7%; --y: 5%; --w: 45.7vw; --ar: 702 / 473; --dl: -4.1s; background-image: url("img/hatter/rend-tuz-3.webp"); }
+.sbg-rend .sbg-fw > i:nth-child(4) { --x: 78%; --y: 10%; --w: 20.5vw; --ar: 315 / 297; --dl: -1.1s; background-image: url("img/hatter/rend-tuz-4.webp"); }
+/* Helyi szépségek: szőlődombok a kilátóval, felhők, pipacsok, lepkék */
+.sbg-szep .sbg-far { top: 0; height: var(--fh); background: url("img/hatter/szep-szolohegy.webp") 70% 0 / cover no-repeat; opacity: .55; }
+.sbg-szep .sbg-cloud { top: calc(var(--fh) * .03); height: calc(var(--fh) * .24); }
+.sbg-szep .sbg-cloud > i { left: -6%; right: -6%; background: url("img/hatter/apt-felhok.webp") center / contain no-repeat; opacity: .75; animation: sbgDrift 80s ease-in-out infinite alternate-reverse; }
+.sbg-szep .sbg-flower { top: auto; bottom: 0; width: min(40vw, 560px); aspect-ratio: 640 / 564; }
+.sbg-szep .sbg-flower-l { left: 0; right: auto; } .sbg-szep .sbg-flower-r { left: auto; right: 0; }
+.sbg-szep .sbg-flower > i { background-size: 100% 100%; transform-origin: 50% 100%; animation: sbgSway 6s ease-in-out infinite alternate; }
+.sbg-szep .sbg-flower-l > i { background-image: url("img/hatter/szep-virag-bal.webp"); } .sbg-szep .sbg-flower-r > i { background-image: url("img/hatter/szep-virag-jobb.webp"); animation-delay: -2.7s; }
+.sbg-szep .sbg-bfly { inset: 0; }
+.sbg-szep .sbg-bfly > i { inset: auto; left: 0; top: 0; width: var(--w); aspect-ratio: var(--ar); animation: var(--path) var(--dur) ease-in-out infinite; animation-delay: var(--dl); }
+.sbg-szep .sbg-bfly > i > b { position: absolute; inset: 0; background: var(--img) center / 100% 100% no-repeat; animation: sbgWing .32s ease-in-out infinite alternate; }
+.sbg-szep .sbg-bfly > i:nth-child(1) { --w: clamp(34px, 3.4vw, 58px); --ar: 416 / 362; --img: url("img/hatter/szep-lepke-1.webp"); --path: sbgFlyA; --dur: 38s; --dl: 0s; }
+.sbg-szep .sbg-bfly > i:nth-child(2) { --w: clamp(22px, 2vw, 34px); --ar: 235 / 201; --img: url("img/hatter/szep-lepke-2.webp"); --path: sbgFlyB; --dur: 31s; --dl: -9s; }
+.sbg-szep .sbg-bfly > i:nth-child(3) { --w: clamp(24px, 2.2vw, 38px); --ar: 258 / 203; --img: url("img/hatter/szep-lepke-3.webp"); --path: sbgFlyC; --dur: 42s; --dl: -20s; }
+.sbg-szep .sbg-bfly > i:nth-child(4) { --w: clamp(22px, 1.9vw, 32px); --ar: 222 / 176; --img: url("img/hatter/szep-lepke-4.webp"); --path: sbgFlyA; --dur: 47s; --dl: -27s; }
+.sbg-szep .sbg-bfly > i:nth-child(5) { --w: clamp(30px, 3vw, 52px); --ar: 379 / 309; --img: url("img/hatter/szep-lepke-5.webp"); --path: sbgFlyB; --dur: 36s; --dl: -14s; }
+.sbg-szep .sbg-bfly > i:nth-child(6) { --w: clamp(26px, 2.6vw, 44px); --ar: 327 / 280; --img: url("img/hatter/szep-lepke-6.webp"); --path: sbgFlyC; --dur: 33s; --dl: -4s; }
+/* Biztonság: viharjelző fény a mólón (villog), ringó bóják, átvonuló vízimentő csónak kék fénnyel */
+.sbg-bizt .sbg-far { top: 0; height: var(--fh); background: url("img/hatter/bizt-viharjelzo.webp") 85% 0 / cover no-repeat; opacity: .85; }
+.sbg-bizt .sbg-beacon { top: calc(var(--fh) * .333 - 40px); left: calc(85.9% - 40px); right: auto; width: 80px; height: 80px; display: none; }
+.sbg-bizt .sbg-beacon > i { border-radius: 50%; background: radial-gradient(circle, rgba(255,196,80,.95) 0 8%, rgba(255,170,40,.45) 22%, transparent 62%); animation: sbgBeacon 1.6s steps(1, end) infinite; }
+@media (min-width: 840px) { .sbg-bizt .sbg-beacon { display: block; } }
+.sbg-bizt .sbg-buoys { top: calc(var(--fh) * .6); height: calc(var(--fh) * .075); }
+.sbg-bizt .sbg-buoys > i { inset: auto; top: 0; left: var(--x); height: 100%; aspect-ratio: var(--ar); background: var(--img) center / 100% 100% no-repeat; transform-origin: 50% 85%; animation: sbgBob 3.4s ease-in-out infinite alternate; animation-delay: var(--dl); }
+.sbg-bizt .sbg-buoys > i:nth-child(1) { --x: 6%; --ar: 263 / 343; --img: url("img/hatter/bizt-boja-1.webp"); --dl: 0s; }
+.sbg-bizt .sbg-buoys > i:nth-child(2) { --x: 22%; --ar: 256 / 327; --img: url("img/hatter/bizt-boja-2.webp"); --dl: -1.1s; }
+.sbg-bizt .sbg-buoys > i:nth-child(3) { --x: 44%; --ar: 270 / 386; --img: url("img/hatter/bizt-boja-3.webp"); --dl: -2.3s; }
+.sbg-bizt .sbg-buoys > i:nth-child(4) { --x: 63%; --ar: 280 / 316; --img: url("img/hatter/bizt-boja-4.webp"); --dl: -.6s; }
+.sbg-bizt .sbg-buoys > i:nth-child(5) { --x: 74%; --ar: 270 / 338; --img: url("img/hatter/bizt-boja-5.webp"); --dl: -1.7s; }
+.sbg-bizt .sbg-rescue { top: calc(var(--fh) * .52); height: calc(var(--fh) * .075); }
+.sbg-bizt .sbg-rescue > i { right: auto; width: calc(var(--fh) * .075 * 3.208); background: url("img/hatter/bizt-mentocsonak.webp") center / 100% 100% no-repeat; animation: sbgSail 110s linear infinite; animation-delay: -30s; }
+.sbg-bizt .sbg-rescue > i::after { content: ""; position: absolute; left: 66.1%; top: 20.3%; width: 26%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(120,170,255,.95) 0 10%, rgba(60,120,255,.35) 30%, transparent 65%); animation: sbgBeacon .9s steps(1, end) infinite; }
+/* Kapcsolat (lap alja): naplemente a stégről, átsikló vitorlás, sirályok */
+.sbg-kapcs .sbg-far { inset: 0; background: url("img/hatter/kapcs-naplemente.webp") 50% 58% / cover no-repeat; opacity: .55; }
+.sbg-kapcs .sbg-far::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,24,44,.9) 0%, rgba(7,24,44,.35) 45%, rgba(7,24,44,.55) 100%); }
+.sbg-kapcs .sbg-sail { top: 34%; height: clamp(60px, 9vw, 120px); }
+.sbg-kapcs .sbg-sail > i { right: auto; height: 100%; width: auto; aspect-ratio: 1197 / 943; background: url("img/hatter/kapcs-vitorlas.webp") center / 100% 100% no-repeat; opacity: .8; animation: sbgSail 170s linear infinite; animation-delay: -60s; }
+.sbg-kapcs .sbg-gulls { top: 14%; height: 60px; color: #c9d8e6; } .sbg-kapcs .sbg-gulls .sbg-gull:nth-child(2) { top: 24px; width: 30px; height: 12px; animation-duration: 61s; animation-delay: -25s; }
+.sbg-apt .sbg-gulls > i { color: #5a6f86; }
+@keyframes sbgTwinkle { from { opacity: .35; } to { opacity: 1; } }
+@keyframes sbgAnchor { from { transform: translate(0, 0) rotate(-.6deg); } to { transform: translate(14px, 3px) rotate(.6deg); } }
+@keyframes sbgFlicker { 0%, 100% { opacity: .75; } 20% { opacity: 1; } 35% { opacity: .62; } 55% { opacity: .95; } 70% { opacity: .7; } }
+@keyframes sbgSwing { from { transform: rotate(-.5deg); } to { transform: rotate(.5deg); } }
+@keyframes sbgBloom { 0% { opacity: 0; transform: scale(.35); } 8% { opacity: 1; } 30% { opacity: .9; transform: scale(1); } 55% { opacity: 0; transform: scale(1.08); } 100% { opacity: 0; transform: scale(1.08); } }
+@keyframes sbgWing { from { transform: scaleX(1); } to { transform: scaleX(.35); } }
+@keyframes sbgFlyA { 0% { transform: translate(-6vw, 46vh); } 25% { transform: translate(24vw, 34vh) rotate(8deg); } 50% { transform: translate(52vw, 52vh) rotate(-6deg); } 75% { transform: translate(78vw, 36vh) rotate(5deg); } 100% { transform: translate(106vw, 44vh); } }
+@keyframes sbgFlyB { 0% { transform: translate(104vw, 58vh) scaleX(-1); } 30% { transform: translate(70vw, 40vh) scaleX(-1) rotate(-6deg); } 60% { transform: translate(36vw, 66vh) scaleX(-1) rotate(5deg); } 100% { transform: translate(-6vw, 46vh) scaleX(-1); } }
+@keyframes sbgFlyC { 0% { transform: translate(10vw, 92vh); } 35% { transform: translate(30vw, 70vh) rotate(10deg); } 70% { transform: translate(58vw, 86vh) rotate(-8deg); } 100% { transform: translate(92vw, 74vh); } }
+@keyframes sbgBeacon { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
+@keyframes sbgBob { from { transform: translateY(-2px) rotate(-3deg); } to { transform: translateY(3px) rotate(3deg); } }
+@media (max-width: 700px) { .sbg-szolg .sbg-far { background-position: 12% 0; } .sbg-szep .sbg-bfly > i:nth-child(n+4) { display: none; } .sbg-rend .sbg-fw > i:nth-child(3) { --w: 70vw; --x: 15%; } }
+@media (prefers-reduced-motion: reduce) { .sbg *, .sbg *::after { animation: none !important; } .sbg-rend .sbg-fw > i { opacity: .8; transform: none; } .sbg-szep .sbg-bfly { display: none; } }
+   /* telefonon a vitorlások a bevezető szöveg mögé esnek: halványabbak */
 @media (prefers-reduced-motion: reduce) { .sbg-l > i, .sbg-gulls svg { animation: none !important; } }
 
 /* 360°-os üveggömb az apartmankártyákon (nov. 9.) */
@@ -1937,6 +2024,13 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
 
 <!-- ============ SZOLGÁLTATÁSOK ============ -->
 <section class="sec sec-dark" id="szolgaltatasok">
+  <div class="sbg sbg-szolg" aria-hidden="true">
+    <div class="sbg-l sbg-far sbg-fade" data-d=".12"></div>
+    <div class="sbg-l sbg-stars" data-d=".2"><i></i><i></i></div>
+    <div class="sbg-l sbg-boats" data-d=".12"><i></i></div>
+    <div class="sbg-l sbg-pier sbg-pier-l" data-d="-.05"><i></i></div>
+    <div class="sbg-l sbg-pier sbg-pier-r" data-d="-.05"><i></i></div>
+  </div>
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow"><svg><use href="#i-wheel"/></svg>A fedélzeten</span>
@@ -1951,6 +2045,11 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
 
 <!-- ============ RENDEZVÉNYEK ============ -->
 <section class="sec sec-cream" id="rendezvenyek">
+  <div class="sbg sbg-rend" aria-hidden="true">
+    <div class="sbg-l sbg-far sbg-fade" data-d=".12"></div>
+    <div class="sbg-l sbg-fw" data-d=".18"><i></i><i></i><i></i><i></i></div>
+    <div class="sbg-l sbg-garland" data-d="-.04"><i></i></div>
+  </div>
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow"><svg><use href="#i-cal"/></svg>Programajánló</span>
@@ -1969,6 +2068,13 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
 
 <!-- ============ LÁTNIVALÓK ============ -->
 <section class="sec" id="latnivalok">
+  <div class="sbg sbg-szep" aria-hidden="true">
+    <div class="sbg-l sbg-far sbg-fade" data-d=".12"></div>
+    <div class="sbg-l sbg-cloud" data-d=".22"><i></i></div>
+    <div class="sbg-l sbg-flower sbg-flower-l" data-d="-.05"><i></i></div>
+    <div class="sbg-l sbg-flower sbg-flower-r" data-d="-.05"><i></i></div>
+    <div class="sbg-l sbg-bfly"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+  </div>
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow"><svg><use href="#i-pin"/></svg>Programajánló</span>
@@ -1983,6 +2089,12 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
 
 <!-- ============ BIZTONSÁG ============ -->
 <section class="sec sec-cream" id="biztonsag">
+  <div class="sbg sbg-bizt" aria-hidden="true">
+    <div class="sbg-l sbg-far sbg-fade" data-d=".12"></div>
+    <div class="sbg-l sbg-beacon" data-d=".12"><i></i></div>
+    <div class="sbg-l sbg-rescue" data-d=".12"><i></i></div>
+    <div class="sbg-l sbg-buoys" data-d=".12"><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow"><svg><use href="#i-cross"/></svg>Biztonság és segélykérés</span>
@@ -2039,6 +2151,11 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
 
 <!-- ============ LÁBLÉC ============ -->
 <footer class="foot" id="kapcsolat">
+  <div class="sbg sbg-kapcs" aria-hidden="true">
+    <div class="sbg-l sbg-far" data-d=".06"></div>
+    <div class="sbg-l sbg-gulls" data-d=".1"><span class="sbg-gull"><svg viewBox="0 0 46 18"><path d="M1 12 Q 11 1 23 11 Q 35 1 45 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="sbg-gull"><svg viewBox="0 0 46 18"><path d="M1 12 Q 11 1 23 11 Q 35 1 45 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+    <div class="sbg-l sbg-sail" data-d=".06"><i></i></div>
+  </div>
   <div class="wrap">
     <div class="foot-grid">
       <div>
