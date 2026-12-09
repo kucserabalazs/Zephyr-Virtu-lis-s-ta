@@ -1484,3 +1484,24 @@ Nyitott kérdés: végszámla (hátralék) automatikus kiállítása még nincs 
 - **Előnézet:** https://claude.ai/artifact/WehAkHNWGr8toMUp1vQyPJ (a teljes oldal + 360°-os séta).
 - **KÖVETKEZŐ MUNKA (Balázs 17:44):** a ChatGPT-vel **minden szekcióhoz prémium, mozgó, többrétegű háttér**. A ChatGPT készíti a rétegeket (ég, távoli táj/víz, átlátszó előtér), a mozgást Claude rakja össze (görgetési mélység, felhő, hullám, ringás). Először egy szekció (Apartmanjaink) mintának, Balázs „mehet”-je után a többi. A ház nem ábrázolható vízparti ingatlanként.
 - **Még nyitott (korábbról):** élesítés + naptárszinkron; „Az Ön apartmanja” rész; Ma oldal átrendezése; foglalási folyamat átnézése (Fable 5.2 Max); vendéglevél mozaikkal + séta-linkkel; APARTMANKÍNÁLATUNK szótörés.
+
+## 2026-12-09 18:24–19:35 – MOZGÓ, TÖBBRÉTEGŰ SZEKCIÓHÁTTEREK (ág: `vendegkezeles`, NEM éles) + ETALON A FOGLALÁSI MUNKA ELŐTT
+- **Balázs: „Nagyon szép! Mehet!” (18:24)** – az Apartmanjaink minta után mind az 5 további szekció elkészült.
+- **Rendszer:** `.sbg` réteg a szekciókban (`data-d` = görgetési mélység, `sbgDepth()` program). A képek a `weboldal/uj/img/hatter/*.webp` fájlokban vannak (33 db, ~2,5 MB), mind ChatGPT-s, a „Create Parallax Background” csevegésből (Balázs Plus fiókja, beépített böngésző).
+- **Szekciók és mozgások:**
+  - Apartmanjaink: Tihany, felhők, átvonuló vitorlások, sirályok, ringó nád.
+  - Szolgáltatások: holdfényes éj, pislákoló csillagok, horgonyzó hajók árbóclámpával, stégoszlopok lámpással.
+  - Rendezvények: alkonyat, lampionfüzér jobbra fent, 4 tűzijáték-robbanás.
+  - Helyi szépségek: szőlődombok a Kőhegyi kilátóval (55% áttetszőség), felhők, pipacsok, 6 repülő lepke.
+  - Biztonság: villogó viharjelző, 5 ringó bója, vízimentő csónak villogó kék fénnyel.
+  - Lap alja: naplemente a stégről, átsikló vitorlás, sirályok.
+- „Mozgás csökkentése” beállításnál a háttér áll.
+- **Letöltés a beépített böngészőből:** a Claude app minden letöltésnél „Mentés” ablakot nyit, amit csak Balázs tud megnyomni. A gépvezérlés a Claude app ablakait nem éri el. Megoldás: a képek a lapon gyűlnek (`window.__zb`), és egyetlen ZIP-ben jönnek le (`__zipdl`). Így Balázsnak csak egyszer kell mentést nyomnia.
+- **Előnézet:** a 28 új kép az előnézeti másolatban beágyazva van, mert az előnézet legfeljebb 512 fájlt tárolhat, és már 511 van benne.
+- **ETALON (visszaálláshoz, a foglalási rendszer átvizsgálása ELŐTT): ág `etalon-foglalas-elott-20261209` = `8f644cd`.** Visszaállás: `git checkout origin/etalon-foglalas-elott-20261209 -- weboldal/`.
+- **KÖVETKEZŐ MUNKA (Balázs 18:24, a legerősebb fokozaton – előtte szólni, hogy átállítsa):** a foglalási rendszer teljes átvizsgálása és javítása:
+  - a megjelenés csak minimálisan változzon, de sokkal átláthatóbb és kézenfekvőbb legyen („buta ember is elboldoguljon”);
+  - kidolgozottabb, részletgazdagabb legyen, a háttereket és ikonokat a ChatGPT-vel készíttetjük;
+  - tökéletes szinkron az adminnal: a bejelentőlapon is kért adatok ne legyenek kétszer kérve, vagy a szekció legyen előre kitöltve – a legátláthatóbb megoldás kell;
+  - a kétféle nézetről (apartmanok / vitorlás-szimbólumok, „sokan nem értik”) Claude dönt: a kezdőkép az apartmanos legyen, vagy legyen összevonva;
+  - javaslatokat is vár: „mestermű” legyen.
