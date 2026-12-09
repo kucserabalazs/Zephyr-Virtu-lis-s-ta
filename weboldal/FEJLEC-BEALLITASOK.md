@@ -1,7 +1,7 @@
 # A kezdőoldal fejléce (nyitó jelenet) – végleges beállítások
 
 Állapot: 2026-12-09. Balázs jóváhagyta a gépes nézetet, ezután készült el a táblagépes és a telefonos nézet.
-Etalon: a `fejlec-etalon-2026-12-09` git-címke. Ehhez az állapothoz bármikor pontosan vissza lehet térni.
+Etalon: a GitHubon a `vendegkezeles` ág `bf38517` mentése (a program állapota). Ehhez bármikor pontosan vissza lehet térni: `git checkout bf38517 -- weboldal/uj/index.html`.
 Mintaképek mind a 13 képernyőméretre: `teszt/fejlec-etalon/*.jpg`. A mért helyek: `teszt/fejlec-etalon/meretek.jsonl`.
 
 Fájl: `uj/index.html`. A jelenet programja a `heroLogo()` rész, a stílus a „fejléc” szabályoknál van.
