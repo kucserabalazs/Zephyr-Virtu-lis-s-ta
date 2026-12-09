@@ -972,7 +972,18 @@ html.logo-anim.la-sink .hero .place, html.logo-anim.la-sink .hero .hello { trans
 .hero-cta .btn-red, .hero-cta .btn-navy, .hero-cta .btn-teal { text-shadow: 0 1px 1px rgba(0,0,0,.35); }
 .hero-cta { row-gap: 22px; }
 @media (max-width: 700px) { .hero-cta .btn { justify-content: flex-start; } }
-@media (prefers-reduced-motion: reduce) { .hero-cta .btn, .hero-cta .btn::after { animation: none; } }
+/* a jelenet indulásakor a négy bója egymás után felbukkan a víz alól, mint a Zamárdi (2026-12-09): a vízvonal a helyén marad,
+   a bója alulról emelkedik ki rajta, enyhén túllendül, aztán ringatózik */
+html.logo-anim .hero-cta .btn { animation: buoyRise 1.5s cubic-bezier(.25,.8,.3,1) both, buoyBob 3.6s ease-in-out infinite; }
+html.logo-anim .hero-cta .btn:nth-child(1) { animation-delay: .5s, 2s; }
+html.logo-anim .hero-cta .btn:nth-child(2) { animation-delay: .95s, 2.45s; }
+html.logo-anim .hero-cta .btn:nth-child(3) { animation-delay: 1.4s, 2.9s; }
+html.logo-anim .hero-cta .btn:nth-child(4) { animation-delay: 1.85s, 3.35s; }
+@keyframes buoyRise {
+  0% { translate: 0 52px; clip-path: inset(-80% -25% 52px -25%); }
+  72% { translate: 0 -5px; clip-path: inset(-80% -25% -80% -25%); }
+  100% { translate: 0 0; clip-path: inset(-80% -25% -80% -25%); } }
+@media (prefers-reduced-motion: reduce) { .hero-cta .btn, .hero-cta .btn::after, html.logo-anim .hero-cta .btn { animation: none; } }
 /* 360°-os üveggömb az apartmankártyákon (nov. 9.) */
 .apt { position: relative; }
 .apt-orb { position: absolute; z-index: 3; top: 12px; right: 12px; width: 96px; height: 96px; border-radius: 50%; display: block;
@@ -3374,8 +3385,9 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     g.restore();
   }
   /* ------------------------------------------------------------ hab, permet, nyomvonal */
+  let foamFront = false;   /* a Zamárdi buborékai és fröccsei a logó (vitorlajel) ELŐTT látszanak (2026-12-09) */
   function foam(x, y, n, spread, vx, vy, life, size, col) {
-    for (let k = 0; k < n; k++) parts.push({ x: x + (rand() - .5) * spread, y: y + (rand() - .5) * spread * .3, vx: vx + (rand() - .5) * 40, vy: vy - rand() * 60, a: 1, life: life * (.6 + rand() * .6), age: 0, r: size * (.5 + rand()), c: col || "255,255,255", grav: 160 });
+    for (let k = 0; k < n; k++) parts.push({ fr: foamFront, x: x + (rand() - .5) * spread, y: y + (rand() - .5) * spread * .3, vx: vx + (rand() - .5) * 40, vy: vy - rand() * 60, a: 1, life: life * (.6 + rand() * .6), age: 0, r: size * (.5 + rand()), c: col || "255,255,255", grav: 160 });
   }
   function wake(x, y, len, dir, a, s) {
     /* V-alakú hullámnyom és a hajó alatti „saját víz” – a videó fölött is tengert érzékeltet */
@@ -3390,9 +3402,9 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     for (let k = 0; k < 3; k++) { g.globalAlpha = (1 - k * .3); g.beginPath(); g.moveTo(x - dir * 44 * s, y + k * 2 * s); g.quadraticCurveTo(x - dir * (len * .5), y + (3 + k * 4) * s, x - dir * len * (.7 + k * .1), y + (1 + k * 5) * s); g.stroke(); }
     g.globalAlpha = 1;
   }
-  function stepParts(dt) {
+  function stepParts(dt, fr) {
     for (let i = parts.length - 1; i >= 0; i--) {
-      const q = parts[i]; q.age += dt; if (q.age > q.life) { parts.splice(i, 1); continue; }
+      const q = parts[i]; if (!!q.fr !== !!fr) continue; q.age += dt; if (q.age > q.life) { parts.splice(i, 1); continue; }
       q.vy += q.grav * dt; q.x += q.vx * dt; q.y += q.vy * dt;
       g.fillStyle = `rgba(${q.c},${(1 - q.age / q.life) * .9})`; g.beginPath(); g.arc(q.x, q.y, q.r, 0, 7); g.fill();
     }
@@ -3585,91 +3597,116 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   }
   /* ------------------------------------------------------------ két kajakos (oldalnézet, 100 egység hosszú kajak, vízvonal y=0) */
   function kayak(x, y, s, fx, t, col, deck, ph, fast, mood) {
-    /* 2026-12-09, kidolgozott kajak: fordulásnál csak a hajótest rövidül (térben fordul, felénk mutatja a fedélzetét),
-       az evezős nem lapul el; az ember: mentőmellény csatokkal, rövid ujjú póló, kétízületes karok, kesztyűs kéz, napszemüveg, sapka */
-    const sg = fx < 0 ? -1 : 1, ax = Math.max(.16, Math.abs(fx)), top = 1 - ax;                  /* ax: oldalnézet aránya, top: mennyit látunk a fedélzetből */
-    g.save(); g.translate(x, y + Math.sin(t * 3 + ph) * .8 * s); g.scale(sg * s, s); g.rotate(Math.sin(t * 2.4 + ph) * .015);
+    /* 2026-12-09, élethű kajak: valódi térbeli hajótest (orr- és farhegy, domború fedélzet, ülésnyílás, gerinc), amely forduláskor
+       ténylegesen elfordul – közben a fedélzet és az orr felénk fordul, az evezős szemből látszik; az evező is térben mozog
+       (merülő és kiemelt lapát, előre-hátra húzás), az ember nem torzul */
+    fx = clamp(fx, -1, 1);
+    const c = fx, sn = -Math.sqrt(Math.max(0, 1 - c * c)), ce = .955, se = .296;            /* elfordulás (az orr felénk jön) és enyhe felülnézet */
+    const P = (X, Y, Z) => [X * c - Y * sn, -Z * ce - (X * sn + Y * c) * se];
+    g.save(); g.translate(x, y + Math.sin(t * 3 + ph) * .8 * s); g.scale(s, s); g.rotate(Math.sin(t * 2.4 + ph) * .012);
     g.lineJoin = "round"; g.lineCap = "round";
-    const L = 50 * ax, dk = 2.6 + top * 7;                                                         /* félhossz, a fedélzet látszó mélysége */
-    /* tükörkép a vízen */
-    g.save(); g.globalAlpha *= .22; g.scale(1, -.5); g.fillStyle = shade(col, -.2); g.beginPath(); g.moveTo(-L, 0); g.quadraticCurveTo(0, 7, L, 0); g.quadraticCurveTo(0, -3, -L, 0); g.fill(); g.restore();
-    /* hajótest: oldallap fényes gélbevonattal, gerincél, fedélzet (fordulásnál felülről is látszik) */
-    const hg = g.createLinearGradient(0, -6.5, 0, 3); hg.addColorStop(0, shade(col, .45)); hg.addColorStop(.35, col); hg.addColorStop(1, shade(col, -.38));
-    g.fillStyle = hg; g.beginPath(); g.moveTo(-L, -2.6); g.quadraticCurveTo(-L * .4, -6.2, L * .16, -6.4); g.quadraticCurveTo(L * .68, -6, L * 1.02, -3.4); g.quadraticCurveTo(L * .8, 1.6, L * .4, 2.4); g.lineTo(-L * .6, 2.4); g.quadraticCurveTo(-L * .92, 1.6, -L, -2.6); g.closePath(); g.fill();
-    g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = .4; g.stroke();
-    if (top > .05) {                                                                               /* fedélzet: ellipszis-szerű felső lap a fordulásnál */
-      const dg = g.createLinearGradient(0, -6.4 - dk, 0, -5.4); dg.addColorStop(0, shade(col, .25)); dg.addColorStop(1, shade(col, -.1));
-      g.fillStyle = dg; g.beginPath(); g.moveTo(-L, -2.8); g.quadraticCurveTo(-L * .2, -6.4 - dk * 1.3, L * 1.02, -3.4); g.quadraticCurveTo(L * .3, -6.2, -L, -2.8); g.fill();
-      g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = .4; g.beginPath(); g.moveTo(-L * .9, -3.4); g.quadraticCurveTo(-L * .1, -6.4 - dk, L * .95, -3.8); g.stroke();
-    }
-    g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = .55; g.beginPath(); g.moveTo(-L * .92, -3.2); g.quadraticCurveTo(0, -6, L * .96, -3.8); g.stroke();   /* csillanó perem */
-    g.strokeStyle = "rgba(0,0,0,.25)"; g.lineWidth = .35; g.beginPath(); g.moveTo(-L * .7, .6); g.quadraticCurveTo(0, 1.6, L * .7, .2); g.stroke();          /* gerincél */
-    /* fedélzeti gumikötelek, kormánylapát, orrfogantyú */
-    g.strokeStyle = "rgba(25,25,25,.75)"; g.lineWidth = .3; for (let k = 0; k < 4; k++) { line((18 + k * 5) * ax, -6.2, (21 + k * 5) * ax, -5.2); line((21 + k * 5) * ax, -6.2, (18 + k * 5) * ax, -5.2); }
-    g.fillStyle = "#2d3846"; g.fillRect(-L - 1.5 * ax, -2, 1.2, 4.2); g.strokeStyle = "#2d3846"; g.lineWidth = .5; g.beginPath(); g.arc(L * 1.02, -4.4, .9, 0, 7); g.stroke();
-    /* ülésnyílás pereme + kötényszoknya */
-    const cx = -4 * ax;
-    g.fillStyle = "#16212e"; g.beginPath(); g.ellipse(cx, -6.4 - top * dk * .35, 6.6 * ax + top * 4, 1.1 + top * 2.2, 0, 0, 7); g.fill();
-    g.strokeStyle = "rgba(255,255,255,.25)"; g.lineWidth = .3; g.stroke();
-    /* evezős (nem nyúlik és nem lapul a fordulásnál) */
-    const st = t * (fast ? 7 : 4.2) + ph, sw = Math.sin(st), look = mood === 2 ? -1 : 1;
-    const SK = "#eab38a", SKD = "#c98d67", shirt = shade(deck, -.45);
-    g.save(); g.translate(cx, -7 - top * dk * .35); g.rotate(-.1 + sw * .07);
-    /* derék a kötényszoknyában, póló, mentőmellény: domború, varrással, két csattal, gallérral */
-    g.fillStyle = shirt; g.beginPath(); g.moveTo(-3.6, 0); g.quadraticCurveTo(-4.2, -6, -2.6, -9.6); g.lineTo(2.8, -9.6); g.quadraticCurveTo(4.3, -6, 3.6, 0); g.closePath(); g.fill();
-    const vg = g.createLinearGradient(-3.5, 0, 3.5, 0); vg.addColorStop(0, shade(deck, -.25)); vg.addColorStop(.45, shade(deck, .2)); vg.addColorStop(1, shade(deck, -.3));
-    g.fillStyle = vg; g.beginPath(); g.moveTo(-3.4, -.5); g.quadraticCurveTo(-3.9, -5.5, -2.7, -9.2); g.quadraticCurveTo(0, -10.2, 2.8, -9.2); g.quadraticCurveTo(4, -5.5, 3.4, -.5); g.closePath(); g.fill();
-    g.strokeStyle = "rgba(0,0,0,.28)"; g.lineWidth = .3; g.stroke();
-    g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = .25; [-2.2, 2.2].forEach((vx) => line(vx, -8.6, vx * .9, -1));   /* varrás */
-    g.fillStyle = "#1d2a3a"; g.fillRect(-2.6, -4.9, 5.2, .75); g.fillRect(-2.6, -2.6, 5.2, .75);                         /* hevederek */
-    g.fillStyle = "#dfe5ea"; g.fillRect(-.6, -5.05, 1.2, 1.05); g.fillRect(-.6, -2.75, 1.2, 1.05);                   /* csatok */
-    g.fillStyle = "rgba(255,255,255,.75)"; g.fillRect(-3.1, -7.2, 6.2, .55);                                           /* fényvisszaverő csík */
-    g.fillStyle = shade(deck, -.15); g.beginPath(); g.ellipse(0, -9.4, 2.9, 1, 0, 0, 7); g.fill();                      /* gallér */
-    /* nyak és fej: arcél, fül, napszemüveg, baseballsapka ellenzővel; menekülésnél hátranéz */
-    g.fillStyle = SKD; g.fillRect(-.8, -11.2, 1.8, 2);
-    const hx = .3, hy = -13.2;
-    g.fillStyle = SK; g.beginPath(); g.ellipse(hx, hy, 2.35, 2.65, 0, 0, 7); g.fill();
-    g.fillStyle = SKD; g.beginPath(); g.ellipse(hx - look * .9, hy + .2, .55, .8, 0, 0, 7); g.fill();                  /* fül */
-    g.fillStyle = SK; g.beginPath(); g.moveTo(hx + look * 2.1, hy - .2); g.lineTo(hx + look * 2.75, hy + .7); g.lineTo(hx + look * 2.1, hy + 1); g.fill();   /* orr */
-    g.fillStyle = "#121a24"; g.beginPath(); g.roundRect ? g.roundRect(hx + (look > 0 ? .6 : -2.5), hy - .9, 1.9, .9, .35) : g.rect(hx + (look > 0 ? .6 : -2.5), hy - .9, 1.9, .9); g.fill();   /* napszemüveg */
-    g.strokeStyle = "#121a24"; g.lineWidth = .3; line(hx - look * .6, hy - .5, hx + look * .7, hy - .5);
-    if (mood) { g.fillStyle = "#7a3b24"; g.beginPath(); g.ellipse(hx + look * 1.4, hy + 1.4, .45, .6, 0, 0, 7); g.fill(); }   /* tátott száj */
-    else { g.strokeStyle = "#a8644a"; g.lineWidth = .3; line(hx + look * .9, hy + 1.35, hx + look * 1.8, hy + 1.2); }
-    g.fillStyle = "#5a3b28"; g.beginPath(); g.ellipse(hx - look * 1.2, hy + .3, 1.3, 1.9, 0, 0, 7); g.fill();          /* haj a tarkón */
-    const cap = mood === 2 ? "#f4f6f8" : deck === "#e2483d" ? "#f4f6f8" : "#1f4fa0";
-    g.fillStyle = cap; g.beginPath(); g.arc(hx, hy - .6, 2.55, Math.PI, 0); g.fill();
-    g.fillStyle = shade(cap, -.2); g.beginPath(); g.moveTo(hx + look * 1.5, hy - .8); g.quadraticCurveTo(hx + look * 4.6, hy - 1, hx + look * 4.6, hy - .2); g.lineTo(hx + look * 1.5, hy - .25); g.fill();   /* ellenző */
-    g.fillStyle = "rgba(255,255,255,.35)"; g.beginPath(); g.arc(hx - look * .6, hy - 2.2, .7, 0, 7); g.fill();
-    /* kettős lapátú evező: a tengely a vállak előtt forog; két kéz a tengelyen, könyökben hajló karok; ijedtében a feje fölé emeli */
-    const a = mood === 1 ? -1.35 + Math.sin(t * 9 + ph) * .12 : sw * .95;
-    g.save(); if (mood === 1) g.translate(0, -3); g.translate(0, -7.4); g.rotate(a);
-    const hand = (hxp, sh) => {                                                                     /* váll → könyök → kéz, póló ujjal */
-      const shx = sh * 2.7, shy = .3, elx = (shx + hxp) / 2 + .2, ely = 2.6;
-      g.strokeStyle = shirt; g.lineWidth = 1.7; line(shx, shy, shx + (elx - shx) * .45, shy + (ely - shy) * .45);
-      g.strokeStyle = SK; g.lineWidth = 1.3; g.beginPath(); g.moveTo(shx + (elx - shx) * .45, shy + (ely - shy) * .45); g.lineTo(elx, ely); g.lineTo(hxp, 0); g.stroke();
-      g.fillStyle = "#2b3440"; g.beginPath(); g.arc(hxp, 0, .95, 0, 7); g.fill();                     /* kesztyű */
+    const N = 26, wv = (u) => 6.3 * Math.pow(Math.max(0, 1 - u * u), .7), zg = (u) => 2.8 + 3.6 * (1 - u * u), zd = (u) => zg(u) + 1.3 * (1 - u * u), zk = (u) => -2.6 * Math.sqrt(Math.max(0, 1 - u * u));
+    const nearY = c >= 0 ? -1 : 1;                                                              /* a felénk eső oldal */
+    const gunN = [], gunF = [], keel = [], crown = [], p3 = [];
+    for (let i = 0; i <= N; i++) { const u = -1 + 2 * i / N, X = u * 50, w = wv(u); gunN.push(P(X, nearY * w, zg(u))); gunF.push(P(X, -nearY * w, zg(u))); keel.push(P(X, 0, zk(u))); crown.push(P(X, 0, zd(u)));
+      p3.push([X, w, zg(u)], [X, -w, zg(u)], [X, 0, zd(u)]); }
+    const poly = (pts) => { g.beginPath(); pts.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.closePath(); };
+    /* körvonal (domború burok) */
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const hullOf = (pts) => { const all = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), lo = [], up = [];
+      all.forEach((q) => { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); });
+      for (let i = all.length - 1; i >= 0; i--) { const q = all[i]; while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+      return lo.slice(0, -1).concat(up.slice(0, -1)); };
+    const hullPts = hullOf(gunN.concat(gunF, keel, crown));
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; hullPts.forEach((q) => { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
+    /* tükörkép a vízen: minden pont a saját vízszintjére tükrözve (a közelebbi orr tükörképe is az orr alatt van) */
+    g.save(); g.globalAlpha *= .22; g.fillStyle = shade(col, -.25); poly(hullOf(p3.map(([X, Y, Z]) => P(X, Y, -Z * .55)))); g.fill(); g.restore();
+    /* hajótest: fényes gélbevonat, felül csillanó, alul sötétedő */
+    const hg = g.createLinearGradient(0, y0, 0, y1); hg.addColorStop(0, shade(col, .5)); hg.addColorStop(.35, col); hg.addColorStop(1, shade(col, -.4));
+    g.fillStyle = hg; poly(hullPts); g.fill(); g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = .4; g.stroke();
+    /* fedélzet (a két perem közti domború felület), gerincvonal és csillanó perem */
+    const dg = g.createLinearGradient(0, y0, 0, y0 + 10); dg.addColorStop(0, shade(col, .32)); dg.addColorStop(1, shade(col, .05));
+    g.fillStyle = dg; poly(gunN.concat(gunF.slice().reverse())); g.fill();
+    g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = .45; g.beginPath(); crown.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.stroke();
+    g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = .6; g.beginPath(); gunN.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.stroke();
+    g.strokeStyle = "rgba(0,0,0,.22)"; g.lineWidth = .35; g.beginPath(); keel.slice(4, N - 3).forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.stroke();
+    /* fedélzeti gumikötelek (keresztben), orr- és farfogantyú */
+    g.strokeStyle = "rgba(20,20,20,.75)"; g.lineWidth = .32;
+    for (let k = 0; k < 4; k++) { const Xa = 18 + k * 5, ua = Xa / 50, w1 = wv(ua) * .8, za = zg(ua) + .9; const A = P(Xa, -w1, za), B = P(Xa + 4, w1, za), C2 = P(Xa, w1, za), D2 = P(Xa + 4, -w1, za); line(A[0], A[1], B[0], B[1]); line(C2[0], C2[1], D2[0], D2[1]); }
+    [P(49, 0, 3.4), P(-49, 0, 3.4)].forEach((q) => { g.strokeStyle = "#2d3846"; g.lineWidth = .5; g.beginPath(); g.arc(q[0], q[1] - .6, .9, 0, 7); g.stroke(); });
+    /* ülésnyílás: sötét nyílás peremmel és kötényszoknyával */
+    const cx3 = -4, cz = zg(cx3 / 50) + .7, rim = []; for (let k = 0; k < 28; k++) { const a2 = k / 28 * Math.PI * 2; rim.push(P(cx3 + Math.cos(a2) * 7.2, Math.sin(a2) * 3.4, cz)); }
+    g.fillStyle = "#16212e"; poly(rim); g.fill(); g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = .4; g.stroke();
+    const seat = P(cx3, 0, cz);
+    /* evező: tengely a vállak előtt, a merülő lapát lent a vízben, a másik fent; előre-hátra húzás */
+    const st = t * (fast ? 7 : 4.2) + ph, sw = Math.sin(st), sd = sw >= 0 ? 1 : -1, sh = cz + 7.4;
+    let A3, B3;
+    if (mood === 1) { const lift = Math.sin(t * 9 + ph) * .8; A3 = [cx3 + 1, 21, sh + 14 + lift]; B3 = [cx3 + 1, -21, sh + 14 - lift]; }   /* ijedtében a feje fölé emeli */
+    else { const ff = Math.cos(st) * 9; A3 = [cx3 + 4 + ff, sd * 20, sh - 12 * Math.abs(sw) - 2]; B3 = [cx3 + 4 - ff, -sd * 20, sh + 11 * Math.abs(sw) + 2]; }
+    const PA = P(...A3), PB = P(...B3), hA = P(A3[0] * .35 + (cx3 + 4) * .65, A3[1] * .32, A3[2] * .32 + sh * .68), hB = P(B3[0] * .35 + (cx3 + 4) * .65, B3[1] * .32, B3[2] * .32 + sh * .68);
+    const blade = (q, r, far) => { const ang = Math.atan2(r[1] - q[1], r[0] - q[0]);
+      g.save(); g.translate(q[0], q[1]); g.rotate(ang); const bg = g.createLinearGradient(-4, -1.5, 4, 1.5); bg.addColorStop(0, far ? "#e6b24a" : "#ffd36a"); bg.addColorStop(1, "#c9861a");
+      g.fillStyle = bg; g.beginPath(); g.moveTo(-1, -.6); g.quadraticCurveTo(-4.6, -1.9, -7.6, -1.1); g.quadraticCurveTo(-8.6, 0, -7.6, 1.2); g.quadraticCurveTo(-4.6, 1.7, -1, .6); g.closePath(); g.fill();
+      g.strokeStyle = "rgba(60,40,10,.5)"; g.lineWidth = .3; g.stroke(); g.restore(); };
+    const drawPaddle = () => {
+      g.strokeStyle = "#262a31"; g.lineWidth = 1; line(PA[0], PA[1], PB[0], PB[1]);
+      g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = .3; line(PA[0], PA[1] - .3, PB[0], PB[1] - .3);
+      blade(PA, PB, false); blade(PB, PA, true);
     };
-    hand(-5.5, -1); 
-    g.strokeStyle = "#2b2f36"; g.lineWidth = 1; line(-21.5, 0, 21.5, 0);                              /* karbon tengely */
-    g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = .3; line(-20, -.3, 20, -.3);
-    [-1, 1].forEach((d) => {                                                                       /* kanalas lapátok, aszimmetrikus formával, élvédővel */
-      g.save(); g.translate(d * 22.5, 0); g.scale(d, 1);
-      const bg = g.createLinearGradient(-2, -1.6, 4, 1.6); bg.addColorStop(0, "#ffd15c"); bg.addColorStop(1, "#d9921c");
-      g.fillStyle = bg; g.beginPath(); g.moveTo(-2.4, -.5); g.quadraticCurveTo(0, -1.9, 3.6, -1.2); g.quadraticCurveTo(4.6, 0, 3.6, 1.3); g.quadraticCurveTo(0, 1.6, -2.4, .5); g.closePath(); g.fill();
-      g.strokeStyle = "rgba(60,40,10,.5)"; g.lineWidth = .3; g.stroke(); g.strokeStyle = "#1d2a3a"; g.lineWidth = .4; line(-2, 0, 3.4, 0);
-      g.restore();
-    });
-    hand(5.5, 1);
+    /* evezős: oldalnézet (profil) és szemből nézet, a fordulás szerint áttűnve; a test nem torzul */
+    const SK = "#eab38a", SKD = "#c98d67", shirt = shade(deck, -.45), capC = deck === "#e2483d" ? "#f4f6f8" : "#1f4fa0";
+    const face = c >= 0 ? 1 : -1, look = mood === 2 ? -face : face, sideK = clamp((Math.abs(c) - .3) / .3, 0, 1);
+    const vest = (w) => { const vg = g.createLinearGradient(-w, 0, w, 0); vg.addColorStop(0, shade(deck, -.25)); vg.addColorStop(.45, shade(deck, .2)); vg.addColorStop(1, shade(deck, -.3)); return vg; };
+    const torso = (w) => {
+      g.fillStyle = shirt; g.beginPath(); g.moveTo(-w - .2, 0); g.quadraticCurveTo(-w - .8, -6, -w + 1, -9.6); g.lineTo(w - 1, -9.6); g.quadraticCurveTo(w + .8, -6, w + .2, 0); g.closePath(); g.fill();
+      g.fillStyle = vest(w); g.beginPath(); g.moveTo(-w, -.5); g.quadraticCurveTo(-w - .5, -5.5, -w + .8, -9.2); g.quadraticCurveTo(0, -10.2, w - .8, -9.2); g.quadraticCurveTo(w + .5, -5.5, w, -.5); g.closePath(); g.fill();
+      g.strokeStyle = "rgba(0,0,0,.28)"; g.lineWidth = .3; g.stroke();
+      g.fillStyle = "#1d2a3a"; g.fillRect(-w + .7, -4.9, 2 * w - 1.4, .75); g.fillRect(-w + .7, -2.6, 2 * w - 1.4, .75);
+      g.fillStyle = "#dfe5ea"; g.fillRect(-.6, -5.05, 1.2, 1.05); g.fillRect(-.6, -2.75, 1.2, 1.05);
+      g.fillStyle = "rgba(255,255,255,.75)"; g.fillRect(-w + .3, -7.2, 2 * w - .6, .55);
+      g.fillStyle = shade(deck, -.15); g.beginPath(); g.ellipse(0, -9.4, w - .5, 1, 0, 0, 7); g.fill();
+      g.fillStyle = SKD; g.fillRect(-.8, -11.2, 1.6, 2);
+    };
+    const headSide = () => { const hx = .3, hy = -13.2;
+      g.fillStyle = SK; g.beginPath(); g.ellipse(hx, hy, 2.35, 2.65, 0, 0, 7); g.fill();
+      g.fillStyle = SKD; g.beginPath(); g.ellipse(hx - look * .9, hy + .2, .55, .8, 0, 0, 7); g.fill();
+      g.fillStyle = SK; g.beginPath(); g.moveTo(hx + look * 2.1, hy - .2); g.lineTo(hx + look * 2.75, hy + .7); g.lineTo(hx + look * 2.1, hy + 1); g.fill();
+      g.fillStyle = "#121a24"; g.fillRect(hx + (look > 0 ? .6 : -2.5), hy - .9, 1.9, .9);
+      if (mood) { g.fillStyle = "#7a3b24"; g.beginPath(); g.ellipse(hx + look * 1.4, hy + 1.4, .45, .6, 0, 0, 7); g.fill(); }
+      g.fillStyle = "#5a3b28"; g.beginPath(); g.ellipse(hx - look * 1.2, hy + .3, 1.3, 1.9, 0, 0, 7); g.fill();
+      g.fillStyle = capC; g.beginPath(); g.arc(hx, hy - .6, 2.55, Math.PI, 0); g.fill();
+      g.fillStyle = shade(capC, -.2); g.beginPath(); g.moveTo(hx + look * 1.5, hy - .8); g.quadraticCurveTo(hx + look * 4.6, hy - 1, hx + look * 4.6, hy - .2); g.lineTo(hx + look * 1.5, hy - .25); g.fill(); };
+    const headFront = () => { const hy = -13.2;
+      g.fillStyle = SK; g.beginPath(); g.ellipse(0, hy, 2.4, 2.7, 0, 0, 7); g.fill();
+      g.fillStyle = SKD; g.beginPath(); g.ellipse(-2.3, hy + .3, .45, .75, 0, 0, 7); g.ellipse(2.3, hy + .3, .45, .75, 0, 0, 7); g.fill();
+      g.fillStyle = "#121a24"; g.beginPath(); g.roundRect ? g.roundRect(-2, hy - 1, 4, 1, .4) : g.rect(-2, hy - 1, 4, 1); g.fill();   /* napszemüveg szemből */
+      g.fillStyle = "rgba(255,255,255,.45)"; g.fillRect(-1.5, hy - .9, .7, .25); g.fillRect(.6, hy - .9, .7, .25);
+      if (mood) { g.fillStyle = "#7a3b24"; g.beginPath(); g.ellipse(0, hy + 1.5, .55, .7, 0, 0, 7); g.fill(); } else { g.strokeStyle = "#a8644a"; g.lineWidth = .3; g.beginPath(); g.arc(0, hy + .9, .9, .35, Math.PI - .35); g.stroke(); }
+      g.fillStyle = capC; g.beginPath(); g.arc(0, hy - .7, 2.6, Math.PI, 0); g.fill();
+      g.fillStyle = shade(capC, -.25); g.beginPath(); g.ellipse(0, hy - .55, 3.1, .75, 0, Math.PI, 0); g.fill();          /* ellenző szemből */
+      g.fillStyle = "rgba(255,255,255,.35)"; g.beginPath(); g.arc(-.9, hy - 2.3, .6, 0, 7); g.fill(); };
+    const arm = (sx2, sy2, hp) => { const ex = (sx2 + hp[0]) / 2 + .4 * Math.sign(sx2 || 1), ey = (sy2 + hp[1]) / 2 + 2;
+      g.strokeStyle = shirt; g.lineWidth = 1.7; line(sx2, sy2, sx2 + (ex - sx2) * .45, sy2 + (ey - sy2) * .45);
+      g.strokeStyle = SK; g.lineWidth = 1.3; g.beginPath(); g.moveTo(sx2 + (ex - sx2) * .45, sy2 + (ey - sy2) * .45); g.lineTo(ex, ey); g.lineTo(hp[0], hp[1]); g.stroke();
+      g.fillStyle = "#2b3440"; g.beginPath(); g.arc(hp[0], hp[1], .95, 0, 7); g.fill(); };
+    const body = seat[1] - .4, bodyRot = -.08 + sw * .06;
+    /* a hátsó (távolabbi) lapát a test mögött, az elülső előtte */
+    const farA = (A3[0] * sn + A3[1] * c) > (B3[0] * sn + B3[1] * c);
+    drawPaddle();
+    g.save(); g.translate(seat[0], body); g.rotate(bodyRot * (sideK ? 1 : .4));
+    if (sideK > 0) { g.save(); g.globalAlpha *= sideK; g.scale(face, 1); torso(3.4); headSide(); g.restore(); }
+    if (sideK < 1) { g.save(); g.globalAlpha *= 1 - sideK; torso(3.9); headFront(); g.restore(); }
     g.restore();
+    const shY = body - 7.6, shX = sideK > .5 ? 0 : 2.9;
+    arm(seat[0] - shX, shY, hB); arm(seat[0] + shX, shY, hA);
+    if (!farA) blade(PA, PB, false);
     g.restore();
-    g.restore();
-    /* ijedtség: felkiáltójel a fej fölött */
-    if (mood === 1) { const bob = Math.abs(Math.sin(t * 6 + ph)) * 2 * s; g.save(); g.fillStyle = "#e2483d"; g.font = `900 ${Math.max(12, 10 * s)}px Manrope, sans-serif`; g.textAlign = "center"; g.fillText("!", x - sg * 4 * s, y - 30 * s - bob); g.restore(); }
-    /* menekülés: verejtékcseppek */
-    if (mood === 2 && rand() < .08) foam(x - sg * 4 * s, y - 20 * s, 1, 2 * s, -sg * 20, -30, .5, .9 * s, "190,225,255");
-    /* ahol a lapát vízbe ér: fröccs és csepegés */
-    if (mood !== 1 && Math.abs(sw) > (fast ? .85 : .93) && rand() < .5) { const side = sw > 0 ? 1 : -1; foam(x + sg * s * (-4 * ax + side * 22 * Math.cos(.95)), y, 3, 4 * s, -sg * 40, -60, .45, 1.1 * s, "240,248,255"); }
-    if (mood !== 1 && rand() < .12) { const side = sw > 0 ? -1 : 1; foam(x + sg * s * (-4 * ax + side * 21 * Math.cos(sw * .95)), y - (8 + Math.abs(Math.sin(sw * .95)) * 21) * s, 1, 1 * s, 0, 20, .5, .7 * s, "220,240,255"); }
+    /* ijedtség: felkiáltójel; menekülés: verejtékcseppek */
+    if (mood === 1) { const bob = Math.abs(Math.sin(t * 6 + ph)) * 2 * s; g.save(); g.fillStyle = "#e2483d"; g.font = `900 ${Math.max(12, 10 * s)}px Manrope, sans-serif`; g.textAlign = "center"; g.fillText("!", x + seat[0] * s, y - 30 * s - bob); g.restore(); }
+    if (mood === 2 && rand() < .08) foam(x + seat[0] * s, y - 20 * s, 1, 2 * s, -face * 20, -30, .5, .9 * s, "190,225,255");
+    /* a merülő lapát fröccsenése és a kiemelt lapátról csepegő víz */
+    if (mood !== 1 && Math.abs(sw) > (fast ? .8 : .9) && rand() < .55) foam(x + PA[0] * s, y + Math.max(0, PA[1]) * s, 3, 4 * s, -face * 40, -60, .45, 1.1 * s, "240,248,255");
+    if (mood !== 1 && rand() < .14) foam(x + PB[0] * s, y + PB[1] * s, 1, 1 * s, 0, 20, .5, .7 * s, "220,240,255");
   }
   function kayaks(x, y, s, fx, t, phase, dir) {
     const ks = s * 1.25, fast = phase === "back";
@@ -3842,8 +3879,9 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     g.fillStyle = lf; g.beginPath(); g.arc(36.5, 8, 4, 0, 7); g.fill();
     /* lajstromjel és név */
     g.save(); g.scale(dir, 1); g.fillStyle = NAVY; g.textAlign = "center";
-    g.font = "900 4.8px 'Big Shoulders Display', Arial Narrow, sans-serif"; g.fillText("HA-ZPH", dir * -58, -9.4);
-    g.font = "italic 900 6.2px 'Big Shoulders Display', Arial Narrow, sans-serif"; g.fillText("ZEPHYR", dir * -24, 1.2); g.restore();
+    /* 2026-12-09: a lajstromjel a farokgerendán (a piros csík alatt), a ZEPHYR név a tolóajtón, az ablak alatt */
+    g.font = "900 3.7px 'Big Shoulders Display', Arial Narrow, sans-serif"; g.fillText("HA-ZPH", dir * -60, -.4);
+    g.font = "italic 900 5.6px 'Big Shoulders Display', Arial Narrow, sans-serif"; g.fillText("ZEPHYR", dir * -4, .4); g.restore();
     /* talpak: csőváz, keresztcsövek, fellépő */
     g.strokeStyle = "#4f5964"; g.lineWidth = 1.7; line(-12, 12, -15, 21.5); line(15, 12, 17, 21.5);
     g.strokeStyle = "#3c4550"; g.lineWidth = 2.3; g.beginPath(); g.moveTo(-30, 21.5); g.lineTo(28, 21.5); g.quadraticCurveTo(34, 21.5, 35, 17.5); g.stroke();
@@ -4079,13 +4117,14 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     const wy = Math.max(...L.map((l) => l.base)) + desc * .12;
     return { el, font, fs, asc, desc, pad, sk, L, color: cs.color, wy, x0: L[0].x - fs * .5, x1: L[L.length - 1].x + L[L.length - 1].w + fs * .5, sc: clamp(fs / 24, .6, 1.8) };
   }
-  function zamFrame(z, pt, t, back, front) {
+  function zamFrame(z, pt, t, back, front) { foamFront = true; try { return zamFrameIn(z, pt, t, back, front); } finally { foamFront = false; } }
+  function zamFrameIn(z, pt, t, back, front) {
     const ST = .42, D = 2.6, n = z.L.length, endT = (n - 1) * ST + D + 1.8;
     const handoff = pt > endT, fadeK = clamp((pt - endT) / .45, 0, 1);
     if (handoff && !html.classList.contains("la-place")) html.classList.add("la-place");
     /* a víz: beúszik, a végén elcsendesedik */
     const wa = clamp(pt / .5, 0, 1) * clamp(1 - (pt - endT) / 1.2, 0, 1);
-    back.push(() => water(z.wy + 1, z.x0, z.x1, wa * .95, t, z.sc));
+    front.push(() => water(z.wy + 1, z.x0, z.x1, wa * .95, t, z.sc));   /* a jel előtt, hogy látsszon (2026-12-09) */
     if (fadeK >= 1 && wa <= 0) { z.gone = true; return; }
     const rise = (z.asc + z.desc) * 1.2;
     z.L.forEach((l, i) => {
@@ -4267,6 +4306,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     pcs.forEach(([n, dx, dy, o]) => drawPiece(n, dx, dy, Object.assign({}, o, { layer: "out" }))); g.restore();
     pcs.forEach(([n, dx, dy, o]) => drawPiece(n, dx, dy, Object.assign({}, o, { layer: "col" })));
     front.forEach((f) => f());
+    stepParts(dt, true);   /* a Zamárdi buborékai, csobbanásai: a vitorlajel előtt */
     if (t > T.END - 1.1) glint(clamp((t - (T.END - 1.1)) / 1.1, 0, 1));
     if (t >= T.END + .2) { finish(); return; }
     raf = requestAnimationFrame(frame);
@@ -4323,7 +4363,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     const capTop0 = bb.top - hr.top - zTy + (bb.height - (asc + desc)) / 2 + asc - cap;      /* eltolás nélkül */
     const left0 = unSkewL(bb, bBase) - hr.left - zTx;
     const zBot = 416 + OFF.Z, aTop = 425 + OFF.ap_a1, aBot = 498 + OFF.ap_a1;               /* a logó betűinek széle (logó-egységben) */
-    const desk = innerWidth > 700, tx = L2X(4);   /* a vitorlajel legalsó (bal) sarka */
+    const desk = innerWidth > 700, tx = desk ? L2X(-7) : L2X(4);   /* gépen: a vitorlajel legalsó sarkának külső (fehér szegélyes) széle – a Z ennek a vonalában kezdődik (2026-12-09) */
     /* SZABÁLY (gép, 2026-12-09): az Á ékezete bármekkora logónál épp csak elfér a vitorlajel (fehér szegélyes) alja alatt */
     let ty = L2Y(aBot + (aTop - zBot));
     if (desk) { g.save(); g.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`; const ma = g.measureText("Á"); g.restore();
@@ -4341,7 +4381,8 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       if (Math.abs(nfs - fs) > .4 && el.style.fontSize !== fsTxt) el.style.fontSize = fsTxt;
       if (el.style.letterSpacing !== ".2em") el.style.letterSpacing = ".2em";
     } else { if (el.style.letterSpacing) el.style.letterSpacing = ""; if (el.style.fontSize) el.style.fontSize = ""; }
-    const nx = Math.round(tx - left0), ny = Math.round(ty - capTop0);
+    let inkL = 0; if (desk) { g.save(); g.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`; inkL = -(g.measureText("Z").actualBoundingBoxLeft || 0); g.restore(); }
+    const nx = Math.round(tx - left0 - inkL), ny = Math.round(ty - capTop0);
     const he = hero.querySelector(".hello"), ct = hero.querySelector(".hero-cta");
     /* SZABÁLY (gép, 2026-12-09): a berepülő repülő molinója (zászló + rúd) soha nem takarhatja a Zamárdit –
        ha a zászló teteje a Zamárdi aljához érne, az „Isten hozott!” (és vele a molinó útja) annyival lejjebb kerül */
@@ -4385,7 +4426,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
         g.restore();
         if (kk > .05 && kk < .95 && rand() < .9) foam(L2X(rand() * 1600), wl, 2, 6, (rand() - .5) * 40, -90, .7, 1.8 * box.s * 1.4, "235,245,255");
       });
-      stepParts(1 / 60);
+      stepParts(1 / 60); stepParts(1 / 60, true);
       if (k < 1.25) { raf = requestAnimationFrame(step); return; }
       /* újrakezdés tiszta lappal */
       parts.length = 0; ripples.length = 0; smoke.length = 0; Object.keys(TOWST).forEach((k2) => delete TOWST[k2]);
