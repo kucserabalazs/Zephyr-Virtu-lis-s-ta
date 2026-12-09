@@ -1135,6 +1135,36 @@ html.logo-anim.la-sink .hero-cta .btn .buoy-wet { animation: none; opacity: 0; }
 @keyframes sbgBeacon { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
 @keyframes sbgBob { from { transform: translateY(-2px) rotate(-3deg); } to { transform: translateY(3px) rotate(3deg); } }
 @media (max-width: 700px) { .sbg-szolg .sbg-far { background-position: 12% 0; } .sbg-szep .sbg-bfly > i:nth-child(n+4) { display: none; } .sbg-rend .sbg-fw > i:nth-child(3) { --w: 70vw; --x: 15%; } }
+/* ===== TELEFON (≤700 px) – KÜLÖN SZABÁLYCSOPORT a mozgó hátterekhez (2026-12-09, Balázs: a gépes nézethez nem nyúlunk) =====
+   gépen a .sbg-stage-nek nincs saját doboza (display: contents), így ott minden pontosan a jóváhagyott marad;
+   telefonon a tájkép és a mozgó elemek egy álló, a képernyőt kitöltő rétegen vannak: görgetés közben a helyükön maradnak,
+   a kártyák elúsznak előttük, így a szekció teljes hosszában látszanak; az előtér (nád, virág, stég) nagyobb */
+.sbg-stage { display: contents; }
+@media (max-width: 700px) {
+  .sec > .sbg { --fh: 100svh; overflow: hidden; overflow: clip; }
+  .sbg-stage { display: block; position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+  .sec > .sbg .sbg-l { transform: none !important; }                       /* telefonon nincs görgetési mélység: a tájkép áll, a nád / stég / virág a szekció alján marad */
+  .sbg-stage .sbg-far.sbg-fade { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 93%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 93%, transparent 100%); }
+  .sbg-apt .sbg-stage .sbg-far { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 93%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 93%, transparent 100%); }
+  .sbg-apt .sbg-boats { opacity: .85; }
+  .sbg-apt .sbg-reed { width: 62vw; }
+  .sbg-szolg .sbg-far { background-position: 12% 0; opacity: 1; }
+  .sbg-szolg .sbg-boats { top: calc(var(--fh) * .5); opacity: .6; }
+  .sbg-szolg .sbg-pier { width: 50vw; }
+  .sbg-rend .sbg-fw > i:nth-child(1) { --w: 34vw; --x: 2%; --y: 10%; }
+  .sbg-rend .sbg-fw > i:nth-child(2) { --w: 26vw; --x: 52%; --y: 30%; }
+  .sbg-rend .sbg-fw > i:nth-child(3) { --w: 78vw; --x: 11%; --y: 4%; }
+  .sbg-rend .sbg-fw > i:nth-child(4) { --w: 38vw; --x: 60%; --y: 12%; }
+  .sbg-szep .sbg-far { opacity: .75; }
+  .sbg-szep .sbg-flower { width: 60vw; }
+  .sbg-szep .sbg-bfly > i:nth-child(n+4) { display: block; }
+  .sbg-szep .sbg-bfly > i { --w: 30px; }
+  .sbg-bizt .sbg-far { opacity: 1; }
+  .sbg-bizt .sbg-beacon { display: block; left: calc(var(--fh) * .0135 + 85vw - 30px); top: calc(var(--fh) * .333 - 30px); width: 60px; height: 60px; }
+  .sbg-bizt .sbg-buoys { top: calc(var(--fh) * .62); height: calc(var(--fh) * .06); }
+  .sbg-bizt .sbg-rescue { top: calc(var(--fh) * .54); }
+  .sbg-kapcs .sbg-far { opacity: .7; }
+}
 @media (prefers-reduced-motion: reduce) { .sbg *, .sbg *::after { animation: none !important; } .sbg-rend .sbg-fw > i { opacity: .8; transform: none; } .sbg-szep .sbg-bfly { display: none; } }
    /* telefonon a vitorlások a bevezető szöveg mögé esnek: halványabbak */
 @media (prefers-reduced-motion: reduce) { .sbg-l > i, .sbg-gulls svg { animation: none !important; } }
@@ -1989,10 +2019,12 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
 <!-- ============ APARTMANOK ============ -->
 <section class="sec" id="apartmanok">
   <div class="sbg sbg-apt" aria-hidden="true">
-    <div class="sbg-l sbg-far" data-d=".14"></div>
-    <div class="sbg-l sbg-cloud" data-d=".24"><i></i></div>
-    <div class="sbg-l sbg-gulls" data-d=".2"><i><svg viewBox="0 0 46 18"><path d="M1 12 Q 11 1 23 11 Q 35 1 45 12" fill="none" stroke="#5a6f86" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i><i><svg viewBox="0 0 46 18"><path d="M1 12 Q 11 1 23 11 Q 35 1 45 12" fill="none" stroke="#5a6f86" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div>
-    <div class="sbg-l sbg-boats" data-d=".14"><i></i><i></i></div>
+    <div class="sbg-stage">
+      <div class="sbg-l sbg-far" data-d=".14"></div>
+      <div class="sbg-l sbg-cloud" data-d=".24"><i></i></div>
+      <div class="sbg-l sbg-gulls" data-d=".2"><i><svg viewBox="0 0 46 18"><path d="M1 12 Q 11 1 23 11 Q 35 1 45 12" fill="none" stroke="#5a6f86" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i><i><svg viewBox="0 0 46 18"><path d="M1 12 Q 11 1 23 11 Q 35 1 45 12" fill="none" stroke="#5a6f86" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div>
+      <div class="sbg-l sbg-boats" data-d=".14"><i></i><i></i></div>
+    </div>
     <div class="sbg-l sbg-reed sbg-reed-l" data-d="-.05"><i></i></div>
     <div class="sbg-l sbg-reed sbg-reed-r" data-d="-.05"><i></i></div>
   </div>
@@ -2025,9 +2057,11 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
 <!-- ============ SZOLGÁLTATÁSOK ============ -->
 <section class="sec sec-dark" id="szolgaltatasok">
   <div class="sbg sbg-szolg" aria-hidden="true">
-    <div class="sbg-l sbg-far sbg-fade" data-d=".12"></div>
-    <div class="sbg-l sbg-stars" data-d=".2"><i></i><i></i></div>
-    <div class="sbg-l sbg-boats" data-d=".12"><i></i></div>
+    <div class="sbg-stage">
+      <div class="sbg-l sbg-far sbg-fade" data-d=".12"></div>
+      <div class="sbg-l sbg-stars" data-d=".2"><i></i><i></i></div>
+      <div class="sbg-l sbg-boats" data-d=".12"><i></i></div>
+    </div>
     <div class="sbg-l sbg-pier sbg-pier-l" data-d="-.05"><i></i></div>
     <div class="sbg-l sbg-pier sbg-pier-r" data-d="-.05"><i></i></div>
   </div>
@@ -2046,8 +2080,10 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
 <!-- ============ RENDEZVÉNYEK ============ -->
 <section class="sec sec-cream" id="rendezvenyek">
   <div class="sbg sbg-rend" aria-hidden="true">
-    <div class="sbg-l sbg-far sbg-fade" data-d=".12"></div>
-    <div class="sbg-l sbg-fw" data-d=".18"><i></i><i></i><i></i><i></i></div>
+    <div class="sbg-stage">
+      <div class="sbg-l sbg-far sbg-fade" data-d=".12"></div>
+      <div class="sbg-l sbg-fw" data-d=".18"><i></i><i></i><i></i><i></i></div>
+    </div>
     <div class="sbg-l sbg-garland" data-d="-.04"><i></i></div>
   </div>
   <div class="wrap">
@@ -2069,8 +2105,10 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
 <!-- ============ LÁTNIVALÓK ============ -->
 <section class="sec" id="latnivalok">
   <div class="sbg sbg-szep" aria-hidden="true">
-    <div class="sbg-l sbg-far sbg-fade" data-d=".12"></div>
-    <div class="sbg-l sbg-cloud" data-d=".22"><i></i></div>
+    <div class="sbg-stage">
+      <div class="sbg-l sbg-far sbg-fade" data-d=".12"></div>
+      <div class="sbg-l sbg-cloud" data-d=".22"><i></i></div>
+    </div>
     <div class="sbg-l sbg-flower sbg-flower-l" data-d="-.05"><i></i></div>
     <div class="sbg-l sbg-flower sbg-flower-r" data-d="-.05"><i></i></div>
     <div class="sbg-l sbg-bfly"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
@@ -2090,10 +2128,12 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
 <!-- ============ BIZTONSÁG ============ -->
 <section class="sec sec-cream" id="biztonsag">
   <div class="sbg sbg-bizt" aria-hidden="true">
-    <div class="sbg-l sbg-far sbg-fade" data-d=".12"></div>
-    <div class="sbg-l sbg-beacon" data-d=".12"><i></i></div>
-    <div class="sbg-l sbg-rescue" data-d=".12"><i></i></div>
-    <div class="sbg-l sbg-buoys" data-d=".12"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="sbg-stage">
+      <div class="sbg-l sbg-far sbg-fade" data-d=".12"></div>
+      <div class="sbg-l sbg-beacon" data-d=".12"><i></i></div>
+      <div class="sbg-l sbg-rescue" data-d=".12"><i></i></div>
+      <div class="sbg-l sbg-buoys" data-d=".12"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
   </div>
   <div class="wrap">
     <div class="sec-head">
