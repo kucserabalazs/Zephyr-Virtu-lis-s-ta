@@ -889,6 +889,7 @@ html.logo-anim .hero .hello { animation: none; opacity: 0; transform: none; tran
   filter: drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 0 1.5px rgba(212,169,60,.95)) drop-shadow(0 4px 14px rgba(0,0,0,.55));
   clip-path: inset(-20% 100% -20% 0); transition: clip-path 2.2s cubic-bezier(.45,.05,.25,1); }
 html.la-tricolor .hero .hello::after { clip-path: inset(-20% -5% -20% 0); }
+html.la-hello .hero .hello::after { clip-path: inset(-20% -5% -20% 0); transition: none; }   /* a lap felirata is rögtön nemzeti színű, nem utólag színeződik át */
 .hero .hello::before { content: ""; position: absolute; top: -10%; bottom: -10%; left: 0; width: 18%; pointer-events: none; z-index: 1; opacity: 0;
   background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,245,210,.65), rgba(255,255,255,0)); mix-blend-mode: screen; }
 html.la-tricolor .hero .hello::before { animation: tricolorGlint 2.2s cubic-bezier(.45,.05,.25,1) forwards; }
@@ -3844,7 +3845,17 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       o.shadowColor = "transparent"; o.strokeStyle = "#ffffff"; o.lineWidth = Math.max(2, fs * .045); o.strokeText(text, pad, tyText);
       const tg = o.createLinearGradient(0, tyText - aa, 0, tyText + ad); tg.addColorStop(0, "#1b4a85"); tg.addColorStop(1, NAVY); o.fillStyle = tg; o.fillText(text, pad, tyText);
     });
-    return { el, w, h, pad, band, cloth, navy: txt(NAVY), white: txt("#ffffff", true), tx: left - pad, ty: base - tyText };
+    /* nemzeti színű felirat (a lap „Isten hozott!” feliratával azonos színek): már így folyik le a zászlóról (a tulajdonos kérése, 2026-12-09) */
+    const tri = mk((o) => {
+      o.font = font; o.textBaseline = "alphabetic"; o.lineJoin = "round";
+      o.shadowColor = "rgba(0,0,0,.55)"; o.shadowBlur = 14; o.shadowOffsetY = 4;
+      o.strokeStyle = "rgba(212,169,60,.95)"; o.lineWidth = Math.max(2, fs * .03); o.strokeText(text, pad, tyText);
+      o.shadowColor = "transparent";
+      const tg = o.createLinearGradient(0, tyText - aa, 0, tyText + ad);
+      [[0, "#ef4655"], [.36, "#ce2939"], [.495, "#a81d2c"], [.5, "#ffffff"], [.615, "#f3f1ea"], [.62, "#5b8c66"], [.76, "#477050"], [1, "#2f5236"]].forEach(([k, c]) => tg.addColorStop(k, c));
+      o.fillStyle = tg; o.fillText(text, pad, tyText);
+    });
+    return { el, w, h, pad, band, cloth, navy: txt(NAVY), white: tri, tx: left - pad, ty: base - tyText };
   }
   function drawBanner(x, y, wave, clothA, whiteK, t, noText) {
     const b = ban, N = 90, sw = b.w / N;
@@ -4090,7 +4101,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
         const whiteK = clamp((r - 1.6) / 1.2, 0, 1);
         if (detached && !ban.splashed) { ban.splashed = true; for (let k = 0; k < 40; k++) foam(ban.tx + Math.random() * ban.w, ban.ty + ban.h * (.3 + Math.random() * .4), 1, 4, (Math.random() - .5) * 40, 20, 1, 1.4 * ps, "255,236,180"); }
         if (detached && r < 1.4 && rand() < .5) foam(ban.tx + rand() * ban.w, ban.ty + ban.h * .62, 1, 3, 0, 40, .7, 1.1 * ps, "225,240,255");
-        if (r > 2.7 && !html.classList.contains("la-hello")) html.classList.add("la-hello");
+        if (r > 2.7 && !html.classList.contains("la-hello")) { const he = hero.querySelector(".hello"); if (he) he.dataset.text = he.textContent.trim(); html.classList.add("la-hello"); }
         const textGone = r > 2.9, flagGone = bx + ban.w < -40;
         if (textGone && flagGone) { ban.gone = true; if (!html.classList.contains("la-cta")) html.classList.add("la-cta"); }
         if (!ban.gone) front.push(() => {
@@ -4098,7 +4109,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
             g.strokeStyle = "rgba(60,60,60,.85)"; g.lineWidth = Math.max(1, 1.2 * ps); g.beginPath(); g.moveTo(px + 58 * ps, py - 1 * ps); g.quadraticCurveTo((px + 58 * ps + bx - 26) / 2, Math.max(py, by + ban.h / 2) + 8 * ps, bx - 26, by + ban.h / 2); g.stroke();
             drawBanner(bx, by, wave, 1, 0, t, detached);
           }
-          if (detached && !textGone) drawFlagText(t, r, whiteK);
+          if (detached && !textGone) drawFlagText(t, r, 1);   /* leváláskor már nemzeti színű */
         });
         if (px > -160 * ps) front.push(() => plane(px, py, ps, t, -1));
       }
