@@ -701,7 +701,7 @@ html.wide main[data-view="fog"] > .stack { align-items: stretch; }
 /* ---------- 3. kör: keskeny (nagyított) telefon, ugrás a napi csempékről ---------- */
 .top .tt span { white-space: nowrap; }
 .daybar .dn { flex: 1 1 132px; }
-.mn-tx small, .mn-tx b { overflow-wrap: anywhere; }
+.mn-tx small, .mn-tx b { overflow-wrap: break-word; }
 h3.st[id] { scroll-margin-top: calc(var(--top-h) + 14px); }
 .stat[data-jump] { cursor: pointer; }
 @media (max-width: 350px) {
@@ -736,6 +736,20 @@ html.wide .zn-sc.roomy { background: no-repeat center bottom 14px / 140px 140px 
 @media (hover: hover) {
   .bk, .gcard, .kit, .kdue, .uzday { transition: box-shadow .15s; }
   .bk:hover, .gcard:hover, .kit:hover, .kdue:hover, .uzday:hover { box-shadow: 0 2px 4px rgba(20,32,42,.08), 0 12px 26px rgba(20,32,42,.14); }
+}
+html.wide main[data-view="ma"] .daybar .dn, html.wide main[data-view="nap"] .daybar .dn { font-size: 30px; }
+html.wide main[data-view="ma"] .daybar .dn small, html.wide main[data-view="nap"] .daybar .dn small { font-size: 14px; margin-top: 3px; }
+html.wide main[data-view="ma"] .daybar, html.wide main[data-view="nap"] .daybar { margin-bottom: 16px; }
+
+/* keskeny (vagy nagyított) telefon: a „Továbbiak” lapon a jelvény a szöveg alá kerül, a nevek nem törnek szét */
+@media (max-width: 360px) {
+  .mn-i { grid-template-columns: 40px minmax(0, 1fr) 14px; column-gap: 10px; row-gap: 4px; padding-left: 12px; padding-right: 8px; }
+  .mn-i > .mn-ic { grid-row: 1 / span 2; width: 40px; height: 40px; align-self: center; }
+  .mn-i > .mn-tx { grid-column: 2; grid-row: 1; }
+  .mn-i > .mn-bd { grid-column: 2; grid-row: 2; justify-self: start; }
+  .mn-i > .mn-ch { grid-column: 3; grid-row: 1 / span 2; }
+  .mn-i > span:empty { display: none; }
+  .mn-acts { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
 </head>
