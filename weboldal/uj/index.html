@@ -2280,8 +2280,9 @@ body.in-vr #tools, body.world-on #tools { display: none !important; }
     <div class="hello">Isten hozott!</div>
     <div class="hero-cta">
       <a class="btn btn-gold" href="#apartmanok"><svg><use href="#i-anchor"/></svg>Apartmanjaink</a>
+      <button type="button" class="btn btn-red" data-book=""><svg><use href="#i-cal"/></svg>Apartman foglalás</button>
       <a class="btn btn-ghost" data-tour="" href="../virtualis-seta/?honnan=kezdolap"><svg><use href="#i-360"/></svg>Virtuális séta</a>
-      <button type="button" class="btn btn-red" data-book=""><svg><use href="#i-cal"/></svg>Szabad napok, foglalás</button>
+      <a class="btn btn-ghost" data-tour-games="" href="../virtualis-seta/?honnan=kezdolap#jatekok"><svg><use href="#i-wheel"/></svg>Stégjátékok</a>
     </div>
   </div>
   <a class="hero-cue" href="#apartmanok" aria-label="Görgess lejjebb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.2"/><path d="M12 7.2V20M7.5 10.5h9M5 14c.8 3.5 3.6 6 7 6s6.2-2.5 7-6"/></svg>Görgess</a>
@@ -2584,6 +2585,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   $("year").textContent = new Date().getFullYear();
   document.querySelectorAll("[data-tour]").forEach((a) => (a.href = tourUrl("")));
+  document.querySelectorAll("[data-tour-games]").forEach((a) => (a.href = tourUrl("jatekok")));   /* a séta a stégjátékok választójával nyílik */
 
   /* ---------------------------------------------------------------- fejléc */
   const nav = $("nav");
