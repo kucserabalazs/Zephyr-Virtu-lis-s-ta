@@ -31,8 +31,8 @@
 @font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:700;src:url(fonts/manrope-latin-700-normal.woff2) format('woff2');unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
 @font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:800;src:url(fonts/manrope-latin-ext-800-normal.woff2) format('woff2');unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}
 @font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:800;src:url(fonts/manrope-latin-800-normal.woff2) format('woff2');unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
-@font-face{font-family:'Exo 2';font-style:normal;font-display:swap;font-weight:900;src:url(fonts/exo-2-latin-ext-900-normal.woff2) format('woff2');unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
-@font-face{font-family:'Exo 2';font-style:normal;font-display:swap;font-weight:900;src:url(fonts/exo-2-latin-900-normal.woff2) format('woff2');unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Saira Semi Condensed';font-style:normal;font-display:swap;font-weight:900;src:url(fonts/saira-semi-condensed-latin-ext-900-normal.woff2) format('woff2');unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Saira Semi Condensed';font-style:normal;font-display:swap;font-weight:900;src:url(fonts/saira-semi-condensed-latin-900-normal.woff2) format('woff2');unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
 </style>
 <style>
 /* Layout: hajónapló-szerű, egymás alatti „fedélzetek” – sötét tengerkék és vitorlavászon sávok váltják egymást, köztük hajókötél-elválasztók.
@@ -922,7 +922,7 @@ html.logo-js .hero h1.hero-logo { translate: 0 -46px; }
   .hero-in { justify-items: center; text-align: center; }
   .hero h1.hero-logo { margin-left: auto; margin-right: auto; }
   .hero .place { justify-self: start; font-size: clamp(19px, 3vw, 34px); }   /* gépen kicsit kisebb Zamárdi (40 → 34 képpont, 2026-12-09) */
-  .hero .place { font-family: 'Exo 2', var(--display); font-weight: 900; font-style: normal; letter-spacing: .2em; }   /* a logó APARTMAN feliratához hasonló vastag, széles betű (2026-12-09) */
+  .hero .place { font-family: 'Saira Semi Condensed', var(--display); font-weight: 900; font-style: normal; letter-spacing: .2em; }   /* a logó APARTMAN feliratához hasonló vastag betű, lapos tetejű A-val (2026-12-09) */
   html .hero .place, html.logo-anim .hero .place { transform: skewX(-28deg); }   /* pontosan úgy dől, mint az APARTMAN (28°) */
   html.logo-anim.la-sink .hero .place { transform: translateY(70px) skewX(-28deg); }
   .hero .hello { justify-self: center; }
@@ -935,13 +935,28 @@ html.logo-js .hero h1.hero-logo { translate: 0 -46px; }
   html.logo-js .hero .place { align-self: flex-start; }
   /* magas képernyőn nagyobb jelenet (2026-12-09): a logó és az „Isten hozott!” a képernyő magasságával nő (1400×854-ig változatlan),
      a csoport a szabad hely felső harmadában áll, a gombok lent a „Görgess” fölött */
-  .hero h1.hero-logo { width: max(min(620px, 78vw), min(calc((100vh - 300px) * 1.03), 65vw)); }
-  .hero .hello { font-size: max(clamp(46px, 7.5vw, 96px), min(calc((100vh - 300px) * .16), 10vw)); }
-  html.logo-js .hero-in { padding-top: max(182px, calc((100vh - 300px) * .26)); }
+  .hero h1.hero-logo { width: max(min(620px, 78vw), min(calc((100vh - 300px) * .824), 52vw)); }
+  .hero .hello { font-size: max(clamp(46px, 7.5vw, 96px), min(calc((100vh - 300px) * .128), 8vw)); }
+  html.logo-js .hero-in { padding-top: max(182px, calc((100vh - 300px) * .21)); }
   html.logo-js .hero-in::before { content: ""; flex: 1 1 0; }
   html.logo-js .hero-cta { margin-top: 0 !important; padding-top: 44px; flex: 2 1 auto; align-content: flex-end; align-items: flex-end; }
 }
 html.logo-anim.la-sink .hero .place, html.logo-anim.la-sink .hero .hello { transition: transform 2.2s cubic-bezier(.5,0,.8,.4), opacity 1.8s ease-in; transform: translateY(70px); opacity: 0; animation: none; }
+/* a fejléc négy gombja (2026-12-09): versenyhajó-minőségű, fényes, színes gombok – érem-ikon, varrott belső szegély, csillanás */
+.hero-cta .btn { --b1: #ffd978; --b2: #f2b233; --b3: #c8871a; --bg: rgba(242,178,51,.45); --tx: #0b2a4a; --md: rgba(255,255,255,.5);
+  gap: 12px; padding: 7px 24px 7px 7px; border: 0; color: var(--tx); font: 800 15.5px/1.1 var(--body); letter-spacing: .015em; backdrop-filter: none; -webkit-backdrop-filter: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,0) 48%), linear-gradient(180deg, var(--b1), var(--b2) 62%, var(--b3));
+  box-shadow: 0 10px 26px var(--bg), 0 2px 4px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.7), inset 0 -3px 0 rgba(0,0,0,.2), 0 0 0 1.5px rgba(255,255,255,.22); text-shadow: none; }
+.hero-cta .btn::before { content: ""; position: absolute; inset: 3px; border-radius: inherit; border: 1px dashed rgba(255,255,255,.42); pointer-events: none; z-index: 0; }
+.hero-cta .btn > * { position: relative; z-index: 1; }
+.hero-cta .btn svg { width: 36px; height: 36px; padding: 8px; box-sizing: border-box; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.75), var(--md) 45%, rgba(255,255,255,.12));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), inset 0 -2px 4px rgba(0,0,0,.25), 0 0 0 1.5px rgba(255,255,255,.45), 0 2px 5px rgba(0,0,0,.25); }
+.hero-cta .btn:hover { transform: translateY(-3px); box-shadow: 0 16px 34px var(--bg), 0 3px 6px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.7), inset 0 -3px 0 rgba(0,0,0,.2), 0 0 0 2px #ffd978; }
+.hero-cta .btn-red { --b1: #ff7a6e; --b2: #e2483d; --b3: #a92a21; --bg: rgba(226,72,61,.5); --tx: #fff; --md: rgba(255,255,255,.28); }
+.hero-cta .btn-navy { --b1: #3d86d8; --b2: #1a4f93; --b3: #0b2f5e; --bg: rgba(26,79,147,.55); --tx: #fff; --md: rgba(255,255,255,.26); }
+.hero-cta .btn-teal { --b1: #4fd1c5; --b2: #179e93; --b3: #0b6b64; --bg: rgba(23,158,147,.5); --tx: #fff; --md: rgba(255,255,255,.26); }
+.hero-cta .btn-red, .hero-cta .btn-navy, .hero-cta .btn-teal { text-shadow: 0 1px 1px rgba(0,0,0,.3); }
+@media (max-width: 700px) { .hero-cta .btn { justify-content: flex-start; } }
 /* 360°-os üveggömb az apartmankártyákon (nov. 9.) */
 .apt { position: relative; }
 .apt-orb { position: absolute; z-index: 3; top: 12px; right: 12px; width: 96px; height: 96px; border-radius: 50%; display: block;
@@ -2290,8 +2305,8 @@ body.in-vr #tools, body.world-on #tools { display: none !important; }
     <div class="hero-cta">
       <a class="btn btn-gold" href="#apartmanok"><svg><use href="#i-anchor"/></svg>Apartmanjaink</a>
       <button type="button" class="btn btn-red" data-book=""><svg><use href="#i-cal"/></svg>Apartman foglalás</button>
-      <a class="btn btn-ghost" data-tour="" href="../virtualis-seta/?honnan=kezdolap"><svg><use href="#i-360"/></svg>Virtuális séta</a>
-      <a class="btn btn-ghost" data-tour-games="" href="../virtualis-seta/?honnan=kezdolap#jatekok"><svg><use href="#i-wheel"/></svg>Stégjátékok</a>
+      <a class="btn btn-navy" data-tour="" href="../virtualis-seta/?honnan=kezdolap"><svg><use href="#i-360"/></svg>Virtuális séta</a>
+      <a class="btn btn-teal" data-tour-games="" href="../virtualis-seta/?honnan=kezdolap#jatekok"><svg><use href="#i-wheel"/></svg>Stégjátékok</a>
     </div>
   </div>
   <a class="hero-cue" href="#apartmanok" aria-label="Görgess lejjebb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.2"/><path d="M12 7.2V20M7.5 10.5h9M5 14c.8 3.5 3.6 6 7 6s6.2-2.5 7-6"/></svg>Görgess</a>
@@ -3852,11 +3867,8 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       /* selyemfény: ferde, lágy csillanás */
       const sh = o.createLinearGradient(0, 0, w, h); sh.addColorStop(0, "rgba(255,255,255,0)"); sh.addColorStop(.35, "rgba(255,255,255,.16)"); sh.addColorStop(.45, "rgba(255,255,255,0)"); sh.addColorStop(.7, "rgba(255,255,255,.1)"); sh.addColorStop(1, "rgba(255,255,255,0)");
       o.fillStyle = sh; o.fillRect(0, 0, w, h);
-      /* szövésminta */
-      o.globalAlpha = .06; o.strokeStyle = "#20262c"; o.lineWidth = .45;
-      for (let x = 0; x < w; x += 1.8) { o.beginPath(); o.moveTo(x, 0); o.lineTo(x, h); o.stroke(); }
-      for (let y = 0; y < h; y += 1.8) { o.beginPath(); o.moveTo(0, y); o.lineTo(w, y); o.stroke(); }
-      o.globalAlpha = 1;
+      /* selyem: sima, fényes felület (a szemcsés szövésminta törölve, 2026-12-09) – a sávok közepén lágy, hosszanti fényvonal */
+      [0, band, band * 2].forEach((y0, k) => { const lg = o.createLinearGradient(0, y0, 0, y0 + band); lg.addColorStop(0, "rgba(255,255,255,0)"); lg.addColorStop(.32, `rgba(255,255,255,${k === 1 ? .0 : .14})`); lg.addColorStop(.5, "rgba(255,255,255,0)"); lg.addColorStop(1, "rgba(0,0,0,.06)"); o.fillStyle = lg; o.fillRect(0, y0, w, band); });
       /* varrott sávhatárok: árnyék + szaggatott öltés */
       [band, band * 2].forEach((y) => {
         o.fillStyle = "rgba(0,0,0,.12)"; o.fillRect(0, y - .5, w, 1.6);
@@ -3893,16 +3905,17 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     return { el, w, h, pad, band, cloth, navy: txt(NAVY), white: tri, tx: left - pad, ty: base - tyText };
   }
   function drawBanner(x, y, wave, clothA, whiteK, t, noText) {
-    const b = ban, N = 90, sw = b.w / N;
+    const b = ban, N = Math.max(90, Math.ceil(b.w / 2)), sw = b.w / N, PH = 37.8 / N;   /* 2 képpontos szeletek: sima hullám (2026-12-09) */
     /* árnyék a molinó alatt */
     if (clothA > 0 && wave > .5) { g.save(); g.globalAlpha = .18 * clothA; g.fillStyle = "#000"; g.filter = "blur(8px)"; g.fillRect(x + 8, y + b.h * .3 + 14, b.w, b.h * .7); g.restore(); }
     for (let i = 0; i < N; i++) {
       /* a hullám a vontatás felől hátrafelé erősödik; a vég lobog (csapkod) */
-      const u = i / N, ph = i * .42 - t * 10, amp = wave * (.2 + u * 1.2) + (wave > .5 ? Math.max(0, u - .85) * 30 * Math.sin(t * 23 + i) * wave / 6 : 0);
+      const u = i / N, ph = i * PH - t * 10, amp = wave * (.2 + u * 1.2) + (wave > .5 ? Math.max(0, u - .85) * 30 * Math.sin(t * 23 + u * 90) * wave / 6 : 0);
       const dy = Math.sin(ph) * amp, slope = Math.cos(ph);
-      const sh = wave > .5 ? slope * .16 * Math.min(1, amp / 4) : 0;   /* gyűrődés: a lejtők sötétebbek / világosabbak */
+      /* selyemfény: a hullám felénk forduló lejtője csillan, a túloldala árnyékos – lágyan, szeletek közti ugrás nélkül */
+      const sh = wave > .5 ? (slope > 0 ? slope * slope * .2 : slope * .14) * Math.min(1, amp / 4) : 0;
       const sx = i * sw * dpr, ssw = Math.ceil(sw * dpr) + 1;
-      if (clothA > 0) { g.globalAlpha = clothA; g.drawImage(b.cloth, sx, 0, ssw, b.cloth.height, x + i * sw, y + dy, sw + .6, b.h); if (sh) { g.fillStyle = sh > 0 ? `rgba(0,0,0,${sh})` : `rgba(255,255,255,${-sh * 1.3})`; g.fillRect(x + i * sw, y + dy, sw + .6, b.h); } }
+      if (clothA > 0) { g.globalAlpha = clothA; g.drawImage(b.cloth, sx, 0, ssw, b.cloth.height, x + i * sw, y + dy, sw + .6, b.h); if (sh) { g.fillStyle = sh < 0 ? `rgba(0,0,0,${-sh})` : `rgba(255,255,255,${sh})`; g.fillRect(x + i * sw, y + dy, sw + .6, b.h); } }
       if (noText) continue;
       g.globalAlpha = 1 - whiteK; g.drawImage(b.navy, sx, 0, ssw, b.navy.height, x + i * sw, y + dy, sw + .6, b.h);
       if (whiteK > 0) { g.globalAlpha = whiteK; g.drawImage(b.white, sx, 0, ssw, b.white.height, x + i * sw, y + dy, sw + .6, b.h); }
@@ -3911,11 +3924,11 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     if (clothA > 0) {
       g.save(); g.globalAlpha = clothA; g.lineCap = "round";
       const fl = Math.max(5, b.h * .07), cg = (i) => (i % 3 ? "#d4a93c" : "#f2d27a");
-      for (let i = 0; i < N; i += 1) {
-        const u = i / N, ph = i * .42 - t * 10, amp = wave * (.2 + u * 1.2), dy = Math.sin(ph) * amp, xx = x + i * sw + sw / 2;
-        for (let q = 0; q < 2; q++) { const fx = xx + q * sw / 2, sway = Math.sin(t * 8 + i + q) * 1.5 * Math.min(1, wave); g.strokeStyle = cg(i * 2 + q); g.lineWidth = 1.1; g.beginPath(); g.moveTo(fx, y + dy + b.h); g.lineTo(fx + sway - wave * .6, y + dy + b.h + fl); g.stroke(); }
+      for (let fxp = 1.5, k = 0; fxp < b.w; fxp += 3, k++) {
+        const u = fxp / b.w, ph = u * 37.8 - t * 10, amp = wave * (.2 + u * 1.2), dy = Math.sin(ph) * amp, fx = x + fxp, sway = Math.sin(t * 8 + k * .7) * 1.5 * Math.min(1, wave);
+        g.strokeStyle = cg(k); g.lineWidth = 1.1; g.beginPath(); g.moveTo(fx, y + dy + b.h); g.lineTo(fx + sway - wave * .6, y + dy + b.h + fl); g.stroke();
       }
-      const ex = x + b.w, edy = Math.sin((N - 1) * .42 - t * 10) * wave * 1.4;
+      const ex = x + b.w, edy = Math.sin(37.8 - t * 10) * wave * 1.4;
       for (let yy = 0; yy <= b.h; yy += 3) { const sway = Math.sin(t * 9 + yy * .3) * 2 * Math.min(1, wave); g.strokeStyle = cg(Math.round(yy / 3)); g.lineWidth = 1.1; g.beginPath(); g.moveTo(ex, y + edy + yy); g.lineTo(ex + fl + sway, y + edy + yy + 1); g.stroke(); }
       g.strokeStyle = "#b8862b"; g.lineWidth = 2; g.beginPath(); g.moveTo(ex, y + edy); g.lineTo(ex, y + edy + b.h); g.stroke();   /* rojtszegély zsinór */
       g.restore();
@@ -3935,9 +3948,9 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   }
   /* a zászlóról lefolyó felirat: a helyén marad, a lobogás hulláma rajta lassan lecsendesedik, cseppek peregnek le róla */
   function drawFlagText(t, r, whiteK) {
-    const b = ban, N = 90, sw = b.w / N, x = b.tx, y = b.ty;
+    const b = ban, N = Math.max(90, Math.ceil(b.w / 2)), sw = b.w / N, x = b.tx, y = b.ty;
     for (let i = 0; i < N; i++) {
-      const u = i / N, ph = i * .42 - t * 10, settle = Math.exp(-r * 2.2 - u * .5), dy = Math.sin(ph) * 5 * (.2 + u * 1.2) * settle + Math.max(0, 1 - r * 3) * 2;
+      const u = i / N, ph = u * 37.8 - t * 10, settle = Math.exp(-r * 2.2 - u * .5), dy = Math.sin(ph) * 5 * (.2 + u * 1.2) * settle + Math.max(0, 1 - r * 3) * 2;
       const sx = i * sw * dpr, ssw = Math.ceil(sw * dpr) + 1;
       g.globalAlpha = 1 - whiteK; g.drawImage(b.navy, sx, 0, ssw, b.navy.height, x + i * sw, y + dy, sw + .6, b.h);
       if (whiteK > 0) { g.globalAlpha = whiteK; g.drawImage(b.white, sx, 0, ssw, b.white.height, x + i * sw, y + dy, sw + .6, b.h); }
@@ -4216,25 +4229,43 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     const capTop0 = bb.top - hr.top - zTy + (bb.height - (asc + desc)) / 2 + asc - cap;      /* eltolás nélkül */
     const left0 = unSkewL(bb, bBase) - hr.left - zTx;
     const zBot = 416 + OFF.Z, aTop = 425 + OFF.ap_a1, aBot = 498 + OFF.ap_a1;               /* a logó betűinek széle (logó-egységben) */
-    const ty = L2Y(aBot + (aTop - zBot)), tx = L2X(4);   /* a vitorlajel legalsó (bal) sarka */
+    const desk = innerWidth > 700, tx = L2X(4);   /* a vitorlajel legalsó (bal) sarka */
+    /* SZABÁLY (gép, 2026-12-09): az Á ékezete bármekkora logónál épp csak elfér a vitorlajel (fehér szegélyes) alja alatt */
+    let ty = L2Y(aBot + (aTop - zBot));
+    if (desk) { g.save(); g.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`; const ma = g.measureText("Á"); g.restore();
+      const accTop = (ma.actualBoundingBoxAscent || cap * 1.25) - cap;                  /* az ékezet ennyivel nyúlik a nagybetű fölé */
+      ty = L2Y(480 + OFF.red) + Math.max(2, box.s * 8) + accTop; }
     /* gépen (2026-12-09, a tulajdonos kérése): a Zamárdi a vitorlajel legalsó sarkánál kezdődik, és ott ér véget, ahol a ZEPHYR
        Z és E betűje közötti ferde rés vonala lefelé meghosszabbítva metszi – a betűközt ehhez igazítjuk */
     if (innerWidth > 700 && piece.E) {
       const txt = node.textContent.trim(), n = [...txt].length;
       g.save(); g.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`; const w0 = g.measureText(cs.textTransform === "uppercase" ? txt.toLocaleUpperCase("hu") : txt).width; g.restore();
-      const eL = L2X(piece.E.x) - 2, eB = L2Y(zBot), zMid = ty - 20 + cap * .5, target = eL - .54 * (zMid - eB);
+      const eL = L2X(piece.E.x) - 2, eB = L2Y(zBot), zMid = ty + cap * .5, target = eL - .54 * (zMid - eB);
       /* a betűméretet úgy választjuk, hogy 0,12 em betűközzel pontosan a vonalig érjen (a következő képkockán már ezzel mérünk) */
-      const per = w0 / fs + .12 * (n - 1) + ZSK() * (cap / fs) * .5;
+      const per = w0 / fs + .2 * (n - 1) + ZSK() * (cap / fs) * .5;
       const nfs = Math.max(14, Math.min(80, (target - tx) / per)), fsTxt = nfs.toFixed(1) + "px";
       if (Math.abs(nfs - fs) > .4 && el.style.fontSize !== fsTxt) el.style.fontSize = fsTxt;
-      if (el.style.letterSpacing !== ".12em") el.style.letterSpacing = ".12em";
+      if (el.style.letterSpacing !== ".2em") el.style.letterSpacing = ".2em";
     } else { if (el.style.letterSpacing) el.style.letterSpacing = ""; if (el.style.fontSize) el.style.fontSize = ""; }
-    const nx = Math.round(tx - left0), ny = Math.round(ty - capTop0) - (innerWidth > 700 ? 20 : 0);   /* gépen a Zamárdi kicsit feljebb, a repülő molinója ne érjen bele (2026-12-09) */
+    const nx = Math.round(tx - left0), ny = Math.round(ty - capTop0);
+    const he = hero.querySelector(".hello"), ct = hero.querySelector(".hero-cta");
+    /* SZABÁLY (gép, 2026-12-09): a berepülő repülő molinója (zászló + rúd) soha nem takarhatja a Zamárdit –
+       ha a zászló teteje a Zamárdi aljához érne, az „Isten hozott!” (és vele a molinó útja) annyival lejjebb kerül */
+    if (desk && he) {
+      const hcs = getComputedStyle(he), hfs = parseFloat(hcs.fontSize), htxt = he.textContent.trim();
+      g.save(); g.font = `${hcs.fontStyle} ${hcs.fontWeight} ${hfs}px ${hcs.fontFamily}`; const hm = g.measureText(htxt); g.restore();
+      const fa = hm.fontBoundingBoxAscent || hfs * .9, fd = hm.fontBoundingBoxDescent || hfs * .25, aa = hm.actualBoundingBoxAscent || hfs * .75, ad = hm.actualBoundingBoxDescent || hfs * .15;
+      const cur = parseFloat((he.style.translate || "0 0").split(" ")[1]) || 0, hrc = he.getBoundingClientRect();
+      const base = hrc.top - cur - hr.top + (hrc.height - (fa + fd)) / 2 + fa, fh = hfs * 1.72;
+      const flagTop = base - (fh / 2 + (aa - ad) / 2) - fh * .14;                       /* a zászló teteje a rúd gombjával együtt */
+      const zamBot = ty + cap + 3, need = Math.max(0, Math.ceil(zamBot + Math.max(6, box.s * 16) - flagTop));
+      const ht = need ? `0px ${need}px` : ""; if (he.style.translate !== ht) he.style.translate = ht;
+      if (ct && ct.style.translate) ct.style.translate = "";
+    }
     if (nx === zTx && ny === zTy) return;
     zTx = nx; zTy = ny; el.style.translate = `${zTx}px ${zTy}px`;
     /* telefonon az „Isten hozott!” és a gombok is felzárkóznak (különben nagy üres sáv maradna a Zamárdi alatt) */
-    const mob = innerWidth <= 700, he = hero.querySelector(".hello"), ct = hero.querySelector(".hero-cta");
-    [he, ct].forEach((x) => { if (x) x.style.translate = mob ? `0 ${Math.round(zTy * .8)}px` : ""; });
+    if (!desk) [he, ct].forEach((x) => { if (x) x.style.translate = `0 ${Math.round(zTy * .8)}px`; });
     if (zam && !zam.gone) zam = null;   /* a betűk helye változott: újramérjük */
   }
   /* a fejléc kis logójára kattintva: a teljes felirat elsüllyed, és a folyamat elölről kezdődik */
