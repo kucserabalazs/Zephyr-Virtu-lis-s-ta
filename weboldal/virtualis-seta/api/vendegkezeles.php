@@ -530,6 +530,14 @@ function vk_route($r, $method, $P) {
         $amt = (int) round((float) (isset($P['amt']) ? $P['amt'] : 0));
         $m = isset($P['m']) ? (string) $P['m'] : ''; $f = isset($P['f']) && $P['f'] === 'ifa' && !vk_rokon($b) ? 'ifa' : 'szallas';
         $d = isset($P['d']) ? (string) $P['d'] : ''; $n = clean(isset($P['n']) ? $P['n'] : '', 200);
+        /* valuta (Balázs, 2026-12-09 02:44): euróban vagy dollárban kapott pénz – a valutaösszeg és az árfolyam is megmarad, a forintérték ebből számolódik; minden más számítás forintban megy tovább */
+        $cur = isset($P['cur']) && in_array($P['cur'], array('EUR', 'USD'), true) ? (string) $P['cur'] : 'HUF'; $camt = 0; $rate = 0;
+        if ($cur !== 'HUF' && ($do === 'add' || $do === 'edit')) {
+            $camt = round((float) str_replace(',', '.', (string) (isset($P['camt']) ? $P['camt'] : 0)), 2); $rate = round((float) str_replace(',', '.', (string) (isset($P['rate']) ? $P['rate'] : 0)), 4);
+            if ($camt == 0) { fail('Add meg az összeget ' . ($cur === 'EUR' ? 'euróban' : 'dollárban') . '.'); }
+            if ($rate <= 0 || $rate > 2000) { fail('Add meg az árfolyamot (hány forint 1 ' . ($cur === 'EUR' ? 'euró' : 'dollár') . ').'); }
+            $amt = (int) round($camt * $rate);
+        }
         if ($do === 'add' || $do === 'edit') {
             if ($amt === 0 || abs($amt) > 5000000) { fail('Adj meg egy összeget (forintban).'); }
             if (!isset(VK_PM[$m])) { fail('Válassz fizetési módot.'); }
@@ -538,6 +546,7 @@ function vk_route($r, $method, $P) {
         }
         if ($do === 'add') {
             vk_pay_add($b, $amt, $m, $f, $n, $d);
+            if ($cur !== 'HUF') { $b['pays'][count($b['pays']) - 1] += array('cur' => $cur, 'camt' => $camt, 'rate' => $rate); }
             $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'tulajdonos', 'x' => 'Befizetés rögzítve: ' . money($amt) . ' – ' . VK_PM[$m] . ($f === 'ifa' ? ' (IFA)' : ''));
             $msg = 'Befizetés rögzítve: ' . money($amt) . '.';
         } elseif ($do === 'edit' || $do === 'del') {
@@ -546,7 +555,7 @@ function vk_route($r, $method, $P) {
             if ($k < 0) { fail('Nincs ilyen befizetés.'); }
             $old = $b['pays'][$k];
             if ($do === 'del') { array_splice($b['pays'], $k, 1); $msg = 'Befizetés törölve.'; $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'tulajdonos', 'x' => 'Befizetés törölve: ' . money($old['amt']) . ' – ' . (isset(VK_PM[$old['m']]) ? VK_PM[$old['m']] : $old['m'])); }
-            else { $b['pays'][$k] = array('id' => $pid, 'd' => $d, 'amt' => $amt, 'm' => $m, 'f' => $f, 'n' => $n); $msg = 'Befizetés javítva.'; $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'tulajdonos', 'x' => 'Befizetés javítva: ' . money($old['amt']) . ' → ' . money($amt)); }
+            else { $b['pays'][$k] = array('id' => $pid, 'd' => $d, 'amt' => $amt, 'm' => $m, 'f' => $f, 'n' => $n) + ($cur !== 'HUF' ? array('cur' => $cur, 'camt' => $camt, 'rate' => $rate) : array()); $msg = 'Befizetés javítva.'; $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'tulajdonos', 'x' => 'Befizetés javítva: ' . money($old['amt']) . ' → ' . money($amt)); }
             vk_recalc($b);
         } else { fail('Ismeretlen művelet.'); }
         $db['bookings'][$i] = $b; db_save($db);
