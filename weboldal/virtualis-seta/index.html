@@ -8517,7 +8517,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
           if (mid && !e.thunder) { e.thunder = 1; e.flash = .55; e.bolt = .45; if (audioOn()) { fxBurst(2600, .12, .35, "bandpass", .8, 900); setTimeout(() => { fxBurst(80, 3, .55, "lowpass", .6, 35); fxBurst(300, .9, .3, "lowpass", .7, 80); }, 260); } }
         }
         e.bolt = Math.max(0, e.bolt - dt); e.flash = Math.max(0, e.flash - dt * 1.4);
-        if (e.flash > 0) { g.fillStyle = `rgba(230,238,255,${e.flash * .35})`; g.fillRect(0, 0, W, H); }
+        if (e.flash > 0) { const fr = cw * 1.1, fg = g.createRadialGradient(cxp, cy + ch * .6, 1, cxp, cy + ch * .6, fr); fg.addColorStop(0, `rgba(230,238,255,${e.flash * .5})`); fg.addColorStop(1, "rgba(230,238,255,0)"); g.fillStyle = fg; g.fillRect(cxp - fr, 0, fr * 2, H); }   /* villámfény csak a felhő körül, nem az egész sávon (2026-12-09) */
         /* esőfüggöny: ferde, sávos szürke fátyol a felhő alól a vízig */
         { const top = cy + ch * .4, sk2 = e.dir * 14, rc = new Path2D(); rc.moveTo(x0 + cw * .12, top); rc.lineTo(x0 + cw * .88, top); rc.lineTo(x0 + cw * .92 + sk2, wy + 1); rc.lineTo(x0 + cw * .08 + sk2, wy + 1); rc.closePath();
           const rg2 = g.createLinearGradient(0, top, 0, wy); rg2.addColorStop(0, "rgba(70,85,105,.38)"); rg2.addColorStop(1, "rgba(70,85,105,.12)"); g.fillStyle = rg2; g.fill(rc);
