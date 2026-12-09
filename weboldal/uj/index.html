@@ -993,6 +993,18 @@ html.logo-anim .hero-cta .btn .buoy-wet { animation: buoyWet 2.6s ease-out both;
 html.logo-anim .hero-cta .btn:nth-child(1) .buoy-wet { animation-delay: .75s; } html.logo-anim .hero-cta .btn:nth-child(2) .buoy-wet { animation-delay: 1.4s; }
 html.logo-anim .hero-cta .btn:nth-child(3) .buoy-wet { animation-delay: 2.05s; } html.logo-anim .hero-cta .btn:nth-child(4) .buoy-wet { animation-delay: 2.7s; }
 @keyframes buoyWet { 0% { opacity: 1; clip-path: inset(0 0 0 0); } 100% { opacity: .2; clip-path: inset(100% 0 0 0); } }
+/* újraindításkor (a fejléc kis logójára kattintva) a négy bója is sorban elsüllyed (2026-12-09): kicsit megemelkedik, majd lebukik,
+   a vízvonal a helyén marad; az új jelenetben a kiemelkedés (buoyRise) elölről indul, a ringatózás folyamatos marad */
+html.logo-anim.la-sink .hero-cta .btn { animation: buoySink 1.5s linear both, buoyBob 3.6s ease-in-out infinite; pointer-events: none; }
+html.logo-anim.la-sink .hero-cta .btn:nth-child(1) { animation-delay: 0s, 3s; }
+html.logo-anim.la-sink .hero-cta .btn:nth-child(2) { animation-delay: .3s, 3.65s; }
+html.logo-anim.la-sink .hero-cta .btn:nth-child(3) { animation-delay: .6s, 4.3s; }
+html.logo-anim.la-sink .hero-cta .btn:nth-child(4) { animation-delay: .9s, 4.95s; }
+html.logo-anim.la-sink .hero-cta .btn .buoy-wet { animation: none; opacity: 0; }
+@keyframes buoySink {
+  0% { translate: 0 0; clip-path: inset(-80% -25% -80% -25%); animation-timing-function: ease-out; }
+  14% { translate: 0 -4px; clip-path: inset(-80% -25% -1px -25%); animation-timing-function: cubic-bezier(.5,0,.85,.45); }
+  100% { translate: 0 62px; clip-path: inset(-80% -25% 65px -25%); } }
 @media (prefers-reduced-motion: reduce) { .hero-cta .btn, .hero-cta .btn::after, html.logo-anim .hero-cta .btn, html.logo-anim .hero-cta .btn .buoy-wet { animation: none; } }
 /* 360°-os üveggömb az apartmankártyákon (nov. 9.) */
 .apt { position: relative; }
@@ -3195,7 +3207,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   /* a tulajdonos kérése: a ZEPHYR (a vitorlajellel együtt) kicsit feljebb, az APARTMAN kicsit lejjebb – ne érjenek össze a betűk */
   const OFF = { red: -18, sail: -18, Z: -18, E: -18, P: -18, H: -18, Y: -18, R: -18, ap_a1: 22, ap_p: 22, ap_a2: 22, ap_r: 22, ap_t: 22, ap_m: 22, ap_a3: 22, ap_n: 22 };
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const atlas = new Image(); atlas.decoding = "async"; atlas.src = "img/zephyr-logo-parts.png?v=20261209";
+  const atlas = new Image(); atlas.decoding = "async"; atlas.src = "img/zephyr-logo-parts.png?v=20261209b";
   let W = 0, H = 0, dpr = 1, box = { x: 0, y: 0, s: 1 }, t0 = 0, done = false, raf = 0, started = false, lastT = 0, glintAt = 0;
   const parts = [];    /* foam / spray részecskék */
   /* ------------------------------------------------------------ méretezés: a logó ott áll, ahol a h1 helye van */
@@ -3396,6 +3408,10 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   }
   /* ------------------------------------------------------------ hab, permet, nyomvonal */
   const CTA_D0 = .6, CTA_STEP = .65, CTA_DUR = 2.4, CTA_ST = [], CTA_RIP = [];   /* a bója-gombok kiemelkedése (a CSS-sel azonos ütem) */
+  const SINK_STEP = .3, SINK_DUR = 1.5;   /* a bóják elsüllyedése újraindításkor (a CSS buoySink ütemével azonos) */
+  function drawCtaRip() { for (let k = CTA_RIP.length - 1; k >= 0; k--) { const q = CTA_RIP[k]; q.age += 1 / 60; if (q.age > 2.2) { CTA_RIP.splice(k, 1); continue; }
+    for (let m = 0; m < 2; m++) { const a = q.age - m * .35; if (a <= 0) continue; const rx = q.w * .5 + a * 52 * q.sc, ry = rx * .14;
+      g.strokeStyle = `rgba(255,255,255,${.7 * (1 - a / 2.2)})`; g.lineWidth = Math.max(1, 1.3 * q.sc * (1 - a / 2.6)); g.beginPath(); g.ellipse(q.x, q.y, rx, ry, 0, 0, Math.PI * 2); g.stroke(); } } }
   let foamFront = false;   /* a Zamárdi buborékai és fröccsei a logó (vitorlajel) ELŐTT látszanak (2026-12-09) */
   function foam(x, y, n, spread, vx, vy, life, size, col) {
     for (let k = 0; k < n; k++) parts.push({ fr: foamFront, x: x + (rand() - .5) * spread, y: y + (rand() - .5) * spread * .3, vx: vx + (rand() - .5) * 40, vy: vy - rand() * 60, a: 1, life: life * (.6 + rand() * .6), age: 0, r: size * (.5 + rand()), c: col || "255,255,255", grav: 160 });
@@ -4325,9 +4341,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
         if (u > .3 && wet > 0 && rand() < .45 * wet) foam(L + w * (.1 + rand() * .8), wy - 1, 1, 1, (rand() - .5) * 8, 12, .55, (.6 + rand() * .7) * sc2, "225,242,255");   /* csöpögés */
         foamFront = false;
       });
-      if (CTA_RIP.length) front.push(() => { for (let k = CTA_RIP.length - 1; k >= 0; k--) { const q = CTA_RIP[k]; q.age += 1 / 60; if (q.age > 2.2) { CTA_RIP.splice(k, 1); continue; }
-        for (let m = 0; m < 2; m++) { const a = q.age - m * .35; if (a <= 0) continue; const rx = q.w * .5 + a * 52 * q.sc, ry = rx * .14;
-          g.strokeStyle = `rgba(255,255,255,${.7 * (1 - a / 2.2)})`; g.lineWidth = Math.max(1, 1.3 * q.sc * (1 - a / 2.6)); g.beginPath(); g.ellipse(q.x, q.y, rx, ry, 0, 0, Math.PI * 2); g.stroke(); } } });
+      if (CTA_RIP.length) front.push(drawCtaRip);
     }
     /* rajzolási sorrend: víz és hajók → a logó darabjai (körvonal, majd szín) → helikopter, repülő, molinó */
     stepParts(dt);
@@ -4438,8 +4452,24 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     if (sinking) return;
     if (!started || reduce) return;
     sinking = true; cancelAnimationFrame(raf); html.classList.remove("la-tricolor");
-    html.classList.add("la-sink");
-    const s0 = performance.now();
+    html.classList.add("la-sink"); CTA_ST.length = 0; CTA_RIP.length = 0;
+    const s0 = performance.now(), sbts = hero.querySelectorAll(".hero-cta .btn");
+    /* a bóják elsüllyedése: a felszínen fodrozódik a víz a bója körül, amikor a teteje is lebukik, összecsapódik fölötte
+       a víz (kis csobbanás, gyűrűző hullám), utána buborékok jönnek fel a helyén */
+    const sinkFx = (now) => {
+      const hr0 = hero.getBoundingClientRect();
+      sbts.forEach((el, i) => {
+        const u = (now - s0) / 1000 - i * SINK_STEP; if (u < 0 || u > SINK_DUR + 1.4) return;
+        const r = el.getBoundingClientRect(), tr = (getComputedStyle(el).translate || "0px 0px").split(" "), dyNow = parseFloat(tr[1] || "0") || 0;
+        const L = r.left - hr0.left, w = r.width, top = r.top - hr0.top, wy = top - dyNow + r.height - 3, sc2 = clamp(r.height / 46, .7, 1.6);
+        const st = CTA_ST[i] || (CTA_ST[i] = { closed: false, tc: 0 });
+        foamFront = true;
+        if (!st.closed && u > .2 && top < wy - 1 && rand() < .6) foam(L + w * (.05 + rand() * .9), wy, 1, 2, (rand() - .5) * 26, -38 * sc2, .4, (.7 + rand() * .8) * sc2, "235,245,255");   /* fodrozódás a bója körül */
+        if (!st.closed && u > .3 && top >= wy - 1) { st.closed = true; st.tc = u; foam(L + w / 2, wy, 20, w * .7, 0, -120 * sc2, .8, 1.5 * sc2, "240,248,255"); CTA_RIP.push({ x: L + w / 2, y: wy + 1, w: w * .5, age: 0, sc: sc2 }); }
+        if (st.closed && u - st.tc < 1.3 && rand() < .5) foam(L + w * (.2 + rand() * .6), wy + 3 * sc2, 1, 3, (rand() - .5) * 10, -26, .45, (.8 + rand()) * sc2, "210,235,250");   /* buborékok */
+        foamFront = false;
+      });
+    };
     const rows = [[ZW.concat(MK), 416 + OFF.Z], [AW, 498 + OFF.ap_a1]];
     const step = (now) => {
       const k = (now - s0) / 2600; size();
@@ -4456,7 +4486,8 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
         g.restore();
         if (kk > .05 && kk < .95 && rand() < .9) foam(L2X(rand() * 1600), wl, 2, 6, (rand() - .5) * 40, -90, .7, 1.8 * box.s * 1.4, "235,245,255");
       });
-      stepParts(1 / 60); stepParts(1 / 60, true);
+      sinkFx(now);
+      stepParts(1 / 60); stepParts(1 / 60, true); if (CTA_RIP.length) drawCtaRip();
       if (k < 1.25) { raf = requestAnimationFrame(step); return; }
       /* újrakezdés tiszta lappal */
       parts.length = 0; ripples.length = 0; smoke.length = 0; CTA_ST.length = 0; CTA_RIP.length = 0; Object.keys(TOWST).forEach((k2) => delete TOWST[k2]);
