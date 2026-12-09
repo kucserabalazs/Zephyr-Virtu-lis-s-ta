@@ -915,16 +915,27 @@ html.logo-js .hero-cta { animation: none; opacity: 1; transform: none; margin-to
 @media (min-width: 701px) { html.logo-js .hero-in { padding-top: 182px; } }   /* hely a helikopternek a logó fölött */
 html.logo-js .hero h1.hero-logo { translate: 0 -46px; }
 @media (min-width: 701px) { html.logo-js .hero h1.hero-logo { translate: 0 -16px; } }   /* gépen a logó 30 képponttal lejjebb, hogy a helikopter ne érjen a menübe (2026-12-09) */   /* a logó és a Zamárdi feljebb; az „Isten hozott!” a helyén marad */
-@media (max-width: 700px) { html.logo-js .hero h1.hero-logo { translate: 0 0; width: 76vw; margin: 0 0 4px 0; } html.logo-js .hero { align-items: stretch; } html.logo-js .hero-in { padding-top: 138px; display: flex; flex-direction: column; justify-content: flex-start; } html.logo-js .hero-in > * { flex: 0 0 auto; } html.logo-js .hero-cta { margin-top: auto !important; padding-top: 28px; } .hero-scene .sc-txt { display: none; } .hero .place { font-size: 19px; } .hero .hello { margin-top: 14px; } }   /* telefon: a logó a fejléc alatt, a jelenet-felirat nem takarja */
+/* telefon (2026-12-09): ugyanaz a rend, mint gépen – a logó középen, a Zamárdi a vitorlajel alatt (a JS igazítja), az „Isten hozott!”
+   középen a Zamárdi és a bóják között, a négy bója egyforma szélesen, oszlopban a „Görgess” fölött; a betű kicsit nagyobb */
+@media (max-width: 700px) {
+  html.logo-js .hero h1.hero-logo { translate: 0 0; width: calc(84vw * var(--hf, 1)); margin: 0 auto 6px; }
+  html.logo-js .hero { align-items: stretch; }
+  html.logo-js .hero-in { padding-top: calc(70px + 80px * var(--hf, 1)); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; }
+  html.logo-js .hero-in > * { flex: 0 0 auto; }
+  html.logo-js .hero-in::before { content: ""; flex: 1 1 0; }
+  html.logo-js .hero .place { align-self: flex-start; }
+  .hero .hello { align-self: center; margin-top: 0; font-size: calc(clamp(40px, 11.8vw, 52px) * var(--hf, 1)); }
+  html.logo-js .hero-cta { margin-top: 0 !important; padding-top: 28px; flex: 2 1 auto; display: grid; grid-template-columns: 1fr; justify-content: center; align-content: end; row-gap: 14px; }
+  .hero-cta .btn { font-size: 16px; }
+  .hero-scene .sc-txt { display: none; }
+}
+@media (max-width: 700px) and (max-height: 720px) { .hero-cta .btn { padding: 5px 26px 5px 6px; } .hero-cta .btn svg { width: 32px; height: 32px; padding: 7px; } html.logo-js .hero-cta { row-gap: 10px; padding-top: 20px; } }
 /* gépen (2026-12-09, a tulajdonos leírása): a logó a lap közepén, a Zamárdi alatta a vitorlajel szélétől (a JS igazítja),
    az „Isten hozott!” középen a Zamárdi és a gombok között, a gombok középen */
 @media (min-width: 701px) {
   .hero-in { justify-items: center; text-align: center; }
   .hero h1.hero-logo { margin-left: auto; margin-right: auto; }
   .hero .place { justify-self: start; font-size: clamp(19px, 3vw, 34px); }   /* gépen kicsit kisebb Zamárdi (40 → 34 képpont, 2026-12-09) */
-  .hero .place { font-family: 'Saira Semi Condensed', var(--display); font-weight: 900; font-style: normal; letter-spacing: .2em; }   /* a logó APARTMAN feliratához hasonló vastag betű, lapos tetejű A-val (2026-12-09) */
-  html .hero .place, html.logo-anim .hero .place { transform: skewX(-28deg); }   /* pontosan úgy dől, mint az APARTMAN (28°) */
-  html.logo-anim.la-sink .hero .place { transform: translateY(70px) skewX(-28deg); }
   .hero .hello { justify-self: center; }
   .hero-cta { justify-content: center; justify-self: center; }
   /* magas képernyőn se csússzon le a csoport (2026-12-09): a tartalom kitölti a jelenetet, a logó–Zamárdi–Isten hozott! csoport
@@ -935,13 +946,24 @@ html.logo-js .hero h1.hero-logo { translate: 0 -46px; }
   html.logo-js .hero .place { align-self: flex-start; }
   /* magas képernyőn nagyobb jelenet (2026-12-09): a logó és az „Isten hozott!” a képernyő magasságával nő (1400×854-ig változatlan),
      a csoport a szabad hely felső harmadában áll, a gombok lent a „Görgess” fölött */
-  .hero h1.hero-logo { width: max(min(620px, 78vw), min(calc((100vh - 300px) * .824), 52vw)); }
-  .hero .hello { font-size: max(clamp(46px, 7.5vw, 96px), min(calc((100vh - 300px) * .128), 8vw)); }
-  html.logo-js .hero-in { padding-top: max(182px, calc((100vh - 300px) * .21)); }
+  .hero h1.hero-logo { width: calc(max(min(620px, 78vw), min(calc((100vh - 300px) * .824), 52vw)) * var(--hf, 1)); }
+  .hero .hello { font-size: calc(max(clamp(46px, 7.5vw, 96px), min(calc((100vh - 300px) * .128), 8vw)) * var(--hf, 1)); }
+  html.logo-js .hero-in { padding-top: calc(80px + (max(182px, calc((100vh - 300px) * .21)) - 80px) * var(--hf, 1)); }
+  /* --hf: ha a jelenet nem férne ki a képernyőn (pl. fekvő táblagép), a JS ennyivel kicsinyíti a logót, az „Isten hozott!”-at és a helikopter helyét */
   html.logo-js .hero-in::before { content: ""; flex: 1 1 0; }
   html.logo-js .hero-cta { margin-top: 0 !important; padding-top: 44px; flex: 2 1 auto; align-content: flex-end; align-items: flex-end; }
 }
 html.logo-anim.la-sink .hero .place, html.logo-anim.la-sink .hero .hello { transition: transform 2.2s cubic-bezier(.5,0,.8,.4), opacity 1.8s ease-in; transform: translateY(70px); opacity: 0; animation: none; }
+/* a Zamárdi minden méreten ugyanaz (gép, táblagép, telefon – 2026-12-09): a logó APARTMAN feliratához hasonló vastag betű,
+   lapos tetejű A-val, pontosan úgy dől, mint az APARTMAN (28°); süllyedéskor is megtartja a dőlést */
+.hero .place { font-family: 'Saira Semi Condensed', var(--display); font-weight: 900; font-style: normal; letter-spacing: .2em; }
+html .hero .place, html.logo-anim .hero .place { transform: skewX(-28deg); }
+html.logo-anim.la-sink .hero .place { transform: translateY(70px) skewX(-28deg); }
+/* álló táblagépen (701–900 képpont) a négy bója nem fér egy sorba: 2×2, egyforma szélesek, középen */
+@media (min-width: 701px) and (max-width: 900px) {
+  html.logo-js .hero-cta { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 14px; row-gap: 18px; align-content: end; justify-content: center; }
+  .hero-cta .btn { justify-content: flex-start; }
+}
 /* a fejléc négy gombja (2026-12-09): vízen fekvő, ringatózó versenybóják – hengeres test fényes felülettel, a két végén
    fényvisszaverő pánt, árnyékos véglap, alattuk a víz tükröződése és fodra; a vitorlásversenyhez nem tartoznak, a helyükön lebegnek */
 .hero-cta .btn { --b1: #ffe08a; --b2: #f2b233; --b3: #b9790f; --bg: rgba(242,178,51,.4); --tx: #0b2a4a; --md: rgba(255,255,255,.55);
@@ -3215,10 +3237,27 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     const d = Math.min(2, devicePixelRatio || 1);
     const hr = hero.getBoundingClientRect(), r = host.getBoundingClientRect();
     if (hr.width !== W || hr.height !== H || d !== dpr) { dpr = d; W = hr.width; H = hr.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    fitHero();
     const s = r.width / LW;
     box = { x: r.left - hr.left, y: r.top - hr.top + (r.height - LH * s) / 2, s };
     placeZam();
     if (done && !sinking) drawFinal();
+  }
+  /* a jelenet minden eszközön elfér a képernyőn (2026-12-09): ha a logó, a Zamárdi, az „Isten hozott!”, a bóják, a „Görgess”
+     és a vitorlásverseny együtt magasabb a képernyőnél (pl. fekvő táblagép), a logó, az „Isten hozott!” és a helikopter helye
+     arányosan kisebb lesz (--hf); ahol kifér (pl. 1400×854, 1720×1380, 1920×1080), ott minden változatlan (--hf = 1) */
+  let svhProbe = null;
+  function fitHero() {
+    const hin = hero.querySelector(".hero-in"), he = hero.querySelector(".hello"), pl = hero.querySelector(".place"), ct = hero.querySelector(".hero-cta");
+    const bts = ct ? ct.querySelectorAll(".btn") : []; if (!hin || !he || !pl || !bts.length) return;
+    if (!svhProbe) { svhProbe = document.createElement("div"); svhProbe.style.cssText = "position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none"; document.body.appendChild(svhProbe); }
+    const avail = svhProbe.offsetHeight || innerHeight, fc = parseFloat(hero.style.getPropertyValue("--hf")) || 1;
+    const cs = getComputedStyle(hin), pt = parseFloat(cs.paddingTop), pb = parseFloat(cs.paddingBottom), gap = parseFloat(cs.rowGap) || 0, p0 = innerWidth > 700 ? 80 : 70;
+    const outer = (e) => { const c = getComputedStyle(e); return e.offsetHeight + parseFloat(c.marginTop) + parseFloat(c.marginBottom); };
+    const b0 = bts[0], bl = bts[bts.length - 1], ctMin = bl.offsetTop + bl.offsetHeight - b0.offsetTop + parseFloat(getComputedStyle(ct).paddingTop);
+    const total = pt + pb + outer(host) + outer(pl) + outer(he) + ctMin + gap * 4, scaled = host.offsetHeight + he.offsetHeight + (pt - p0);
+    const f = Math.round(clamp((avail - (total - scaled)) / (scaled / fc), .5, 1) * 1000) / 1000;
+    if (Math.abs(f - fc) > .002) { if (f >= 1) hero.style.removeProperty("--hf"); else hero.style.setProperty("--hf", f); }
   }
   /* ------------------------------------------------------------ segédek */
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -4120,7 +4159,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   let zam = null;
   const ripples = [];
   /* gépen a Zamárdi ugyanúgy dől, mint a logó APARTMAN felirata (28°); a dőlés a betűk alapvonala körül történik */
-  const ZSK = () => (innerWidth > 700 ? Math.tan(28 * Math.PI / 180) : 0);
+  const ZSK = () => Math.tan(28 * Math.PI / 180);   /* a Zamárdi minden méreten 28°-ban dől, mint az APARTMAN */
   const unSkewL = (rb, base) => rb.left + ZSK() * (rb.bottom - base);   /* a ferdített betűdoboz bal széléből az eredeti */
   function zamSetup() {
     const el = hero.querySelector(".place"); if (!el) return null;
@@ -4236,7 +4275,12 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     const hang = { x: L2X((GM.x0 + GM.x1) / 2 + 40), y: L2Y(GM.y0 + OFF.sail) };   /* a jel felfüggesztési pontja (a végső helyén) */
     let markDx = 0, markDy = 0, markRot = 0, markA = 0;
     if (ht > 0) {
-      const hs = clamp(box.s * 1.75, .55, 2.1), L0 = 60 * hs, hook = 21 * hs;
+      /* SZABÁLY (2026-12-09): a helikopter – a forgószárny teteje is – soha nem ér bele a menüsorba, egyik méreten sem: ha kevés
+         a hely a logó fölött, rövidebb az emelőkötél, és ha a legrövidebb kötél sem elég, kisebb a gép */
+      let hs = clamp(box.s * 1.75, .55, 2.1), L0 = 60 * hs;
+      { const navEl = document.getElementById("nav"), room = hang.y - (navEl ? navEl.offsetHeight : 64) - 4, U = 116;   /* horog + lebegési emelkedés + forgószárny + dőlés (egységben) */
+        if (room < (60 + U) * hs) { L0 = room - U * hs; if (L0 < 18 * hs) { hs = Math.max(.3, room / (18 + U)); L0 = 18 * hs; } } }
+      const hook = 21 * hs;
       const P1 = T.hIn, P2 = P1 + T.hHov, P3 = P2 + T.hDesc, P4 = P3 + T.hAdj, P5 = P4 + T.hSet, P6 = P5 + T.hRel;
       const hoverX = hang.x, hoverY = hang.y - L0 - hook;                    /* ebben a magasságban a jel épp a helyén van */
       let hx, hy, tilt = 0, lineLen = L0, attached = true, swing = 0, extraRot = 0, wash = 0, hdir = -1;
@@ -4407,15 +4451,15 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     const capTop0 = bb.top - hr.top - zTy + (bb.height - (asc + desc)) / 2 + asc - cap;      /* eltolás nélkül */
     const left0 = unSkewL(bb, bBase) - hr.left - zTx;
     const zBot = 416 + OFF.Z, aTop = 425 + OFF.ap_a1, aBot = 498 + OFF.ap_a1;               /* a logó betűinek széle (logó-egységben) */
-    const desk = innerWidth > 700, tx = desk ? L2X(-7) : L2X(4);   /* gépen: a vitorlajel legalsó sarkának külső (fehér szegélyes) széle – a Z ennek a vonalában kezdődik (2026-12-09) */
-    /* SZABÁLY (gép, 2026-12-09): az Á ékezete bármekkora logónál épp csak elfér a vitorlajel (fehér szegélyes) alja alatt */
+    const tx = L2X(-7);   /* minden méreten: a vitorlajel legalsó sarkának külső (fehér szegélyes) széle – a Z ennek a vonalában kezdődik (2026-12-09) */
+    /* SZABÁLY (2026-12-09): az Á ékezete bármekkora logónál épp csak elfér a vitorlajel (fehér szegélyes) alja alatt */
     let ty = L2Y(aBot + (aTop - zBot));
-    if (desk) { g.save(); g.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`; const ma = g.measureText("Á"); g.restore();
+    { g.save(); g.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`; const ma = g.measureText("Á"); g.restore();
       const accTop = (ma.actualBoundingBoxAscent || cap * 1.25) - cap;                  /* az ékezet ennyivel nyúlik a nagybetű fölé */
       ty = L2Y(498 + OFF.red) + Math.max(2, box.s * 8) + accTop; }   /* a jel alja a fehér szegéllyel: 488 + 9,5 logóegység (+ OFF eltolás) */
     /* gépen (2026-12-09, a tulajdonos kérése): a Zamárdi a vitorlajel legalsó sarkánál kezdődik, és ott ér véget, ahol a ZEPHYR
        Z és E betűje közötti ferde rés vonala lefelé meghosszabbítva metszi – a betűközt ehhez igazítjuk */
-    if (innerWidth > 700 && piece.E) {
+    if (piece.E) {
       const txt = node.textContent.trim(), n = [...txt].length;
       g.save(); g.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`; const w0 = g.measureText(cs.textTransform === "uppercase" ? txt.toLocaleUpperCase("hu") : txt).width; g.restore();
       const eL = L2X(piece.E.x) - 2, eB = L2Y(zBot), zMid = ty + cap * .5, target = eL - .54 * (zMid - eB);
@@ -4425,26 +4469,29 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       if (Math.abs(nfs - fs) > .4 && el.style.fontSize !== fsTxt) el.style.fontSize = fsTxt;
       if (el.style.letterSpacing !== ".2em") el.style.letterSpacing = ".2em";
     } else { if (el.style.letterSpacing) el.style.letterSpacing = ""; if (el.style.fontSize) el.style.fontSize = ""; }
-    let inkL = 0; if (desk) { g.save(); g.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`; inkL = -(g.measureText("Z").actualBoundingBoxLeft || 0); g.restore(); }
+    let inkL = 0; { g.save(); g.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`; inkL = -(g.measureText("Z").actualBoundingBoxLeft || 0); g.restore(); }
     const nx = Math.round(tx - left0 - inkL), ny = Math.round(ty - capTop0);
     const he = hero.querySelector(".hello"), ct = hero.querySelector(".hero-cta");
-    /* SZABÁLY (gép, 2026-12-09): a berepülő repülő molinója (zászló + rúd) soha nem takarhatja a Zamárdit –
-       ha a zászló teteje a Zamárdi aljához érne, az „Isten hozott!” (és vele a molinó útja) annyival lejjebb kerül */
-    if (desk && he) {
+    /* SZABÁLY (2026-12-09): az „Isten hozott!” (és vele a repülő útja) középen áll a Zamárdi alja és a bóják teteje között;
+       SZABÁLY: a berepülő repülő molinója (zászló + rúd) soha nem takarhatja a Zamárdit – ha a zászló teteje a Zamárdi
+       aljához érne, az „Isten hozott!” annyival lejjebb kerül */
+    if (he) {
       const hcs = getComputedStyle(he), hfs = parseFloat(hcs.fontSize), htxt = he.textContent.trim();
       g.save(); g.font = `${hcs.fontStyle} ${hcs.fontWeight} ${hfs}px ${hcs.fontFamily}`; const hm = g.measureText(htxt); g.restore();
       const fa = hm.fontBoundingBoxAscent || hfs * .9, fd = hm.fontBoundingBoxDescent || hfs * .25, aa = hm.actualBoundingBoxAscent || hfs * .75, ad = hm.actualBoundingBoxDescent || hfs * .15;
       const cur = parseFloat((he.style.translate || "0 0").split(" ")[1]) || 0, hrc = he.getBoundingClientRect();
       const base = hrc.top - cur - hr.top + (hrc.height - (fa + fd)) / 2 + fa, fh = hfs * 1.72;
       const flagTop = base - (fh / 2 + (aa - ad) / 2) - fh * .14;                       /* a zászló teteje a rúd gombjával együtt */
-      const zamBot = ty + cap + 3, need = Math.max(0, Math.ceil(zamBot + Math.max(6, box.s * 16) - flagTop));
+      const zamBot = ty + cap + 3, tNeed = Math.ceil(zamBot + Math.max(6, box.s * 16) - flagTop);
+      let btTop = null; const b0 = ct && ct.querySelector(".btn");   /* a felső bója-sor teteje (a mozgás nélkül) */
+      if (b0) { let y = 0, e = b0; while (e && e !== hero) { y += e.offsetTop; e = e.offsetParent; } if (e === hero) btTop = y; }
+      const tMid = btTop != null ? Math.round((zamBot + btTop) / 2 - (hrc.top - cur - hr.top + hrc.height / 2)) : 0;   /* a sor közepe kerül középre (a gépen jóváhagyott elhelyezés) */
+      const need = Math.max(tMid, tNeed);
       const ht = need ? `0px ${need}px` : ""; if (he.style.translate !== ht) he.style.translate = ht;
       if (ct && ct.style.translate) ct.style.translate = "";
     }
     if (nx === zTx && ny === zTy) return;
     zTx = nx; zTy = ny; el.style.translate = `${zTx}px ${zTy}px`;
-    /* telefonon az „Isten hozott!” és a gombok is felzárkóznak (különben nagy üres sáv maradna a Zamárdi alatt) */
-    if (!desk) [he, ct].forEach((x) => { if (x) x.style.translate = `0 ${Math.round(zTy * .8)}px`; });
     if (zam && !zam.gone) zam = null;   /* a betűk helye változott: újramérjük */
   }
   /* a fejléc kis logójára kattintva: a teljes felirat elsüllyed, és a folyamat elölről kezdődik */
