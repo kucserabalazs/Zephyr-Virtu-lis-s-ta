@@ -1461,3 +1461,26 @@ Nyitott kérdés: végszámla (hátralék) automatikus kiállítása még nincs 
 - **2026-12-09 09:35 – kérés (Balázs): a vendégnek kimenő levélbe (visszaigazolás / tájékoztató) kerüljön bele az apartman mozaikfotója**, a hozzá tartozó adatokkal, és legyen rajta élő, kattintható link a saját apartmanja virtuális sétájához – telefonon sétálva és VR-szemüveggel is. A **felszerelési jegyzék** teljes egészében legyen látható a levélben/oldalon, hogy a vendég átnézhesse, mire van szüksége. A felszerelési jegyzéket nagyon magas színvonalon még el kell készíteni (Balázzsal). Indítás: a mozaikok ellenőrzése után, Balázs szavára.
 - **2026-12-09 09:50 – mozaikok letöltve és ellenőrizve.** A Mac-en: `~/Downloads/BALATONI_UDULES.hu/MOZAIK-*.png` (1536×1024). Kétes választás: Korvett A (apátságos) / B (horgászos), Fregatt A (első, hullámos – Balázs küldte) / B (házzal, kerékpárokkal) – Balázs dönt. Eltérések a valóságtól: **Kalóz főkép** – a festmény az ágy fölött a Dingi bézs vitorlásos képe (a Kalózban kék vitorlás van), a padló csempe (a Kalózban fa mintás) → javítandó; **Korvett A** – a terasz képrészbe SUP-deszkák és kerékpár kerültek rá (a valóságban nincs ott); **Dingi** – a fő ágyas kép újrarajzolt, az ablaknál egy kis lámpás éjjeliszekrény többlet. Fregatt A/B, Korvett B, Schooner: a belső részek megfelelnek. Összevető lapok: `/home/claude/mozaik/kesz/cmp-*.jpg`.
 - **2026-12-09 10:08 – Balázs választása:** Korvett = A (apátságos; a teraszról a SUP/kerékpár levétele folyamatban), Fregatt = B (házzal, kerékpárokkal). Javítás alatt a ChatGPT-ben: Kalóz (eredeti ágyas fotó), Dingi (lámpás éjjeliszekrény ki), Korvett A (terasz). Kész: Fregatt B, Schooner.
+
+## 2026-12-09 14:20–18:10 – KEZDŐOLDAL FEJLÉCE: GÉP + TÁBLAGÉP + TELEFON KÉSZ, HELYI SZÉPSÉGEK ÚJ KÉPEI, TISZTÍTÁS (ág: `vendegkezeles`, NEM éles)
+- **Minden fejléc-beállítás leírva:** `weboldal/FEJLEC-BEALLITASOK.md`. Tartalma: a szabályok, az időrend, 13 képernyőméret mért helyei. Mintaképek: `weboldal/teszt/fejlec-etalon/*.jpg`, mérőprogram: `weboldal/teszt/fejlec-meres.py`. **Etalon: `bf38517`** (a címke feltöltését a környezet 403-mal elutasítja, ezért commit-hash).
+- **Gép (Balázs: „tökéletes”, 17:20):**
+  - logó középen;
+  - Zamárdi a jel alsó sarkától a Z–E vonalig, 28°-ban dőlve, Saira 900 betűvel; **az Á ékezete épp elfér a jel alatt**;
+  - „Isten hozott!” középen a Zamárdi és a bóják között, **a molinó soha nem takarja a Zamárdit**;
+  - 4 színes bója-gomb (Apartmanjaink, Apartman foglalás, Virtuális séta, Stégjátékok). A jelenet elején sorban felúsznak a víz alól, újraindításkor (a menüsor kis logójára kattintva) elsüllyednek, és a jelenet elölről indul;
+  - ZEPHYR felirat H–Y és Y–R betűi közti fehér csík javítva (az atlaszban 3 képpontos átfedés).
+- **Táblagép és telefon (17:20 kérés, 17:35 kész):**
+  - a jelenet minden képernyőn elfér, legalább 85%, legfeljebb 100% magasan (`fitHero()`, `--hf`);
+  - álló táblagépen 2×2 bója;
+  - telefonon ugyanaz a rend, mint gépen (logó középen, Zamárdi a jel alatt dőlve, egyforma bóják oszlopban, 16 px betű);
+  - **a helikopter soha nem ér a menüsorba** (rövidebb kötél, szükség esetén kisebb gép).
+- **Helyi szépségek (17:38):** a 9 kép Balázs saját ChatGPT-s képe (`weboldal/uj/img/latnivalo/*.jpg`, 960 px). A képszerző-feliratok törölve (a kártyákról, alulról, a 24 nyelvi fájlból). A képek a rajzolt jelenet fölött látszanak. Jelezve: a Világháborúk Múzeuma képén két horogkereszt van.
+- **Tisztítás:**
+  - Új oldal: 601 nem használt stílusszabály (a sétából átmásolt séta-felület, a régi Booking 2.0 tervezet stb.), 10 animáció, 9 felülírt fejlécszabály és 14 nem használt függvény/változó törölve, a bemutató séta-link (`seta.html`) javítva.
+  - Séta: 118 szabály, 2 animáció, 35 függvény/változó törölve.
+  - Ellenőrzés: számított stílusok egyezése 9 + 4 állapotban, hibamentes betöltés.
+  - A tisztító eszközök a munkakörnyezetben voltak, nem a tárolóban: a módszer CSS-elemzés (tinycss2) + JS-elemzés (acorn), a `:not()` tartalma nem számít használatnak.
+- **Előnézet:** https://claude.ai/artifact/WehAkHNWGr8toMUp1vQyPJ (a teljes oldal + 360°-os séta).
+- **KÖVETKEZŐ MUNKA (Balázs 17:44):** a ChatGPT-vel **minden szekcióhoz prémium, mozgó, többrétegű háttér**. A ChatGPT készíti a rétegeket (ég, távoli táj/víz, átlátszó előtér), a mozgást Claude rakja össze (görgetési mélység, felhő, hullám, ringás). Először egy szekció (Apartmanjaink) mintának, Balázs „mehet”-je után a többi. A ház nem ábrázolható vízparti ingatlanként.
+- **Még nyitott (korábbról):** élesítés + naptárszinkron; „Az Ön apartmanja” rész; Ma oldal átrendezése; foglalási folyamat átnézése (Fable 5.2 Max); vendéglevél mozaikkal + séta-linkkel; APARTMANKÍNÁLATUNK szótörés.
