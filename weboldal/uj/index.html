@@ -974,16 +974,26 @@ html.logo-anim.la-sink .hero .place, html.logo-anim.la-sink .hero .hello { trans
 @media (max-width: 700px) { .hero-cta .btn { justify-content: flex-start; } }
 /* a jelenet indulásakor a négy bója egymás után felbukkan a víz alól, mint a Zamárdi (2026-12-09): a vízvonal a helyén marad,
    a bója alulról emelkedik ki rajta, enyhén túllendül, aztán ringatózik */
-html.logo-anim .hero-cta .btn { animation: buoyRise 1.5s cubic-bezier(.25,.8,.3,1) both, buoyBob 3.6s ease-in-out infinite; }
-html.logo-anim .hero-cta .btn:nth-child(1) { animation-delay: .5s, 2s; }
-html.logo-anim .hero-cta .btn:nth-child(2) { animation-delay: .95s, 2.45s; }
-html.logo-anim .hero-cta .btn:nth-child(3) { animation-delay: 1.4s, 2.9s; }
-html.logo-anim .hero-cta .btn:nth-child(4) { animation-delay: 1.85s, 3.35s; }
+html.logo-anim .hero-cta .btn { animation: buoyRise 2.4s linear both, buoyBob 3.6s ease-in-out infinite; }
+html.logo-anim .hero-cta .btn:nth-child(1) { animation-delay: .6s, 3s; }
+html.logo-anim .hero-cta .btn:nth-child(2) { animation-delay: 1.25s, 3.65s; }
+html.logo-anim .hero-cta .btn:nth-child(3) { animation-delay: 1.9s, 4.3s; }
+html.logo-anim .hero-cta .btn:nth-child(4) { animation-delay: 2.55s, 4.95s; }
+/* rugózó emelkedés, enyhe túllendüléssel (mint a Zamárdi betűi); a vízvonal a helyén marad */
 @keyframes buoyRise {
-  0% { translate: 0 52px; clip-path: inset(-80% -25% 52px -25%); }
-  72% { translate: 0 -5px; clip-path: inset(-80% -25% -80% -25%); }
+  0% { translate: 0 54px; clip-path: inset(-80% -25% 54px -25%); animation-timing-function: cubic-bezier(.3,.6,.4,1); }
+  48% { translate: 0 -7px; clip-path: inset(-80% -25% -80% -25%); animation-timing-function: ease-in-out; }
+  70% { translate: 0 2.5px; clip-path: inset(-80% -25% -80% -25%); animation-timing-function: ease-in-out; }
+  86% { translate: 0 -1px; clip-path: inset(-80% -25% -80% -25%); }
   100% { translate: 0 0; clip-path: inset(-80% -25% -80% -25%); } }
-@media (prefers-reduced-motion: reduce) { .hero-cta .btn, .hero-cta .btn::after, html.logo-anim .hero-cta .btn { animation: none; } }
+/* lefolyó vízfilm a kiemelkedő bóján: a teteje lefelé húzódik, a felszínen csillan */
+.hero-cta .btn .buoy-wet { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2; opacity: 0;
+  background: linear-gradient(180deg, rgba(200,235,255,.0) 0%, rgba(170,220,248,.5) 35%, rgba(120,190,235,.55) 70%, rgba(40,120,190,.6) 100%); }
+html.logo-anim .hero-cta .btn .buoy-wet { animation: buoyWet 2.6s ease-out both; animation-delay: inherit; }
+html.logo-anim .hero-cta .btn:nth-child(1) .buoy-wet { animation-delay: .75s; } html.logo-anim .hero-cta .btn:nth-child(2) .buoy-wet { animation-delay: 1.4s; }
+html.logo-anim .hero-cta .btn:nth-child(3) .buoy-wet { animation-delay: 2.05s; } html.logo-anim .hero-cta .btn:nth-child(4) .buoy-wet { animation-delay: 2.7s; }
+@keyframes buoyWet { 0% { opacity: 1; clip-path: inset(0 0 0 0); } 100% { opacity: .2; clip-path: inset(100% 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { .hero-cta .btn, .hero-cta .btn::after, html.logo-anim .hero-cta .btn, html.logo-anim .hero-cta .btn .buoy-wet { animation: none; } }
 /* 360°-os üveggömb az apartmankártyákon (nov. 9.) */
 .apt { position: relative; }
 .apt-orb { position: absolute; z-index: 3; top: 12px; right: 12px; width: 96px; height: 96px; border-radius: 50%; display: block;
@@ -2330,10 +2340,10 @@ body.in-vr #tools, body.world-on #tools { display: none !important; }
     <div class="place">Zamárdi</div>
     <div class="hello">Isten hozott!</div>
     <div class="hero-cta">
-      <a class="btn btn-gold" href="#apartmanok"><svg><use href="#i-anchor"/></svg>Apartmanjaink</a>
-      <button type="button" class="btn btn-red" data-book=""><svg><use href="#i-cal"/></svg>Apartman foglalás</button>
-      <a class="btn btn-navy" data-tour="" href="../virtualis-seta/?honnan=kezdolap"><svg><use href="#i-360"/></svg>Virtuális séta</a>
-      <a class="btn btn-teal" data-tour-games="" href="../virtualis-seta/?honnan=kezdolap#jatekok"><svg><use href="#i-wheel"/></svg>Stégjátékok</a>
+      <a class="btn btn-gold" href="#apartmanok"><svg><use href="#i-anchor"/></svg>Apartmanjaink<i class="buoy-wet" aria-hidden="true"></i></a>
+      <button type="button" class="btn btn-red" data-book=""><svg><use href="#i-cal"/></svg>Apartman foglalás<i class="buoy-wet" aria-hidden="true"></i></button>
+      <a class="btn btn-navy" data-tour="" href="../virtualis-seta/?honnan=kezdolap"><svg><use href="#i-360"/></svg>Virtuális séta<i class="buoy-wet" aria-hidden="true"></i></a>
+      <a class="btn btn-teal" data-tour-games="" href="../virtualis-seta/?honnan=kezdolap#jatekok"><svg><use href="#i-wheel"/></svg>Stégjátékok<i class="buoy-wet" aria-hidden="true"></i></a>
     </div>
   </div>
   <a class="hero-cue" href="#apartmanok" aria-label="Görgess lejjebb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.2"/><path d="M12 7.2V20M7.5 10.5h9M5 14c.8 3.5 3.6 6 7 6s6.2-2.5 7-6"/></svg>Görgess</a>
@@ -3385,6 +3395,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     g.restore();
   }
   /* ------------------------------------------------------------ hab, permet, nyomvonal */
+  const CTA_D0 = .6, CTA_STEP = .65, CTA_DUR = 2.4, CTA_ST = [], CTA_RIP = [];   /* a bója-gombok kiemelkedése (a CSS-sel azonos ütem) */
   let foamFront = false;   /* a Zamárdi buborékai és fröccsei a logó (vitorlajel) ELŐTT látszanak (2026-12-09) */
   function foam(x, y, n, spread, vx, vy, life, size, col) {
     for (let k = 0; k < n; k++) parts.push({ fr: foamFront, x: x + (rand() - .5) * spread, y: y + (rand() - .5) * spread * .3, vx: vx + (rand() - .5) * 40, vy: vy - rand() * 60, a: 1, life: life * (.6 + rand() * .6), age: 0, r: size * (.5 + rand()), c: col || "255,255,255", grav: 160 });
@@ -4299,6 +4310,25 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
         if (px > -160 * ps) front.push(() => plane(px, py, ps, t, -1));
       }
     }
+    /* 2026-12-09: a négy bója-gomb a jelenet elején egymás után kiemelkedik a vízből, mint a Zamárdi: előbb buborékok,
+       a felszín áttörésekor csobbanás, gyűrűző hullámok, a gombról lefolyó víz cseppjei (a gombok mozgását a CSS adja, ugyanebben az ütemben) */
+    { const bts = hero.querySelectorAll(".hero-cta .btn"), hr0 = hero.getBoundingClientRect();
+      bts.forEach((el, i) => {
+        const d0 = CTA_D0 + i * CTA_STEP, u = t - d0; if (u < -.6 || u > CTA_DUR + 1.2) return;
+        const r = el.getBoundingClientRect(), tr = (getComputedStyle(el).translate || "0px 0px").split(" "), dyNow = parseFloat(tr[1] || "0") || 0;
+        const L = r.left - hr0.left, w = r.width, top = r.top - hr0.top, wy = top - dyNow + r.height - 3, sc2 = clamp(r.height / 46, .7, 1.6);
+        const st = CTA_ST[i] || (CTA_ST[i] = { splashed: false });
+        foamFront = true;
+        if (u < .1 && rand() < .55) foam(L + w * (.15 + rand() * .7), wy + 5 * sc2, 1, 3, (rand() - .5) * 10, -22, .45, (.8 + rand()) * sc2, "210,235,250");   /* buborékok */
+        if (!st.splashed && u > 0 && top < wy - 2) { st.splashed = true; foam(L + w / 2, wy, 30, w * .95, 0, -175 * sc2, .9, 1.7 * sc2, "240,248,255"); CTA_RIP.push({ x: L + w / 2, y: wy + 1, w: w * .55, age: 0, sc: sc2 }); }
+        const wet = clamp(1 - (u - .5) / 2, 0, 1);
+        if (u > .3 && wet > 0 && rand() < .45 * wet) foam(L + w * (.1 + rand() * .8), wy - 1, 1, 1, (rand() - .5) * 8, 12, .55, (.6 + rand() * .7) * sc2, "225,242,255");   /* csöpögés */
+        foamFront = false;
+      });
+      if (CTA_RIP.length) front.push(() => { for (let k = CTA_RIP.length - 1; k >= 0; k--) { const q = CTA_RIP[k]; q.age += 1 / 60; if (q.age > 2.2) { CTA_RIP.splice(k, 1); continue; }
+        for (let m = 0; m < 2; m++) { const a = q.age - m * .35; if (a <= 0) continue; const rx = q.w * .5 + a * 52 * q.sc, ry = rx * .14;
+          g.strokeStyle = `rgba(255,255,255,${.7 * (1 - a / 2.2)})`; g.lineWidth = Math.max(1, 1.3 * q.sc * (1 - a / 2.6)); g.beginPath(); g.ellipse(q.x, q.y, rx, ry, 0, 0, Math.PI * 2); g.stroke(); } } });
+    }
     /* rajzolási sorrend: víz és hajók → a logó darabjai (körvonal, majd szín) → helikopter, repülő, molinó */
     stepParts(dt);
     back.forEach((f) => f());
@@ -4429,7 +4459,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       stepParts(1 / 60); stepParts(1 / 60, true);
       if (k < 1.25) { raf = requestAnimationFrame(step); return; }
       /* újrakezdés tiszta lappal */
-      parts.length = 0; ripples.length = 0; smoke.length = 0; Object.keys(TOWST).forEach((k2) => delete TOWST[k2]);
+      parts.length = 0; ripples.length = 0; smoke.length = 0; CTA_ST.length = 0; CTA_RIP.length = 0; Object.keys(TOWST).forEach((k2) => delete TOWST[k2]);
       zam = null; ban = null; t0 = 0; lastT = 0; done = false; sinking = false;
       html.classList.remove("logo-done", "la-place", "la-hello", "la-cta", "la-sink", "la-tricolor");
       html.classList.add("logo-anim");
