@@ -3,7 +3,7 @@
  * Zephyr – VENDÉGKEZELÉS (2026-12-08, Balázs „mehet, kezdj neki” – terv: claude/vendegkezeles-terv.md)
  *  1. Befizetési napló: foglalásonként bármennyi befizetés (dátum, összeg, mód, szállásdíj/IFA) – javítható, törölhető.
  *  2. Vendég-adatlap: saját link foglalásonként, a vendég nyelvén (24 nyelv); minden vendég adatai + számlázási adatok,
- *     titkosítva tárolva, a távozás után N nappal (alapból 3) magától törölve; automatikus kiküldés és emlékeztetők.
+ *     titkosítva tárolva; törlés KÉZZEL, amikor Balázs akarja (2026-12-09: nincs automatikus törlés); automatikus kiküldés és emlékeztetők.
  *  3. Teendőlista: Ajánlat · Adatok · Előleg · Előlegszámla · VENDÉGEM · Hátralék · Végszámla.
  *  4. Árajánlat: kész levél a vendég nyelvén, „Elfogadom – adataim megadása” gombbal; kérésre az időpont lefoglalásával.
  *  A számlákat Balázs kézzel állítja ki (B út, 19:29) – az admin app minden adatot előkészít hozzájuk.
@@ -410,13 +410,7 @@ function vk_daily(&$db) {
     $s = $db['settings']; $log = array(); $t = today();
     $keep = max(1, (int) $s['adat_keep_days']);
     foreach ($db['bookings'] as $i => $b) {
-        /* törlés: a távozás után N nappal az okmányadatok (titkosított rész) törlődnek; a számlázási adat marad */
-        if (!empty($b['adat']) && $b['checkout'] < add_days($t, -$keep)) {
-            unset($db['bookings'][$i]['adat']); $db['bookings'][$i]['adat_del'] = $t;
-            $db['bookings'][$i]['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'rendszer', 'x' => 'Vendégadatok (okmányadatok) törölve – ' . $keep . ' nappal a távozás után');
-            $log[] = $b['ref'] . ': adatok törölve';
-            continue;
-        }
+        /* a vendégadatok NEM törlődnek maguktól (Balázs, 2026-12-09) – az adminban, a foglalás adatlapján kézzel törölhetők */
         /* kiküldés és emlékeztetők: visszaigazolt vagy jóváhagyott foglalás, van e-mail, még nincs adat, az érkezés a jövőben */
         if (empty($s['adat_auto']) || !empty($b['adat_at']) || empty($b['email']) || $b['checkin'] <= $t || vk_rokon($b)) { continue; }   /* rokon / ismerős: nincs vendégbejelentő lap */
         $st = eff_status($s, $b);
@@ -602,10 +596,20 @@ function vk_route($r, $method, $P) {
         $db = db_load(); require_admin($db);
         $i = find_idx($db, isset($P['id']) ? (string) $P['id'] : ''); if ($i < 0) { fail('Nincs ilyen foglalás.', 404); }
         $b = $db['bookings'][$i];
-        if (empty($b['adat']) && empty($b['bill'])) { fail(!empty($b['adat_del']) ? 'A vendégadatok ' . hu_date($b['adat_del']) . '-n törlődtek (a távozás után).' : 'A vendég még nem töltötte ki az adatlapot.'); }
+        if (empty($b['adat']) && empty($b['bill'])) { fail(!empty($b['adat_del']) ? 'A vendégadatok ' . hu_date($b['adat_del']) . '-n törölve.' : 'A vendég még nem töltötte ki az adatlapot.'); }
         $a = !empty($b['adat']) ? vk_dec($b['adat']) : array('guests' => array()); if (!is_array($a)) { fail('Az adatok nem olvashatók (titkosító kulcs).', 500); }
         out(array('ok' => true, 'guests' => $a['guests'], 'bill' => isset($b['bill']) ? $b['bill'] : null, 'at' => (int) (isset($b['adat_at']) ? $b['adat_at'] : 0), 'vendegem_hely' => vk_vendegem_hely($b['apt']),
             'vendegem_kesz' => !empty($b['vendegem_kesz']) ? (int) $b['vendegem_kesz'] : 0, 'adat_del' => !empty($b['adat_del']) ? $b['adat_del'] : ''));
+
+    case 'adatlap_torol':   /* tulajdonos: a vendégbejelentő lap utasadatainak (születési, okmányadatok) végleges törlése kézzel; a számlázási adat marad */
+        if ($method !== 'POST') { fail('POST kell.', 405); }
+        $db = db_load(); require_admin($db); $s = $db['settings'];
+        $i = find_idx($db, isset($P['id']) ? (string) $P['id'] : ''); if ($i < 0) { fail('Nincs ilyen foglalás.', 404); }
+        $b = $db['bookings'][$i]; if (empty($b['adat'])) { fail('Ennél a foglalásnál nincs törölhető vendégadat.'); }
+        unset($b['adat']); $b['adat_del'] = today(); $me = fh_me();
+        $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => $me['name'], 'x' => 'Vendégadatok (születési és okmányadatok) kézzel törölve');
+        $db['bookings'][$i] = $b; db_save($db);
+        out(array('ok' => true, 'message' => 'A vendégadatok törölve. A számlázási adatok megmaradtak.', 'booking' => public_booking($s, $b)));
 
     case 'adatlap_kuld':   /* tulajdonos: az adatlap linkjének kiküldése e-mailben (megadható másik e-mail cím és nyelv) */
         if ($method !== 'POST') { fail('POST kell.', 405); }

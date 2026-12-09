@@ -21,7 +21,7 @@ const FH_TAKARITO = array('tak', 'hiba', 'kesz', 'hull');
 /* melyik kéréshez melyik jog kell ('*' = bármely belépett felhasználó). Ami nincs a listában, ahhoz teljes (admin / tulajdonos) jog kell. */
 const FH_ROUTES = array(
     'bookings' => '*', 'me' => '*', 'logout' => '*', 'password' => '*', 'waste' => '*', 'uz' => '*', 'uz_kep' => '*',
-    'action' => 'fog', 'manual' => 'fog', 'vendeg_adat' => 'fog', 'penz' => 'fog', 'teendo' => 'fog', 'adatlap_olvas' => 'fog', 'adatlap_kuld' => 'fog', 'ajanlat' => 'fog',
+    'action' => 'fog', 'manual' => 'fog', 'vendeg_adat' => 'fog', 'penz' => 'fog', 'teendo' => 'fog', 'adatlap_olvas' => 'fog', 'adatlap_torol' => 'fog', 'adatlap_kuld' => 'fog', 'ajanlat' => 'fog',
     'rokon' => 'fog', 'rokon_uj' => 'fog', 'guest_ev_send' => 'fog', 'guest_ev_preview' => 'fog', 'uz_megj' => 'fog', 'uz_review' => 'fog',
     'waste_save' => 'hull', 'waste_sync' => 'hull', 'remind_test' => 'hull',
     'events_all' => 'prog', 'events_save' => 'prog', 'ev_feeds_save' => 'prog', 'ev_import' => 'prog',

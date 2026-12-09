@@ -1217,9 +1217,10 @@ button.uzus { cursor: pointer; } .uzus > span { flex: 1; min-width: 0; } .uzus b
         }
         case "rokon_uj": { const x = { id: Math.random().toString(16).slice(2, 10), ref: "ZR-DEMO", apt: b.apt, checkin: b.checkin, checkout: b.checkout, nights: nightsOf(b.checkin, b.checkout), adults: b.adults, children: b.children, name: b.name, phone: b.phone, email: b.email, total: +b.total || 0, tax: 0, deposit: 0, created: Date.now() / 1000, source: "manual", status: "paid", rokon: 1, label: "", admin_note: b.admin_note, log: [{ t: Date.now() / 1000, s: "paid", u: "tulajdonos", x: "Kézzel rögzítve – rokon / ismerős" }] }; D.bookings.push(x); return { ok: true, message: "Rögzítve (rokon / ismerős, bemutató).", booking: x }; }
         case "vendeg_adat": { const x = D.bookings.find((y) => y.id === b.id); ["name", "phone", "email", "lang", "adults", "children", "total", "tax", "deposit", "source", "special"].forEach((k) => { if (k in b) x[k] = b[k]; }); if (x.rokon) { x.tax = 0; x.deposit = 0; } return { ok: true, message: "Elmentve (bemutató).", booking: x }; }
+        case "adatlap_torol": { const x = D.bookings.find((y) => y.id === b.id); x.adat_ok = 0; x.adat_del = D.today; x.adat_n = 0; return { ok: true, message: "A vendégadatok törölve (bemutató).", booking: x }; }
         case "adatlap_olvas": {
           const x = D.bookings.find((y) => y.id === b.id); if (!x.adat_ok && !x.bill) throw new Error("A vendég még nem töltötte ki az adatlapot.");
-          if (!x.adat_ok) return { ok: true, at: Date.now() / 1000 - 86400, vendegem_hely: x.vendegem_hely, bill: x.bill, guests: [], vendegem_kesz: x.vendegem_kesz || 0, adat_del: "" };
+          if (!x.adat_ok) return { ok: true, at: Date.now() / 1000 - 86400, vendegem_hely: x.vendegem_hely, bill: x.bill, guests: [], vendegem_kesz: x.vendegem_kesz || 0, adat_del: x.adat_del || "" };
           const nm = x.name.split(" ");
           return { ok: true, at: Date.now() / 1000 - 86400 * 2, vendegem_hely: x.vendegem_hely, bill: x.bill, vendegem_kesz: 0, adat_del: "",
             guests: [{ name: x.name, bplace: "Budapest", bdate: "1984-03-12", nat: "Magyarország", nat_cc: "HU", country_cc: "HU", country: "Magyarország", zip: "1111", city: "Budapest", addr: "Minta utca 12.", doctype: "id", docno: "123456AB", child: 0 },
@@ -1849,6 +1850,10 @@ button.uzus { cursor: pointer; } .uzus > span { flex: 1; min-width: 0; } .uzus b
         const gn = e.target.closest("[data-gnote]"); if (gn) return run(async () => { await uzSave("uz_megj", { k: gn.dataset.gnote, text: $("#gnote", el).value }); });
         const dtb = e.target.closest("[data-dt]");
         if (dtb) return adatExport(b, J, dtb.dataset.dt);
+        if (e.target.closest("[data-adel]")) {
+          if (!(await confirmSheet("Vendégadatok törlése", `<b>${esc(who(b))}</b> vendégbejelentő lapjáról véglegesen törlődnek az utasok születési és okmányadatai. <b>Nem vonható vissza.</b><br>A számlázási adatok megmaradnak.`, "Végleges törlés", "bad"))) return;
+          return run(async () => { await vkSave("adatlap_torol", { id: b.id }); reopen(); });
+        }
         if (e.target.closest("[data-gev]")) return run(async () => { const j = await api("guest_ev_send", { id: b.id }); toast(j.message, !j.ok); close(); await loadAll(); render(); });
         const td = e.target.closest("[data-td]");
         if (td) return run(async () => { await vkSave("teendo", { id: b.id, k: td.dataset.td, v: +td.dataset.v }); reopen(); });
@@ -2327,12 +2332,12 @@ button.uzus { cursor: pointer; } .uzus > span { flex: 1; min-width: 0; } .uzus b
     return S2.map(([t, r]) => [t, r.filter((x) => x[1] !== "" && x[1] != null)]).filter((x) => x[1].length);
   }
   function adatHtml(b, j, vals) {
-    const kept = S().adat_keep_days || 3;
     let h = j.vendegem_kesz ? `<div class="ifa ok">A vendég nyilatkozata szerint a VENDÉGEM online regisztrációt már kitöltötte (${esc(new Date(j.vendegem_kesz * 1000).toLocaleDateString("hu-HU"))}), ezért csak a számlázási adatait adta meg. Nézd meg a VENDÉGEM-ben, hogy ott van-e.</div>` : "";
     h += adatSections(b, j).slice(2).map(([t, r]) => `<div class="vsub">${esc(t)}</div>${cpRows(r, vals)}`).join("");
-    if (!(j.guests || []).length && j.adat_del) h += `<div class="mut sm" style="margin-top:8px">Az utasok okmányadatai ${esc(huS(j.adat_del))}-n törlődtek (${kept} nappal a távozás után).</div>`;
-    if (j.at) h += `<div class="mut xs" style="margin-top:8px">Kitöltve: ${esc(new Date(j.at * 1000).toLocaleString("hu-HU", { dateStyle: "short", timeStyle: "short" }))}${(j.guests || []).length ? ` · az okmányadatok ${kept} nappal a távozás után magától törlődnek` : ""}</div>`;
+    if (!(j.guests || []).length && j.adat_del) h += `<div class="mut sm" style="margin-top:8px">Az utasok születési és okmányadatai ${esc(huS(j.adat_del))}-n törölve. A számlázási adatok megmaradtak.</div>`;
+    if (j.at) h += `<div class="mut xs" style="margin-top:8px">Kitöltve: ${esc(new Date(j.at * 1000).toLocaleString("hu-HU", { dateStyle: "short", timeStyle: "short" }))}</div>`;
     h += `<div class="big-acts" style="margin-top:8px"><a class="btn line" href="https://vendegem.hu/" target="_blank" rel="noopener">${ico("link")}VENDÉGEM megnyitása</a><button type="button" class="btn ${(b.todo || {}).vendegem ? "line" : "ok"}" data-td="vendegem" data-v="${(b.todo || {}).vendegem ? 0 : 1}">${ico("check")}${(b.todo || {}).vendegem ? "VENDÉGEM ✓ (levétel)" : "Felvettem a VENDÉGEM-be"}</button></div>`;
+    if ((j.guests || []).length) h += `<div class="big-acts" style="margin-top:6px"><button type="button" class="btn line" data-adel="1" style="color:#a3261e">${ico("x")}Vendégadatok törlése</button></div><div class="mut xs" style="margin-top:4px">A vendégadatok nem törlődnek maguktól – akkor törlöd őket, amikor akarod. A számlázási adatok megmaradnak.</div>`;
     return h;
   }
   /* nyomtatás / mentés fájlba / továbbítás – az egész adatlap */
