@@ -31,8 +31,8 @@
 @font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:700;src:url(fonts/manrope-latin-700-normal.woff2) format('woff2');unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
 @font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:800;src:url(fonts/manrope-latin-ext-800-normal.woff2) format('woff2');unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}
 @font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:800;src:url(fonts/manrope-latin-800-normal.woff2) format('woff2');unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
-@font-face{font-family:'Exo 2';font-style:italic;font-display:swap;font-weight:900;src:url(fonts/exo-2-latin-ext-900-italic.woff2) format('woff2');unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
-@font-face{font-family:'Exo 2';font-style:italic;font-display:swap;font-weight:900;src:url(fonts/exo-2-latin-900-italic.woff2) format('woff2');unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'Exo 2';font-style:normal;font-display:swap;font-weight:900;src:url(fonts/exo-2-latin-ext-900-normal.woff2) format('woff2');unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Exo 2';font-style:normal;font-display:swap;font-weight:900;src:url(fonts/exo-2-latin-900-normal.woff2) format('woff2');unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
 </style>
 <style>
 /* Layout: hajónapló-szerű, egymás alatti „fedélzetek” – sötét tengerkék és vitorlavászon sávok váltják egymást, köztük hajókötél-elválasztók.
@@ -926,7 +926,9 @@ html.logo-js .hero h1.hero-logo { translate: 0 -46px; }
   .hero-in { justify-items: center; text-align: center; }
   .hero h1.hero-logo { margin-left: auto; margin-right: auto; }
   .hero .place { justify-self: start; font-size: clamp(19px, 3vw, 34px); }   /* gépen kicsit kisebb Zamárdi (40 → 34 képpont, 2026-12-09) */
-  .hero .place { font-family: 'Exo 2', var(--display); font-weight: 900; font-style: italic; letter-spacing: .2em; }   /* a logó APARTMAN feliratához hasonló, dőlt, vastag, széles betű (2026-12-09) */
+  .hero .place { font-family: 'Exo 2', var(--display); font-weight: 900; font-style: normal; letter-spacing: .2em; }   /* a logó APARTMAN feliratához hasonló vastag, széles betű (2026-12-09) */
+  html .hero .place, html.logo-anim .hero .place { transform: skewX(-28deg); }   /* pontosan úgy dől, mint az APARTMAN (28°) */
+  html.logo-anim.la-sink .hero .place { transform: translateY(70px) skewX(-28deg); }
   .hero .hello { justify-self: center; }
   .hero-cta { justify-content: center; justify-self: center; }
 }
@@ -3122,7 +3124,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   const host = document.getElementById("heroLogo"), cv = document.getElementById("heroLogoFx");
   if (!host || !cv) return;
   const hero = host.closest(".hero"); let g = cv.getContext("2d");
-  const P = {"W":1625,"H":558,"oy":716,"p":[{"n":"red","x":0,"y":128,"w":409,"h":375,"ax":0,"ay":0},{"n":"sail","x":197,"y":0,"w":165,"h":244,"ax":411,"ay":0},{"n":"Z","x":252,"y":145,"w":338,"h":280,"ax":578,"ay":0},{"n":"E","x":468,"y":196,"w":332,"h":234,"ax":918,"ay":0},{"n":"P","x":671,"y":196,"w":318,"h":234,"ax":1252,"ay":0},{"n":"wave","x":690,"y":469,"w":915,"h":103,"ax":0,"ay":377},{"n":"H","x":886,"y":196,"w":289,"h":234,"ax":917,"ay":377},{"n":"Y","x":1118,"y":196,"w":325,"h":234,"ax":1208,"ay":377},{"n":"R","x":1316,"y":196,"w":323,"h":234,"ax":1535,"ay":377},{"n":"ap_a1","x":754,"y":411,"w":109,"h":101,"ax":1860,"ay":377},{"n":"ap_p","x":853,"y":411,"w":112,"h":101,"ax":0,"ay":613},{"n":"ap_a2","x":939,"y":411,"w":109,"h":101,"ax":114,"ay":613},{"n":"ap_r","x":1038,"y":411,"w":117,"h":101,"ax":225,"ay":613},{"n":"ap_t","x":1146,"y":411,"w":103,"h":101,"ax":344,"ay":613},{"n":"ap_m","x":1217,"y":411,"w":144,"h":101,"ax":449,"ay":613},{"n":"ap_a3","x":1329,"y":411,"w":110,"h":101,"ax":595,"ay":613},{"n":"ap_n","x":1429,"y":411,"w":126,"h":101,"ax":707,"ay":613}]};
+  const P = {"W":1625,"H":558,"oy":716,"p":[{"n":"red","x":-16,"y":128,"w":425,"h":375,"ax":2048,"ay":0},{"n":"sail","x":197,"y":-16,"w":165,"h":260,"ax":2048,"ay":400},{"n":"Z","x":252,"y":145,"w":338,"h":280,"ax":578,"ay":0},{"n":"E","x":468,"y":196,"w":332,"h":234,"ax":918,"ay":0},{"n":"P","x":671,"y":196,"w":318,"h":234,"ax":1252,"ay":0},{"n":"wave","x":690,"y":469,"w":915,"h":103,"ax":0,"ay":377},{"n":"H","x":886,"y":196,"w":289,"h":234,"ax":917,"ay":377},{"n":"Y","x":1118,"y":196,"w":325,"h":234,"ax":1208,"ay":377},{"n":"R","x":1316,"y":196,"w":323,"h":234,"ax":1535,"ay":377},{"n":"ap_a1","x":754,"y":411,"w":109,"h":101,"ax":1860,"ay":377},{"n":"ap_p","x":853,"y":411,"w":112,"h":101,"ax":0,"ay":613},{"n":"ap_a2","x":939,"y":411,"w":109,"h":101,"ax":114,"ay":613},{"n":"ap_r","x":1038,"y":411,"w":117,"h":101,"ax":225,"ay":613},{"n":"ap_t","x":1146,"y":411,"w":103,"h":101,"ax":344,"ay":613},{"n":"ap_m","x":1217,"y":411,"w":144,"h":101,"ax":449,"ay":613},{"n":"ap_a3","x":1329,"y":411,"w":110,"h":101,"ax":595,"ay":613},{"n":"ap_n","x":1429,"y":411,"w":126,"h":101,"ax":707,"ay":613}]};
   const LW = 1640, LH = 575;                            /* a logó koordináta-kerete (a darabok körvonallal együtt) */
   const BY = { Z: 420, E: 415, P: 415, H: 415, Y: 415, R: 415 };   /* a betűk alapvonala a logóban (a vízvonal) */
   const AP_BASE = 498, WAVE_Y = 520;
@@ -3130,7 +3132,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   /* a tulajdonos kérése: a ZEPHYR (a vitorlajellel együtt) kicsit feljebb, az APARTMAN kicsit lejjebb – ne érjenek össze a betűk */
   const OFF = { red: -18, sail: -18, Z: -18, E: -18, P: -18, H: -18, Y: -18, R: -18, ap_a1: 22, ap_p: 22, ap_a2: 22, ap_r: 22, ap_t: 22, ap_m: 22, ap_a3: 22, ap_n: 22 };
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const atlas = new Image(); atlas.decoding = "async"; atlas.src = "img/zephyr-logo-parts.png";
+  const atlas = new Image(); atlas.decoding = "async"; atlas.src = "img/zephyr-logo-parts.png?v=20261209";
   let W = 0, H = 0, dpr = 1, box = { x: 0, y: 0, s: 1 }, t0 = 0, done = false, raf = 0, started = false, lastT = 0, glintAt = 0;
   const parts = [];    /* foam / spray részecskék */
   /* ------------------------------------------------------------ méretezés: a logó ott áll, ahol a h1 helye van */
@@ -3935,6 +3937,9 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   /* ------------------------------------------------------------ „Zamárdi”: a DOM-felirat betűi pontosan a helyükön, vásznon */
   let zam = null;
   const ripples = [];
+  /* gépen a Zamárdi ugyanúgy dől, mint a logó APARTMAN felirata (28°); a dőlés a betűk alapvonala körül történik */
+  const ZSK = () => (innerWidth > 700 ? Math.tan(28 * Math.PI / 180) : 0);
+  const unSkewL = (rb, base) => rb.left + ZSK() * (rb.bottom - base);   /* a ferdített betűdoboz bal széléből az eredeti */
   function zamSetup() {
     const el = hero.querySelector(".place"); if (!el) return null;
     const node = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()); if (!node) return null;
@@ -3947,13 +3952,15 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       const ch = txt[i]; if (!ch.trim()) continue;
       const r = document.createRange(); r.setStart(node, i); r.setEnd(node, i + 1); const bb = r.getBoundingClientRect();
       const up = cs.textTransform === "uppercase" ? ch.toLocaleUpperCase("hu") : ch;
-      L.push({ t: up, x: bb.left - hr.left, base: bb.top - hr.top + (bb.height - (asc + desc)) / 2 + asc, w: g.measureText(up).width, seed: i * 1.7, splashed: false });
+      const bAbs = bb.top + (bb.height - (asc + desc)) / 2 + asc;
+      L.push({ t: up, x: unSkewL(bb, bAbs) - hr.left, base: bAbs - hr.top, w: g.measureText(up).width, seed: i * 1.7, splashed: false });
     }
     if (!L.length) return null;
     const pad = Math.ceil(fs * .25);
-    L.forEach((l) => { l.c = document.createElement("canvas"); l.cw = l.w + pad * 2; l.ch = asc + desc + pad * 2; l.c.width = Math.ceil(l.cw * dpr); l.c.height = Math.ceil(l.ch * dpr); });
+    const sk = ZSK();
+    L.forEach((l) => { l.c = document.createElement("canvas"); l.cw = l.w + pad * 2 + sk * (pad + asc); l.ch = asc + desc + pad * 2; l.c.width = Math.ceil(l.cw * dpr); l.c.height = Math.ceil(l.ch * dpr); });
     const wy = Math.max(...L.map((l) => l.base)) + desc * .12;
-    return { el, font, fs, asc, desc, pad, L, color: cs.color, wy, x0: L[0].x - fs * .5, x1: L[L.length - 1].x + L[L.length - 1].w + fs * .5, sc: clamp(fs / 24, .6, 1.8) };
+    return { el, font, fs, asc, desc, pad, sk, L, color: cs.color, wy, x0: L[0].x - fs * .5, x1: L[L.length - 1].x + L[L.length - 1].w + fs * .5, sc: clamp(fs / 24, .6, 1.8) };
   }
   function zamFrame(z, pt, t, back, front) {
     const ST = .42, D = 2.6, n = z.L.length, endT = (n - 1) * ST + D + 1.8;
@@ -3983,6 +3990,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       if (wet > 0 && wet < .95 && rand() < .35 * wet) foam(l.x + rand() * l.w, l.base + dy - rand() * z.asc * .2, 1, 1, (rand() - .5) * 8, 10, .6, (.6 + rand() * .7) * z.sc, "225,242,255");
       front.push(() => {
         const o = l.c.getContext("2d"); o.setTransform(dpr, 0, 0, dpr, 0, 0); o.clearRect(0, 0, l.cw, l.ch);
+        if (z.sk) o.setTransform(dpr, 0, -z.sk * dpr, dpr, z.sk * dpr * (z.pad + z.asc), 0);   /* dőlés az alapvonal körül, mint a lapon */
         o.font = z.font; o.textBaseline = "alphabetic"; o.fillStyle = z.color; o.fillText(l.t, z.pad, z.pad + z.asc);
         if (wet > 0) {
           o.globalCompositeOperation = "source-atop";
@@ -4189,14 +4197,29 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     const el = hero.querySelector(".place"); if (!el || !box.s) return;
     const r = el.getBoundingClientRect(), hr = hero.getBoundingClientRect(), cs = getComputedStyle(el), fs = parseFloat(cs.fontSize);
     const node = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()); if (!node) return;
-    const rg = document.createRange(); rg.setStart(node, 0); rg.setEnd(node, 1); const bb = rg.getBoundingClientRect();
+    const rg = document.createRange(); rg.setStart(node, 0); rg.setEnd(node, 1); let bb = rg.getBoundingClientRect();
     g.save(); g.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`; const m = g.measureText("Z"); g.restore();
     const asc = m.fontBoundingBoxAscent || fs * .82, desc = m.fontBoundingBoxDescent || fs * .22, cap = m.actualBoundingBoxAscent || fs * .7;
+    { const bAbs = bb.top + (bb.height - (asc + desc)) / 2 + asc, org = ZSK() ? `0px ${(bAbs - r.top).toFixed(1)}px` : "";
+      if (el.style.transformOrigin !== org) { el.style.transformOrigin = org; bb = rg.getBoundingClientRect(); } }
+    const bBase = bb.top + (bb.height - (asc + desc)) / 2 + asc;
     const capTop0 = bb.top - hr.top - zTy + (bb.height - (asc + desc)) / 2 + asc - cap;      /* eltolás nélkül */
-    const left0 = bb.left - hr.left - zTx;
+    const left0 = unSkewL(bb, bBase) - hr.left - zTx;
     const zBot = 416 + OFF.Z, aTop = 425 + OFF.ap_a1, aBot = 498 + OFF.ap_a1;               /* a logó betűinek széle (logó-egységben) */
-    const ty = L2Y(aBot + (aTop - zBot)), tx = L2X(piece.red.x + 4);
-    const nx = Math.round(tx - left0), ny = Math.round(ty - capTop0) - (innerWidth > 700 ? 30 : 0);   /* gépen a Zamárdi kicsit feljebb, a repülő molinója ne érjen bele (2026-12-09) */
+    const ty = L2Y(aBot + (aTop - zBot)), tx = L2X(4);   /* a vitorlajel legalsó (bal) sarka */
+    /* gépen (2026-12-09, a tulajdonos kérése): a Zamárdi a vitorlajel legalsó sarkánál kezdődik, és ott ér véget, ahol a ZEPHYR
+       Z és E betűje közötti ferde rés vonala lefelé meghosszabbítva metszi – a betűközt ehhez igazítjuk */
+    if (innerWidth > 700 && piece.E) {
+      const txt = node.textContent.trim(), n = [...txt].length;
+      g.save(); g.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`; const w0 = g.measureText(cs.textTransform === "uppercase" ? txt.toLocaleUpperCase("hu") : txt).width; g.restore();
+      const eL = L2X(piece.E.x) - 2, eB = L2Y(zBot), zMid = ty - 20 + cap * .5, target = eL - .54 * (zMid - eB);
+      /* a betűméretet úgy választjuk, hogy 0,12 em betűközzel pontosan a vonalig érjen (a következő képkockán már ezzel mérünk) */
+      const per = w0 / fs + .12 * (n - 1) + ZSK() * (cap / fs) * .5;
+      const nfs = Math.max(14, Math.min(40, (target - tx) / per)), fsTxt = nfs.toFixed(1) + "px";
+      if (Math.abs(nfs - fs) > .4 && el.style.fontSize !== fsTxt) el.style.fontSize = fsTxt;
+      if (el.style.letterSpacing !== ".12em") el.style.letterSpacing = ".12em";
+    } else { if (el.style.letterSpacing) el.style.letterSpacing = ""; if (el.style.fontSize) el.style.fontSize = ""; }
+    const nx = Math.round(tx - left0), ny = Math.round(ty - capTop0) - (innerWidth > 700 ? 20 : 0);   /* gépen a Zamárdi kicsit feljebb, a repülő molinója ne érjen bele (2026-12-09) */
     if (nx === zTx && ny === zTy) return;
     zTx = nx; zTy = ny; el.style.translate = `${zTx}px ${zTy}px`;
     /* telefonon az „Isten hozott!” és a gombok is felzárkóznak (különben nagy üres sáv maradna a Zamárdi alatt) */
