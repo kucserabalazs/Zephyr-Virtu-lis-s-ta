@@ -931,6 +931,14 @@ html.logo-js .hero h1.hero-logo { translate: 0 -46px; }
   html.logo-anim.la-sink .hero .place { transform: translateY(70px) skewX(-28deg); }
   .hero .hello { justify-self: center; }
   .hero-cta { justify-content: center; justify-self: center; }
+  /* magas képernyőn se csússzon le a csoport (2026-12-09): a tartalom kitölti a jelenetet, a logó–Zamárdi–Isten hozott! csoport
+     a helikopter helye és a gombok között középen áll, a gombok lent maradnak a „Görgess” fölött */
+  html.logo-js .hero { align-items: stretch; }
+  html.logo-js .hero-in { display: flex; flex-direction: column; align-items: center; }
+  html.logo-js .hero-in > * { flex: 0 0 auto; }
+  html.logo-js .hero h1.hero-logo { margin-top: auto; }
+  html.logo-js .hero .place { align-self: flex-start; }
+  html.logo-js .hero-cta { margin-top: auto !important; padding-top: 44px; }
 }
 html.logo-anim.la-sink .hero .place, html.logo-anim.la-sink .hero .hello { transition: transform 2.2s cubic-bezier(.5,0,.8,.4), opacity 1.8s ease-in; transform: translateY(70px); opacity: 0; animation: none; }
 /* 360°-os üveggömb az apartmankártyákon (nov. 9.) */
