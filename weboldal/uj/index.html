@@ -910,10 +910,6 @@ html.logo-anim .hero .hello { animation: none; opacity: 0; transform: none; tran
   clip-path: inset(-20% 100% -20% 0); transition: clip-path 2.2s cubic-bezier(.45,.05,.25,1); }
 html.la-tricolor .hero .hello::after { clip-path: inset(-20% -5% -20% 0); }
 html.la-hello .hero .hello::after { clip-path: inset(-20% -5% -20% 0); transition: none; }   /* a lap felirata is rögtön nemzeti színű, nem utólag színeződik át */
-.hero .hello::before { content: ""; position: absolute; top: -10%; bottom: -10%; left: 0; width: 18%; pointer-events: none; z-index: 1; opacity: 0;
-  background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,245,210,.65), rgba(255,255,255,0)); mix-blend-mode: screen; }
-html.la-tricolor .hero .hello::before { animation: tricolorGlint 2.2s cubic-bezier(.45,.05,.25,1) forwards; }
-@keyframes tricolorGlint { 0% { left: -18%; opacity: 1; } 90% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
 html.logo-js .hero-cta { animation: none; opacity: 1; transform: none; margin-top: 44px; }   /* a négy gomb az animáció alatt is végig látható (a tulajdonos kérése) */
 @media (max-width: 700px) { .hero h1.hero-logo { width: 84vw; margin-left: -1vw; } }
 @media (min-width: 701px) { html.logo-js .hero-in { padding-top: 182px; } }   /* hely a helikopternek a logó fölött */
@@ -936,9 +932,14 @@ html.logo-js .hero h1.hero-logo { translate: 0 -46px; }
   html.logo-js .hero { align-items: stretch; }
   html.logo-js .hero-in { display: flex; flex-direction: column; align-items: center; }
   html.logo-js .hero-in > * { flex: 0 0 auto; }
-  html.logo-js .hero h1.hero-logo { margin-top: auto; }
   html.logo-js .hero .place { align-self: flex-start; }
-  html.logo-js .hero-cta { margin-top: auto !important; padding-top: 44px; }
+  /* magas képernyőn nagyobb jelenet (2026-12-09): a logó és az „Isten hozott!” a képernyő magasságával nő (1400×854-ig változatlan),
+     a csoport a szabad hely felső harmadában áll, a gombok lent a „Görgess” fölött */
+  .hero h1.hero-logo { width: max(min(620px, 78vw), min(calc((100vh - 300px) * 1.03), 65vw)); }
+  .hero .hello { font-size: max(clamp(46px, 7.5vw, 96px), min(calc((100vh - 300px) * .16), 10vw)); }
+  html.logo-js .hero-in { padding-top: max(182px, calc((100vh - 300px) * .26)); }
+  html.logo-js .hero-in::before { content: ""; flex: 1 1 0; }
+  html.logo-js .hero-cta { margin-top: 0 !important; padding-top: 44px; flex: 2 1 auto; align-content: flex-end; align-items: flex-end; }
 }
 html.logo-anim.la-sink .hero .place, html.logo-anim.la-sink .hero .hello { transition: transform 2.2s cubic-bezier(.5,0,.8,.4), opacity 1.8s ease-in; transform: translateY(70px); opacity: 0; animation: none; }
 /* 360°-os üveggömb az apartmankártyákon (nov. 9.) */
@@ -3880,13 +3881,14 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     });
     /* nemzeti színű felirat (a lap „Isten hozott!” feliratával azonos színek): már így folyik le a zászlóról (a tulajdonos kérése, 2026-12-09) */
     const tri = mk((o) => {
-      o.font = font; o.textBaseline = "alphabetic"; o.lineJoin = "round";
-      o.shadowColor = "rgba(0,0,0,.55)"; o.shadowBlur = 14; o.shadowOffsetY = 4;
-      o.strokeStyle = "rgba(212,169,60,.95)"; o.lineWidth = Math.max(2, fs * .03); o.strokeText(text, pad, tyText);
-      o.shadowColor = "transparent";
-      const tg = o.createLinearGradient(0, tyText - aa, 0, tyText + ad);
+      /* pontosan a lap „Isten hozott!” felirata: a színátmenet a sor dobozára feszül, fehér és arany szegélyfény, sötét árnyék (2026-12-09) */
+      o.font = font; o.textBaseline = "alphabetic";
+      const top = tyText - fa - (fs - (fa + fd)) / 2;
+      const tg = o.createLinearGradient(0, top, 0, top + fs);
       [[0, "#ef4655"], [.36, "#ce2939"], [.495, "#a81d2c"], [.5, "#ffffff"], [.615, "#f3f1ea"], [.62, "#5b8c66"], [.76, "#477050"], [1, "#2f5236"]].forEach(([k, c]) => tg.addColorStop(k, c));
-      o.fillStyle = tg; o.fillText(text, pad, tyText);
+      const pass = (col, blur, oy) => { o.shadowColor = col; o.shadowBlur = blur * dpr; o.shadowOffsetX = 0; o.shadowOffsetY = oy * dpr; o.fillStyle = tg; o.fillText(text, pad, tyText); };
+      pass("rgba(0,0,0,.5)", 24, 4); pass("rgba(0,0,0,.55)", 14, 4); pass("rgba(212,169,60,.95)", 1.5, 0); pass("rgba(255,255,255,.9)", 1, 0);
+      o.shadowColor = "transparent"; o.fillStyle = tg; o.fillText(text, pad, tyText);
     });
     return { el, w, h, pad, band, cloth, navy: txt(NAVY), white: tri, tx: left - pad, ty: base - tyText };
   }
@@ -3941,8 +3943,6 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       if (whiteK > 0) { g.globalAlpha = whiteK; g.drawImage(b.white, sx, 0, ssw, b.white.height, x + i * sw, y + dy, sw + .6, b.h); }
     }
     g.globalAlpha = 1;
-    /* fényvillanás végig a feliraton, amikor elválik a zászlótól */
-    if (r < .9) { const gx = x + b.w * (r / .9); const lg = g.createLinearGradient(gx - 40, 0, gx + 40, 0); lg.addColorStop(0, "rgba(255,240,200,0)"); lg.addColorStop(.5, "rgba(255,240,200,.35)"); lg.addColorStop(1, "rgba(255,240,200,0)"); g.fillStyle = lg; g.fillRect(gx - 40, y + b.h * .25, 80, b.h * .5); }
   }
   /* ------------------------------------------------------------ „Zamárdi”: a DOM-felirat betűi pontosan a helyükön, vásznon */
   let zam = null;
@@ -4225,7 +4225,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       const eL = L2X(piece.E.x) - 2, eB = L2Y(zBot), zMid = ty - 20 + cap * .5, target = eL - .54 * (zMid - eB);
       /* a betűméretet úgy választjuk, hogy 0,12 em betűközzel pontosan a vonalig érjen (a következő képkockán már ezzel mérünk) */
       const per = w0 / fs + .12 * (n - 1) + ZSK() * (cap / fs) * .5;
-      const nfs = Math.max(14, Math.min(40, (target - tx) / per)), fsTxt = nfs.toFixed(1) + "px";
+      const nfs = Math.max(14, Math.min(80, (target - tx) / per)), fsTxt = nfs.toFixed(1) + "px";
       if (Math.abs(nfs - fs) > .4 && el.style.fontSize !== fsTxt) el.style.fontSize = fsTxt;
       if (el.style.letterSpacing !== ".12em") el.style.letterSpacing = ".12em";
     } else { if (el.style.letterSpacing) el.style.letterSpacing = ""; if (el.style.fontSize) el.style.fontSize = ""; }
