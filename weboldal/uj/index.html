@@ -896,7 +896,8 @@ html.la-tricolor .hero .hello::before { animation: tricolorGlint 2.2s cubic-bezi
 html.logo-js .hero-cta { animation: none; opacity: 1; transform: none; margin-top: 44px; }   /* a négy gomb az animáció alatt is végig látható (a tulajdonos kérése) */
 @media (max-width: 700px) { .hero h1.hero-logo { width: 84vw; margin-left: -1vw; } }
 @media (min-width: 701px) { html.logo-js .hero-in { padding-top: 182px; } }   /* hely a helikopternek a logó fölött */
-html.logo-js .hero h1.hero-logo { translate: 0 -46px; }   /* a logó és a Zamárdi feljebb; az „Isten hozott!” a helyén marad */
+html.logo-js .hero h1.hero-logo { translate: 0 -46px; }
+@media (min-width: 701px) { html.logo-js .hero h1.hero-logo { translate: 0 -16px; } }   /* gépen a logó 30 képponttal lejjebb, hogy a helikopter ne érjen a menübe (2026-12-09) */   /* a logó és a Zamárdi feljebb; az „Isten hozott!” a helyén marad */
 @media (max-width: 700px) { html.logo-js .hero h1.hero-logo { translate: 0 0; width: 76vw; margin: 0 0 4px 0; } html.logo-js .hero { align-items: stretch; } html.logo-js .hero-in { padding-top: 138px; display: flex; flex-direction: column; justify-content: flex-start; } html.logo-js .hero-in > * { flex: 0 0 auto; } html.logo-js .hero-cta { margin-top: auto !important; padding-top: 28px; } .hero-scene .sc-txt { display: none; } .hero .place { font-size: 19px; } .hero .hello { margin-top: 14px; } }   /* telefon: a logó a fejléc alatt, a jelenet-felirat nem takarja */
 /* gépen (2026-12-09, a tulajdonos leírása): a logó a lap közepén, a Zamárdi alatta a vitorlajel szélétől (a JS igazítja),
    az „Isten hozott!” középen a Zamárdi és a gombok között, a gombok középen */
