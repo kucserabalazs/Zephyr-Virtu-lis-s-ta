@@ -134,7 +134,8 @@ function uz_review_mail($db, $b) {
 
 function uz_out($db, $msg = '') {
     $u = uz_data($db);
-    out(array('ok' => true, 'message' => $msg, 'uz' => array('hibak' => array_values($u['hibak']), 'keszlet' => array_values($u['keszlet']), 'hiany' => (object) array_map(function ($m) { return (object) $m; }, $u['hiany']), 'shop' => uz_shop($u), 'notes' => (object) $u['notes'], 'review' => (object) $u['review'], 'beall' => $u['beall'], 'backup_at' => (int) $u['backup_at']), 'backups' => uz_backups()));
+    if (fh_limited()) { $u['notes'] = array(); $u['review'] = array(); $u['beall'] = array('jutalek' => array(), 'tak_nev' => '', 'tak_tel' => '', 'tak_email' => '', 'google' => '', 'reggeli_on' => 0, 'mentes_on' => 0); $GLOBALS['FH_NOBK'] = 1; }   /* korlátozott felhasználó: vendégjegyzet, beállítás, mentéslista nem megy ki */
+    out(array('ok' => true, 'message' => $msg, 'uz' => array('hibak' => array_values($u['hibak']), 'keszlet' => array_values($u['keszlet']), 'hiany' => (object) array_map(function ($m) { return (object) $m; }, $u['hiany']), 'shop' => uz_shop($u), 'notes' => (object) $u['notes'], 'review' => (object) $u['review'], 'beall' => $u['beall'], 'backup_at' => (int) $u['backup_at']), 'backups' => empty($GLOBALS['FH_NOBK']) ? uz_backups() : array()));
 }
 function uz_find($list, $id) { foreach ($list as $i => $x) { if ($x['id'] === $id) { return $i; } } fail('Nincs ilyen tétel.', 404); }
 

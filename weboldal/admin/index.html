@@ -766,6 +766,12 @@ html.xl main[data-view="stat"] > .vsec.vs-rk { grid-column: 1 / -1; }
 input, select, textarea { color: #14202a; }
 .uznp input { background: #fff; color: #0b2f5e; font-weight: 800; font-size: 16px; width: 130px; border-color: #c9a25a; }
 .uznp input::placeholder { color: #8a94a0; font-weight: 600; }
+/* ---------- felhasználók, jogosultságok (2026-12-09) ---------- */
+html.nofog [data-na], html.nofog #fab, html.nofog .mn-acts { display: none !important; }
+.uzus { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 12px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); }
+button.uzus { cursor: pointer; } .uzus > span { flex: 1; min-width: 0; } .uzus b { display: block; color: var(--sea); font-size: 15.5px; } .uzus small { display: block; color: var(--mut); font-size: 13px; overflow-wrap: anywhere; }
+#usBox { display: grid; gap: 8px; }
+.uzpm { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); column-gap: 14px; margin: 4px 0 6px; } .uzpm .sw { padding: 7px 0; } .uzpm input:disabled { opacity: .55; }
 </style>
 </head>
 <body>
@@ -942,7 +948,7 @@ input, select, textarea { color: #14202a; }
     try {
       const res = await fetch(API + r, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json", "X-Zephyr-Token": A.tok }, body: body ? JSON.stringify(body) : undefined, cache: "no-store" });
       let j = null; try { j = await res.json(); } catch (e) { throw Object.assign(new Error("A szerver nem válaszolt megfelelően. (Csak a tárhelyen, PHP-val működik.)"), { offline: true }); }
-      if (res.status === 401 && r !== "login") { logout(true); throw new Error(j.message || "Lejárt a belépés."); }
+      if (res.status === 401 && !["login", "jelszo_uj", "jelszo_kod"].includes(r)) { logout(true); throw new Error(j.message || "Lejárt a belépés."); }
       if (!res.ok) throw new Error(j.message || "Hiba történt.");
       return j;
     } catch (e) {
@@ -955,7 +961,9 @@ input, select, textarea { color: #14202a; }
   async function run(fn) { try { return await fn(); } catch (e) { toast(e.message, true); } }
 
   async function loadAll() {
-    const [d, w, p, k, u] = await Promise.all([api("bookings"), api("waste").catch(() => null), api("fizetesek").catch(() => null), api("koltseg").catch(() => null), api("uz").catch(() => null)]);
+    if (!A.demo && !A.me) { const j = await api("me"); A.me = j.user || null; }
+    const no = Promise.resolve(null);
+    const [d, w, p, k, u] = await Promise.all([api("bookings"), api("waste").catch(() => null), can("fiz") ? api("fizetesek").catch(() => null) : no, can("kolt") ? api("koltseg").catch(() => null) : no, api("uz").catch(() => null)]);
     A.data = d; A.waste = w; if (p && p.payments) A.pay = p; if (k && k.items) A.kolt = k; if (u && u.uz) { A.uz = u.uz; A.backups = u.backups || []; }
     if (!A.day) A.day = d.today;
     if (!A.month) A.month = d.today.slice(0, 7);
@@ -1162,6 +1170,17 @@ input, select, textarea { color: #14202a; }
         case "fizetes_beallitas": { const p = b.pay || {}; Object.keys(DP.pay).forEach((k) => { if (k in p) DP.pay[k] = p[k]; }); ["barion_test", "barion_prod"].forEach((k) => { if (p[k]) DP.keys[k] = true; }); if (p.szamla_key) DP.keys.szamla = true; return Object.assign({ ok: true, message: "Online fizetés beállítása elmentve (bemutató)." }, demoPay()); }
         case "szamla_kiallit": case "szamla_elvet": { const x = DP.payments.find((y) => y.pid === b.pid); if (x && x.invoice) { if (r === "szamla_elvet") x.invoice.state = "manual"; else { x.invoice.state = "issued"; x.invoice.number = "E-ZEPH-2026-1"; } } return Object.assign({ ok: true, message: r === "szamla_elvet" ? "Piszkozat elvetve (bemutató)." : "Kiállítva: E-ZEPH-2026-1 (bemutató)" }, demoPay()); }
         case "logout": return { ok: true };
+        case "me": return { ok: true, user: null };
+        case "felhasznalok": case "felhasznalo": {
+          const PN = { ma: "Ma", fog: "Foglalások", nap: "Naptár", prog: "Programok", tak: "Takarítási lista", hiba: "Hibajegyzék", kesz: "Fogyóanyag és bevásárlólista", hull: "Hulladék", fiz: "Online fizetések", kolt: "Kötelező befizetések", stat: "Bevételi kimutatás", beall: "Beállítások", ment: "Mentések" }, TKR = ["tak", "hiba", "kesz", "hull"];
+          D.users = D.users || [{ id: "u1", email: "emese@example.com", name: "Emese", role: "admin", perms: Object.keys(PN), off: 0, has_pass: 1, last: Date.now() / 1000 - 86400 }, { id: "u2", email: "marika@example.com", name: "Marika", role: "takarito", perms: TKR, off: 0, has_pass: 0, last: 0 }];
+          let msg = ""; const pm = (x) => (x.role === "admin" ? Object.keys(PN) : x.role === "takarito" ? TKR : (x.perms || []).filter((k) => PN[k]));
+          if (r === "felhasznalo") {
+            if (b.do === "add") { if (!/^\S+@\S+\.\S+$/.test(b.email)) throw new Error("Adj meg érvényes e-mail-címet."); const x = { id: "u" + Date.now(), email: b.email.toLowerCase(), name: b.name, role: b.role, perms: b.perms, off: 0, has_pass: 0, last: 0 }; x.perms = pm(x); D.users.push(x); msg = "Bemutató módban nem megy ki e-mail – élesben a meghívó ide menne: " + x.email; }
+            else { const i = D.users.findIndex((x) => x.id === b.id); if (b.do === "del") { D.users.splice(i, 1); msg = "Törölve (bemutató)."; } else if (b.do === "mail") msg = "Bemutató módban nem megy ki e-mail."; else { Object.assign(D.users[i], { name: b.name, role: b.role, perms: b.perms, off: b.off ? 1 : 0 }); D.users[i].perms = pm(D.users[i]); msg = b.off ? "Letiltva (bemutató)." : "Elmentve (bemutató)."; } }
+          }
+          return JSON.parse(JSON.stringify({ ok: true, message: msg, users: D.users, owner_email: "tulajdonos@example.com", perms: PN, roles: {}, takarito: TKR }));
+        }
         /* vendégkezelés (bemutató) */
         case "penz": {
           const x = D.bookings.find((y) => y.id === b.id);
@@ -1351,23 +1370,48 @@ input, select, textarea { color: #14202a; }
       <img src="${LOGO}" alt="Zephyr Apartman">
       <h1>Admin</h1>
       <form id="lf">
-        <label class="f"><span>Jelszó</span><input type="password" name="pw" autocomplete="current-password" required autofocus></label>
+        <label class="f"><span>E-mail-cím</span><input type="email" name="em" autocomplete="username" inputmode="email" value="${esc(store.get("zadm-em") || "")}" placeholder="a saját címed" required></label>
+        <label class="f"><span>Jelszó</span><input type="password" name="pw" autocomplete="current-password" required></label>
         <button class="btn pri block" type="submit">${ico("lock")}Belépés</button>
         ${err ? `<div class="alert warn">${ico("alert")}<div>${esc(err)}</div></div>` : ""}
       </form>
-      <p class="login-note">Ugyanaz a jelszó, mint a weboldal tulajdonosi felületén.<br>A belépés 30 napig megmarad ezen az eszközön.</p>
+      <button class="btn line sm block" id="pwForgot" type="button" style="margin-top:8px">Elfelejtettem a jelszavam / első belépés</button>
+      <p class="login-note">Mindenki a saját e-mail-címével és jelszavával lép be.<br>A belépés 30 napig megmarad ezen az eszközön.</p>
       <button class="btn line sm" id="demoBtn" type="button" style="margin-top:6px">Bemutató mód (próba adatokkal)</button>
     </div></div>`;
     $("#lf").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const pw = e.target.pw.value;
+      const pw = e.target.pw.value; LEM = e.target.em.value.trim(); store.set("zadm-em", LEM);
       try {
-        const j = await api("login", { password: pw });
+        const j = await api("login", { email: LEM, password: pw });
         if (j.need_code) return codeView(pw, j.sent_to);   /* kétlépcsős védelem: e-mailes ellenőrzőkód */
         A.tok = j.token; store.set(TK, j.token); await start();
       } catch (er) { loginView(er.offline ? er.message + " Kipróbálhatod bemutató módban." : er.message); }
     });
     $("#demoBtn").addEventListener("click", async () => { A.demo = true; await start(); });
+    $("#pwForgot").addEventListener("click", () => resetView($("#lf").em.value.trim()));
+  }
+  let LEM = "";   /* a belépéshez megadott e-mail-cím */
+  /* elfelejtett jelszó / első belépés: kód a saját e-mail-címre, azzal új jelszó */
+  function resetView(em, sent, err) {
+    const card = $(".login-card"); if (!card) return; const f = card.querySelector("form"), fg = $("#pwForgot"); if (fg) fg.remove();
+    f.outerHTML = `<form id="rf">
+        <div class="alert info">${ico("lock")}<div><b>${sent ? "Elküldtük a kódot" : "Új jelszó beállítása"}</b>${sent ? "Ha ehhez a címhez tartozik hozzáférés, megérkezik rá egy 6 jegyű kód (15 percig érvényes). Nézd meg a Spam mappát is." : "Írd be az e-mail-címedet – kódot küldünk rá, azzal állítod be a jelszavadat. Első belépésnél is így kell."}</div></div>
+        <label class="f"><span>E-mail-cím</span><input type="email" name="em" value="${esc(em || "")}" required ${sent ? "readonly" : "autofocus"}></label>
+        ${sent ? `<label class="f"><span>A kapott kód</span><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required autofocus style="font: 800 24px/1 var(--body); letter-spacing: .3em; text-align: center"></label>
+        <label class="f"><span>Új jelszó (legalább 8 karakter)</span><input type="password" name="pw" autocomplete="new-password" minlength="8" required></label>` : ""}
+        <button class="btn pri block" type="submit">${ico("lock")}${sent ? "Jelszó beállítása" : "Kódot kérek"}</button>
+        <button class="btn line sm block" type="button" id="rBack">Vissza a belépéshez</button>
+        ${err ? `<div class="alert warn">${ico("alert")}<div>${esc(err)}</div></div>` : ""}
+      </form>`;
+    $("#rBack").addEventListener("click", () => loginView());
+    $("#rf").addEventListener("submit", async (e) => {
+      e.preventDefault(); const m = e.target.em.value.trim();
+      try {
+        if (!sent) { await api("jelszo_kod", { email: m }); return resetView(m, true); }
+        const j = await api("jelszo_uj", { email: m, code: e.target.code.value, new: e.target.pw.value }); store.set("zadm-em", m); loginView(); toast(j.message);
+      } catch (er) { resetView(m, sent, er.message); }
+    });
   }
   function codeView(pw, to, err) {  /* 2. lépés: az e-mailben kapott 6 jegyű kód */
     const card = $(".login-card"); if (!card) return;
@@ -1380,16 +1424,16 @@ input, select, textarea { color: #14202a; }
       </form>`;
     $("#cf").addEventListener("submit", async (e) => {
       e.preventDefault();
-      try { const j = await api("login", { password: pw, code: e.target.code.value }); A.tok = j.token; store.set(TK, j.token); await start(); }
+      try { const j = await api("login", { email: LEM, password: pw, code: e.target.code.value }); A.tok = j.token; store.set(TK, j.token); await start(); }
       catch (er) { codeView(pw, to, er.message); }
     });
     $("#resend").addEventListener("click", async () => {
-      try { const j = await api("login", { password: pw }); codeView(pw, j.sent_to || to, j.need_code ? "Új kódot küldtünk." : ""); } catch (er) { codeView(pw, to, er.message); }
+      try { const j = await api("login", { email: LEM, password: pw }); codeView(pw, j.sent_to || to, j.need_code ? "Új kódot küldtünk." : ""); } catch (er) { codeView(pw, to, er.message); }
     });
   }
   async function logout(expired) {
     if (!expired && !A.demo) { try { await api("logout", {}); } catch (e) {} }
-    A.tok = ""; store.set(TK, null); A.data = null; A.demo = false; loginView(expired ? "Lejárt a belépés, lépj be újra." : "");
+    A.tok = ""; store.set(TK, null); A.data = null; A.demo = false; A.me = null; A.kolt = null; A.pay = null; A.uz = null; A.users = null; loginView(expired ? "Lejárt a belépés, lépj be újra." : "");
   }
 
   /* ==========================================================================
@@ -1405,7 +1449,13 @@ input, select, textarea { color: #14202a; }
     ["Pénzügyek", [["fiz", "Online fizetések", "card", "beérkezett fizetések, számlák"], ["kolt", "Kötelező befizetések", "receipt", "villany, víz, IFA, biztosítás"], ["stat", "Bevételi kimutatás", "chart", "bevétel, jutalék, kihasználtság"]]],
     ["Beállítások és mentés", [["beall", "Beállítások", "gear", "árak, szezonok, apartmanok"], ["ment", "Mentések", "disk", "biztonsági mentés, letöltés"]]],
   ];
-  const NAV_MOB = ["ma", "fog", "nap", "hull"];   /* telefonon ezek vannak az alsó sávban, a többi a „Több” gomb alatt */
+  const NAV_MOB0 = ["ma", "fog", "nap", "hull"];
+  /* több felhasználó (2026-12-09): A.me = a belépett felhasználó; can(k) = hozzáfér-e a k menüponthoz (a szerver ugyanezt ellenőrzi) */
+  const can = (k) => !A.me || !!A.me.owner || (A.me.perms || []).includes(k);
+  const isOwner = () => !A.me || !!A.me.owner;
+  const navG = () => NAV_G.map(([h, L]) => [h, L.filter(([k]) => can(k))]).filter(([, L]) => L.length);
+  const navAll = () => navG().flatMap(([, L]) => L.map(([k]) => k));
+  const navMob = () => { const all = navAll(), m = NAV_MOB0.filter((k) => all.includes(k)); for (const k of all) { if (m.length >= 4) break; if (!m.includes(k)) m.push(k); } return all.length <= 5 ? all : m; };   /* telefonon ezek vannak az alsó sávban, a többi a „Több” gomb alatt */
   function navBadge(k) {   /* [szám, sürgős (piros)?, rövid szó, teljes mondat] */
     if (!A.data) return [0];
     if (k === "fog") { const n = pendCount(); return [n, true, "vár", n + " kérés vár jóváhagyásra"]; }
@@ -1428,7 +1478,7 @@ input, select, textarea { color: #14202a; }
       </header>
       <nav class="zn" id="nav" aria-label="Menü">
         <div class="zn-top"><button type="button" class="zn-new" data-na="new">${ico("plus")}<span>Új foglalás</span></button><button type="button" class="zn-off" data-na="offer">${ico("mail")}<span>Árajánlat</span></button></div>
-        <div class="zn-sc" id="navSc">${NAV_G.map(([h, L]) => `<div class="zn-g"><div class="zn-h">${h}</div>${L.map(([k, l, i, d]) => `<button type="button" class="zn-i${NAV_MOB.includes(k) ? " mob" : ""}" data-v="${k}" title="${esc(l + " – " + d)}"><span class="zn-ic">${ico(i)}</span><span class="zn-tx"><b>${l}</b><small data-d="${esc(d)}">${d}</small></span><span class="zn-bd" data-bd="${k}" hidden></span></button>`).join("")}</div>`).join("")}<div class="zn-dn"><button type="button" data-navdn="1" tabindex="-1">${ico("right")}Lejjebb</button></div></div>
+        <div class="zn-sc" id="navSc">${navG().map(([h, L]) => `<div class="zn-g"><div class="zn-h">${h}</div>${L.map(([k, l, i, d]) => `<button type="button" class="zn-i${navMob().includes(k) ? " mob" : ""}" data-v="${k}" title="${esc(l + " – " + d)}"><span class="zn-ic">${ico(i)}</span><span class="zn-tx"><b>${l}</b><small data-d="${esc(d)}">${d}</small></span><span class="zn-bd" data-bd="${k}" hidden></span></button>`).join("")}</div>`).join("")}<div class="zn-dn"><button type="button" data-navdn="1" tabindex="-1">${ico("right")}Lejjebb</button></div></div>
         <div class="zn-ft"><div class="zn-fs"><span>Betűméret</span><div class="zn-seg">${fsBtns()}</div></div>
           <div class="zn-fl"><a class="zn-lk" href="../uj/" target="_blank" rel="noopener" title="Weboldal megnyitása">${ico("link")}<span>Weboldal</span></a><button type="button" class="zn-lk" data-na="out" title="Kijelentkezés">${ico("door")}<span>Kijelentkezés</span></button></div></div>
         <button type="button" class="zn-i mob zn-more" data-more="1"><span class="zn-ic">${ico("more")}</span><span class="zn-tx"><b>Több</b></span><span class="zn-bd" id="invDot" hidden></span></button>
@@ -1464,7 +1514,7 @@ input, select, textarea { color: #14202a; }
   function moreSheet() {
     const bd = (k) => { const [n, red, w] = navBadge(k); return n ? `<span class="mn-bd${red ? "" : " warn"}">${n} ${w}</span>` : `<span></span>`; };
     const row = ([k, l, i, d]) => `<button type="button" class="mn-i" data-g="${k}"><span class="mn-ic">${ico(i)}</span><span class="mn-tx"><b>${l}</b><small>${d}</small></span>${bd(k)}<span class="mn-ch">${ico("right")}</span></button>`;
-    const grp = NAV_G.map(([h, L]) => { const X = L.filter(([k]) => !NAV_MOB.includes(k)); return X.length ? `<div class="mn-g"><div class="mn-h">${h}</div>${X.map(row).join("")}</div>` : ""; }).join("");
+    const grp = navG().map(([h, L]) => { const X = L.filter(([k]) => !navMob().includes(k)); return X.length ? `<div class="mn-g"><div class="mn-h">${h}</div>${X.map(row).join("")}</div>` : ""; }).join("");
     sheet("Továbbiak", `<div class="mn">
       <div class="mn-acts"><button class="btn gold" data-g="new">${ico("plus")}Új foglalás</button><button class="btn line" data-g="offer">${ico("mail")}Árajánlat</button></div>
       ${grp}
@@ -1489,9 +1539,11 @@ input, select, textarea { color: #14202a; }
     render(); scrollTo(0, 0);
   }
   function render() {
+    if (!can(A.view)) A.view = navAll()[0] || "tak";
+    document.documentElement.classList.toggle("nofog", !can("fog"));
     if (!A.data) return;
     $$("#nav [data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === A.view));
-    const more = $("#nav .zn-more"); if (more) more.classList.toggle("on", !NAV_MOB.includes(A.view));
+    const more = $("#nav .zn-more"); if (more) more.classList.toggle("on", !navMob().includes(A.view));
     $$("#nav [data-bd]").forEach((x) => {   /* jelvény (szám) + a magyarázó sor helyén élő állapot, ha van teendő */
       const [n, red, , full] = navBadge(x.dataset.bd), sm = x.parentNode.querySelector("small");
       x.hidden = !n; x.textContent = n || ""; x.classList.toggle("warn", !red); x.title = n ? full : "";
@@ -2068,7 +2120,7 @@ input, select, textarea { color: #14202a; }
       ${B.tak_tel ? `<a class="btn ok" href="sms:${tel(B.tak_tel)}?&body=${encodeURIComponent(takText(d))}">${ico("mail")}SMS ${esc(B.tak_nev || "a takarítónak")}</a>` : ""}
       ${B.tak_email ? `<a class="btn line" href="mailto:${esc(B.tak_email)}?subject=${encodeURIComponent("Takarítás – " + hu(d))}&body=${encodeURIComponent(takText(d))}">${ico("mail")}E-mail</a>` : ""}
       <button class="btn line" data-ts="1">${ico("fwd")}Továbbítás</button></div>
-      ${!B.tak_tel && !B.tak_email ? `<p class="mut sm" style="margin-bottom:6px">Ha megadod a takarító telefonszámát vagy e-mail-címét, egy gombbal elküldheted neki a listát SMS-ben vagy e-mailben.</p>` : ""}<button class="btn line block" data-tset="1">${ico("gear")}Takarító elérhetősége</button>`;
+      ${!can("stat") ? "" : !B.tak_tel && !B.tak_email ? `<p class="mut sm" style="margin-bottom:6px">Ha megadod a takarító telefonszámát vagy e-mail-címét, egy gombbal elküldheted neki a listát SMS-ben vagy e-mailben.</p>` : ""}${can("stat") ? `<button class="btn line block" data-tset="1">${ico("gear")}Takarító elérhetősége</button>` : ""}`;
     const nx = [...Array(7)].map((_, i) => addD(d, i + 1)).map((x) => [x, takList(x).filter((y) => y.dep || y.arr)]).filter((x) => x[1].length);
     h += `<h3 class="st">${ico("cal")}A következő 7 nap</h3>` + (nx.length ? `<div class="stack">${nx.map(([x, l]) => `<button type="button" class="uzday" data-tday="${x}"><b>${esc(wd(x))}, ${esc(huS(x))}</b><span>${l.map((y) => esc(y.a.name) + (y.dep && y.arr ? " – váltás" : y.dep ? " – távozik" : " – érkezik")).join(" · ")}</span></button>`).join("")}</div>` : `<div class="empty">Nincs érkezés vagy távozás.</div>`);
     m.innerHTML = h;
@@ -2955,6 +3007,39 @@ input, select, textarea { color: #14202a; }
     });
   }
 
+  /* ---------- felhasználók és jogosultságok (csak a tulajdonos kezeli) ---------- */
+  const ROLE = { admin: "Admin – mindent lát és kezel", takarito: "Takarító", egyeni: "Egyéni – te pipálod ki" };
+  function usersHtml() {
+    if (!A.users) return `<div class="mut sm">Betöltés…</div>`;
+    const P = A.users.perms || {};
+    return `<div class="uzus"><span><b>Te (tulajdonos)</b><small>${esc(A.users.owner_email)} · mindenhez hozzáfér, a felhasználókat is kezeli</small></span></div>` + (A.users.users.length ? A.users.users.map((u) => `<button type="button" class="uzus" data-us="${u.id}"><span><b>${esc(u.name || u.email)}</b><small>${esc(u.email)} · ${esc((ROLE[u.role] || u.role).split(" – ")[0])}${u.role === "admin" ? "" : ": " + esc(u.perms.map((k) => P[k] || k).join(", ") || "semmihez")}</small></span>${u.off ? `<i class="tag rejected">letiltva</i>` : !u.has_pass ? `<i class="tag pending">még nem lépett be</i>` : `<i class="tag paid">aktív</i>`}</button>`).join("") : `<div class="mut sm" style="padding:6px 0">Még nincs meghívott felhasználó.</div>`);
+  }
+  function userSheet(u, m) {
+    const P = A.users.perms || {}, TK2 = A.users.takarito || [], isNew = !u; let role = u ? u.role : "takarito";
+    const html = `${isNew ? `<label class="f"><span>E-mail-cím (ide megy a meghívó és a belépési kód)</span><input id="us_em" type="email" inputmode="email" placeholder="nev@pelda.hu"></label>` : `<div class="help">${esc(u.email)}${u.last ? " · utoljára belépett: " + new Date(u.last * 1000).toLocaleDateString("hu-HU") : u.has_pass ? "" : " · még nem állított be jelszót"}</div>`}
+      <label class="f"><span>Név</span><input id="us_nm" value="${esc(u ? u.name : "")}" placeholder="pl. Marika"></label>
+      <label class="f"><span>Szint</span><select id="us_role">${Object.entries(ROLE).map(([k, l]) => `<option value="${k}" ${role === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+      <div class="help" id="us_h"></div>
+      <div class="uzpm" id="us_pm">${Object.entries(P).map(([k, l]) => `<label class="sw"><input type="checkbox" data-pm="${k}"><span><b>${esc(l)}</b></span></label>`).join("")}</div>
+      ${isNew ? "" : `<label class="sw"><input type="checkbox" id="us_off" ${u.off ? "checked" : ""}><span><b>Letiltva</b><small>nem tud belépni; ha be van lépve, azonnal kiesik</small></span></label>`}
+      <div class="big-acts" style="flex-wrap:wrap">${isNew ? "" : `<button class="btn bad" id="us_del">${ico("x")}Törlés</button><button class="btn line" id="us_mail">${ico("mail")}Meghívó újra</button>`}<button class="btn gold" id="us_ok">${ico("check")}${isNew ? "Meghívás" : "Mentés"}</button></div>`;
+    sheet(isNew ? "Felhasználó meghívása" : esc(u.name || u.email), html, (el, close) => {
+      const set = (arr) => $$("[data-pm]", el).forEach((x) => { x.checked = arr.includes(x.dataset.pm); });
+      const upd = (init) => {
+        role = $("#us_role", el).value; const fix = role !== "egyeni";
+        if (role === "admin") set(Object.keys(P)); else if (role === "takarito") set(TK2); else if (init) set(u ? u.perms : []);
+        $$("[data-pm]", el).forEach((x) => { x.disabled = fix; });
+        $("#us_h", el).textContent = role === "admin" ? "Mindent lát és mindent kezel. A felhasználókat csak te (a tulajdonos) kezeled." : role === "takarito" ? "Takarítási lista, Hibajegyzék, Fogyóanyag és bevásárlólista, Hulladék. A vendégekből csak a nevet, a létszámot és a különleges kérést látja – telefonszámot, e-mail-címet, pénzt, okmányadatot nem." : "Pipáld ki, mihez férjen hozzá. Aki a Foglalásokhoz nem fér hozzá, a vendégekből csak nevet, létszámot és különleges kérést lát.";
+      };
+      $("#us_role", el).addEventListener("change", () => upd(false)); upd(true);
+      const send = (body, ask) => run(async () => { const j = await api("felhasznalo", body); A.users = j; toast(j.message); close(); const x = $("#usBox", m); if (x) x.innerHTML = usersHtml(); });
+      $("#us_ok", el).addEventListener("click", () => send({ do: isNew ? "add" : "edit", id: u ? u.id : "", email: isNew ? $("#us_em", el).value.trim() : "", name: $("#us_nm", el).value, role, perms: $$("[data-pm]", el).filter((x) => x.checked).map((x) => x.dataset.pm), off: !isNew && $("#us_off", el).checked ? 1 : 0 }));
+      if (!isNew) {
+        $("#us_mail", el).addEventListener("click", () => send({ do: "mail", id: u.id }));
+        $("#us_del", el).addEventListener("click", async () => { if (await confirmSheet("Felhasználó törlése", `<b>${esc(u.name || u.email)}</b> hozzáférése megszűnik, és minden eszközén azonnal kiesik.`, "Törlés", "bad")) send({ do: "del", id: u.id }); });
+      }
+    });
+  }
   function viewSettings(m) {
     if (!SED) SED = JSON.parse(JSON.stringify(S()));
     const s = SED, aps = s.apartments;
@@ -3015,7 +3100,10 @@ input, select, textarea { color: #14202a; }
       ${links.google ? `<div class="copy"><input readonly value="${esc(links.google)}" id="lk_g"><button class="btn sm line" data-copy="lk_g">Google (részletes)</button></div>` : ""}
       ${Object.keys(s.sync_log || {}).length ? `<div class="log">${Object.entries(s.sync_log).map(([k, l]) => `<span>${l.ok ? "✔" : "✖"} ${esc(k)}: ${esc(l.msg || "")}</span>`).join("")}</div>` : ""}
       <div class="row"><button class="btn line sm" id="syncNow">${ico("sync")}Szinkron most</button><label class="sw" style="padding:0"><input type="checkbox" data-s="regen_ical_key"><span><b>Új titkos kulcs mentéskor</b><small>a régi linkek megszűnnek</small></span></label></div>`);
-    h += sec("lock", "Jelszó", "belépési jelszó megváltoztatása", `
+    if (isOwner()) h += sec("list", "Felhasználók és jogosultságok", "ki léphet be, és mihez fér hozzá", `<div id="usBox">${usersHtml()}</div>
+      <button class="btn gold" id="usAdd" style="justify-self:start">${ico("plus")}Felhasználó meghívása</button>
+      <p class="hint" style="margin:0">A meghívott e-mailt kap. A belépő oldalon az „Elfelejtettem a jelszavam / első belépés” gombbal állít be saját jelszót. Letiltás vagy törlés után azonnal kiesik minden eszközén.</p>`);
+    h += sec("lock", "Jelszó", "a saját belépési jelszavad megváltoztatása", `
       <label class="f"><span>Jelenlegi jelszó</span><input type="password" id="pw0" autocomplete="current-password"></label>
       <label class="f"><span>Új jelszó (legalább 8 karakter)</span><input type="password" id="pw1" autocomplete="new-password"></label>
       <button class="btn line" id="pwSave" style="justify-self:start">${ico("lock")}Jelszó módosítása</button>`, A.data.initial);
@@ -3035,8 +3123,11 @@ input, select, textarea { color: #14202a; }
       else hit = false;
       if (hit) dirty();
     };
+    if (isOwner() && !A.users) api("felhasznalok").then((j) => { A.users = j; const x = $("#usBox", m); if (x) x.innerHTML = usersHtml(); }).catch(() => {});
     m.onclick = async (e) => {
       const b = e.target.closest("button"); if (!b) return;
+      if (b.id === "usAdd") return userSheet(null, m);
+      if (b.dataset.us) return userSheet(A.users.users.find((u) => u.id === b.dataset.us), m);
       if (b.id === "prAdd") { s.price_rules = (s.price_rules || []).concat([{ from: A.data.today, to: addD(A.data.today, 2), apt: "all", price: 0 }]); keepOpen(() => viewSettings(m)); dirty(); }
       else if (b.dataset.prdel != null) { s.price_rules.splice(+b.dataset.prdel, 1); keepOpen(() => viewSettings(m)); dirty(); }
       else if (b.id === "sReset") { SED = null; viewSettings(m); toast("Módosítások elvetve."); }

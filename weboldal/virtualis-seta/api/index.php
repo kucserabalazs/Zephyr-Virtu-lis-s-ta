@@ -1062,6 +1062,7 @@ function require_admin(&$db) {
     $now = time();
     foreach ($db['tokens'] as $k => $exp) { if ($exp < $now) { unset($db['tokens'][$k]); } }
     if ($t === '' || !isset($db['tokens'][hash('sha256', $t)])) { fail('Lejárt vagy hiányzó belépés. Kérjük, lépj be újra.', 401); }
+    fh_guard($db, hash('sha256', $t));   /* több felhasználó (felhasznalok.php): ki lépett be, és elérheti-e ezt a kérést */
 }
 function rate_hit(&$db, $key, $limit, $window) {
     $now = time();
@@ -1698,6 +1699,7 @@ case 'me':
 
 case 'bookings':
     $db = db_load(); require_admin($db);
+    if (fh_limited()) { out(fh_bookings_limited($db)); }   /* korlátozott felhasználó (pl. takarító): csak név, létszám, különleges kérés */
     $ch = maybe_sync($db); if (mark_conflicts($db)) { $ch = true; } if (remind_due($db)) { remind_run($db); $ch = true; }
     if (vk_daily_due($db)) { $db['vk_day'] = today(); vk_daily($db); $ch = true; }   /* adatlap-kiküldés, emlékeztetők, okmányadatok törlése */
     if ($ch) { db_save($db); }

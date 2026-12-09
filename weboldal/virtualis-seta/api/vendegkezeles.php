@@ -14,6 +14,7 @@
  */
 
 require_once __DIR__ . '/vendegkezeles-nyelv.php';
+require_once __DIR__ . '/felhasznalok.php';   /* több felhasználó, jogosultságok (2026-12-09) */
 require_once __DIR__ . '/koltsegek.php';   /* kötelező befizetések (2026-12-08) */
 require_once __DIR__ . '/uzemeltetes.php';   /* hibajegyzék, fogyóanyag, kimutatás, mentés, reggeli összefoglaló (2026-12-08) */
 
@@ -446,6 +447,7 @@ function vk_daily_due($db) { return !isset($db['vk_day']) || $db['vk_day'] !== t
 /* ---------------------------------------------------------------- végpontok */
 function vk_html($h) { if (defined('VK_TEST')) { out(array('_html' => $h)); } echo $h; exit; }
 function vk_route($r, $method, $P) {
+    fh_route($r, $method, $P);   /* belépés, jelszó, felhasználók */
     kt_route($r, $method, $P);   /* koltseg… végpontok */
     uz_route($r, $method, $P);   /* uz… végpontok */
     switch ($r) {
