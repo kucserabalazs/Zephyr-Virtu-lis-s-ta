@@ -898,6 +898,15 @@ html.logo-js .hero-cta { animation: none; opacity: 1; transform: none; margin-to
 @media (min-width: 701px) { html.logo-js .hero-in { padding-top: 182px; } }   /* hely a helikopternek a logó fölött */
 html.logo-js .hero h1.hero-logo { translate: 0 -46px; }   /* a logó és a Zamárdi feljebb; az „Isten hozott!” a helyén marad */
 @media (max-width: 700px) { html.logo-js .hero h1.hero-logo { translate: 0 0; width: 76vw; margin: 0 0 4px 0; } html.logo-js .hero { align-items: stretch; } html.logo-js .hero-in { padding-top: 138px; display: flex; flex-direction: column; justify-content: flex-start; } html.logo-js .hero-in > * { flex: 0 0 auto; } html.logo-js .hero-cta { margin-top: auto !important; padding-top: 28px; } .hero-scene .sc-txt { display: none; } .hero .place { font-size: 19px; } .hero .hello { margin-top: 14px; } }   /* telefon: a logó a fejléc alatt, a jelenet-felirat nem takarja */
+/* gépen (2026-12-09, a tulajdonos leírása): a logó a lap közepén, a Zamárdi alatta a vitorlajel szélétől (a JS igazítja),
+   az „Isten hozott!” középen a Zamárdi és a gombok között, a gombok középen */
+@media (min-width: 701px) {
+  .hero-in { justify-items: center; text-align: center; }
+  .hero h1.hero-logo { margin-left: auto; margin-right: auto; }
+  .hero .place { justify-self: start; }
+  .hero .hello { justify-self: center; }
+  .hero-cta { justify-content: center; justify-self: center; }
+}
 html.logo-anim.la-sink .hero .place, html.logo-anim.la-sink .hero .hello { transition: transform 2.2s cubic-bezier(.5,0,.8,.4), opacity 1.8s ease-in; transform: translateY(70px); opacity: 0; animation: none; }
 /* 360°-os üveggömb az apartmankártyákon (nov. 9.) */
 .apt { position: relative; }
