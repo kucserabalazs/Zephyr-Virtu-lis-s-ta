@@ -1019,6 +1019,39 @@ html.logo-anim.la-sink .hero-cta .btn .buoy-wet { animation: none; opacity: 0; }
   14% { translate: 0 -4px; clip-path: inset(-80% -25% -1px -25%); animation-timing-function: cubic-bezier(.5,0,.85,.45); }
   100% { translate: 0 62px; clip-path: inset(-80% -25% 65px -25%); } }
 @media (prefers-reduced-motion: reduce) { .hero-cta .btn, .hero-cta .btn::after, html.logo-anim .hero-cta .btn, html.logo-anim .hero-cta .btn .buoy-wet { animation: none; } }
+/* ===== mozgó, többrétegű szekcióhátterek (2026-12-09, a rétegeket a ChatGPT festette, a mozgás saját) =====
+   .sbg: a szekció hátterében, a tartalom mögött; a rétegek görgetéskor eltérő mélységben mozdulnak (data-d), közben a felhők
+   úsznak, a vitorlások átszelik a tavat, a nád ring; a mozgást csökkentett mozgás beállításnál kikapcsoljuk */
+.sec > .sbg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; --fh: max(66.7vw, 560px); }
+.sec:has(> .sbg) > .wrap { position: relative; z-index: 1; }
+.sbg-l { position: absolute; left: 0; right: 0; will-change: transform; }
+.sbg-l > i { position: absolute; inset: 0; background-repeat: no-repeat; }
+/* Apartmanjaink: a Balaton Zamárdiból, szemben Tihany */
+.sbg-apt .sbg-far { top: 0; height: var(--fh); background: url("img/hatter/apt-to.webp") 62% 0 / cover no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 72%, transparent 100%); }
+.sbg-apt .sbg-cloud { top: calc(var(--fh) * .05); height: calc(var(--fh) * .3); }
+.sbg-apt .sbg-cloud > i { left: -6%; right: -6%; background-image: url("img/hatter/apt-felhok.webp"); background-size: contain; background-position: center; opacity: .95; animation: sbgDrift 70s ease-in-out infinite alternate; }
+.sbg-apt .sbg-boats { top: calc(var(--fh) * .505); height: calc(var(--fh) * .068); }
+.sbg-apt .sbg-boats > i { left: 0; right: auto; width: calc(var(--fh) * .068 * 5.13); background-image: url("img/hatter/apt-vitorlasok.webp"); background-size: 100% 100%; animation: sbgSail 150s linear infinite; }
+.sbg-apt .sbg-boats > i:nth-child(2) { animation-delay: -75s; transform: scale(.82); }
+.sbg-apt .sbg-boats > i::after { content: ""; position: absolute; inset: 0; }
+.sbg-apt .sbg-gulls { top: calc(var(--fh) * .2); height: 60px; }
+.sbg-apt .sbg-gulls > i { width: 46px; height: 18px; left: 0; inset-block: auto; top: 0; background: none; animation: sbgGull 46s linear infinite; }
+.sbg-apt .sbg-gulls > i:nth-child(2) { top: 26px; width: 30px; height: 12px; animation-duration: 58s; animation-delay: -21s; }
+.sbg-apt .sbg-gulls svg { width: 100%; height: 100%; display: block; animation: sbgFlap 1.6s ease-in-out infinite alternate; }
+.sbg-apt .sbg-reed { top: auto; bottom: 0; width: min(46vw, 620px); aspect-ratio: 768 / 449; }
+.sbg-apt .sbg-reed-l { left: 0; right: auto; } .sbg-apt .sbg-reed-r { left: auto; right: 0; }
+.sbg-apt .sbg-reed > i { background-size: 100% 100%; transform-origin: 50% 100%; animation: sbgSway 7s ease-in-out infinite alternate; }
+.sbg-apt .sbg-reed-l > i { background-image: url("img/hatter/apt-nadas-bal.webp"); }
+.sbg-apt .sbg-reed-r > i { background-image: url("img/hatter/apt-nadas-jobb.webp"); animation-delay: -3.2s; }
+@keyframes sbgDrift { from { transform: translateX(-3.5%); } to { transform: translateX(3.5%); } }
+@keyframes sbgSail { 0% { transform: translateX(-110%) translateY(0); } 25% { transform: translateX(-10%) translateY(1px); } 50% { transform: translateX(45vw) translateY(-1px); } 75% { transform: translateX(80vw) translateY(1px); } 100% { transform: translateX(115vw) translateY(0); } }
+@keyframes sbgGull { 0% { transform: translate(-8vw, 10px); } 50% { transform: translate(50vw, -14px); } 100% { transform: translate(108vw, 6px); } }
+@keyframes sbgFlap { from { transform: scaleY(1); } to { transform: scaleY(.55); } }
+@keyframes sbgSway { from { transform: skewX(-1.6deg); } to { transform: skewX(1.4deg); } }
+@media (max-width: 700px) { .sbg-apt .sbg-boats { opacity: .6; } }   /* telefonon a vitorlások a bevezető szöveg mögé esnek: halványabbak */
+@media (prefers-reduced-motion: reduce) { .sbg-l > i, .sbg-gulls svg { animation: none !important; } }
+
 /* 360°-os üveggömb az apartmankártyákon (nov. 9.) */
 .apt { position: relative; }
 .apt-orb { position: absolute; z-index: 3; top: 12px; right: 12px; width: 96px; height: 96px; border-radius: 50%; display: block;
@@ -1868,6 +1901,14 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
 
 <!-- ============ APARTMANOK ============ -->
 <section class="sec" id="apartmanok">
+  <div class="sbg sbg-apt" aria-hidden="true">
+    <div class="sbg-l sbg-far" data-d=".14"></div>
+    <div class="sbg-l sbg-cloud" data-d=".24"><i></i></div>
+    <div class="sbg-l sbg-gulls" data-d=".2"><i><svg viewBox="0 0 46 18"><path d="M1 12 Q 11 1 23 11 Q 35 1 45 12" fill="none" stroke="#5a6f86" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i><i><svg viewBox="0 0 46 18"><path d="M1 12 Q 11 1 23 11 Q 35 1 45 12" fill="none" stroke="#5a6f86" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div>
+    <div class="sbg-l sbg-boats" data-d=".14"><i></i><i></i></div>
+    <div class="sbg-l sbg-reed sbg-reed-l" data-d="-.05"><i></i></div>
+    <div class="sbg-l sbg-reed sbg-reed-r" data-d="-.05"><i></i></div>
+  </div>
   <svg class="compass-wm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wheel"/></svg>
   <div class="wrap">
     <div class="sec-head">
@@ -10354,5 +10395,20 @@ html.zi-rtl body { text-align: start; }`;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
 
+</script>
+<script>
+/* mozgó szekcióhátterek: görgetéskor a rétegek eltérő mélységben mozdulnak (csak a látható szekciókban számolunk) */
+(function sbgDepth() {
+  const bgs = [...document.querySelectorAll(".sbg")]; if (!bgs.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const vis = new Set(), io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? vis.add(e.target) : vis.delete(e.target))), { rootMargin: "300px 0px" });
+  bgs.forEach((b) => io.observe(b));
+  let raf = 0;
+  const upd = () => { raf = 0; const vh = innerHeight;
+    vis.forEach((b) => { const r = b.getBoundingClientRect(), c = r.top + Math.min(r.height, vh) / 2 - vh / 2;
+      b.querySelectorAll("[data-d]").forEach((l) => { l.style.transform = `translate3d(0,${(-c * parseFloat(l.dataset.d)).toFixed(1)}px,0)`; }); }); };
+  addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
+  addEventListener("resize", () => { if (!raf) raf = requestAnimationFrame(upd); });
+  upd(); setTimeout(upd, 400);
+})();
 </script>
 <script>/* zászlós nyelvválasztó a menüsorban */ if (window.ZI18N) ZI18N.mountPicker(document.querySelector("#nav .wrap"), { before: document.getElementById("burger") });</script>
