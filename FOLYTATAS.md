@@ -1626,3 +1626,11 @@ Balázsra vár: ChatGPT-képek, naptárlinkek újragenerálása, a kalóz 17 ké
 - Telefonra külön szabályok (≤700 px). Ellenőrizve 1720×1380, 390×844, 375×667, 430×932 – kilógás 0, hiba 0; a foglaló gépi próbája 104/0.
 
 - 14:06–14:10: a szélmérő az előnézetben példa-időjárással látszik (a claude.ai előnézet letiltja az Open-Meteót; élőben a valódi adat). A vízállás-műszer újratervezve: krómkeretes ablak, vízmérce acélkonzolon, rétegzett hullámzó víz, buborékok, fényjáték, Balaton-átlag szaggatott aranyvonal (2df58c0).
+
+## 2026-12-10 14:15–14:50 – Biztonság / „A Balaton most”: ChatGPT-s műszerek (ág: vendegkezeles, e404fe9) – NINCS ÉLESÍTVE, Balázs jóváhagyására vár
+- Balázs kérése: a ChatGPT-s arany „BALATON” műszereket használjuk; a víz hullámozzon, a hőmérőkben menjen a vitorlás; a vízállásmérőről NE vegyük le a színskálát; a levegőhőmérő skálája 55 °C-ig menjen (14:34).
+- Képek (ChatGPT, „Vízállásmérő képgenerálás” beszélgetés), webp-ben: weboldal/uj/img/muszer/ vizallas.webp (0–140 cm), levego.webp (−20…+55 °C), vizho.webp (0…35 °C), vitorlas.webp (külön, átlátszó hajó), levego-viz.png / vizho-viz.png (a tó maszkja: víz igen, nád/part nem). Eredetik a Mac Letöltések mappájában.
+- Kód (index.html): lkGauge (vízállás: kódból rajzolt színskála a hivatalos szintekkel 70/110/120 cm, mutató, érték a krémtáblán, minősítés a kék sávon, átlag-jel, hullámzó víz), lkTemp("a"|"w") (mutató a képeken lemért szög+sugár táblával, érték a kék táblán, hullámzó Balaton maszkkal, 56 mp-enként áthaladó vitorlás). A víz csempében a két hőmérő helyett a vízhőmérő + Siófok/Tihany kijelző; az időjárás-kártyán a nagy „°” szám helyett a levegőhőmérő („levegő most”).
+- Fordítás: 9 új felirat 23 nyelven (ford_muszer.py); a vízállás-minősítés a műszer sávján is fordul (lgFit összenyomja, ha hosszabb). A képekbe égetett magyar feliratok (LEVEGŐ HŐMÉRSÉKLET, VÍZÁLLÁS) nem fordulnak.
+- Ellenőrizve: 1720×1380, 390, 375, 430 széles, magyar + német: hiba 0, túllógás 0. Előnézet: 1796910422-2ac6.
+- A régi lkThermo / lkStaff függvények már nem használtak – törlésük Balázs döntése.
