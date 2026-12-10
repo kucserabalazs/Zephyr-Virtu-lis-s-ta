@@ -1646,3 +1646,5 @@ Balázsra vár: ChatGPT-képek, naptárlinkek újragenerálása, a kalóz 17 ké
 - Előnézet: 1796914167-f41d. Új feliratok 23 nyelven (ford_messze.py, ford_prog.py).
 
 - 15:52 (Balázs): a szekció aljára ültetett előtér-képek (Apartmanok nád, Szolgáltatások mólószár+lámpa, Látnivalók virágok) nem mozognak görgetéskor (data-d törölve), így mindig a kötél-elválasztóig érnek. Commit b892d92. NINCS ÉLESÍTVE. Nyitott: rendszámos vitorlás sor (Balázs döntésére vár).
+
+- 15:51–16:02 (Balázs, 2. szólás a Biztonság-háttérről): újracsinálva. Mentőcsónak top .612·fh, magasság .078·fh, sbgRescue (−30vw → 46vw, a móló előtt elhalványul; telefonon sbgRescueM). Új .sbg-deep réteg (csak ≥701 px) a szekció teljes hosszán: bizt-felszin.webp (felszín alulról) + színátmenet + bizt-meder.webp (meder horgonnyal), 12 felszálló buborék, 5 úszó ChatGPT-hal (hal-sullo/ponty/keszeg/raj.webp). A fejléc és az Apartmanok közötti kötél TÖRÖLVE (Balázs: ott a vitorlásverseny van). Commit cdc911b. NINCS ÉLESÍTVE. Nyitott: rendszámos vitorlás sor.
