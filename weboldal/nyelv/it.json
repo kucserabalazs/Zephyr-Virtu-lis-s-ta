@@ -2593,5 +2593,15 @@
  "{#}–{#} cm között": "tra {#} e {#} cm",
  "a téli maximum ({#} cm) felett": "sopra il massimo invernale ({#} cm)",
  "a nyári maximum ({#} cm) felett": "sopra il massimo estivo ({#} cm)",
- "Szél most – Zamárdi": "Vento ora – Zamárdi"
+ "Szél most – Zamárdi": "Vento ora – Zamárdi",
+ "Ki meddig mehet?": "Fin dove può spingersi ciascuno?",
+ "part": "riva",
+ "Viharjelző: nem villog": "Allerta tempesta: nessun lampeggio",
+ "I. fok: {#} villanás / perc": "1º grado: {#} lampi / min",
+ "II. fok: {#} villanás / perc": "2º grado: {#} lampi / min",
+ "A fokozatok magától váltakoznak – bármelyikre kattintva fél percig azon marad.": "I livelli cambiano da soli: se clicchi su uno, rimane attivo per mezzo minuto.",
+ "Gumimatrac, úszógumi": "Materassino, ciambella",
+ "SUP, kajak, kenu": "SUP, kayak, canoa",
+ "Csónak": "Barca",
+ "Húzd oldalra a képet ›": "Scorri l'immagine di lato ›"
 }

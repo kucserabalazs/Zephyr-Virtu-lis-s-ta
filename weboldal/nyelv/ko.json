@@ -2591,5 +2591,15 @@
  "{#}–{#} cm között": "{#}–{#} cm 사이",
  "a téli maximum ({#} cm) felett": "겨울 최고 수위({#} cm) 초과",
  "a nyári maximum ({#} cm) felett": "여름 최고 수위({#} cm) 초과",
- "Szél most – Zamárdi": "현재 바람 – 자마르디"
+ "Szél most – Zamárdi": "현재 바람 – 자마르디",
+ "Ki meddig mehet?": "누가 어디까지 갈 수 있나요?",
+ "part": "해안",
+ "Viharjelző: nem villog": "폭풍 경보등: 꺼짐",
+ "I. fok: {#} villanás / perc": "1단계: 분당 {#}회 점멸",
+ "II. fok: {#} villanás / perc": "2단계: 분당 {#}회 점멸",
+ "A fokozatok magától váltakoznak – bármelyikre kattintva fél percig azon marad.": "단계는 자동으로 전환됩니다. 원하는 단계를 누르면 30초 동안 해당 단계가 유지됩니다.",
+ "Gumimatrac, úszógumi": "공기 매트, 튜브",
+ "SUP, kajak, kenu": "SUP, 카약, 카누",
+ "Csónak": "보트",
+ "Húzd oldalra a képet ›": "이미지를 옆으로 밀어보세요 ›"
 }

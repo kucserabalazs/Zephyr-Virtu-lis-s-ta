@@ -2591,5 +2591,15 @@
  "{#}–{#} cm között": "{#}–{#} সেমি-র মধ্যে",
  "a téli maximum ({#} cm) felett": "শীতকালীন সর্বোচ্চ সীমার ({#} সেমি) উপরে",
  "a nyári maximum ({#} cm) felett": "গ্রীষ্মকালীন সর্বোচ্চ সীমার ({#} সেমি) উপরে",
- "Szél most – Zamárdi": "এখন বাতাস – জামার্দি"
+ "Szél most – Zamárdi": "এখন বাতাস – জামার্দি",
+ "Ki meddig mehet?": "কে কত দূর যেতে পারবে?",
+ "part": "তীর",
+ "Viharjelző: nem villog": "ঝড়ের সংকেত: ঝলকাচ্ছে না",
+ "I. fok: {#} villanás / perc": "১ম স্তর: {#} ঝলক / মিনিট",
+ "II. fok: {#} villanás / perc": "২য় স্তর: {#} ঝলক / মিনিট",
+ "A fokozatok magától váltakoznak – bármelyikre kattintva fél percig azon marad.": "স্তরগুলো নিজে থেকেই বদলায় – যেকোনোটিতে ক্লিক করলে আধ মিনিট সেটিই থাকবে।",
+ "Gumimatrac, úszógumi": "রাবার ম্যাট্রেস, সাঁতারের টিউব",
+ "SUP, kajak, kenu": "SUP, কায়াক, ক্যানু",
+ "Csónak": "নৌকা",
+ "Húzd oldalra a képet ›": "ছবিটি পাশে টানুন ›"
 }

@@ -2593,5 +2593,15 @@
  "{#}–{#} cm között": "tussen {#}–{#} cm",
  "a téli maximum ({#} cm) felett": "boven het wintermaximum ({#} cm)",
  "a nyári maximum ({#} cm) felett": "boven het zomermaximum ({#} cm)",
- "Szél most – Zamárdi": "Wind nu – Zamárdi"
+ "Szél most – Zamárdi": "Wind nu – Zamárdi",
+ "Ki meddig mehet?": "Wie mag hoe ver?",
+ "part": "oever",
+ "Viharjelző: nem villog": "Stormwaarschuwing: geen flits",
+ "I. fok: {#} villanás / perc": "Fase 1: {#} flitsen per minuut",
+ "II. fok: {#} villanás / perc": "Fase 2: {#} flitsen per minuut",
+ "A fokozatok magától váltakoznak – bármelyikre kattintva fél percig azon marad.": "De fases wisselen automatisch af – klik op een fase om die een halve minuut te laten staan.",
+ "Gumimatrac, úszógumi": "Luchtbed, zwemband",
+ "SUP, kajak, kenu": "SUP, kajak, kano",
+ "Csónak": "Boot",
+ "Húzd oldalra a képet ›": "Sleep de afbeelding opzij ›"
 }

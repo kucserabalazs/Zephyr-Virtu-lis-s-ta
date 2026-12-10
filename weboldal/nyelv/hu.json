@@ -2593,5 +2593,15 @@
  "{#}–{#} cm között": "{#}–{#} cm között",
  "a téli maximum ({#} cm) felett": "a téli maximum ({#} cm) felett",
  "a nyári maximum ({#} cm) felett": "a nyári maximum ({#} cm) felett",
- "Szél most – Zamárdi": "Szél most – Zamárdi"
+ "Szél most – Zamárdi": "Szél most – Zamárdi",
+ "Ki meddig mehet?": "Ki meddig mehet?",
+ "part": "part",
+ "Viharjelző: nem villog": "Viharjelző: nem villog",
+ "I. fok: {#} villanás / perc": "I. fok: {#} villanás / perc",
+ "II. fok: {#} villanás / perc": "II. fok: {#} villanás / perc",
+ "A fokozatok magától váltakoznak – bármelyikre kattintva fél percig azon marad.": "A fokozatok magától váltakoznak – bármelyikre kattintva fél percig azon marad.",
+ "Gumimatrac, úszógumi": "Gumimatrac, úszógumi",
+ "SUP, kajak, kenu": "SUP, kajak, kenu",
+ "Csónak": "Csónak",
+ "Húzd oldalra a képet ›": "Húzd oldalra a képet ›"
 }

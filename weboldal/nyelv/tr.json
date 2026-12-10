@@ -2591,5 +2591,15 @@
  "{#}–{#} cm között": "{#}–{#} cm arasında",
  "a téli maximum ({#} cm) felett": "kış azami seviyesinin ({#} cm) üstünde",
  "a nyári maximum ({#} cm) felett": "yaz azami seviyesinin ({#} cm) üstünde",
- "Szél most – Zamárdi": "Şu an rüzgâr – Zamárdi"
+ "Szél most – Zamárdi": "Şu an rüzgâr – Zamárdi",
+ "Ki meddig mehet?": "Kim ne kadar açılabilir?",
+ "part": "kıyı",
+ "Viharjelző: nem villog": "Fırtına uyarısı: yanıp sönmüyor",
+ "I. fok: {#} villanás / perc": "1. derece: dakikada {#} yanıp sönme",
+ "II. fok: {#} villanás / perc": "2. derece: dakikada {#} yanıp sönme",
+ "A fokozatok magától váltakoznak – bármelyikre kattintva fél percig azon marad.": "Dereceler kendiliğinden değişir; birine tıklarsanız yarım dakika boyunca o derecede kalır.",
+ "Gumimatrac, úszógumi": "Deniz yatağı, simit",
+ "SUP, kajak, kenu": "SUP, kajak, kano",
+ "Csónak": "Kayık",
+ "Húzd oldalra a képet ›": "Görseli yana kaydır ›"
 }

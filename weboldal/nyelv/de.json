@@ -2593,5 +2593,15 @@
  "{#}–{#} cm között": "zwischen {#} und {#} cm",
  "a téli maximum ({#} cm) felett": "über Wintermaximum ({#} cm)",
  "a nyári maximum ({#} cm) felett": "über Sommermaximum ({#} cm)",
- "Szél most – Zamárdi": "Wind jetzt – Zamárdi"
+ "Szél most – Zamárdi": "Wind jetzt – Zamárdi",
+ "Ki meddig mehet?": "Wer darf wie weit?",
+ "part": "Ufer",
+ "Viharjelző: nem villog": "Sturmwarnung: kein Blinken",
+ "I. fok: {#} villanás / perc": "Stufe I: {#} Blinksignale / Min.",
+ "II. fok: {#} villanás / perc": "Stufe II: {#} Blinksignale / Min.",
+ "A fokozatok magától váltakoznak – bármelyikre kattintva fél percig azon marad.": "Die Stufen wechseln automatisch – ein Klick auf eine Stufe hält sie 30 Sekunden lang fest.",
+ "Gumimatrac, úszógumi": "Luftmatratze, Schwimmring",
+ "SUP, kajak, kenu": "SUP, Kajak, Kanu",
+ "Csónak": "Boot",
+ "Húzd oldalra a képet ›": "Bild zur Seite wischen ›"
 }

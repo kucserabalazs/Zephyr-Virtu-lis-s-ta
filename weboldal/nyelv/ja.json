@@ -2591,5 +2591,15 @@
  "{#}–{#} cm között": "{#}～{#} cm の間",
  "a téli maximum ({#} cm) felett": "冬季最高水位({#} cm)超",
  "a nyári maximum ({#} cm) felett": "夏季最高水位({#} cm)超",
- "Szél most – Zamárdi": "現在の風 – ザマールディ"
+ "Szél most – Zamárdi": "現在の風 – ザマールディ",
+ "Ki meddig mehet?": "どこまで行ける?",
+ "part": "岸",
+ "Viharjelző: nem villog": "暴風警報灯:点滅なし",
+ "I. fok: {#} villanás / perc": "第1段階:毎分{#}回点滅",
+ "II. fok: {#} villanás / perc": "第2段階:毎分{#}回点滅",
+ "A fokozatok magától váltakoznak – bármelyikre kattintva fél percig azon marad.": "段階は自動で切り替わります。いずれかをクリックすると30秒間その表示のままになります。",
+ "Gumimatrac, úszógumi": "ビニールマット、浮き輪",
+ "SUP, kajak, kenu": "SUP、カヤック、カヌー",
+ "Csónak": "ボート",
+ "Húzd oldalra a képet ›": "画像を横にスライド ›"
 }

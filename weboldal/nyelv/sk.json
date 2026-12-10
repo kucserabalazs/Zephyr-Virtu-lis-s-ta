@@ -2593,5 +2593,15 @@
  "{#}–{#} cm között": "medzi {#}–{#} cm",
  "a téli maximum ({#} cm) felett": "nad zimným max. ({#} cm)",
  "a nyári maximum ({#} cm) felett": "nad letným max. ({#} cm)",
- "Szél most – Zamárdi": "Vietor teraz – Zamárdi"
+ "Szél most – Zamárdi": "Vietor teraz – Zamárdi",
+ "Ki meddig mehet?": "Kto kam až smie?",
+ "part": "breh",
+ "Viharjelző: nem villog": "Búrkové svetlo: nebliká",
+ "I. fok: {#} villanás / perc": "1. stupeň: {#} zablesknutí / min.",
+ "II. fok: {#} villanás / perc": "2. stupeň: {#} zablesknutí / min.",
+ "A fokozatok magától váltakoznak – bármelyikre kattintva fél percig azon marad.": "Stupne sa striedajú automaticky – po kliknutí na ktorýkoľvek zostane zobrazený pol minúty.",
+ "Gumimatrac, úszógumi": "Nafukovací matrac, plavecký kruh",
+ "SUP, kajak, kenu": "SUP, kajak, kanoe",
+ "Csónak": "Čln",
+ "Húzd oldalra a képet ›": "Potiahni obrázok do strany ›"
 }

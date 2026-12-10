@@ -2593,5 +2593,15 @@
  "{#}–{#} cm között": "između {#} i {#} cm",
  "a téli maximum ({#} cm) felett": "iznad zimskog maks. ({#} cm)",
  "a nyári maximum ({#} cm) felett": "iznad ljetnog maks. ({#} cm)",
- "Szél most – Zamárdi": "Vjetar sada – Zamárdi"
+ "Szél most – Zamárdi": "Vjetar sada – Zamárdi",
+ "Ki meddig mehet?": "Tko smije dokle?",
+ "part": "obala",
+ "Viharjelző: nem villog": "Upozorenje na oluju: ne bljeska",
+ "I. fok: {#} villanás / perc": "I. stupanj: {#} bljesaka/min",
+ "II. fok: {#} villanás / perc": "II. stupanj: {#} bljesaka/min",
+ "A fokozatok magától váltakoznak – bármelyikre kattintva fél percig azon marad.": "Stupnjevi se izmjenjuju automatski – klikom na bilo koji ostaje 30 sekundi.",
+ "Gumimatrac, úszógumi": "Madrac na napuhavanje, kolut",
+ "SUP, kajak, kenu": "SUP, kajak, kanu",
+ "Csónak": "Čamac",
+ "Húzd oldalra a képet ›": "Povuci sliku u stranu ›"
 }

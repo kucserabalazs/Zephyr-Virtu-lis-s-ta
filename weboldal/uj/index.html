@@ -529,18 +529,55 @@ html.intro-on body { overflow: hidden; }
 .seg button[data-lv="1"] i { background: #f2b233; } .seg button[data-lv="2"] i { background: var(--red); } .seg button[data-lv="0"] i { background: #3fb37f; }
 .seg button[aria-pressed="true"] { background: var(--sea); color: #fff; }
 .seg button:focus-visible { outline: 3px solid var(--rope); outline-offset: 2px; }
-.lake-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 16px; }
-.lake { min-width: 640px; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 0; border-radius: 16px; overflow: hidden; background: linear-gradient(90deg, #e9d9a8 0 150px, transparent 150px), linear-gradient(90deg, #bfe3ef, #6fb7d4 40%, #2a86ad 75%, #1b5e8a); }
-.lake-axis { grid-column: 2; display: grid; grid-template-columns: 7% 26% 67%; font: 800 11.5px/1 var(--body); color: #fff; letter-spacing: .06em; padding: 8px 0 6px; position: relative; }
-.lake-axis span { border-right: 2px dashed rgba(255,255,255,.85); padding-right: 6px; text-align: right; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
-.lane { display: contents; }
-.lane > .who { grid-column: 1; display: flex; gap: 10px; align-items: center; padding: 10px 12px; font: 800 13.5px/1.15 var(--body); color: var(--ink); border-top: 1px solid rgba(255,255,255,.5); }
-.lane > .who svg { width: 34px; height: 34px; flex: none; }
-.lane > .bar { grid-column: 2; position: relative; border-top: 1px solid rgba(255,255,255,.35); min-height: 58px; }
-.lane .zone { position: absolute; left: 0; top: 14px; bottom: 14px; border-radius: 0 999px 999px 0; background: linear-gradient(90deg, rgba(255,255,255,.95), rgba(255,255,255,.8)); box-shadow: 0 2px 6px rgba(0,0,0,.12); transition: width .55s cubic-bezier(.2,.8,.2,1); }
-.lane .zl { position: absolute; top: 50%; transform: translateY(-50%); font: 800 13px/1.15 var(--body); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.45); white-space: nowrap; transition: left .55s cubic-bezier(.2,.8,.2,1); }
-.lane .zl.in { color: var(--sea); text-shadow: none; }
-.lane .zone.no { width: auto; left: 8px; right: auto; padding: 0 14px; display: flex; align-items: center; border-radius: 999px; background: rgba(226,72,61,.94); color: #fff; font: 800 13px/1 var(--body); }
+/* ===== „Milyen messzire mehetsz be a Balatonba?” (2026-12-10, Balázs: szebb, részletgazdagabb, átláthatóbb, mozgó elemekkel, a fokozat magától váltson)
+   ChatGPT-képek: img/hatter/mm-part.webp (zamárdi part viharjelzővel, mélyülő víz, 3:1), mm-uszo / mm-gumi / mm-sup / mm-csonak / mm-vitorlas.webp (figurák, vízvonal a kép 90%-án).
+   Távolság → vízszintes hely a képen: part (0 m) 22%, 100 m 33%, 500 m 58%, 1500 m 95%. A sávok a kép 22–97%-a között, 15%-onként. */
+.lake-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 18px; }
+.mm { min-width: 860px; display: grid; grid-template-columns: 178px minmax(0, 1fr); border-radius: 18px; overflow: hidden; background: #0c3557; box-shadow: 0 14px 34px rgba(12,40,70,.22); }
+.mm-who { position: relative; background: linear-gradient(180deg, #0d3a61, #0a2c4a); color: #fff; }
+.mm-who > div { position: absolute; left: 0; right: 0; height: 15%; display: flex; align-items: center; gap: 10px; padding: 0 12px; font: 800 13px/1.15 var(--body); border-top: 1px solid rgba(255,255,255,.1); }
+.mm-who .mm-s { display: none; }
+.mm-who > div svg { width: 30px; height: 30px; flex: none; color: #ffd978; }
+.mm-who .mm-h { top: 0; height: 22%; border: 0; align-items: flex-end; padding-bottom: 8px; font: 800 11px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; color: #9fc3df; }
+.mm-map { position: relative; aspect-ratio: 3 / 1; background: url("img/hatter/mm-part.webp") center / 100% 100% no-repeat; overflow: hidden; }
+.mm-sh { position: absolute; left: 21%; right: 0; top: 17%; bottom: 0; pointer-events: none; opacity: .5; mix-blend-mode: soft-light;
+  background: repeating-linear-gradient(100deg, transparent 0 26px, rgba(255,255,255,.55) 30px, transparent 36px 70px), repeating-linear-gradient(80deg, transparent 0 40px, rgba(255,255,255,.4) 44px, transparent 50px 96px);
+  background-size: 300px 100%, 420px 100%; animation: mmSh 9s linear infinite; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%); mask-image: linear-gradient(90deg, transparent, #000 6%); }
+@keyframes mmSh { to { background-position: 300px 0, -420px 0; } }
+.mm-lamp { position: absolute; left: 8.96%; top: 11.8%; width: 7.5%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, rgba(255,236,150,1) 0 9%, rgba(255,196,60,.75) 20%, rgba(255,170,30,.3) 42%, transparent 68%); }
+.mm[data-lv="1"] .mm-lamp { animation: mmBlink 1.333s steps(1, end) infinite; }
+.mm[data-lv="2"] .mm-lamp { animation: mmBlink .667s steps(1, end) infinite; }
+@keyframes mmBlink { 0% { opacity: 1; } 50% { opacity: 0; } }
+.mm-lamp-t { position: absolute; left: 1.2%; top: 2.5%; padding: 4px 8px; border-radius: 999px; background: rgba(10,30,50,.72); color: #fff; font: 800 11px/1 var(--body); white-space: nowrap; pointer-events: none; transition: background .4s; }
+.mm[data-lv="1"] .mm-lamp-t { background: #c98a06; } .mm[data-lv="2"] .mm-lamp-t { background: #c0392b; }
+.mm-mk { position: absolute; top: 16%; bottom: 0; width: 0; border-left: 2px dashed rgba(255,255,255,.85); filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); pointer-events: none; }
+.mm-mk b { position: absolute; top: 0; left: 0; transform: translate(-50%, -100%); padding: 4px 9px; border-radius: 999px; background: #fff; color: var(--sea); font: 900 12px/1 var(--body); white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.mm-mk.p { border-left-style: solid; border-left-color: rgba(255,255,255,.55); } .mm-mk.p b { background: #f3e2b0; color: #5e4500; }
+.mm-ln { position: absolute; left: 0; right: 0; height: 15%; border-top: 1px solid rgba(255,255,255,.22); }
+.mm-ok { position: absolute; left: 22%; top: 16%; bottom: 16%; border-radius: 0 999px 999px 0; background: linear-gradient(90deg, rgba(255,255,255,.08), rgba(126,240,180,.34)); box-shadow: inset 0 0 0 2px rgba(255,255,255,.75); transition: width 1.1s cubic-bezier(.2,.8,.2,1); }
+.mm-no { position: absolute; top: 8%; bottom: 8%; right: 0; background: repeating-linear-gradient(135deg, rgba(214,48,38,.5) 0 7px, rgba(214,48,38,.14) 7px 14px); transition: left 1.1s cubic-bezier(.2,.8,.2,1); }
+.mm-ln.tilos .mm-no { left: 21% !important; }
+.mm-fig { position: absolute; bottom: 4%; transform: translateX(-50%); transition: left 1.6s cubic-bezier(.3,.7,.2,1); pointer-events: none; }
+.mm-fig img { display: block; height: 100%; width: auto; filter: drop-shadow(0 3px 3px rgba(0,30,50,.35)); animation: mmBob 2.6s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+@keyframes mmBob { from { transform: translateY(0) rotate(-1.6deg); } to { transform: translateY(-6%) rotate(1.8deg); } }
+.mm-ln.tilos .mm-fig img { animation: none; }
+.mm-tag { position: absolute; top: 50%; transform: translateY(-50%); padding: 5px 10px; border-radius: 10px; background: rgba(255,255,255,.95); color: var(--sea); font: 800 12.5px/1.15 var(--body); white-space: nowrap; box-shadow: 0 3px 10px rgba(0,20,40,.25); transition: left 1.6s cubic-bezier(.3,.7,.2,1), right 1.6s cubic-bezier(.3,.7,.2,1); }
+.mm-ln.tilos .mm-tag { background: #c0392b; color: #fff; }
+.seg button { position: relative; overflow: hidden; }
+.seg button .sg-p { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: #ffd978; }
+.seg button[aria-pressed="true"] .sg-p.run { animation: sgP var(--sgd, 7s) linear forwards; }
+@keyframes sgP { to { width: 100%; } }
+.mm-auto { font: 700 12.5px/1.3 var(--body); color: var(--ink-2); }
+.mm-drag { display: none; }
+@media (prefers-reduced-motion: reduce) { .mm-sh, .mm-fig img { animation: none; } }
+@media (max-width: 700px) {
+  .mm { min-width: 900px; grid-template-columns: 122px minmax(0, 1fr); }
+  .mm-who .mm-l { display: none; } .mm-who .mm-s { display: inline; }
+  .mm-drag { display: block; margin: -8px 0 0; font: 800 12.5px/1 var(--body); color: var(--lake); text-align: right; }
+  .mm-who > div { font-size: 12px; gap: 7px; padding: 0 8px; } .mm-who > div svg { width: 24px; height: 24px; }
+  .mm-tag { font-size: 12px; padding: 4px 8px; } .mm-mk b { font-size: 11.5px; }
+}
 .rules-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; margin: 0; padding: 0; list-style: none; font-size: 14.5px; color: var(--ink-2); }
 .rules-notes li { display: flex; gap: 10px; } .rules-notes li::before { content: ""; flex: none; width: 18px; height: 18px; margin-top: 3px; background: var(--red); -webkit-mask: var(--knot) center / contain no-repeat; mask: var(--knot) center / contain no-repeat; }
 .zam-note { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: #fff3cd; color: #5e4500; font-size: 14.5px; }
@@ -2272,12 +2309,14 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
       <div class="rules-head">
         <h3>Milyen messzire mehetsz be a Balatonba?</h3>
         <div class="seg" role="group" aria-label="Viharjelzés fokozata">
-          <button type="button" data-lv="0" aria-pressed="true"><i></i>Nincs jelzés</button>
-          <button type="button" data-lv="1" aria-pressed="false"><i></i>I. fok</button>
-          <button type="button" data-lv="2" aria-pressed="false"><i></i>II. fok</button>
+          <button type="button" data-lv="0" aria-pressed="true"><i></i>Nincs jelzés<b class="sg-p" aria-hidden="true"></b></button>
+          <button type="button" data-lv="1" aria-pressed="false"><i></i>I. fok<b class="sg-p" aria-hidden="true"></b></button>
+          <button type="button" data-lv="2" aria-pressed="false"><i></i>II. fok<b class="sg-p" aria-hidden="true"></b></button>
         </div>
       </div>
-      <div class="lake-wrap"><div class="lake" id="lake"></div></div>
+      <p class="mm-auto" id="mmAuto">A fokozatok magától váltakoznak – bármelyikre kattintva fél percig azon marad.</p>
+      <p class="mm-drag">Húzd oldalra a képet ›</p>
+      <div class="lake-wrap"><div class="mm" id="lake" data-lv="0"></div></div>
       <div class="zam-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/></svg><div><b>Figyelem Zamárdinál!</b> A parttól kb. 300–400 méterre a mederben egy 4–6 méter mély árok húzódik: ezért itt a víz hirtelen mélyül. Ha nem tudsz úszni, vagy gyerekkel vagy, ne menjetek ki eddig.</div></div>
       <ul class="rules-notes">
         <li>Lehetőleg kijelölt strandon fürödj, és maradj a bójákon, illetve a „120 cm” jelzésű táblákon belül.</li>
@@ -2700,16 +2739,40 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     { ico: "i-sail", who: "Vitorlás", z: ["1500 m-ig (6 Bf alatti szélben)", "200 m-ig (6–8 Bf szélben)", null] }
   ];
   const DIST = { "100 m-es parti sávban": 100, "200 m-ig (6–8 Bf szélben)": 200 };
-  const pos = (m) => m <= 100 ? (m / 100) * 7 : m <= 500 ? 7 + ((m - 100) / 400) * 26 : 33 + ((m - 500) / 1000) * 64;
-  function lake(lv) {
-    $("lake").innerHTML = `<div style="grid-column:1;padding:8px 12px;font:800 11.5px/1 Manrope,sans-serif;color:#5e4500;letter-spacing:.06em">PART</div><div class="lake-axis"><span>100 m</span><span>500 m</span><span>1500 m</span></div>` +
-      LANES.map((l) => { const z = l.z[lv]; const m = z == null ? 0 : DIST[z] || (/1500/.test(z) ? 1500 : /500/.test(z) ? 500 : /200/.test(z) ? 200 : 100);
-        const w = pos(m), inside = w > 55;
-        return `<div class="lane"><div class="who"><svg><use href="#${l.ico}"/></svg>${esc(l.who)}</div><div class="bar">${z == null ? `<span class="zone no">⛔ Tilos vízre menni</span>` : `<span class="zone" style="width:${w}%"></span><span class="zl${inside ? " in" : ""}" style="left:${inside ? "14px" : `calc(${w}% + 10px)`}">${esc(z)}</span>`}</div></div>`; }).join("");
-    document.querySelectorAll(".seg button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.lv === lv)));
+  const pos = (m) => m <= 0 ? 22 : m <= 100 ? 22 + m / 100 * 11 : m <= 500 ? 33 + (m - 100) / 400 * 25 : 58 + (m - 500) / 1000 * 37;   /* méter → vízszintes hely a képen (%) */
+  const MM_FIG = { "i-swim": ["uszo", .6], "i-matrac": ["gumi", .78], "i-sup": ["sup", 1.1], "i-boat2": ["csonak", .82], "i-sail": ["vitorlas", 1.5] };   /* figura, magasság a sávhoz képest */
+  const MM_SHORT = ["Fürdőző", "Gumimatrac, úszógumi", "SUP, kajak, kenu", "Csónak", "Vitorlás"];   /* telefonon a rövid név */
+  const MM_LT = ["Viharjelző: nem villog", "I. fok: 45 villanás / perc", "II. fok: 90 villanás / perc"];
+  function lakeBuild() {
+    const el = $("lake"); if (!el || el.__built) return; el.__built = true;
+    el.innerHTML = `<div class="mm-who"><div class="mm-h">Ki meddig mehet?</div>${LANES.map((l, i) => `<div style="top:${22 + i * 15}%"><svg><use href="#${l.ico}"/></svg><span class="mm-l">${esc(l.who)}</span><span class="mm-s">${esc(MM_SHORT[i])}</span></div>`).join("")}</div>
+      <div class="mm-map"><div class="mm-sh"></div><span class="mm-lamp"></span><span class="mm-lamp-t"></span>
+        <span class="mm-mk p" style="left:22%"><b>part</b></span>${[[100, 33], [500, 58], [1500, 95]].map(([m, x]) => `<span class="mm-mk" style="left:${x}%"><b data-noi18n>${m} m</b></span>`).join("")}
+        ${LANES.map((l, i) => { const f = MM_FIG[l.ico]; return `<div class="mm-ln" style="top:${22 + i * 15}%"><span class="mm-ok"></span><span class="mm-no"></span><span class="mm-fig" style="height:${f[1] * 100}%"><img src="img/hatter/mm-${f[0]}.webp" alt=""></span><span class="mm-tag"></span></div>`; }).join("")}
+      </div>`;
   }
-  document.querySelector(".seg").addEventListener("click", (e) => { const b = e.target.closest("[data-lv]"); if (b) lake(+b.dataset.lv); });
-  lake(0);
+  function lake(lv) {
+    lakeBuild(); const el = $("lake"); el.dataset.lv = lv;
+    el.querySelector(".mm-lamp-t").textContent = MM_LT[lv];
+    el.querySelectorAll(".mm-ln").forEach((ln, i) => {
+      const z = LANES[i].z[lv], m = z == null ? -1 : DIST[z] || (/1500/.test(z) ? 1500 : /500/.test(z) ? 500 : /200/.test(z) ? 200 : 100), x = m < 0 ? 17.5 : pos(m);
+      ln.classList.toggle("tilos", m < 0);
+      ln.querySelector(".mm-ok").style.width = m < 0 ? "0" : (x - 22) + "%";
+      ln.querySelector(".mm-no").style.left = x + "%";
+      ln.querySelector(".mm-fig").style.left = (m < 0 ? 17.5 : x - 1.2) + "%";
+      const tg = ln.querySelector(".mm-tag"); tg.textContent = z == null ? "⛔ Tilos vízre menni" : z;
+      if (m < 0) { tg.style.left = "24%"; tg.style.right = "auto"; }
+      else if (x > 60) { tg.style.left = "auto"; tg.style.right = (100 - x + 5.5) + "%"; }
+      else { tg.style.left = (x + 4.5) + "%"; tg.style.right = "auto"; }
+    });
+    document.querySelectorAll(".seg button").forEach((b) => { const on = +b.dataset.lv === lv; b.setAttribute("aria-pressed", String(on)); const p = b.querySelector(".sg-p"); if (p) { p.classList.remove("run"); if (on && !mmHold) { void p.offsetWidth; p.classList.add("run"); } } });
+  }
+  /* magától váltakozik (7 mp), kattintásra 30 mp-ig azon marad; csak akkor jár, ha a rész látszik */
+  let mmLv = 0, mmHold = false, mmT = 0, mmVis = false;
+  const mmNext = () => { clearTimeout(mmT); mmT = setTimeout(() => { if (mmVis) { mmLv = (mmLv + 1) % 3; mmHold = false; lake(mmLv); } mmNext(); }, mmHold ? 30000 : 7000); };
+  document.querySelector(".seg").addEventListener("click", (e) => { const b = e.target.closest("[data-lv]"); if (!b) return; mmLv = +b.dataset.lv; mmHold = true; lake(mmLv); mmNext(); });
+  if ("IntersectionObserver" in window) new IntersectionObserver((es) => { mmVis = es[0].isIntersecting; }).observe($("lake")); else mmVis = true;
+  lake(0); mmNext();
 
   /* ---------------------------------------------------------------- viharjelzés + időjárás */
   const LV_TXT = [

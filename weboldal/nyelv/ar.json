@@ -2591,5 +2591,15 @@
  "{#}–{#} cm között": "بين {#} و{#} سم",
  "a téli maximum ({#} cm) felett": "أعلى من الحد الأقصى الشتوي ({#} سم)",
  "a nyári maximum ({#} cm) felett": "أعلى من الحد الأقصى الصيفي ({#} سم)",
- "Szél most – Zamárdi": "الرياح الآن – زاماردي"
+ "Szél most – Zamárdi": "الرياح الآن – زاماردي",
+ "Ki meddig mehet?": "من يستطيع الذهاب إلى أي مدى؟",
+ "part": "الشاطئ",
+ "Viharjelző: nem villog": "إنذار العاصفة: لا يومض",
+ "I. fok: {#} villanás / perc": "الدرجة الأولى: {#} وميض في الدقيقة",
+ "II. fok: {#} villanás / perc": "الدرجة الثانية: {#} وميض في الدقيقة",
+ "A fokozatok magától váltakoznak – bármelyikre kattintva fél percig azon marad.": "تتبدّل الدرجات تلقائيًا – عند النقر على أي منها تبقى عليها نصف دقيقة.",
+ "Gumimatrac, úszógumi": "فراش مطاطي، طوق سباحة",
+ "SUP, kajak, kenu": "SUP، كاياك، كانو",
+ "Csónak": "قارب",
+ "Húzd oldalra a képet ›": "اسحب الصورة جانبًا ‹"
 }

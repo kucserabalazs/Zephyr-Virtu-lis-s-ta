@@ -2593,5 +2593,15 @@
  "{#}–{#} cm között": "între {#}–{#} cm",
  "a téli maximum ({#} cm) felett": "peste maxima de iarnă ({#} cm)",
  "a nyári maximum ({#} cm) felett": "peste maxima de vară ({#} cm)",
- "Szél most – Zamárdi": "Vânt acum – Zamárdi"
+ "Szél most – Zamárdi": "Vânt acum – Zamárdi",
+ "Ki meddig mehet?": "Cine până unde poate merge?",
+ "part": "mal",
+ "Viharjelző: nem villog": "Semnal de furtună: nu clipește",
+ "I. fok: {#} villanás / perc": "Gradul I: {#} fulgerări / minut",
+ "II. fok: {#} villanás / perc": "Gradul II: {#} fulgerări / minut",
+ "A fokozatok magától váltakoznak – bármelyikre kattintva fél percig azon marad.": "Treptele se schimbă automat – dacă apeși pe una, rămâne activă jumătate de minut.",
+ "Gumimatrac, úszógumi": "Saltea gonflabilă, colac",
+ "SUP, kajak, kenu": "SUP, caiac, canoe",
+ "Csónak": "Barcă",
+ "Húzd oldalra a képet ›": "Trage imaginea în lateral ›"
 }

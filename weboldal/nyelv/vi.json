@@ -2591,5 +2591,15 @@
  "{#}–{#} cm között": "trong khoảng {#}–{#} cm",
  "a téli maximum ({#} cm) felett": "trên mức tối đa mùa đông ({#} cm)",
  "a nyári maximum ({#} cm) felett": "trên mức tối đa mùa hè ({#} cm)",
- "Szél most – Zamárdi": "Gió hiện tại – Zamárdi"
+ "Szél most – Zamárdi": "Gió hiện tại – Zamárdi",
+ "Ki meddig mehet?": "Ai được đi xa đến đâu?",
+ "part": "bờ",
+ "Viharjelző: nem villog": "Đèn báo bão: không nháy",
+ "I. fok: {#} villanás / perc": "Cấp I: {#} lần nháy/phút",
+ "II. fok: {#} villanás / perc": "Cấp II: {#} lần nháy/phút",
+ "A fokozatok magától váltakoznak – bármelyikre kattintva fél percig azon marad.": "Các cấp tự động luân phiên – bấm vào cấp nào thì giữ nguyên cấp đó trong nửa phút.",
+ "Gumimatrac, úszógumi": "Phao hơi, phao bơi",
+ "SUP, kajak, kenu": "SUP, kayak, ca nô",
+ "Csónak": "Thuyền",
+ "Húzd oldalra a képet ›": "Vuốt sang ngang để xem ›"
 }

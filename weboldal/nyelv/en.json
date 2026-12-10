@@ -2593,5 +2593,15 @@
  "{#}–{#} cm között": "between {#}–{#} cm",
  "a téli maximum ({#} cm) felett": "above winter maximum ({#} cm)",
  "a nyári maximum ({#} cm) felett": "above summer maximum ({#} cm)",
- "Szél most – Zamárdi": "Wind now – Zamárdi"
+ "Szél most – Zamárdi": "Wind now – Zamárdi",
+ "Ki meddig mehet?": "How far can you go?",
+ "part": "shore",
+ "Viharjelző: nem villog": "Storm warning: no flashing",
+ "I. fok: {#} villanás / perc": "First degree: {#} flashes / min",
+ "II. fok: {#} villanás / perc": "Second degree: {#} flashes / min",
+ "A fokozatok magától váltakoznak – bármelyikre kattintva fél percig azon marad.": "The levels switch automatically – click any one to keep it for half a minute.",
+ "Gumimatrac, úszógumi": "Air mattress, swim ring",
+ "SUP, kajak, kenu": "SUP, kayak, canoe",
+ "Csónak": "Boat",
+ "Húzd oldalra a képet ›": "Swipe the image sideways ›"
 }

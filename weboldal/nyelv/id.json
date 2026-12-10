@@ -2591,5 +2591,15 @@
  "{#}–{#} cm között": "antara {#}–{#} cm",
  "a téli maximum ({#} cm) felett": "di atas maksimum musim dingin ({#} cm)",
  "a nyári maximum ({#} cm) felett": "di atas maksimum musim panas ({#} cm)",
- "Szél most – Zamárdi": "Angin sekarang – Zamárdi"
+ "Szél most – Zamárdi": "Angin sekarang – Zamárdi",
+ "Ki meddig mehet?": "Siapa boleh sampai mana?",
+ "part": "tepi",
+ "Viharjelző: nem villog": "Lampu badai: tidak berkedip",
+ "I. fok: {#} villanás / perc": "Tingkat I: {#} kedipan/menit",
+ "II. fok: {#} villanás / perc": "Tingkat II: {#} kedipan/menit",
+ "A fokozatok magától váltakoznak – bármelyikre kattintva fél percig azon marad.": "Tingkat berganti otomatis – klik salah satunya untuk menahannya selama setengah menit.",
+ "Gumimatrac, úszógumi": "Kasur karet, ban renang",
+ "SUP, kajak, kenu": "SUP, kayak, kano",
+ "Csónak": "Perahu",
+ "Húzd oldalra a képet ›": "Geser gambar ke samping ›"
 }
