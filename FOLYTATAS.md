@@ -1565,3 +1565,9 @@ Nyitott kérdés: végszámla (hátralék) automatikus kiállítása még nincs 
 - **Admin előnézet frissítve:** https://claude.ai/artifact/Vo1WoZmZHQgTC92stkYBY8 (az előnézeti másolat mindig bemutató módban indul; slug e92c699d-ef9b-44fa-a373-b41c34b42edd).
 - Kalóz-vázlatba beírva: stég (20–25 m², csak vendégeknek, felhajtható ülőrészben napernyő, matrac, vízi játék), grillfelszerelés, kerti konyha (hűtő, mosogató, pult), bogrács.
 - **HÁTRAVAN az 1. menetből:** az új foglaló-szövegek fordítása 23 nyelvre + 30. pont (100 dolláros keretből; a számot tartalmazó szövegeknél a kulcsban `{#}` áll). Utána: 2. menet (11–21. pont), stb.
+
+## 2026-12-10 08:00–08:15 – folytatás (ág: `vendegkezeles` = `d46765b`, NEM éles) – AZ 1. MENET KÉSZ
+- **Új titkos alap a vendéglinkekhez (0e4660b):** `titkos.php` → `link_seed` (64 véletlen karakter); `zb_seed()` ezt használja. Balázs: az oldal még soha nem volt éles, nincs kiküldött valós vendéglink → nincs, ami elromlana. A jelszó-lenyomat (belépés) változatlan. Az új titkos.php a Mac-en: `NE-TOROLD-titkos/titkos.php` – élesítéskor EZ megy az `api/data/` mappába.
+- **Fordítások (d46765b):** a foglaló 35 új felirata 23 nyelven (Sonnet 5.5, a 100 dolláros keretből; program: `/home/claude/tools/ford_uj.py`, gyűjtő: `gyujt.py` – `?forditas=gyujt` módban `ZI18N.collected()`); a kérés-mező példaszövege is fordul (`zxT`, mert a motor a TEXTAREA-t kihagyja) = 30. pont. Német próba gépen és telefonon rendben.
+- Előnézet frissítve (index.html + 24 nyelvi fájl).
+- **KÖVETKEZŐ: 2. menet** – 11–21. pont (legördülés az apartmanokhoz, telefonos alsó sáv, közös szabad időpont keresése, 4 jeles jelmagyarázat, koppintás = kiválasztás, 4 lépéses jelző, tulajdonosi link ki, hiba a mező alatt, telefonos betűméret, csak nyitvatartási hónapok, félbehagyott foglalás megőrzése). Telefonra csak a „TELEFON (≤700 px) – KÜLÖN SZABÁLYCSOPORT” blokkba.
