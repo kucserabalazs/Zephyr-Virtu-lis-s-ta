@@ -1581,3 +1581,19 @@ Nyitott kérdés: végszámla (hátralék) automatikus kiállítása még nincs 
 - **Próbafoglalás:** admin Foglalások fejléc → „Próbafoglalás” → `proba_kod` (2 óráig érvényes) → `../uj/?proba=…`; a foglalás `test: 1`, címke PRÓBA; `busy_map`, `ical_export`, `vk_guest_stay` kihagyja; az adatlapon „Próbafoglalás törlése” megerősítés nélkül. Helyi próba: a próba után a napok szabadok maradtak, valódi foglalás ugyanarra sikerült.
 - **HÁTRAVAN:** „Mi van az apartmanban?” felszerelési jegyzék (oldal + linkek) · 37 („Foglalásom” oldal) · 33 (a foglaló program egy közös fájlba) · 24, 26, 27, 28 (ikonok, képek a ChatGPT-vel – Balázs kell a letöltés engedélyéhez) · 10 (Szállás.hu / Airbnb naptárlinkek újragenerálása – Balázs írja a jelszót) · 40 (rögzített gépi próbafoglalás 4 méreten – a próbaprogramok megvannak: foto_urlap.py, foto_m2.py, proba3.py) · a VR-séta 3D foglalótáblájának mezői · CSS-tisztítás (.zfl, .zad, .zbv, .zbf) · kalózkapitány (külön munka) · videós vendégkalauz (későbbi munka).
 - **Előnézetek frissítve:** kezdőoldal https://claude.ai/artifact/WehAkHNWGr8toMUp1vQyPJ · admin https://claude.ai/artifact/Vo1WoZmZHQgTC92stkYBY8
+
+## 2026-12-10 09:40–10:22 – a 7 pontos menet állása (keret 99%-nál megállt)
+Ág: `vendegkezeles`, utolsó feltöltött változat: **d6df0db**. Élesre semmi nem ment.
+**KÉSZ és kipróbálva:**
+- 33. pont: a foglaló egy közös fájlban: `weboldal/foglalas/zephyr-foglalo.js`. Minden módosítás után futtatni: `python3 -I forras/tools/foglalo_verzio.py` (változatbélyeg).
+- 37. pont: „Foglalásom” oldal – `api/foglalasom.php` + `api/foglalasom-nyelv.php` (24 nyelv); útvonal `?r=foglalasom`; link a 3 vendéglevélben és a „kész” oldalon. Szerverpróba 13/13, 4 képernyőméret, kilógás 0.
+- „Mi van az apartmanban?” jegyzék két részben (séta + játékoldal), link a kártyán, az apartman saját naptáránál, a „kész” oldalon, a levelekben; a jegyzékből „Vissza a foglaláshoz” (munkamenet-tároló: zephyr-bk-ut / zephyr-bk-vissza). 26 új felirat 23 nyelven.
+- Javított hiba: a félbehagyott foglalás mentését a betöltő képernyő felülírta (st.ready).
+**NINCS KÉSZ (innen folytatni):**
+- 4. pont: VR térbeli foglalótábla – a séta `BK_FIELDS` (kb. 9895. sor) és a közös JS `vrCheck`/`vrSubmit`: birth_place, birth_date, id_doc helyett számlázási irsz./település/cím.
+- 5. pont: halott stílusszabályok törlése (.zad*, .zbv*, .zbf*, régi .zfl*).
+- 6. pont: tárolt gépi próbafoglalás 4 képernyőméreten, mintaképekkel.
+- 7. pont: a kalóz 2 elavult válasza (KALOZ-SZOVEGEK-vazlat.md).
+- Előnézet frissítése (kezdőoldal + séta a közös JS beágyazásával), FOGLALAS-DONTESEK kiegészítés.
+**FIGYELEM:** `forras/tools/build.sh` ELAVULT – soha ne futtasd, felülírná a weboldal/ oldalait. Az `api/index.php` csak Read/Edit eszközzel szerkeszthető (korábbi menetekben Bash-ből is módosult; php -l és próbák rendben). Élesítéshez kell: `api/data/titkos.php`, a `foglalas/` mappa, `foglalasom*.php`.
+Balázsra vár: ChatGPT-képek, naptárlinkek újragenerálása, a kalóz 17 kérdése és kinézete, a 4 közös tétel helyének jóváhagyása („A házban, közösen”).
