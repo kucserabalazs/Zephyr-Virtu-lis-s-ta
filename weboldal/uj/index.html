@@ -1223,7 +1223,8 @@ html.logo-anim.la-sink .hero-cta .btn .buoy-wet { animation: none; opacity: 0; }
   -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 72%, transparent 100%); }
 .sbg-apt .sbg-cloud { top: calc(var(--fh) * .05); height: calc(var(--fh) * .3); }
 .sbg-apt .sbg-cloud > i { left: -6%; right: -6%; background-image: url("img/hatter/apt-felhok.webp"); background-size: contain; background-position: center; opacity: .95; animation: sbgDrift 70s ease-in-out infinite alternate; }
-.sbg-apt .sbg-boats { top: calc(var(--fh) * .505); height: calc(var(--fh) * .068); }
+/* 2026-12-10 (Balázs): a vitorlások a vízen haladjanak – a part vonala a kép 57%-án, a vitorlások vízvonala 63,5%-on */
+.sbg-apt .sbg-boats { top: calc(var(--fh) * .567); height: calc(var(--fh) * .068); }
 .sbg-apt .sbg-boats > i { left: 0; right: auto; width: calc(var(--fh) * .068 * 5.13); background-image: url("img/hatter/apt-vitorlasok.webp"); background-size: 100% 100%; animation: sbgSail 150s linear infinite; }
 .sbg-apt .sbg-boats > i:nth-child(2) { animation-delay: -75s; transform: scale(.82); }
 .sbg-apt .sbg-boats > i::after { content: ""; position: absolute; inset: 0; }
@@ -1305,13 +1306,17 @@ html.logo-anim.la-sink .hero-cta .btn .buoy-wet { animation: none; opacity: 0; }
 .sbg-bizt .sbg-buoys > i:nth-child(3) { --x: 44%; --ar: 270 / 386; --img: url("img/hatter/bizt-boja-3.webp"); --dl: -2.3s; }
 .sbg-bizt .sbg-buoys > i:nth-child(4) { --x: 63%; --ar: 280 / 316; --img: url("img/hatter/bizt-boja-4.webp"); --dl: -.6s; }
 .sbg-bizt .sbg-buoys > i:nth-child(5) { --x: 74%; --ar: 270 / 338; --img: url("img/hatter/bizt-boja-5.webp"); --dl: -1.7s; }
-.sbg-bizt .sbg-rescue { top: calc(var(--fh) * .52); height: calc(var(--fh) * .075); }
-.sbg-bizt .sbg-rescue > i { right: auto; width: calc(var(--fh) * .075 * 3.208); background: url("img/hatter/bizt-mentocsonak.webp") center / 100% 100% no-repeat; animation: sbgSail 110s linear infinite; animation-delay: -30s; }
+/* 2026-12-10 (Balázs): a csónak a kőmóló ELŐTT, a nyílt vízen halad (vízvonala a móló alja alatt, közelebb → kicsit nagyobb) */
+.sbg-bizt .sbg-rescue { top: calc(var(--fh) * .652); height: calc(var(--fh) * .085); }
+.sbg-bizt .sbg-rescue > i { right: auto; width: calc(var(--fh) * .085 * 3.208); background: url("img/hatter/bizt-mentocsonak.webp") center / 100% 100% no-repeat; animation: sbgSail 110s linear infinite; animation-delay: -30s; }
 .sbg-bizt .sbg-rescue > i::after { content: ""; position: absolute; left: 66.1%; top: 20.3%; width: 26%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(120,170,255,.95) 0 10%, rgba(60,120,255,.35) 30%, transparent 65%); animation: sbgBeacon .9s steps(1, end) infinite; }
 /* Kapcsolat (lap alja): naplemente a stégről, átsikló vitorlás, sirályok */
 .sbg-kapcs .sbg-far { inset: 0; background: url("img/hatter/kapcs-naplemente.webp") 50% 58% / cover no-repeat; opacity: .55; }
 .sbg-kapcs .sbg-far::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,24,44,.9) 0%, rgba(7,24,44,.35) 45%, rgba(7,24,44,.55) 100%); }
-.sbg-kapcs .sbg-sail { top: 34%; height: clamp(60px, 9vw, 120px); }
+/* 2026-12-10 (Balázs): a vitorlás a VÍZEN haladjon, ne az égen – a háttérkép „cover” elhelyezését követjük:
+   képmagasság = max(66,67cqw, 100cqh), a kép teteje = (100cqh − képmagasság) · 0,58; a horizont a kép 58,6%-án, a hajó vízvonala a kép 63,5%-án (a stég fölött) */
+.sbg-kapcs { container-type: size; --ih: max(66.667cqw, 100cqh); }
+.sbg-kapcs .sbg-sail { height: calc(var(--ih) * .075); top: calc((100cqh - var(--ih)) * .58 + var(--ih) * .635 - var(--ih) * .075); }
 .sbg-kapcs .sbg-sail > i { right: auto; height: 100%; width: auto; aspect-ratio: 1197 / 943; background: url("img/hatter/kapcs-vitorlas.webp") center / 100% 100% no-repeat; opacity: .8; animation: sbgSail 170s linear infinite; animation-delay: -60s; }
 .sbg-kapcs .sbg-gulls { top: 14%; height: 60px; color: #c9d8e6; } .sbg-kapcs .sbg-gulls .sbg-gull:nth-child(2) { top: 24px; width: 30px; height: 12px; animation-duration: 61s; animation-delay: -25s; }
 .sbg-apt .sbg-gulls > i { color: #5a6f86; }
@@ -1354,7 +1359,7 @@ html.logo-anim.la-sink .hero-cta .btn .buoy-wet { animation: none; opacity: 0; }
   .sbg-bizt .sbg-far { opacity: 1; }
   .sbg-bizt .sbg-beacon { display: block; left: calc(var(--fh) * .0135 + 85vw - 30px); top: calc(var(--fh) * .333 - 30px); width: 60px; height: 60px; }
   .sbg-bizt .sbg-buoys { top: calc(var(--fh) * .62); height: calc(var(--fh) * .06); }
-  .sbg-bizt .sbg-rescue { top: calc(var(--fh) * .54); }
+  .sbg-bizt .sbg-rescue { top: calc(var(--fh) * .665); }
   .sbg-kapcs .sbg-far { opacity: .7; }
 }
 @media (prefers-reduced-motion: reduce) { .sbg *, .sbg *::after { animation: none !important; } .sbg-rend .sbg-fw > i { opacity: .8; transform: none; } .sbg-szep .sbg-bfly { display: none; } }
