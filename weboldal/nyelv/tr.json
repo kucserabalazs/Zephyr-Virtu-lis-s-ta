@@ -2520,5 +2520,10 @@
  "Foglalásom megnyitása ›": "Rezervasyonumu aç ›",
  "Egy helyen: a foglalás állapota, a fizetés, a vendégbejelentő lap és a felszerelési jegyzék.": "Hepsi tek yerde: rezervasyon durumu, ödeme, misafir kayıt formu ve donanım listesi.",
  "A linket e-mailben is elküldtük.": "Bağlantıyı e-posta ile de gönderdik.",
- "Bemutató módban ez a gomb nem működik.": "Demo modunda bu düğme çalışmaz."
+ "Bemutató módban ez a gomb nem működik.": "Demo modunda bu düğme çalışmaz.",
+ "Számlázási cím – irányítószám": "Fatura adresi – posta kodu",
+ "Utca, házszám": "Cadde/Sokak, bina numarası",
+ "pl. {#}": "örn. {#}",
+ "pl. Pécs": "örn. Pécs",
+ "pl. Király utca {#}.": "örn. Király utca {#}."
 }

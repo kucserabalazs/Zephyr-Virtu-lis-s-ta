@@ -2522,5 +2522,10 @@
  "Foglalásom megnyitása ›": "Otvoriť moju rezerváciu ›",
  "Egy helyen: a foglalás állapota, a fizetés, a vendégbejelentő lap és a felszerelési jegyzék.": "Všetko na jednom mieste: stav rezervácie, platba, registračný formulár hosťa a zoznam vybavenia.",
  "A linket e-mailben is elküldtük.": "Odkaz sme vám poslali aj e-mailom.",
- "Bemutató módban ez a gomb nem működik.": "V ukážkovom režime toto tlačidlo nefunguje."
+ "Bemutató módban ez a gomb nem működik.": "V ukážkovom režime toto tlačidlo nefunguje.",
+ "Számlázási cím – irányítószám": "Fakturačná adresa – PSČ",
+ "Utca, házszám": "Ulica, číslo domu",
+ "pl. {#}": "napr. {#}",
+ "pl. Pécs": "napr. Pécs",
+ "pl. Király utca {#}.": "napr. Király utca {#}."
 }

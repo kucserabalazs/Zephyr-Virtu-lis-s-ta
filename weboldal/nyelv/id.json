@@ -2520,5 +2520,10 @@
  "Foglalásom megnyitása ›": "Buka pemesanan saya ›",
  "Egy helyen: a foglalás állapota, a fizetés, a vendégbejelentő lap és a felszerelési jegyzék.": "Semua di satu tempat: status pemesanan, pembayaran, formulir registrasi tamu, dan daftar perlengkapan.",
  "A linket e-mailben is elküldtük.": "Tautan ini juga telah kami kirimkan melalui email.",
- "Bemutató módban ez a gomb nem működik.": "Dalam mode demo, tombol ini tidak berfungsi."
+ "Bemutató módban ez a gomb nem működik.": "Dalam mode demo, tombol ini tidak berfungsi.",
+ "Számlázási cím – irányítószám": "Alamat penagihan – kode pos",
+ "Utca, házszám": "Jalan, nomor rumah",
+ "pl. {#}": "mis. {#}",
+ "pl. Pécs": "mis. Pécs",
+ "pl. Király utca {#}.": "mis. Király utca {#}."
 }

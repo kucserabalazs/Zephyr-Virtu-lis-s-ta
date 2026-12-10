@@ -2520,5 +2520,10 @@
  "Foglalásom megnyitása ›": "فتح حجزي ›",
  "Egy helyen: a foglalás állapota, a fizetés, a vendégbejelentő lap és a felszerelési jegyzék.": "كل شيء في مكان واحد: حالة الحجز، والدفع، واستمارة تسجيل النزلاء، وقائمة التجهيزات.",
  "A linket e-mailben is elküldtük.": "أرسلنا الرابط إليكم أيضًا عبر البريد الإلكتروني.",
- "Bemutató módban ez a gomb nem működik.": "هذا الزر لا يعمل في وضع العرض التجريبي."
+ "Bemutató módban ez a gomb nem működik.": "هذا الزر لا يعمل في وضع العرض التجريبي.",
+ "Számlázási cím – irányítószám": "عنوان الفوترة – الرمز البريدي",
+ "Utca, házszám": "الشارع، رقم المنزل",
+ "pl. {#}": "مثال: {#}",
+ "pl. Pécs": "مثال: Pécs",
+ "pl. Király utca {#}.": "مثال: Király utca {#}."
 }

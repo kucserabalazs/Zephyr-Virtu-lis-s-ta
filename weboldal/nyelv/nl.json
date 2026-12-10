@@ -2522,5 +2522,10 @@
  "Foglalásom megnyitása ›": "Mijn reservering openen ›",
  "Egy helyen: a foglalás állapota, a fizetés, a vendégbejelentő lap és a felszerelési jegyzék.": "Alles op één plek: de status van de reservering, de betaling, het gastenregistratieformulier en de inventaris.",
  "A linket e-mailben is elküldtük.": "We hebben de link ook per e-mail verstuurd.",
- "Bemutató módban ez a gomb nem működik.": "In demonstratiemodus werkt deze knop niet."
+ "Bemutató módban ez a gomb nem működik.": "In demonstratiemodus werkt deze knop niet.",
+ "Számlázási cím – irányítószám": "Factuuradres – postcode",
+ "Utca, házszám": "Straat en huisnummer",
+ "pl. {#}": "bijv. {#}",
+ "pl. Pécs": "bijv. Pécs",
+ "pl. Király utca {#}.": "bijv. Király utca {#}."
 }

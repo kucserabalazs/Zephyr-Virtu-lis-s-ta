@@ -2520,5 +2520,10 @@
  "Foglalásom megnyitása ›": "আমার বুকিং খুলুন ›",
  "Egy helyen: a foglalás állapota, a fizetés, a vendégbejelentő lap és a felszerelési jegyzék.": "সব একসঙ্গে এক জায়গায়: বুকিংয়ের অবস্থা, পেমেন্ট, গেস্ট রেজিস্ট্রেশন ফর্ম এবং সুবিধা ও সরঞ্জামের তালিকা।",
  "A linket e-mailben is elküldtük.": "লিংকটি আমরা ইমেইলেও পাঠিয়েছি।",
- "Bemutató módban ez a gomb nem működik.": "ডেমো মোডে এই বোতামটি কাজ করে না।"
+ "Bemutató módban ez a gomb nem működik.": "ডেমো মোডে এই বোতামটি কাজ করে না।",
+ "Számlázási cím – irányítószám": "বিলিং ঠিকানা – পোস্টাল কোড",
+ "Utca, házszám": "রাস্তা, বাড়ির নম্বর",
+ "pl. {#}": "যেমন {#}",
+ "pl. Pécs": "যেমন Pécs",
+ "pl. Király utca {#}.": "যেমন Király utca {#}."
 }

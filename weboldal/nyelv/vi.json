@@ -2520,5 +2520,10 @@
  "Foglalásom megnyitása ›": "Mở đặt phòng của tôi ›",
  "Egy helyen: a foglalás állapota, a fizetés, a vendégbejelentő lap és a felszerelési jegyzék.": "Tất cả tại một nơi: trạng thái đặt phòng, thanh toán, phiếu đăng ký khách lưu trú và danh mục trang thiết bị.",
  "A linket e-mailben is elküldtük.": "Chúng tôi cũng đã gửi liên kết qua e-mail.",
- "Bemutató módban ez a gomb nem működik.": "Ở chế độ demo, nút này không hoạt động."
+ "Bemutató módban ez a gomb nem működik.": "Ở chế độ demo, nút này không hoạt động.",
+ "Számlázási cím – irányítószám": "Địa chỉ thanh toán – mã bưu chính",
+ "Utca, házszám": "Tên đường, số nhà",
+ "pl. {#}": "ví dụ: {#}",
+ "pl. Pécs": "ví dụ: Pécs",
+ "pl. Király utca {#}.": "ví dụ: Király utca {#}."
 }

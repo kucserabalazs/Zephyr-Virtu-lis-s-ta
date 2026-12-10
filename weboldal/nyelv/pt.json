@@ -2522,5 +2522,10 @@
  "Foglalásom megnyitása ›": "Abrir a minha reserva ›",
  "Egy helyen: a foglalás állapota, a fizetés, a vendégbejelentő lap és a felszerelési jegyzék.": "Tudo num só lugar: o estado da reserva, o pagamento, a ficha de registo de hóspedes e a lista de equipamentos.",
  "A linket e-mailben is elküldtük.": "Enviámos também o link por e-mail.",
- "Bemutató módban ez a gomb nem működik.": "No modo de demonstração, este botão não funciona."
+ "Bemutató módban ez a gomb nem működik.": "No modo de demonstração, este botão não funciona.",
+ "Számlázási cím – irányítószám": "Endereço de faturação – código postal",
+ "Utca, házszám": "Rua e número da porta",
+ "pl. {#}": "p. ex. {#}",
+ "pl. Pécs": "p. ex. Pécs",
+ "pl. Király utca {#}.": "p. ex. Király utca {#}."
 }

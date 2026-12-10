@@ -2522,5 +2522,10 @@
  "Foglalásom megnyitása ›": "Открыть моё бронирование ›",
  "Egy helyen: a foglalás állapota, a fizetés, a vendégbejelentő lap és a felszerelési jegyzék.": "Всё в одном месте: статус бронирования, оплата, анкета регистрации гостя и перечень оснащения.",
  "A linket e-mailben is elküldtük.": "Ссылку мы также отправили вам по электронной почте.",
- "Bemutató módban ez a gomb nem működik.": "В демонстрационном режиме эта кнопка не работает."
+ "Bemutató módban ez a gomb nem működik.": "В демонстрационном режиме эта кнопка не работает.",
+ "Számlázási cím – irányítószám": "Платёжный адрес – почтовый индекс",
+ "Utca, házszám": "Улица, номер дома",
+ "pl. {#}": "напр. {#}",
+ "pl. Pécs": "напр. Pécs",
+ "pl. Király utca {#}.": "напр. Király utca {#}."
 }

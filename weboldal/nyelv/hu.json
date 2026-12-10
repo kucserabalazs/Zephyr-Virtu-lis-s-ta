@@ -2522,5 +2522,10 @@
  "Foglalásom megnyitása ›": "Foglalásom megnyitása ›",
  "Egy helyen: a foglalás állapota, a fizetés, a vendégbejelentő lap és a felszerelési jegyzék.": "Egy helyen: a foglalás állapota, a fizetés, a vendégbejelentő lap és a felszerelési jegyzék.",
  "A linket e-mailben is elküldtük.": "A linket e-mailben is elküldtük.",
- "Bemutató módban ez a gomb nem működik.": "Bemutató módban ez a gomb nem működik."
+ "Bemutató módban ez a gomb nem működik.": "Bemutató módban ez a gomb nem működik.",
+ "Számlázási cím – irányítószám": "Számlázási cím – irányítószám",
+ "Utca, házszám": "Utca, házszám",
+ "pl. {#}": "pl. {#}",
+ "pl. Pécs": "pl. Pécs",
+ "pl. Király utca {#}.": "pl. Király utca {#}."
 }

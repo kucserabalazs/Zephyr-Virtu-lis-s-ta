@@ -2520,5 +2520,10 @@
  "Foglalásom megnyitása ›": "मेरी बुकिंग खोलें ›",
  "Egy helyen: a foglalás állapota, a fizetés, a vendégbejelentő lap és a felszerelési jegyzék.": "सब कुछ एक ही जगह: बुकिंग की स्थिति, भुगतान, अतिथि पंजीकरण फ़ॉर्म और सुविधाओं की सूची।",
  "A linket e-mailben is elküldtük.": "यह लिंक हमने आपको ईमेल से भी भेजा है।",
- "Bemutató módban ez a gomb nem működik.": "डेमो मोड में यह बटन काम नहीं करता।"
+ "Bemutató módban ez a gomb nem működik.": "डेमो मोड में यह बटन काम नहीं करता।",
+ "Számlázási cím – irányítószám": "बिलिंग पता – पिन कोड",
+ "Utca, házszám": "सड़क, मकान नंबर",
+ "pl. {#}": "उदा. {#}",
+ "pl. Pécs": "उदा. Pécs",
+ "pl. Király utca {#}.": "उदा. Király utca {#}."
 }

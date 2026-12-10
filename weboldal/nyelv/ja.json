@@ -2520,5 +2520,10 @@
  "Foglalásom megnyitása ›": "ご予約内容を開く ›",
  "Egy helyen: a foglalás állapota, a fizetés, a vendégbejelentő lap és a felszerelési jegyzék.": "ご予約状況、お支払い、宿泊者登録票、設備・備品一覧をこちらでまとめてご確認いただけます。",
  "A linket e-mailben is elküldtük.": "このリンクはメールでもお送りしております。",
- "Bemutató módban ez a gomb nem működik.": "デモモードでは、このボタンは動作しません。"
+ "Bemutató módban ez a gomb nem működik.": "デモモードでは、このボタンは動作しません。",
+ "Számlázási cím – irányítószám": "請求先住所 – 郵便番号",
+ "Utca, házszám": "番地・通り名",
+ "pl. {#}": "例: {#}",
+ "pl. Pécs": "例: Pécs",
+ "pl. Király utca {#}.": "例: Király utca {#}."
 }

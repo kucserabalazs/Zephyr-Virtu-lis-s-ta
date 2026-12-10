@@ -2520,5 +2520,10 @@
  "Foglalásom megnyitása ›": "查看我的预订 ›",
  "Egy helyen: a foglalás állapota, a fizetés, a vendégbejelentő lap és a felszerelési jegyzék.": "一站式查看:预订状态、付款、住客登记表及设施清单。",
  "A linket e-mailben is elküldtük.": "我们也已通过电子邮件向您发送了该链接。",
- "Bemutató módban ez a gomb nem működik.": "演示模式下此按钮不可用。"
+ "Bemutató módban ez a gomb nem működik.": "演示模式下此按钮不可用。",
+ "Számlázási cím – irányítószám": "账单地址 – 邮政编码",
+ "Utca, házszám": "街道、门牌号",
+ "pl. {#}": "例如:{#}",
+ "pl. Pécs": "例如:Pécs",
+ "pl. Király utca {#}.": "例如:Király utca {#}."
 }

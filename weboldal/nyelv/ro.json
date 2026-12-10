@@ -2522,5 +2522,10 @@
  "Foglalásom megnyitása ›": "Deschideți rezervarea mea ›",
  "Egy helyen: a foglalás állapota, a fizetés, a vendégbejelentő lap és a felszerelési jegyzék.": "Totul într-un singur loc: starea rezervării, plata, formularul de înregistrare a oaspeților și lista de dotări.",
  "A linket e-mailben is elküldtük.": "Am trimis linkul și prin e-mail.",
- "Bemutató módban ez a gomb nem működik.": "În modul demonstrativ, acest buton nu funcționează."
+ "Bemutató módban ez a gomb nem működik.": "În modul demonstrativ, acest buton nu funcționează.",
+ "Számlázási cím – irányítószám": "Adresa de facturare – cod poștal",
+ "Utca, házszám": "Strada, număr",
+ "pl. {#}": "de ex. {#}",
+ "pl. Pécs": "de ex. Pécs",
+ "pl. Király utca {#}.": "de ex. Király utca {#}."
 }
