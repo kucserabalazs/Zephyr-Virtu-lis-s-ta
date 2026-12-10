@@ -169,8 +169,10 @@ html.intro-on body { overflow: hidden; }
 .hero-note { position: absolute; z-index: 3; right: var(--gutR); bottom: 18px; font: 600 11.5px/1.3 var(--body); color: rgba(255,255,255,.7); text-align: right; max-width: 50vw; }
 
 /* ---------- kötél-elválasztó és szekciófejek ---------- */
-.rope { height: 18px; background:
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='18' viewBox='0 0 28 18'%3E%3Cpath d='M-4 13 C3 3 11 3 14 9 C17 15 25 15 32 5' fill='none' stroke='%238a6630' stroke-width='6'/%3E%3Cpath d='M-4 13 C3 3 11 3 14 9 C17 15 25 15 32 5' fill='none' stroke='%23e2c47f' stroke-width='3.2'/%3E%3Cpath d='M2 6.5 C6 4.5 9 5 11 7' fill='none' stroke='%23fff3cf' stroke-width='1.2' opacity='.8'/%3E%3C/svg%3E") repeat-x center / 28px 18px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.18)); }
+/* 2026-12-10 (Balázs: „roppant csúnya, nem illik bele”): a szakaszok határán valódi hatású, csavart kenderkötél (ChatGPT-kép, hézagmentesen ismételve: img/hatter/kotel.webp),
+   mindkét szakasz fölé lóg, mély árnyékkal; középen sárgaréz horgonyos medál kötélbilinccsel (img/hatter/kotel-medal.webp). */
+.rope { position: relative; z-index: 6; height: 40px; margin-block: -20px; pointer-events: none;
+  background: url("img/hatter/kotel.webp") repeat-x 0 50% / auto 36px; filter: drop-shadow(0 7px 6px rgba(10,22,36,.38)) drop-shadow(0 1px 1px rgba(10,22,36,.35)); }
 .sec { padding-block: 84px; position: relative; overflow-x: clip; }
 .sec-dark { background: radial-gradient(1200px 600px at 80% -10%, #164377 0%, transparent 60%), var(--sea); color: #fff; }
 .sec-dark .lead { color: #c9d8e6; }
@@ -669,9 +671,8 @@ body { background-image: var(--grain); }
 .hero-note::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: #ffd978; box-shadow: 0 0 0 3px rgba(255,217,120,.25); vertical-align: 1px; }
 
 /* kötél-elválasztó: két rézkarika a végeken */
-.rope { position: relative; }
-.rope::before, .rope::after { content: ""; position: absolute; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff4cf, #c9a25a 55%, #6b4a1e); box-shadow: 0 2px 4px rgba(0,0,0,.3), inset 0 0 0 4px rgba(0,0,0,.08); }
-.rope::before { left: max(8px, calc(50% - 610px)); } .rope::after { right: max(8px, calc(50% - 610px)); }
+.rope::before { content: ""; position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; transform: translate(-50%, -50%); background: url("img/hatter/kotel-medal.webp") center / contain no-repeat; }
+@media (max-width: 700px) { .rope { height: 30px; margin-block: -15px; background-size: auto 26px; } .rope::before { width: 70px; height: 70px; } }
 
 /* szekciófejek: kötélvégű felcím, aláhúzó ecsetvonás a kurzív részen */
 .eyebrow::after { content: ""; width: 34px; height: 2px; margin-left: 4px; background: linear-gradient(90deg, currentColor, transparent); opacity: .7; }
