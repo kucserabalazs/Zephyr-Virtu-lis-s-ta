@@ -1636,3 +1636,11 @@ Balázsra vár: ChatGPT-képek, naptárlinkek újragenerálása, a kalóz 17 ké
 - A régi lkThermo / lkStaff függvények már nem használtak – törlésük Balázs döntése.
 
 - 14:55 (Balázs kérése): a szélműszer a „Viharjelzés most” kártya aljára került („Szél most – Zamárdi”, #stormWind; 23 nyelven), az időjárás-kártyában a levegőhőmérő maradt. Ág: vendegkezeles e9d43f0, előnézet 1796910887-6f55. NINCS ÉLESÍTVE.
+
+## 2026-12-10 14:59–15:50 – háttérhajók, kötél-elválasztók, „Milyen messzire”, programajánló (ág: vendegkezeles, 477361f) – NINCS ÉLESÍTVE
+- Háttérhajók a vízen: Apartmanok vitorlásai top .567·fh (part vonala 57%); Biztonság mentőcsónak a kőmóló ELŐTT (.652·fh, telefonon .665); lábléc vitorlása a kép cover-elhelyezését követi (container-type: size, --ih = max(66,667cqw, 100cqh), vízvonal a kép 63,5%-án).
+- Szakaszelválasztók (.rope): ChatGPT csavart kenderkötél (img/hatter/kotel.webp, hézagmentesre vágva, periódus 266,5 px) + sárgaréz horgonyos medál (kotel-medal.webp) középen; a két régi gomb törölve.
+- „Milyen messzire mehetsz be”: ChatGPT part-háttér (mm-part.webp, 3:1, viharjelző a bal parton) + 5 figura (mm-uszo/gumi/sup/csonak/vitorlas.webp); méter→% : part 22, 100 m 33, 500 m 58, 1500 m 95; viharjelző villog (I. 1,333 s, II. 0,667 s); automatikus váltás 7 mp, kattintásra 30 mp; II. fokon a figurák a parton. A zavaró függőleges csillogó csíkok (mm-sh) Balázs kérésére TÖRÖLVE. Telefonon rövid nevek, min-width 900.
+- NYITOTT KÉRDÉS (Balázs vetette fel 15:46): a rendszámos vitorlás hajó viharjelzésben is kint lehet és túlmehet 1500 m-en – javaslat elküldve: „Vitorlás” → „Vitorlás sporteszköz (rendszám nélkül)” 1500 / 500 / tilos + új 6. sor „Vitorlás hajó (rendszámos)” korlát nélkül; a szabálylista vitorlás pontja kettéválasztva. VÁLASZÁRA VÁR.
+- Programajánló-előzetes: ChatGPT ünnepi fejléc (ev-fejlec.webp) + mozgó tűzijáték, 4 szűrőcsempe darabszámmal, naptárlapos programkártyák „ma / holnap / N nap múlva” jelzővel, egy nagy „Belépés” gomb.
+- Előnézet: 1796914167-f41d. Új feliratok 23 nyelven (ford_messze.py, ford_prog.py).
