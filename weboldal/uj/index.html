@@ -540,10 +540,6 @@ html.intro-on body { overflow: hidden; }
 .mm-who > div svg { width: 30px; height: 30px; flex: none; color: #ffd978; }
 .mm-who .mm-h { top: 0; height: 22%; border: 0; align-items: flex-end; padding-bottom: 8px; font: 800 11px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; color: #9fc3df; }
 .mm-map { position: relative; aspect-ratio: 3 / 1; background: url("img/hatter/mm-part.webp") center / 100% 100% no-repeat; overflow: hidden; }
-.mm-sh { position: absolute; left: 21%; right: 0; top: 17%; bottom: 0; pointer-events: none; opacity: .5; mix-blend-mode: soft-light;
-  background: repeating-linear-gradient(100deg, transparent 0 26px, rgba(255,255,255,.55) 30px, transparent 36px 70px), repeating-linear-gradient(80deg, transparent 0 40px, rgba(255,255,255,.4) 44px, transparent 50px 96px);
-  background-size: 300px 100%, 420px 100%; animation: mmSh 9s linear infinite; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%); mask-image: linear-gradient(90deg, transparent, #000 6%); }
-@keyframes mmSh { to { background-position: 300px 0, -420px 0; } }
 .mm-lamp { position: absolute; left: 8.96%; top: 11.8%; width: 7.5%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; opacity: 0;
   background: radial-gradient(circle, rgba(255,236,150,1) 0 9%, rgba(255,196,60,.75) 20%, rgba(255,170,30,.3) 42%, transparent 68%); }
 .mm[data-lv="1"] .mm-lamp { animation: mmBlink 1.333s steps(1, end) infinite; }
@@ -570,7 +566,7 @@ html.intro-on body { overflow: hidden; }
 @keyframes sgP { to { width: 100%; } }
 .mm-auto { font: 700 12.5px/1.3 var(--body); color: var(--ink-2); }
 .mm-drag { display: none; }
-@media (prefers-reduced-motion: reduce) { .mm-sh, .mm-fig img { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .mm-fig img { animation: none; } }
 @media (max-width: 700px) {
   .mm { min-width: 900px; grid-template-columns: 122px minmax(0, 1fr); }
   .mm-who .mm-l { display: none; } .mm-who .mm-s { display: inline; }
@@ -2802,7 +2798,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   function lakeBuild() {
     const el = $("lake"); if (!el || el.__built) return; el.__built = true;
     el.innerHTML = `<div class="mm-who"><div class="mm-h">Ki meddig mehet?</div>${LANES.map((l, i) => `<div style="top:${22 + i * 15}%"><svg><use href="#${l.ico}"/></svg><span class="mm-l">${esc(l.who)}</span><span class="mm-s">${esc(MM_SHORT[i])}</span></div>`).join("")}</div>
-      <div class="mm-map"><div class="mm-sh"></div><span class="mm-lamp"></span><span class="mm-lamp-t"></span>
+      <div class="mm-map"><span class="mm-lamp"></span><span class="mm-lamp-t"></span>
         <span class="mm-mk p" style="left:22%"><b>part</b></span>${[[100, 33], [500, 58], [1500, 95]].map(([m, x]) => `<span class="mm-mk" style="left:${x}%"><b data-noi18n>${m} m</b></span>`).join("")}
         ${LANES.map((l, i) => { const f = MM_FIG[l.ico]; return `<div class="mm-ln" style="top:${22 + i * 15}%"><span class="mm-ok"></span><span class="mm-no"></span><span class="mm-fig" style="height:${f[1] * 100}%"><img src="${f[0]}" alt=""></span><span class="mm-tag"></span></div>`; }).join("")}
       </div>`;
