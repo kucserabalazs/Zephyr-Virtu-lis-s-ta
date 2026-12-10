@@ -246,11 +246,10 @@
     if (!v("name") || v("name").split(/\s+/).length < 2) return { err: "Kérjük, adja meg a teljes nevét (vezeték- és keresztnév).", field: "name" };
     if (v("phone").replace(/\D/g, "").length < 8) return { err: "Kérjük, adjon meg érvényes telefonszámot.", field: "phone" };
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("email"))) return { err: "Kérjük, adjon meg érvényes e-mail címet.", field: "email" };
-    if (v("birth_place").length < 2) return { err: "Kérjük, adja meg a születési helyét.", field: "birth_place" };
-    const bd = v("birth_date"), bdOk = /^\d{4}-\d{2}-\d{2}$/.test(bd) && ymd(pd(bd)) === bd && bd > "1900-01-01";
-    if (!bdOk) return { err: "Ez nem valós dátum – a születési időt ÉÉÉÉ-HH-NN alakban adja meg (pl. 1985-03-12).", field: "birth_date" };
-    if (bd > addD(cfg.today, -18 * 365)) return { err: "Kérjük, adja meg a születési idejét ÉÉÉÉ-HH-NN alakban (a foglalónak nagykorúnak kell lennie).", field: "birth_date" };
-    if (!/^[A-Za-z0-9-]{5,20}$/.test(v("id_doc").replace(/\s/g, ""))) return { err: "Kérjük, adja meg a személyi igazolványa vagy útlevele számát.", field: "id_doc" };
+    /* számlázási cím (2026-12-10): a születési adatokat és az igazolványszámot a foglaláskor már nem kérjük – azok a vendégbejelentő lapra kerülnek */
+    if (v("bill_zip").length < 3) return { err: "Kérjük, adja meg az irányítószámot.", field: "bill_zip" };
+    if (v("bill_city").length < 2) return { err: "Kérjük, adja meg a települést.", field: "bill_city" };
+    if (v("bill_addr").length < 3) return { err: "Kérjük, adja meg az utcát és a házszámot.", field: "bill_addr" };
     if ((q.apts || []).length > (q.adults || 0)) return { err: "Minden apartmanhoz legalább egy felnőtt vendég kell.", field: null };
     if (!F.accept) return { err: "A foglaláshoz el kell fogadnia a házirendet és az adatkezelési tájékoztatót.", field: "accept" };
     return null;
@@ -271,7 +270,7 @@
     put("adults", q.adults - out.reduce((c, x) => c + x.adults, 0)); put("children", q.children || 0);
     const g = window.ZephyrGame && window.ZephyrGame.discount ? window.ZephyrGame.discount() : null;
     const body = { apt: q.apts[0], checkin: q.ci, checkout: q.co, adults: q.adults, children: q.children || 0, name: String(F.name).trim(), phone: String(F.phone).trim(), email: String(F.email).trim(),
-      birth_place: String(F.birth_place).trim(), birth_date: F.birth_date, id_doc: String(F.id_doc).replace(/\s/g, ""), note: (F.note || "") + (F.note ? " " : "") + "[VR-ben foglalva]", accept: true, website: "" };
+      bill: { name: String(F.name).trim(), zip: String(F.bill_zip).trim(), city: String(F.bill_city).trim(), addr: String(F.bill_addr).trim(), country: "Magyarország", company: 0, cname: "", tax: "" }, note: (F.note || "") + (F.note ? " " : "") + "[VR-ben foglalva]", accept: true, website: "" };
     if (out.length > 1) body.apts = out.map((o) => ({ apt: o.apt, adults: o.adults, children: o.children }));
     if (g) body.game = g.code; try { body.lang = (localStorage.getItem("zephyr-lang") || document.documentElement.lang || "hu").slice(0, 5); } catch (e) { body.lang = "hu"; }
     try {

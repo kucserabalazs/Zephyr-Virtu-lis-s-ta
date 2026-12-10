@@ -2414,7 +2414,7 @@ body.in-vr #tools, body.world-on #tools { display: none !important; }
   </div>
 </div>
 
-<script src="../foglalas/zephyr-foglalo.js?v=10a45822f1"></script>
+<script src="../foglalas/zephyr-foglalo.js?v=fbc2561346"></script>
 <script>
 /* ==========================================================================
    TÚRA ADATOK
@@ -9892,8 +9892,8 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
   const vMoney = (n) => String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " Ft";
   const BK_FIELDS = [
     ["name", "Teljes név", "pl. Kiss Anna"], ["phone", "Telefonszám", "+36 30 123 4567"],
-    ["email", "E-mail cím", "nev@pelda.hu"], ["birth_place", "Születési hely", "pl. Budapest"],
-    ["birth_date", "Születési idő", "ÉÉÉÉ-HH-NN"], ["id_doc", "Személyi ig. / útlevél száma", "pl. 123456AB"],
+    ["email", "E-mail cím", "nev@pelda.hu"], ["bill_zip", "Számlázási cím – irányítószám", "pl. 7621"],
+    ["bill_city", "Település", "pl. Pécs"], ["bill_addr", "Utca, házszám", "pl. Király utca 12."],
     ["note", "Megjegyzés (nem kötelező)", "pl. késői érkezés"]
   ];
   function vrBookInit() {
@@ -10572,20 +10572,16 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     const f = B.field || "name", v = String(B.form[f] || "");
     const order = BK_FIELDS.map((x) => x[0]);
     if (k === "⇧") { B.caps = !B.caps; }
-    else if (k === "⌫") { B.form[f] = f === "birth_date" ? v.replace(/-?\d$/, "") : v.slice(0, -1); }
+    else if (k === "⌫") { B.form[f] = v.slice(0, -1); }
     else if (k === "Kész ⏎") { const i = order.indexOf(f); B.field = order[Math.min(order.length - 1, i + 1)]; if (i === order.length - 1) B.field = order[0]; }
     else {
       let ch = k === "space" ? " " : k;
       if (B.caps && ch.length === 1) { ch = ch.toUpperCase(); B.caps = false; }
-      if (f === "birth_date") {
-        const dg = (v + ch).replace(/\D/g, "").slice(0, 8); if (!/\d/.test(ch)) { vrDraw(); return; }
-        B.form[f] = dg.slice(0, 4) + (dg.length > 4 ? "-" + dg.slice(4, 6) : "") + (dg.length > 6 ? "-" + dg.slice(6, 8) : "");
-      } else if (f === "phone" && !/[\d+ ]/.test(ch)) { vrDraw(); return; }
+      if (f === "phone" && !/[\d+ ]/.test(ch)) { vrDraw(); return; }
       else {
-        /* név és hely: nagy kezdőbetű magától a szavak elején */
-        if ((f === "name" || f === "birth_place") && ch.length === 1 && (!v || v.endsWith(" "))) ch = ch.toUpperCase();
-        if (f === "id_doc") ch = ch.toUpperCase();
-        B.form[f] = (v + ch).slice(0, f === "note" ? 300 : 80);
+        /* név, település, utca: nagy kezdőbetű magától a szavak elején */
+        if ((f === "name" || f === "bill_city" || f === "bill_addr") && ch.length === 1 && (!v || v.endsWith(" "))) ch = ch.toUpperCase();
+        B.form[f] = (v + ch).slice(0, f === "note" ? 300 : f === "bill_zip" ? 16 : 80);
       }
     }
     try { sndNav(); } catch (e) {}
@@ -12156,7 +12152,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
   /* ---- „ÚJ VÁLTOZAT” GOMB (2026-11-11, tulajdonos a szemüvegből: „nagyon nehezen tudom az új oldalt megnyitni” – a Quest böngészője a régit mutatja) ----
      Az oldal betöltés után (és 3 percenként, valamint visszatéréskor) megnézi a verzio.json-t; ha a szerveren újabb változat van, nagy arany gomb jelenik meg:
      egy koppintás, és a legfrissebb oldal töltődik be – címet gépelni nem kell. */
-  { const BV = "d2acb17725"; let shown = false; window.ZEPHYR_BV = BV;
+  { const BV = "77d13a62df"; let shown = false; window.ZEPHYR_BV = BV;
     /* 2026-11-12 01:04: a tulajdonos a szemüvegben órákig a RÉGI változatot látta (VR-ben a gomb nem jelenik meg, és az oldalt nem töltötte újra).
        A TESZTOLDALON (github.io) ezért az oldal MAGÁTÓL frissül, ha a szerveren újabb változat van – VR-en kívül, betöltéskor, visszatéréskor és VR-ből kilépve.
        Az éles oldalon marad a gomb (ott egy vendég foglalás közben lehet). A VR játékok panelje kiírja a futó változat jelét. */
