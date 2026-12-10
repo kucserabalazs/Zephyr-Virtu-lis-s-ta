@@ -1631,6 +1631,20 @@ html.zfb-lock, html.zfb-lock body { overflow: hidden; }
 .zfb-done h2 { font: 800 24px/1.25 Manrope, sans-serif; color: var(--navy); margin: 0 0 10px; }
 .zfb-done-sum { text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 14px; margin: 16px 0; }
 .zfb-done .zfb-btn { margin-top: 10px; }
+/* 2026-12-10: számlázási adatok az űrlapon, „Mi következik?” lépések a kész oldalon */
+.zfb-sec { grid-column: 1 / -1; margin: 10px 0 0; padding-top: 12px; border-top: 2px solid var(--line); font: 800 17px/1.25 Manrope, sans-serif; color: var(--navy); }
+.zfb-sec small { display: block; margin-top: 2px; font: 600 13.5px/1.4 Manrope, sans-serif; color: #4a5660; }
+.zfb-co { grid-column: 1 / -1; margin: 0; }
+.zfb-status { text-align: left; }
+.zfb-status i { flex: none; }
+.zfb-next-h { margin: 18px 0 8px; font: 800 18px/1.25 Manrope, sans-serif; color: var(--navy); text-align: left; }
+.zfb-next { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; text-align: left; }
+.zfb-next li { display: flex; gap: 12px; align-items: flex-start; padding: 11px 13px; background: #fff; border: 2px solid var(--line); border-radius: 14px; }
+.zfb-next li.now { border-color: #E4BB63; background: #FFF9EA; }
+.zfb-next i { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--navy); color: #fff; font: 800 15px/1 Manrope, sans-serif; font-style: normal; }
+.zfb-next li.now i { background: #D4A13A; color: #2a1d00; }
+.zfb-next b { display: block; font: 800 15.5px/1.3 Manrope, sans-serif; color: var(--navy); }
+.zfb-next small { display: block; margin-top: 2px; font: 500 14px/1.45 Manrope, sans-serif; color: #33414d; }
 /* ---- foglalási ablak részletei (2026-11): hullámzó fejléc, vitorlás a lépéseknél, hajórajzok a kártyákon, horgony és vitorla a naptárban ---- */
 .zfb-hd { position: relative; overflow: hidden; }
 .zfb-hd::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 10px; pointer-events: none; opacity: .5;
@@ -4351,7 +4365,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     try { r = await fetch(url, { method: opt.method || "GET", headers: { "Content-Type": "application/json" }, body: opt.body ? JSON.stringify(opt.body) : undefined, cache: "no-store" }); }
     catch (e) { throw Object.assign(new Error("A foglalási rendszer most nem érhető el."), { offline: true }); }
     let j = null; try { j = await r.json(); } catch (e) {}
-    if (!r.ok) throw new Error((j && j.message) || "Hiba történt (" + r.status + ").");
+    if (!r.ok) throw Object.assign(new Error((j && j.message) || "Hiba történt (" + r.status + ")."), { field: (j && j.field) || "" });
     return j;
   }
   /* ---------- bemutató adatok (ha nincs szerver) ---------- */
@@ -4833,7 +4847,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       <div class="zfb-row"><span>Idegenforgalmi adó<small>${st.adults} fő (18+) × ${q.n} éj × ${money(cfg.tax)}</small></span><b>${money(q.tax)}</b></div>
       ${st.children ? `<div class="zfb-row muted"><span>${st.children} gyermek (18 év alatt) – adómentes</span><b>0 Ft</b></div>` : ""}
       <div class="zfb-row total"><span>Végösszeg</span><b>${money(q.total)}</b></div>
-      <div class="zfb-row dep"><span>Előleg (${cfg.deposit_pct}%) – átutalással, visszaigazolás után</span><b>${money(q.dep)}</b></div>
+      <div class="zfb-row dep"><span>Előleg (${cfg.deposit_pct}%) – ${cfg.card ? "bankkártyával vagy átutalással" : "átutalással"}, visszaigazolás után</span><b>${money(q.dep)}</b></div>
       <div class="zfb-row muted"><span>Fennmaradó összeg érkezéskor</span><b>${money(q.rest)}</b></div>
     </div>`;
   }
@@ -5069,6 +5083,8 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   }
   function viewForm() {
     const a = apt(), q = quote();
+    if (st.form.bill_country == null) st.form.bill_country = "Magyarország";
+    if (!st.billOwn && !st.form.bill_name && st.form.name) st.form.bill_name = st.form.name;
     const rules = cfg.rules_url ? `<a href="${esc(cfg.rules_url)}" target="_blank" rel="noopener" data-doc="A Zephyr Apartmanház házirendje">házirendet</a>` : "házirendet";
     const priv = cfg.privacy_url ? `<a href="${esc(cfg.privacy_url)}" target="_blank" rel="noopener" data-doc="Adatkezelési tájékoztató">adatkezelési tájékoztatót</a>` : "adatkezelési tájékoztatót";
     return demoNote() + `<div class="zfb-cal-wrap"><form class="zfb-form" novalidate>
@@ -5078,16 +5094,21 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
         ${inp("name", "Teljes név *", "text", 'autocomplete="name" required class="wide"')}
         ${inp("phone", "Telefonszám *", "tel", 'autocomplete="tel" required placeholder="+36 …"')}
         ${inp("email", "E-mail cím *", "email", 'autocomplete="email" required')}
-        ${inp("birth_place", "Születési hely *", "text", "required")}
-        ${inp("birth_date", "Születési idő *", "date", 'required max="' + addD(cfg.today, -18 * 365) + '"')}
-        ${inp("id_doc", "Személyi igazolvány vagy útlevél száma *", "text", 'required autocapitalize="characters" class="wide"', "A szálláshely-szolgáltatókra vonatkozó jogszabály (VIZA-nyilvántartás) miatt kérjük. Titkosítva tároljuk, csak a szállásadó láthatja.")}
-        <label class="zfb-f wide"><span>Üzenet a szállásadónak (nem kötelező)</span><textarea name="note" rows="2" placeholder="pl. várható érkezési idő, babaágy, etetőszék igény">${esc(st.form.note || "")}</textarea></label>
+        <h3 class="zfb-sec wide">Számlázási adatok<small>Erre a névre és címre állítjuk ki a számlát.</small></h3>
+        ${inp("bill_name", "Számlázási név *", "text", 'autocomplete="section-bill name" required class="wide"')}
+        ${inp("bill_zip", "Irányítószám *", "text", 'autocomplete="section-bill postal-code" required inputmode="text"')}
+        ${inp("bill_city", "Település *", "text", 'autocomplete="section-bill address-level2" required')}
+        ${inp("bill_addr", "Utca, házszám *", "text", 'autocomplete="section-bill street-address" required')}
+        ${inp("bill_country", "Ország *", "text", 'autocomplete="section-bill country-name" required')}
+        <label class="zfb-acc zfb-co wide"><input type="checkbox" name="bill_company" ${st.form.bill_company ? "checked" : ""}> <span>Cégre kérem a számlát</span></label>
+        ${st.form.bill_company ? inp("bill_cname", "Cégnév *", "text", 'autocomplete="section-bill organization" required') + inp("bill_tax", "Adószám *", "text", 'required placeholder="12345678-1-12"') : ""}
+        <label class="zfb-f wide"><span>Kérés vagy üzenet a szállásadónak</span><textarea name="note" rows="2" placeholder="pl. babaágy, késői érkezés, ételallergia">${esc(st.form.note || "")}</textarea></label>
         <input name="website" type="text" class="zfb-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       </div>
       <label class="zfb-acc"><input type="checkbox" name="accept" ${st.form.accept ? "checked" : ""}> <span>Elolvastam és elfogadom a ${rules} és az ${priv}. Tudomásul veszem, hogy érkezéskor minden vendégnek (gyermekeknek is) fényképes igazolvány szükséges.</span></label>
       ${st.err ? `<p class="zfb-err">${esc(st.err)}</p>` : ""}
       <div class="zfb-actions"><button type="button" class="zfb-btn ghost" data-go="${st.back || 1}">‹ Vissza</button><button type="submit" class="zfb-btn" ${st.loading ? "disabled" : ""}>${st.loading ? "Küldés…" : "Foglalási kérés elküldése"}</button></div>
-      <p class="zfb-fine">A foglalás elküldésével a napokat ideiglenesen lefoglaljuk. Jóváhagyás után e-mailben küldjük az előleg (${cfg.deposit_pct}%) átutalásához szükséges adatokat; a foglalás az előleg beérkezésével válik véglegessé.</p>
+      <p class="zfb-fine">A foglalás elküldésével a napokat ideiglenesen lefoglaljuk. A foglalás a szállásadó visszaigazolásával válik érvényessé – 24 órán belül válaszolunk. Jóváhagyás után e-mailben küldjük az előleg (${cfg.deposit_pct}%) fizetéséhez szükséges adatokat.</p>
     </form>
     <aside class="zfb-side">${st.apts.length > 1 ? chips("", false, true) : `<div class="zfb-apt-chip" style="--ac:${a.color}"><span class="zfb-no">${a.no}</span><b>${esc(a.name)}</b><small>${st.adults} felnőtt${st.children ? ", " + st.children + " gyermek" : ""}</small></div>`}
       <div class="zfb-dates"><div><small>Érkezés</small><b>${huDate(st.ci, true)}</b><em>${esc(cfg.checkin)}-tól</em></div><div><small>Távozás</small><b>${huDate(st.co, true)}</b><em>${esc(cfg.checkout)}-ig</em></div></div>
@@ -5112,12 +5133,19 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   }
   function viewDone() {
     const r = st.result, q = quote(), a = apt();
+    /* a szerver által számolt végösszeg és előleg a mérvadó – ezt mutatjuk (több apartmannál a kerekítés miatt eltérhetett) */
+    if (q && r && r.total > 0) { q.total = r.total; q.dep = r.deposit; q.rest = r.total - r.deposit; if (r.tax != null) q.tax = r.tax; }
+    const how = cfg.card ? "bankkártyával online vagy átutalással" : "átutalással";
+    const steps = [["Jóváhagyás", "A kérést 24 órán belül átnézzük, és e-mailben válaszolunk."], ["Előleg", `A jóváhagyó levélben küldjük az előleg (${cfg.deposit_pct}%) adatait – ${how} fizethető.`],
+      ["Vendégbejelentő lap", "E-mailben küldünk egy linket. A most megadott adatai már szerepelnek rajta, csak a hiányzókat kell kitöltenie."], ["Érkezés", `${esc(cfg.checkin)}-tól várjuk. Távozás: ${esc(cfg.checkout)}-ig.`]];
     return `<div class="zfb-done">
       <div class="zfb-anchor" aria-hidden="true"><svg viewBox="0 0 220 120"><circle cx="180" cy="26" r="12" fill="#fff3c0"/><circle cx="180" cy="26" r="20" fill="#ffd978" opacity=".35"/><g class="dw" fill="none" stroke="#fff" stroke-width="1.6" opacity=".5"><path d="M-20 80 q 5 -3 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0"/><path d="M-20 96 q 5 -3 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0"/></g><g class="ds"><path d="M24 30v42" stroke="#e8edf2" stroke-width="1.6"/><path d="M25.5 32q14 14 15 38h-15z" fill="#fff"/><path d="M22.5 36q-11 12-12 34h12z" fill="#e5262f"/><path d="M4 72h42l-5 7H10z" fill="#fff"/><path d="M8 75h34" stroke="#e5262f" stroke-width="1.4"/><path d="M24 30l7 2-7 2z" fill="#e5262f"/></g><g class="dp"><path d="M20 0 l4 2 l-4 2 z" fill="#e5262f"/><path d="M37 0 l4 2 l-4 2 z" fill="#f2b233"/><path d="M54 0 l4 2 l-4 2 z" fill="#1f5fa8"/><path d="M71 0 l4 2 l-4 2 z" fill="#3fb37f"/><path d="M88 0 l4 2 l-4 2 z" fill="#e5262f"/><path d="M105 0 l4 2 l-4 2 z" fill="#f2b233"/><path d="M122 0 l4 2 l-4 2 z" fill="#1f5fa8"/><path d="M139 0 l4 2 l-4 2 z" fill="#3fb37f"/><path d="M156 0 l4 2 l-4 2 z" fill="#e5262f"/><path d="M173 0 l4 2 l-4 2 z" fill="#f2b233"/><path d="M190 0 l4 2 l-4 2 z" fill="#1f5fa8"/><path d="M207 0 l4 2 l-4 2 z" fill="#3fb37f"/></g></svg></div>
       <h2>${cfg.demo ? "Így nézne ki az elküldött kérelem" : "Foglalási kérelmedet megkaptuk!"}</h2>
-      <p class="zfb-status"><i></i>Állapot: <b>jóváhagyásra vár</b> – a tulajdonos ellenőrzi, és e-mailben értesít a döntésről.</p>
+      <p class="zfb-status"><i></i><span>Állapot: <b>jóváhagyásra vár</b> – a szállásadó ellenőrzi, és e-mailben értesíti a döntésről.</span></p>
       ${cfg.demo ? `<p class="zfb-demo">Bemutató mód – a kérés nem lett elküldve.</p>` : `<p>Foglalási azonosító: <b>${esc(r.ref)}</b></p>`}
       <p>A kiválasztott napokat addig ideiglenesen fenntartjuk. A visszaigazolást (az előleg átutalásához szükséges adatokkal) ide küldjük: <b>${esc(st.form.email)}</b>.</p>
+      <h3 class="zfb-next-h">Mi következik?</h3>
+      <ol class="zfb-next">${steps.map((s, i) => `<li${i === 0 ? ' class="now"' : ""}><i>${i + 1}</i><span><b>${s[0]}</b><small>${s[1]}</small></span></li>`).join("")}</ol>
       <div class="zfb-done-sum">${chips(huDate(st.ci) + " – " + huDate(st.co), false)}${breakdown(q)}</div>
       <p class="zfb-fine">Kérdése van? Hívjon minket: <a href="tel:${esc(cfg.phone.replace(/\s/g, ""))}">${esc(cfg.phone)}</a> · <a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a></p>
       <button type="button" class="zfb-btn" data-close="1">Bezárás</button></div>`;
@@ -5127,6 +5155,9 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   function onInput(e) {
     const t = e.target; if (!t.name) return;
     st.form[t.name] = t.type === "checkbox" ? t.checked : t.value;
+    if (t.name === "bill_name") st.billOwn = !!t.value;
+    if (t.name === "name" && !st.billOwn) { st.form.bill_name = t.value; const bn = el.querySelector('[name="bill_name"]'); if (bn) bn.value = t.value; }
+    if (t.name === "bill_company") { render(); const cn = el.querySelector('[name="bill_cname"]'); if (cn) cn.focus(); }
   }
   /* a kiválasztás igazítása: ami elsüllyedt, kikerül; az előre megnyitott apartman magától kijelölődik, ha szabad */
   function fixSel() {
@@ -5183,14 +5214,19 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     if (b.type === "submit") { e.preventDefault(); return submit(); }
   }
   async function submit() {
-    const f = el.querySelector(".zfb-form"); new FormData(f).forEach((v, k) => (st.form[k] = v)); st.form.accept = f.accept.checked;
+    const f = el.querySelector(".zfb-form"); new FormData(f).forEach((v, k) => (st.form[k] = v)); st.form.accept = f.accept.checked; st.form.bill_company = f.bill_company.checked;
     const F = st.form, bad = (m, n) => { st.err = m; render(); const i = el.querySelector(`[name="${n}"]`); if (i) i.focus(); };
     if (!F.name || F.name.trim().split(/\s+/).length < 2) return bad("Kérjük, add meg a teljes neved (vezeték- és keresztnév).", "name");
     if (!F.phone || F.phone.replace(/\D/g, "").length < 8) return bad("Kérjük, adj meg érvényes telefonszámot.", "phone");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(F.email || "")) return bad("Kérjük, adj meg érvényes e-mail címet.", "email");
-    if (!F.birth_place || F.birth_place.trim().length < 2) return bad("Kérjük, add meg a születési helyed.", "birth_place");
-    if (!F.birth_date || F.birth_date > addD(cfg.today, -18 * 365)) return bad("Kérjük, add meg a születési időd (a foglalónak nagykorúnak kell lennie).", "birth_date");
-    if (!/^[A-Za-z0-9-]{5,20}$/.test((F.id_doc || "").replace(/\s/g, ""))) return bad("Kérjük, add meg a személyi igazolványod vagy útleveled számát.", "id_doc");
+    const tv = (k) => String(F[k] == null ? "" : F[k]).trim();
+    if (tv("bill_name").length < 3) return bad("Kérjük, adja meg a számlázási nevet.", "bill_name");
+    if (tv("bill_zip").length < 3) return bad("Kérjük, adja meg az irányítószámot.", "bill_zip");
+    if (tv("bill_city").length < 2) return bad("Kérjük, adja meg a települést.", "bill_city");
+    if (tv("bill_addr").length < 3) return bad("Kérjük, adja meg az utcát és a házszámot.", "bill_addr");
+    if (!tv("bill_country")) return bad("Kérjük, adja meg az országot.", "bill_country");
+    if (F.bill_company && tv("bill_cname").length < 2) return bad("Kérjük, adja meg a cég nevét.", "bill_cname");
+    if (F.bill_company && tv("bill_tax").replace(/[^0-9A-Za-z]/g, "").length < 8) return bad("Kérjük, adja meg a cég adószámát.", "bill_tax");
     if (st.apts.length > st.adults) { st.addOpen = true; st.err = "Minden apartmanhoz legalább egy felnőtt vendég kell – növeld a felnőttek számát, vagy vegyél ki egy apartmant."; return render(); }
     if (!F.accept) return bad("A foglaláshoz el kell fogadnod a házirendet és az adatkezelési tájékoztatót.", "accept");
     st.loading = true; st.err = ""; render();
@@ -5198,15 +5234,17 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       if (cfg.demo) { await new Promise((r) => setTimeout(r, 700)); st.result = { ref: "ZEPHYR-DEMO" }; }
       else {
         const g = window.ZephyrGame && window.ZephyrGame.discount ? window.ZephyrGame.discount() : null;
-        const body = { apt: st.apt, checkin: st.ci, checkout: st.co, adults: st.adults, children: st.children, name: F.name.trim(), phone: F.phone.trim(), email: F.email.trim(), birth_place: F.birth_place.trim(), birth_date: F.birth_date, id_doc: F.id_doc.replace(/\s/g, ""), note: F.note || "", accept: true, website: F.website || "" };
+        const body = { apt: st.apt, checkin: st.ci, checkout: st.co, adults: st.adults, children: st.children, name: F.name.trim(), phone: F.phone.trim(), email: F.email.trim(), note: F.note || "", accept: true, website: F.website || "",
+          bill: { name: tv("bill_name"), zip: tv("bill_zip"), city: tv("bill_city"), addr: tv("bill_addr"), country: tv("bill_country"), company: F.bill_company ? 1 : 0, cname: F.bill_company ? tv("bill_cname") : "", tax: F.bill_company ? tv("bill_tax") : "" } };
         if (st.apts.length > 1) body.apts = distrib().map((o) => ({ apt: o.apt, adults: o.adults, children: o.children }));
         if (g) body.game = g.code; try { body.lang = (localStorage.getItem("zephyr-lang") || document.documentElement.lang || "hu").slice(0, 5); } catch (e) { body.lang = "hu"; }
         st.result = await api("/book", { method: "POST", body });
         if (g && window.ZephyrGame.used) window.ZephyrGame.used();
       }
       st.step = 4;
-    } catch (e) { st.err = e.message; }
+    } catch (e) { st.err = e.message; st.errField = e.field || ""; }
     st.loading = false; render();
+    if (st.err && st.errField) { const i = el.querySelector(`[name="${st.errField}"]`); if (i) i.focus(); st.errField = ""; }
   }
 
   window.ZephyrBooking = { open, close, isOpen, apiUrl, quote: vrQuote, reset: () => { cfg = null; qMaps = null; },

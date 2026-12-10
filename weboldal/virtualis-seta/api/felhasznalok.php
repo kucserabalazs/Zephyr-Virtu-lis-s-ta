@@ -31,7 +31,7 @@ const FH_ROUTES = array(
     'save_settings' => 'beall', 'test_mail' => 'beall', 'sync' => 'beall', 'ical_raw' => 'beall', 'ext_restore' => 'beall', 'nav_save' => 'beall',
 );
 
-function fh_owner_email() { return strtolower(ZB_ADMIN_EMAIL); }
+function fh_owner_email() { return strtolower(zb_admin_email()); }
 function fh_users(&$db) { if (!isset($db['users']) || !is_array($db['users'])) { $db['users'] = array(); } return $db['users']; }
 function fh_find($db, $key, $val) { foreach ((isset($db['users']) && is_array($db['users']) ? $db['users'] : array()) as $i => $u) { if (isset($u[$key]) && $u[$key] === $val) { return $i; } } return -1; }
 function fh_perms_of($u) {

@@ -25,11 +25,23 @@ if (in_array($zb_origin, array('https://kucserabalazs.github.io'), true)) {
 }
 if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
 
-/* Az első belépési jelszó (kivonat). Belépés után a foglalási ablak admin részében megváltoztatható. */
-const ZB_INITIAL_HASH = '$2y$10$AW.XpFaNg0RNYNMz/mwQaOpUvoujNL7zj9FYQK7yEcRRuJG/YY8Bq';
-const ZB_ADMIN_EMAIL = 'kucserabalazs79@gmail.com';   /* ide jön a belépési ellenőrzőkód (kétlépcsős védelem) */
 const ZB_DATA_DIR = __DIR__ . '/data';
 const ZB_DB = ZB_DATA_DIR . '/db.php';
+/* A NEM NYILVÁNOS alapadatok (az első belépési jelszó kivonata, a tulajdonos e-mail címe, a Szállás.hu / Airbnb naptárlinkek alapértékei)
+   nem a forráskódban vannak, hanem a szerveren, a data/titkos.php fájlban (minta: titkos.minta.php). A data mappa kívülről nem érhető el,
+   és a GitHubra soha nem kerül fel. Ha a fájl hiányzik: a vendéglinkek nem működnek, és a tulajdonos figyelmeztetést lát a foglalások fölött. */
+$GLOBALS['ZB_TITKOS'] = is_file(ZB_DATA_DIR . '/titkos.php') ? include ZB_DATA_DIR . '/titkos.php' : array();
+if (!is_array($GLOBALS['ZB_TITKOS'])) { $GLOBALS['ZB_TITKOS'] = array(); }
+function zb_titok($k, $def = '') { return isset($GLOBALS['ZB_TITKOS'][$k]) && $GLOBALS['ZB_TITKOS'][$k] !== '' ? $GLOBALS['ZB_TITKOS'][$k] : $def; }
+define('ZB_INITIAL_HASH', (string) zb_titok('initial_hash'));   /* az első belépési jelszó kivonata – belépés után a jelszó megváltoztatható */
+define('ZB_ADMIN_EMAIL', (string) zb_titok('admin_email'));     /* a tulajdonos címe: ide megy a belépési ellenőrzőkód (kétlépcsős védelem) */
+/* a vendéglinkek (programajánló, fizetés, adatlap) aláírásának alapja – titkos.php nélkül nem adunk ki és nem fogadunk el linket */
+function zb_seed() {
+    if (ZB_INITIAL_HASH === '') { fail('A szerver beállítása hiányos: hiányzik az api/data/titkos.php fájl. (A feltöltő csomagban van – az api/data mappába kell feltölteni.)', 503); }
+    return ZB_INITIAL_HASH . '|' . ZB_DB;
+}
+/* a tulajdonos e-mail címe: a titkos.php-ból; ha az hiányzik, az adatbázisban megjegyzett cím (db_load teszi el) */
+function zb_admin_email() { return ZB_ADMIN_EMAIL !== '' ? ZB_ADMIN_EMAIL : (isset($GLOBALS['ZB_OWNER_EMAIL']) ? (string) $GLOBALS['ZB_OWNER_EMAIL'] : ''); }
 const ZB_BLOCKING = array('pending', 'approved', 'paid', 'block');
 
 /* ---------------------------------------------------------------- válasz */
@@ -38,7 +50,7 @@ function out($data, $code = 200) {
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
-function fail($msg, $code = 400) { out(array('message' => $msg), $code); }
+function fail($msg, $code = 400, $field = '') { out($field !== '' ? array('message' => $msg, 'field' => $field) : array('message' => $msg), $code); }
 
 /* ---------------------------------------------------------------- tárolás */
 function defaults() {
@@ -53,7 +65,7 @@ function defaults() {
         'tax' => 600, 'deposit_pct' => 30, 'min_nights' => 1, 'max_nights' => 30, 'lead_days' => 3, 'peak_from' => '07-15', 'horizon_days' => 400,
         'season_from' => '05-15', 'season_to' => '10-15', 'weekend_pct' => 0,
         'checkin' => '15:00', 'checkout' => '10:00',
-        'phone' => '+36 20 536 3120', 'email' => 'kucserabalazs79@gmail.com', 'notify_email' => 'kucserabalazs79@gmail.com',
+        'phone' => '+36 20 536 3120', 'email' => (string) zb_titok('email'), 'notify_email' => (string) zb_titok('notify_email'),
         'address' => '8621 Zamárdi, Gáspár András utca 58.',
         'bank_holder' => '', 'bank_name' => '', 'bank_account' => '',
         'bank_iban' => '', 'bank_swift' => '', 'bank_address' => '',
@@ -71,22 +83,10 @@ function defaults() {
     );
 }
 
-/* A Szállás.hu és az Airbnb naptárainak exportlinkjei (2026. nov. 1.) – a tulajdonosi felület Beállítások → Naptárszinkron részén módosíthatók.
+/* A Szállás.hu és az Airbnb naptárainak exportlinkjei – a tulajdonosi felület Beállítások → Naptárszinkron részén módosíthatók.
+   A linkek titkosak (aki ismeri, látja a foglaltságot), ezért az alapértékük nem a forráskódban, hanem a data/titkos.php fájlban van.
    A két portál egymás naptárát is importálja, így minden apartmannál kétirányú a szinkron. */
-function default_ical() {
-    return array(
-        'korvett'  => array('szallas' => 'https://szallas.hu/ical-sync/export/get-calendar?token=19c67fb842ff840c127463c7ed91e4496cc9cb9eb524e7da8038de31d88f0a78',
-                            'airbnb'  => 'https://www.airbnb.hu/calendar/ical/1594258848235738212.ics?t=d437bfed178045f79f8d635de9a83e09'),
-        'dingi'    => array('szallas' => 'https://szallas.hu/ical-sync/export/get-calendar?token=96e065ec3af6f01043b432ae3209d67501d2fd22da7f9839172f298c5e95fd9d',
-                            'airbnb'  => 'https://www.airbnb.hu/calendar/ical/1486079672099298069.ics?t=a3ba0097f370489da1fd4930bd45e127'),
-        'fregatt'  => array('szallas' => 'https://szallas.hu/ical-sync/export/get-calendar?token=cc6242ab3972233cb8bb243c1c08104b5cd39fcc97afb38e8ff1236347d502f1',
-                            'airbnb'  => 'https://www.airbnb.hu/calendar/ical/1595715014963692300.ics?t=d9a07a1d342c43faad4d6497097b58bb'),
-        'kaloz'    => array('szallas' => 'https://szallas.hu/ical-sync/export/get-calendar?token=22936353ad6073e2f00d178e6673aa24469aeea76a254e10ec833c13f233f461',
-                            'airbnb'  => 'https://www.airbnb.hu/calendar/ical/1593554080580747375.ics?t=4c13cbc7331c445a9045e83bf6b21e1d'),
-        'schooner' => array('szallas' => 'https://szallas.hu/ical-sync/export/get-calendar?token=fb909c220a55d128b9cacd4552a66bf2f5b87d524fa1bc77d60390bb97c84147',
-                            'airbnb'  => 'https://www.airbnb.hu/calendar/ical/1597866548803099081.ics?t=2b15b0d43d7144efb6d782fc2c7bca1c'),
-    );
-}
+function default_ical() { $ic = zb_titok('ical', array()); return is_array($ic) ? $ic : array(); }
 
 function default_seasons($s) {
     $list = array(array('Előszezon', '05-15', '06-18'), array('Június vége', '06-19', '06-30'), array('Főszezon', '07-01', '08-22'),
@@ -132,6 +132,10 @@ function db_load() {
         $db = array('settings' => array(), 'bookings' => array(), 'tokens' => array(), 'pass' => ZB_INITIAL_HASH, 'seq' => 0, 'rl' => array());
     }
     $db['settings'] = array_merge(defaults(), pay_defaults(), vk_defaults(), is_array($db['settings']) ? $db['settings'] : array());
+    /* a tulajdonos címe a titkos.php-ból jön; az adatbázis is megjegyzi, hogy a fájl hiánya esetén se vesszen el (a Beállításokból nem írható át) */
+    if (ZB_ADMIN_EMAIL !== '') { $db['owner_email'] = ZB_ADMIN_EMAIL; }
+    elseif (empty($db['owner_email'])) { foreach (array('notify_email', 'email') as $k) { if (!empty($db['settings'][$k])) { $db['owner_email'] = (string) $db['settings'][$k]; break; } } }
+    $GLOBALS['ZB_OWNER_EMAIL'] = isset($db['owner_email']) ? (string) $db['owner_email'] : '';
     if (!isset($db['payments']) || !is_array($db['payments'])) { $db['payments'] = array(); }
     foreach (array('bookings', 'tokens', 'rl') as $k) { if (!isset($db[$k]) || !is_array($db[$k])) { $db[$k] = array(); } }
     if (empty($db['settings']['ical_key'])) { $db['settings']['ical_key'] = bin2hex(random_bytes(12)); }
@@ -813,19 +817,36 @@ function pay_html($s, $b, $deadline) {
     if ($sz) { $t = 'Az előleget SZÉP-kártyáról is elutalhatja a kibocsátó online felületén, vagy érkezéskor a helyszínen is fizethet vele:'; foreach ($sz as $x) { $t .= '<br>– ' . eh($x[0]) . ': ' . eh($x[1]) . ' <b>' . eh($x[2]) . '</b>'; } $h .= $box('SZÉP-KÁRTYA (szállás alszámla)', $t); }
     return $h;
 }
+/* „Mi következik?” – ugyanez a 4 lépés áll a foglaló „kész” oldalán is */
+function dep_how($s) { return barion_ready($s) ? 'bankkártyával online vagy átutalással' : 'átutalással'; }
+function next_steps($s) {
+    return array(
+        'Jóváhagyás: a kérést 24 órán belül átnézzük, és e-mailben válaszolunk. A foglalás a szállásadó visszaigazolásával válik érvényessé.',
+        'Előleg: a jóváhagyó levélben küldjük az előleg (' . (int) $s['deposit_pct'] . '%) fizetéséhez szükséges adatokat – ' . dep_how($s) . ' fizethető.',
+        'Vendégbejelentő lap: e-mailben küldünk egy linket; a lapon már szerepelnek a most megadott adatai, csak a hiányzókat kell kitöltenie.',
+        'Érkezés: ' . $s['checkin'] . '-tól várjuk. Távozás: ' . $s['checkout'] . '-ig.');
+}
+function next_steps_text($s) { $t = "MI KÖVETKEZIK?\n"; foreach (next_steps($s) as $i => $x) { $t .= ($i + 1) . '. ' . $x . "\n"; } return $t . "\n"; }
+function next_steps_html($s) { $h = '<br><br><b>Mi következik?</b>'; foreach (next_steps($s) as $i => $x) { $h .= '<br>' . ($i + 1) . '. ' . eh($x); } return $h; }
+function bill_text($b) {
+    if (empty($b['bill']) || !is_array($b['bill'])) { return ''; }
+    $x = $b['bill']; $g = function ($k) use ($x) { return isset($x[$k]) ? (string) $x[$k] : ''; };
+    return "\nSZÁMLA-ADATOK\nSzámlázási név: " . $g('name') . "\nCím: " . trim($g('zip') . ' ' . $g('city') . ', ' . $g('addr'), ' ,') . ($g('country') !== '' ? ' (' . $g('country') . ')' : '') . "\n"
+        . (!empty($x['company']) ? 'Cégnév: ' . $g('cname') . "\nAdószám: " . $g('tax') . "\n" : '');
+}
 function mail_received($s, $b) {
     send_mail($s, $b['email'], 'Foglalási kérés megérkezett – ' . $b['ref'] . ' – Zephyr Apartmanház',
         "Kedves {$b['name']}!\n\nKöszönjük foglalási kérését, megkaptuk. A kiválasztott napokat ideiglenesen lefoglaltuk.\n"
-        . "Hamarosan ellenőrizzük, és jóváhagyás után e-mailben küldjük az előleg átutalásához szükséges adatokat. A foglalás az előleg beérkezésével válik véglegessé.\n\n"
+        . "\n" . next_steps_text($s)
         . summary($s, $b) . footer($s),
         email_html($s, $b, array('state' => 'wait', 'title' => 'Foglalási kérelmét megkaptuk!', 'pre' => 'A napokat ideiglenesen lefoglaltuk – hamarosan jelentkezünk.',
-            'lead' => 'Köszönjük, hogy a Zephyr Apartmanházat választotta. A kiválasztott napokat ideiglenesen lefoglaltuk. A kérést hamarosan ellenőrizzük, és jóváhagyás után e-mailben küldjük az előleg utalásához szükséges adatokat. <b>A foglalás az előleg beérkezésével válik véglegessé.</b>')));
+            'lead' => 'Köszönjük, hogy a Zephyr Apartmanházat választotta. A kiválasztott napokat ideiglenesen lefoglaltuk. <b>A foglalás a szállásadó visszaigazolásával válik érvényessé – 24 órán belül válaszolunk.</b>' . next_steps_html($s))));
 }
 function mail_admin_new($s, $b) {
     $link = (isset($_SERVER['HTTP_HOST']) ? 'https://' . $_SERVER['HTTP_HOST'] : '') . preg_replace('#/api/.*$#', '/', $_SERVER['REQUEST_URI']) . '#foglalas-admin';
     send_mail($s, $s['notify_email'], 'ÚJ FOGLALÁSI KÉRÉS – ' . $b['ref'],
         "Új foglalási kérés érkezett a virtuális sétából.\n\n" . summary($s, $b)
-        . "\nFoglaló: {$b['name']}\nTelefon: {$b['phone']}\nE-mail: {$b['email']}\n" . ($b['note'] ? "Megjegyzés: {$b['note']}\n" : '')
+        . "\nFoglaló: {$b['name']}\nTelefon: {$b['phone']}\nE-mail: {$b['email']}\n" . ($b['note'] ? "VENDÉG KÉRÉSE: {$b['note']}\n" : '') . bill_text($b)
         . "\nJóváhagyás vagy elutasítás (tulajdonosi belépés):\n{$link}\n\n"
         . 'Ha ' . (int) $s['pending_days'] . " napon belül nem hagyod jóvá, a kérés lejár, és a napok újra szabadok lesznek.\n");
 }
@@ -838,7 +859,7 @@ function mail_received_group($s, $bs) {
     $b = $bs[0];
     send_mail($s, $b['email'], 'Foglalási kérés megérkezett – ' . $b['group'] . ' – Zephyr Apartmanház',
         "Kedves {$b['name']}!\n\nKöszönjük foglalási kérését, megkaptuk. A kiválasztott apartmanokat ideiglenesen lefoglaltuk.\n"
-        . "Hamarosan ellenőrizzük, és jóváhagyás után apartmanonként e-mailben küldjük az előleg átutalásához szükséges adatokat. A foglalás az előleg beérkezésével válik véglegessé.\n\n"
+        . "\n" . next_steps_text($s)
         . group_summary($s, $bs) . footer($s));
 }
 function mail_admin_new_group($s, $bs) {
@@ -846,7 +867,7 @@ function mail_admin_new_group($s, $bs) {
     $link = (isset($_SERVER['HTTP_HOST']) ? 'https://' . $_SERVER['HTTP_HOST'] : '') . preg_replace('#/api/.*$#', '/', $_SERVER['REQUEST_URI']) . '#foglalas-admin';
     send_mail($s, $s['notify_email'], 'ÚJ CSOPORTOS FOGLALÁSI KÉRÉS – ' . $b['group'] . ' (' . count($bs) . ' apartman)',
         "Új csoportos foglalási kérés érkezett.\n\n" . group_summary($s, $bs)
-        . "\nFoglaló: {$b['name']}\nTelefon: {$b['phone']}\nE-mail: {$b['email']}\n" . ($b['note'] ? "Megjegyzés: {$b['note']}\n" : '')
+        . "\nFoglaló: {$b['name']}\nTelefon: {$b['phone']}\nE-mail: {$b['email']}\n" . ($b['note'] ? "VENDÉG KÉRÉSE: {$b['note']}\n" : '') . bill_text($b)
         . "\nAz apartmanonkénti kéréseket a tulajdonosi felületen külön-külön hagyhatod jóvá:\n{$link}\n");
 }
 function mail_approved($s, $b) {
@@ -948,7 +969,7 @@ function guest_events($db, $b) {
     usort($o, function ($a, $c) use ($zo) { $x = $zo[$a['where']['zone']] - $zo[$c['where']['zone']]; return $x ? $x : strcmp($a['from'] . $a['time'], $c['from'] . $c['time']); });
     return $o;
 }
-function guest_key($b) { return substr(hash_hmac('sha256', 'prog|' . $b['id'], ZB_INITIAL_HASH . '|' . ZB_DB), 0, 20); }
+function guest_key($b) { return substr(hash_hmac('sha256', 'prog|' . $b['id'], zb_seed()), 0, 20); }
 function guest_link($b, $extra = '') { return api_self_url() . '?r=vendeg_programok&b=' . rawurlencode($b['id']) . '&k=' . guest_key($b) . $extra; }
 function ev_when($e) {
     $to = isset($e['to']) && $e['to'] ? $e['to'] : '';
@@ -1482,7 +1503,7 @@ case 'jatekos_regisztracio': case 'jatekos_belepes': case 'jatekos_ellenorzes': 
         $kod = (string) random_int(100000, 999999); $u = array('email' => $email, 'nev' => $nev ?: explode('@', $email)[0], 'pw' => password_hash($pw, PASSWORD_DEFAULT), 'ok' => false, 'kod' => $kod, 't0' => time(), 'adat' => new stdClass());
         if (!$jsave($f, $u)) { fail('A fiókot most nem sikerült menteni – próbáld később.', 500); }
         $tok = bin2hex(random_bytes(20)); $jtokset($tok, $f);
-        $s0 = array('email' => ZB_ADMIN_EMAIL);
+        $s0 = array('email' => zb_admin_email());
         @send_mail($s0, $email, 'Balaton Sailing VR – a megerősítő kódod: ' . $kod, "Szia " . $u['nev'] . "!\n\nKöszönjük a regisztrációt a Balaton Sailing VR-be.\nA megerősítő kódod: " . $kod . "\n\nÍrd be a játékban (Főmenü → Fiók), és az eredményeid ezután minden eszközödön elérhetők lesznek.\n\nJó szelet!\nZephyr Apartmanház · Zamárdi\n");
         out(array('ok' => true, 'token' => $tok, 'fiok' => $pub($u)));
     }
@@ -1561,7 +1582,7 @@ case 'config':
         'min_nights' => (int) $s['min_nights'], 'max_nights' => (int) $s['max_nights'], 'lead_days' => lead_eff($s), 'horizon_days' => (int) $s['horizon_days'],
         'checkin' => $s['checkin'], 'checkout' => $s['checkout'], 'phone' => $s['phone'], 'email' => $s['email'], 'address' => $s['address'],
         'rules_url' => $s['rules_url'] !== '' ? $s['rules_url'] : '../Zephyr%20Apartman%20Kell%C3%A9kek/hazirend.pdf', 'privacy_url' => $s['privacy_url'] !== '' ? $s['privacy_url'] : '../Zephyr%20Apartman%20Kell%C3%A9kek/adatkezelesi-tajekoztato.pdf', 'apartments' => $apts,
-        'ntak' => $s['ntak'], 'szep' => $szep, 'intl' => $s['bank_iban'] ? true : false));
+        'ntak' => $s['ntak'], 'szep' => $szep, 'intl' => $s['bank_iban'] ? true : false, 'card' => barion_ready($s) ? true : false));
 
 case 'availability':
     $db = db_load(); $s = $db['settings'];
@@ -1616,16 +1637,28 @@ case 'book':
     $name = clean(isset($P['name']) ? $P['name'] : '', 120);
     $phone = clean(isset($P['phone']) ? $P['phone'] : '', 40);
     $email = clean(isset($P['email']) ? $P['email'] : '', 160);
-    $bplace = clean(isset($P['birth_place']) ? $P['birth_place'] : '', 80);
-    $bdate = isset($P['birth_date']) ? (string) $P['birth_date'] : '';
-    $iddoc = strtoupper(preg_replace('/\s+/', '', clean(isset($P['id_doc']) ? $P['id_doc'] : '', 30)));
     $note = clean_ml(isset($P['note']) ? $P['note'] : '', 1000);
     if (count(preg_split('/\s+/', $name)) < 2) { fail('Kérjük, adja meg a teljes nevét.'); }
     if (strlen(preg_replace('/\D/', '', $phone)) < 8) { fail('Kérjük, adjon meg érvényes telefonszámot.'); }
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) { fail('Kérjük, adjon meg érvényes e-mail címet.'); }
-    if (mb_strlen($bplace) < 2) { fail('Kérjük, adja meg a születési helyét.'); }
-    if (!valid_date($bdate) || $bdate > add_days(today(), -18 * 365)) { fail('A foglalónak nagykorúnak kell lennie.'); }
-    if (!preg_match('/^[A-Z0-9-]{5,20}$/', $iddoc)) { fail('Kérjük, adja meg a személyi igazolvány vagy útlevél számát.'); }
+    /* számlázási adatok (2026-12-10, Balázs: a számlázásra fel kell készülni): név + cím kötelező; „cégre kérem” → cégnév + adószám.
+       A születési adatokat és az okmányszámot már nem itt kérjük – azok csak a vendégbejelentő lapon szerepelnek.
+       (A VR-séta saját foglalótáblája még nem küld számlázási adatot: ott a bejelentőlapon kérjük be, mint eddig.) */
+    $bill = null;
+    if (isset($P['bill']) && is_array($P['bill'])) {
+        $bi = $P['bill']; $bill = array();
+        foreach (array('name' => 160, 'country' => 60, 'zip' => 16, 'city' => 80, 'addr' => 160, 'cname' => 160, 'tax' => 40) as $k => $max) { $bill[$k] = clean(isset($bi[$k]) ? $bi[$k] : '', $max); }
+        $bill['company'] = !empty($bi['company']) ? 1 : 0; $bill['phone'] = $phone; $bill['email'] = $email;
+        if (mb_strlen($bill['name']) < 3) { fail('Kérjük, adja meg a számlázási nevet.', 400, 'bill_name'); }
+        if ($bill['country'] === '') { $bill['country'] = 'Magyarország'; }
+        if (mb_strlen($bill['zip']) < 3) { fail('Kérjük, adja meg az irányítószámot.', 400, 'bill_zip'); }
+        if (mb_strlen($bill['city']) < 2) { fail('Kérjük, adja meg a települést.', 400, 'bill_city'); }
+        if (mb_strlen($bill['addr']) < 3) { fail('Kérjük, adja meg az utcát és a házszámot.', 400, 'bill_addr'); }
+        if ($bill['company']) {
+            if (mb_strlen($bill['cname']) < 2) { fail('Kérjük, adja meg a cég nevét.', 400, 'bill_cname'); }
+            if (strlen(preg_replace('/[^0-9A-Za-z]/', '', $bill['tax'])) < 8) { fail('Kérjük, adja meg a cég adószámát.', 400, 'bill_tax'); }
+        } else { $bill['cname'] = ''; $bill['tax'] = ''; }
+    }
     if (empty($P['accept'])) { fail('A foglaláshoz el kell fogadni a házirendet és az adatkezelési tájékoztatót.'); }
     foreach ($items as $it) {
         $busy = busy_map($db, $it['apt'], $ci, $co);
@@ -1646,17 +1679,20 @@ case 'book':
         $q = quote($s, $it['apt'], $ci, $co, $it['adults'], $disc_pct);
         $b = array('id' => bin2hex(random_bytes(8)), 'ref' => new_ref('ZB'), 'apt' => $it['apt'], 'checkin' => $ci, 'checkout' => $co,
             'adults' => $it['adults'], 'children' => $it['children'], 'name' => $name, 'phone' => $phone, 'email' => $email,
-            'birth_place' => $bplace, 'birth_date' => $bdate, 'id_doc' => $iddoc, 'note' => $note,
+            'note' => $note, 'special' => $note,
             'total' => $q['total'], 'tax' => $q['tax'], 'deposit' => $q['deposit'], 'discount' => $q['discount'], 'discount_pct' => $disc_pct, 'game' => $disc_pct ? $game : '',
             'group' => $group, 'group_size' => count($items), 'created' => time(), 'source' => 'web', 'lang' => vk_lang(isset($P['lang']) ? $P['lang'] : '') ?: 'hu',
             'label' => '', 'admin_note' => '', 'status' => 'pending', 'log' => array(), 'ip' => client_ip());
+        if ($bill) { $b['bill'] = $bill; }
         set_status($b, 'pending', $group ? 'Online foglalási kérés (csoportos: ' . $group . ')' : 'Online foglalási kérés', 'vendég');
         $db['bookings'][] = $b; $made[] = $b; $sum_total += $q['total']; $sum_dep += $q['deposit'];
     }
     db_save($db);
     if (count($made) === 1) { mail_received($s, $made[0]); mail_admin_new($s, $made[0]); }
     else { mail_received_group($s, $made); mail_admin_new_group($s, $made); }
-    out(array('ok' => true, 'ref' => $group ? $group : $made[0]['ref'], 'refs' => array_map(function ($b) { return $b['ref']; }, $made), 'total' => $sum_total, 'deposit' => $sum_dep, 'discount_pct' => $disc_pct));
+    out(array('ok' => true, 'ref' => $group ? $group : $made[0]['ref'], 'refs' => array_map(function ($b) { return $b['ref']; }, $made), 'total' => $sum_total, 'deposit' => $sum_dep, 'discount_pct' => $disc_pct,
+        'tax' => array_sum(array_map(function ($b) { return (int) $b['tax']; }, $made)), 'discount' => array_sum(array_map(function ($b) { return (int) $b['discount']; }, $made)),
+        'items' => array_map(function ($b) { return array('apt' => $b['apt'], 'ref' => $b['ref'], 'total' => (int) $b['total'], 'deposit' => (int) $b['deposit']); }, $made)));
 
 /* ------------------------------ admin */
 case 'login':
@@ -1667,7 +1703,8 @@ case 'login':
     if (!password_verify($pw, $db['pass'])) { db_save($db); usleep(400000); fail('Hibás jelszó.', 401); }
     /* kétlépcsős védelem: helyes jelszó után e-mailben küldött 6 jegyű ellenőrzőkód (10 percig érvényes, 5 próbálkozás) */
     $code = isset($P['code']) ? preg_replace('/\D/', '', (string) $P['code']) : '';
-    $to = ZB_ADMIN_EMAIL;
+    $to = zb_admin_email();
+    if ($to === '') { db_save($db); fail('Nincs megadva a tulajdonos e-mail címe a szerveren (api/data/titkos.php).', 500); }
     if ($code === '') {
         if (!rate_hit($db, 'otp', 5, 900)) { db_save($db); fail('Túl sok kódkérés. Várj 15 percet.', 429); }
         $c = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
@@ -1708,6 +1745,7 @@ case 'bookings':
     foreach ($db['bookings'] as $b) { $list[] = public_booking($s, $b); }
     usort($list, function ($a, $b) { return strcmp($a['checkin'], $b['checkin']); });
     $warn = array();
+    if (ZB_INITIAL_HASH === '') { $warn[] = 'Hiányzik a szerverről az api/data/titkos.php fájl – a vendégeknek küldött linkek (adatlap, fizetés, programajánló) addig nem működnek. Töltsd fel a feltöltő csomagban kapott titkos.php fájlt az api/data mappába.'; }
     if (!$s['bank_account'] && !$s['bank_iban']) { $warn[] = 'Add meg a bankszámlaszámot (és külföldi utaláshoz az IBAN-t) a Beállításokban – a jóváhagyó e-mail ezt küldi el a vendégnek.'; }
     foreach ($db['bookings'] as $b) { if (!empty($b['conflict']) && in_array(eff_status($s, $b), ZB_BLOCKING, true)) { $warn[] = 'ÜTKÖZÉS: ' . $b['ref'] . ' (' . ($b['name'] ? $b['name'] : $b['label']) . ') ütközik ezzel: ' . $b['conflict'] . ' – a platformról jött foglalás az elsődleges, rendezd a saját foglalást.'; } }
     if (empty($s['prices_checked'])) { $warn[] = 'Ellenőrizd az árakat a Beállításokban (a mostaniak csak minták), majd jelöld be, hogy rendben vannak.'; }

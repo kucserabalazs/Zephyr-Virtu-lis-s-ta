@@ -154,7 +154,7 @@ function vk_pay_add(&$b, $amt, $m, $f = 'szallas', $n = '', $d = '') {
 }
 
 /* ---------------------------------------------------------------- vendég-adatlap */
-function vk_key_for($b) { return substr(hash_hmac('sha256', 'adat|' . $b['id'], ZB_INITIAL_HASH . '|' . ZB_DB), 0, 22); }
+function vk_key_for($b) { return substr(hash_hmac('sha256', 'adat|' . $b['id'], zb_seed()), 0, 22); }
 function vk_link($b, $l = '') { return api_self_url() . '?r=adatlap&b=' . rawurlencode($b['id']) . '&k=' . vk_key_for($b) . ($l ? '&l=' . $l : ''); }
 function vk_vendegem_hely($apt) { return in_array($apt, array('korvett', 'dingi', 'schooner'), true) ? 'Zephyr 1. Apartmanház Zamárdi' : 'Zephyr 2. Apartmanház Zamárdi'; }
 
@@ -297,7 +297,7 @@ document.getElementById("add").onclick=function(){n++;draw()};
 var same=document.getElementById("same"),bf=document.getElementById("billf");same.onchange=function(){bf.hidden=same.checked&&!vgy()};
 function mode(){var y=vgy();G.hidden=y;document.getElementById("samel").hidden=y;bf.hidden=same.checked&&!y;draw()}
 [].forEach.call(document.querySelectorAll('input[name="vg"]'),function(x){x.onchange=mode});
-if(I.bill){["name","country","zip","city","addr"].forEach(function(k){var x=bf.querySelector('[data-b="'+k+'"]');if(x&&I.bill[k])x.value=I.bill[k]});}
+if(I.bill){["name","country","zip","city","addr"].forEach(function(k){var x=bf.querySelector('[data-b="'+k+'"]');if(x&&I.bill[k])x.value=I.bill[k]});if(I.bill.name){same.checked=false;bf.hidden=false}}
 document.querySelector('[data-b="email"]').value=(I.bill&&I.bill.email)||I.email||"";document.querySelector('[data-b="phone"]').value=(I.bill&&I.bill.phone)||I.phone||"";
 document.getElementById("lng").onchange=function(){var u=new URL(location.href);u.searchParams.set("lv",this.value);location.href=u.toString()};
 if(I.done){var dn=document.getElementById("done");dn.hidden=false;dn.textContent=T.t_done_before+" ("+I.done+")"}
@@ -494,6 +494,8 @@ function vk_route($r, $method, $P) {
         if (!filter_var($bill['email'], FILTER_VALIDATE_EMAIL) || $bill['name'] === '' || $bill['addr'] === '' || ($vg && ($bill['zip'] === '' || $bill['city'] === '' || $bill['country'] === '')) || strlen(preg_replace('/\D/', '', $bill['phone'])) < 6) { fail(vk_t($l, 't_err')); }
         if ($vg) { $b['vendegem_kesz'] = time(); }   /* a korábban beküldött utasadatok (ha voltak) megmaradnak */
         else { $b['adat'] = vk_enc(array('guests' => $gs, 'at' => time())); $b['adat_n'] = count($gs); unset($b['vendegem_kesz'], $b['adat_del']); }
+        /* a foglaláskor megadott céges számlázási adat (cégnév, adószám) megmarad – a lapon nincs külön mezője */
+        foreach (array('company', 'cname', 'tax') as $ck) { if (isset($b['bill'][$ck]) && !isset($bill[$ck])) { $bill[$ck] = $b['bill'][$ck]; } }
         $b['adat_at'] = time(); $b['bill'] = $bill; $b['lang'] = $l;
         $req = isset($P['req']) ? clean_ml((string) $P['req'], 1000) : '';   /* speciális igény (nem kötelező) */
         if ($req !== '' && (!isset($b['special']) || $req !== $b['special'])) { $b['special'] = $req; $b['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'vendég', 'x' => 'Speciális igény: ' . $req); }
