@@ -1648,3 +1648,36 @@ Balázsra vár: ChatGPT-képek, naptárlinkek újragenerálása, a kalóz 17 ké
 - 15:52 (Balázs): a szekció aljára ültetett előtér-képek (Apartmanok nád, Szolgáltatások mólószár+lámpa, Látnivalók virágok) nem mozognak görgetéskor (data-d törölve), így mindig a kötél-elválasztóig érnek. Commit b892d92. NINCS ÉLESÍTVE. Nyitott: rendszámos vitorlás sor (Balázs döntésére vár).
 
 - 15:51–16:02 (Balázs, 2. szólás a Biztonság-háttérről): újracsinálva. Mentőcsónak top .612·fh, magasság .078·fh, sbgRescue (−30vw → 46vw, a móló előtt elhalványul; telefonon sbgRescueM). Új .sbg-deep réteg (csak ≥701 px) a szekció teljes hosszán: bizt-felszin.webp (felszín alulról) + színátmenet + bizt-meder.webp (meder horgonnyal), 12 felszálló buborék, 5 úszó ChatGPT-hal (hal-sullo/ponty/keszeg/raj.webp). A fejléc és az Apartmanok közötti kötél TÖRÖLVE (Balázs: ott a vitorlásverseny van). Commit cdc911b. NINCS ÉLESÍTVE. Nyitott: rendszámos vitorlás sor.
+
+## ===== TELJES ÖSSZEFOGLALÓ – 2026-12-10 16:08 (Balázs: „Teljes részletességgel mentsd el az eddigi munkát”) =====
+Ág: vendegkezeles, utolsó commit cdc911b (GitHub kucserabalazs/Zephyr-Virtu-lis-s-ta). Élesítve: SEMMI – minden az előnézetben vár Balázs „mehet”-jére.
+Előnézet (claude.ai artifact): https://claude.ai/artifact/WehAkHNWGr8toMUp1vQyPJ (slug f01c4b89-4114-4115-9ce8-f509338aa815), utolsó változat 1796914817-04fe. Építés: python3 -I /home/claude/tools/elonezet.py → elonezet/index.html; közzététel publish_files (csak index.html). FIGYELEM: az előnézet 511 fájlos, a felső határ 512 → új fájlt NEM lehet hozzáadni; minden új kép útvonalát szó szerint (img/hatter|latnivalo|muszer/…) kell a kódba írni, hogy az elonezet.py beágyazza (sablonból összerakott útvonal nem ágyazódik be).
+Kódmentés a Mac-en: BALATONI_UDULES.hu/Zephyr_weboldal_mentes_2026-12-10.zip (163 fájl: weboldal + forras/tools kódja, nyelvi fájlok, a mai új képek). Az előző: …_2026-12-09.zip (a 2 legújabb marad).
+
+### A mai nap kész munkái (időrendben, commitokkal)
+1. Foglalási rendszer 7 pontja (korábbi összefoglaló), próbafoglalás 104/0 ellenőrzés.
+2. Biztonság – „A Balaton most” (246205d): OVF/hydroinfo adat (balaton.php, ?r=balaton, 30 perces gyorsítótár), forrásmegjelölés linkkel és mérési idővel.
+3. Biztonság 2.0 (10960f2, 2df58c0): SOS címsáv, cím másolása, vcf, 4 segélyhívás-lépés, viharjelző-kártya színnel + 3 medence.
+4. ChatGPT-s műszerek (e404fe9): img/muszer/vizallas.webp (0–140 cm; kódból rajzolt színskála a hivatalos szintekkel 70/110/120 cm; minősítés a kék sávon, lgFit összenyomja a hosszú fordítást), levego.webp (−20…+55 °C – Balázs kérte 55-ig), vizho.webp (0…35 °C), vitorlas.webp; *-viz.png maszkok (hullámzó tó). lkGauge / lkTemp, LT_CFG szög+sugár táblák (a képeken lemérve). Vízhőmérő a víz-csempében (Siófok/Tihany kijelzővel), levegőhőmérő az időjárás-kártyán („levegő most”).
+5. Szélműszer áthelyezve a „Viharjelzés most” kártya aljára (#stormWind, „Szél most – Zamárdi”) (e9d43f0).
+6. Háttérhajók a vízen (0b94af7): Apartmanok vitorlásai .567·fh; lábléc vitorlása a cover-elhelyezést követi (container-type: size, --ih).
+7. Kötél-elválasztók (a995a5e): img/hatter/kotel.webp (hézagmentes, periódus 266,5 px) + kotel-medal.webp; a fejléc alatti kötél Balázs kérésére TÖRÖLVE (ott a vitorlásverseny van) → 5 kötél maradt.
+8. „Milyen messzire mehetsz be” (6818812, 566164d, 477361f): mm-part.webp + 5 figura (mm-uszo/gumi/sup/csonak/vitorlas.webp); határok part 22% / 100 m 33% / 500 m 58% / 1500 m 95%; villogó viharjelző (I.: 1,333 s, II.: 0,667 s); automatikus váltás 7 mp, kattintásra 30 mp; II. fokon a figurák a parton; telefonon rövid nevek, min-width 900. A csíkos vízcsillogás-réteg (mm-sh) Balázs kérésére TÖRÖLVE.
+9. Programajánló-előzetes (00f9010): ev-fejlec.webp ünnepi fejléc + mozgó tűzijáték, 4 szűrőcsempe darabszámmal, naptárlapos kártyák „ma / holnap / N nap múlva” jelzővel; a dupla „Havi naptár” gomb törölve.
+10. Előtér-képek rögzítve (b892d92): nád, mólószár+lámpa, virágok data-d nélkül → a kötélig érnek.
+11. Biztonság-háttér újra (9f5cafd, cdc911b): mentőcsónak .612·fh, sbgRescue (a móló előtt elhalványul), telefonon sbgRescueM; .sbg-deep (≥701 px) a szekció teljes hosszán: bizt-felszin.webp + színátmenet + bizt-meder.webp (horgony), 12 buborék, 5 hal (hal-sullo/keszeg/ponty/raj.webp).
+12. Fordítások: minden új felirat 23 nyelven (ford_muszer.py, ford_szel.py, ford_messze.py, ford_prog.py – Claude Platform, claude-sonnet-5-5).
+ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek, kötél, medál, figurák, part, programajánló fejléc, víz alatti háttér, halak).
+
+### NYITOTT ÜGYEK (Balázs döntésére vár)
+- ÉLESÍTÉS: a teljes mai munka „mehet”-re vár.
+- Vitorlás sor a „Milyen messzire” ábrán (Balázs 15:46-kor jelezte a hibát): javaslat – „Vitorlás” → „Vitorlás sporteszköz (rendszám nélkül)”: nincs jelzés 1500 m, I. fok 500 m, II. fok tilos; új 6. sor „Vitorlás hajó (rendszámos)” távolsági korlát nélkül (II. fokon a vitorláshajók kivételek a tilalom alól); a szabálylista vitorlás pontja kettéválasztva. Forrás: Infostart/Katasztrófavédelem, gyenesdiási vízbiztonsági PDF. NINCS MEGCSINÁLVA.
+- A régi lkThermo / lkStaff függvény nem használt – törlés Balázs döntése.
+- Kalózkapitány-segéd: új beszélgetésben indul (KALOZ-TERV.md + kaloz-mintak/ 19 kép a Mac-en és a GitHub main ágon a terv). Két kérdés: indulhat-e az 1. lépés (A-pózú mesterlap + kellék-lap a ChatGPT-vel); fel van-e telepítve a Blender.
+- Korábbról: ChatGPT-díszítések letöltése (8 ikon), naptárlinkek, kalóz-tételek, a 4 közös tétel helye.
+
+### Technikai megjegyzések a folytatáshoz
+- ChatGPT-letöltés a beépített böngészőben: a kép → megjelenítő → „Letöltés” (ha menü: „Kép letöltése”); a fájl gyakran KÉSVE érkezik a ~/Downloads-ba (percek); a blob-linkes letöltés néha szintén késve, saját néven érkezik. Ellenőrzés: device_bash ls -lt $HOME/mnt/Downloads; átvétel device_stage_files.
+- Helyi próbaszerver: cd weboldal && python3 -I -m http.server 8765 (a háttérben indítottat a környezet leállíthatja).
+- Ellenőrző szkriptek: /tmp/g2.py (időjárás + Balaton panel), g8.py (messzire-ábra), g9.py (programajánló), g10.py (kötél-illeszkedés), g11.py (Biztonság-háttér) – a /tmp törlődhet, szükség esetén újraírandók.
+- index.php csak Read/Edit eszközzel; forras/tools/build.sh-t TILOS futtatni; FOLYTATAS.md-t nem szabad egészben beolvasni.
