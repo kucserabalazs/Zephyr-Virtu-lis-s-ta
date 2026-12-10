@@ -1583,7 +1583,7 @@ case 'config':
         'min_nights' => (int) $s['min_nights'], 'max_nights' => (int) $s['max_nights'], 'lead_days' => lead_eff($s), 'horizon_days' => (int) $s['horizon_days'],
         'checkin' => $s['checkin'], 'checkout' => $s['checkout'], 'phone' => $s['phone'], 'email' => $s['email'], 'address' => $s['address'],
         'rules_url' => $s['rules_url'] !== '' ? $s['rules_url'] : '../Zephyr%20Apartman%20Kell%C3%A9kek/hazirend.pdf', 'privacy_url' => $s['privacy_url'] !== '' ? $s['privacy_url'] : '../Zephyr%20Apartman%20Kell%C3%A9kek/adatkezelesi-tajekoztato.pdf', 'apartments' => $apts,
-        'ntak' => $s['ntak'], 'szep' => $szep, 'intl' => $s['bank_iban'] ? true : false, 'card' => barion_ready($s) ? true : false));
+        'ntak' => $s['ntak'], 'szep' => $szep, 'intl' => $s['bank_iban'] ? true : false, 'card' => barion_ready($s) ? true : false, 'season_from' => (string) $s['season_from'], 'season_to' => (string) $s['season_to']));
 
 case 'availability':
     $db = db_load(); $s = $db['settings'];
