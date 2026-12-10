@@ -1533,3 +1533,10 @@ Nyitott kérdés: végszámla (hátralék) automatikus kiállítása még nincs 
 - **Olvasás:** összesen kb. 210 ezer karakter + 20 megnézett képernyőfotó (a becslés 310 ezer + 24 volt).
 - **Fokozat a megvalósításhoz:** A, B, D: Fable 5.2 Max · C, E, F: Fable 5.2 normál · G: Opus 5.5 normál (átállításnál szólni kell).
 - **Következő lépés:** Balázs válasza után megvalósítás a `vendegkezeles` ágon (gépes és telefonos szabályok külön; telefonra csak a „TELEFON (≤700 px) – KÜLÖN SZABÁLYCSOPORT” blokkba), előnézet a jobb oldali panelen, élesítés csak „mehet” után.
+
+## 2026-12-10 01:18–02:11 – A 40 JAVASLATPONT ÁTBESZÉLVE (hanghívásban), DÖNTÉSEK: `FOGLALAS-DONTESEK.md`
+- Minden pont döntése a `FOGLALAS-DONTESEK.md` fájlban (tároló gyökere + Mac: `BALATONI_UDULES.hu/FOGLALAS-DONTESEK.md`). A programban MÉG SEMMI nem változott.
+- Kimarad: 5 (titkosításhoz NEM nyúlunk – Balázs kérése), 25 (ikonsor), 39 („az ár tartalmazza”), 36/4 (film és kép marad), 36/5 (forras/ marad). A 31-es „Titkosítva tároljuk” mondat marad.
+- Új kérések: átírható előleg a Jóváhagyás ablakban; több apartman egyszerre; rugalmas dátum = közös szabad időpont több apartmanhoz; „Mi van az apartmanban?” felszerelési jegyzék két résszel; próbafoglalás Balázsnak élesben; KÜLÖN MUNKA később: videós vendégtájékoztató.
+- SZABÁLY (Balázs, 01:31): csak az adott pontra mondott kifejezett igen számít döntésnek; minden pontot külön kérdezni.
+- Következő: Balázs „kezdheted” szava → megvalósítás a `vendegkezeles` ágon; előnézet; élesítés csak „mehet” után.
