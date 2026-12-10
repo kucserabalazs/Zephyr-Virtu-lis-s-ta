@@ -1616,3 +1616,11 @@ Balázsra vár: ChatGPT-képek, naptárlinkek újragenerálása, a kalóz 17 ké
 - OVF-engedély: Balázs szerint megvan (az OVF küldte a feltételeket és a linkeket). Hydroinfo API-kulcs (felszíni/fenékközeli vízhőmérséklet, vízállás-előrejelzés): még nincs – Balázs igényelheti (adatszolgaltatas@ovf.hu, név + e-mail).
 - Aszálymonitoring: nincs Zamárdi-közeli állomás (legközelebb Ádánd, Enying), talajnedvesség/aszály-adat – nem használtam.
 - Próba: `forras/tools/tesztek/balaton-teszt.php` 16/16 (magyar, Latin-2, angol tábla, hibás forrás, gyorsítótár). A valódi hydroinfo oldalt a munkakörnyezet nem éri el: a feldolgozó a tábla 2026-12-10-i szerkezete alapján készült, élesítés után az első betöltést ellenőrizni kell.
+
+## 2026-12-10 13:49–14:05 – Biztonság szekció 2.0 (ág `vendegkezeles`, 10960f2, NINCS ÉLESÍTVE)
+- Balázs kérései: szebb, feltűnőbb, részletesebb; műszerek („hőmérő, kijelzők”); térhatás marad, élethűbb; mozgó víz. ChatGPT-képeket engedett, a LETÖLTÉSRE még nem mondott igent → díszítő illusztrációk (mentőöv, viharlámpa a mólón stb., 8 db) még nincsenek.
+- Új: segélyhívó kártyákon „Hívás ›”, a 112 lüktet; cím-sáv („Segélyhíváskor ezt a címet mondja be”) + „Cím másolása” + „Számok mentése a telefonba” (4 névjegyes .vcf: 112, vízimentők, 1817, Zephyr); 4 lépéses „Így kérjen segítséget”.
+- Viharjelző: a kártya színe a fokozat (zöld keret / borostyán / piros riasztó), villanásjelző (45 / 90 villanás/perc), a 3 medence állapota a ?r=vihar válaszából („itt vagyunk” = keleti).
+- Időjárás: szélmérő óra (krómkeret, km/h-skála zöld/sárga 40/piros 60 sávval, Beaufort belső skála, lökésjel), Bf-érték a szél mellett.
+- „A Balaton most”: sötét prémium műszerfal; sárgaréz hőmérők (−5…30 °C), „E” jelölésű vízmérce (0–120 cm) hullámzó vízzel és gyűrűkkel, LCD-kijelzők, vízhőmérséklet-értékelés (jéghideg / hidegsokk / hűvös / kellemes / meleg), jég-figyelmeztetés.
+- Telefonra külön szabályok (≤700 px). Ellenőrizve 1720×1380, 390×844, 375×667, 430×932 – kilógás 0, hiba 0; a foglaló gépi próbája 104/0.
