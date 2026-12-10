@@ -4865,7 +4865,8 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     if (st.step === 3) { paint(viewForm()); el.querySelectorAll(".zxt-scroll").forEach((sc) => { const c = sc.querySelector(".zxt-c.s") || sc.querySelector(".zxt-c.o"); if (c && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = Math.max(0, c.offsetLeft - sc.clientWidth / 3); }); return; }
     if (st.step === 4) return paint(viewDone());
   }
-  function demoNote() { return cfg.demo ? `<p class="zfb-demo">Bemutató mód – a foglalási rendszer a weboldalra feltöltve, élő naptárral működik. Itt az árak és a foglaltság csak minták.</p>` : ""; }
+  const PROBA = (() => { try { return (new URLSearchParams(location.search).get("proba") || "").replace(/[^a-f0-9]/g, ""); } catch (e) { return ""; } })();
+  function demoNote() { if (PROBA && !cfg.demo) return `<p class="zfb-demo" data-noi18n><b>PRÓBAFOGLALÁS</b> – a tulajdonos próbája. Minden levél kimegy a megadott címre, de a foglalás nem zár le napot.</p>`; return cfg.demo ? `<p class="zfb-demo">Bemutató mód – a foglalási rendszer a weboldalra feltöltve, élő naptárral működik. Itt az árak és a foglaltság csak minták.</p>` : ""; }
   function monthGrid(y, m) {
     const first = new Date(y, m, 1), start = (first.getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
     let html = `<div class="zfb-month"><h4>${y}. ${HU_M[m]}</h4><div class="zfb-wd">${HU_WD.map((w) => `<span data-i18n="nap:${w}">${w}</span>`).join("")}</div><div class="zfb-days">`;
@@ -5265,6 +5266,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
         const body = { apt: st.apt, checkin: st.ci, checkout: st.co, adults: st.adults, children: st.children, name: F.name.trim(), phone: F.phone.trim(), email: F.email.trim(), note: F.note || "", accept: true, website: F.website || "",
           bill: { name: tv("bill_name"), zip: tv("bill_zip"), city: tv("bill_city"), addr: tv("bill_addr"), country: tv("bill_country"), company: F.bill_company ? 1 : 0, cname: F.bill_company ? tv("bill_cname") : "", tax: F.bill_company ? tv("bill_tax") : "" } };
         if (st.apts.length > 1) body.apts = distrib().map((o) => ({ apt: o.apt, adults: o.adults, children: o.children }));
+        if (PROBA) body.proba = PROBA;
         if (g) body.game = g.code; try { body.lang = (localStorage.getItem("zephyr-lang") || document.documentElement.lang || "hu").slice(0, 5); } catch (e) { body.lang = "hu"; }
         st.result = await api("/book", { method: "POST", body });
         if (g && window.ZephyrGame.used) window.ZephyrGame.used();
@@ -5276,6 +5278,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     if (st.step === 4) draftClear();
   }
 
+  if (PROBA) setTimeout(() => { if (!isOpen()) open({}); }, 900);
   window.ZephyrBooking = { open, close, isOpen, apiUrl, quote: vrQuote, reset: () => { cfg = null; qMaps = null; },
     vr: { ready: vrReady, night: vrNight, price: vrPrice, check: vrCheck, submit: vrSubmit, cfg: () => cfg, free: (id, d) => !!(qMaps && qMaps[id] && qMaps[id][d] && qMaps[id][d].free), docs: () => cfg ? { rules: cfg.rules_url, privacy: cfg.privacy_url } : {} } };
 })();

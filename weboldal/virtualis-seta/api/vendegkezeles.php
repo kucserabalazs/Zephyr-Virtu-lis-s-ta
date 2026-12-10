@@ -33,6 +33,7 @@ function vk_defaults() { return array('adat_auto' => 1, 'adat_keep_days' => 3, '
 function vk_rokon($b) { return !empty($b['rokon']); }
 /* valaki tényleg ott alszik (érkezés, távozás, takarítás): jóváhagyott / végleges saját foglalás, platformról jött valódi foglalás, vagy rokon / ismerős */
 function vk_guest_stay($s, $b) {
+    if (!empty($b['test'])) { return false; }   /* próbafoglalás: nincs érkezés, takarítás, VENDÉGEM, IFA, számla */
     if (is_ext($b)) { return vk_rokon($b) || (empty($b['closed']) && empty($b['dup_of'])); }
     return in_array(eff_status($s, $b), array('approved', 'paid'), true);
 }

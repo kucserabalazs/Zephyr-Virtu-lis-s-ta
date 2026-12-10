@@ -241,7 +241,7 @@ function eff_status($s, $b) {
 function busy_map($db, $apt, $from, $to, $exclude = '') {
     $map = array();
     foreach ($db['bookings'] as $b) {
-        if ($b['apt'] !== $apt || $b['id'] === $exclude) { continue; }
+        if ($b['apt'] !== $apt || $b['id'] === $exclude || !empty($b['test'])) { continue; }   /* a próbafoglalás nem foglal le napot */
         if (!in_array(eff_status($db['settings'], $b), ZB_BLOCKING, true)) { continue; }
         if (!($b['checkin'] < $to && $b['checkout'] > $from)) { continue; }
         for ($d = $b['checkin']; $d < $b['checkout']; $d = add_days($d, 1)) { $map[$d] = $b; }
@@ -681,7 +681,7 @@ function ical_export($db, $apt, $for, $detail) {
     $o .= ical_fold('X-WR-CALNAME:' . ical_esc($apt === 'all' ? 'Zephyr – összes foglalás' : 'Zephyr ' . (isset($aps[$apt]) ? $aps[$apt]['name'] : $apt))) . "X-WR-TIMEZONE:Europe/Budapest\r\n";
     $stamp = gmdate('Ymd\THis\Z'); $from = add_days(today(), -60); $names = ical_sources();
     foreach ($db['bookings'] as $b) {
-        if (($apt !== 'all' && $b['apt'] !== $apt) || $b['checkout'] < $from) { continue; }
+        if (($apt !== 'all' && $b['apt'] !== $apt) || $b['checkout'] < $from || !empty($b['test'])) { continue; }   /* a próbafoglalás nem megy ki a Szállás.hu / Airbnb felé */
         $st = eff_status($s, $b);
         if (!in_array($st, ZB_BLOCKING, true)) { continue; }
         if ($for && isset($b['source']) && $b['source'] === $for) { continue; }   /* a platform saját foglalását nem küldjük vissza */
@@ -1609,7 +1609,11 @@ case 'book':
     if ($method !== 'POST') { fail('POST kell.', 405); }
     if (!empty($P['website'])) { fail('A kérés nem dolgozható fel.'); }
     $db = db_load(); $s = $db['settings'];
-    if (!rate_hit($db, 'book', 6, 3600)) { db_save($db); fail('Túl sok foglalási kérés érkezett erről a címről. Kérjük, hívjon minket: ' . $s['phone'], 429); }
+    /* PRÓBAFOGLALÁS (2026-12-10): az adminból kért, 2 óráig érvényes kóddal a tulajdonos végigmehet a valódi foglaláson – minden levél kimegy,
+       de a foglalás nem zár le napot, nem megy ki a platformok felé, nincs számla és VENDÉGEM-teendő; az adminban PRÓBA jelet kap, egy koppintással törölhető */
+    $proba = false; $pk = isset($P['proba']) ? preg_replace('/[^a-f0-9]/', '', (string) $P['proba']) : '';
+    if ($pk !== '' && !empty($db['proba']['h']) && (int) $db['proba']['exp'] > time() && hash_equals((string) $db['proba']['h'], hash('sha256', $pk))) { $proba = true; }
+    if (!$proba && !rate_hit($db, 'book', 6, 3600)) { db_save($db); fail('Túl sok foglalási kérés érkezett erről a címről. Kérjük, hívjon minket: ' . $s['phone'], 429); }
     $aps = apartments($s, true);
     /* egy vagy több apartman ugyanarra az időszakra: apts = [{apt, adults, children}, …] */
     $items = array();
@@ -1685,7 +1689,8 @@ case 'book':
             'group' => $group, 'group_size' => count($items), 'created' => time(), 'source' => 'web', 'lang' => vk_lang(isset($P['lang']) ? $P['lang'] : '') ?: 'hu',
             'label' => '', 'admin_note' => '', 'status' => 'pending', 'log' => array(), 'ip' => client_ip());
         if ($bill) { $b['bill'] = $bill; }
-        set_status($b, 'pending', $group ? 'Online foglalási kérés (csoportos: ' . $group . ')' : 'Online foglalási kérés', 'vendég');
+        if ($proba) { $b['test'] = 1; $b['label'] = 'PRÓBA'; }
+        set_status($b, 'pending', ($proba ? 'PRÓBAFOGLALÁS – ' : '') . ($group ? 'Online foglalási kérés (csoportos: ' . $group . ')' : 'Online foglalási kérés'), 'vendég');
         $db['bookings'][] = $b; $made[] = $b; $sum_total += $q['total']; $sum_dep += $q['deposit'];
     }
     db_save($db);
@@ -1814,6 +1819,12 @@ case 'action':
     }
     $db['bookings'][$i] = $b; mark_conflicts($db); db_save($db);
     out(array('ok' => true, 'message' => $msg, 'booking' => public_booking($s, $b)));
+
+case 'proba_kod':   /* próbafoglalás indítása az adminból: egyszer használatos jellegű, 2 óráig érvényes kód */
+    if ($method !== 'POST') { fail('POST kell.', 405); }
+    $db = db_load(); require_admin($db);
+    $code = bin2hex(random_bytes(12)); $db['proba'] = array('h' => hash('sha256', $code), 'exp' => time() + 7200); db_save($db);
+    out(array('ok' => true, 'code' => $code, 'message' => 'A próbafoglalás 2 óráig indítható.'));
 
 case 'manual':
     if ($method !== 'POST') { fail('POST kell.', 405); }
