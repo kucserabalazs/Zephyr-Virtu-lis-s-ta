@@ -38,7 +38,8 @@ define('ZB_ADMIN_EMAIL', (string) zb_titok('admin_email'));     /* a tulajdonos 
 /* a vendéglinkek (programajánló, fizetés, adatlap) aláírásának alapja – titkos.php nélkül nem adunk ki és nem fogadunk el linket */
 function zb_seed() {
     if (ZB_INITIAL_HASH === '') { fail('A szerver beállítása hiányos: hiányzik az api/data/titkos.php fájl. (A feltöltő csomagban van – az api/data mappába kell feltölteni.)', 503); }
-    return ZB_INITIAL_HASH . '|' . ZB_DB;
+    $ls = (string) zb_titok('link_seed');   /* a vendéglinkek saját titkos alapja (2026-12-10) – nem a jelszó-lenyomat */
+    return ($ls !== '' ? $ls : ZB_INITIAL_HASH) . '|' . ZB_DB;
 }
 /* a tulajdonos e-mail címe: a titkos.php-ból; ha az hiányzik, az adatbázisban megjegyzett cím (db_load teszi el) */
 function zb_admin_email() { return ZB_ADMIN_EMAIL !== '' ? ZB_ADMIN_EMAIL : (isset($GLOBALS['ZB_OWNER_EMAIL']) ? (string) $GLOBALS['ZB_OWNER_EMAIL'] : ''); }

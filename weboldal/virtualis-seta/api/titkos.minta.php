@@ -11,6 +11,7 @@
  */
 http_response_code(404);
 return array(
+    'link_seed' => '',   /* a vendéglinkek aláírásának titkos alapja: 64 véletlen karakter; ha megváltozik, a már kiküldött linkek érvénytelenek */
     'initial_hash' => '',
     'admin_email' => 'tulajdonos@example.com',
     'email' => 'info@example.com',
