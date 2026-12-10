@@ -1398,9 +1398,35 @@ html.logo-anim.la-sink .hero-cta .btn .buoy-wet { animation: none; opacity: 0; }
 .sbg-bizt .sbg-buoys > i:nth-child(4) { --x: 63%; --ar: 280 / 316; --img: url("img/hatter/bizt-boja-4.webp"); --dl: -.6s; }
 .sbg-bizt .sbg-buoys > i:nth-child(5) { --x: 74%; --ar: 270 / 338; --img: url("img/hatter/bizt-boja-5.webp"); --dl: -1.7s; }
 /* 2026-12-10 (Balázs): a csónak a kőmóló ELŐTT, a nyílt vízen halad (vízvonala a móló alja alatt, közelebb → kicsit nagyobb) */
-.sbg-bizt .sbg-rescue { top: calc(var(--fh) * .652); height: calc(var(--fh) * .085); }
-.sbg-bizt .sbg-rescue > i { right: auto; width: calc(var(--fh) * .085 * 3.208); background: url("img/hatter/bizt-mentocsonak.webp") center / 100% 100% no-repeat; animation: sbgSail 110s linear infinite; animation-delay: -30s; }
+.sbg-bizt .sbg-rescue { top: calc(var(--fh) * .612); height: calc(var(--fh) * .078); }
+.sbg-bizt .sbg-rescue > i { right: auto; width: calc(var(--fh) * .078 * 3.208); background: url("img/hatter/bizt-mentocsonak.webp") center / 100% 100% no-repeat; animation: sbgRescue 64s linear infinite; animation-delay: -20s; }
 .sbg-bizt .sbg-rescue > i::after { content: ""; position: absolute; left: 66.1%; top: 20.3%; width: 26%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(120,170,255,.95) 0 10%, rgba(60,120,255,.35) 30%, transparent 65%); animation: sbgBeacon .9s steps(1, end) infinite; }
+/* 2026-12-10 (Balázs, 2. szólás): a mentőcsónak csak a nyílt kék vízen jár – a kőmóló (a kép 71%-ától) előtt elhalványul és újraindul */
+@keyframes sbgRescueM { 0% { transform: translateX(-45vw); opacity: 0; } 8% { opacity: 1; } 84% { opacity: 1; } 100% { transform: translateX(14vw); opacity: 0; } }
+@keyframes sbgRescue { 0% { transform: translateX(-30vw); opacity: 0; } 7% { opacity: 1; } 86% { opacity: 1; } 100% { transform: translateX(46vw); opacity: 0; } }
+/* a szekció teljes hossza: ChatGPT-akvarell víz alatti nézet (felszín → világos víz → homokos meder horgonnyal), úszó halak, felszálló buborékok */
+.sbg-deep { position: absolute; left: 0; right: 0; top: calc(var(--fh) * .66); bottom: 0; container-type: size; }
+.sbg-deep > i { position: absolute; left: 0; right: 0; }
+.dp-mid { top: 20cqw; bottom: 30cqw; background: linear-gradient(90deg, rgba(248,241,227,0) 0%, #d6ecdf 6%, #c6ece3 25%, #c7ede6 50%, #c6ebe2 75%, #d4ebe0 93%, rgba(248,241,227,0) 100%); opacity: .92; }
+.dp-top { top: 0; aspect-ratio: 1600 / 812; background: url("img/hatter/bizt-felszin.webp") center / 100% 100% no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 78%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 78%, transparent 100%); }
+.dp-bot { bottom: 0; aspect-ratio: 1600 / 1056; background: url("img/hatter/bizt-meder.webp") center / 100% 100% no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22%); mask-image: linear-gradient(180deg, transparent 0, #000 22%); }
+.dp-bub { position: absolute; left: 0; right: 0; bottom: 8cqw; height: 70cqh; }
+.dp-bub i { position: absolute; bottom: 0; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.95), rgba(255,255,255,.35) 45%, rgba(120,190,200,.25) 70%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); opacity: 0; animation: dpBub 14s linear infinite; }
+.dp-bub i:nth-child(3n) { width: 6px; height: 6px; } .dp-bub i:nth-child(4n) { width: 12px; height: 12px; }
+.dp-bub i:nth-child(1) { left: 31%; animation-delay: 0s; } .dp-bub i:nth-child(2) { left: 32.5%; animation-delay: -2.2s; } .dp-bub i:nth-child(3) { left: 30.4%; animation-delay: -5.1s; }
+.dp-bub i:nth-child(4) { left: 46%; animation-delay: -7s; animation-duration: 17s; } .dp-bub i:nth-child(5) { left: 47.2%; animation-delay: -10.3s; animation-duration: 17s; } .dp-bub i:nth-child(6) { left: 45.3%; animation-delay: -13.6s; animation-duration: 17s; }
+.dp-bub i:nth-child(7) { left: 63%; animation-delay: -3.4s; animation-duration: 15s; } .dp-bub i:nth-child(8) { left: 64.4%; animation-delay: -8.8s; animation-duration: 15s; } .dp-bub i:nth-child(9) { left: 62.2%; animation-delay: -12s; animation-duration: 15s; }
+.dp-bub i:nth-child(10) { left: 78%; animation-delay: -1.5s; animation-duration: 19s; } .dp-bub i:nth-child(11) { left: 79.5%; animation-delay: -9.5s; animation-duration: 19s; } .dp-bub i:nth-child(12) { left: 18%; animation-delay: -6s; animation-duration: 18s; }
+@keyframes dpBub { 0% { transform: translate(0, 0); opacity: 0; } 6% { opacity: .9; } 25% { transform: translate(6px, -17cqh); } 50% { transform: translate(-5px, -35cqh); } 75% { transform: translate(5px, -52cqh); } 92% { opacity: .7; } 100% { transform: translate(-3px, -70cqh); opacity: 0; } }
+.dp-fish { position: absolute; inset: 0; }
+.dp-fish i { position: absolute; left: 0; height: var(--h); aspect-ratio: var(--ar); background: var(--img) center / 100% 100% no-repeat; opacity: .82; animation: dpSwim var(--d) linear infinite; animation-delay: var(--dl); }
+.dp-fish i > b { position: absolute; inset: 0; background: inherit; animation: dpWig 1.6s ease-in-out infinite alternate; transform-origin: 60% 50%; }
+@keyframes dpSwim { 0% { transform: translateX(-20cqw); } 100% { transform: translateX(120cqw); } }
+@keyframes dpWig { from { transform: translateY(-2px) rotate(-1.5deg); } to { transform: translateY(2px) rotate(1.5deg); } }
+@media (max-width: 700px) { .sbg-deep { display: none; } }
+@media (prefers-reduced-motion: reduce) { .dp-bub i, .dp-fish i, .dp-fish i > b { animation: none; } .dp-bub { display: none; } }
 /* Kapcsolat (lap alja): naplemente a stégről, átsikló vitorlás, sirályok */
 .sbg-kapcs .sbg-far { inset: 0; background: url("img/hatter/kapcs-naplemente.webp") 50% 58% / cover no-repeat; opacity: .55; }
 .sbg-kapcs .sbg-far::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,24,44,.9) 0%, rgba(7,24,44,.35) 45%, rgba(7,24,44,.55) 100%); }
@@ -1451,6 +1477,7 @@ html.logo-anim.la-sink .hero-cta .btn .buoy-wet { animation: none; opacity: 0; }
   .sbg-bizt .sbg-beacon { display: block; left: calc(var(--fh) * .0135 + 85vw - 30px); top: calc(var(--fh) * .333 - 30px); width: 60px; height: 60px; }
   .sbg-bizt .sbg-buoys { top: calc(var(--fh) * .62); height: calc(var(--fh) * .06); }
   .sbg-bizt .sbg-rescue { top: calc(var(--fh) * .665); }
+  .sbg-bizt .sbg-rescue > i { animation-name: sbgRescueM; }
   .sbg-kapcs .sbg-far { opacity: .7; }
 }
 @media (prefers-reduced-motion: reduce) { .sbg *, .sbg *::after { animation: none !important; } .sbg-rend .sbg-fw > i { opacity: .8; transform: none; } .sbg-szep .sbg-bfly { display: none; } }
@@ -2192,8 +2219,6 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
   </div>
 </section>
 
-<div class="rope" aria-hidden="true"></div>
-
 <!-- ============ APARTMANOK ============ -->
 <section class="sec" id="apartmanok">
   <div class="sbg sbg-apt" aria-hidden="true">
@@ -2312,6 +2337,7 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
       <div class="sbg-l sbg-rescue" data-d=".12"><i></i></div>
       <div class="sbg-l sbg-buoys" data-d=".12"><i></i><i></i><i></i><i></i><i></i></div>
     </div>
+    <div class="sbg-deep"><i class="dp-mid"></i><i class="dp-top"></i><i class="dp-bot"></i><div class="dp-fish"></div><div class="dp-bub"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
   </div>
   <div class="wrap">
     <div class="sec-head">
