@@ -1350,6 +1350,7 @@ html.logo-anim.la-sink .hero-cta .btn .buoy-wet { animation: none; opacity: 0; }
 .sbg-szolg .sbg-stars > i + i { transform: translate(3.3%, 6%); animation-delay: -1.7s; animation-duration: 4.1s; }
 .sbg-szolg .sbg-boats { top: calc(var(--fh) * .5); height: calc(var(--fh) * .12); }
 .sbg-szolg .sbg-boats > i { left: 8%; right: auto; width: calc(var(--fh) * .12 * 2.726); background: url("img/hatter/szolg-hajok.webp") center / 100% 100% no-repeat; animation: sbgAnchor 9s ease-in-out infinite alternate; }
+/* 2026-12-10 (Balázs): a szekció aljára ültetett előtér-képek (nád, móló, virág) nem mozdulnak görgetéskor, így az aljuk mindig a kötél-elválasztóig ér */
 .sbg-szolg .sbg-pier { top: auto; bottom: 0; width: min(30vw, 400px); aspect-ratio: 560 / 524; }
 .sbg-szolg .sbg-pier-l { left: 0; right: auto; } .sbg-szolg .sbg-pier-r { left: auto; right: 0; }
 .sbg-szolg .sbg-pier-l > i { background: url("img/hatter/szolg-steg-bal.webp") center / 100% 100% no-repeat; }
@@ -2202,8 +2203,8 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
       <div class="sbg-l sbg-gulls" data-d=".2"><i><svg viewBox="0 0 46 18"><path d="M1 12 Q 11 1 23 11 Q 35 1 45 12" fill="none" stroke="#5a6f86" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i><i><svg viewBox="0 0 46 18"><path d="M1 12 Q 11 1 23 11 Q 35 1 45 12" fill="none" stroke="#5a6f86" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div>
       <div class="sbg-l sbg-boats" data-d=".14"><i></i><i></i></div>
     </div>
-    <div class="sbg-l sbg-reed sbg-reed-l" data-d="-.05"><i></i></div>
-    <div class="sbg-l sbg-reed sbg-reed-r" data-d="-.05"><i></i></div>
+    <div class="sbg-l sbg-reed sbg-reed-l"><i></i></div>
+    <div class="sbg-l sbg-reed sbg-reed-r"><i></i></div>
   </div>
   <svg class="compass-wm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wheel"/></svg>
   <div class="wrap">
@@ -2239,8 +2240,8 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
       <div class="sbg-l sbg-stars" data-d=".2"><i></i><i></i></div>
       <div class="sbg-l sbg-boats" data-d=".12"><i></i></div>
     </div>
-    <div class="sbg-l sbg-pier sbg-pier-l" data-d="-.05"><i></i></div>
-    <div class="sbg-l sbg-pier sbg-pier-r" data-d="-.05"><i></i></div>
+    <div class="sbg-l sbg-pier sbg-pier-l"><i></i></div>
+    <div class="sbg-l sbg-pier sbg-pier-r"><i></i></div>
   </div>
   <div class="wrap">
     <div class="sec-head">
@@ -2286,8 +2287,8 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
       <div class="sbg-l sbg-far sbg-fade" data-d=".12"></div>
       <div class="sbg-l sbg-cloud" data-d=".22"><i></i></div>
     </div>
-    <div class="sbg-l sbg-flower sbg-flower-l" data-d="-.05"><i></i></div>
-    <div class="sbg-l sbg-flower sbg-flower-r" data-d="-.05"><i></i></div>
+    <div class="sbg-l sbg-flower sbg-flower-l"><i></i></div>
+    <div class="sbg-l sbg-flower sbg-flower-r"><i></i></div>
     <div class="sbg-l sbg-bfly"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
   </div>
   <div class="wrap">
