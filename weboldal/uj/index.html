@@ -326,6 +326,47 @@ html.intro-on body { overflow: hidden; }
 .fc-days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .fc-days div { background: var(--sail); border-radius: 12px; padding: 10px; text-align: center; display: grid; gap: 3px; font-size: 13px; }
 .fc-days b { font: 800 13px/1 var(--body); color: var(--sea); } .fc-days .ic { font-size: 26px; line-height: 1.1; } .fc-days .g { font-weight: 800; color: var(--ink-2); } .fc-days .g.w1 { color: #b07800; } .fc-days .g.w2 { color: var(--red); }
+/* ===== A Balaton most + Siófok mért adatai (OVF – Országos Vízjelző Szolgálat, hydroinfo.hu) – 2026-12-10 ===== */
+.lk { grid-column: 1 / -1; border-radius: 18px; background: #fff; box-shadow: 0 2px 0 var(--line), 0 10px 26px rgba(20,32,42,.07); padding: 18px 20px; display: grid; gap: 14px; min-width: 0; }
+.lk h3 { font: 900 24px/1 var(--display); text-transform: uppercase; color: var(--sea); }
+.lk-wait { margin: 0; color: var(--ink-2); } .lk-wait a { color: var(--sea); font-weight: 700; }
+.lk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.lk-tile { background: var(--sail); border-radius: 14px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.lk-lab { font: 800 12.5px/1 var(--body); text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2); }
+.lk-row { display: flex; flex-wrap: wrap; gap: 8px 30px; align-items: flex-end; }
+.lk-v { display: grid; gap: 4px; }
+.lk-big { font: 900 46px/.95 var(--display); color: var(--sea); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lk-mid { font: 900 30px/.95 var(--display); color: var(--sea); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lk-v small { font: 700 13.5px/1.2 var(--body); color: var(--ink); }
+.lk-tile > small { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.lk-chg { font-size: 14px; color: var(--ink-2); } .lk-chg b { font-weight: 800; color: var(--ink); white-space: nowrap; } .lk-chg.up b { color: #1d6fa5; } .lk-chg.dn b { color: #b07800; }
+.lk-ice { grid-column: 1 / -1; display: grid; gap: 4px; background: #fdeeec; border: 2px solid #e8aaa2; border-radius: 14px; padding: 12px 16px; color: #8a1f16; font-size: 14.5px; }
+.lk-ice b { font: 900 17px/1.15 var(--body); text-transform: uppercase; letter-spacing: .03em; }
+.lk-src { font-size: 12.5px; line-height: 1.5; color: var(--ink-2); } .lk-src a, .fc-obs a { color: var(--sea); font-weight: 700; }
+.fc-obs { border-top: 1px dashed var(--line); padding-top: 12px; display: grid; gap: 8px; }
+.fc-obs[hidden] { display: none; }
+.fc-obs-h { font: 800 12.5px/1 var(--body); text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2); }
+.fc-obs dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0; }
+.fc-obs dl div { background: var(--sail); border-radius: 12px; padding: 9px 11px; display: grid; gap: 3px; align-content: start; }
+.fc-obs dt { font-size: 12.5px; line-height: 1.25; color: var(--ink-2); font-weight: 600; }
+.fc-obs dd { margin: 0; font: 800 19px/1.1 var(--body); color: var(--sea); font-variant-numeric: tabular-nums; }
+.fc-obs > small { font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+/* ===== TELEFON (≤700 px) – KÜLÖN SZABÁLYCSOPORT a Balaton-kártyához és a mért adatokhoz (2026-12-10) ===== */
+@media (max-width: 700px) {
+  .lk { padding: 16px 14px; gap: 12px; }
+  .lk h3 { font-size: 22px; }
+  .lk-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .lk-tile { padding: 13px 14px; }
+  .lk-big { font-size: 42px; }
+  .lk-mid { font-size: 28px; }
+  .lk-v small, .lk-chg { font-size: 15px; }
+  .lk-tile > small, .lk-src, .fc-obs > small { font-size: 14px; }
+  .lk-ice { font-size: 15.5px; }
+  .fc-obs dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fc-obs dl div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .fc-obs dt { font-size: 14px; }
+  .fc-obs dd { font-size: 20px; }
+}
 .rules { border-radius: 22px; background: #fff; box-shadow: 0 2px 0 var(--line), 0 14px 34px rgba(20,32,42,.08); padding: 24px; display: grid; gap: 16px; margin-bottom: 26px; }
 .rules-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
 .rules-head h3 { font: 900 30px/1 var(--display); text-transform: uppercase; color: var(--sea); }
@@ -2046,6 +2087,11 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
       <div class="fc" id="fc">
         <h3>Időjárás Zamárdiban <small id="fcUpd"></small></h3>
         <div id="fcBody"><p style="margin:0;color:var(--ink-2)">Előrejelzés betöltése…</p></div>
+        <div class="fc-obs" id="fcObs" hidden></div>
+      </div>
+      <div class="lk" id="lk">
+        <h3>A Balaton most</h3>
+        <div id="lkBody"><p class="lk-wait">Adatok betöltése…</p></div>
       </div>
     </div>
     <div class="rules">
@@ -2527,6 +2573,53 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     } catch (e) { $("fcBody").innerHTML = `<p style="margin:0;color:var(--ink-2)">Az előrejelzés most nem érhető el. <a href="https://www.met.hu/idojaras/tavaink/balaton/" target="_blank" rel="noopener">Balatoni előrejelzés a HungaroMet oldalán ↗</a></p>`; }
   }
   storm(); weather(); setInterval(storm, 10 * 60 * 1000);
+
+  /* ---- A BALATON MOST + SIÓFOK MÉRT ADATAI (2026-12-10) ----
+     Forrás: Országos Vízügyi Főigazgatóság – Országos Vízjelző Szolgálat (www.hydroinfo.hu); a szerver (?r=balaton, balaton.php)
+     legfeljebb 30 percenként kérdez le, és csak a legutolsó értéket tartja meg. Az előnézetben (claude.ai) nincs szerver:
+     ott a forrás 2026. december 10-i mért értékei látszanak, „Előnézet” jelöléssel. */
+  const LK_SRC = "https://www.hydroinfo.hu/tables/tohid.html", LK_SRC_MET = "https://www.hydroinfo.hu/tables/hinfmet.html";
+  const LK_OVF = "Országos Vízügyi Főigazgatóság – Országos Vízjelző Szolgálat (hydroinfo.hu)";
+  const LK_SAMPLE = { ok: true, sample: 1,
+    lake: { date: "2026-12-10", st: { siofok: { l: [44, 43, 46], lv: 46, lvAt: "ma_reggel", chg: 2, wt: 0.6, ice: "parti" }, tihany: { l: [40, 40, 41], lv: 41, lvAt: "ma_reggel", chg: 1, wt: 5.8, ice: "" }, avg: { l: [40, null, 40], lv: 40, lvAt: "ma_reggel", chg: 0, wt: null, ice: "" } } },
+    met: { date: "2026-12-10", siofok: { tmax: 3.8, t18: 2.3, t06: 1.6, tmin: 1.4, p18: 0, p06: 0.1, psum: 0.1, snow: null } } };
+  const LK_ICE = { parti: "parti jég", takaro: "összefüggő jégtakaró", zajlo: "zajló jég", kasa: "kásajég", torlasz: "jégtorlasz", jeg: "jég" };
+  let lkData = null;
+  const lkLang = () => { try { return (window.ZI18N && ZI18N.lang) || "hu"; } catch (e) { return "hu"; } };
+  const lkNum = (v, d) => { if (v == null || isNaN(v)) return "–"; try { return new Intl.NumberFormat(lkLang(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(v); } catch (e) { return String(v); } };
+  const lkDate = (s) => { if (!s) return ""; try { const [y, m, d] = s.split("-").map(Number); return new Intl.DateTimeFormat(lkLang(), { year: "numeric", month: "long", day: "numeric" }).format(new Date(y, m - 1, d)); } catch (e) { return s; } };
+  const lkSrc = (date, url, pre) => `<small class="lk-src">${pre || ""}${date ? `<span>Mérés ideje:</span> <span data-noi18n>${lkDate(date)}</span> · ` : ""}<span>Forrás:</span> <a href="${url}" target="_blank" rel="noopener"><span data-noi18n>${LK_OVF}</span> ↗</a>${lkData && lkData.sample ? ` · <b>Előnézet</b> – <span>a forrás aznapi mért értékei</span>` : ""}</small>`;
+  function lkRender() {
+    const el = $("lkBody"), ob = $("fcObs"); if (!el) return;
+    const j = lkData, L = j && j.lake && j.lake.st, M = j && j.met && j.met.siofok;
+    if (!L || (!L.siofok && !L.tihany)) {
+      el.innerHTML = `<p class="lk-wait"><span>A Balaton adatai most nem érhetők el.</span> <a href="${LK_SRC}" target="_blank" rel="noopener"><span>Élő adatok:</span> <span data-noi18n>${LK_OVF}</span> ↗</a></p>`;
+    } else {
+      const s = L.siofok || {}, t = L.tihany || {}, a = L.avg || {};
+      const temp = (v, place) => `<div class="lk-v"><b class="lk-big" data-noi18n>${v == null ? "–" : lkNum(v, 1) + " °C"}</b><small data-noi18n>${place}</small></div>`;
+      const at = s.lvAt === "tegnap_este" ? "tegnap esti mérés" : s.lvAt === "tegnap_reggel" ? "tegnap reggeli mérés" : "";
+      const chg = s.chg == null ? "" : `<div class="lk-chg ${s.chg > 0 ? "up" : s.chg < 0 ? "dn" : ""}"><b data-noi18n>${s.chg > 0 ? "↑ +" : s.chg < 0 ? "↓ −" : "= "}${lkNum(Math.abs(s.chg), 0)} cm</b> <span>az elmúlt 24 órában (Siófok)</span></div>`;
+      const ice = [["Siófok", s.ice], ["Tihany rév", t.ice]].filter((x) => x[1]);
+      el.innerHTML = `<div class="lk-grid">
+        <div class="lk-tile"><span class="lk-lab">Vízhőmérséklet</span><div class="lk-row">${temp(s.wt, "Siófok")}${temp(t.wt, "Tihany rév")}</div><small>Reggeli mérés a parti mérőállomásokon.</small></div>
+        <div class="lk-tile"><span class="lk-lab">Vízállás</span><div class="lk-row"><div class="lk-v"><b class="lk-big" data-noi18n>${lkNum(s.lv, 0)} cm</b><small>siófoki vízmérce</small></div>${a.lv == null ? "" : `<div class="lk-v"><b class="lk-mid" data-noi18n>${lkNum(a.lv, 0)} cm</b><small>Balaton-átlag</small></div>`}</div>${chg}<small>${at ? `<span>${at}</span> · ` : ""}<span>A vízmérce nullpontjához mért vízszint, nem a víz mélysége.</span></small></div>
+        ${ice.length ? `<div class="lk-ice" role="note"><b>Jég a Balatonon</b><span>${ice.map((x) => `<span data-noi18n>${x[0]}</span>: <span>${LK_ICE[x[1]] || "jég"}</span>`).join(" · ")}</span><span>A jégre lépni életveszélyes!</span></div>` : ""}
+      </div>${lkSrc(j.lake.date, LK_SRC)}`;
+    }
+    if (!ob) return;
+    if (!M) { ob.hidden = true; ob.innerHTML = ""; return; }
+    const c = (v) => v == null ? "–" : lkNum(v, 1) + " °C";
+    ob.innerHTML = `<span class="fc-obs-h">Mért adatok – Siófok</span>
+      <dl><div><dt>Tegnapi legmagasabb hőmérséklet</dt><dd data-noi18n>${c(M.tmax)}</dd></div><div><dt>Éjszakai legalacsonyabb hőmérséklet</dt><dd data-noi18n>${c(M.tmin)}</dd></div><div><dt>Csapadék az elmúlt 24 órában</dt><dd data-noi18n>${M.psum == null ? "–" : lkNum(M.psum, 1) + " mm"}</dd></div>${M.snow > 0 ? `<div><dt>Hóvastagság</dt><dd data-noi18n>${lkNum(M.snow, 0)} cm</dd></div>` : ""}</dl>
+      ${lkSrc(j.met.date, LK_SRC_MET, `<span>HungaroMet siófoki mérőállomás</span> · `)}`;
+    ob.hidden = false;
+  }
+  async function lakeData() {
+    try { if (PREVIEW) throw new Error("preview"); const r = await fetch((window.ZEPHYR_API || "") + "?r=balaton"); if (!r.ok) throw new Error("http " + r.status); const j = await r.json(); if (j && j.ok) lkData = j; else if (!lkData) lkData = j; }
+    catch (e) { if (PREVIEW) lkData = LK_SAMPLE; }
+    lkRender();
+  }
+  lakeData(); setInterval(lakeData, 30 * 60 * 1000); addEventListener("zephyr-lang", () => lkRender());
 
   /* ---------------------------------------------------------------- rendezvények – programajánló (szűrők, naptár, forrás, útvonal, strukturált adat) */
   const EVC = { fesztival: "Fesztivál", koncert: "Koncert", sport: "Sport", gasztro: "Gasztro", kultura: "Kultúra", csalad: "Családi", egyeb: "Egyéb" };

@@ -1471,6 +1471,8 @@ require_once __DIR__ . '/fizetes.php';
 require_once __DIR__ . '/vendegkezeles.php';
 /* „Foglalásom” – a vendég egyetlen linkje: állapot, fizetés, vendégbejelentő lap, felszerelési jegyzék – 2026-12-10 */
 require_once __DIR__ . '/foglalasom.php';
+/* A Balaton adatai és Siófok mért időjárása a kezdőoldal Biztonság részéhez (OVF – hydroinfo.hu) – 2026-12-10 */
+require_once __DIR__ . '/balaton.php';
 
 /* ================================================================ útvonalak */
 if (defined('ZB_TEST')) { return; }   /* tesztek: csak a függvények kellenek (api/teszt/ical-teszt.php) */
@@ -2110,6 +2112,11 @@ case 'ev_import':   /* „Frissítés most” a tulajdonosi felületről */
     $db = db_load(); require_admin($db); $feeds = ev_import_all($db); db_save($db);
     $list = $db['events']; usort($list, function ($a, $b) { return strcmp($a['from'] . $a['time'], $b['from'] . $b['time']); });
     out(array('ok' => true, 'message' => $feeds ? count($feeds) . ' forrás frissítve.' : 'Nincs megadva programforrás.', 'feeds' => $feeds, 'events' => $list, 'updated' => $db['ev_sync']));
+
+/* ------------------------------ 2026-12-10: a Balaton adatai és Siófok mért időjárása (OVF – hydroinfo.hu, 30 percenként) – részletek: balaton.php */
+case 'balaton':
+    header('Cache-Control: public, max-age=600');
+    out(bl_payload());
 
 /* ------------------------------ viharjelzés (HungaroMet, 10 percenként frissítve) */
 case 'vihar':
