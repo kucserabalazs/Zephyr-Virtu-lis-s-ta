@@ -2740,7 +2740,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   ];
   const DIST = { "100 m-es parti sávban": 100, "200 m-ig (6–8 Bf szélben)": 200 };
   const pos = (m) => m <= 0 ? 22 : m <= 100 ? 22 + m / 100 * 11 : m <= 500 ? 33 + (m - 100) / 400 * 25 : 58 + (m - 500) / 1000 * 37;   /* méter → vízszintes hely a képen (%) */
-  const MM_FIG = { "i-swim": ["uszo", .6], "i-matrac": ["gumi", .78], "i-sup": ["sup", 1.1], "i-boat2": ["csonak", .82], "i-sail": ["vitorlas", 1.5] };   /* figura, magasság a sávhoz képest */
+  const MM_FIG = { "i-swim": ["img/hatter/mm-uszo.webp", .6], "i-matrac": ["img/hatter/mm-gumi.webp", .78], "i-sup": ["img/hatter/mm-sup.webp", 1.1], "i-boat2": ["img/hatter/mm-csonak.webp", .82], "i-sail": ["img/hatter/mm-vitorlas.webp", 1.5] };   /* figura, magasság a sávhoz képest */
   const MM_SHORT = ["Fürdőző", "Gumimatrac, úszógumi", "SUP, kajak, kenu", "Csónak", "Vitorlás"];   /* telefonon a rövid név */
   const MM_LT = ["Viharjelző: nem villog", "I. fok: 45 villanás / perc", "II. fok: 90 villanás / perc"];
   function lakeBuild() {
@@ -2748,7 +2748,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     el.innerHTML = `<div class="mm-who"><div class="mm-h">Ki meddig mehet?</div>${LANES.map((l, i) => `<div style="top:${22 + i * 15}%"><svg><use href="#${l.ico}"/></svg><span class="mm-l">${esc(l.who)}</span><span class="mm-s">${esc(MM_SHORT[i])}</span></div>`).join("")}</div>
       <div class="mm-map"><div class="mm-sh"></div><span class="mm-lamp"></span><span class="mm-lamp-t"></span>
         <span class="mm-mk p" style="left:22%"><b>part</b></span>${[[100, 33], [500, 58], [1500, 95]].map(([m, x]) => `<span class="mm-mk" style="left:${x}%"><b data-noi18n>${m} m</b></span>`).join("")}
-        ${LANES.map((l, i) => { const f = MM_FIG[l.ico]; return `<div class="mm-ln" style="top:${22 + i * 15}%"><span class="mm-ok"></span><span class="mm-no"></span><span class="mm-fig" style="height:${f[1] * 100}%"><img src="img/hatter/mm-${f[0]}.webp" alt=""></span><span class="mm-tag"></span></div>`; }).join("")}
+        ${LANES.map((l, i) => { const f = MM_FIG[l.ico]; return `<div class="mm-ln" style="top:${22 + i * 15}%"><span class="mm-ok"></span><span class="mm-no"></span><span class="mm-fig" style="height:${f[1] * 100}%"><img src="${f[0]}" alt=""></span><span class="mm-tag"></span></div>`; }).join("")}
       </div>`;
   }
   function lake(lv) {
