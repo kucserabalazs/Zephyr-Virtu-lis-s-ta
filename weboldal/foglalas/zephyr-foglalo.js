@@ -195,7 +195,10 @@
     el.querySelector(".zfb-ntak").innerHTML = `<span>Zephyr Apartmanház · ${esc(cfg.address || "")}</span>` + (cfg.ntak ? `<span>NTAK regisztrációs szám: <b>${esc(cfg.ntak)}</b></span>` : "");
     const pre = opts.apt && cfg.apartments.find((a) => a.id === opts.apt);
     await loadAll();
-    if (!opts.ci) { firstFreeMonth(); if (!pre && !opts.apt) draftLoad(); render(); }
+    /* a félbehagyott foglalás visszatöltése; egy apartmanról vagy a VR-ből nyitva csak a beírt adatok (név, számlázás) jönnek vissza.
+       st.ready: amíg ez nincs meg, a rajzolás nem menti a (még üres) állapotot – különben a betöltés képernyője felülírná a mentést */
+    if (!opts.ci) { firstFreeMonth(); draftLoad(!!(pre || opts.apt)); st.ready = true; render(); }
+    else { draftLoad(true); st.ready = true; }
     /* apartmanról (kártya, galéria, séta) nyitva is az új menet indul: előbb az időpont – az apartman szabad napjait mutatja,
        egy koppintással az összes apartman naptára; a régi, apartmanonkénti naptár csak a tavon az apartmanra koppintva nyílik */
     if (pre) { direct = false; st.pre = pre.id; buildMap(); fixSel(); if (!opts.ci) firstFreeMonth(); render(); }
@@ -568,12 +571,13 @@
 
   /* ---------- megjelenítés ---------- */
   const DRAFT = "zephyr-bk-draft";
-  function draftSave() { try { if (!st || !cfg || st.step === 4) return; const f = Object.assign({}, st.form); delete f.accept; delete f.website; localStorage.setItem(DRAFT, JSON.stringify({ t: Date.now(), ci: st.ci, co: st.co, apts: st.apts, adults: st.adults, children: st.children, step: st.step === 3 ? 3 : 1, billOwn: !!st.billOwn, form: f })); } catch (e) {} }
+  function draftSave() { try { if (!st || !cfg || !st.ready || st.step === 4) return; const f = Object.assign({}, st.form); delete f.accept; delete f.website; localStorage.setItem(DRAFT, JSON.stringify({ t: Date.now(), ci: st.ci, co: st.co, apts: st.apts, adults: st.adults, children: st.children, step: st.step === 3 ? 3 : 1, billOwn: !!st.billOwn, form: f })); } catch (e) {} }
   function draftClear() { try { localStorage.removeItem(DRAFT); } catch (e) {} }
-  function draftLoad() {
+  function draftLoad(formOnly) {
     try {
       const d = JSON.parse(localStorage.getItem(DRAFT) || "null"); if (!d || Date.now() - d.t > 7 * 864e5) return draftClear();
       if (d.form && typeof d.form === "object") { st.form = Object.assign({}, d.form, st.form); st.billOwn = !!d.billOwn; }
+      if (formOnly) return;
       st.adults = Math.max(1, +d.adults || st.adults); st.children = Math.max(0, +d.children || 0);
       if (d.ci && d.co && d.ci >= addD(cfg.today, cfg.lead_days || 0) && rangeOk(d.ci, d.co)) {
         st.ci = d.ci; st.co = d.co; st.apts = (d.apts || []).filter(aptFree); sortApts(); st.apt = st.apts[0] || null;
