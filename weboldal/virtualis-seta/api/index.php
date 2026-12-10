@@ -798,6 +798,8 @@ function email_html($s, $b, $o) {
         . (isset($o['due']) ? $row('Érkezéskor fizetendő', money($o['due']), true) : '')
         . '</table></td></tr></table></td></tr>'
         . (!empty($o['extra']) ? '<tr><td style="padding:4px 28px 8px;">' . $o['extra'] . '</td></tr>' : '')
+        /* „Foglalásom” – egy link: állapot, fizetés, vendégbejelentő lap, felszerelési jegyzék (foglalasom.php) */
+        . (in_array($o['state'], array('wait', 'pay', 'ok'), true) ? '<tr><td style="padding:4px 28px 8px;">' . my_html($b) . '</td></tr>' : '')
         /* tudnivalók */
         . '<tr><td style="padding:10px 28px 22px;"><table role="presentation" width="100%" style="background:#EAF0F6;border-radius:14px;"><tr><td style="padding:14px 18px;font-size:15px;line-height:1.6;color:#22313F;">'
         . '&#128337; Érkezés ' . eh($s['checkin']) . '-tól, távozás ' . eh($s['checkout']) . '-ig<br>&#128179; SZÉP-kártyát is elfogadunk<br>&#9875; Saját napozóstég, ingyenes SUP és kerékpár</td></tr></table></td></tr>'
@@ -839,7 +841,7 @@ function mail_received($s, $b) {
     send_mail($s, $b['email'], 'Foglalási kérés megérkezett – ' . $b['ref'] . ' – Zephyr Apartmanház',
         "Kedves {$b['name']}!\n\nKöszönjük foglalási kérését, megkaptuk. A kiválasztott napokat ideiglenesen lefoglaltuk.\n"
         . "\n" . next_steps_text($s)
-        . summary($s, $b) . footer($s),
+        . summary($s, $b) . "\n" . my_text($b) . footer($s),
         email_html($s, $b, array('state' => 'wait', 'title' => 'Foglalási kérelmét megkaptuk!', 'pre' => 'A napokat ideiglenesen lefoglaltuk – hamarosan jelentkezünk.',
             'lead' => 'Köszönjük, hogy a Zephyr Apartmanházat választotta. A kiválasztott napokat ideiglenesen lefoglaltuk. <b>A foglalás a szállásadó visszaigazolásával válik érvényessé – 24 órán belül válaszolunk.</b>' . next_steps_html($s))));
 }
@@ -861,7 +863,7 @@ function mail_received_group($s, $bs) {
     send_mail($s, $b['email'], 'Foglalási kérés megérkezett – ' . $b['group'] . ' – Zephyr Apartmanház',
         "Kedves {$b['name']}!\n\nKöszönjük foglalási kérését, megkaptuk. A kiválasztott apartmanokat ideiglenesen lefoglaltuk.\n"
         . "\n" . next_steps_text($s)
-        . group_summary($s, $bs) . footer($s));
+        . group_summary($s, $bs) . "\n" . my_text($b) . footer($s));
 }
 function mail_admin_new_group($s, $bs) {
     $b = $bs[0];
@@ -885,7 +887,7 @@ function mail_approved($s, $b) {
         . "A foglalás véglegesítéséhez kérjük, utalja át az előleget " . rtrim($deadline, ".") . "-ig az alábbi adatokkal:\n\n"
         . 'Összeg: ' . money($b['deposit']) . "\nKözlemény: {$b['ref']}\n\n" . pay_text($s, $b) . "\n"
         . "Az előleg beérkezése után visszaigazoló e-mailt küldünk. A fennmaradó összeget érkezéskor kell rendezni" . (szep_list($s) ? ' (SZÉP-kártyát is elfogadunk)' : '') . ".\n\n"
-        . summary($s, $b) . footer($s),
+        . summary($s, $b) . "\n" . my_text($b) . footer($s),
         email_html($s, $b, array('state' => 'pay', 'title' => 'Örömmel jóváhagytuk foglalását!', 'pre' => 'Az előleg utalásával a foglalás végleges lesz.',
             'lead' => $card ? 'Foglalási kérését jóváhagytuk. A véglegesítéshez kérjük, fizesse meg az előleget (vagy akár a teljes összeget) online, bankkártyával, Apple Pay-jel vagy Google Pay-jel – vagy utalja át az alábbi adatokkal. A fizetés után visszaigazoló levelet küldünk.'
                 : 'Foglalási kérését jóváhagytuk. A véglegesítéshez kérjük, utalja át az előleget az alábbi adatokkal. Az előleg beérkezése után visszaigazoló levelet küldünk; a fennmaradó összeget érkezéskor kell rendezni.',
@@ -896,7 +898,7 @@ function mail_paid($s, $b) {
     $what = $due === 0 ? 'A teljes szállásdíjat' : 'Az előleget';
     return send_mail($s, $b['email'], 'Foglalás visszaigazolva – ' . $b['ref'] . ' – Zephyr Apartmanház',
         "Kedves {$b['name']}!\n\n{$what} megkaptuk, foglalása ezzel végleges. Szeretettel várjuk!\n\n"
-        . summary($s, $b) . 'Érkezéskor fizetendő: ' . money($due) . "\n" . footer($s),
+        . summary($s, $b) . 'Érkezéskor fizetendő: ' . money($due) . "\n\n" . my_text($b) . footer($s),
         email_html($s, $b, array('state' => 'ok', 'title' => 'Foglalása végleges – szeretettel várjuk!', 'pre' => $what . ' megkaptuk. Jó készülődést a Balatonra!',
             'lead' => $what . ' megkaptuk, foglalása ezzel végleges. Szeretettel várjuk Zamárdiban! Ha bármi kérdése van az érkezés előtt, írjon vagy hívjon bátran.', 'due' => $due)));
 }
@@ -1467,6 +1469,8 @@ function waste_payload($db) {
 require_once __DIR__ . '/fizetes.php';
 /* vendégkezelés: befizetési napló, vendég-adatlap, teendők, árajánlat – 2026-12-08 */
 require_once __DIR__ . '/vendegkezeles.php';
+/* „Foglalásom” – a vendég egyetlen linkje: állapot, fizetés, vendégbejelentő lap, felszerelési jegyzék – 2026-12-10 */
+require_once __DIR__ . '/foglalasom.php';
 
 /* ================================================================ útvonalak */
 if (defined('ZB_TEST')) { return; }   /* tesztek: csak a függvények kellenek (api/teszt/ical-teszt.php) */
@@ -1698,7 +1702,8 @@ case 'book':
     else { mail_received_group($s, $made); mail_admin_new_group($s, $made); }
     out(array('ok' => true, 'ref' => $group ? $group : $made[0]['ref'], 'refs' => array_map(function ($b) { return $b['ref']; }, $made), 'total' => $sum_total, 'deposit' => $sum_dep, 'discount_pct' => $disc_pct,
         'tax' => array_sum(array_map(function ($b) { return (int) $b['tax']; }, $made)), 'discount' => array_sum(array_map(function ($b) { return (int) $b['discount']; }, $made)),
-        'items' => array_map(function ($b) { return array('apt' => $b['apt'], 'ref' => $b['ref'], 'total' => (int) $b['total'], 'deposit' => (int) $b['deposit']); }, $made)));
+        'items' => array_map(function ($b) { return array('apt' => $b['apt'], 'ref' => $b['ref'], 'total' => (int) $b['total'], 'deposit' => (int) $b['deposit']); }, $made),
+        'my' => my_link($made[0])));   /* „Foglalásom” – a kész oldal gombja ide visz */
 
 /* ------------------------------ admin */
 case 'login':
@@ -2186,6 +2191,11 @@ case 'guest_ev_preview':   /* tulajdonos: mit kapna a vendég (oldal-link) */
     $i = find_idx($db, isset($P['id']) ? (string) $P['id'] : (isset($_GET['id']) ? (string) $_GET['id'] : ''));
     if ($i < 0) { fail('Nincs ilyen foglalás.', 404); }
     out(array('ok' => true, 'link' => guest_link($db['bookings'][$i]), 'count' => count(guest_events($db, $db['bookings'][$i]))));
+
+/* ------------------------------ 2026-12-10: „FOGLALÁSOM” – részletek: foglalasom.php */
+case 'foglalasom':   /* vendég: állapot, fizetés, vendégbejelentő lap, felszerelési jegyzék egy helyen */
+    $db = db_load();
+    echo fg_route($db); exit;
 
 /* ------------------------------ 2026-12-07: ONLINE FIZETÉS (Barion) – részletek: fizetes.php */
 case 'fizetes':   /* vendég: fizetőoldal a jóváhagyó levél linkjéről (előleg / teljes összeg + számlázási adatok) */

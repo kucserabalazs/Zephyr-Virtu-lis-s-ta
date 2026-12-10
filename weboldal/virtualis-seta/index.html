@@ -1456,6 +1456,17 @@ html.zfb-lock, html.zfb-lock body { overflow: hidden; }
 .zfb-trust { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 12px; padding: 9px 13px; border-radius: 12px; background: #eef5ff; border: 1.5px solid #c8dbf5; font: 700 14px/1.4 Manrope, sans-serif; color: #17365f; }
 .zfb-trust span + span { font-weight: 600; }
 .zbl-more { grid-column: 1 / -1; border: 0; background: none; padding: 6px 4px 2px; font: 700 13.5px/1.2 Manrope, sans-serif; color: var(--navy); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: center; }
+/* „Mi van az apartmanban?” (felszerelési jegyzék): link az apartman saját naptáránál; „Foglalásom” doboz a kész oldalon (2026-12-10, 37. pont) */
+.zfa-inv { margin: -2px 0 12px; }
+.zfa-inv .zfb-link { font: 700 14.5px/1.3 Manrope, sans-serif; color: var(--navy); text-underline-offset: 3px; padding: 4px 2px; }
+.zfb-my { margin: 16px 0 0; padding: 16px; border-radius: 16px; background: #F7F9FC; border: 2px solid var(--line); text-align: center; }
+.zfb-my .zfb-btn { display: inline-flex; align-items: center; justify-content: center; margin-top: 0; text-decoration: none; }
+.zfb-my small { display: block; margin-top: 10px; font: 500 14px/1.45 Manrope, sans-serif; color: #33414d; }
+.zfb-my small.zfb-my-2 { margin-top: 2px; color: #66727b; }
+.zfb-my-inv { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; margin-top: 8px; }
+.zfb-my-inv button { all: unset; cursor: pointer; display: inline-flex; gap: 6px; align-items: baseline; padding: 6px 2px; font: 700 14.5px/1.3 Manrope, sans-serif; color: var(--navy); }
+.zfb-my-inv button span { text-decoration: underline; text-underline-offset: 3px; }
+.zfb-my-inv button:focus-visible, .zfa-inv .zfb-link:focus-visible { outline: 3px solid #D4A13A; outline-offset: 2px; border-radius: 6px; }
 /* ===== TELEFON (≤700 px) – KÜLÖN SZABÁLYCSOPORT a foglalóhoz (2026-12-10; a gépes nézethez nem nyúl) ===== */
 @media (max-width: 700px) {
   .zfb-multi-tip, .zfb-rules li, .zfl-tip, .zbl-tip, .zfb-fine, .zfb-tip { font-size: 16px; line-height: 1.45; }
@@ -1470,6 +1481,12 @@ html.zfb-lock, html.zfb-lock body { overflow: hidden; }
   .zfb-topsum b { font: 800 16px/1.25 Manrope, sans-serif; color: var(--navy); }
   .zfb-topsum span { grid-column: 1; font: 600 14px/1.3 Manrope, sans-serif; color: #4a5660; }
   .zfb-topsum em { grid-column: 2; grid-row: 1 / span 2; font: 800 18px/1 Manrope, sans-serif; font-style: normal; color: var(--navy); }
+  .zfa-inv .zfb-link { font-size: 16px; padding: 8px 2px; }
+  .zfb-my { padding: 14px 12px; }
+  .zfb-my .zfb-btn { display: flex; width: 100%; }
+  .zfb-my small { font-size: 15.5px; }
+  .zfb-my-inv { gap: 0 18px; }
+  .zfb-my-inv button { font-size: 16px; padding: 10px 2px; }
 }
 /* ---- foglalási ablak részletei (2026-11): hullámzó fejléc, vitorlás a lépéseknél, hajórajzok a kártyákon, horgony és vitorla a naptárban ---- */
 .zfb-hd { position: relative; overflow: hidden; }
@@ -2247,7 +2264,24 @@ body.in-vr #tools, body.world-on #tools { display: none !important; }
 .zi2.zm .zi2-det-empty { padding: 10px 4px; gap: 14px; color: #47566a; font: italic 500 16.5px/1.5 Georgia, serif; } .zi2.zm .zi2-det-empty svg.rose { width: 150px; height: 150px; stroke: none; } .zi2.zm .zi2-det-empty svg.rose .needle { transform-origin: 32px 32px; animation: znNeedle 7s ease-in-out infinite; }
 .zi2.zm .zi2-ship { background: none; border: 0; border-top: 1px dotted rgba(28,53,90,.45); border-radius: 0; box-shadow: none; padding: 14px 2px 2px; } .zi2.zm .zi2-ship small { color: #a3392c; } .zi2.zm .zi2-ship b { color: #1c355a; } .zi2.zm .zi2-ship span { font: 500 15.5px/1.55 Georgia, serif; color: #47566a; }
 .zi2.zm .zi2-det-x { background: #1c355a; }
-.zi2.zm .zi2-none { font: italic 500 18px/1.5 Georgia, serif; color: #47566a; } .zi2.zm .zi2-info { background: rgba(255,253,246,.6); border: 1px solid rgba(28,53,90,.3); border-radius: 2px; }
+.zi2.zm .zi2-none { font: italic 500 18px/1.5 Georgia, serif; color: #47566a; }
+/* 2026-12-10: „Mi van az apartmanban?” – a jegyzék két része (1. az apartmanban megtalálja · 2. külön kérésre) és a rajz nélküli sorok */
+.zi2.zm .zi2-ti.zi2-ti2 small { text-transform: uppercase; }
+.zi2.zm .zi2-ti.zi2-ti2 b { font-size: 28px; }
+.zi2.zm .zl-part { display: flex; align-items: center; gap: 14px; margin: 22px 0 0; padding: 12px 16px; border: 1.5px solid rgba(28,53,90,.5); border-radius: 4px; background: rgba(255,253,246,.72); box-shadow: inset 0 0 0 3px rgba(202,160,74,.22); }
+.zi2.zm .zi2-grid > .zl-part:first-child { margin-top: 10px; }
+.zi2.zm .zl-part i { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: #1c355a; color: #f6e2a4; font: 700 21px/1 Georgia, serif; font-style: normal; }
+.zi2.zm .zl-part b { display: block; font: 700 23px/1.15 Georgia, serif; color: #1c355a; }
+.zi2.zm .zl-part small { display: block; margin-top: 3px; font: italic 500 15.5px/1.35 Georgia, serif; color: #47566a; }
+.zi2.zm .zl-part2 { margin-top: 30px; border-color: #a3392c; }
+.zi2.zm .zl-part2 i { background: #a3392c; color: #fff; }
+.zi2.zm .zi2-it.zl-plain { cursor: default; grid-template-columns: minmax(0, 1fr); padding: 13px 8px 13px 122px; }
+.zi2.zm .zi2-it.zl-plain:hover { background: none; }
+:root[data-device="phone"] .zi2.zm .zi2-ti.zi2-ti2 b { font-size: 22px; }
+:root[data-device="phone"] .zi2.zm .zl-part { gap: 11px; padding: 10px 12px; margin-top: 16px; }
+:root[data-device="phone"] .zi2.zm .zl-part i { width: 36px; height: 36px; font-size: 18px; }
+:root[data-device="phone"] .zi2.zm .zl-part b { font-size: 20px; }
+:root[data-device="phone"] .zi2.zm .zi2-it.zl-plain { grid-template-columns: minmax(0, 1fr); padding: 11px 2px 11px 92px; } .zi2.zm .zi2-info { background: rgba(255,253,246,.6); border: 1px solid rgba(28,53,90,.3); border-radius: 2px; }
 /* keskeny / telefon */
 @media (max-width: 860px) { .zi2.zm .zi2-card { box-shadow: none; border-radius: 0; } .zi2.zm .zi2-main { grid-template-columns: 1fr; } .zi2.zm .zi2-det { border-left: 0; border-top: 3px double #1c355a; background: #f6eeda; box-shadow: 0 -16px 40px rgba(7,24,44,.35); } }
 :root[data-device="phone"] .zi2.zm .zi2-main { grid-template-columns: 1fr; }
@@ -2378,7 +2412,7 @@ body.in-vr #tools, body.world-on #tools { display: none !important; }
   </div>
 </div>
 
-<script src="../foglalas/zephyr-foglalo.js?v=7ad95d6d29"></script>
+<script src="../foglalas/zephyr-foglalo.js?v=6db6c1ecf4"></script>
 <script>
 /* ==========================================================================
    TÚRA ADATOK
@@ -5048,6 +5082,15 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
   }; Object.keys(FUN).forEach((k) => { if (IT[k]) IT[k].fun = FUN[k]; }); } catch (e) {}
   const INV_ROOM = { konyha: "konyha", eszkoz: "konyha", furdo: "furdo", halo: "halo", nappali: "nappali", terasz: "terasz" };
   const invNorm = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  /* 2026-12-10 (a tulajdonos felsorolása): a házban közösen használható eszközök, és amit külön kérni kell. PÓTÁGY SEHOL NEM SZEREPELHET.
+     Ezekhez még nincs rajz: az egységes ikonkészlet (24. pont) a ChatGPT-vel készül. */
+  const INV_HOUSE = [
+    { n: "Mentőmellény", d: "Ki van készítve – bárki elviheti, díj nélkül." },
+    { n: "Etetőszék", q: "2 db", d: "Egy a földszinten, egy az emeleten." },
+    { n: "Babafürdető", d: "Kis méretű, felfújható." },
+    { n: "Pelenkázó" }
+  ];
+  const INV_ASK = [{ n: "Babaágy" }, { n: "Gyermekágynemű" }, { n: "Kézi mixer" }, { n: "Vasaló és kinyitható vasalódeszka" }];
   function invItems(gid) {
     const pages = BIG_APT[gid] ? ["konyha", "eszkoz", "furdo", "halo", "nappali", "terasz"] : ["konyha", "eszkoz", "nappali", "furdo"];
     const out = []; pages.forEach((p) => BPAGES[p].items.forEach((id) => { if (!IT[id] || (NO_WASHER[gid] && (id === "washer" || id === "pods"))) return; if (out.some((q) => q.id === id && q.p === p)) return; out.push({ id, p }); }));
@@ -5068,23 +5111,23 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     kadett: ["A Kadett – az ifjú versenyzők hajója", "A Kadett kétszemélyes ifjúsági versenydingi: ebben tanulnak meg a fiatalok csapatban versenyezni."],
     zephyr: ["Zephyr – a nyugati szél", "Zephürosz a görög mitológiában az enyhe nyugati szél istene, a tavasz hírnöke. A vitorlázók ma is zefírnek hívják a lágy, kellemes szelet."]
   };
-  function openBinder(gid, back) {
+  function openBinder(gid, back, backLabel) {
     if (invEl) return;
     const gr = GROUPS.find((q) => q.id === gid) || { name: "Zephyr", no: "" }, D = invItems(gid);
-    invSt = { gid, gr, D, cat: "all", q: "", sel: null, back: typeof back === "function" ? back : null, raf: 0 };
-    invEl = document.createElement("div"); invEl.className = "zi2 zm"; invEl.setAttribute("role", "dialog"); invEl.setAttribute("aria-label", "Eszközjegyzék – " + gr.name);
+    invSt = { gid, gr, D, cat: "all", q: "", sel: null, back: typeof back === "function" ? back : null, backLabel: backLabel || "", raf: 0 };
+    invEl = document.createElement("div"); invEl.className = "zi2 zm"; invEl.setAttribute("role", "dialog"); invEl.setAttribute("aria-label", "Mi van az apartmanban? – " + gr.name);
     invEl.innerHTML = `<div class="zi2-bg"></div><div class="zi2-card">
       <header class="zi2-hd"><div class="zi2-sea" aria-hidden="true"><svg class="w w1" viewBox="0 0 400 26" preserveAspectRatio="none"><path d="M0 14 Q12.5 4 25 14 T50 14 T75 14 T100 14 T125 14 T150 14 T175 14 T200 14 T225 14 T250 14 T275 14 T300 14 T325 14 T350 14 T375 14 T400 14 V26 H0Z" fill="#2a78b8"/></svg><svg class="boat" viewBox="0 0 48 48"><path d="M23 6 V34" stroke="#f4dc97" stroke-width="1.6"/><path d="M24.5 8 40 33 H24.5Z" fill="#fffdf6" stroke="#0a2748" stroke-width=".8"/><path d="M21.5 11 8 33 H21.5Z" fill="#d8372f" stroke="#7d1c17" stroke-width=".8"/><path d="M5 36 H43 L37 44 H11Z" fill="#fffdf6" stroke="#0a2748" stroke-width="1.2"/><path d="M8 39 H40" stroke="#caa04a" stroke-width="1.4"/></svg><svg class="w w2" viewBox="0 0 400 26" preserveAspectRatio="none"><path d="M0 18 Q10 10 20 18 T40 18 T60 18 T80 18 T100 18 T120 18 T140 18 T160 18 T180 18 T200 18 T220 18 T240 18 T260 18 T280 18 T300 18 T320 18 T340 18 T360 18 T380 18 T400 18 V26 H0Z" fill="#12497f"/></svg></div>
         <svg class="zi2-mo rose" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#0a2748" stroke="#f0d58c" stroke-width="2"/><circle cx="32" cy="32" r="24" fill="none" stroke="#caa04a" stroke-width="1" stroke-dasharray="1.2 2.6"/><path d="M32 6 36 28 58 32 36 36 32 58 28 36 6 32 28 28Z" fill="#f6e2a4" stroke="#8f6a1c" stroke-width=".8"/><path d="M32 6 32 32 28 28Z M58 32 32 32 36 28Z M32 58 32 32 36 36Z M6 32 32 32 28 36Z" fill="#caa04a"/><path d="M14 14 29 29 M50 14 35 29 M50 50 35 35 M14 50 29 35" stroke="#f0d58c" stroke-width="1.4"/><g class="needle"><path d="M32 12 35 32 32 34 29 32Z" fill="#d8372f"/><path d="M32 52 35 32 32 30 29 32Z" fill="#fffdf6"/></g><circle cx="32" cy="32" r="2.6" fill="#0a2748" stroke="#f0d58c" stroke-width="1.2"/></svg>
-        <div class="zi2-ti"><small>FEDÉLZETI LELTÁR</small><b>${gr.no ? gr.no + " · " : ""}${invEsc(gr.name)}</b><em>${invEsc((INV_SHIP[gid] || INV_SHIP.zephyr)[0])}</em></div>
+        <div class="zi2-ti zi2-ti2"><small data-noi18n>${gr.no ? gr.no + " · " : ""}${invEsc(gr.name)}</small><b>Mi van az apartmanban?</b><em>Az apartman felszerelési jegyzéke</em></div>
         <label class="zi2-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Mit keresel? pl. kávéfőző, hajszárító…" aria-label="Keresés az eszközjegyzékben"></label>
-        ${invSt.back ? `<button type="button" class="zi2-ret">‹ Vissza</button>` : ""}<button type="button" class="zi2-x" aria-label="Bezárás">×</button></header>
+        ${invSt.back ? `<button type="button" class="zi2-ret">${invEsc(invSt.backLabel || "‹ Vissza")}</button>` : ""}<button type="button" class="zi2-x" aria-label="Bezárás">×</button></header>
       <nav class="zi2-cats" aria-label="Kategóriák"></nav>
       <div class="zi2-main"><div class="zi2-grid" role="list"></div><aside class="zi2-det" aria-live="polite"></aside></div></div>`;
     document.body.appendChild(invEl);
     const cats = invEl.querySelector(".zi2-cats");
     const mk = (k, t, n, c) => { const b = document.createElement("button"); b.type = "button"; b.className = "zi2-cat"; b.dataset.k = k; b.style.setProperty("--cc", c || "#0B2F5E"); b.innerHTML = `<s class="zi2-pen"></s>${invEsc(t)}${n != null ? `<i>${n}</i>` : ""}`; b.addEventListener("click", () => { invSt.cat = k; invRender(); }); cats.appendChild(b); };
-    mk("all", "Minden", D.items.length); D.pages.forEach((p) => mk(p, BPAGES[p].t, D.items.filter((q) => q.p === p).length, BPAGES[p].c)); mk("info", "Wi-Fi és elérhetőség", null, "#14202a");
+    mk("all", "Minden", D.items.length + INV_HOUSE.length + INV_ASK.length); D.pages.forEach((p) => mk(p, BPAGES[p].t, D.items.filter((q) => q.p === p).length, BPAGES[p].c)); mk("haz", "A házban, közösen", INV_HOUSE.length, "#00695c"); mk("keres", "Külön kérésre", INV_ASK.length, "#a3392c"); mk("info", "Wi-Fi és elérhetőség", null, "#14202a");
     const inp = invEl.querySelector("input"); inp.addEventListener("input", () => { invSt.q = inp.value; if (invSt.cat === "info") invSt.cat = "all"; invRender(); });
     invEl.querySelector(".zi2-x").addEventListener("click", () => invClose(true)); invEl.querySelector(".zi2-bg").addEventListener("click", () => invClose());
     if (invSt.back) invEl.querySelector(".zi2-ret").addEventListener("click", () => invClose());
@@ -5101,7 +5144,12 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     grid.innerHTML = "";
     if (S.cat === "info") { const w = document.createElement("div"); w.className = "zi2-info"; w.appendChild(infoPage()); grid.appendChild(w); invDet(null); return; }
     const list = S.D.items.filter((x) => (S.cat === "all" || x.p === S.cat) && (!q || invNorm(IT[x.id].n + " " + IT[x.id].d + " " + BPAGES[x.p].t).includes(q)));
-    if (!list.length) { grid.innerHTML = `<p class="zi2-none">Nincs ilyen tétel. Próbáld másképp, vagy kérdezd a házigazdát: ${invEsc(ZC.phone)}</p>`; }
+    /* 2026-12-10: a jegyzék két része – 1. az apartmanban megtalálja (a helyiségek fejezetei + a házban közösen használható eszközök) · 2. külön kérésre */
+    const extra = (key, arr) => (S.cat === "all" || S.cat === key ? arr.filter((x) => !q || invNorm(x.n + " " + (x.d || "")).includes(q)) : []), hz = extra("haz", INV_HOUSE), ask = extra("keres", INV_ASK);
+    const part = (no, cls, t, sub) => `<div class="zl-part${cls}"><i>${no}</i><span><b>${t}</b><small>${sub}</small></span></div>`;
+    const plain = (x, tag) => `<div class="zi2-it zl-plain" role="listitem"><span class="zl-tx"><span class="zm-l"><span class="zi2-n">${invEsc(x.n)}</span><i class="zm-dots"></i><em class="zm-q">${invEsc(x.q || tag)}</em></span>${x.d ? `<span class="zl-d">${invEsc(x.d)}</span>` : ""}</span></div>`;
+    if (!list.length && !hz.length && !ask.length) { grid.innerHTML = `<p class="zi2-none">Nincs ilyen tétel. Próbáld másképp, vagy kérdezd a házigazdát: ${invEsc(ZC.phone)}</p>`; }
+    if (S.cat === "all" && (list.length || hz.length)) grid.insertAdjacentHTML("beforeend", part(1, "", "Az apartmanban megtalálja", "Ami itt szerepel, azonnal használható – nem kell külön kérni"));
     /* 2026-11-10 este: „hajónapló” – helyiségenként fejezet, a tételek sorokban (kép balra, név + leírás jobbra); nincs csempe és nincs kerek keret */
     let lastP = null, nInSec = 0;
     list.forEach((x, i) => {
@@ -5116,7 +5164,9 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       b.addEventListener("click", () => invDet(x)); if (S.sel && S.sel.id === x.id && S.sel.p === x.p) b.classList.add("sel");
       grid.appendChild(b);
     });
-    if (list.length) grid.insertAdjacentHTML("beforeend", `<div class="zl-end" aria-hidden="true"><svg viewBox="0 0 120 30"><path d="M2 15h38M80 15h38" stroke="#caa04a" stroke-width="1.5" stroke-linecap="round"/><circle cx="60" cy="8" r="3.4" fill="none" stroke="#caa04a" stroke-width="1.8"/><path d="M60 11.4V27M53 15h14M48 19c0 5 5 8 12 8s12-3 12-8" fill="none" stroke="#caa04a" stroke-width="1.8" stroke-linecap="round"/></svg><span>Jó szelet és kellemes pihenést!</span></div>`);
+    if (hz.length) grid.insertAdjacentHTML("beforeend", `<h3 class="zl-sec"><svg viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7h44c6 0 6-5 11-5s5 10 10 10 5-10 10-10 5 5 11 5h30"/></svg><b>A házban, közösen</b><small>Minden vendégünk használhatja · ${hz.length} tétel</small></h3>` + hz.map((x) => plain(x, "közös")).join(""));
+    if (ask.length) grid.insertAdjacentHTML("beforeend", part(2, " zl-part2", "Külön kérésre", `Kérését a foglaláskor az üzenet mezőben, vagy telefonon jelezheti: <span data-noi18n>${invEsc(ZC.phone)}</span>`) + ask.map((x) => plain(x, "kérésre")).join(""));
+    if (list.length || hz.length || ask.length) grid.insertAdjacentHTML("beforeend", `<div class="zl-end" aria-hidden="true"><svg viewBox="0 0 120 30"><path d="M2 15h38M80 15h38" stroke="#caa04a" stroke-width="1.5" stroke-linecap="round"/><circle cx="60" cy="8" r="3.4" fill="none" stroke="#caa04a" stroke-width="1.8"/><path d="M60 11.4V27M53 15h14M48 19c0 5 5 8 12 8s12-3 12-8" fill="none" stroke="#caa04a" stroke-width="1.8" stroke-linecap="round"/></svg><span>Jó szelet és kellemes pihenést!</span></div>`);
   }
   /* a tétel valódi fotója az adott apartmanból (ha van) */
   const invReal = (it, gid) => { const R = it && it.real; if (!R) return null; const g = gid === "kadett" ? "schooner" : gid; if (R.apts && !R.apts.includes(g)) return null;   /* ahol a képen nem azonosítható, ott marad az általános leírás */ return Object.assign({}, R, (R.by || {})[g] || {}, { _g: g }); };   /* a Kadett belül a Schoonerrel egyezik */
@@ -12093,13 +12143,18 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
 
   /* ---------- Híd a „Virtuális világ” modulhoz (vilag.js – csak megnyitáskor töltődik be) ---------- */
   /* közvetlen link a jegyzékhez: …/#leltar vagy …/#leltar-fregatt (vendégnek küldhető, telefonon is) */
-  { const m = /#leltar(?:-([a-z]+))?\b/.exec(location.hash); if (m) { const tryOpen = (n) => { try { openBinder(GROUPS.some((q) => q.id === m[1]) ? m[1] : "korvett"); } catch (e) { if (n < 40) setTimeout(() => tryOpen(n + 1), 400); } }; setTimeout(() => tryOpen(0), 2500); } }
+  { const m = /#leltar(?:-([a-z]+))?\b/.exec(location.hash); if (m) { /* a foglalóból jött (…#leltar-<apartman>&vissza=foglalas): a „Vissza a foglaláshoz” gomb a foglaló oldalra visz – annak címe a munkamenet-tárolóban van (zephyr-bk-ut);
+         ott a félbehagyott foglalás magától újra megnyílik (foglalas/zephyr-foglalo.js) */
+      const bk = /[#&]vissza=foglalas\b/.test(location.hash) || /(^|[?&])honnan=foglalas/.test(location.search);
+      let way = ""; if (bk) { try { way = sessionStorage.getItem("zephyr-bk-ut") || ""; const u = way ? new URL(way, location.href) : null; if (!u || u.origin !== location.origin || u.protocol !== location.protocol || !/^(https?|file):$/.test(u.protocol)) way = ""; } catch (e) { way = ""; } }
+      const bkFn = () => { if (way) location.href = way; else if (typeof goHome === "function") goHome(); else location.href = "../uj/"; };
+      const tryOpen = (n) => { try { openBinder(GROUPS.some((q) => q.id === m[1]) ? m[1] : "korvett", bk ? bkFn : undefined, bk ? "‹ Vissza a foglaláshoz" : ""); } catch (e) { if (n < 40) setTimeout(() => tryOpen(n + 1), 400); } }; setTimeout(() => tryOpen(0), 2500); } }
   /* a kezdőlap „Stégjátékok” gombja: #jatekok – a séta betöltése után rögtön a stégjátékok választója nyílik (2026-12-09) */
   if (/#jatekok\b/.test(location.hash)) { const tryG = (n) => { try { gmOpen(); setTimeout(() => gmMenu(true), 60); } catch (e) { if (n < 40) setTimeout(() => tryG(n + 1), 400); } }; setTimeout(() => tryG(0), 2500); }
   /* ---- „ÚJ VÁLTOZAT” GOMB (2026-11-11, tulajdonos a szemüvegből: „nagyon nehezen tudom az új oldalt megnyitni” – a Quest böngészője a régit mutatja) ----
      Az oldal betöltés után (és 3 percenként, valamint visszatéréskor) megnézi a verzio.json-t; ha a szerveren újabb változat van, nagy arany gomb jelenik meg:
      egy koppintás, és a legfrissebb oldal töltődik be – címet gépelni nem kell. */
-  { const BV = "c0b99a5544"; let shown = false; window.ZEPHYR_BV = BV;
+  { const BV = "99dc6e26b7"; let shown = false; window.ZEPHYR_BV = BV;
     /* 2026-11-12 01:04: a tulajdonos a szemüvegben órákig a RÉGI változatot látta (VR-ben a gomb nem jelenik meg, és az oldalt nem töltötte újra).
        A TESZTOLDALON (github.io) ezért az oldal MAGÁTÓL frissül, ha a szerveren újabb változat van – VR-en kívül, betöltéskor, visszatéréskor és VR-ből kilépve.
        Az éles oldalon marad a gomb (ott egy vendég foglalás közben lehet). A VR játékok panelje kiírja a futó változat jelét. */
@@ -12108,7 +12163,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       if (AUTO && !inVR) { let n = 0; try { n = +sessionStorage.getItem("zephyr-autofriss") || 0; sessionStorage.setItem("zephyr-autofriss", String(n + 1)); } catch (e) {} if (n < 3) { location.replace(location.pathname + "?v=" + j.v + location.hash); return; } }
       const b = document.createElement("button"); b.type = "button"; b.className = "zv-ujver"; b.textContent = "🔄 Új változat érhető el – koppints ide a frissítéshez"; b.addEventListener("click", () => { location.replace(location.pathname + "?v=" + j.v + location.hash); }); document.body.appendChild(b); }).catch(() => {}); };
     setTimeout(chk, AUTO ? 400 : 2500); setInterval(chk, AUTO ? 45000 : 180000); document.addEventListener("visibilitychange", () => { if (!document.hidden) chk(); }); try { sceneEl.addEventListener("exit-vr", () => setTimeout(chk, 600)); } catch (e) {} setTimeout(() => { try { sessionStorage.removeItem("zephyr-autofriss"); } catch (e) {} }, 20000); }
-  window.ZephyrTour = { openDict: (t) => ZSD.open(t), openGame: (id) => gmOpen(id), stegMap: () => stegMapCard(), openInv: (g) => openBinder(g), goScene: (k) => { if (SCENES[k]) go(k, false); }, _t: { smPalm: () => smPalm(), SM, AK: () => AK, WS: () => WS, SCENES: () => SCENES, cur: () => current, bxCel: () => bxCelebrate(VRS.book), BX, free: (B) => bkFreeAptsNow(B), spin: (k, S0, fr, ref) => { XRP.spin[k] = XRP.spin[k] || { a0: null, done: 0 }; xrSpinTick(k, S0, fr, ref); }, lm: LM }, vrn: VRN, vrt: VRT, vrOpen: (pg) => vrOpen(pg), vrCvs: () => VRS.cvs, vrnGo: (i) => VRN.list[i] && vrnGo(VRN.list[i]),
+  window.ZephyrTour = { openDict: (t) => ZSD.open(t), openGame: (id) => gmOpen(id), stegMap: () => stegMapCard(), openInv: (g, back, lab) => openBinder(g, back, lab), goScene: (k) => { if (SCENES[k]) go(k, false); }, _t: { smPalm: () => smPalm(), SM, AK: () => AK, WS: () => WS, SCENES: () => SCENES, cur: () => current, bxCel: () => bxCelebrate(VRS.book), BX, free: (B) => bkFreeAptsNow(B), spin: (k, S0, fr, ref) => { XRP.spin[k] = XRP.spin[k] || { a0: null, done: 0 }; xrSpinTick(k, S0, fr, ref); }, lm: LM }, vrn: VRN, vrt: VRT, vrOpen: (pg) => vrOpen(pg), vrCvs: () => VRS.cvs, vrnGo: (i) => VRN.list[i] && vrnGo(VRN.list[i]),
     get THREE() { return THREE; }, get sceneEl() { return sceneEl; }, get rig() { return rig; }, get cam() { return cam; }, camObj,
     get sky() { return sky; }, get spots() { return spots; }, get sky2() { return sky2; }, get inVR() { return inVR; }, get current() { return current; },
     get device() { return device; }, SCENES, GROUPS, PLANS: typeof PLANS !== "undefined" ? PLANS : {}, go: (id, look) => go(id, false, look), deviceFov, imgUrl, loadTexture,

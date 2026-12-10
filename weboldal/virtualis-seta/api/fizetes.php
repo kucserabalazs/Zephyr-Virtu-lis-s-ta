@@ -249,14 +249,15 @@ function invoice_issue(&$db, $pid) {
 }
 
 /* ---------------------------------------------------------------- vendégoldalak (HTML) */
-function pay_page_shell($s, $title, $inner) {
-    $p = pay_settings($s); $px = preg_match('/^BP-[A-Za-z0-9]{10}-\d{2}$/', $p['barion_pixel']) ? $p['barion_pixel'] : '';
+/* $opt (2026-12-10, a „Foglalásom” oldalhoz): 'lang' = a lap nyelve, 'rtl' = jobbról balra írás, 'css' = további stílus, 'nopixel' = Barion-pixel nélkül */
+function pay_page_shell($s, $title, $inner, $opt = array()) {
+    $p = pay_settings($s); $px = empty($opt['nopixel']) && preg_match('/^BP-[A-Za-z0-9]{10}-\d{2}$/', $p['barion_pixel']) ? $p['barion_pixel'] : '';
     $pixel = $px ? "<script>window['bp']=window['bp']||function(){(window['bp'].q=window['bp'].q||[]).push(arguments);};window['bp'].l=1*new Date();"
         . "(function(){var s=document.createElement('script');s.async=true;s.src='https://pixel.barion.com/bp.js';var f=document.getElementsByTagName('script')[0];f?f.parentNode.insertBefore(s,f):document.head.appendChild(s);})();"
         . "window['barion_pixel_id']='" . $px . "';bp('init','addBarionPixelId',window['barion_pixel_id']);</script>"
         . '<noscript><img height="1" width="1" style="display:none" alt="" src="https://pixel.barion.com/a.gif?ba_pixel_id=\'' . $px . '\'&ev=contentView&noscript=1"></noscript>' : '';
     header('Content-Type: text/html; charset=utf-8'); header('X-Robots-Tag: noindex'); header('Cache-Control: no-store');
-    return '<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8">' . $pixel . '<meta name="viewport" content="width=device-width,initial-scale=1"><title>' . eh($title) . ' – Zephyr Apartmanház</title>'
+    return '<!DOCTYPE html><html lang="' . (isset($opt['lang']) ? eh($opt['lang']) : 'hu') . '"' . (!empty($opt['rtl']) ? ' dir="rtl"' : '') . '><head><meta charset="utf-8">' . $pixel . '<meta name="viewport" content="width=device-width,initial-scale=1"><title>' . eh($title) . ' – Zephyr Apartmanház</title>'
         . '<style>*{box-sizing:border-box}body{margin:0;background:#EEF2F7;font-family:Inter,"Segoe UI",Helvetica,Arial,sans-serif;color:#22313F;font-size:17px;line-height:1.55}'
         . '.w{max-width:620px;margin:0 auto;padding:20px 14px 40px}.card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(11,47,94,.12)}'
         . '.hd{background:#0B2F5E;border-bottom:4px solid #D4A13A;padding:20px 24px;display:flex;justify-content:space-between;align-items:center}.hd b{display:block;font-size:24px;letter-spacing:5px;color:#E4BB63}.hd small{font-size:12px;letter-spacing:3px;color:#DDE8F2}.hd i{font-style:normal;font-size:30px;color:#E4BB63}'
@@ -268,9 +269,9 @@ function pay_page_shell($s, $title, $inner) {
         . '.btn{display:block;width:100%;margin:22px 0 8px;padding:17px;border:0;border-radius:14px;background:#0B2F5E;color:#fff;font-size:19px;font-weight:800;text-align:center;text-decoration:none;cursor:pointer;border-bottom:4px solid #D4A13A}'
         . '.btn.g{background:#fff;color:#0B2F5E;border:2px solid #0B2F5E}.mt{font-size:14px;color:#5B6B7C}.ok{background:#E3F5EA;color:#1D7446}.no{background:#FDE7E7;color:#9B1C1C}.wt{background:#FFF4D6;color:#8A5D0C}'
         . '.pill{display:inline-block;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:700}.ft{background:#07182C;color:#DDE8F2;padding:18px 24px;font-size:14px}.ft b{color:#E4BB63}.test{background:#FFF4D6;color:#8A5D0C;border-radius:12px;padding:10px 14px;font-weight:700;margin-bottom:14px}'
-        . '.pm{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.pm span{border:1px solid #D7E0EA;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700;color:#0B2F5E;background:#fff}</style></head><body><div class="w"><div class="card">'
+        . '.pm{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.pm span{border:1px solid #D7E0EA;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700;color:#0B2F5E;background:#fff}' . (isset($opt['css']) ? $opt['css'] : '') . '</style></head><body><div class="w"><div class="card">'
         . '<div class="hd"><div><b>ZEPHYR</b><small>APARTMANHÁZ · ZAMÁRDI · BALATON</small></div><i>&#9973;</i></div><div class="bd">' . $inner . '</div>'
-        . '<div class="ft"><b>Zephyr Apartmanház</b><br>' . eh($s['address']) . '<br>Tel.: ' . eh($s['phone']) . ($s['ntak'] ? '<br><span style="color:#8FA3B8;font-size:12px">NTAK: ' . eh($s['ntak']) . '</span>' : '') . '</div></div></div></body></html>';
+        . '<div class="ft"' . (!empty($opt['rtl']) ? ' dir="ltr" style="text-align:right"' : '') . '><b>Zephyr Apartmanház</b><br>' . eh($s['address']) . '<br>Tel.: ' . eh($s['phone']) . ($s['ntak'] ? '<br><span style="color:#8FA3B8;font-size:12px">NTAK: ' . eh($s['ntak']) . '</span>' : '') . '</div></div></div></body></html>';
 }
 function pay_ticket($s, $t) {
     $aps = apartments($s); $h = '';
