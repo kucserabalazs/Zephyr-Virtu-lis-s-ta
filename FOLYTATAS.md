@@ -1634,3 +1634,5 @@ Balázsra vár: ChatGPT-képek, naptárlinkek újragenerálása, a kalóz 17 ké
 - Fordítás: 9 új felirat 23 nyelven (ford_muszer.py); a vízállás-minősítés a műszer sávján is fordul (lgFit összenyomja, ha hosszabb). A képekbe égetett magyar feliratok (LEVEGŐ HŐMÉRSÉKLET, VÍZÁLLÁS) nem fordulnak.
 - Ellenőrizve: 1720×1380, 390, 375, 430 széles, magyar + német: hiba 0, túllógás 0. Előnézet: 1796910422-2ac6.
 - A régi lkThermo / lkStaff függvények már nem használtak – törlésük Balázs döntése.
+
+- 14:55 (Balázs kérése): a szélműszer a „Viharjelzés most” kártya aljára került („Szél most – Zamárdi”, #stormWind; 23 nyelven), az időjárás-kártyában a levegőhőmérő maradt. Ág: vendegkezeles e9d43f0, előnézet 1796910887-6f55. NINCS ÉLESÍTVE.
