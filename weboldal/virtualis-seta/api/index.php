@@ -844,7 +844,7 @@ function mail_received($s, $b) {
             'lead' => 'Köszönjük, hogy a Zephyr Apartmanházat választotta. A kiválasztott napokat ideiglenesen lefoglaltuk. <b>A foglalás a szállásadó visszaigazolásával válik érvényessé – 24 órán belül válaszolunk.</b>' . next_steps_html($s))));
 }
 function mail_admin_new($s, $b) {
-    $link = (isset($_SERVER['HTTP_HOST']) ? 'https://' . $_SERVER['HTTP_HOST'] : '') . preg_replace('#/api/.*$#', '/', $_SERVER['REQUEST_URI']) . '#foglalas-admin';
+    $link = (isset($_SERVER['HTTP_HOST']) ? 'https://' . $_SERVER['HTTP_HOST'] : '') . preg_replace('#/[^/]+/api/.*$#', '/admin/', $_SERVER['REQUEST_URI']);
     send_mail($s, $s['notify_email'], 'ÚJ FOGLALÁSI KÉRÉS – ' . $b['ref'],
         "Új foglalási kérés érkezett a virtuális sétából.\n\n" . summary($s, $b)
         . "\nFoglaló: {$b['name']}\nTelefon: {$b['phone']}\nE-mail: {$b['email']}\n" . ($b['note'] ? "VENDÉG KÉRÉSE: {$b['note']}\n" : '') . bill_text($b)
@@ -865,7 +865,7 @@ function mail_received_group($s, $bs) {
 }
 function mail_admin_new_group($s, $bs) {
     $b = $bs[0];
-    $link = (isset($_SERVER['HTTP_HOST']) ? 'https://' . $_SERVER['HTTP_HOST'] : '') . preg_replace('#/api/.*$#', '/', $_SERVER['REQUEST_URI']) . '#foglalas-admin';
+    $link = (isset($_SERVER['HTTP_HOST']) ? 'https://' . $_SERVER['HTTP_HOST'] : '') . preg_replace('#/[^/]+/api/.*$#', '/admin/', $_SERVER['REQUEST_URI']);
     send_mail($s, $s['notify_email'], 'ÚJ CSOPORTOS FOGLALÁSI KÉRÉS – ' . $b['group'] . ' (' . count($bs) . ' apartman)',
         "Új csoportos foglalási kérés érkezett.\n\n" . group_summary($s, $bs)
         . "\nFoglaló: {$b['name']}\nTelefon: {$b['phone']}\nE-mail: {$b['email']}\n" . ($b['note'] ? "VENDÉG KÉRÉSE: {$b['note']}\n" : '') . bill_text($b)
