@@ -317,11 +317,102 @@ html.intro-on body { overflow: hidden; }
 .storm p { margin: 0; font-size: 14px; color: #c9d8e6; }
 .storm small { color: #8fa6bb; font-size: 12px; }
 .storm a { color: #ffd978; }
+/* ===== Biztonság 2.0 – kidolgozottabb, feltűnőbb megjelenés (2026-12-10) ===== */
+.sos .s112 { animation: sosPulse 2.4s ease-out infinite; }
+@keyframes sosPulse { 0% { box-shadow: 0 16px 34px rgba(226,72,61,.35), 0 0 0 0 rgba(239,90,79,.55); } 70% { box-shadow: 0 16px 34px rgba(226,72,61,.35), 0 0 0 16px rgba(239,90,79,0); } 100% { box-shadow: 0 16px 34px rgba(226,72,61,.35), 0 0 0 0 rgba(239,90,79,0); } }
+.sos-tap { justify-self: start; margin-top: 6px; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.35); font: 800 13px/1 var(--body); font-style: normal; letter-spacing: .04em; color: #fff; }
+.sos-plus { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 14px; margin: -12px 0 26px; }
+.sos-addr { border-radius: 18px; background: #fff; border: 2px solid #f0c9c4; box-shadow: 0 10px 26px rgba(20,32,42,.07); padding: 16px 18px; display: grid; gap: 6px; align-content: start; }
+.sos-k { font: 800 12px/1.2 var(--body); letter-spacing: .12em; text-transform: uppercase; color: #c6281e; }
+.sos-a { font: 900 26px/1.1 var(--display); color: var(--sea); letter-spacing: .01em; }
+.sos-addr small { font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
+.sos-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.sos-btn { all: unset; cursor: pointer; box-sizing: border-box; padding: 10px 16px; border-radius: 999px; background: #c6281e; color: #fff; font: 800 14px/1.1 var(--body); text-align: center; }
+.sos-btn.ghost { background: #fff; color: var(--sea); box-shadow: inset 0 0 0 2px var(--sea); }
+.sos-btn:focus-visible { outline: 3px solid #D4A13A; outline-offset: 2px; } .sos-btn.ok { background: #1d7446; color: #fff; box-shadow: none; }
+.sos-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.sos-steps li { display: flex; gap: 12px; align-items: flex-start; background: #fff; border-radius: 16px; padding: 13px 14px; box-shadow: 0 2px 0 var(--line), 0 8px 20px rgba(20,32,42,.06); }
+.sos-steps i { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #ef5a4f, #c6281e); color: #fff; font: 900 17px/1 var(--display); font-style: normal; }
+.sos-steps b { display: block; font: 800 15px/1.25 var(--body); color: var(--ink); } .sos-steps small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+/* viharjelző: a kártya színe a fokozatot mutatja */
+.storm.sl1 { background: linear-gradient(160deg, #6b4a00, #2a1d00 70%); box-shadow: 0 0 0 3px #ffcf33, 0 18px 40px rgba(201,138,0,.35); }
+.storm.sl2 { background: linear-gradient(160deg, #7a1410, #2a0605 70%); box-shadow: 0 0 0 3px #ff6b5e, 0 18px 40px rgba(198,40,30,.45); animation: stormAlarm 1.4s ease-in-out infinite; }
+@keyframes stormAlarm { 50% { box-shadow: 0 0 0 6px #ff6b5e, 0 18px 50px rgba(198,40,30,.65); } }
+.storm.sl0 { box-shadow: 0 0 0 3px rgba(143,224,168,.55), 0 14px 32px rgba(7,24,44,.25); }
+.storm-rate { display: flex; align-items: center; gap: 6px; } .storm-rate[hidden] { display: none; }
+.storm-rate span { font: 800 13px/1 var(--body); color: #ffe7a3; margin-right: 4px; }
+.storm-rate i { width: 10px; height: 10px; border-radius: 50%; background: #ffcf33; box-shadow: 0 0 8px #ffcf33; animation: rateDot 1.333s steps(1) infinite; }
+.storm.sl2 .storm-rate i { animation-duration: .667s; }
+.storm-rate i:nth-of-type(2) { animation-delay: .11s; } .storm-rate i:nth-of-type(3) { animation-delay: .22s; } .storm-rate i:nth-of-type(4) { animation-delay: .33s; } .storm-rate i:nth-of-type(5) { animation-delay: .44s; } .storm-rate i:nth-of-type(6) { animation-delay: .55s; }
+@keyframes rateDot { 50% { opacity: .15; box-shadow: none; } }
+.storm-bas { display: grid; gap: 6px; } .storm-bas[hidden] { display: none; }
+.storm-bas div { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 8px 11px; border-radius: 11px; background: rgba(255,255,255,.08); font-size: 13.5px; }
+.storm-bas div.here { background: rgba(255,255,255,.16); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+.storm-bas em { font-style: normal; font-size: 11.5px; color: #ffd978; margin-left: 6px; }
+.storm-bas b { font: 800 12.5px/1 var(--body); padding: 5px 9px; border-radius: 999px; white-space: nowrap; }
+.storm-bas b.b0 { background: #1d7446; color: #fff; } .storm-bas b.b1 { background: #ffcf33; color: #2a1d00; } .storm-bas b.b2 { background: #e2483d; color: #fff; }
+/* A Balaton most – vízhőmérséklet-skála, jég */
+.lk { border: 2px solid #cfe3ee; }
+.lk h3 { display: flex; align-items: center; gap: 10px; } .lk h3::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #2a86ad; box-shadow: 0 0 0 0 rgba(42,134,173,.6); animation: lkLive 2s ease-out infinite; }
+@keyframes lkLive { 70% { box-shadow: 0 0 0 10px rgba(42,134,173,0); } 100% { box-shadow: 0 0 0 0 rgba(42,134,173,0); } }
+.lk-verdict { justify-self: start; display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px; border-radius: 12px; font: 800 14px/1.3 var(--body); }
+.lk-verdict.v0 { background: #e2edfb; color: #133f7c; box-shadow: inset 0 0 0 2px #6d98d6; } .lk-verdict.v1 { background: #e4f3f8; color: #0b5f8a; } .lk-verdict.v2 { background: #e8f6ee; color: #1d6b40; } .lk-verdict.v3 { background: #fff2d9; color: #8a5a00; }
+/* ===== Prémium műszerfal (2026-12-10 13:53) ===== */
+.wx .lk { position: relative; overflow: hidden; color: #e8f1f8; border: 1px solid rgba(212,161,58,.55); background: radial-gradient(120% 140% at 0% 0%, #1b4a78 0%, #0b2544 45%, #050f1c 100%); box-shadow: 0 26px 60px rgba(5,15,28,.45), inset 0 1px 0 rgba(255,255,255,.16), inset 0 0 0 1px rgba(255,255,255,.04); }
+.wx .lk::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 2px, transparent 2px 6px), radial-gradient(60% 40% at 85% 0%, rgba(212,161,58,.16), transparent 70%); }
+.wx .lk > * { position: relative; }
+.wx .lk h3 { color: #f3d48c; text-shadow: 0 2px 10px rgba(212,161,58,.35); letter-spacing: .05em; }
+.wx .lk h3::before { background: #3fd17a; animation-name: lkLive2; } @keyframes lkLive2 { 70% { box-shadow: 0 0 0 10px rgba(63,209,122,0); } 0% { box-shadow: 0 0 0 0 rgba(63,209,122,.7); } }
+.lk .lk-tile { background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 2px 16px rgba(0,0,0,.5), 0 1px 0 rgba(255,255,255,.07); }
+.lk .lk-lab { color: #f3d48c; letter-spacing: .14em; }
+.lk .lk-v small, .lk .lk-chg { color: #cfe0ee; } .lk .lk-chg b { color: #fff; } .lk .lk-chg.up b { color: #7fe3ff; } .lk .lk-chg.dn b { color: #ffc23a; }
+.lk .lk-tile > small, .lk .lk-src { color: #9fb6ca; } .lk .lk-src a, .lk .lk-wait a { color: #f3d48c; } .lk .lk-wait { color: #cfe0ee; }
+.lk-lcd { display: inline-block; padding: 8px 14px 6px; border-radius: 10px; background: linear-gradient(180deg, #020a12, #071a2c); border: 1px solid #2d4a66; box-shadow: inset 0 2px 8px rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.08); color: #7fe3ff !important; text-shadow: 0 0 12px rgba(80,200,255,.7), 0 0 2px rgba(160,235,255,.9); }
+.lk-mid.lk-lcd { color: #ffd36b !important; text-shadow: 0 0 12px rgba(255,190,60,.6); }
+.lk .lk-verdict { box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); } .lk .lk-verdict.v0 { background: rgba(80,140,255,.2); color: #cfe0ff; } .lk .lk-verdict.v1 { background: rgba(63,179,196,.2); color: #c8f3fa; } .lk .lk-verdict.v2 { background: rgba(63,209,122,.18); color: #c9f5d9; } .lk .lk-verdict.v3 { background: rgba(240,151,90,.22); color: #ffe0c8; }
+.lk .lk-ice { background: linear-gradient(135deg, rgba(150,20,12,.55), rgba(60,6,4,.65)); border-color: #ff6b5e; color: #ffe1dc; box-shadow: 0 0 22px rgba(255,75,62,.25), inset 0 1px 0 rgba(255,255,255,.12); }
+.lk .lk-ice b { color: #fff; } .lk .lk-ice::before { color: #bfe6ff; text-shadow: 0 0 14px rgba(120,200,255,.9); }
+.lk .lk-dash { border-top-color: #f3d48c; }
+/* mozgó részek (Balázs, 13:58: „a víz hullámzása és hasonlók”) */
+.lk-wv { animation: lkWave 3.2s linear infinite; } .lk-wv2 { animation-duration: 4.6s; animation-direction: reverse; } .lk-wv3 { animation-duration: 6s; }
+@keyframes lkWave { from { transform: translateX(0); } to { transform: translateX(40px); } }
+.lk-bob { animation: lkBob 4s ease-in-out infinite; } @keyframes lkBob { 50% { transform: translateY(1.6px); } }
+.lk-rp { transform-box: fill-box; transform-origin: center; animation: lkRip 3s ease-out infinite; } .lk-rp2 { animation-delay: 1.5s; }
+@keyframes lkRip { 0% { transform: scale(.55); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
+.lk-nd { animation: lkNd 2.6s ease-in-out infinite alternate; } @keyframes lkNd { 0% { transform: rotate(-2.2deg); } 35% { transform: rotate(1.4deg); } 60% { transform: rotate(-.6deg); } 100% { transform: rotate(2.6deg); } }
+.lk-gu { animation: lkGu 1.6s ease-in-out infinite; } @keyframes lkGu { 50% { opacity: .25; } }
+.lk-gl { animation: lkGl 4s ease-in-out infinite; } @keyframes lkGl { 50% { opacity: .35; } }
+.lk .lk-ice::before { display: inline-block; animation: lkFlake 9s linear infinite; } @keyframes lkFlake { to { transform: rotate(360deg); } }
+.wx .lk { padding-bottom: 40px; }
+.wx .lk::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34px; pointer-events: none; opacity: .5;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='34'%3E%3Cpath d='M0 14 q20 -9 40 0 t40 0 t40 0 t40 0 V34 H0 Z' fill='%232a86ad' fill-opacity='.55'/%3E%3C/svg%3E") repeat-x 0 0 / 160px 34px,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='34'%3E%3Cpath d='M0 20 q27 -8 55 0 t55 0 t55 0 t55 0 V34 H0 Z' fill='%2363c6e0' fill-opacity='.45'/%3E%3C/svg%3E") repeat-x 0 0 / 220px 34px;
+  animation: lkSea 7s linear infinite; }
+@keyframes lkSea { to { background-position: 160px 0, -220px 0; } }
+@media (prefers-reduced-motion: reduce) { .lk-wv, .lk-bob, .lk-rp, .lk-nd, .lk-gu, .lk-gl, .lk .lk-ice::before, .wx .lk::after { animation: none !important; } }
+.lk-inst { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: flex-end; }
+.lk-u { display: flex; align-items: flex-end; gap: 4px; }
+.lk-inst-w { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 22px; }
+.lk .lk-verdict.v0 { box-shadow: inset 0 0 0 2px rgba(127,180,255,.6); color: #fff; }
+.lk-th { width: 84px; height: 218px; flex: none; }
+.lk-st { width: 118px; height: 211px; flex: none; }
+.lk-col { flex-direction: column; align-items: flex-start; gap: 10px; padding-bottom: 6px; }
+.lk-dash { display: inline-block; width: 18px; border-top: 2px dashed #0b2f5e; vertical-align: middle; margin-right: 6px; }
+.lk-u .lk-v { padding-bottom: 14px; }
+.fc-wind { display: grid; justify-items: center; gap: 2px; }
+.lk-wd { width: 224px; height: 224px; }
+.fc-wl { display: grid; justify-items: center; gap: 2px; } .fc-wl b { font: 900 20px/1 var(--display); color: var(--sea); letter-spacing: .02em; } .fc-wl small { font-size: 13px; color: #b51f32; font-weight: 700; }
+.lk-ice { position: relative; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: center; animation: lkIce 2.2s ease-in-out infinite; }
+.lk-ice::before { content: "❄"; grid-row: 1 / span 3; font-size: 40px; line-height: 1; color: #2a6fb8; }
+@keyframes lkIce { 50% { border-color: #e2483d; box-shadow: 0 0 0 4px rgba(226,72,61,.15); } }
+.lk-ice > * { grid-column: 2; }
+@media (prefers-reduced-motion: reduce) { .sos .s112, .storm.sl2, .storm-rate i, .lk h3::before, .lk-ice { animation: none !important; } }
 .fc { border-radius: 18px; background: #fff; box-shadow: 0 2px 0 var(--line), 0 10px 26px rgba(20,32,42,.07); padding: 18px 20px; display: grid; gap: 12px; min-width: 0; }
 .fc h3 { font: 900 24px/1 var(--display); text-transform: uppercase; color: var(--sea); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
 .fc h3 small { font: 600 12.5px/1 var(--body); color: var(--ink-2); text-transform: none; }
 .fc-now { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; }
 .fc-now .t { font: 900 58px/.9 var(--display); color: var(--sea); font-variant-numeric: tabular-nums; }
+.fc-bf { font-weight: 700; color: var(--ink-2); } .fc-now dd.w1 { color: #b07800; } .fc-now dd.w2 { color: var(--red); }
 .fc-now dl { display: grid; grid-template-columns: auto auto; gap: 3px 12px; margin: 0; font-size: 14px; } .fc-now dt { color: var(--ink-2); font-weight: 600; } .fc-now dd { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
 .fc-days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .fc-days div { background: var(--sail); border-radius: 12px; padding: 10px; text-align: center; display: grid; gap: 3px; font-size: 13px; }
@@ -364,6 +455,32 @@ html.intro-on body { overflow: hidden; }
   .lk-ice { font-size: 15.5px; }
   .fc-obs dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fc-obs dl div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* Biztonság 2.0 – telefon */
+  .sos-tap { font-size: 14px; padding: 8px 16px; }
+  .sos-plus { grid-template-columns: minmax(0, 1fr); margin-top: -10px; gap: 10px; }
+  .sos-a { font-size: 24px; }
+  .sos-addr small, .sos-steps small { font-size: 14.5px; }
+  .sos-btns { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .sos-btn { padding: 13px 16px; font-size: 16px; min-height: 46px; display: grid; place-items: center; }
+  .sos-steps { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .sos-steps b { font-size: 16px; }
+  .storm-bas div { font-size: 14.5px; padding: 10px 12px; }
+  .storm-bas b { font-size: 13.5px; }
+  .storm-rate span { font-size: 14px; }
+  .lk-verdict { font-size: 15.5px; }
+  .lk-inst { gap: 8px 16px; }
+  .lk-th { width: 72px; height: 187px; }
+  .lk-inst-t { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .lk-inst-t .lk-u { flex-direction: column; align-items: center; gap: 8px; }
+  .lk-inst-t .lk-u .lk-v { padding-bottom: 0; justify-items: center; }
+  .lk-inst-t .lk-big { font-size: 34px; padding: 7px 10px 5px; }
+  .lk-inst-w { gap: 8px 14px; }
+  .lk-inst-w .lk-big { font-size: 36px; }
+  .lk-st { width: 104px; height: 186px; }
+  .fc-now { justify-content: center; }
+  .lk-wd { width: 250px; height: 250px; }
+  .fc-wl b { font-size: 22px; } .fc-wl small { font-size: 14.5px; }
+  .lk-ice::before { font-size: 34px; }
   .fc-obs dt { font-size: 14px; }
   .fc-obs dd { font-size: 20px; }
 }
@@ -2073,14 +2190,30 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
       <p class="lead">Mentsd el a telefonodba ezeket a számokat. Indulás előtt ellenőrizd a viharjelzést és az időjárás-előrejelzést.</p>
     </div>
     <div class="sos">
-      <a class="s112" href="tel:112"><span>Általános segélyhívó</span><b>112</b><small>Mentők, tűzoltók, rendőrség – ingyenes, éjjel-nappal</small><svg class="bg"><use href="#i-cross"/></svg></a>
-      <a class="svm" href="tel:+36303838383"><span>Vízimentők – riasztás</span><b>+36 30 383 8383</b><small>Balatoni vízimentők, a nap 24 órájában</small><svg class="bg"><use href="#i-vest"/></svg></a>
-      <a class="s1817" href="tel:1817"><span>Vízi segélyhívó</span><b>1817</b><small>Balatoni vízi segélykérő vonal, 0–24</small><svg class="bg"><use href="#i-anchor"/></svg></a>
+      <a class="s112" href="tel:112"><span>Általános segélyhívó</span><b>112</b><small>Mentők, tűzoltók, rendőrség – ingyenes, éjjel-nappal</small><svg class="bg"><use href="#i-cross"/></svg><em class="sos-tap" aria-hidden="true">Hívás ›</em></a>
+      <a class="svm" href="tel:+36303838383"><span>Vízimentők – riasztás</span><b>+36 30 383 8383</b><small>Balatoni vízimentők, a nap 24 órájában</small><svg class="bg"><use href="#i-vest"/></svg><em class="sos-tap" aria-hidden="true">Hívás ›</em></a>
+      <a class="s1817" href="tel:1817"><span>Vízi segélyhívó</span><b>1817</b><small>Balatoni vízi segélykérő vonal, 0–24</small><svg class="bg"><use href="#i-anchor"/></svg><em class="sos-tap" aria-hidden="true">Hívás ›</em></a>
+    </div>
+    <div class="sos-plus">
+      <div class="sos-addr">
+        <span class="sos-k">Segélyhíváskor ezt a címet mondja be</span>
+        <b class="sos-a" data-noi18n>8621 Zamárdi, Gáspár András utca 58.</b>
+        <small>Zephyr Apartmanház – a strandon vagy a vízen a legközelebbi strand nevét, és hogy a part melyik részén van.</small>
+        <div class="sos-btns"><button type="button" class="sos-btn" id="sosCopy">Cím másolása</button><button type="button" class="sos-btn ghost" id="sosVcf">Számok mentése a telefonba</button></div>
+      </div>
+      <ol class="sos-steps" aria-label="Így kérjen segítséget">
+        <li><i>1</i><div><b>Hol van?</b><small>Cím, strand neve, a part melyik része – a vízen a legközelebbi település.</small></div></li>
+        <li><i>2</i><div><b>Mi történt?</b><small>Fulladás, sérülés, rosszullét, eltűnt vízi jármű vagy fürdőző.</small></div></li>
+        <li><i>3</i><div><b>Hány ember, milyen állapotban?</b><small>Eszméleténél van-e, lélegzik-e, vérzik-e.</small></div></li>
+        <li><i>4</i><div><b>Ne tegye le elsőként!</b><small>Válaszoljon a kérdésekre, a diszpécser mondja meg, mit tegyen.</small></div></li>
+      </ol>
     </div>
     <div class="wx">
       <div class="storm" id="storm">
         <h3>Viharjelzés most</h3>
         <div class="storm-row"><div class="lamp off" id="lamp" aria-hidden="true"></div><div><div class="storm-lv" id="stormLv">Betöltés…</div><small id="stormSrc">Keleti medence (Zamárdi)</small></div></div>
+        <div class="storm-rate" id="stormRate" hidden><span></span><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="storm-bas" id="stormBas" hidden></div>
         <p id="stormTxt">A parti viharjelző lámpák sárga fénnyel villognak: percenként 45-öt első fokon, 90-et másodfokon.</p>
         <small>Hivatalos forrás: <a href="https://www.met.hu/idojaras/veszelyjelzes/tavi_viharjelzes/" target="_blank" rel="noopener">HungaroMet – tavi viharjelzés</a> · a szolgálat április 1. és október 31. között működik.</small>
       </div>
@@ -2546,6 +2679,8 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   function setStorm(lv, src) {
     const t = LV_TXT[lv]; $("stormLv").textContent = t[0]; $("stormLv").className = "storm-lv " + t[1]; $("stormTxt").textContent = t[2];
     $("lamp").className = "lamp " + (lv ? "l" + lv : "off"); if (src) $("stormSrc").textContent = src; lake(lv);
+    const sc = $("storm"); if (sc) sc.className = "storm sl" + lv;
+    const rt = $("stormRate"); if (rt) { rt.hidden = !lv; rt.querySelector("span").textContent = lv === 2 ? "90 villanás / perc" : "45 villanás / perc"; }
   }
   async function storm() {
     const mon = new Date().getMonth();
@@ -2554,6 +2689,8 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       const r = await fetch((window.ZEPHYR_API || "") + "?r=vihar", { cache: "no-store" }); const j = await r.json();
       if (!j.ok || j.basins.keleti == null) throw new Error("no data");
       setStorm(j.basins.keleti, "Keleti medence (Zamárdi) · " + j.time.slice(11) + " · HungaroMet");
+      const BN = [["nyugati", "Nyugati medence"], ["kozepso", "Középső medence"], ["keleti", "Keleti medence"]], BL = ["nincs jelzés", "I. fok", "II. fok"], bb = $("stormBas");
+      if (bb) { bb.innerHTML = BN.filter((x) => j.basins[x[0]] != null).map((x) => `<div class="${x[0] === "keleti" ? "here" : ""}"><span><span>${x[1]}</span>${x[0] === "keleti" ? `<em>itt vagyunk</em>` : ""}</span><b class="b${j.basins[x[0]]}">${BL[j.basins[x[0]]]}</b></div>`).join(""); bb.hidden = !bb.innerHTML; }
     } catch (e) {
       $("stormLv").textContent = mon >= 3 && mon <= 9 ? "Nézze meg élőben" : "Szezonon kívül";
       $("stormLv").className = "storm-lv"; $("stormTxt").textContent = mon >= 3 && mon <= 9 ? "Az élő jelzés a weboldalon jelenik meg. Addig is a HungaroMet oldalán ellenőrizheti a három medence aktuális jelzését." : "A balatoni viharjelző szolgálat április 1. és október 31. között működik.";
@@ -2561,12 +2698,13 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   }
   const WMO = (c) => c === 0 ? ["☀️", "derült"] : c <= 2 ? ["🌤️", "kissé felhős"] : c === 3 ? ["☁️", "borult"] : c <= 48 ? ["🌫️", "köd"] : c <= 57 ? ["🌦️", "szitálás"] : c <= 67 ? ["🌧️", "eső"] : c <= 77 ? ["🌨️", "havazás"] : c <= 82 ? ["🌦️", "zápor"] : ["⛈️", "zivatar"];
   const DIRS = ["É", "ÉK", "K", "DK", "D", "DNy", "Ny", "ÉNy"];
+  const BF = (k) => [1, 6, 12, 20, 29, 39, 50, 62, 75, 89, 103, 118].filter((x) => k >= x).length;   /* km/h → Beaufort-fok */
   async function weather() {
     try {
       const u = "https://api.open-meteo.com/v1/forecast?latitude=46.886&longitude=17.951&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max,precipitation_probability_max&timezone=Europe%2FBudapest&forecast_days=4";
       const j = await (await fetch(u)).json(); const c = j.current, d = j.daily;
       const gw = (g) => g >= 60 ? "w2" : g >= 40 ? "w1" : "";
-      $("fcBody").innerHTML = `<div class="fc-now"><span class="t">${Math.round(c.temperature_2m)}°</span><div><b style="font-size:18px">${WMO(c.weather_code)[0]} ${WMO(c.weather_code)[1]}</b><dl><dt>Hőérzet</dt><dd>${Math.round(c.apparent_temperature)}°</dd><dt>Szél</dt><dd>${Math.round(c.wind_speed_10m)} km/h, ${DIRS[Math.round(c.wind_direction_10m / 45) % 8]}</dd><dt>Széllökés</dt><dd>${Math.round(c.wind_gusts_10m)} km/h</dd></dl></div></div>
+      $("fcBody").innerHTML = `<div class="fc-now"><div class="fc-wind">${lkWind(c.wind_speed_10m, c.wind_gusts_10m)}<span class="fc-wl"><b data-noi18n>${Math.round(c.wind_speed_10m)} km/h · ${BF(c.wind_speed_10m)} Bf</b><small><span>lökés</span> <span data-noi18n>${Math.round(c.wind_gusts_10m)} km/h</span></small></span></div><span class="t">${Math.round(c.temperature_2m)}°</span><div><b style="font-size:18px">${WMO(c.weather_code)[0]} ${WMO(c.weather_code)[1]}</b><dl><dt>Hőérzet</dt><dd>${Math.round(c.apparent_temperature)}°</dd><dt>Szél</dt><dd>${Math.round(c.wind_speed_10m)} km/h, ${DIRS[Math.round(c.wind_direction_10m / 45) % 8]} <span class="fc-bf" data-noi18n>(${BF(c.wind_speed_10m)} Bf)</span></dd><dt>Széllökés</dt><dd class="${gw(c.wind_gusts_10m)}">${Math.round(c.wind_gusts_10m)} km/h <span class="fc-bf" data-noi18n>(${BF(c.wind_gusts_10m)} Bf)</span></dd></dl></div></div>
         <div class="fc-days">${d.time.map((t, i) => { const dt = pd(t); return `<div><b>${i === 0 ? "Ma" : HU_WD[dt.getDay()]}</b><span class="ic">${WMO(d.weather_code[i])[0]}</span><span>${Math.round(d.temperature_2m_min[i])}° / <b>${Math.round(d.temperature_2m_max[i])}°</b></span><span class="g ${gw(d.wind_gusts_10m_max[i])}">lökés ${Math.round(d.wind_gusts_10m_max[i])} km/h</span><span>eső ${d.precipitation_probability_max[i] ?? 0}%</span></div>`; }).join("")}</div>
         <small style="color:var(--ink-2)">40 km/h feletti lökéseknél első, 60 km/h felett másodfokú viharjelzés várható. Forrás: Open-Meteo.</small>`;
       $("fcUpd").textContent = "frissítve " + new Date().toTimeString().slice(0, 5);
@@ -2585,6 +2723,113 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     met: { date: "2026-12-10", siofok: { tmax: 3.8, t18: 2.3, t06: 1.6, tmin: 1.4, p18: 0, p06: 0.1, psum: 0.1, snow: null } } };
   const LK_ICE = { parti: "parti jég", takaro: "összefüggő jégtakaró", zajlo: "zajló jég", kasa: "kásajég", torlasz: "jégtorlasz", jeg: "jég" };
   let lkData = null;
+  /* ===== MŰSZEREK (2026-12-10, Balázs: „hőmérővel, kijelzőkkel, műszerekkel”) – élő adatból rajzolt SVG ===== */
+  const LK_TZ = (v) => v < 10 ? ["#2456a8", "v0", "Jéghideg víz – a vízbe esés életveszélyes"] : v < 15 ? ["#2a86ad", "v0", "Hideg víz – hidegsokk veszélye"] : v < 20 ? ["#2fa3b8", "v1", "Hűvös víz"] : v < 25 ? ["#2f9a5e", "v2", "Kellemes víz"] : ["#e0662a", "v3", "Meleg víz"];
+  let lkUid = 0;
+  /* ---- közös SVG-elemek: króm és sárgaréz színátmenetek, árnyék, üveg ---- */
+  const lkDefs = (p) => `<defs>
+    <linearGradient id="${p}cr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".28" stop-color="#b9c3cc"/><stop offset=".5" stop-color="#eef2f5"/><stop offset=".72" stop-color="#7d8994"/><stop offset="1" stop-color="#dfe5ea"/></linearGradient>
+    <linearGradient id="${p}cr2" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f6f8fa"/><stop offset=".5" stop-color="#8a96a1"/><stop offset="1" stop-color="#dde3e8"/></linearGradient>
+    <linearGradient id="${p}br" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e2a8"/><stop offset=".35" stop-color="#c8a050"/><stop offset=".6" stop-color="#f3d896"/><stop offset="1" stop-color="#9c7630"/></linearGradient>
+    <radialGradient id="${p}face" cx=".5" cy=".38" r=".7"><stop offset="0" stop-color="#1d4b78"/><stop offset=".65" stop-color="#0c2440"/><stop offset="1" stop-color="#050f1c"/></radialGradient>
+    <linearGradient id="${p}glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".5" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="${p}tube" x1="0" x2="1"><stop offset="0" stop-color="#8ea4b6" stop-opacity=".9"/><stop offset=".22" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".5" stop-color="#dfeaf2" stop-opacity=".55"/><stop offset=".85" stop-color="#9fb5c6" stop-opacity=".8"/><stop offset="1" stop-color="#60788c"/></linearGradient>
+    <linearGradient id="${p}enam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#efe6cf"/></linearGradient>
+    <linearGradient id="${p}cyl" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".3" stop-color="#fff" stop-opacity=".35"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient>
+    <radialGradient id="${p}bulb" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>
+    <radialGradient id="${p}screw" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#b8a06a"/><stop offset="1" stop-color="#5c4718"/></radialGradient>
+    <linearGradient id="${p}water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fc3dd" stop-opacity=".92"/><stop offset=".35" stop-color="#1f7fb0" stop-opacity=".88"/><stop offset="1" stop-color="#062c4c" stop-opacity=".96"/></linearGradient>
+    <filter id="${p}sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".45"/></filter>
+    <filter id="${p}in" x="-10%" y="-10%" width="120%" height="120%"><feOffset dy="2"/><feGaussianBlur stdDeviation="2.5" result="b"/><feComposite in="SourceGraphic" in2="b" operator="arithmetic" k2="-1" k3="1" result="s"/><feFlood flood-color="#000" flood-opacity=".5"/><feComposite in2="s" operator="in"/><feComposite in2="SourceGraphic" operator="over"/></filter>
+  </defs>`;
+  const lkScrew = (p, x, y) => `<circle cx="${x}" cy="${y}" r="4.2" fill="url(#${p}screw)" stroke="#5c4718" stroke-width=".6"/><line x1="${x - 2.6}" y1="${y + 1.2}" x2="${x + 2.6}" y2="${y - 1.2}" stroke="#4a3a14" stroke-width="1.1"/>`;
+  const f1 = (x) => x.toFixed(1);
+  /* hőmérő: csiszolt sárgaréz alaplap gravírozott felirattal és 4 csavarral, zománc skálalap (1 °C-os osztás), üvegcső két bilinccsel és árnyékkal, higanyszál meniszkusszal, fényes gömb – −5 … 30 °C */
+  function lkThermo(v) {
+    const p = "lt" + (++lkUid) + "-", lo = -5, hi = 30, y0 = 206, y1 = 40, yv = (x) => y0 - (Math.max(lo, Math.min(hi, x)) - lo) / (hi - lo) * (y0 - y1);
+    const col = v == null ? "#9aa7b2" : LK_TZ(v)[0], top = v == null ? y0 : yv(v);
+    let tk = ""; for (let x = lo; x <= hi; x += 1) { const y = f1(yv(x)), big = x % 5 === 0; tk += `<line x1="${big ? 33 : 37}" x2="44" y1="${y}" y2="${y}" stroke="${x === 0 ? "#b51f32" : "#2f3b46"}" stroke-width="${big ? 1.4 : .6}"/>` + (big ? `<text x="31" y="${f1(yv(x) + 3.4)}" text-anchor="end" font-size="9.5" font-weight="800" fill="${x === 0 ? "#b51f32" : "#2b3742"}">${x}</text>` : ""); }
+    const clamp = (y) => `<rect x="53" y="${y}" width="32" height="8" rx="2" fill="url(#${p}br)" stroke="#6b5220" stroke-width=".7"/><rect x="53" y="${y}" width="32" height="2.4" rx="1" fill="#fff" opacity=".45"/><circle cx="81" cy="${y + 4}" r="1.6" fill="#5c4718"/><circle cx="57" cy="${y + 4}" r="1.6" fill="#5c4718"/>`;
+    return `<svg class="lk-th" viewBox="0 0 104 270" aria-hidden="true" data-noi18n>${lkDefs(p)}
+      <pattern id="${p}bru" width="3" height="270" patternUnits="userSpaceOnUse"><rect width="3" height="270" fill="none"/><line x1=".5" y1="0" x2=".5" y2="270" stroke="#fff" stroke-opacity=".10"/><line x1="2" y1="0" x2="2" y2="270" stroke="#5c4718" stroke-opacity=".07"/></pattern>
+      <rect x="4" y="4" width="96" height="262" rx="18" fill="url(#${p}br)" filter="url(#${p}sh)"/><rect x="4" y="4" width="96" height="262" rx="18" fill="url(#${p}bru)"/>
+      <rect x="5.5" y="5.5" width="93" height="259" rx="16.5" fill="none" stroke="#fff6d8" stroke-opacity=".7" stroke-width="1.4"/><rect x="8" y="8" width="88" height="254" rx="14" fill="none" stroke="#6b5220" stroke-opacity=".45"/>
+      ${lkScrew(p, 17, 17)}${lkScrew(p, 87, 17)}${lkScrew(p, 17, 253)}${lkScrew(p, 87, 253)}
+      <text x="52.6" y="21.8" text-anchor="middle" font-size="8.5" font-weight="900" letter-spacing="2.4" fill="#fff3cf" opacity=".7">ZEPHYR</text><text x="52" y="21" text-anchor="middle" font-size="8.5" font-weight="900" letter-spacing="2.4" fill="#6b5220">ZEPHYR</text>
+      <rect x="14" y="30" width="76" height="194" rx="10" fill="url(#${p}enam)" filter="url(#${p}in)"/>
+      <rect x="45" y="${f1(yv(15))}" width="3.5" height="${f1(yv(-5) - yv(15))}" rx="1.7" fill="#6fa6e0"/><rect x="45" y="${f1(yv(25))}" width="3.5" height="${f1(yv(15) - yv(25))}" rx="1.7" fill="#5cbf86"/><rect x="45" y="${f1(yv(30))}" width="3.5" height="${f1(yv(25) - yv(30))}" rx="1.7" fill="#f0975a"/>
+      ${tk}<text x="84" y="216" text-anchor="end" font-size="6.5" font-weight="800" letter-spacing=".8" fill="#9a8a5a">VÍZ</text>
+      <rect x="60" y="36" width="24" height="196" rx="12" fill="#000" opacity=".16" filter="url(#${p}sh)"/>
+      <rect x="57" y="32" width="24" height="200" rx="12" fill="url(#${p}tube)" stroke="#7b8f9f" stroke-width="1.1"/>
+      <rect x="64" y="${f1(top)}" width="10" height="${f1(232 - top)}" rx="5" fill="${col}"/><rect x="64" y="${f1(top)}" width="10" height="${f1(232 - top)}" rx="5" fill="url(#${p}cyl)"/>
+      <ellipse cx="69" cy="${f1(top + 1.5)}" rx="4.6" ry="2" fill="#fff" opacity=".5"/>
+      ${clamp(58)}${clamp(186)}
+      <circle cx="69" cy="238" r="21" fill="#c9d6df" stroke="#7b8f9f" stroke-width="1.3" filter="url(#${p}sh)"/><circle cx="69" cy="238" r="16.5" fill="${col}"/><circle cx="69" cy="238" r="16.5" fill="url(#${p}bulb)"/>
+      <ellipse class="lk-gl" cx="62.5" cy="231" rx="5.5" ry="3.6" fill="#fff" opacity=".75" transform="rotate(-30 62.5 231)"/><circle cx="76" cy="245" r="1.8" fill="#fff" opacity=".4"/>
+      <rect x="60.5" y="38" width="3" height="186" rx="1.5" fill="#fff" opacity=".8"/><rect x="76" y="40" width="1.6" height="180" rx=".8" fill="#fff" opacity=".35"/></svg>`;
+  }
+  /* vízmérce: acéloszlopra csavarozott zománc léc valódi „E” jelöléssel (deciméterenként piros / fekete), oldallappal; mélyülő, áttetsző víz hullámfelszínnel és gyűrűkkel – 0 … 120 cm */
+  function lkStaff(v, avg) {
+    const p = "ls" + (++lkUid) + "-", lo = 0, hi = 120, y0 = 232, y1 = 26, yv = (x) => y0 - (Math.max(lo, Math.min(hi, x)) - lo) / (hi - lo) * (y0 - y1), cm = (y0 - y1) / (hi - lo);
+    let e = "";
+    for (let d = lo; d < hi; d += 10) {
+      const c = (d / 10) % 2 ? "#1d2730" : "#cf2e22", yb = yv(d);
+      e += `<rect x="44" y="${f1(yb - 5 * cm)}" width="5" height="${f1(5 * cm)}" fill="${c}"/>`;
+      [0, 2, 4].forEach((s) => { e += `<rect x="44" y="${f1(yb - (s + 1) * cm)}" width="20" height="${f1(cm)}" fill="${c}"/>`; });
+      e += `<text x="77" y="${f1(yb - 5.2 * cm)}" text-anchor="middle" font-size="12" font-weight="900" fill="${c}">${d / 10}</text>`;
+    }
+    const wy = v == null ? y0 : yv(v), wave = (y, a) => `M-40 ${f1(y)} q10 ${-a} 20 0` + " t20 0".repeat(11);
+    return `<svg class="lk-st" viewBox="0 0 140 250" aria-hidden="true" data-noi18n>${lkDefs(p)}
+      <linearGradient id="${p}post" x1="0" x2="1"><stop offset="0" stop-color="#3b4650"/><stop offset=".4" stop-color="#aab6c0"/><stop offset="1" stop-color="#2a333b"/></linearGradient>
+      <rect x="54" y="4" width="14" height="246" fill="url(#${p}post)"/>
+      <g filter="url(#${p}sh)"><path d="M90 ${yv(hi) - 6} l7 -5 V${y0 - 5} l-7 5 z" fill="#9aa3ab"/><path d="M38 ${yv(hi) - 6} l7 -5 h52 l-7 5 z" fill="#f4f6f7"/>
+      <rect x="38" y="${yv(hi) - 6}" width="52" height="${y0 - yv(hi) + 6}" fill="#fbfbf8" stroke="#8c959d" stroke-width=".8"/>${e}
+      <rect x="38" y="${yv(hi) - 6}" width="52" height="${y0 - yv(hi) + 6}" fill="url(#${p}cyl)" opacity=".35"/></g>
+      ${lkScrew(p, 64, yv(hi) - 1)}${lkScrew(p, 64, yv(60) + 2)}
+      <text x="32" y="${f1(yv(hi) + 4)}" text-anchor="end" font-size="9" font-weight="800" fill="#cfe0ee">dm</text>
+      <g class="lk-bob"><g class="lk-wv"><path d="${wave(wy, 4)} V250 H-40 Z" fill="url(#${p}water)"/></g>
+      <path d="M0 ${f1(wy + 8)} H140" stroke="#fff" stroke-opacity=".08" stroke-width="10"/>
+      <g class="lk-wv"><path d="${wave(wy, 4)}" fill="none" stroke="#c9f4ff" stroke-width="2.2"/></g><g class="lk-wv lk-wv2"><path d="${wave(wy + 6, 3)}" fill="none" stroke="#fff" stroke-width="1" opacity=".22"/></g><g class="lk-wv lk-wv3"><path d="${wave(wy + 13, 2)}" fill="none" stroke="#fff" stroke-width=".8" opacity=".12"/></g>
+      <ellipse class="lk-rp" cx="64" cy="${f1(wy + 1)}" rx="38" ry="5" fill="none" stroke="#e6fbff" stroke-opacity=".7" stroke-width="1.2"/><ellipse class="lk-rp lk-rp2" cx="64" cy="${f1(wy + 1.5)}" rx="38" ry="5" fill="none" stroke="#e6fbff" stroke-opacity=".7" stroke-width="1"/></g>
+      ${avg == null ? "" : `<line x1="0" x2="140" y1="${f1(yv(avg))}" y2="${f1(yv(avg))}" stroke="#f3d48c" stroke-width="2" stroke-dasharray="6 4"/>`}
+      ${v == null ? "" : `<path d="M100 ${f1(wy)} l16 -9 h20 v18 h-20 z" fill="#f3d48c" stroke="#7a5b16" stroke-width=".8"/><text x="126" y="${f1(wy + 3.6)}" text-anchor="middle" font-size="10" font-weight="900" fill="#3a2a06">${Math.round(v)}</text>`}</svg>`;
+  }
+  /* szélmérő óra: recézett krómgyűrű, kettős krómkeret 4 csavarral, csiszolt mélykék számlap, km/h-skála zöld / sárga (40 – I. fok) / piros (60 – II. fok) sávval, belső Beaufort-skála,
+     elkeskenyedő mutató ellensúllyal és árnyékkal, krómkupak, üvegbúra csillanással; piros háromszög = széllökés */
+  function lkWind(sp, gu) {
+    const p = "lw" + (++lkUid) + "-", cx = 130, cy = 130, th = (k) => (-120 + 240 * Math.min(100, Math.max(0, k)) / 100) * Math.PI / 180;
+    const pt = (k, r) => [cx + r * Math.sin(th(k)), cy - r * Math.cos(th(k))];
+    const arc = (a, b, col, r, w) => { const s = pt(a, r), e = pt(b, r); return `<path d="M${f1(s[0])} ${f1(s[1])} A${r} ${r} 0 ${(b - a) * 2.4 > 180 ? 1 : 0} 1 ${f1(e[0])} ${f1(e[1])}" fill="none" stroke="${col}" stroke-width="${w}"/>`; };
+    let kn = ""; for (let a = 0; a < 360; a += 5) { const r = a * Math.PI / 180; kn += `<line x1="${f1(cx + 121 * Math.sin(r))}" y1="${f1(cy - 121 * Math.cos(r))}" x2="${f1(cx + 127 * Math.sin(r))}" y2="${f1(cy - 127 * Math.cos(r))}" stroke="${a % 10 ? "#ffffff" : "#5d6872"}" stroke-opacity=".7" stroke-width="1.6"/>`; }
+    let br = ""; for (let r = 18; r < 100; r += 4) br += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#fff" stroke-opacity=".028"/>`;
+    let tk = ""; for (let k = 0; k <= 100; k += 2) { const big = k % 10 === 0, mid = k % 5 === 0, a = pt(k, 88), b = pt(k, big ? 75 : mid ? 79 : 83); tk += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="#f2f7fb" stroke-width="${big ? 2.4 : mid ? 1.4 : .8}"/>`; if (k % 20 === 0) { const c = pt(k, 63); tk += `<text x="${f1(c[0])}" y="${f1(c[1] + 5)}" text-anchor="middle" font-size="14" font-weight="800" fill="#f2f7fb">${k}</text>`; } }
+    let bf = arc(0, 100, "#d4a13a", 46, 1.4); [1, 6, 12, 20, 29, 39, 50, 62, 75, 89].forEach((k, n) => { const a = pt(k, 46), b = pt(k, 51); bf += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="#f3d48c" stroke-width="1.2"/>`; if ((n + 1) % 2 === 0) { const c = pt(k, 38); bf += `<text x="${f1(c[0])}" y="${f1(c[1] + 3)}" text-anchor="middle" font-size="8" font-weight="800" fill="#f3d48c">${n + 1}</text>`; } });
+    const s = sp || 0, a = th(s), d = [Math.sin(a), -Math.cos(a)], q = [Math.cos(a), Math.sin(a)];
+    const P = (u, w) => `${f1(cx + d[0] * u + q[0] * w)} ${f1(cy + d[1] * u + q[1] * w)}`;
+    const ndl = `M${P(86, 0)} L${P(0, 4.2)} L${P(-24, 2.6)} L${P(-24, -2.6)} L${P(0, -4.2)} Z`;
+    const g = gu == null ? "" : (() => { const A = pt(gu, 96), B = pt(gu - 2.4, 106), C = pt(gu + 2.4, 106); return `<path class="lk-gu" d="M${f1(A[0])} ${f1(A[1])} L${f1(B[0])} ${f1(B[1])} L${f1(C[0])} ${f1(C[1])} Z" fill="#ff4b3e" stroke="#fff" stroke-width=".8"/>`; })();
+    const sc = (deg) => { const r = deg * Math.PI / 180; return lkScrew(p, cx + 113.5 * Math.sin(r), cy - 113.5 * Math.cos(r)); };
+    return `<svg class="lk-wd" viewBox="0 0 260 260" aria-hidden="true" data-noi18n>${lkDefs(p)}
+      <radialGradient id="${p}gl" cx=".3" cy=".2" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <circle cx="${cx}" cy="${cy}" r="128" fill="url(#${p}cr)" filter="url(#${p}sh)"/>${kn}
+      <circle cx="${cx}" cy="${cy}" r="119" fill="url(#${p}cr2)"/><circle cx="${cx}" cy="${cy}" r="110" fill="url(#${p}cr)"/>
+      ${sc(45)}${sc(135)}${sc(225)}${sc(315)}
+      <circle cx="${cx}" cy="${cy}" r="104" fill="#03080e"/><circle cx="${cx}" cy="${cy}" r="101" fill="url(#${p}face)"/>${br}
+      ${arc(0, 100, "#fff", 96.5, .8)}${arc(0, 40, "#3fd17a", 92, 7)}${arc(40, 60, "#ffc23a", 92, 7)}${arc(60, 100, "#ff4b3e", 92, 7)}${arc(0, 100, "#fff", 87.5, .6)}
+      ${tk}${bf}${g}
+      <text x="${cx}" y="${cy + 93}" text-anchor="middle" font-size="6.5" font-weight="800" letter-spacing="1.2" fill="#9fb6ca">ANEMOMÉTER</text>
+      <text x="${cx}" y="${cy - 18}" text-anchor="middle" font-size="12" font-weight="900" letter-spacing="3" fill="#f3d48c">SZÉL</text>
+      <text x="${cx + 52}" y="${cy + 38}" text-anchor="middle" font-size="8" font-weight="800" fill="#f3d48c">Bf</text>
+      <rect x="${cx - 36}" y="${cy + 34}" width="72" height="28" rx="6" fill="#020a12" stroke="#4a6a88" stroke-width="1"/><rect x="${cx - 34}" y="${cy + 36}" width="68" height="8" rx="3" fill="#fff" opacity=".05"/>
+      <text x="${cx}" y="${cy + 55}" text-anchor="middle" font-size="19" font-weight="800" fill="#7fe3ff">${Math.round(s)}</text>
+      <text x="${cx}" y="${cy + 77}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9fb6ca">km/h</text>
+      <g class="lk-nd" style="transform-origin:${cx}px ${cy}px"><path d="${ndl}" fill="#000" opacity=".38" transform="translate(3 5)" filter="url(#${p}sh)"/>
+      <path d="${ndl}" fill="#ffb02e" stroke="#7a4100" stroke-width=".8"/><path d="M${P(86, 0)} L${P(0, 1.2)} L${P(0, -1.2)} Z" fill="#fff" opacity=".55"/>
+      <circle cx="${f1(cx - d[0] * 18)}" cy="${f1(cy - d[1] * 18)}" r="5.5" fill="#c77a00" stroke="#7a4100" stroke-width=".8"/></g>
+      <circle cx="${cx}" cy="${cy}" r="12.5" fill="url(#${p}cr)" stroke="#3d4955" stroke-width="1"/><circle cx="${cx}" cy="${cy}" r="7" fill="url(#${p}cr2)"/><circle cx="${cx - 3}" cy="${cy - 3}" r="2.4" fill="#fff" opacity=".8"/>
+      <path d="M${cx - 96} ${cy - 10} A101 101 0 0 1 ${cx + 70} ${cy - 76} Q${cx - 10} ${cy - 62} ${cx - 96} ${cy - 10} Z" fill="url(#${p}glass)"/>
+      <ellipse cx="${cx - 52}" cy="${cy - 60}" rx="16" ry="7" transform="rotate(-38 ${cx - 52} ${cy - 60})" fill="url(#${p}gl)"/></svg>`;
+  }
   const lkLang = () => { try { return (window.ZI18N && ZI18N.lang) || "hu"; } catch (e) { return "hu"; } };
   const lkNum = (v, d) => { if (v == null || isNaN(v)) return "–"; try { return new Intl.NumberFormat(lkLang(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(v); } catch (e) { return String(v); } };
   const lkDate = (s) => { if (!s) return ""; try { const [y, m, d] = s.split("-").map(Number); return new Intl.DateTimeFormat(lkLang(), { year: "numeric", month: "long", day: "numeric" }).format(new Date(y, m - 1, d)); } catch (e) { return s; } };
@@ -2596,13 +2841,13 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       el.innerHTML = `<p class="lk-wait"><span>A Balaton adatai most nem érhetők el.</span> <a href="${LK_SRC}" target="_blank" rel="noopener"><span>Élő adatok:</span> <span data-noi18n>${LK_OVF}</span> ↗</a></p>`;
     } else {
       const s = L.siofok || {}, t = L.tihany || {}, a = L.avg || {};
-      const temp = (v, place) => `<div class="lk-v"><b class="lk-big" data-noi18n>${v == null ? "–" : lkNum(v, 1) + " °C"}</b><small data-noi18n>${place}</small></div>`;
+      const temp = (v, place) => `<div class="lk-v"><b class="lk-big lk-lcd" data-noi18n>${v == null ? "–" : lkNum(v, 1) + " °C"}</b><small data-noi18n>${place}</small></div>`;
       const at = s.lvAt === "tegnap_este" ? "tegnap esti mérés" : s.lvAt === "tegnap_reggel" ? "tegnap reggeli mérés" : "";
       const chg = s.chg == null ? "" : `<div class="lk-chg ${s.chg > 0 ? "up" : s.chg < 0 ? "dn" : ""}"><b data-noi18n>${s.chg > 0 ? "↑ +" : s.chg < 0 ? "↓ −" : "= "}${lkNum(Math.abs(s.chg), 0)} cm</b> <span>az elmúlt 24 órában (Siófok)</span></div>`;
       const ice = [["Siófok", s.ice], ["Tihany rév", t.ice]].filter((x) => x[1]);
       el.innerHTML = `<div class="lk-grid">
-        <div class="lk-tile"><span class="lk-lab">Vízhőmérséklet</span><div class="lk-row">${temp(s.wt, "Siófok")}${temp(t.wt, "Tihany rév")}</div><small>Reggeli mérés a parti mérőállomásokon.</small></div>
-        <div class="lk-tile"><span class="lk-lab">Vízállás</span><div class="lk-row"><div class="lk-v"><b class="lk-big" data-noi18n>${lkNum(s.lv, 0)} cm</b><small>siófoki vízmérce</small></div>${a.lv == null ? "" : `<div class="lk-v"><b class="lk-mid" data-noi18n>${lkNum(a.lv, 0)} cm</b><small>Balaton-átlag</small></div>`}</div>${chg}<small>${at ? `<span>${at}</span> · ` : ""}<span>A vízmérce nullpontjához mért vízszint, nem a víz mélysége.</span></small></div>
+        <div class="lk-tile"><span class="lk-lab">Vízhőmérséklet</span><div class="lk-inst lk-inst-t"><div class="lk-u">${lkThermo(s.wt)}${temp(s.wt, "Siófok")}</div><div class="lk-u">${lkThermo(t.wt)}${temp(t.wt, "Tihany rév")}</div></div>${s.wt != null || t.wt != null ? `<span class="lk-verdict ${LK_TZ(s.wt != null ? s.wt : t.wt)[1]}">${LK_TZ(s.wt != null ? s.wt : t.wt)[2]}</span>` : ""}<small>Reggeli mérés a parti mérőállomásokon.</small></div>
+        <div class="lk-tile"><span class="lk-lab">Vízállás</span><div class="lk-inst lk-inst-w">${lkStaff(s.lv, a.lv)}<div class="lk-row lk-col"><div class="lk-v"><b class="lk-big lk-lcd" data-noi18n>${lkNum(s.lv, 0)} cm</b><small>siófoki vízmérce</small></div>${a.lv == null ? "" : `<div class="lk-v"><b class="lk-mid lk-lcd" data-noi18n>${lkNum(a.lv, 0)} cm</b><small><span class="lk-dash" aria-hidden="true"></span><span>Balaton-átlag</span></small></div>`}${chg}</div></div><small>${at ? `<span>${at}</span> · ` : ""}<span>A vízmérce nullpontjához mért vízszint, nem a víz mélysége.</span></small></div>
         ${ice.length ? `<div class="lk-ice" role="note"><b>Jég a Balatonon</b><span>${ice.map((x) => `<span data-noi18n>${x[0]}</span>: <span>${LK_ICE[x[1]] || "jég"}</span>`).join(" · ")}</span><span>A jégre lépni életveszélyes!</span></div>` : ""}
       </div>${lkSrc(j.lake.date, LK_SRC)}`;
     }
@@ -2618,6 +2863,18 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     try { if (PREVIEW) throw new Error("preview"); const r = await fetch((window.ZEPHYR_API || "") + "?r=balaton"); if (!r.ok) throw new Error("http " + r.status); const j = await r.json(); if (j && j.ok) lkData = j; else if (!lkData) lkData = j; }
     catch (e) { if (PREVIEW) lkData = LK_SAMPLE; }
     lkRender();
+  }
+  /* cím másolása + a segélyhívó számok mentése a telefonba (névjegyfájl) – 2026-12-10 */
+  { const cp = $("sosCopy"), vc = $("sosVcf"), ADDR = "Zephyr Apartmanház, 8621 Zamárdi, Gáspár András utca 58.";
+    if (cp) cp.addEventListener("click", async () => {
+      let ok = false; try { await navigator.clipboard.writeText(ADDR); ok = true; } catch (e) { try { const ta = document.createElement("textarea"); ta.value = ADDR; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); ta.remove(); } catch (e2) {} }
+      if (ok) { const o = cp.textContent; cp.textContent = "Másolva ✓"; cp.classList.add("ok"); setTimeout(() => { cp.textContent = o; cp.classList.remove("ok"); }, 2200); }
+    });
+    if (vc) vc.addEventListener("click", () => {
+      const card = (n, tel, note) => ["BEGIN:VCARD", "VERSION:3.0", "FN:" + n, "N:" + n + ";;;;", "TEL;TYPE=VOICE:" + tel, note ? "NOTE:" + note : "", "END:VCARD"].filter(Boolean).join("\r\n");
+      const txt = [card("Segélyhívó 112", "112", "Mentők, tűzoltók, rendőrség – ingyenes, éjjel-nappal"), card("Balatoni vízimentők", "+36303838383", "Riasztás, a nap 24 órájában"), card("Vízi segélyhívó 1817", "1817", "Balatoni vízi segélykérő vonal, 0–24"), card("Zephyr Apartmanház", "+36205363120", "8621 Zamárdi, Gáspár András utca 58.")].join("\r\n") + "\r\n";
+      const u = URL.createObjectURL(new Blob([txt], { type: "text/vcard;charset=utf-8" })), l = document.createElement("a"); l.href = u; l.download = "Balatoni-segelyhivo-szamok.vcf"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+    });
   }
   lakeData(); setInterval(lakeData, 30 * 60 * 1000); addEventListener("zephyr-lang", () => lkRender());
 
