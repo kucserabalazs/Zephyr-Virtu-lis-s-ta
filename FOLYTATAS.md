@@ -1644,3 +1644,5 @@ Balázsra vár: ChatGPT-képek, naptárlinkek újragenerálása, a kalóz 17 ké
 - NYITOTT KÉRDÉS (Balázs vetette fel 15:46): a rendszámos vitorlás hajó viharjelzésben is kint lehet és túlmehet 1500 m-en – javaslat elküldve: „Vitorlás” → „Vitorlás sporteszköz (rendszám nélkül)” 1500 / 500 / tilos + új 6. sor „Vitorlás hajó (rendszámos)” korlát nélkül; a szabálylista vitorlás pontja kettéválasztva. VÁLASZÁRA VÁR.
 - Programajánló-előzetes: ChatGPT ünnepi fejléc (ev-fejlec.webp) + mozgó tűzijáték, 4 szűrőcsempe darabszámmal, naptárlapos programkártyák „ma / holnap / N nap múlva” jelzővel, egy nagy „Belépés” gomb.
 - Előnézet: 1796914167-f41d. Új feliratok 23 nyelven (ford_messze.py, ford_prog.py).
+
+- 15:52 (Balázs): a szekció aljára ültetett előtér-képek (Apartmanok nád, Szolgáltatások mólószár+lámpa, Látnivalók virágok) nem mozognak görgetéskor (data-d törölve), így mindig a kötél-elválasztóig érnek. Commit b892d92. NINCS ÉLESÍTVE. Nyitott: rendszámos vitorlás sor (Balázs döntésére vár).
