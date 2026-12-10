@@ -1624,3 +1624,5 @@ Balázsra vár: ChatGPT-képek, naptárlinkek újragenerálása, a kalóz 17 ké
 - Időjárás: szélmérő óra (krómkeret, km/h-skála zöld/sárga 40/piros 60 sávval, Beaufort belső skála, lökésjel), Bf-érték a szél mellett.
 - „A Balaton most”: sötét prémium műszerfal; sárgaréz hőmérők (−5…30 °C), „E” jelölésű vízmérce (0–120 cm) hullámzó vízzel és gyűrűkkel, LCD-kijelzők, vízhőmérséklet-értékelés (jéghideg / hidegsokk / hűvös / kellemes / meleg), jég-figyelmeztetés.
 - Telefonra külön szabályok (≤700 px). Ellenőrizve 1720×1380, 390×844, 375×667, 430×932 – kilógás 0, hiba 0; a foglaló gépi próbája 104/0.
+
+- 14:06–14:10: a szélmérő az előnézetben példa-időjárással látszik (a claude.ai előnézet letiltja az Open-Meteót; élőben a valódi adat). A vízállás-műszer újratervezve: krómkeretes ablak, vízmérce acélkonzolon, rétegzett hullámzó víz, buborékok, fényjáték, Balaton-átlag szaggatott aranyvonal (2df58c0).
