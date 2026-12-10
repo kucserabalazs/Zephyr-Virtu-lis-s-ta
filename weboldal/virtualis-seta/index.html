@@ -3179,7 +3179,7 @@ body.in-vr #tools, body.world-on #tools { display: none !important; }
         ${inp("bill_country", "Ország *", "text", 'autocomplete="section-bill country-name" required')}
         <label class="zfb-acc zfb-co wide"><input type="checkbox" name="bill_company" ${st.form.bill_company ? "checked" : ""}> <span>Cégre kérem a számlát</span></label>
         ${st.form.bill_company ? inp("bill_cname", "Cégnév *", "text", 'autocomplete="section-bill organization" required') + inp("bill_tax", "Adószám *", "text", 'required placeholder="12345678-1-12"') : ""}
-        <label class="zfb-f wide"><span>Kérés vagy üzenet a szállásadónak</span><textarea name="note" rows="2" placeholder="pl. babaágy, késői érkezés, ételallergia">${esc(st.form.note || "")}</textarea></label>
+        <label class="zfb-f wide"><span>Kérés vagy üzenet a szállásadónak</span><textarea name="note" rows="2" placeholder="${esc(zxT("pl. babaágy, késői érkezés, ételallergia"))}">${esc(st.form.note || "")}</textarea></label>
         <input name="website" type="text" class="zfb-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       </div>
       <label class="zfb-acc"><input type="checkbox" name="accept" ${st.form.accept ? "checked" : ""}> <span>Elolvastam és elfogadom a ${rules} és az ${priv}. Tudomásul veszem, hogy érkezéskor minden vendégnek (gyermekeknek is) fényképes igazolvány szükséges.</span></label>
