@@ -2590,5 +2590,6 @@
  "a szabályozási sáv ({#}–{#} cm) alatt": "관리 범위({#}–{#} cm) 미만",
  "{#}–{#} cm között": "{#}–{#} cm 사이",
  "a téli maximum ({#} cm) felett": "겨울 최고 수위({#} cm) 초과",
- "a nyári maximum ({#} cm) felett": "여름 최고 수위({#} cm) 초과"
+ "a nyári maximum ({#} cm) felett": "여름 최고 수위({#} cm) 초과",
+ "Szél most – Zamárdi": "현재 바람 – 자마르디"
 }

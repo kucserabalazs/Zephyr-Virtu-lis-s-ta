@@ -403,6 +403,11 @@ html.intro-on body { overflow: hidden; }
 .lk-boat-b { animation: ltBob 3.2s ease-in-out infinite alternate; transform-origin: 0 0; }
 @keyframes ltBoat { 0% { transform: translate(250px, 693px); opacity: 0; } 6% { opacity: 1; } 94% { opacity: 1; } 100% { transform: translate(760px, 697px); opacity: 0; } }
 @keyframes ltBob { from { transform: translateY(0) rotate(-1.5deg); } to { transform: translateY(2.5px) rotate(1.8deg); } }
+.storm-wind { display: grid; justify-items: center; gap: 6px; margin-top: 10px; padding-top: 14px; border-top: 1px dashed rgba(255,255,255,.18); }
+.storm-wind[hidden] { display: none; }
+.storm-wh { justify-self: start; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.7); }
+.storm-wind .fc-wl b { color: #fff; }
+.storm-wind .fc-wl small { color: #ff9b8f; }
 .fc-air { display: grid; justify-items: center; gap: 2px; }
 .fc-air .lk-tq { width: 224px; }
 .fc-wl small.fc-al { color: var(--ink-2); }
@@ -2245,6 +2250,7 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
         <div class="storm-bas" id="stormBas" hidden></div>
         <p id="stormTxt">A parti viharjelző lámpák sárga fénnyel villognak: percenként 45-öt első fokon, 90-et másodfokon.</p>
         <small>Hivatalos forrás: <a href="https://www.met.hu/idojaras/veszelyjelzes/tavi_viharjelzes/" target="_blank" rel="noopener">HungaroMet – tavi viharjelzés</a> · a szolgálat április 1. és október 31. között működik.</small>
+        <div class="storm-wind" id="stormWind" hidden></div>
       </div>
       <div class="fc" id="fc">
         <h3>Időjárás Zamárdiban <small id="fcUpd"></small></h3>
@@ -2737,11 +2743,12 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
         j = { current: { temperature_2m: 4.2, apparent_temperature: 0.8, weather_code: 3, wind_speed_10m: 24, wind_gusts_10m: 43, wind_direction_10m: 315 }, daily: { time: ds, weather_code: [3, 61, 2, 0], temperature_2m_max: [5, 6, 4, 3], temperature_2m_min: [1, 2, -1, -3], wind_gusts_10m_max: [43, 38, 62, 20], precipitation_probability_max: [20, 75, 10, 0] } }; }
       const c = j.current, d = j.daily;
       const gw = (g) => g >= 60 ? "w2" : g >= 40 ? "w1" : "";
-      $("fcBody").innerHTML = `<div class="fc-now"><div class="fc-wind">${lkWind(c.wind_speed_10m, c.wind_gusts_10m)}<span class="fc-wl"><b data-noi18n>${Math.round(c.wind_speed_10m)} km/h · ${BF(c.wind_speed_10m)} Bf</b><small><span>lökés</span> <span data-noi18n>${Math.round(c.wind_gusts_10m)} km/h</span></small></span></div><div class="fc-air">${lkTemp("a", c.temperature_2m)}<span class="fc-wl"><b data-noi18n>${lkNum(c.temperature_2m, 1)} °C</b><small class="fc-al">levegő most</small></span></div><div><b style="font-size:18px">${WMO(c.weather_code)[0]} ${WMO(c.weather_code)[1]}</b><dl><dt>Hőérzet</dt><dd>${Math.round(c.apparent_temperature)}°</dd><dt>Szél</dt><dd>${Math.round(c.wind_speed_10m)} km/h, ${DIRS[Math.round(c.wind_direction_10m / 45) % 8]} <span class="fc-bf" data-noi18n>(${BF(c.wind_speed_10m)} Bf)</span></dd><dt>Széllökés</dt><dd class="${gw(c.wind_gusts_10m)}">${Math.round(c.wind_gusts_10m)} km/h <span class="fc-bf" data-noi18n>(${BF(c.wind_gusts_10m)} Bf)</span></dd></dl></div></div>
+      { const sw = $("stormWind"); if (sw) { sw.innerHTML = `<span class="storm-wh">Szél most – Zamárdi</span><div class="fc-wind">${lkWind(c.wind_speed_10m, c.wind_gusts_10m)}<span class="fc-wl"><b data-noi18n>${Math.round(c.wind_speed_10m)} km/h · ${BF(c.wind_speed_10m)} Bf</b><small><span>lökés</span> <span data-noi18n>${Math.round(c.wind_gusts_10m)} km/h</span></small></span></div>`; sw.hidden = false; } }
+      $("fcBody").innerHTML = `<div class="fc-now"><div class="fc-air">${lkTemp("a", c.temperature_2m)}<span class="fc-wl"><b data-noi18n>${lkNum(c.temperature_2m, 1)} °C</b><small class="fc-al">levegő most</small></span></div><div><b style="font-size:18px">${WMO(c.weather_code)[0]} ${WMO(c.weather_code)[1]}</b><dl><dt>Hőérzet</dt><dd>${Math.round(c.apparent_temperature)}°</dd><dt>Szél</dt><dd>${Math.round(c.wind_speed_10m)} km/h, ${DIRS[Math.round(c.wind_direction_10m / 45) % 8]} <span class="fc-bf" data-noi18n>(${BF(c.wind_speed_10m)} Bf)</span></dd><dt>Széllökés</dt><dd class="${gw(c.wind_gusts_10m)}">${Math.round(c.wind_gusts_10m)} km/h <span class="fc-bf" data-noi18n>(${BF(c.wind_gusts_10m)} Bf)</span></dd></dl></div></div>
         <div class="fc-days">${d.time.map((t, i) => { const dt = pd(t); return `<div><b>${i === 0 ? "Ma" : HU_WD[dt.getDay()]}</b><span class="ic">${WMO(d.weather_code[i])[0]}</span><span>${Math.round(d.temperature_2m_min[i])}° / <b>${Math.round(d.temperature_2m_max[i])}°</b></span><span class="g ${gw(d.wind_gusts_10m_max[i])}">lökés ${Math.round(d.wind_gusts_10m_max[i])} km/h</span><span>eső ${d.precipitation_probability_max[i] ?? 0}%</span></div>`; }).join("")}</div>
         <small style="color:var(--ink-2)">40 km/h feletti lökéseknél első, 60 km/h felett másodfokú viharjelzés várható. Forrás: Open-Meteo.</small>${smp ? `<small style="color:#b07800;font-weight:800">Előnézet – példaadatok. Az élő oldalon az Open-Meteo friss előrejelzése látszik.</small>` : ""}`;
       $("fcUpd").textContent = "frissítve " + new Date().toTimeString().slice(0, 5);
-    } catch (e) { $("fcBody").innerHTML = `<p style="margin:0;color:var(--ink-2)">Az előrejelzés most nem érhető el. <a href="https://www.met.hu/idojaras/tavaink/balaton/" target="_blank" rel="noopener">Balatoni előrejelzés a HungaroMet oldalán ↗</a></p>`; }
+    } catch (e) { { const sw = $("stormWind"); if (sw) { sw.hidden = true; sw.innerHTML = ""; } } $("fcBody").innerHTML = `<p style="margin:0;color:var(--ink-2)">Az előrejelzés most nem érhető el. <a href="https://www.met.hu/idojaras/tavaink/balaton/" target="_blank" rel="noopener">Balatoni előrejelzés a HungaroMet oldalán ↗</a></p>`; }
   }
   storm(); weather(); setInterval(storm, 10 * 60 * 1000);
 
