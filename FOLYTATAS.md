@@ -1540,3 +1540,20 @@ Nyitott kérdés: végszámla (hátralék) automatikus kiállítása még nincs 
 - Új kérések: átírható előleg a Jóváhagyás ablakban; több apartman egyszerre; rugalmas dátum = közös szabad időpont több apartmanhoz; „Mi van az apartmanban?” felszerelési jegyzék két résszel; próbafoglalás Balázsnak élesben; KÜLÖN MUNKA később: videós vendégtájékoztató.
 - SZABÁLY (Balázs, 01:31): csak az adott pontra mondott kifejezett igen számít döntésnek; minden pontot külön kérdezni.
 - Következő: Balázs „kezdheted” szava → megvalósítás a `vendegkezeles` ágon; előnézet; élesítés csak „mehet” után.
+
+## 2026-12-10 02:37–07:45 – FOGLALÁSI RENDSZER, MEGVALÓSÍTÁS – 1. MENET (ág: `vendegkezeles` = `7c10691`, NEM éles)
+- Balázs „Kezdheted” (02:19). A 40 pont döntései: `FOGLALAS-DONTESEK.md` (main).
+- **Kész (7c10691):**
+  - 9. pont: a jelszó-lenyomat, a tulajdonos e-mail címe és a 10 naptárlink kikerült az `api/index.php`-ból; betöltés az `api/data/titkos.php`-ból (minta: `api/titkos.minta.php`). A valódi `titkos.php` NINCS a GitHubon – Balázs Mac-jén: `BALATONI_UDULES.hu/NE-TOROLD-titkos/titkos.php`. **ÉLESÍTÉSKOR FEL KELL TÖLTENI az `api/data/` mappába**, különben a vendéglinkek megállnak (az admin figyelmeztet).
+  - 1. pont: a foglaló űrlapon név, telefon, e-mail + számlázási név, irányítószám, település, utca-házszám, ország; „Cégre kérem a számlát” → cégnév, adószám. Születési adat és okmányszám a foglalásnál már nincs (a szerver sem tárolja). A foglalás `bill` mezője: name, zip, city, addr, country, company, cname, tax, phone, email.
+  - 2. pont: a bejelentőlap a foglalás számlázási adataival, a kéréssel és a létszámmal előre kitöltve nyílik; a céges adat a lap mentésekor megmarad.
+  - 3. pont: egy mező – „Kérés vagy üzenet a szállásadónak” (a foglalás `note` és `special` mezőjébe is kerül).
+  - 6–8. pont: „Mi következik?” 4 lépés a kész oldalon és a visszaigazoló levélben (`next_steps()`); az időpontok a beállításból; az előleg módja a ténylegesen bekapcsolt (config `card`); a kész oldal a szerver összegeit mutatja.
+  - 29. pont: az „Állapot” doboz törése javítva.
+  - A változások a séta és a játék oldal foglalójába is átkerültek (ugyanaz a program 3 példányban – a 33. pont vonja majd össze).
+- **Próbák:** titkos adatok 9/9 + 4/4, iCal 24/24, helyi szerveren 4 próbafoglalás (hibás cím, cég adószám nélkül, 2 apartman, régi VR-alak), bejelentőlap előtöltés, űrlap 4 képernyőméreten (1720×1380, 390×844, 375×667, 430×932): 0 kilógás.
+- **Előnézet frissítve** (7:41): https://claude.ai/artifact/WehAkHNWGr8toMUp1vQyPJ – az előnézeti index.html = `uj/index.html` + a 28 hiányzó `img/hatter` kép beágyazva (az előnézet 511 fájlt tart).
+- **HÁTRAVAN az 1. menetből:** 4. pont (admin: „Számla-adatok” doboz soronkénti Másol gombbal + „Vendég kérése” kiemelve), az előleg átírható ablaka jóváhagyáskor, 30. pont + az új szövegek fordítása 23 nyelvre. A VR-séta saját 3D foglalótáblája még a régi mezőket kéri (a szerver elfogadja).
+- **BALÁZS DÖNTÉSÉRE VÁR:** a régi jelszó-lenyomat a vendéglinkek aláírásának alapja is, és a GitHub előzményeiben megmarad. Teljes védelem = új titkos alap, de akkor a már kiküldött vendéglinkek érvénytelenek lesznek.
+- **100 dolláros Claude Platform keret:** a kulcs Balázs Mac-jén: `BALATONI_UDULES.hu/claude-kulcs.txt` (2. kulcs; az elsőt Balázs törölte, mert a csevegésbe került). A Mac zárt munkakörnyezete a kulcsos kérést nem engedi ki (401), ezért a hívások a felhő-gépről mennek: `device_stage_files` → `/mnt/user-data/uploads/BALATONI_UDULES.hu/claude-kulcs.txt` → `/home/claude/tools/api.py` (a kulcsot nem írja ki). Opus 5.5-nél a `max_tokens` legyen ≥ 32000 (a gondolkodás is ebből megy).
+- **Kalózkapitány:** magyar szövegvázlat kész: `BALATONI_UDULES.hu/KALOZ-SZOVEGEK-vazlat.md` (köszöntések, kérdés–válaszok, beszólások, jelenet-szövegek, kérdések Balázsnak). Balázs átnézésére vár; fordítás csak utána.
