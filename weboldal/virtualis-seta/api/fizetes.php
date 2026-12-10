@@ -103,7 +103,7 @@ function pay_options($db, $b) {
     $dep = 0; $tot = 0; $rem = 0; $any = false;
     foreach ($t as $x) { $p = paid_amt($x); $dep += (int) $x['deposit']; $tot += (int) $x['total']; $rem += max(0, (int) $x['total'] - $p); if ($p > 0) { $any = true; } }
     if (!$any) {
-        if ($dep > 0) $o['eloleg'] = array('label' => 'Előleg (' . (int) $db['settings']['deposit_pct'] . '%)', 'amount' => $dep, 'note' => 'A fennmaradó ' . money($tot - $dep) . ' érkezéskor fizetendő (SZÉP-kártyával is).');
+        if ($dep > 0) $o['eloleg'] = array('label' => 'Előleg', 'amount' => $dep, 'note' => 'A fennmaradó ' . money($tot - $dep) . ' érkezéskor fizetendő (SZÉP-kártyával is).');
         $o['teljes'] = array('label' => 'Teljes összeg', 'amount' => $tot, 'note' => 'Érkezéskor nincs több fizetnivaló.');
     } elseif ($rem > 0) {
         $o['maradek'] = array('label' => 'Hátralék', 'amount' => $rem, 'note' => 'Az előleget már megkaptuk – ezzel a teljes szállásdíj rendezve lesz.');

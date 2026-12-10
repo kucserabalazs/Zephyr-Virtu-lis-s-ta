@@ -876,11 +876,11 @@ function mail_approved($s, $b) {
     $cardh = $card ? '<table role="presentation" width="100%" style="margin:6px 0 14px;"><tr><td align="center" style="padding:16px;background:#F2F6FB;border:2px solid #0B2F5E;border-radius:14px;">'
         . '<div style="font-size:16px;font-weight:800;color:#0B2F5E;margin-bottom:10px;">Fizessen most bankkártyával, Apple Pay-jel vagy Google Pay-jel</div>'
         . '<a href="' . eh(pay_link($b)) . '" style="display:inline-block;background:#0B2F5E;color:#FFFFFF;text-decoration:none;font-size:18px;font-weight:800;padding:15px 26px;border-radius:12px;border-bottom:4px solid #D4A13A;">Fizetés online &rarr;</a>'
-        . '<div style="font-size:14px;color:#5B6B7C;margin-top:10px;">Választható: ' . (int) $s['deposit_pct'] . '% előleg (' . eh(money($b['deposit'])) . ') vagy a teljes összeg (' . eh(money($b['total'])) . '). Biztonságos fizetés a Barion oldalán.</div>'
+        . '<div style="font-size:14px;color:#5B6B7C;margin-top:10px;">Választható: előleg (' . eh(money($b['deposit'])) . ') vagy a teljes összeg (' . eh(money($b['total'])) . '). Biztonságos fizetés a Barion oldalán.</div>'
         . '</td></tr></table><div style="font-size:14px;color:#5B6B7C;margin:0 0 6px;">Vagy fizessen átutalással:</div>' : '';
     return send_mail($s, $b['email'], 'Foglalás jóváhagyva – előleg ' . ($card ? 'fizetése' : 'utalása') . ' – ' . $b['ref'],
         "Kedves {$b['name']}!\n\nÖrömmel értesítjük, hogy foglalási kérését jóváhagytuk.\n"
-        . ($card ? "\nFIZETÉS ONLINE (bankkártya, Apple Pay, Google Pay) – " . (int) $s['deposit_pct'] . "% előleg vagy a teljes összeg:\n" . pay_link($b) . "\n\nVagy átutalással:\n" : '')
+        . ($card ? "\nFIZETÉS ONLINE (bankkártya, Apple Pay, Google Pay) – előleg (" . money($b['deposit']) . ") vagy a teljes összeg:\n" . pay_link($b) . "\n\nVagy átutalással:\n" : '')
         . "A foglalás véglegesítéséhez kérjük, utalja át az előleget " . rtrim($deadline, ".") . "-ig az alábbi adatokkal:\n\n"
         . 'Összeg: ' . money($b['deposit']) . "\nKözlemény: {$b['ref']}\n\n" . pay_text($s, $b) . "\n"
         . "Az előleg beérkezése után visszaigazoló e-mailt küldünk. A fennmaradó összeget érkezéskor kell rendezni" . (szep_list($s) ? ' (SZÉP-kártyát is elfogadunk)' : '') . ".\n\n"
@@ -1782,7 +1782,13 @@ case 'action':
             if (!$s['bank_account'] && !$s['bank_iban']) { fail('Előbb add meg a bankszámlaszámot a Beállításokban, mert a jóváhagyó e-mail azt tartalmazza.'); }
             if ($xc) { fail('Nem hagyható jóvá: ütközik ezzel: ' . $xc . '. A platformról érkezett foglalás az elsődleges – ezt a kérést utasítsd el.'); }
             if (in_array($st, array('expired', 'offer'), true) && array_filter(busy_map($db, $b['apt'], $b['checkin'], $b['checkout'], $b['id']), function ($x) { return !is_closed_ext($x); })) { fail($st === 'offer' ? 'Az ajánlatban szereplő napok közben foglaltak lettek.' : 'A kérés lejárt, és közben valaki más lefoglalta a napok egy részét.'); }
-            set_status($b, 'approved', 'Jóváhagyva, előleg-bekérő elküldve');
+            $depnote = '';
+            if (isset($P['deposit']) && $P['deposit'] !== '' && is_numeric($P['deposit'])) {   /* a jóváhagyó ablakban átírt előleg (2026-12-10) */
+                $nd = (int) round((float) $P['deposit']);
+                if ($nd < 0 || $nd > (int) $b['total']) { fail('Az előleg 0 és a végösszeg (' . money($b['total']) . ') közé essen.'); }
+                if ($nd !== (int) $b['deposit']) { $depnote = ' – az előleg átírva: ' . money($b['deposit']) . ' → ' . money($nd); $b['deposit'] = $nd; }
+            }
+            set_status($b, 'approved', 'Jóváhagyva, előleg-bekérő elküldve' . $depnote);
             $msg = mail_approved($s, $b) ? 'Jóváhagyva. A vendég megkapta az előleg utalásához szükséges adatokat.' : 'Jóváhagyva, de a szerver nem tudta elküldeni az e-mailt – értesítsd a vendéget telefonon.'; break;
         case 'resend':
             if ($st !== 'approved') { fail('Csak jóváhagyott foglalásnál.'); }
