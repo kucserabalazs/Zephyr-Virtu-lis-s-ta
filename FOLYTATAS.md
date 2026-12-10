@@ -1597,3 +1597,14 @@ Nyitott kérdés: végszámla (hátralék) automatikus kiállítása még nincs 
 - Előnézet frissítése (kezdőoldal + séta a közös JS beágyazásával), FOGLALAS-DONTESEK kiegészítés.
 **FIGYELEM:** `forras/tools/build.sh` ELAVULT – soha ne futtasd, felülírná a weboldal/ oldalait. Az `api/index.php` csak Read/Edit eszközzel szerkeszthető (korábbi menetekben Bash-ből is módosult; php -l és próbák rendben). Élesítéshez kell: `api/data/titkos.php`, a `foglalas/` mappa, `foglalasom*.php`.
 Balázsra vár: ChatGPT-képek, naptárlinkek újragenerálása, a kalóz 17 kérdése és kinézete, a 4 közös tétel helyének jóváhagyása („A házban, közösen”).
+
+## 2026-12-10 12:21–13:00 – a 7 pontos menet BEFEJEZVE
+Ág: `vendegkezeles`, utolsó feltöltött változat: **f29f088**. Élesre semmi nem ment.
+**Most készült el (a 09:40–10:22 szakasz „NINCS KÉSZ” listája ezzel lezárva):**
+- 4. pont: VR térbeli foglalótábla – születési hely/idő és igazolványszám törölve, helyettük számlázási irányítószám, település, utca-házszám (séta + játékoldal `BK_FIELDS`, közös JS `vrCheck`/`vrSubmit` → `bill`). Helyi szerverpróba: 3 hiányzó mező hibaüzenete + valódi beküldés rendben. A tábla képét VR-szemüvegben NEM láttam (gépen nem rajzolható ki).
+- 5. pont: nem használt foglaló-stílusszabályok VALÓDI törlése: kezdőoldal 251, séta 258, játékoldal 265 szabály (régi tulajdonosi felület .zad*, hajós nézet .zfl*, nézetváltó .zbv*, rugalmas lista .zbf*, régi .zfb-apt*). Eszköz: `/home/claude/tools/patch/holt_css.py` (csak a felhőgépen). Ellenőrzés: számított stílusok összevetése előtte/utána, 27 721 elem, osztállyal rendelkező elem 0 változott.
+- 6. pont (40.): tárolt gépi próbafoglalás: `python3 -I forras/tools/tesztek/probafoglalas.py` (a tároló gyökeréből). 4 képernyőméret, 20 mintakép (`forras/tools/tesztek/mintakepek/`), tűrés 0,05%. Szándékos megjelenés-változás után: `--uj-minta`. Utolsó futás: 110 ellenőrzés, 0 hiba.
+- 7. pont: a kalóz 2 elavult válasza átírva (KALOZ-SZOVEGEK-vazlat.md, Mac-en is).
+- Előnézet frissítve (kezdőoldal + séta, a közös JS beágyazva): https://claude.ai/artifact/WehAkHNWGr8toMUp1vQyPJ (változat 1796903400-ae6e). Az előnézet készítője: `/home/claude/tools/elonezet.py`.
+**Balázsra vár:** ChatGPT-képek/ikonok (24., 26–28. pont + a jegyzék 8 új tételének rajza), Szállás.hu/Airbnb naptárlinkek (10. pont), a kalóz 17 kérdése és kinézete, a 4 közös tétel helyének jóváhagyása („A házban, közösen”), élesítés („mehet”).
+**Nem próbált:** admin valódi belépéssel (jóváhagyás módosított előleggel, próbafoglalás-kód); Barion online fizetés gombja a „Foglalásom” oldalon; VR-tábla szemüvegben.
