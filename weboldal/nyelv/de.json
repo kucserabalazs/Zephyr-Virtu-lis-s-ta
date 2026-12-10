@@ -2603,5 +2603,12 @@
  "Gumimatrac, úszógumi": "Luftmatratze, Schwimmring",
  "SUP, kajak, kenu": "SUP, Kajak, Kanu",
  "Csónak": "Boot",
- "Húzd oldalra a képet ›": "Bild zur Seite wischen ›"
+ "Húzd oldalra a képet ›": "Bild zur Seite wischen ›",
+ "Zamárdi és a Balaton": "Zamárdi & der Balaton",
+ "közelgő program": "anstehende Veranstaltungen",
+ "nincs program": "keine Veranstaltung",
+ "egész hónap": "ganzer Monat",
+ "ma": "heute",
+ "holnap": "morgen",
+ "{#} nap múlva": "in {#} Tagen"
 }

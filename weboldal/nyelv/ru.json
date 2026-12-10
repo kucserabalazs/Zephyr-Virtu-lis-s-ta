@@ -2603,5 +2603,12 @@
  "Gumimatrac, úszógumi": "Надувной матрас, надувной круг",
  "SUP, kajak, kenu": "SUP, каяк, каноэ",
  "Csónak": "Лодка",
- "Húzd oldalra a képet ›": "Листайте изображение в сторону ›"
+ "Húzd oldalra a képet ›": "Листайте изображение в сторону ›",
+ "Zamárdi és a Balaton": "Замарди и Балатон",
+ "közelgő program": "предстоящих событий",
+ "nincs program": "нет событий",
+ "egész hónap": "весь месяц",
+ "ma": "сегодня",
+ "holnap": "завтра",
+ "{#} nap múlva": "через {#} дн."
 }

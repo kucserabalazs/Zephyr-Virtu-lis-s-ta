@@ -2601,5 +2601,12 @@
  "Gumimatrac, úszógumi": "공기 매트, 튜브",
  "SUP, kajak, kenu": "SUP, 카약, 카누",
  "Csónak": "보트",
- "Húzd oldalra a képet ›": "이미지를 옆으로 밀어보세요 ›"
+ "Húzd oldalra a képet ›": "이미지를 옆으로 밀어보세요 ›",
+ "Zamárdi és a Balaton": "자마르디와 발라톤호",
+ "közelgő program": "예정된 일정",
+ "nincs program": "일정 없음",
+ "egész hónap": "한 달 전체",
+ "ma": "오늘",
+ "holnap": "내일",
+ "{#} nap múlva": "{#}일 후"
 }
