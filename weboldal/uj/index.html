@@ -1421,8 +1421,8 @@ html.logo-anim.la-sink .hero-cta .btn .buoy-wet { animation: none; opacity: 0; }
 .dp-bub i:nth-child(10) { left: 78%; animation-delay: -1.5s; animation-duration: 19s; } .dp-bub i:nth-child(11) { left: 79.5%; animation-delay: -9.5s; animation-duration: 19s; } .dp-bub i:nth-child(12) { left: 18%; animation-delay: -6s; animation-duration: 18s; }
 @keyframes dpBub { 0% { transform: translate(0, 0); opacity: 0; } 6% { opacity: .9; } 25% { transform: translate(6px, -17cqh); } 50% { transform: translate(-5px, -35cqh); } 75% { transform: translate(5px, -52cqh); } 92% { opacity: .7; } 100% { transform: translate(-3px, -70cqh); opacity: 0; } }
 .dp-fish { position: absolute; inset: 0; }
-.dp-fish i { position: absolute; left: 0; height: var(--h); aspect-ratio: var(--ar); background: var(--img) center / 100% 100% no-repeat; opacity: .82; animation: dpSwim var(--d) linear infinite; animation-delay: var(--dl); }
-.dp-fish i > b { position: absolute; inset: 0; background: inherit; animation: dpWig 1.6s ease-in-out infinite alternate; transform-origin: 60% 50%; }
+.dp-fish i { position: absolute; left: 0; height: var(--h); aspect-ratio: var(--ar); opacity: .8; animation: dpSwim var(--d) linear infinite; animation-delay: var(--dl); }
+.dp-fish i > b { position: absolute; inset: 0; background: var(--img) center / 100% 100% no-repeat; animation: dpWig 1.6s ease-in-out infinite alternate; transform-origin: 60% 50%; }
 @keyframes dpSwim { 0% { transform: translateX(-20cqw); } 100% { transform: translateX(120cqw); } }
 @keyframes dpWig { from { transform: translateY(-2px) rotate(-1.5deg); } to { transform: translateY(2px) rotate(1.5deg); } }
 @media (max-width: 700px) { .sbg-deep { display: none; } }
@@ -2337,7 +2337,7 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
       <div class="sbg-l sbg-rescue" data-d=".12"><i></i></div>
       <div class="sbg-l sbg-buoys" data-d=".12"><i></i><i></i><i></i><i></i><i></i></div>
     </div>
-    <div class="sbg-deep"><i class="dp-mid"></i><i class="dp-top"></i><i class="dp-bot"></i><div class="dp-fish"></div><div class="dp-bub"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="sbg-deep"><i class="dp-mid"></i><i class="dp-top"></i><i class="dp-bot"></i><div class="dp-fish"><i style="--img:url('img/hatter/hal-sullo.webp');--ar:209 / 90;--h:48px;--d:96s;--dl:-10s;top:30%"><b></b></i><i style="--img:url('img/hatter/hal-keszeg.webp');--ar:150 / 80;--h:40px;--d:84s;--dl:-47s;top:17%"><b></b></i><i style="--img:url('img/hatter/hal-raj.webp');--ar:166 / 90;--h:50px;--d:74s;--dl:-30s;top:43%"><b></b></i><i style="--img:url('img/hatter/hal-ponty.webp');--ar:166 / 96;--h:52px;--d:108s;--dl:-62s;top:56%"><b></b></i><i style="--img:url('img/hatter/hal-raj.webp');--ar:166 / 90;--h:38px;--d:90s;--dl:-75s;top:68%"><b></b></i></div><div class="dp-bub"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
   </div>
   <div class="wrap">
     <div class="sec-head">
