@@ -2583,5 +2583,14 @@
  "Kellemes víz": "Agua agradable",
  "Meleg víz": "Agua caliente",
  "lökés": "ráfaga",
- "A cím: {A}": "La dirección: {A}"
+ "A cím: {A}": "La dirección: {A}",
+ "levegő most": "Aire ahora",
+ "Alacsony vízállás": "Nivel bajo",
+ "Szabályozási sávban": "En rango regulado",
+ "Magas vízállás": "Nivel alto",
+ "Nagyon magas vízállás": "Nivel muy alto",
+ "a szabályozási sáv ({#}–{#} cm) alatt": "por debajo del rango regulado ({#}–{#} cm)",
+ "{#}–{#} cm között": "entre {#} y {#} cm",
+ "a téli maximum ({#} cm) felett": "por encima del máximo de invierno ({#} cm)",
+ "a nyári maximum ({#} cm) felett": "por encima del máximo de verano ({#} cm)"
 }

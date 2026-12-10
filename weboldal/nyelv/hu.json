@@ -2583,5 +2583,14 @@
  "Kellemes víz": "Kellemes víz",
  "Meleg víz": "Meleg víz",
  "lökés": "lökés",
- "A cím: {A}": "A cím: {A}"
+ "A cím: {A}": "A cím: {A}",
+ "levegő most": "levegő most",
+ "Alacsony vízállás": "Alacsony vízállás",
+ "Szabályozási sávban": "Szabályozási sávban",
+ "Magas vízállás": "Magas vízállás",
+ "Nagyon magas vízállás": "Nagyon magas vízállás",
+ "a szabályozási sáv ({#}–{#} cm) alatt": "a szabályozási sáv ({#}–{#} cm) alatt",
+ "{#}–{#} cm között": "{#}–{#} cm között",
+ "a téli maximum ({#} cm) felett": "a téli maximum ({#} cm) felett",
+ "a nyári maximum ({#} cm) felett": "a nyári maximum ({#} cm) felett"
 }

@@ -2583,5 +2583,14 @@
  "Kellemes víz": "Aangenaam water",
  "Meleg víz": "Warm water",
  "lökés": "windstoot",
- "A cím: {A}": "Het adres: {A}"
+ "A cím: {A}": "Het adres: {A}",
+ "levegő most": "lucht nu",
+ "Alacsony vízállás": "Laag waterpeil",
+ "Szabályozási sávban": "Binnen peilbereik",
+ "Magas vízállás": "Hoog waterpeil",
+ "Nagyon magas vízállás": "Zeer hoog waterpeil",
+ "a szabályozási sáv ({#}–{#} cm) alatt": "onder het peilbereik ({#}–{#} cm)",
+ "{#}–{#} cm között": "tussen {#}–{#} cm",
+ "a téli maximum ({#} cm) felett": "boven het wintermaximum ({#} cm)",
+ "a nyári maximum ({#} cm) felett": "boven het zomermaximum ({#} cm)"
 }

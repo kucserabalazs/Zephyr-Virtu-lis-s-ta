@@ -394,6 +394,28 @@ html.intro-on body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .lk-bub, .lk-ca, .lk-wv, .lk-bob, .lk-rp, .lk-nd, .lk-gu, .lk-gl, .lk .lk-ice::before, .wx .lk::after { animation: none !important; } }
 .lk-inst { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: flex-end; }
 .lk-u { display: flex; align-items: flex-end; gap: 4px; }
+.lk-tq { position: relative; width: 300px; aspect-ratio: 1; filter: drop-shadow(0 14px 22px rgba(0,0,0,.45)); }
+.lk-tq img, .lk-tq svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.lk-tn { transform: rotate(var(--a)); animation: ltIn 1.8s cubic-bezier(.2,.8,.25,1.15) both, ltSway 4.5s ease-in-out 1.8s infinite alternate; }
+@keyframes ltIn { from { transform: rotate(var(--a0)); } to { transform: rotate(var(--a)); } }
+@keyframes ltSway { from { transform: rotate(var(--a)); } to { transform: rotate(calc(var(--a) + .8deg)); } }
+.lk-boat { animation: ltBoat 56s linear infinite; }
+.lk-boat-b { animation: ltBob 3.2s ease-in-out infinite alternate; transform-origin: 0 0; }
+@keyframes ltBoat { 0% { transform: translate(250px, 693px); opacity: 0; } 6% { opacity: 1; } 94% { opacity: 1; } 100% { transform: translate(760px, 697px); opacity: 0; } }
+@keyframes ltBob { from { transform: translateY(0) rotate(-1.5deg); } to { transform: translateY(2.5px) rotate(1.8deg); } }
+.fc-air { display: grid; justify-items: center; gap: 2px; }
+.fc-air .lk-tq { width: 224px; }
+.fc-wl small.fc-al { color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { .lk-tn, .lk-boat-b { animation: none; } .lk-boat { animation: none; transform: translate(520px, 695px); } }
+.lk-gw { display: grid; justify-items: center; gap: 10px; }
+.lk-gauge { position: relative; width: 300px; aspect-ratio: 1; filter: drop-shadow(0 14px 22px rgba(0,0,0,.5)); }
+.lk-gauge img, .lk-gauge svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.lk-gn { transform: rotate(var(--a)); animation: lgIn 1.8s cubic-bezier(.2,.8,.25,1.15) both, lgSway 5s ease-in-out 1.8s infinite alternate; }
+@keyframes lgIn { from { transform: rotate(-106deg); } to { transform: rotate(var(--a)); } }
+@keyframes lgSway { from { transform: rotate(var(--a)); } to { transform: rotate(calc(var(--a) + 1.2deg)); } }
+.lk-gst { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: center; text-align: center; padding: 8px 14px; border-radius: 12px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 2px var(--c); color: #e8f1f8; font-size: 14px; line-height: 1.35; max-width: 320px; }
+.lk-gst b { color: var(--c); }
+@media (prefers-reduced-motion: reduce) { .lk-gn { animation: none; } }
 .lk-inst-w { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 22px; }
 .lk .lk-verdict.v0 { box-shadow: inset 0 0 0 2px rgba(127,180,255,.6); color: #fff; }
 .lk-th { width: 84px; height: 218px; flex: none; }
@@ -478,6 +500,11 @@ html.intro-on body { overflow: hidden; }
   .lk-inst-t .lk-big { font-size: 34px; padding: 7px 10px 5px; }
   .lk-inst-w { gap: 8px 14px; }
   .lk-inst-w .lk-big { font-size: 36px; }
+  .lk-inst-w { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .lk-gauge { width: min(300px, 78vw); }
+  .lk-tq { width: min(300px, 78vw); }
+  .fc-air .lk-tq { width: 250px; }
+  .lk-gst { font-size: 15.5px; }
   .lk-st { width: 128px; height: 197px; }
   .fc-now { justify-content: center; }
   .lk-wd { width: 250px; height: 250px; }
@@ -2710,7 +2737,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
         j = { current: { temperature_2m: 4.2, apparent_temperature: 0.8, weather_code: 3, wind_speed_10m: 24, wind_gusts_10m: 43, wind_direction_10m: 315 }, daily: { time: ds, weather_code: [3, 61, 2, 0], temperature_2m_max: [5, 6, 4, 3], temperature_2m_min: [1, 2, -1, -3], wind_gusts_10m_max: [43, 38, 62, 20], precipitation_probability_max: [20, 75, 10, 0] } }; }
       const c = j.current, d = j.daily;
       const gw = (g) => g >= 60 ? "w2" : g >= 40 ? "w1" : "";
-      $("fcBody").innerHTML = `<div class="fc-now"><div class="fc-wind">${lkWind(c.wind_speed_10m, c.wind_gusts_10m)}<span class="fc-wl"><b data-noi18n>${Math.round(c.wind_speed_10m)} km/h · ${BF(c.wind_speed_10m)} Bf</b><small><span>lökés</span> <span data-noi18n>${Math.round(c.wind_gusts_10m)} km/h</span></small></span></div><span class="t">${Math.round(c.temperature_2m)}°</span><div><b style="font-size:18px">${WMO(c.weather_code)[0]} ${WMO(c.weather_code)[1]}</b><dl><dt>Hőérzet</dt><dd>${Math.round(c.apparent_temperature)}°</dd><dt>Szél</dt><dd>${Math.round(c.wind_speed_10m)} km/h, ${DIRS[Math.round(c.wind_direction_10m / 45) % 8]} <span class="fc-bf" data-noi18n>(${BF(c.wind_speed_10m)} Bf)</span></dd><dt>Széllökés</dt><dd class="${gw(c.wind_gusts_10m)}">${Math.round(c.wind_gusts_10m)} km/h <span class="fc-bf" data-noi18n>(${BF(c.wind_gusts_10m)} Bf)</span></dd></dl></div></div>
+      $("fcBody").innerHTML = `<div class="fc-now"><div class="fc-wind">${lkWind(c.wind_speed_10m, c.wind_gusts_10m)}<span class="fc-wl"><b data-noi18n>${Math.round(c.wind_speed_10m)} km/h · ${BF(c.wind_speed_10m)} Bf</b><small><span>lökés</span> <span data-noi18n>${Math.round(c.wind_gusts_10m)} km/h</span></small></span></div><div class="fc-air">${lkTemp("a", c.temperature_2m)}<span class="fc-wl"><b data-noi18n>${lkNum(c.temperature_2m, 1)} °C</b><small class="fc-al">levegő most</small></span></div><div><b style="font-size:18px">${WMO(c.weather_code)[0]} ${WMO(c.weather_code)[1]}</b><dl><dt>Hőérzet</dt><dd>${Math.round(c.apparent_temperature)}°</dd><dt>Szél</dt><dd>${Math.round(c.wind_speed_10m)} km/h, ${DIRS[Math.round(c.wind_direction_10m / 45) % 8]} <span class="fc-bf" data-noi18n>(${BF(c.wind_speed_10m)} Bf)</span></dd><dt>Széllökés</dt><dd class="${gw(c.wind_gusts_10m)}">${Math.round(c.wind_gusts_10m)} km/h <span class="fc-bf" data-noi18n>(${BF(c.wind_gusts_10m)} Bf)</span></dd></dl></div></div>
         <div class="fc-days">${d.time.map((t, i) => { const dt = pd(t); return `<div><b>${i === 0 ? "Ma" : HU_WD[dt.getDay()]}</b><span class="ic">${WMO(d.weather_code[i])[0]}</span><span>${Math.round(d.temperature_2m_min[i])}° / <b>${Math.round(d.temperature_2m_max[i])}°</b></span><span class="g ${gw(d.wind_gusts_10m_max[i])}">lökés ${Math.round(d.wind_gusts_10m_max[i])} km/h</span><span>eső ${d.precipitation_probability_max[i] ?? 0}%</span></div>`; }).join("")}</div>
         <small style="color:var(--ink-2)">40 km/h feletti lökéseknél első, 60 km/h felett másodfokú viharjelzés várható. Forrás: Open-Meteo.</small>${smp ? `<small style="color:#b07800;font-weight:800">Előnézet – példaadatok. Az élő oldalon az Open-Meteo friss előrejelzése látszik.</small>` : ""}`;
       $("fcUpd").textContent = "frissítve " + new Date().toTimeString().slice(0, 5);
@@ -2816,6 +2843,73 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       <rect x="45" y="244" width="80" height="14" rx="4" fill="url(#${p}br)" stroke="#6b5220" stroke-width=".7" filter="url(#${p}sh)"/>
       <text x="85.5" y="254.4" text-anchor="middle" font-size="7" font-weight="900" letter-spacing="1.6" fill="#fff3cf" opacity=".7">VÍZMÉRCE · dm</text><text x="85" y="254" text-anchor="middle" font-size="7" font-weight="900" letter-spacing="1.6" fill="#5c4718">VÍZMÉRCE · dm</text></svg>`;
   }
+  /* ===== HŐMÉRŐ-MŰSZEREK (2026-12-10) – Balázs mintája alapján a ChatGPT-vel rajzolt alapképek (img/muszer/levego.webp: −20…+55 °C, vizho.webp: 0…35 °C;
+     átlátszó háttér, mutató és szám nélkül). Élőben kerül rá: a mutató, a mért érték a kék kijelzőtáblán; a számlap Balatonja hullámzik
+     (a kép saját vize mozgó torzítással, a nád és a part kimaszkolva: *-viz.png). A skála szögei és sugarai a képeken lemérve (érték, fok, sugár). */
+  const LT_CFG = { a: {src:"img/muszer/levego.webp",mask:"img/muszer/levego-viz.png",cx:500.1,cy:514.0,lo:-20,hi:55,t:[[-20,-106.6,354.9],[-10,-83.5,342.9],[0,-58.1,321.4],[10,-30.2,292.7],[20,-0.2,285.5],[30,29.0,288.7],[40,58.1,315.0],[50,83.1,339.7],[55,104.8,350.9]]}, w: {src:"img/muszer/vizho.webp",mask:"img/muszer/vizho-viz.png",cx:500.7,cy:513.9,lo:0,hi:35,t:[[0,-112.0,350.9],[5,-94.6,342.1],[10,-64.2,315.0],[15,-32.7,291.9],[20,0.3,281.5],[25,32.4,291.1],[30,63.7,317.4],[35,94.5,343.7]]} };
+  function lkTemp(kind, v) {
+    const C = LT_CFG[kind], p = "lq" + (++lkUid) + "-", cx = C.cx, cy = C.cy;
+    const at = (x) => { const T = C.t; x = Math.max(T[0][0], Math.min(T[T.length - 1][0], x)); for (let i = 1; i < T.length; i++) if (x <= T[i][0]) { const a = T[i - 1], b = T[i], k = (x - a[0]) / (b[0] - a[0]); return [a[1] + k * (b[1] - a[1]), a[2] + k * (b[2] - a[2])]; } return T[T.length - 1].slice(1); };
+    const [ang, rad] = v == null ? [C.t[0][1], C.t[0][2]] : at(v), nl = rad - 14, nw = 9, tl = 40;
+    const val = v == null ? "–" : lkNum(v, 1) + " °C", fs = val.length > 7 ? 48 : 52;
+    return `<div class="lk-tq"><img src="${C.src}" alt="" width="1000" height="1000" decoding="async">
+      <svg viewBox="0 0 1000 1000" aria-hidden="true" data-noi18n>
+        <defs>
+          <mask id="${p}m" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><image href="${C.mask}" width="1000" height="1000"/></mask>
+          <filter id="${p}wv" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.06" numOctaves="2" seed="3" result="n"><animate attributeName="baseFrequency" dur="7s" values="0.012 0.06;0.016 0.075;0.012 0.06" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <linearGradient id="${p}nd" x1="0" x2="1"><stop offset="0" stop-color="#7a0e12"/><stop offset=".45" stop-color="#ff5a4e"/><stop offset=".55" stop-color="#d8261f"/><stop offset="1" stop-color="#5e0a0d"/></linearGradient>
+          <filter id="${p}sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="4" dy="7" stdDeviation="5" flood-color="#000" flood-opacity=".5"/></filter>
+          <clipPath id="${p}hb"><circle cx="${f1(cx)}" cy="${f1(cy)}" r="34"/></clipPath>
+          <mask id="${p}bm" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><image href="${C.mask}" width="1000" height="1000"/><rect x="150" y="380" width="700" height="283" fill="#fff"/></mask>
+        </defs>
+        <g mask="url(#${p}m)"><image href="${C.src}" width="1000" height="1000" filter="url(#${p}wv)"/></g>
+        <g mask="url(#${p}bm)"><g class="lk-boat" style="animation-delay:${kind === "a" ? -9 : -31}s"><g class="lk-boat-b"><image href="img/muszer/vitorlas.webp" x="-42" y="-90" width="84" height="92"/></g></g></g>
+        <g class="lk-tn" style="--a:${f1(ang)}deg;--a0:${f1(C.t[0][1])}deg;transform-origin:${f1(cx)}px ${f1(cy)}px">
+          <path d="M${f1(cx - nw)} ${f1(cy)} L${f1(cx - 1.6)} ${f1(cy - nl)} L${f1(cx + 1.6)} ${f1(cy - nl)} L${f1(cx + nw)} ${f1(cy)} L${f1(cx + 6)} ${f1(cy + tl)} L${f1(cx - 6)} ${f1(cy + tl)} Z" fill="url(#${p}nd)" stroke="#3d0608" stroke-width="2" filter="url(#${p}sh)"/>
+          <path d="M${f1(cx - 1)} ${f1(cy - nl + 8)} L${f1(cx + 1)} ${f1(cy - nl + 8)} L${f1(cx + 2.2)} ${f1(cy - 12)} L${f1(cx - 2.2)} ${f1(cy - 12)} Z" fill="#fff" opacity=".5"/>
+        </g>
+        <image href="${C.src}" width="1000" height="1000" clip-path="url(#${p}hb)" filter="url(#${p}sh)"/>
+        <text x="500" y="837" text-anchor="middle" dominant-baseline="central" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="${fs}" fill="#ffe7a3" stroke="#000" stroke-opacity=".35" stroke-width="1.5" paint-order="stroke">${val}</text>
+      </svg></div>`;
+  }
+  /* ===== VÍZÁLLÁS-MŰSZER (2026-12-10) – Balázs mintája alapján a ChatGPT-vel rajzolt alapkép (img/muszer/vizallas.webp: átlátszó háttér, mutató és szám nélkül).
+     Élő adatból kerül rá: a színskála a hivatalos szabályozási szintekkel, a mutató, a mért érték a krémszínű táblán, a minősítés a kék sávon,
+     a Balaton-átlag jele; a számlap vize hullámzik (a kép saját vize, mozgó torzítással). A skála szögei a képen lemérve (cm → fok).
+     Hivatalos szintek (siófoki vízmérce): szabályozási sáv 70–110 cm, téli üzemi maximum 110 cm, nyári szabályozási maximum 120 cm. */
+  const LG = {"cx": 496.4, "cy": 504.8, "hub": 51.0, "br": 401.1, "bw": 12.0, "nl": 368.4, "nw": 8.0, "face": 404.3, "wy": 580.5, "ws": 9, "px": 499.2, "py": 727.3, "pf": 82.9, "sx": 501.6, "sy": 838.1, "sw": 398.7, "sf": 35.1, "plate": [263.2, 654.7, 472.1, 141.9], "band": [287.9, 783.1, 427.4, 109.3]}, LG_T = [[0, -106.2], [10, -93.4], [20, -80.2], [30, -66], [40, -51], [50, -36], [60, -18], [70, 0.8], [80, 18.2], [90, 36.8], [100, 51.4], [110, 65.8], [120, 80.2], [130, 93.4], [140, 106.2]];
+  const LG_ST = (v) => v == null ? null : v < 70 ? ["#f0a33a", "Alacsony vízállás", "a szabályozási sáv (70–110 cm) alatt"] : v <= 110 ? ["#3fd17a", "Szabályozási sávban", "70–110 cm között"] : v <= 120 ? ["#ffc23a", "Magas vízállás", "a téli maximum (110 cm) felett"] : ["#ff4b3e", "Nagyon magas vízállás", "a nyári maximum (120 cm) felett"];
+  const lgAng = (x) => { x = Math.max(0, Math.min(140, x)); for (let i = 1; i < LG_T.length; i++) if (x <= LG_T[i][0]) { const [a, b] = [LG_T[i - 1], LG_T[i]]; return a[1] + (x - a[0]) / (b[0] - a[0]) * (b[1] - a[1]); } return LG_T[LG_T.length - 1][1]; };
+  function lkGauge(v, avg) {
+    const p = "lg" + (++lkUid) + "-", cx = LG.cx, cy = LG.cy, src = "img/muszer/vizallas.webp";
+    const pt = (x, r) => { const a = lgAng(x) * Math.PI / 180; return [cx + r * Math.sin(a), cy - r * Math.cos(a)]; };
+    const arc = (a, b, col) => { const s = pt(a, LG.br), e = pt(b, LG.br); return `<path d="M${f1(s[0])} ${f1(s[1])} A${LG.br} ${LG.br} 0 0 1 ${f1(e[0])} ${f1(e[1])}" fill="none" stroke="${col}" stroke-width="${LG.bw}"/>`; };
+    /* színskála: kék → (70) zöld → (110) sárga → (120) piros, a határokon rövid átmenettel */
+    let band = ""; const seg = (a, b, c1, c2, n) => { for (let i = 0; i < n; i++) { const x0 = a + (b - a) * i / n, x1 = a + (b - a) * (i + 1) / n, k = (i + .5) / n; band += arc(x0, x1 + .15, mix(c1, c2, k)); } };
+    const mix = (c1, c2, k) => { const h = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); const A = h(c1), B = h(c2); return "rgb(" + A.map((x, i) => Math.round(x + (B[i] - x) * k)).join(",") + ")"; };
+    seg(0, 64, "#1e6fe0", "#2f8cf0", 8); seg(64, 76, "#2f8cf0", "#38c65f", 6); seg(76, 106, "#38c65f", "#45d36a", 6); seg(106, 114, "#45d36a", "#ffcf2e", 6); seg(114, 117, "#ffcf2e", "#ffb02a", 3); seg(117, 123, "#ffb02a", "#f23a2e", 6); seg(123, 140, "#f23a2e", "#e0231c", 6);
+    const st = LG_ST(v), a = v == null ? lgAng(0) : lgAng(v), nl = LG.nl, nw = LG.nw, [px, py, pw, ph] = LG.plate, [bx, by, bwd, bh] = LG.band;
+    const am = avg == null ? "" : (() => { const o = pt(avg, LG.br + LG.bw / 2 + 2), i1 = pt(avg - 1.6, LG.br + LG.bw / 2 + 16), i2 = pt(avg + 1.6, LG.br + LG.bw / 2 + 16); return `<path d="M${f1(o[0])} ${f1(o[1])} L${f1(i1[0])} ${f1(i1[1])} L${f1(i2[0])} ${f1(i2[1])} Z" fill="#ffd36b" stroke="#5a3a08" stroke-width="1.5"/>`; })();
+    return `<div class="lk-gauge"><img src="${src}" alt="" width="1000" height="1000" decoding="async">
+      <svg viewBox="0 0 1000 1000" aria-hidden="true">
+        <defs>
+          <clipPath id="${p}wc" clip-rule="evenodd"><path clip-rule="evenodd" d="M${cx - LG.face} ${LG.wy} H${cx + LG.face} V${cy + LG.face} H${cx - LG.face} Z M${px} ${py} h${pw} v${ph} h${-pw} Z M${bx} ${by} h${bwd} v${bh} h${-bwd} Z"/></clipPath>
+          <clipPath id="${p}fc"><circle cx="${cx}" cy="${cy}" r="${LG.face - 6}"/></clipPath>
+          <clipPath id="${p}hb"><circle cx="${cx}" cy="${cy}" r="${LG.hub}"/></clipPath>
+          <filter id="${p}wv" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="0.010 0.045" numOctaves="2" seed="5" result="n"><animate attributeName="baseFrequency" dur="8s" values="0.010 0.045;0.013 0.058;0.010 0.045" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="${LG.ws}" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <linearGradient id="${p}nd" x1="0" x2="1"><stop offset="0" stop-color="#7a4d0c"/><stop offset=".42" stop-color="#ffe9a8"/><stop offset=".58" stop-color="#e9b84c"/><stop offset="1" stop-color="#6b420a"/></linearGradient>
+          <filter id="${p}sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="5" dy="8" stdDeviation="6" flood-color="#000" flood-opacity=".55"/></filter>
+        </defs>
+        <g clip-path="url(#${p}fc)"><g clip-path="url(#${p}wc)"><image href="${src}" width="1000" height="1000" filter="url(#${p}wv)"/></g></g>
+        ${band}${am}
+        <g class="lk-gn" style="--a:${f1(a)}deg;transform-origin:${cx}px ${cy}px">
+          <path d="M${cx - nw} ${cy} L${cx - 2} ${cy - nl} L${cx + 2} ${cy - nl} L${cx + nw} ${cy} L${cx + nw * .7} ${cy + nl * .2} L${cx - nw * .7} ${cy + nl * .2} Z" fill="url(#${p}nd)" stroke="#4a3006" stroke-width="2" filter="url(#${p}sh)"/>
+          <path d="M${cx - 1.5} ${cy - nl + 6} L${cx + 1.5} ${cy - nl + 6} L${cx + 2.5} ${cy - 10} L${cx - 2.5} ${cy - 10} Z" fill="#fff" opacity=".55"/>
+        </g>
+        <image href="${src}" width="1000" height="1000" clip-path="url(#${p}hb)" filter="url(#${p}sh)"/>
+        ${v == null ? "" : `<text data-noi18n x="${LG.px}" y="${LG.py}" text-anchor="middle" dominant-baseline="central" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="${LG.pf}" fill="#0b2342">${Math.round(v)}<tspan font-size="${f1(LG.pf * .55)}" dx="10">cm</tspan></text>`}
+        ${st ? `<circle cx="${f1(bx + 52)}" cy="${LG.sy}" r="16" fill="${st[0]}" stroke="#fff" stroke-width="3"/><text class="lg-fit" data-max="${f1(bwd - 110)}" x="${f1(LG.sx + 18)}" y="${LG.sy}" text-anchor="middle" dominant-baseline="central" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="${LG.sf}" fill="#fff">${st[1]}</text>` : ""}
+      </svg></div>${st ? `<span class="lk-gst" style="--c:${st[0]}"><b>${st[1]}</b> – <span>${st[2]}</span></span>` : ""}`;
+  }
   /* szélmérő óra: recézett krómgyűrű, kettős krómkeret 4 csavarral, csiszolt mélykék számlap, km/h-skála zöld / sárga (40 – I. fok) / piros (60 – II. fok) sávval, belső Beaufort-skála,
      elkeskenyedő mutató ellensúllyal és árnyékkal, krómkupak, üvegbúra csillanással; piros háromszög = széllökés */
   function lkWind(sp, gu) {
@@ -2856,6 +2950,8 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   const lkNum = (v, d) => { if (v == null || isNaN(v)) return "–"; try { return new Intl.NumberFormat(lkLang(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(v); } catch (e) { return String(v); } };
   const lkDate = (s) => { if (!s) return ""; try { const [y, m, d] = s.split("-").map(Number); return new Intl.DateTimeFormat(lkLang(), { year: "numeric", month: "long", day: "numeric" }).format(new Date(y, m - 1, d)); } catch (e) { return s; } };
   const lkSrc = (date, url, pre) => `<small class="lk-src">${pre || ""}${date ? `<span>Mérés ideje:</span> <span data-noi18n>${lkDate(date)}</span> · ` : ""}<span>Forrás:</span> <a href="${url}" target="_blank" rel="noopener"><span data-noi18n>${LK_OVF}</span> ↗</a>${lkData && lkData.sample ? ` · <b>Előnézet</b> – <span>a forrás aznapi mért értékei</span>` : ""}</small>`;
+  /* a műszer feliratai idegen nyelven hosszabbak lehetnek: ha a sávnál szélesebb, összenyomjuk a sáv szélességére */
+  function lgFit(root) { (root || document).querySelectorAll("text.lg-fit").forEach((e) => { e.removeAttribute("textLength"); try { const mx = +e.dataset.max; if (e.getComputedTextLength() > mx) { e.setAttribute("textLength", mx); e.setAttribute("lengthAdjust", "spacingAndGlyphs"); } } catch (x) {} }); }
   function lkRender() {
     const el = $("lkBody"), ob = $("fcObs"); if (!el) return;
     const j = lkData, L = j && j.lake && j.lake.st, M = j && j.met && j.met.siofok;
@@ -2868,10 +2964,12 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       const chg = s.chg == null ? "" : `<div class="lk-chg ${s.chg > 0 ? "up" : s.chg < 0 ? "dn" : ""}"><b data-noi18n>${s.chg > 0 ? "↑ +" : s.chg < 0 ? "↓ −" : "= "}${lkNum(Math.abs(s.chg), 0)} cm</b> <span>az elmúlt 24 órában (Siófok)</span></div>`;
       const ice = [["Siófok", s.ice], ["Tihany rév", t.ice]].filter((x) => x[1]);
       el.innerHTML = `<div class="lk-grid">
-        <div class="lk-tile"><span class="lk-lab">Vízhőmérséklet</span><div class="lk-inst lk-inst-t"><div class="lk-u">${lkThermo(s.wt)}${temp(s.wt, "Siófok")}</div><div class="lk-u">${lkThermo(t.wt)}${temp(t.wt, "Tihany rév")}</div></div>${s.wt != null || t.wt != null ? `<span class="lk-verdict ${LK_TZ(s.wt != null ? s.wt : t.wt)[1]}">${LK_TZ(s.wt != null ? s.wt : t.wt)[2]}</span>` : ""}<small>Reggeli mérés a parti mérőállomásokon.</small></div>
-        <div class="lk-tile"><span class="lk-lab">Vízállás</span><div class="lk-inst lk-inst-w">${lkStaff(s.lv, a.lv)}<div class="lk-row lk-col"><div class="lk-v"><b class="lk-big lk-lcd" data-noi18n>${lkNum(s.lv, 0)} cm</b><small>siófoki vízmérce</small></div>${a.lv == null ? "" : `<div class="lk-v"><b class="lk-mid lk-lcd" data-noi18n>${lkNum(a.lv, 0)} cm</b><small><span class="lk-dash" aria-hidden="true"></span><span>Balaton-átlag</span></small></div>`}${chg}</div></div><small>${at ? `<span>${at}</span> · ` : ""}<span>A vízmérce nullpontjához mért vízszint, nem a víz mélysége.</span></small></div>
+        <div class="lk-tile"><span class="lk-lab">Vízhőmérséklet</span><div class="lk-inst lk-inst-w"><div class="lk-gw">${lkTemp("w", s.wt != null ? s.wt : t.wt)}</div><div class="lk-row lk-col">${temp(s.wt, "Siófok")}${temp(t.wt, "Tihany rév")}</div></div>${s.wt != null || t.wt != null ? `<span class="lk-verdict ${LK_TZ(s.wt != null ? s.wt : t.wt)[1]}">${LK_TZ(s.wt != null ? s.wt : t.wt)[2]}</span>` : ""}<small>Reggeli mérés a parti mérőállomásokon.</small></div>
+        <div class="lk-tile"><span class="lk-lab">Vízállás</span><div class="lk-inst lk-inst-w"><div class="lk-gw">${lkGauge(s.lv, a.lv)}</div><div class="lk-row lk-col"><div class="lk-v"><b class="lk-big lk-lcd" data-noi18n>${lkNum(s.lv, 0)} cm</b><small>siófoki vízmérce</small></div>${a.lv == null ? "" : `<div class="lk-v"><b class="lk-mid lk-lcd" data-noi18n>${lkNum(a.lv, 0)} cm</b><small><span class="lk-dash" aria-hidden="true"></span><span>Balaton-átlag</span></small></div>`}${chg}</div></div><small>${at ? `<span>${at}</span> · ` : ""}<span>A vízmérce nullpontjához mért vízszint, nem a víz mélysége.</span></small></div>
         ${ice.length ? `<div class="lk-ice" role="note"><b>Jég a Balatonon</b><span>${ice.map((x) => `<span data-noi18n>${x[0]}</span>: <span>${LK_ICE[x[1]] || "jég"}</span>`).join(" · ")}</span><span>A jégre lépni életveszélyes!</span></div>` : ""}
       </div>${lkSrc(j.lake.date, LK_SRC)}`;
+      requestAnimationFrame(() => lgFit(el));
+      if (!el.__fit) { el.__fit = new MutationObserver(() => lgFit(el)); el.__fit.observe(el, { subtree: true, characterData: true }); }
     }
     if (!ob) return;
     if (!M) { ob.hidden = true; ob.innerHTML = ""; return; }

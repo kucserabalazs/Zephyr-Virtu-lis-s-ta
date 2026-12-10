@@ -2583,5 +2583,14 @@
  "Kellemes víz": "Pleasant water",
  "Meleg víz": "Warm water",
  "lökés": "gust",
- "A cím: {A}": "The address: {A}"
+ "A cím: {A}": "The address: {A}",
+ "levegő most": "air now",
+ "Alacsony vízállás": "Low water level",
+ "Szabályozási sávban": "Within range",
+ "Magas vízállás": "High water level",
+ "Nagyon magas vízállás": "Very high level",
+ "a szabályozási sáv ({#}–{#} cm) alatt": "below regulated range ({#}–{#} cm)",
+ "{#}–{#} cm között": "between {#}–{#} cm",
+ "a téli maximum ({#} cm) felett": "above winter maximum ({#} cm)",
+ "a nyári maximum ({#} cm) felett": "above summer maximum ({#} cm)"
 }

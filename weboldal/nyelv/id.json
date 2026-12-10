@@ -2581,5 +2581,14 @@
  "Kellemes víz": "Air nyaman",
  "Meleg víz": "Air hangat",
  "lökés": "embusan",
- "A cím: {A}": "Alamat: {A}"
+ "A cím: {A}": "Alamat: {A}",
+ "levegő most": "udara sekarang",
+ "Alacsony vízállás": "Air rendah",
+ "Szabályozási sávban": "Dalam rentang atur",
+ "Magas vízállás": "Air tinggi",
+ "Nagyon magas vízállás": "Air sangat tinggi",
+ "a szabályozási sáv ({#}–{#} cm) alatt": "di bawah rentang atur ({#}–{#} cm)",
+ "{#}–{#} cm között": "antara {#}–{#} cm",
+ "a téli maximum ({#} cm) felett": "di atas maksimum musim dingin ({#} cm)",
+ "a nyári maximum ({#} cm) felett": "di atas maksimum musim panas ({#} cm)"
 }

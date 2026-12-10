@@ -2581,5 +2581,14 @@
  "Kellemes víz": "Ilık ve hoş su",
  "Meleg víz": "Sıcak su",
  "lökés": "ani rüzgâr",
- "A cím: {A}": "Adres: {A}"
+ "A cím: {A}": "Adres: {A}",
+ "levegő most": "şu an hava",
+ "Alacsony vízállás": "Düşük su seviyesi",
+ "Szabályozási sávban": "Düzenleme bandında",
+ "Magas vízállás": "Yüksek su seviyesi",
+ "Nagyon magas vízállás": "Çok yüksek su seviyesi",
+ "a szabályozási sáv ({#}–{#} cm) alatt": "düzenleme bandının ({#}–{#} cm) altında",
+ "{#}–{#} cm között": "{#}–{#} cm arasında",
+ "a téli maximum ({#} cm) felett": "kış azami seviyesinin ({#} cm) üstünde",
+ "a nyári maximum ({#} cm) felett": "yaz azami seviyesinin ({#} cm) üstünde"
 }

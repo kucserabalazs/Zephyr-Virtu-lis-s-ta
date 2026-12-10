@@ -2583,5 +2583,14 @@
  "Kellemes víz": "Ugodna voda",
  "Meleg víz": "Topla voda",
  "lökés": "udar vjetra",
- "A cím: {A}": "Adresa je: {A}"
+ "A cím: {A}": "Adresa je: {A}",
+ "levegő most": "zrak sada",
+ "Alacsony vízállás": "Nizak vodostaj",
+ "Szabályozási sávban": "U regulacij. pojasu",
+ "Magas vízállás": "Visok vodostaj",
+ "Nagyon magas vízállás": "Vrlo visok vodostaj",
+ "a szabályozási sáv ({#}–{#} cm) alatt": "ispod regulacij. pojasa ({#}–{#} cm)",
+ "{#}–{#} cm között": "između {#} i {#} cm",
+ "a téli maximum ({#} cm) felett": "iznad zimskog maks. ({#} cm)",
+ "a nyári maximum ({#} cm) felett": "iznad ljetnog maks. ({#} cm)"
 }

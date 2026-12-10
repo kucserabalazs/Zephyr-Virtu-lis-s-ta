@@ -2581,5 +2581,14 @@
  "Kellemes víz": "水温舒适",
  "Meleg víz": "水温温暖",
  "lökés": "阵风",
- "A cím: {A}": "地址:{A}"
+ "A cím: {A}": "地址:{A}",
+ "levegő most": "当前气温",
+ "Alacsony vízállás": "水位偏低",
+ "Szabályozási sávban": "在调控范围内",
+ "Magas vízállás": "水位偏高",
+ "Nagyon magas vízállás": "水位过高",
+ "a szabályozási sáv ({#}–{#} cm) alatt": "低于调控范围({#}–{#} 厘米)",
+ "{#}–{#} cm között": "介于 {#}–{#} 厘米之间",
+ "a téli maximum ({#} cm) felett": "高于冬季最高水位({#} 厘米)",
+ "a nyári maximum ({#} cm) felett": "高于夏季最高水位({#} 厘米)"
 }

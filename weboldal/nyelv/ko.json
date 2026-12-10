@@ -2581,5 +2581,14 @@
  "Kellemes víz": "쾌적한 물",
  "Meleg víz": "따뜻한 물",
  "lökés": "돌풍",
- "A cím: {A}": "주소: {A}"
+ "A cím: {A}": "주소: {A}",
+ "levegő most": "현재 기온",
+ "Alacsony vízállás": "낮은 수위",
+ "Szabályozási sávban": "관리 범위 내",
+ "Magas vízállás": "높은 수위",
+ "Nagyon magas vízállás": "매우 높은 수위",
+ "a szabályozási sáv ({#}–{#} cm) alatt": "관리 범위({#}–{#} cm) 미만",
+ "{#}–{#} cm között": "{#}–{#} cm 사이",
+ "a téli maximum ({#} cm) felett": "겨울 최고 수위({#} cm) 초과",
+ "a nyári maximum ({#} cm) felett": "여름 최고 수위({#} cm) 초과"
 }

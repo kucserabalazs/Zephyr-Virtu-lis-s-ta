@@ -2583,5 +2583,14 @@
  "Kellemes víz": "Apă plăcută",
  "Meleg víz": "Apă caldă",
  "lökés": "rafală",
- "A cím: {A}": "Adresa: {A}"
+ "A cím: {A}": "Adresa: {A}",
+ "levegő most": "aer acum",
+ "Alacsony vízállás": "Nivel scăzut",
+ "Szabályozási sávban": "În banda de reglare",
+ "Magas vízállás": "Nivel ridicat",
+ "Nagyon magas vízállás": "Nivel foarte ridicat",
+ "a szabályozási sáv ({#}–{#} cm) alatt": "sub banda de reglare ({#}–{#} cm)",
+ "{#}–{#} cm között": "între {#}–{#} cm",
+ "a téli maximum ({#} cm) felett": "peste maxima de iarnă ({#} cm)",
+ "a nyári maximum ({#} cm) felett": "peste maxima de vară ({#} cm)"
 }

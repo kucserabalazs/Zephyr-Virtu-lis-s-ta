@@ -2583,5 +2583,14 @@
  "Kellemes víz": "Príjemná voda",
  "Meleg víz": "Teplá voda",
  "lökés": "nárazy",
- "A cím: {A}": "Adresa: {A}"
+ "A cím: {A}": "Adresa: {A}",
+ "levegő most": "vzduch teraz",
+ "Alacsony vízállás": "Nízky vodný stav",
+ "Szabályozási sávban": "V regulačnom pásme",
+ "Magas vízállás": "Vysoký vodný stav",
+ "Nagyon magas vízállás": "Veľmi vysoký stav",
+ "a szabályozási sáv ({#}–{#} cm) alatt": "pod reguláciou ({#}–{#} cm)",
+ "{#}–{#} cm között": "medzi {#}–{#} cm",
+ "a téli maximum ({#} cm) felett": "nad zimným max. ({#} cm)",
+ "a nyári maximum ({#} cm) felett": "nad letným max. ({#} cm)"
 }

@@ -2581,5 +2581,14 @@
  "Kellemes víz": "Nước dễ chịu",
  "Meleg víz": "Nước ấm",
  "lökés": "gió giật",
- "A cím: {A}": "Địa chỉ: {A}"
+ "A cím: {A}": "Địa chỉ: {A}",
+ "levegő most": "Không khí hiện tại",
+ "Alacsony vízállás": "Mực nước thấp",
+ "Szabályozási sávban": "Trong dải điều tiết",
+ "Magas vízállás": "Mực nước cao",
+ "Nagyon magas vízállás": "Mực nước rất cao",
+ "a szabályozási sáv ({#}–{#} cm) alatt": "dưới dải điều tiết ({#}–{#} cm)",
+ "{#}–{#} cm között": "trong khoảng {#}–{#} cm",
+ "a téli maximum ({#} cm) felett": "trên mức tối đa mùa đông ({#} cm)",
+ "a nyári maximum ({#} cm) felett": "trên mức tối đa mùa hè ({#} cm)"
 }
