@@ -984,6 +984,10 @@ body { background-image: var(--grain); }
 .ev-more-src span { display: flex; flex-wrap: wrap; gap: 8px; }
 .ev-more-src a { padding: 7px 11px; border-radius: 999px; background: #fff; border: 1.5px solid var(--line); font: 700 13px/1 var(--body); color: var(--ink-2); text-decoration: none; }
 .ev-more-src a:hover { border-color: var(--rope); color: var(--sea); }
+.ev-submit-row { text-align: center; margin-top: 16px; }
+.ev-submit-link { all: unset; cursor: pointer; font: 600 13.5px/1.4 var(--body); color: var(--ink-2); }
+.ev-submit-link u { color: var(--sea); font-weight: 800; text-decoration-color: var(--rope); }
+.ev-submit-link:hover u { text-decoration-color: var(--sea); }
 @media (max-width: 700px) {
   .ev-filters { padding: 10px; border-radius: 14px; }
   .ev-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
@@ -2303,6 +2307,14 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
   <div class="evp-body"><div class="ev-bar" id="evBar"></div><div id="evList" aria-live="polite"></div></div>
 </div>
 
+<div class="zfb" id="evSub" hidden role="dialog" aria-modal="true" aria-label="Program beküldése">
+  <div class="zfb-bg" data-evsub-close="1"></div>
+  <div class="zfb-card" style="width:min(680px, calc(100vw - 32px))">
+    <header class="zfb-hd"><div class="zfb-logo"><b>ZEPHYR</b><span>Program beküldése</span></div><button type="button" class="zfb-x" data-evsub-close="1" aria-label="Bezárás" style="margin-left:auto">×</button></header>
+    <div class="zfb-body" id="evSubBody"></div>
+  </div>
+</div>
+
 <div class="rope" aria-hidden="true"></div>
 
 <!-- ============ LÁTNIVALÓK ============ -->
@@ -3366,8 +3378,62 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       <a href="https://www.programturizmus.hu/ajanlat-zamardi-nyari-programok-fesztivalok.html" target="_blank" rel="noopener">Zamárdi – Programturizmus ↗</a>
       <a href="https://www.programturizmus.hu/taj-balaton.html" target="_blank" rel="noopener">Balaton – eseménynaptár ↗</a>
       <a href="https://welovebalaton.hu/" target="_blank" rel="noopener">We Love Balaton ↗</a>
-      <a href="https://bahart.hu/" target="_blank" rel="noopener">Balatoni hajózás (BAHART) ↗</a></span></div>`;
+      <a href="https://bahart.hu/" target="_blank" rel="noopener">Balatoni hajózás (BAHART) ↗</a></span></div>
+      <div class="ev-submit-row"><button type="button" class="ev-submit-link" id="evSubOpen">Helyi programszervező vagy? <u>Küldd be a programodat</u> →</button></div>`;
   }
+
+  /* --------------------------------------------------- Program beküldése (helyi szervezőknek, jóváhagyás után jelenik meg) */
+  const EVSUB_CATS = EVC;   /* ugyanaz a 7 kategória, mint a szűrőknél */
+  function evSubForm(err, vals) {
+    vals = vals || {};
+    const v = (k) => esc(vals[k] || "");
+    const f = (k, label, opt) => { opt = opt || {}; return `<label class="zfb-f${opt.wide ? " wide" : ""}"><span>${label}${opt.req ? " *" : ""}</span><input name="${k}" type="${opt.type || "text"}" value="${v(k)}" ${opt.attrs || ""}>${opt.help ? `<small>${opt.help}</small>` : ""}</label>`; };
+    return `<p style="margin:0 0 16px;font:600 14px/1.5 Manrope, sans-serif;color:#4a5660">Küldd be a Zamárdi környéki programodat – jóváhagyás után azonnal megjelenik a vendégeink programajánlójában. Az elérhetőséged csak a jóváhagyáshoz kell, a weboldalon nem jelenik meg.</p>
+      ${err ? `<p class="zfb-err" role="alert" style="margin-bottom:14px">${esc(err)}</p>` : ""}
+      <form id="evSubF" novalidate>
+        <input class="zfb-hp" name="web" tabindex="-1" autocomplete="off">
+        <div class="zfb-grid">
+          ${f("title", "A program neve", { wide: true, req: true, attrs: 'maxlength="140"' })}
+          ${f("from", "Kezdés", { type: "date", req: true })}
+          ${f("to", "Vége (ha több napos)", { type: "date" })}
+          ${f("time", "Időpont", { attrs: 'placeholder="pl. 19:00"' })}
+          <label class="zfb-f"><span>Kategória</span><select name="cat">${Object.entries(EVSUB_CATS).map(([k, l]) => `<option value="${k}" ${vals.cat === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
+          ${f("place", "Helyszín", { req: true, attrs: 'placeholder="pl. Zamárdi Szabadstrand"' })}
+          ${f("town", "Település", { attrs: 'placeholder="Zamárdi"' })}
+          ${f("price", "Belépő", { attrs: 'placeholder="pl. ingyenes, 2500 Ft"' })}
+          ${f("url", "A program saját oldala", { wide: true, type: "url", attrs: 'placeholder="https://…"' })}
+          <label class="zfb-f wide"><span>Rövid leírás</span><textarea name="desc" rows="3" maxlength="1000" placeholder="Pár mondat a programról">${v("desc")}</textarea></label>
+        </div>
+        <div class="zfb-grid" style="margin-top:14px;padding-top:14px;border-top:2px dashed var(--line)">
+          ${f("who", "A neved", { req: true })}
+          ${f("email", "E-mail-címed", { type: "email", req: true })}
+          ${f("phone", "Telefonszámod (nem kötelező)")}
+        </div>
+        <label class="zfb-acc"><input type="checkbox" name="ok" ${vals.ok ? "checked" : ""}> <span>A program adatait (cím, időpont, helyszín, leírás, link) a jóváhagyásod után megjelenítheted a weboldalon.</span></label>
+        <div class="row" style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap"><button type="submit" class="zfb-btn">Beküldés</button><button type="button" class="zfb-btn ghost" data-evsub-close="1">Mégsem</button></div>
+      </form>`;
+  }
+  function evSubOpen() {
+    const el = $("evSub"); el.hidden = false; requestAnimationFrame(() => el.classList.add("on")); document.documentElement.classList.add("zfb-lock");
+    $("evSubBody").innerHTML = evSubForm(); el.querySelector('[name="title"]').focus();
+  }
+  function evSubClose() { const el = $("evSub"); if (el.hidden) return; el.classList.remove("on"); document.documentElement.classList.remove("zfb-lock"); setTimeout(() => { el.hidden = true; }, 260); }
+  document.addEventListener("click", (e) => { if (e.target.closest("#evSubOpen")) return evSubOpen(); if (e.target.closest("[data-evsub-close]")) evSubClose(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("evSub").hidden) evSubClose(); });
+  $("evSubBody").addEventListener("submit", async (e) => {
+    if (e.target.id !== "evSubF") return; e.preventDefault();
+    const fd = new FormData(e.target), vals = Object.fromEntries(fd.entries()); vals.ok = fd.has("ok") ? 1 : 0;
+    const btn = e.target.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = "Küldés…";
+    try {
+      if (PREVIEW) { await new Promise((r) => setTimeout(r, 500)); throw { demo: true }; }
+      const r = await fetch((window.ZEPHYR_API || "") + "?r=ev_submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(vals) });
+      const j = await r.json(); if (!r.ok || !j.ok) throw new Error(j.message || "Ismeretlen hiba.");
+      $("evSubBody").innerHTML = `<div class="ev-empty"><svg><use href="#i-cal"/></svg><b>Köszönjük a beküldést!</b><span>A program jóváhagyás után megjelenik a programajánlóban.</span></div><div class="row" style="display:flex;justify-content:center;margin-top:10px"><button type="button" class="zfb-btn ghost" data-evsub-close="1">Bezárás</button></div>`;
+    } catch (err) {
+      if (err && err.demo) { $("evSubBody").innerHTML = `<div class="ev-empty"><svg><use href="#i-cal"/></svg><b>Bemutató módban a beküldés nem megy el.</b><span>Élesben innen jóváhagyásra megy a tulajdonoshoz, és utána jelenik meg itt.</span></div><div class="row" style="display:flex;justify-content:center;margin-top:10px"><button type="button" class="zfb-btn ghost" data-evsub-close="1">Bezárás</button></div>`; return; }
+      $("evSubBody").innerHTML = evSubForm(err.message || "A beküldés nem sikerült. Próbáld meg később.", vals);
+    }
+  });
   $("evBar").addEventListener("click", (e) => {
     const c = e.target.closest("[data-cat]"); if (c) { evCat = c.dataset.cat; return renderEvents(); }
     const zb = e.target.closest("[data-zone]"); if (zb) { EQ.zone = zb.dataset.zone; return renderEvents(); }
