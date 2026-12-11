@@ -10,6 +10,7 @@
  *   admin app (admin/): waste · waste_save · remind_test   ·   naptár: teendok_ical (key) – hulladék + vendégérkezés emlékeztetővel
  *   játék:   jatekos_regisztracio · jatekos_belepes · jatekos_ellenorzes · jatekos_adat · jatekos_mentes · jatekos_kilepes (Balaton Sailing VR fiók)
  *   programajánló: events (nyilvános) · events_all · events_save · ev_feeds_save · ev_import (admin) – források: iCal, RSS (eseménydátummal), WordPress „The Events Calendar” JSON
+ *                  + programlistás weboldal (oldal-leolvasó, programok.php) · ev_submit (nyilvános beküldés) · ev_pending_decide · ev_feed_test (admin)
  */
 
 date_default_timezone_set('Europe/Budapest');
@@ -155,6 +156,10 @@ function db_load() {
         $ic = is_array($db['settings']['ical']) ? $db['settings']['ical'] : array();
         foreach (default_ical() as $apt => $feeds) { foreach ($feeds as $src => $url) { if (empty($ic[$apt][$src])) { $ic[$apt][$src] = $url; } } }
         $db['settings']['ical'] = $ic; $db['settings']['last_sync'] = 0; $db['settings']['mig_ical1'] = 1;
+    }
+    if (empty($db['settings']['mig_evfeeds1'])) {   /* egyszeri (2026-12-11): a programajánló alap forrásai, ha még egy sincs megadva */
+        if (empty($db['settings']['ev_feeds'])) { $db['settings']['ev_feeds'] = default_ev_feeds(); }
+        $db['settings']['mig_evfeeds1'] = 1;
     }
     if (empty($db['settings']['mig_otp'])) {   /* egyszeri: OTP SZÉP szerződésszám beírása, ha még üres */
         if (empty($db['settings']['szep_otp'])) { $db['settings']['szep_otp'] = 'SZK/2022/002754'; }
@@ -461,8 +466,13 @@ function ev_import_feed(&$db, &$feed) {
     $t = ltrim($body);
     if (strpos($t, 'BEGIN:VCALENDAR') !== false) { $items = ev_parse_ics($t); $fmt = 'iCal'; }
     elseif ($t[0] === '{' && ($j = json_decode($t, true)) && isset($j['events'])) { $items = ev_parse_tribe($j); $fmt = 'WordPress-eseménynaptár'; }
-    elseif ($t[0] === '<') { $items = ev_parse_rss($t); $fmt = 'RSS'; }
-    else { $feed['ok'] = 0; $feed['msg'] = 'Ismeretlen formátum (iCal, RSS vagy WordPress-eseménynaptár kell).'; return; }
+    elseif ($t[0] === '<' && !ev_is_html($t)) { $items = ev_parse_rss($t); $fmt = 'RSS'; }
+    elseif (ev_is_html($t)) {   /* sima weboldal: oldal-leolvasó (programok.php) – csak tényadat, leírás és kép nélkül */
+        list($items, $fmt) = ev_parse_html($t, $feed['url']);
+        if (strpos($fmt, '→') === false) { foreach ($items as $i => $x) { unset($items[$i]['desc'], $items[$i]['img']); } }
+        if (!$items) { $feed['ok'] = 0; $feed['msg'] = $fmt . ': nem találtam rajta programot. Próbáld a település programlista-oldalát megadni.'; return; }
+    }
+    else { $feed['ok'] = 0; $feed['msg'] = 'Ismeretlen formátum (iCal, RSS, WordPress-eseménynaptár vagy programlistás weboldal kell).'; return; }
     $today = today(); $max = add_days($today, 400); $url = ev_url_fn();
     $keys = array(); foreach ($db['events'] as $i => $e) { $keys[ev_key($e)] = $i; }
     $seen = array(); $add = 0; $upd = 0; $dup = 0;
@@ -1473,6 +1483,8 @@ require_once __DIR__ . '/vendegkezeles.php';
 require_once __DIR__ . '/foglalasom.php';
 /* A Balaton adatai és Siófok mért időjárása a kezdőoldal Biztonság részéhez (OVF – hydroinfo.hu) – 2026-12-10 */
 require_once __DIR__ . '/balaton.php';
+/* Programajánló-bővítés: oldal-leolvasó (gépi lista nélküli programoldalakhoz) + program-beküldés jóváhagyással – 2026-12-11 */
+require_once __DIR__ . '/programok.php';
 
 /* ================================================================ útvonalak */
 if (defined('ZB_TEST')) { return; }   /* tesztek: csak a függvények kellenek (api/teszt/ical-teszt.php) */
@@ -2014,7 +2026,7 @@ case 'events_all':
     $db = db_load(); require_admin($db);
     $list = isset($db['events']) ? $db['events'] : array();
     usort($list, function ($a, $b) { return strcmp($a['from'] . $a['time'], $b['from'] . $b['time']); });
-    out(array('today' => today(), 'events' => $list, 'feeds' => isset($db['settings']['ev_feeds']) ? $db['settings']['ev_feeds'] : array(), 'updated' => isset($db['ev_sync']) ? $db['ev_sync'] : ''));
+    out(array('today' => today(), 'events' => $list, 'feeds' => isset($db['settings']['ev_feeds']) ? $db['settings']['ev_feeds'] : array(), 'pending' => isset($db['ev_pending']) ? array_values($db['ev_pending']) : array(), 'updated' => isset($db['ev_sync']) ? $db['ev_sync'] : ''));
 
 case 'nav':   /* a VR-ben a tulajdonos által igazított útjelző-helyek (mindenkinek) – nyilvános, csak koordináták */
     $db = db_load(); out(array('nav' => isset($db['nav']) && is_array($db['nav']) && $db['nav'] ? $db['nav'] : new stdClass(), 'nav2d' => isset($db['nav2d']) && is_array($db['nav2d']) && $db['nav2d'] ? $db['nav2d'] : new stdClass(), 'names' => isset($db['navnames']) && is_array($db['navnames']) && $db['navnames'] ? $db['navnames'] : new stdClass(), 'views' => isset($db['navviews']) && is_array($db['navviews']) && $db['navviews'] ? $db['navviews'] : new stdClass(), 'start' => isset($db['navstart']) && is_string($db['navstart']) ? $db['navstart'] : '', 'marks' => isset($db['navmarks']) && is_array($db['navmarks']) && $db['navmarks'] ? $db['navmarks'] : new stdClass(), 'del' => isset($db['navdel']) && is_array($db['navdel']) && $db['navdel'] ? $db['navdel'] : new stdClass(), 'add' => isset($db['navadd']) && is_array($db['navadd']) && $db['navadd'] ? $db['navadd'] : new stdClass()));
@@ -2106,6 +2118,51 @@ case 'ev_feeds_save':   /* programforrások (iCal / RSS / WordPress-eseménynapt
     $db['events'] = array_values(array_filter((array) $db['events'], function ($e) use ($ids) { return empty($e['feed']) || in_array($e['feed'], $ids, true) || !empty($e['man']); }));   /* törölt forrás programjai is törlődnek */
     $db['settings']['ev_feeds'] = $out; db_save($db);
     out(array('ok' => true, 'message' => count($out) . ' programforrás elmentve.', 'feeds' => $out));
+
+case 'ev_feed_test':   /* tulajdonos: egy forrás kipróbálása mentés nélkül – mit talál rajta a rendszer */
+    if ($method !== 'POST') { fail('POST kell.', 405); }
+    $db = db_load(); require_admin($db); $url = ev_url_fn(); $u = $url(isset($P['url']) ? $P['url'] : '');
+    if (!preg_match('#^https?://#i', $u)) { fail('Adj meg egy https:// kezdetű linket.'); }
+    $tdb = array('events' => array(), 'settings' => $db['settings']); $tf = array('id' => 'proba', 'name' => 'Próba', 'url' => $u, 'town' => clean(isset($P['town']) ? $P['town'] : '', 60), 'cat' => 'egyeb');
+    ev_import_feed($tdb, $tf);
+    $list = $tdb['events']; usort($list, function ($a, $b) { return strcmp($a['from'] . $a['time'], $b['from'] . $b['time']); });
+    out(array('ok' => !empty($tf['ok']), 'message' => $tf['msg'], 'count' => count($list), 'sample' => array_slice(array_map(function ($e) { return array('title' => $e['title'], 'from' => $e['from'], 'to' => $e['to'], 'time' => $e['time'], 'town' => $e['town'], 'url' => $e['url']); }, $list), 0, 12)));
+
+case 'ev_submit':   /* nyilvános: helyi szervező beküldi a programját – csak jóváhagyás után jelenik meg */
+    if ($method !== 'POST') { fail('POST kell.', 405); }
+    if (!empty($P['web'])) { out(array('ok' => true, 'message' => 'Köszönjük, megkaptuk.')); }   /* csapda a gépi kéretlen beküldőknek */
+    $db = db_load();
+    if (!rate_hit($db, 'evsub', 5, 3600)) { db_save($db); fail('Túl sok beküldés rövid idő alatt. Kérjük, próbáld később.', 429); }
+    $e = ev_submit_clean($P);
+    if (!isset($db['ev_pending']) || !is_array($db['ev_pending'])) { $db['ev_pending'] = array(); }
+    if (count($db['ev_pending']) >= 200) { fail('Most nem tudunk több beküldést fogadni. Kérjük, írj nekünk e-mailt.'); }
+    $e['id'] = bin2hex(random_bytes(6)); $e['sent'] = date('Y-m-d H:i');
+    $db['ev_pending'][] = $e; db_save($db);
+    $s = $db['settings'];
+    send_mail($s, $s['notify_email'], 'Új programbeküldés jóváhagyásra – ' . $e['title'],
+        "Új programot küldtek be a weboldalon. Az admin Programok részén tudod jóváhagyni vagy elutasítani.\n\n"
+        . "Program: " . $e['title'] . "\nIdőpont: " . $e['from'] . ($e['to'] ? ' – ' . $e['to'] : '') . ($e['time'] ? ', ' . $e['time'] : '') . "\nHelyszín: " . trim($e['place'] . ($e['town'] ? ', ' . $e['town'] : ''), ', ')
+        . ($e['url'] ? "\nLink: " . $e['url'] : '') . ($e['price'] ? "\nBelépő: " . $e['price'] : '') . ($e['desc'] ? "\n\nLeírás:\n" . $e['desc'] : '')
+        . "\n\nBeküldő: " . $e['who'] . ', ' . $e['email'] . ($e['phone'] ? ', ' . $e['phone'] : '') . "\n");
+    out(array('ok' => true, 'message' => 'Köszönjük! A programot megkaptuk, jóváhagyás után megjelenik a programajánlóban.'));
+
+case 'ev_pending_decide':   /* tulajdonos: beküldött program jóváhagyása (bekerül a programok közé) vagy elutasítása – a beküldő adatai törlődnek */
+    if ($method !== 'POST') { fail('POST kell.', 405); }
+    $db = db_load(); require_admin($db); $id = isset($P['id']) ? (string) $P['id'] : ''; $ok = !empty($P['approve']); $hit = null;
+    foreach ((array) (isset($db['ev_pending']) ? $db['ev_pending'] : array()) as $i => $e) { if ($e['id'] === $id) { $hit = $e; unset($db['ev_pending'][$i]); break; } }
+    if (!$hit) { fail('Ez a beküldés már nincs meg.', 404); }
+    $db['ev_pending'] = array_values($db['ev_pending']);
+    if ($ok) {
+        if (isset($P['edit']) && is_array($P['edit'])) { foreach (array('title', 'from', 'to', 'time', 'place', 'town', 'cat', 'url', 'price', 'desc') as $k) { if (isset($P['edit'][$k])) { $hit[$k] = $P['edit'][$k]; } } }
+        unset($hit['who'], $hit['email'], $hit['phone'], $hit['sent']);
+        $txt = $hit['title'] . ' ' . $hit['desc'] . ' ' . $hit['place'];
+        $n = ev_clean(array_merge($hit, ev_flags($txt, $hit['price']), array('id' => '', 'src' => 'Beküldött program', 'checked' => today())), ev_url_fn());
+        if (!valid_date($n['from'])) { fail('Hibás kezdő dátum.'); }
+        $db['events'][] = $n;
+    }
+    db_save($db);
+    $list = $db['events']; usort($list, function ($a, $b) { return strcmp($a['from'] . $a['time'], $b['from'] . $b['time']); });
+    out(array('ok' => true, 'message' => $ok ? 'Jóváhagyva – megjelent a programajánlóban.' : 'Elutasítva, a beküldés törölve.', 'events' => $list, 'pending' => $db['ev_pending']));
 
 case 'ev_import':   /* „Frissítés most” a tulajdonosi felületről */
     if ($method !== 'POST') { fail('POST kell.', 405); }

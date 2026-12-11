@@ -968,7 +968,7 @@ button.uzus { cursor: pointer; } .uzus > span { flex: 1; min-width: 0; } .uzus b
     if (!A.day) A.day = d.today;
     if (!A.month) A.month = d.today.slice(0, 7);
   }
-  async function loadEvents() { const j = await api("events_all"); A.events = j.events; A.feeds = j.feeds || []; A.evUpd = j.updated || ""; }
+  async function loadEvents() { const j = await api("events_all"); A.events = j.events; A.feeds = j.feeds || []; A.evUpd = j.updated || ""; A.pending = j.pending || []; }
 
   /* ---------- bemutató mód (a weboldal előnézetéhez, szerver nélkül) ---------- */
   const Demo = (() => {
@@ -1148,7 +1148,9 @@ button.uzus { cursor: pointer; } .uzus > span { flex: 1; min-width: 0; } .uzus b
         case "waste": return wp();
         case "waste_sync": return { ok: true, message: "Bemutató módban nincs letöltés.", ...wp() };
         case "waste_save": D.waste = b.types.map((t, i) => ({ ...t, id: t.id || "w" + Date.now() + i, dates: t.dates || [], skip: t.skip || [], active: t.active ? 1 : 0 })); return { ok: true, message: "Hulladéknaptár elmentve (bemutató).", ...wp() };
-        case "events_all": return { events: D.events };
+        case "events_all": if (!D.evPending) D.evPending = [{ id: "p1", title: "Nyárbúcsúztató borest (bemutató beküldés)", from: addD(D.today, 20), to: "", time: "18:00", place: "Zamárdi, Kertmozi", town: "Zamárdi", cat: "gasztro", url: "https://pelda.hu/borest", price: "Ingyenes", desc: "Helyi borászok kóstolója élőzenével.", who: "Minta Szervező", email: "szervezo@example.com", phone: "", sent: D.today + " 10:12" }]; return { events: D.events, feeds: D.feeds || [], pending: D.evPending };
+        case "ev_pending_decide": { const p = (D.evPending || []).find((x) => x.id === b.id); D.evPending = (D.evPending || []).filter((x) => x.id !== b.id); if (p && b.approve) { const { who, email, phone, sent, ...ev } = p; D.events.push({ ...ev, id: "e" + Date.now(), src: "Beküldött program", checked: D.today }); } return { ok: true, message: b.approve ? "Jóváhagyva (bemutató)." : "Elutasítva (bemutató).", events: D.events, pending: D.evPending }; }
+        case "ev_feed_test": return { ok: true, message: "Bemutató módban a forrás nem tölthető le – élesben itt látod, hány programot talál rajta a rendszer.", count: 0, sample: [] };
         case "events_save": D.events = b.events; return { ok: true, message: D.events.length + " program elmentve (bemutató).", events: D.events };
         case "ev_feeds_save": D.feeds = (b.feeds || []).map((f, i) => ({ ...f, id: f.id || "f" + Date.now() + i })); return { ok: true, message: D.feeds.length + " programforrás elmentve (bemutató).", feeds: D.feeds };
         case "ev_import": return { ok: true, message: "Bemutató módban a források nem frissülnek.", feeds: D.feeds || [], events: D.events, updated: "" };
@@ -2725,19 +2727,35 @@ button.uzus { cursor: pointer; } .uzus > span { flex: 1; min-width: 0; } .uzus b
       ${e.src || e.checked ? `<div class="l2"><span>${e.src ? "Forrás: " + esc(e.src) : ""}</span>${e.checked ? `<span>ellenőrizve: ${esc(e.checked)}</span>` : ""}${e.man ? `<span>kézzel javítva</span>` : ""}</div>` : ""}</div></div>`;
     m.innerHTML = `<h2 class="vt">Programok <small>a kezdőoldal „Rendezvények” részén jelennek meg</small></h2>
       <button class="btn gold" id="evNew">${ico("plus")}Új program</button>
+      ${(A.pending || []).length ? `<h3 class="st">Beküldött programok – jóváhagyásra vár <span class="n">${A.pending.length}</span></h3>
+      <div class="stack">${A.pending.map((p) => `<div class="card" style="border-left:4px solid #c9a25a">
+        <div class="l1" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:1.05em">${esc(p.title)}</b><span class="tag pending">${esc(CATS[p.cat] || "Egyéb")}</span></div>
+        <div class="sm" style="margin-top:4px"><b>${esc(huS(p.from))}${p.to ? " – " + esc(huS(p.to)) : ""}</b>${p.time ? " · " + esc(p.time) : ""} · ${esc([p.place, p.town && !(p.place || "").includes(p.town) ? p.town : ""].filter(Boolean).join(", "))}${p.price ? " · " + esc(p.price) : ""}</div>
+        ${p.url ? `<div class="xs" style="word-break:break-all;margin-top:4px"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url)}</a></div>` : ""}
+        ${p.desc ? `<p class="sm" style="margin:8px 0 0;white-space:pre-line">${esc(p.desc)}</p>` : ""}
+        <div class="mut xs" style="margin-top:8px">Beküldte: ${esc(p.who)} · <a href="mailto:${esc(p.email)}">${esc(p.email)}</a>${p.phone ? " · " + esc(p.phone) : ""} · ${esc(p.sent || "")}<br>A beküldő adatai a döntés után törlődnek, nem jelennek meg az oldalon.</div>
+        <div class="row" style="margin-top:10px"><button class="btn pri" data-pok="${p.id}">${ico("check")}Jóváhagyás – megjelenik</button><button class="btn bad" data-pno="${p.id}">${ico("x")}Elutasítás</button></div>
+      </div>`).join("")}</div>` : ""}
       <h3 class="st">Közelgő <span class="n">${up.length}</span></h3><div class="stack">${up.map(row).join("") || `<div class="empty">Nincs közelgő program.</div>`}</div>
       ${past.length ? `<details style="margin-top:14px"><summary class="btn sm line" style="list-style:none;display:inline-flex">Elmúlt programok (${past.length})</summary><div class="stack" style="margin-top:10px">${past.map(row).join("")}</div>${`<button class="btn bad sm" id="evClean" style="margin-top:10px">${ico("x")}Elmúltak törlése</button>`}</details>` : ""}
       ${gevCard()}
       <h3 class="st">Programforrások <span class="n">${(A.feeds || []).length}</span></h3>
-      <div class="card"><p class="mut sm" style="margin:0 0 10px">Naponta maguktól frissülő naptárlinkek: iCal (.ics), eseménydátumos RSS vagy WordPress „The Events Calendar”. Csak engedélyezett forrást adj meg. A duplikátumok és a forrásban törölt programok kiszűrődnek.${A.evUpd ? ` Utolsó frissítés: <b>${esc(A.evUpd)}</b>.` : ""}</p>
+      <div class="card"><p class="mut sm" style="margin:0 0 10px">Naponta maguktól frissülő források. Megadhatsz naptárlinket (iCal), hírcsatornát, WordPress-eseménynaptárt – vagy <b>egyszerűen egy település, rendezvényhely programlista-oldalának címét</b>: a rendszer magától kiolvassa belőle a programokat (címet, dátumot, időpontot, helyszínt és a linket; a leírást és a képet nem veszi át). Felvétel előtt a <b>„Próba”</b> gombbal megnézheted, mit talál rajta. Csak olyan oldalt adj meg, amelynek a felhasználását nem tiltja a gazdája. A duplikátumok és a forrásban törölt programok kiszűrődnek.${A.evUpd ? ` Utolsó frissítés: <b>${esc(A.evUpd)}</b>.` : ""}</p>
         <div class="stack">${(A.feeds || []).map((f) => `<div class="row" style="justify-content:space-between"><div style="min-width:0"><b>${esc(f.name)}</b> ${f.on ? "" : `<span class="tag block">Kikapcsolva</span>`}<div class="mut xs" style="word-break:break-all">${esc(f.url)}</div><div class="xs ${f.ok === 0 ? "" : "mut"}">${f.last ? (f.ok ? "✓ " : "⚠ ") + esc(f.last) + " – " + esc(f.msg || "") : "Még nem frissült."}</div></div><button class="btn sm line" data-fdel="${esc(f.id)}">${ico("x")}</button></div>`).join("") || `<div class="empty">Még nincs programforrás.</div>`}</div>
         <div class="grid2" style="margin-top:10px"><label class="f"><span>Forrás neve</span><input id="f_name" placeholder="pl. Zamárdi önkormányzat"></label><label class="f"><span>Alapértelmezett település</span><input id="f_town" placeholder="Zamárdi"></label></div>
-        <label class="f"><span>Link (iCal / RSS / WordPress)</span><input id="f_url" type="url" placeholder="https://…"></label>
-        <div class="row" style="margin-top:8px"><button class="btn line" id="fAdd">${ico("plus")}Forrás hozzáadása</button><button class="btn pri" id="fRun">${ico("sync")}Frissítés most</button></div></div>`;
+        <label class="f"><span>Link (programoldal, iCal, RSS vagy WordPress)</span><input id="f_url" type="url" placeholder="https://…"></label>
+        <div class="row" style="margin-top:8px"><button class="btn line" id="fTest">${ico("search")}Próba</button><button class="btn line" id="fAdd">${ico("plus")}Forrás hozzáadása</button><button class="btn pri" id="fRun">${ico("sync")}Frissítés most</button></div></div>`;
     m.onclick = async (e) => {
       const r = e.target.closest("[data-ev]"); if (r) return evSheet(A.events.find((x) => x.id === r.dataset.ev));
       if (e.target.closest("#evNew")) return evSheet(null);
       const fd = e.target.closest("[data-fdel]"); if (fd) return saveFeeds((A.feeds || []).filter((f) => f.id !== fd.dataset.fdel));
+      const pk = e.target.closest("[data-pok],[data-pno]");
+      if (pk) { const ap = !!pk.dataset.pok, id = pk.dataset.pok || pk.dataset.pno, p = A.pending.find((x) => x.id === id);
+        if (!ap && !(await confirmSheet("Elutasítás", `Elutasítod: „${esc(p ? p.title : "")}”? A beküldés törlődik.`, "Elutasítás", "bad"))) return;
+        return run(async () => { const j = await api("ev_pending_decide", { id, approve: ap ? 1 : 0 }); A.events = j.events; A.pending = j.pending; toast(j.message); render(); }); }
+      if (e.target.closest("#fTest")) { const u = $("#f_url").value.trim(); if (!/^https?:\/\//i.test(u)) return toast("Adj meg egy https:// kezdetű linket.", true);
+        return run(async () => { const j = await api("ev_feed_test", { url: u, town: $("#f_town").value.trim() });
+          sheet("Forrás próbája", `<p class="sm" style="margin:0 0 10px">${j.ok ? "✓" : "⚠"} ${esc(j.message)}</p>${(j.sample || []).length ? `<div class="stack">${j.sample.map((x) => `<div class="card" style="padding:10px 12px"><b>${esc(x.title)}</b><div class="mut xs">${esc(huS(x.from))}${x.to ? " – " + esc(huS(x.to)) : ""}${x.time ? " · " + esc(x.time) : ""}${x.town ? " · " + esc(x.town) : ""}</div></div>`).join("")}</div>${j.count > j.sample.length ? `<p class="mut xs">… és még ${j.count - j.sample.length} program.</p>` : ""}<p class="mut xs">Ha a lista jó, nyomd meg a „Forrás hozzáadása” gombot.</p>` : ""}`); }); }
       if (e.target.closest("#fAdd")) { const u = $("#f_url").value.trim(); if (!/^https?:\/\//i.test(u)) return toast("Adj meg egy https:// kezdetű linket.", true); return saveFeeds((A.feeds || []).concat([{ name: $("#f_name").value.trim(), url: u, town: $("#f_town").value.trim(), cat: "egyeb", on: 1 }])); }
       if (e.target.closest("#gSave")) return run(async () => { const j = await api("save_settings", { settings: { guest_ev: $("#g_on").checked ? 1 : 0, guest_ev_approved: $("#g_appr").checked ? 1 : 0, guest_ev_days: +$("#g_days").value, guest_ev_bike_km: +$("#g_km").value, ferry_url: $("#g_ferry").value.trim() } }); A.data.settings = j.settings; toast("Vendég-programlevél beállítás elmentve."); render(); });
       if (e.target.closest("#gTest")) return run(async () => { const j = await api("guest_ev_send", {}); toast(j.message, !j.ok); });
