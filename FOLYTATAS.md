@@ -1710,6 +1710,8 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 
 - Kezdőoldal-előnézet frissítve (2026-12-11 01:42, változat 1796949711-19b1) a beküldő űrlappal: https://claude.ai/artifact/WehAkHNWGr8toMUp1vQyPJ – böngészőben megnézve (betűtípusok, beágyazott háttérképek, programajánló, beküldő link rendben). Az összeállító eszköz most a repóban van (vendegkezeles ág): `python3 -I forras/eszkozok/elonezet.py forras/eszkozok/elonezet-fajlok.txt /home/claude/elonezet/index.html`, majd publish_files csak az index.html-lel (slug f01c4b89-4114-4115-9ce8-f509338aa815).
 
+- **2026-12-11 01:55 – Tesztfeltöltés az ELIN-re (Balázs kérése):** a régi WordPress-oldal fut tovább, az új oldal mellé kerül a https://balatoni-udules.hu/uj/ címre (tulajdonosi felület: /admin/), ott tesztelünk és fejlesztünk tovább. Feltöltőcsomag (a vendegkezeles ág afc1f87 állapota, 1259 fájl, ellenőrző összeggel bájtra azonos + api/data/titkos.php a NE-TOROLD-titkos mappából, + OLVASS-EL.txt): Mac `Letöltések/BALATONI_UDULES.hu/ELIN_feltoltes_2026-12-11/` (469 MB, a 53 MB-os film nélkül). Feltöltés FileZillával a /web mappába – Balázs vagy Claude képernyőn keresztül. Segédfájlok a Mac-en: `Documents/GitHub/Zephyr-Virtu-lis-s-ta/_munka/` (törölhető).
+
 ### NYITOTT ÜGYEK (Balázs döntésére vár) – kiegészítés
 - Programajánló: élesítés előtt a „Próba” gombbal ki kell próbálni valódi forrásokat (programturizmus.hu Zamárdi/Siófok/Balatonföldvár/Szántód), mert ebben a munkamenetben a hálózat ezt nem engedte meg.
 - ÉLESÍTÉS: a mai (és a 12-10-i) munka „mehet”-re vár.
