@@ -3390,26 +3390,26 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     const f = (k, label, opt) => { opt = opt || {}; return `<label class="zfb-f${opt.wide ? " wide" : ""}"><span>${label}${opt.req ? " *" : ""}</span><input name="${k}" type="${opt.type || "text"}" value="${v(k)}" ${opt.attrs || ""}>${opt.help ? `<small>${opt.help}</small>` : ""}</label>`; };
     return `<p style="margin:0 0 16px;font:600 14px/1.5 Manrope, sans-serif;color:#4a5660">Küldd be a Zamárdi környéki programodat – jóváhagyás után azonnal megjelenik a vendégeink programajánlójában. Az elérhetőséged csak a jóváhagyáshoz kell, a weboldalon nem jelenik meg.</p>
       ${err ? `<p class="zfb-err" role="alert" style="margin-bottom:14px">${esc(err)}</p>` : ""}
-      <form id="evSubF" novalidate>
+      <form id="evSubF">
         <input class="zfb-hp" name="web" tabindex="-1" autocomplete="off">
         <div class="zfb-grid">
-          ${f("title", "A program neve", { wide: true, req: true, attrs: 'maxlength="140"' })}
-          ${f("from", "Kezdés", { type: "date", req: true })}
+          ${f("title", "A program neve", { wide: true, req: true, attrs: 'maxlength="140" required' })}
+          ${f("from", "Kezdés", { type: "date", req: true, attrs: "required" })}
           ${f("to", "Vége (ha több napos)", { type: "date" })}
           ${f("time", "Időpont", { attrs: 'placeholder="pl. 19:00"' })}
           <label class="zfb-f"><span>Kategória</span><select name="cat">${Object.entries(EVSUB_CATS).map(([k, l]) => `<option value="${k}" ${vals.cat === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
-          ${f("place", "Helyszín", { req: true, attrs: 'placeholder="pl. Zamárdi Szabadstrand"' })}
+          ${f("place", "Helyszín", { req: true, attrs: 'placeholder="pl. Zamárdi Szabadstrand" required' })}
           ${f("town", "Település", { attrs: 'placeholder="Zamárdi"' })}
           ${f("price", "Belépő", { attrs: 'placeholder="pl. ingyenes, 2500 Ft"' })}
           ${f("url", "A program saját oldala", { wide: true, type: "url", attrs: 'placeholder="https://…"' })}
           <label class="zfb-f wide"><span>Rövid leírás</span><textarea name="desc" rows="3" maxlength="1000" placeholder="Pár mondat a programról">${v("desc")}</textarea></label>
         </div>
         <div class="zfb-grid" style="margin-top:14px;padding-top:14px;border-top:2px dashed var(--line)">
-          ${f("who", "A neved", { req: true })}
-          ${f("email", "E-mail-címed", { type: "email", req: true })}
+          ${f("who", "A neved", { req: true, attrs: "required" })}
+          ${f("email", "E-mail-címed", { type: "email", req: true, attrs: "required" })}
           ${f("phone", "Telefonszámod (nem kötelező)")}
         </div>
-        <label class="zfb-acc"><input type="checkbox" name="ok" ${vals.ok ? "checked" : ""}> <span>A program adatait (cím, időpont, helyszín, leírás, link) a jóváhagyásod után megjelenítheted a weboldalon.</span></label>
+        <label class="zfb-acc"><input type="checkbox" name="ok" required ${vals.ok ? "checked" : ""}> <span>A program adatait (cím, időpont, helyszín, leírás, link) a jóváhagyásod után megjelenítheted a weboldalon.</span></label>
         <div class="row" style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap"><button type="submit" class="zfb-btn">Beküldés</button><button type="button" class="zfb-btn ghost" data-evsub-close="1">Mégsem</button></div>
       </form>`;
   }
