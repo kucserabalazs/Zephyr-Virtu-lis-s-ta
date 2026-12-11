@@ -1701,13 +1701,12 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
   - A kötelező mezőket (*) a böngésző saját, beépített ellenőrzése védi (required attribútum, novalidate NINCS rajta) – ha valamelyik üres, azonnal felugrik a böngésző figyelmeztetése, nem megy el a kérés.
   - Rejtett „web” csapda-mező (honeypot) a gépi kéretlen beküldők ellen – ugyanaz a védelem, mint a szerveren.
   - Beküldéskor a `?r=ev_submit` route-ra megy (POST, JSON), siker esetén köszönő üzenet, hiba esetén a szerver üzenete jelenik meg, és az űrlap megtartja a beírt adatokat (nem kell újraírni).
-  - A szöveg egyelőre csak magyarul van (nincs lefordítva a 23 nyelvre) – a céloldal szervezőknek szól, akik feltehetően magyarul beszélnek; ha Balázs mégis szeretné az összes nyelven, külön jelezze, és a meglévő fordító-munkafolyamattal (nyelv/xx.json + ford_prog.py) pótolható.
+  - A szöveg csak magyarul van – Balázs döntése (2026-12-11 01:30): „ez elég csak magyarul”, fordítás nem kell.
 - Kipróbálva a böngészőben (ideiglenes, majd törölt próba-artifact): a gomb megnyitja az űrlapot, üres beküldésnél a böngésző jelzi a hiányzó kötelező mezőt, bemutató (előnézeti) módban a helyes „bemutató módban nem megy el” üzenet jön fel, bezárás (✕, háttérre kattintás, Mégsem, Escape) mind működik.
 - Mentve: GitHub (vendegkezeles ág, f179537) és a Mac GitHub-mappája (weboldal/uj/index.html felülírva).
 - A nagy, 511 fájlos nyilvános előnézet-gyűjtemény (claude.ai/artifact/WehAkHNWGr8toMUp1vQyPJ) ebben a munkamenetben NEM lett frissítve ezzel a változással – az előző munkamenetben használt összeállító szkript (elonezet.py) nem maradt meg erre a munkamenetre, és új nélkül kockázatos lenne kézzel másolni (az ottani index.html szerkezete eltér a nyers fájltól). Ha Balázs most szeretné élőben, a jobb oldali panelen megnézni a teljes oldalt ezzel a változással, szólnia kell – az újraépítés plusz munkát (és keretet) igényel.
 
 ### NYITOTT ÜGYEK (Balázs döntésére vár) – kiegészítés
 - Programajánló: élesítés előtt a „Próba” gombbal ki kell próbálni valódi forrásokat (programturizmus.hu Zamárdi/Siófok/Balatonföldvár/Szántód), mert ebben a munkamenetben a hálózat ezt nem engedte meg.
-- A beküldő űrlap szövege csak magyarul van – kell-e a többi 22 nyelvre is lefordítani?
 - A nagy nyilvános előnézet-gyűjtemény frissítése (lásd fent) – kell-e most, vagy elég a következő munkamenetben, az összeállító eszköz újraírásával együtt?
 - ÉLESÍTÉS: a mai (és a 12-10-i) munka „mehet”-re vár.
