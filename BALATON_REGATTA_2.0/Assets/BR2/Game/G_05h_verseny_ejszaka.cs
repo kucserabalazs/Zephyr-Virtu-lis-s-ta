@@ -45,7 +45,7 @@ namespace Zephyr.BR2.Game
         public static THREE.Texture glowTex()
         {
             if (NGT.gtex != null && NGT.gtex.image != null) return NGT.gtex;
-            NGT.gtex = canvasTex(128, 128, (g) => { var r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(.12, "rgba(255,255,255,.95)"); r.addColorStop(.3, "rgba(255,255,255,.35)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
+            NGT.gtex = canvasTex(128, 128, (g, _w, _h) => { var r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(.12, "rgba(255,255,255,.95)"); r.addColorStop(.3, "rgba(255,255,255,.35)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
             return NGT.gtex;
         }
 
@@ -110,7 +110,7 @@ namespace Zephyr.BR2.Game
             }
             /* A HOLD: telihold (mare-foltokkal, kráterekkel), ragyogó udvar; a part fölött alacsonyan – ezüst holdút a vízen */
             {
-                var mt = canvasTex(512, 512, (g) =>
+                var mt = canvasTex(512, 512, (g, _w, _h) =>
                 {
                     double c = 256, r = 250; g.clearRect(0, 0, 512, 512); var @base = g.createRadialGradient(c - 40, c - 40, 20, c, c, r); @base.addColorStop(0, "#fffdf2"); @base.addColorStop(.8, "#ece6d2"); @base.addColorStop(1, "#cfc8b0"); g.fillStyle = @base; g.beginPath(); g.arc(c, c, r, 0, TAU); g.fill();
                     g.save(); g.beginPath(); g.arc(c, c, r, 0, TAU); g.clip();
@@ -124,7 +124,7 @@ namespace Zephyr.BR2.Game
             }
             /* HULLÓCSILLAGOK: elnyúló, halványuló csóva */
             {
-                var tt = canvasTex(256, 16, (g) => { var gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(.85, "rgba(220,235,255,.65)"); gr.addColorStop(1, "rgba(255,255,255,1)"); g.fillStyle = gr; g.fillRect(0, 7, 256, 3); g.fillStyle = "rgba(200,220,255,.25)"; g.fillRect(0, 5, 256, 7); });
+                var tt = canvasTex(256, 16, (g, _w, _h) => { var gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(.85, "rgba(220,235,255,.65)"); gr.addColorStop(1, "rgba(255,255,255,1)"); g.fillStyle = gr; g.fillRect(0, 7, 256, 3); g.fillStyle = "rgba(200,220,255,.25)"; g.fillRect(0, 5, 256, 7); });
                 NGT.met = JsArray.range(2).map((_) => { var m = new THREE.MeshBasicMaterial(new THREE.MatParams { map = tt, transparent = true, depthWrite = false, blending = THREE.AdditiveBlending, fog = false, side = THREE.DoubleSide }); W.disposables.push(m); var q = mesh(new THREE.PlaneGeometry(1, 1), m, G); q.visible = false; q.renderOrder = -16; return new NgtMet { q = q, t = 0, life = 0 }; });
                 NGT.metNext = 4 + JsMath.random() * 8;
             }
@@ -169,7 +169,7 @@ namespace Zephyr.BR2.Game
                 else if (kind == "gate") put("#ffffff", 0, bb.max.y + .35, 0, "flw", 1.1);
                 NGT.nav.push(new NgtNav { g = g, body = body, L = L, kind = kind, owner = owner, ownerOut = ownerOut });
             }
-            S.riv.forEach((r) => addNav(r.g, S.cls.id == "zephyr" ? "big" : "small", r, () => r.@out));
+            S.riv.forEach((r) => addNav(r.g, S.cls.id == "zephyr" ? "big" : "small", r, () => truthy(r["out"])));
             if (S.spect != null) foreach (var q in S.spect) addNav(q.g, "anchor", q, null); if (S.cb != null) addNav(S.cb, "anchor", S.cb, null);
             NGT.marksDone = false;
             /* a Zephyr kokpitjában vörös éjszakai fedélzeti világítás (nem vakítja el a kormányost) */
@@ -262,7 +262,7 @@ namespace Zephyr.BR2.Game
 
         public static void vrNightTint(bool on)
         {
-            var S = VRR; var keepMaps = new List<THREE.Texture> { S.ck != null ? S.ck.instT : null, S.ck != null ? S.ck.chartT : null, S.mastT }.filter((x) => x != null);
+            var S = VRR; var keepMaps = new List<THREE.Texture> { S.ck != null ? S.ck.Get<THREE.Texture>("instT") : null, S.ck != null ? S.ck.Get<THREE.Texture>("chartT") : null, ((object)S.mastT) as THREE.Texture }.filter((x) => x != null);
             W.root.traverse((o) =>
             {
                 if (o.material == null || o.isSprite || o.userData.truthy("night")) return; for (var p = o.parent; p != null; p = p.parent) if (p.userData != null && p.userData.truthy("night")) return;
@@ -276,7 +276,7 @@ namespace Zephyr.BR2.Game
             });
         }
 
-        public static void vrNightSet(bool on, VrCourseDef C)
+        public static void vrNightSet(bool on, VrCourse C)
         {
             var S = VRR; if (NGT.G == null) return; NGT.on = on; NGT.G.visible = on; if (NGT.GE != null) NGT.GE.visible = on; if (NGT.station != null) NGT.station.visible = false;
             var U = S.water.userData.Get<THREE.Material>("mat").uniforms;
@@ -289,9 +289,9 @@ namespace Zephyr.BR2.Game
                 U["uSun"].value = NGT.moonDir.clone(); U["uSunC"].c.setRGB(.95, .93, .82); U["uLight"].f = .2; U["uSpec"].f = 2.4; U["uFoam"].f = .18;
             }
             else if (NGT.saveW != null) { var W0 = NGT.saveW; U["uSkyOn"].f = W0.skyOn; U["uSkyH"].c.copy(W0.skyH); U["uSkyZ"].c.copy(W0.skyZ); U["uDeep"].c.copy(W0.deep); U["uShallow"].c.copy(W0.sh); U["uHaze"].c.copy(W0.haze); U["uSun"].value = W0.sun; U["uSunC"].c.copy(W0.sunC); U["uLight"].f = W0.light; U["uSpec"].f = W0.spec; U["uFoam"].f = 1; }
-            if (S.foto != null && S.foto.mesh != null) S.foto.mesh.visible = !on;
-            S.far.children.forEach((o) => { if (o.material != null && o.material.isShaderMaterial && o != NGT.sky && !(S.foto != null && o == S.foto.mesh) && o.geometry != null && o.geometry is THREE.SphereGeometry && o.parent == S.far) o.visible = !on && !(S.foto != null && S.foto.mesh != null); });
-            if (S.gulls != null && S.gulls.group != null) S.gulls.group.visible = !on;
+            if (S.foto != null && S.foto.Get<THREE.Object3D>("mesh") != null) S.foto.Get<THREE.Object3D>("mesh").visible = !on;
+            S.far.children.forEach((o) => { if (o.material != null && o.material.isShaderMaterial && o != NGT.sky && !(S.foto != null && o == S.foto.Get<THREE.Object3D>("mesh")) && o.geometry != null && o.geometry is THREE.SphereGeometry && o.parent == S.far) o.visible = !on && !(S.foto != null && S.foto.Get<THREE.Object3D>("mesh") != null); });
+            if (S.gulls != null && S.gulls.Get<THREE.Object3D>("group") != null) S.gulls.Get<THREE.Object3D>("group").visible = !on;
             var L = S.lights;
             if (L != null)
             {
@@ -313,7 +313,7 @@ namespace Zephyr.BR2.Game
             NGT.halo.position.copy(NGT.moonDir).multiplyScalar(3450); NGT.halo.scale.setScalar(3450 * JsMath.tan(9 * D2R));   /* a kamera látótávolságán (4 km) belül */
             /* viharjelzés a szélhez: a várható legerősebb lökés (~1,35 × átlag) km/h-ban */
             string vb = S.venue != null && truthy(S.venue.basin) ? S.venue.basin : "keleti";
-            if (truthy(C.isNew)) { if (!truthy(STM.live)) STM.lv[vb] = on ? or_(C.storm, 0) : 0; } else if (truthy(C.lvl) && C.lvl % 6 == 0 && on && !truthy(STM.live)) STM.lv[vb] = 2;
+            if (truthy(C.isNew)) { if (!truthy(STM.live)) STM.lv[vb] = on ? or_(num(C.storm), 0) : 0; } else if (truthy(C.lvl) && C.lvl % 6 == 0 && on && !truthy(STM.live)) STM.lv[vb] = 2;
             NGT.storm = or_(STM.lv.get(vb), 0);   /* 2026-11-15: az új pályák saját időjárása (05zb) */   /* 2026-11-14: a hivatalos medencénkénti viharjelzés (05j STM) */   /* minden 6. futam éjszakája: zivatar a távolban */
             if (NGT.shoreM != null) NGT.shoreM.uniforms["uStorm"].f = NGT.storm == 2 ? 60.0 / 90 : NGT.storm == 1 ? 60.0 / 45 : 0;
             if (NGT.station != null && false) { NGT.station.position.set(-C.c[0] * 420 + C.u[0] * 300, 0, -C.c[1] * 420 + C.u[1] * 300); NGT.station.visible = on; }
@@ -351,7 +351,7 @@ namespace Zephyr.BR2.Game
             var U = S.water.userData.Get<THREE.Material>("mat").uniforms; U["uFlk"].f = .12; U["uSun"].value = NGT.moonDir;
             /* a nappali égfotó később töltődik be, és visszaállítaná a víz nappali színeit – éjjel minden képkockán az éjszakai értékek érvényesek */
             U["uSkyOn"].f = 0; U["uSkyH"].c.setRGB(.03, .042, .085); U["uSkyZ"].c.setRGB(.006, .01, .03); U["uDeep"].c.setRGB(.003, .009, .016); U["uShallow"].c.setRGB(.007, .02, .032); U["uHaze"].c.setRGB(.03, .042, .08); U["uSunC"].c.setRGB(.95, .93, .82); U["uFoam"].f = .18; if (NGT.storm != 2) { U["uLight"].f = .2; } U["uSpec"].f = 2.4;
-            if (S.foto != null && S.foto.mesh != null && S.foto.mesh.visible) S.foto.mesh.visible = false;
+            if (S.foto != null && S.foto.Get<THREE.Object3D>("mesh") != null && S.foto.Get<THREE.Object3D>("mesh").visible) S.foto.Get<THREE.Object3D>("mesh").visible = false;
             /* a bóják fényei (a futamonként újraépülő bójákra) */
             if (!NGT.marksDone || NGT.marksN != S.marks.Count || !ReferenceEquals(NGT.marksG, S.marks[0]) || !Equals(NGT.marksF, S.C.fin))
             {
@@ -381,7 +381,7 @@ namespace Zephyr.BR2.Game
                     if (found)
                     {
                         if (!ReferenceEquals(S, o)) { double d = JsMath.hypot(S.x - ox, S.z - oz); if (d < 30) near = JsMath.max(near, 1 - d / 30); }
-                        foreach (var q in S.riv) { if (ReferenceEquals(q, o) || q.@out) continue; double d = JsMath.hypot(q.x - ox, q.z - oz); if (d < 30) near = JsMath.max(near, 1 - d / 30); }
+                        foreach (var q in S.riv) { if (ReferenceEquals(q, o) || truthy(q["out"])) continue; double d = JsMath.hypot(q.x - ox, q.z - oz); if (d < 30) near = JsMath.max(near, 1 - d / 30); }
                     }
                 }
                 n.L.forEach((l) =>
@@ -457,6 +457,11 @@ namespace Zephyr.BR2.Game
         public sealed class NgtSaveL { public double h, s, a; public THREE.Color hc, hg, sc; public THREE.Vector3 sp; }
         public sealed class NgtState
         {
+            // --- gépi tag-egyeztetés (2026-12-11) ---
+            public THREE.Material nrM;
+            public THREE.Mesh nrMesh;
+            public double tw;
+
             public bool on;
             public THREE.Texture gtex;
             public THREE.Group G, GE, station;

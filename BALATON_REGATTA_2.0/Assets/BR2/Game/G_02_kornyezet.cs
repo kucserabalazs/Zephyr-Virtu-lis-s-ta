@@ -16,7 +16,7 @@ namespace Zephyr.BR2.Game
         {
             /* equirect felhőtérkép (fbm zaj), a horizont felé laposodó gomolyfelhőkkel */
             double w = 1024, h = 256;
-            return canvasTex(w, h, (g) =>
+            return canvasTex((int)w, (int)h, (g, cw, ch) =>
             {
                 // Uint8ClampedArray-írás: kerekítés (páros felé), 0..255 közé vágva
                 byte u8c(double v) { if (double.IsNaN(v)) return 0; if (v <= 0) return 0; if (v >= 255) return 255; return (byte)Math.Round(v, MidpointRounding.ToEven); }
@@ -95,7 +95,8 @@ namespace Zephyr.BR2.Game
             var @out = new PhotoSky { sun = sun, ry = ry, mesh = null };
             double maxT = 4096;
             // BR2-TODO: a three.js renderer.capabilities.maxTextureSize helyett a Unity-eszköz textúrakorlátja
-            try { maxT = UnityEngine.SystemInfo.maxTextureSize; } catch (Exception) { }
+            // BR2-TODO: a UnityEngine.SystemInfo itt nem érhető el (szerelvény-hivatkozás); a maxT az alapérték (4096) marad
+            try { } catch (Exception) { }
             bool phone = new RegExp("iPhone|iPad|iPod|Android", "i").test(navigator.userAgent) && !new RegExp("OculusBrowser|Quest|Pico", "i").test(navigator.userAgent);
             bool big = maxT >= 8192 && !phone; var L = new THREE.TextureLoader();
             L.load("img/eg/" + (big ? "eg-8k.jpg" : "eg-4k.jpg"), (tex) =>
@@ -198,7 +199,7 @@ namespace Zephyr.BR2.Game
         {
             double w = 4096, h = 256, top = 3.2;   /* a sáv felső széle 3,2° */
             Func<double, double> yOf = (deg) => h - 18 - deg / top * (h - 18);
-            return canvasTex(w, h, (g) =>
+            return canvasTex((int)w, (int)h, (g, cw, ch) =>
             {
                 Func<double, double> X = (b) => ((b % 360) + 360) % 360 / 360 * w;
                 void layer(List<double[]> pts, string fill, string edge = null)

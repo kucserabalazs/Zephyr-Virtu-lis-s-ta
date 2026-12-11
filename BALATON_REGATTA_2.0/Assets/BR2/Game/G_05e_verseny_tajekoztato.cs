@@ -223,7 +223,7 @@ namespace Zephyr.BR2.Game
             var gl = g.createLinearGradient(0, 0, w, 0); gl.addColorStop(0, "rgba(212,161,58,0)"); gl.addColorStop(.15, "#d4a13a"); gl.addColorStop(.85, "#d4a13a"); gl.addColorStop(1, "rgba(212,161,58,0)"); g.fillStyle = gl; g.fillRect(0, HH, w, 3);
             /* jelzőzászló-füzér a két felső sarokban (a nemzetközi jelzőzászlók színei) */
             var FL = new[] { new[] { "#d61f26", "#fff" }, new[] { "#ffd21a", "#0b3a8a" }, new[] { "#0b3a8a", "#fff" }, new[] { "#fff", "#d61f26" }, new[] { "#1e8e4f", "#fff" }, new[] { "#ffd21a", "#d61f26" } };
-            foreach (var xs in new[] { new[] { 24, 1 }, new[] { w - 24, -1 } })
+            foreach (var xs in new[] { new double[] { 24, 1 }, new double[] { w - 24, -1 } })
             {
                 double x0 = xs[0], sd = xs[1]; g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, 30); g.quadraticCurveTo(x0 + sd * 120, 62, x0 + sd * 250, 34); g.stroke();
                 for (int i = 0; i < 7; i++) { double u = (i + .5) / 7, fx = x0 + sd * 250 * u, fy = 30 + (62 - 30) * 2 * u * (1 - u) * 1.9 - 4 * u; var f = FL[i % FL.Length]; g.fillStyle = f[0]; g.beginPath(); g.moveTo(fx - 12, fy); g.lineTo(fx + 12, fy); g.lineTo(fx, fy + 30); g.fill(); g.fillStyle = f[1]; g.beginPath(); g.moveTo(fx - 5, fy + 1); g.lineTo(fx + 5, fy + 1); g.lineTo(fx, fy + 13); g.fill(); }
@@ -279,13 +279,13 @@ namespace Zephyr.BR2.Game
             int entries = 1 + S.riv.Count; var rows = new List<VrSeriesRow>(); int place = 0;
             S.res.forEach((q) =>
             {
-                bool voidAI = q.ai && q.human; double pts; string code = q.code ?? "";
-                if (q.dnf || voidAI) { pts = entries + 1; code = voidAI ? "DNC" : or_(code, "DNF"); } else { place++; pts = place; }
-                rows.push(new VrSeriesRow { n = q.me ? S.meName : q.n, me = q.me, pts = pts, place = q.dnf || voidAI ? 0 : place, code = code, t = q.t, est = q.est, ai = q.ai, human = q.human });
+                bool voidAI = q.truthy("ai") && q.truthy("human"); double pts; string code = q.truthy("code") ? q.str("code") : "";
+                if (q.truthy("dnf") || voidAI) { pts = entries + 1; code = voidAI ? "DNC" : or_(code, "DNF"); } else { place++; pts = place; }
+                rows.push(new VrSeriesRow { n = q.truthy("me") ? S.meName : q.str("n"), me = q.truthy("me"), pts = pts, place = q.truthy("dnf") || voidAI ? 0 : place, code = code, t = q.num("t"), est = q.truthy("est"), ai = q.truthy("ai"), human = q.truthy("human") });
             });
             { var nm = S.meName; if (!rows.some((r) => r.n == nm)) rows.push(new VrSeriesRow { n = nm, me = true, pts = entries + 1, place = 0, code = "DNS" }); }
             foreach (var o in S.riv) { var nm = o.o.name; if (!rows.some((r) => r.n == nm)) rows.push(new VrSeriesRow { n = nm, me = false, pts = entries + 1, place = 0, code = "DNS" }); }
-            S.series.races.push(new VrSeriesRace { lvl = S.lvl, venue = S.venue != null ? S.venue.n : "", course = S.C.name, cls = S.cls.id, rows = rows, fouls = (S.fouls ?? new List<JsObj>()).slice(0, 12) });
+            S.series.races.push(new VrSeriesRace { lvl = S.lvl, venue = S.venue != null ? S.venue.n : "", course = S.C.name, cls = S.cls.id, rows = rows, fouls = (S.fouls ?? new List<VrFoul>()).slice(0, 12).map((f) => (JsObj)JSON.parse(JSON.stringify(f))) });
             if (!S.series.mix)
             {
                 var me = rows.find((q) => q.me);
@@ -390,9 +390,9 @@ namespace Zephyr.BR2.Game
             {
                 var q = P(m);
                 /* 2026-11-15: kapu = két sárgászöld bója, köztük vonal; jobb kéz felőli jel = zöld, az óramutató járásával egyező ív (05zb) */
-                if (m.gate != null && m.gate.a != null)
+                if (m.gate != null && m.gate["a"] != null)
                 {
-                    var a = P(m.gate.a); var b = P(m.gate.b); g.strokeStyle = "#7dffb0"; g.lineWidth = 4; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+                    var a = P(gatePt(m.gate["a"])); var b = P(gatePt(m.gate["b"])); g.strokeStyle = "#7dffb0"; g.lineWidth = 4; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
                     foreach (var p2 in new[] { a, b }) { g.fillStyle = "#e9f23a"; g.beginPath(); g.arc(p2[0], p2[1], 9, 0, TAU); g.fill(); g.lineWidth = 2.5; g.strokeStyle = "#fff"; g.stroke(); }
                     g.fillStyle = "#7dffb0"; g.font = $"900 17px {UIF}"; g.textAlign = "center"; g.fillText($"{i + 1}. KAPU", q[0], q[1] - 14); g.textAlign = "left"; return;
                 }
@@ -445,7 +445,7 @@ namespace Zephyr.BR2.Game
         public static void vrBriefOpen()
         {
             var S = VRR; S.briefShown = true; if (S.brief != null) { S.brief.show(true); return; }
-            var ser0 = S.series; double next = ser0 != null && ser0.plan != null && !ser0.done ? ser0.plan[JsMath.min(ser0.plan.Count - 1, ser0.races.Count)] : or_(S.lvl, 0) + 1; var C2 = vrCourse(next); S.briefNext = new VrBriefNext { lvl = next, C = C2, venue = vrVenue(next) }; vrLimitSetC(C2);
+            var ser0 = S.series; double next = ser0 != null && ser0.plan != null && !ser0.done ? ser0.plan[JsMath.min(ser0.plan.Count - 1, ser0.races.Count)] : or_(S.lvl, 0) + 1; var C2 = vrCourse((int)next); S.briefNext = new VrBriefNext { lvl = next, C = C2, venue = vrVenue((int)next) }; vrLimitSetC(C2);
             S.brief = uiBoard(new BoardOpts { w = 1600, h = 1000, mw = 1.75, dist = 1.6, y = -.05, fps = 8, bar = 140, draw = drawBrief }); S.brief.page = 0; S.brief.show(true);
             if (S.podium != null) S.podium.visible = false; if (S.foulB != null) S.foulB.visible = false; vrFoulDom(false);
         }
@@ -491,7 +491,7 @@ namespace Zephyr.BR2.Game
                 var C = N.C;
                 int nS = C.marks.filter((m) => m.sd == -1).Count, nG = C.marks.filter((m) => m.gate != null).Count; var tx = (nS != 0 ? "A piros ívű bójákat BAL, a zöld ívűeket JOBB kéz felől kell megkerülni." : "A bójákat bal kéz felől kell megkerülni (felülről nézve az óramutatóval ellentétesen).") + (nG != 0 ? " A KAPU két bója: a kettő KÖZÖTT haladj át, a pálya irányában." : "") + " A szaggatott vonal az ajánlott cirkálási útvonal."; g.fillStyle = "rgba(255,255,255,.75)"; uiFit(g, tx, 770, 17, 600); g.fillText(tx, 780, 836);
             }
-            { var tx = $"⚠ Balatoni viharjelzés – {stmText()} · {STM.src}"; g.fillStyle = "#ffd166"; uiFit(g, tx, 770, 18, 700); g.fillText(tx, 780, 862); }
+            { var tx = $"⚠ Balatoni viharjelzés – {stmText(false)} · {STM.src}"; g.fillStyle = "#ffd166"; uiFit(g, tx, 770, 18, 700); g.fillText(tx, 780, 862); }
             /* gombok */
             double by = 890, bh = 84;
             B.btn(34, by, 460, bh, $"▶  START: {(ser.plan != null ? str(ser.races.Count + 1) : str(N.lvl))}. futam", () => { vrBriefClose(); vrSetup(N.lvl); }, new BtnStyle { gold = true });
@@ -541,6 +541,9 @@ namespace Zephyr.BR2.Game
         /// A fájl legfelső szintű utasításai (itt csak deklarációk vannak – a mezők inicializálva).
         static void Load_05e() { }
 
+        /// A kapu bójapontja (VrPt vagy {x, z} JsObj).
+        static VrPt gatePt(object o) => o as VrPt ?? (o is JsObj j ? new VrPt { x = j.num("x"), z = j.num("z") } : null);
+
         // ================================================================== a fájl saját típusai
         public sealed class UIBState { public List<Board> list = new List<Board>(); }
 
@@ -553,6 +556,8 @@ namespace Zephyr.BR2.Game
             public Action<Board, Canvas2D> draw;
             public string dock;
             public Action outside;
+        
+            public static implicit operator BoardOpts(JsObj o) => JsObjConv.To<BoardOpts>(o);
         }
 
         /// B.btn stílusa: { off, ic, r, gold, green, red, night, bg, sub, fs }.
@@ -562,6 +567,8 @@ namespace Zephyr.BR2.Game
             public string ic, bg, sub;
             public double? r;
             public double fs;
+        
+            public static implicit operator BtnStyle(JsObj o) => JsObjConv.To<BtnStyle>(o);
         }
 
         public sealed class BoardBtn { public double x, y, w, h; public Action fn; public string label; public bool off; }
@@ -569,7 +576,7 @@ namespace Zephyr.BR2.Game
         public sealed class BoardDrag { public string key; public double dist; public THREE.Vector3 off; public double hd0, sc0, t0; }
 
         /// A tábla (JS: B = { o, cv, g, tex, m, btns, hov, dirty, t, open, dom, kbd, … }).
-        public sealed class Board
+        public class Board : JsObj
         {
             public BoardOpts o;
             public HtmlElement cv, dom, dcv;
@@ -603,6 +610,11 @@ namespace Zephyr.BR2.Game
             public void show(bool on) => _show(on);
             public void tick(double dt) => _tick(dt);
             public void destroy() => _destroy();
+        
+            // EGYESÍTÉS: azonos nevű tag már van (a metódus marad): public Action<bool> show;
+            // EGYESÍTÉS: azonos nevű tag már van (a metódus marad): public Action place;
+            // EGYESÍTÉS: azonos nevű tag már van (a metódus marad): public Action destroy;
+            public double x, z, x0, x1, z0, z1;
         }
 
         public sealed class VrSeries
@@ -624,6 +636,6 @@ namespace Zephyr.BR2.Game
             public VrTrophy copy() => (VrTrophy)MemberwiseClone();
         }
         public sealed class CourseLeg { public VrPt a, b; public double d, brg, twa; public string kind; public List<VrPt> path; }
-        public sealed class VrBriefNext { public double lvl; public VrCourse C; public VrVenueInfo venue; }
+        public sealed class VrBriefNext { public double lvl; public VrCourse C; public Venue venue; }
     }
 }

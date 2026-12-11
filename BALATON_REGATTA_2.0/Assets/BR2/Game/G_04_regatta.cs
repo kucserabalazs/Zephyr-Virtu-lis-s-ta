@@ -71,7 +71,7 @@ namespace Zephyr.BR2.Game
             });
             REG.t = -75; REG.speed = 2; REG.legs = new List<string> { "W", "G", "W", "F" }; REG.horns = new Dictionary<int, int>(); REG.finishOrder = new List<RegBoat>(); REG.restartAt = null;
             /* fények: a panoráma napjához (jobbra fent) */
-            REG.lights = addLights(new THREE.Vector3(JsMath.cos(.9 * TAU), .75, JsMath.sin(.9 * TAU)).normalize());
+            REG.lights = addLights(new THREE.Vector3(JsMath.cos(.9 * TAU), .75, JsMath.sin(.9 * TAU)).normalize(), false);
             /* a vízvonal alatti részek ne látszanak a fotó vizén: vágósík */
             var clip = new THREE.Plane(new THREE.Vector3(0, 1, 0), -waterY);
             foreach (object x in W.disposables) { if (x is THREE.Material m && m.isMeshStandardMaterial) { m.clippingPlanes = new List<THREE.Plane> { clip }; m.needsUpdate = true; } }
@@ -185,23 +185,23 @@ namespace Zephyr.BR2.Game
             P.title("Zephyr Kupa · Balaton", regStatus());
             var rk = REG.rank ?? REG.boats;
             rk.slice(0, 6).forEach((st, i) => P.row(i, $"{i + 1}. {st.b.str("num")}  {st.b.str("name")}", st.b.str("jib") == "#d61f26" ? "#d61f26" : st.b.str("hull"), st.done ? "célban" : ""));
-            P.buttons(new List<object[]> {
-                new object[] { "×1", (Action)(() => REG.speed = 1), REG.speed == 1 },
-                new object[] { "×2", (Action)(() => REG.speed = 2), REG.speed == 2 },
-                new object[] { "×4", (Action)(() => REG.speed = 4), REG.speed == 4 },
-                new object[] { "Új futam", (Action)regRestart },
-                new object[] { "‹ " + BACK_T(), (Action)(() => W.close()) } });
+            P.buttons(new List<(string lbl, Action fn, bool on)> {
+                ("×1", (Action)(() => REG.speed = 1), REG.speed == 1),
+                ("×2", (Action)(() => REG.speed = 2), REG.speed == 2),
+                ("×4", (Action)(() => REG.speed = 4), REG.speed == 4),
+                ("Új futam", (Action)regRestart, false),
+                ("‹ " + BACK_T(), (Action)(() => W.close()), false) });
         }
 
         public static void regHud(HudApi H)
         {
             H.title("Regatta a napozóstégnél", regStatus());
             H.list((REG.rank ?? REG.boats).slice(0, 5).map((st, i) => $"{i + 1}. {st.b.str("num")} {st.b.str("name")}"));
-            H.buttons(new List<object[]> {
-                new object[] { "×1", (Action)(() => REG.speed = 1) },
-                new object[] { "×2", (Action)(() => REG.speed = 2) },
-                new object[] { "×4", (Action)(() => REG.speed = 4) },
-                new object[] { "Új futam", (Action)regRestart } });
+            H.buttons(new List<(string lbl, Action fn, bool on)> {
+                ("×1", (Action)(() => REG.speed = 1), false),
+                ("×2", (Action)(() => REG.speed = 2), false),
+                ("×4", (Action)(() => REG.speed = 4), false),
+                ("Új futam", (Action)regRestart, false) });
             H.hint("Fogd és húzd a képet a körbenézéshez · koppints egy hajóra a nevéért");
         }
 

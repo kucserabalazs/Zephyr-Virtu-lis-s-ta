@@ -132,7 +132,7 @@ namespace Zephyr.BR2.Game
                 }
                 mesh(new THREE.BoxGeometry(.42, .42, .42).translate(0, 8.4, 0), dark, M);
                 var lamp = mesh(new THREE.CylinderGeometry(.22, .22, .5, 14).translate(0, 8.85, 0), basic(new THREE.MatParams { color = "#4a4a40" }), M); mesh(new THREE.ConeGeometry(.3, .25, 14).translate(0, 9.25, 0), dark, M);
-                var glow = glowSprite("#ffcc22", 2.6); glow.position.set(0, 8.85, 0); glow.userData["night"] = 0.0; M.add(glow); glow.visible = false; HB["storm"] = new JsObj { ["lamp"] = lamp, ["glow"] = glow };
+                var glow = glowSprite("#ffcc22", 2.6); glow.position.set(0, 8.85, 0); glow.userData["night"] = 0.0; M.add(glow); glow.visible = false; HB.extra["storm"] = new JsObj { ["lamp"] = lamp, ["glow"] = glow }; // BR2-TODO: HB.storm típusa ismeretlen, az extra-ban tárolva
                 var sg = canvasTex(512, 160, (g, w, h) => { g.fillStyle = "#f2c21a"; g.fillRect(0, 0, w, h); g.fillStyle = "#14161b"; g.font = "900 52px system-ui, sans-serif"; g.textAlign = "center"; g.fillText("VIHARJELZŐ", w / 2.0, 66); g.font = "700 30px system-ui, sans-serif"; g.fillText("45/perc: elsőfok · 90/perc: másodfok", w / 2.0, 122); });
                 foreach (var s in new double[] { 1, -1 }) { var pl = mesh(new THREE.PlaneGeometry(1.2, .38), basic(new THREE.MatParams { map = sg }), M); pl.position.set(0, 1.9, s * .11); if (s < 0) pl.rotation.y = JsMath.PI; }
             }
@@ -151,14 +151,14 @@ namespace Zephyr.BR2.Game
                     var (x, z, i) = corners[k];
                     var fp = mesh(new THREE.CylinderGeometry(.035, .04, 6, 8), white, G); fp.position.set(x, F + 3, z);
                     var ft = canvasTex(192, 128, (g, w, h) => { if (i != 0) { g.fillStyle = "#ce2939"; g.fillRect(0, 0, 192, 43); g.fillStyle = "#fff"; g.fillRect(0, 43, 192, 42); g.fillStyle = "#477050"; g.fillRect(0, 85, 192, 43); } else { g.fillStyle = "#0b2f5e"; g.fillRect(0, 0, 192, 128); g.fillStyle = "#ffd166"; g.font = $"900 40px {UIF}"; g.textAlign = "center"; g.fillText("ZEPHYR", 96, 78); } });
-                    var fl = mesh(new THREE.PlaneGeometry(1.4, .9, 8, 1), basic(new THREE.MatParams { map = ft, side = THREE.DoubleSide }), G); fl.position.set(x + .72, F + 5.45, z); fl.userData["base"] = (float[])fl.geometry.attributes.position.array.Clone(); HB["flag" + k] = fl;
+                    var fl = mesh(new THREE.PlaneGeometry(1.4, .9, 8, 1), basic(new THREE.MatParams { map = ft, side = THREE.DoubleSide }), G); fl.position.set(x + .72, F + 5.45, z); fl.userData["base"] = (float[])fl.geometry.attributes.position.array.Clone(); HB.extra["flag" + k] = fl;
                 }
             }
             { var ring = mesh(new THREE.TorusGeometry(.32, .08, 10, 24), std(new THREE.MatParams { color = "#ff7a1a", roughness = .5 }), G); ring.position.set(STN.x + .05, F + .8, -47.5); ring.rotation.y = JsMath.PI / 2; }
             /* járható felület + falak (a pavilon nyitott eleje az „ajtó”), a pult nem átjárható */
             hbTpSurf(env, 0, zc, 2 * STN.x - .3, D - .3, .67, .3);
             STN.house = new JsObj { ["id"] = "stn", ["kind"] = "pavilon", ["box"] = new JsObj { ["x0"] = px0, ["x1"] = px1, ["z0"] = pz1, ["z1"] = pz0 }, ["dr"] = new JsObj { ["wall"] = "s", ["c"] = 0.0, ["w"] = px1 - px0 - .5 } };
-            HB["solids"] = new List<JsObj> { new JsObj { ["x0"] = -.55, ["x1"] = .55, ["z0"] = -47.25, ["z1"] = -46.55 } };
+            HB.extra["solids"] = new List<JsObj> { new JsObj { ["x0"] = -.55, ["x1"] = .55, ["z0"] = -47.25, ["z1"] = -46.55 } };
         }
 
         public static void hbStationTick(double dt)
@@ -179,10 +179,10 @@ namespace Zephyr.BR2.Game
         }
 
         /* a rajthoz (a móló végére, a pult elé, arccal a pult felé) */
-        public static void hbToStation() { try { roomOut(); } catch (Exception) { } if (!HB.truthy("walk")) hbWalk(true); try { locBlink(200); } catch (Exception) { } HB["pos"] = new JsObj { ["x"] = 0.0, ["z"] = -45.5 }; faceYaw(0); }
+        public static void hbToStation() { try { roomOut(); } catch (Exception) { } if (!HB.truthy("walk")) hbWalk(true); try { locBlink(200); } catch (Exception) { } HB.extra["pos"] = new JsObj { ["x"] = 0.0, ["z"] = -45.5 }; faceYaw(0); }
 
         /* a nagy gomb: a verseny menüje (játékmód → hajó → pálya → tájékoztató) – a fekete bemutatóterem ott nyílik, ahol állsz */
-        public static void hbStationGo() { try { uiSnd("success"); } catch (Exception) { } try { hapt(.5, 40); } catch (Exception) { } HB["atStation"] = true; faceYaw(0); wzGo(1); }
+        public static void hbStationGo() { try { uiSnd("success"); } catch (Exception) { } try { hapt(.5, 40); } catch (Exception) { } HB.extra["atStation"] = true; faceYaw(0); wzGo(1); }
 
         /// A fájl legfelső szintű végrehajtható utasításai (itt csak a STN deklarációja van, az a mező-inicializálóban fut).
         public static void Load_05t() { }

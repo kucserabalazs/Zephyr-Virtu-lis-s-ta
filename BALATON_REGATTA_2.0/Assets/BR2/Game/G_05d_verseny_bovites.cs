@@ -80,13 +80,13 @@ namespace Zephyr.BR2.Game
                 ["crew"] = id == "j420" ? 1.0 : 0.0, ["seed"] = 9.0, ["hull"] = id == "finn" ? "#f6f3ea" : null
             }); W.root.add(pb); S.pb = pb;
             /* fedélzeti térkép (a nagy hajó taktikai kijelzője) a kis hajó fedélzetén, a kormányos előtt */
-            if (S.ck != null && S.ck.chartT != null)
+            if (S.ck != null && S.ck.Get<THREE.Texture>("chartT") != null)
             {
-                var c = (HtmlElement)S.ck.chartT.image; // BR2-TODO: JS chartT._canvas – itt a textúra képe (ugyanaz a vászon)
+                var c = (HtmlElement)S.ck.Get<THREE.Texture>("chartT").image; // BR2-TODO: JS chartT._canvas – itt a textúra képe (ugyanaz a vászon)
                 double w = id == "flamingo" ? .34 : id == "tutaj" ? .3 : .5, h = w * c.height / (double)c.width;
-                var pl = mesh(new THREE.PlaneGeometry(w, h), basic(new THREE.MatParams { map = S.ck.chartT, side = THREE.DoubleSide }), pb.userData.Get<THREE.Object3D>("body")); var at = pb.userData.Get<THREE.Vector3>("chartAt");
+                var pl = mesh(new THREE.PlaneGeometry(w, h), basic(new THREE.MatParams { map = S.ck.Get<THREE.Texture>("chartT"), side = THREE.DoubleSide }), pb.userData.Get<THREE.Object3D>("body")); var at = pb.userData.Get<THREE.Vector3>("chartAt");
                 /* 2026-11-14 (tulajdonos: „a műszer nem felém mutat”): a kijelző a kormányos szeme felé néz (eddig hátulról, tükrözve látszott) */
-                pl.position.set(at.x, at.y + h * .5 * .6, at.z); { var eye = pb.userData.Get<THREE.Vector3>("seat").clone().add(new THREE.Vector3(0, .95, 0)); var M4 = new THREE.Matrix4().lookAt(eye, pl.position, new THREE.Vector3(0, 1, 0)); pl.quaternion.setFromRotationMatrix(M4); } S.pbChart = pl; vrPodBtns(pl, w * .95, -h / 2 - w * .1, .012);
+                pl.position.set(at.x, at.y + h * .5 * .6, at.z); { var eye = pb.userData.Get<THREE.Vector3>("seat").clone().add(new THREE.Vector3(0, .95, 0)); var M4 = new THREE.Matrix4().lookAt(eye, pl.position, new THREE.Vector3(0, 1, 0)); pl.quaternion.setFromRotationMatrix(M4); } S.pbChart = pl; vrPodBtns(pl, w * .95, -h / 2 - w * .1, .012, double.NaN); /* JS: hk nincs megadva (undefined) */
                 if (pb.userData.truthy("toyChart"))
                 { /* flamingó: felfújható, rózsaszín „úszógumi” keret, sárga sarokbogyókkal */
                     var pk = std(new THREE.MatParams { color = "#ff6fae", roughness = .35 }); var ye = std(new THREE.MatParams { color = "#ffd21a", roughness = .3 });
@@ -172,23 +172,23 @@ namespace Zephyr.BR2.Game
         }
         /* az ellenfelek rajt előtti viselkedése: a saját „sávjukban” fel-alá járnak a vonal mögött (félszélben, fordulóval / perdüléssel váltva),
            és úgy indulnak el a vonal felé, hogy a rajtjelre érjenek oda – teljes sebességgel, mint a valóságban */
-        public static THREE.Vector3 vrRivalPreTarget(VrRival r)
+        public static THREE.Vector3 vrRivalPreTarget(VrBoat r)
         {
             var S = VRR; var C = S.C; double k = JsMath.max(.55, vrCs()), Lh = JsMath.hypot(C.line.b.x - C.line.a.x, C.line.b.z - C.line.a.z) / 2;
-            if (r.lane == null) r.lane = (-.55 + r.i * .55 + (JsMath.random() - .5) * .2) * Lh;
-            double lane = r.lane.Value;
+            if (!r.extra.has("_laneSet")) { r.lane = (-.55 + r.i * .55 + (JsMath.random() - .5) * .2) * Lh; r.extra["_laneSet"] = true; }   // BR2-TODO: JS r.lane == null – itt külön jelző
+            double lane = r.lane;
             var mid = new THREE.Vector3((C.line.a.x + C.line.b.x) / 2 + C.c[0] * lane, 0, (C.line.a.z + C.line.b.z) / 2 + C.c[1] * lane); double toGo = -S.t, ls = lineSide(r), dist = JsMath.hypot(mid.x - r.x, mid.z - r.z), vEst = JsMath.max(2.5, or_(r.v, 3.0));
-            Func<double> hd = () => r.holdDir != null && truthy(r.holdDir.Value) ? r.holdDir.Value : 1;
+            Func<double> hd = () => truthy(r.holdDir) ? r.holdDir : 1;
             if (ls > -2 * k && toGo > 0) return new THREE.Vector3(mid.x - C.u[0] * 60 * k + C.c[0] * 30 * hd(), 0, mid.z - C.u[1] * 60 * k + C.c[1] * 30 * hd());   /* a vonal előtt van: vissza mögé */
             if (r.go || toGo <= dist / vEst + 1.2 + r.i * .6)
             {
                 r.go = true;   /* indul a vonal felé, hogy kb. a rajtjelre érjen oda */
-                if (ls > -6 * k && toGo > 2.5) { r.holdDir = hd(); return new THREE.Vector3(r.x + C.c[0] * r.holdDir.Value * 60 - C.u[0] * 6, 0, r.z + C.c[1] * r.holdDir.Value * 60 - C.u[1] * 6); }   /* túl korán ért oda: a vonallal párhuzamosan „időt húz” */
+                if (ls > -6 * k && toGo > 2.5) { r.holdDir = hd(); return new THREE.Vector3(r.x + C.c[0] * r.holdDir * 60 - C.u[0] * 6, 0, r.z + C.c[1] * r.holdDir * 60 - C.u[1] * 6); }   /* túl korán ért oda: a vonallal párhuzamosan „időt húz” */
                 return new THREE.Vector3(mid.x + C.u[0] * 20, 0, mid.z + C.u[1] * 20);
             }
-            if (r.holdDir == null) r.holdDir = r.i % 2 != 0 ? 1 : -1;
-            double along = (r.x - mid.x) * C.c[0] + (r.z - mid.z) * C.c[1]; if (along * r.holdDir.Value > 40 * k) r.holdDir = -r.holdDir.Value;
-            double dep = -55 * k; return new THREE.Vector3(mid.x + C.c[0] * r.holdDir.Value * 70 * k + C.u[0] * dep, 0, mid.z + C.c[1] * r.holdDir.Value * 70 * k + C.u[1] * dep);
+            if (r.holdDir == 0) r.holdDir = r.i % 2 != 0 ? 1 : -1;   // BR2-TODO: JS holdDir == null – itt 0 a „nincs”
+            double along = (r.x - mid.x) * C.c[0] + (r.z - mid.z) * C.c[1]; if (along * r.holdDir > 40 * k) r.holdDir = -r.holdDir;
+            double dep = -55 * k; return new THREE.Vector3(mid.x + C.c[0] * r.holdDir * 70 * k + C.u[0] * dep, 0, mid.z + C.c[1] * r.holdDir * 70 * k + C.u[1] * dep);
         }
 
         /* ---------------------------------------------------------------- 6. LAVÓR (szélcsendes foltok) */
@@ -253,9 +253,9 @@ namespace Zephyr.BR2.Game
             S.spect.forEach((q, i) => { var p = i < got.Count ? got[i] : new THREE.Vector3(C.c[0] * (i % 2 != 0 ? 1 : -1) * (260 + i * 40) * k, 0, C.c[1] * (i % 2 != 0 ? 1 : -1) * (260 + i * 40) * k); q.x = p.x; q.z = p.z; q.b = rnd() * TAU; q.g.position.set(q.x, 0, q.z); q.g.rotation.y = q.b; q.crew.forEach((c) => { c.fall = 0; }); });
         }
         /* ütközés egy álló hajóval (kapszula: fél hossz + sugár) */
-        public static VrGap vrSpectGap(VrBoatState o, VrSpect q) { double yaw = q.g.rotation.y, fx = JsMath.sin(yaw), fz = JsMath.cos(yaw), px = o.x - q.g.position.x, pz = o.z - q.g.position.z, t = clamp(px * fx + pz * fz, -q.half, q.half), dx = px - fx * t, dz = pz - fz * t, d = JsMath.hypot(dx, dz); return new VrGap { d = d, nx = d > 1e-4 ? dx / d : 1, nz = d > 1e-4 ? dz / d : 0 }; }
+        public static VrGap vrSpectGap(VrBoat o, VrSpect q) { double yaw = q.g.rotation.y, fx = JsMath.sin(yaw), fz = JsMath.cos(yaw), px = o.x - q.g.position.x, pz = o.z - q.g.position.z, t = clamp(px * fx + pz * fz, -q.half, q.half), dx = px - fx * t, dz = pz - fz * t, d = JsMath.hypot(dx, dz); return new VrGap { d = d, nx = d > 1e-4 ? dx / d : 1, nz = d > 1e-4 ? dz / d : 0 }; }
         public static void vrSpeak(string txt) { try { var ss = window.speechSynthesis; if (ss == null) return; var vs = ss.getVoices().filter((v) => new RegExp("^hu", "i").test(v.lang)); if (vs.Count == 0) return; var u = new SpeechSynthesisUtterance(txt.replace(new RegExp("[!?]+", "g"), "!")); u.voice = vs[0]; u.lang = "hu-HU"; u.rate = 1.15; u.pitch = .8 + JsMath.random() * .5; ss.cancel(); ss.speak(u); } catch (Exception) { } } // BR2-TODO: speechSynthesis csonk
-        public static void vrSpectHit(VrSpect q, VrBoatState who)
+        public static void vrSpectHit(VrSpect q, VrBoat who)
         {
             var S = VRR; if (W.t - q.hitT < 6) return; q.hitT = W.t;
             q.crew.forEach((c, i) => { c.fallT = W.t + i * .12; c.fallUp = W.t + 3.2 + i * .3; });
@@ -273,12 +273,12 @@ namespace Zephyr.BR2.Game
                 /* (a ringás: 05z rwFloatTick – a valódi hullámokon) */
                 /* ütközés a saját hajóddal és az ellenfelekkel */
                 double hitR = (S.cls != null ? S.cls.rad : 2.3) * (S.cls != null && S.cls.id == "zephyr" ? 1 : 1) + q.rad;
-                new List<VrBoatState> { S }.concat((S.riv ?? new List<VrRival>()).Cast<VrBoatState>()).forEach((o) =>
+                new List<VrBoat> { S }.concat((S.riv ?? new List<VrBoat>()).Cast<VrBoat>()).forEach((o) =>
                 {
                     if ((o.g != null && o.g.visible == false)) return; // BR2-TODO: JS o.x == null ellenőrzés – itt az x mindig szám
                     var gp = vrSpectGap(o, q); double lim = o == S ? hitR + (S.cls.id == "zephyr" ? 3.5 : .4) : hitR + (S.cls.id == "zephyr" ? 3 : .4);
                     if (gp.d < lim) { double k = lim - gp.d; o.x += gp.nx * k; o.z += gp.nz * k; string key = "_sp" + (q.cb ? "c" : str(q.i)); if (o.extra[key] == null || W.t - o.extra.num(key) > 2) { if (o.v > 1) vrSpectHit(q, o); o.v *= o == S ? .45 : .5; } o.extra[key] = W.t; }   /* csak az ütközés pillanatában lassít (nem ragad bele) */
-                    if (o != S && !o.remote && gp.d < lim + 26 * S.kz) o.spAv = new THREE.Vector3(q.g.position.x, 0, q.g.position.z);
+                    if (o != S && !o.remote && gp.d < lim + 26 * S.kz) o.extra["spAv"] = new THREE.Vector3(q.g.position.x, 0, q.g.position.z);   // BR2-TODO: a VrBoat.spAv szám típusú – a vektor az extra["spAv"]-ben
                 });
                 /* emberek: integetnek (ha közel jön egy hajó, éljeneznek), ütközéskor elesnek, felállnak */
                 double dS = JsMath.hypot(S.x - q.g.position.x, S.z - q.g.position.z);
@@ -312,7 +312,7 @@ namespace Zephyr.BR2.Game
         }
         public static void vrLimitSet(VrCourse C) { C.ideal = vrIdealTime(C); C.limit = JsMath.max(300, JsMath.ceil(3 * C.ideal / 60) * 60); }
         /* hátralévő út becslése (a következő bójától a célig) – a „Tovább” gombnál a még versenyben lévők becsült befutójához */
-        public static double vrRemain(VrBoatState o)
+        public static double vrRemain(VrBoat o)
         {
             var S = VRR; var C = S.C; var lmF = finMid(); var lm = new THREE.Vector3(lmF.x, 0, lmF.z); var pts = new List<THREE.Vector3> { new THREE.Vector3(o.x, 0, o.z) }.concat(S.marks.slice(o.next).map(m => new THREE.Vector3(m.x, 0, m.z)), new List<THREE.Vector3> { lm }); double t = 0;
             for (int i = 0; i + 1 < pts.Count; i++)
@@ -327,14 +327,14 @@ namespace Zephyr.BR2.Game
         {
             var S = VRR; if (S.st != "race" || !truthy(S.fin) || truthy(S.doneT)) return;
             var rest = S.riv.filter((r) => !truthy(r.fin)).map((r) => { double est = S.t + vrRemain(r); return (r: r, est: est); }).sort((a, b) => a.est - b.est);
-            rest.forEach((q) => { bool tle = q.est > S.C.limit; q.r.fin = q.est; S.res.push(new VrRes { n = q.r.o.str("name"), t = q.est, est = true, dnf = tle, code = tle ? "TLE" : "", ai = q.r.aiTook, human = truthy(q.r.human) }); });
+            rest.forEach((q) => { bool tle = q.est > S.C.limit; q.r.fin = q.est; S.res.push(new JsObj { ["n"] = q.r.o.name, ["t"] = q.est, ["est"] = true, ["dnf"] = tle, ["code"] = tle ? "TLE" : "", ["ai"] = q.r.aiTook, ["human"] = truthy(q.r.human) }); });
             S.doneT = S.t; vrFinish(); vrBriefOpen();
         }
         /* minden képkockán (a vrTick végén) */
         public static void vrExtTick(double dt)
         {
             var S = VRR; var C = S.C; if (C == null) return;
-            vrLavTick(dt); vrSpectTick(dt); try { stmTick(dt, NGT != null && NGT.on); } catch (Exception) { } try { msTick(dt); } catch (Exception e) { console.warn("kisütés", e); } try { hullMaskSet(S.water != null ? S.water.userData.Get<THREE.Material>("mat") : null, new List<THREE.Object3D> { S.pb }.concat((S.riv ?? new List<VrRival>()).map((r) => r.g))); } catch (Exception) { }
+            vrLavTick(dt); vrSpectTick(dt); try { stmTick(dt, NGT != null && NGT.on); } catch (Exception) { } try { msTick(dt); } catch (Exception e) { console.warn("kisütés", e); } try { hullMaskSet(S.water != null ? S.water.userData.Get<THREE.Material>("mat") : null, new List<THREE.Object3D> { S.pb }.concat((S.riv ?? new List<VrBoat>()).map((r) => r.g))); } catch (Exception) { }
             /* időlimit */
             if (truthy(S.lvl) && truthy(C.limit) && S.st == "race" && !truthy(S.doneT))
             {
@@ -342,7 +342,7 @@ namespace Zephyr.BR2.Game
                 if (left < 60 && left > 0 && !S.limWarn) { S.limWarn = true; S.msg = "⚠ Még 1 perc az időlimitből – aki addig nem fut be, nem ért be (TLE)."; S.msgT = 6; beep(); }
                 if (left <= 0)
                 {
-                    if (!truthy(S.fin)) S.res.push(new VrRes { n = S.meName, t = S.t, me = true, dnf = true, code = "TLE" }); S.riv.filter((r) => !truthy(r.fin)).forEach((r) => { r.fin = S.t; S.res.push(new VrRes { n = r.o.str("name"), t = S.t, dnf = true, code = "TLE", ai = r.aiTook, human = truthy(r.human) }); });
+                    if (!truthy(S.fin)) S.res.push(new JsObj { ["n"] = S.meName, ["t"] = S.t, ["me"] = true, ["dnf"] = true, ["code"] = "TLE" }); S.riv.filter((r) => !truthy(r.fin)).forEach((r) => { r.fin = S.t; S.res.push(new JsObj { ["n"] = r.o.name, ["t"] = S.t, ["dnf"] = true, ["code"] = "TLE", ["ai"] = r.aiTook, ["human"] = truthy(r.human) }); });
                     S.dnf = !truthy(S.fin); S.fin = or_(S.fin, S.t); S.doneT = S.t; S.msg = "⏱ LETELT AZ IDŐLIMIT – a futam véget ért."; S.msgT = 8; horn(1, .2); vrFinish();
                 }
             }

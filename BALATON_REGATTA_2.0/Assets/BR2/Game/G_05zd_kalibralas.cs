@@ -76,10 +76,10 @@ namespace Zephyr.BR2.Game
         /* ---------------------------------------------------------------- indítás / befejezés */
         public static void vrCalStart(string why)
         {
-            var S = VRR; if (S.C == null || S.replay) return;
+            var S = VRR; if (S.C == null || S.replay != null) return;
             if (!calActive()) { S.calR = null; return; }
             S.cal = null; S.calDrop = null; S.calLift = null;   /* a korábbi bemérés eldobva (egy másik futam / helyszín világához tartozott) */
-            S.calR = new CalState { ph = "still", why = truthy(why) ? why : "start", hold = !S.net, t = 0, st = 0, vt = 0, okT = 0, fT = 0, n = 0, cap = null, last = null, v = null, w = null, dev = null, info = "", infoT = 0 };
+            S.calR = new CalState { ph = "still", why = truthy(why) ? why : "start", hold = S.net == null, t = 0, st = 0, vt = 0, okT = 0, fT = 0, n = 0, cap = null, last = null, v = null, w = null, dev = null, info = "", infoT = 0 };
             W.panelDirty = 1;   /* (a tábla az első képkockán nyílik – addigra a nézési irány is beáll) */
         }
         /* a futam elején: a munkamenetben egyszer bemér; ha már volt, a régi bemérést veszi át (nincs megállás, nincs tábla) */
@@ -100,7 +100,7 @@ namespace Zephyr.BR2.Game
         {
             var S = VRR; if (S.C == null) return;
             if (!T.inVR && W._calSim == null) { if (CALS.done) { CALS.done = false; CALS.sv = null; } S.calAuto = false; return; }
-            if (!S.calAuto && S.calR == null && !S.replay) { S.calAuto = true; if (CALS.done && CALS.sv != null) vrCalRestore(); else vrCalStart("start"); }
+            if (!S.calAuto && S.calR == null && S.replay == null) { S.calAuto = true; if (CALS.done && CALS.sv != null) vrCalRestore(); else vrCalStart("start"); }
         }
         public static void vrCalEnd(bool ok)
         {
@@ -182,11 +182,11 @@ namespace Zephyr.BR2.Game
             if (!on) { if (S.calB != null) { try { S.calB.destroy(); } catch (Exception) { } S.calB = null; } return; }
             if (S.calB != null) return;
             S.calB = uiBoard(JsObj.of("w", 1400.0, "h", 840.0, "mw", 1.3, "dist", 1.35, "y", -.06, "fps", 8.0, "bar", 120.0,
-                "draw", (Action<UiBoard, Canvas2D>)((B, g) => calDraw(B, g)))); S.calB.show(true);
+                "draw", (Action<Board, Canvas2D>)((B, g) => calDraw(B, g)))); S.calB.show(true);
         }
-        public static void calDraw(UiBoard B, Canvas2D g)
+        public static void calDraw(Board B, Canvas2D g)
         {
-            var S = VRR; var R = S.calR ?? new CalState { ph = "ok", why = "start", st = 0, vt = 0 }; double W0 = B.o.num("w"); bool small = truthy(S.pb) && S.cls != null && S.cls.half < 4;
+            var S = VRR; var R = S.calR ?? new CalState { ph = "ok", why = "start", st = 0, vt = 0 }; double W0 = B.o.w; bool small = truthy(S.pb) && S.cls != null && S.cls.half < 4;
             bool start = R.why == "start";
             string where = S.C != null ? (S.C.kek ? S.C.name : truthy(S.lvl) ? $"{str(S.lvl)}. futam" : "oktató futam") + (S.venue != null && truthy(S.venue.n) ? " · " + S.venue.n : "") : "";
             uiFrame(B, g, start ? "◎ BEMÉRÉS A JÁTÉK ELEJÉN" : R.why == "seat" ? "◎ ÜLŐ / ÁLLÓ HELYZET BEMÉRÉSE" : R.why == "resume" ? "◎ BEMÉRÉS A FOLYTATÁS ELŐTT" : "◎ BEMÉRÉS (KALIBRÁLÁS)",

@@ -546,7 +546,7 @@ namespace Zephyr.BR2.Game
                     g.save(); g.translate(X0, 140); g.scale(1, .32); for (int k = 0; k < 4; k++) { double r = ((u * 4 + k) % 4) / 4 * 170; g.strokeStyle = $"rgba(150,220,255,{str(.7 * (1 - r / 170))})"; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); } g.restore();
                     g.save(); g.fillStyle = "rgba(255,255,255,.85)"; g.beginPath(); g.ellipse(X0, 140, 10, 3, 0, 0, TAU); g.fill(); g.restore();
                     bool shock = ((u * 4) % 1) < .25 && u > .1; vhSwimmer(g, 196, 138, 1.8, t, -1); if (shock) { kL(g, new List<double[]> { new double[] { 188, 118 }, new double[] { 192, 114 }, new double[] { 189, 112 }, new double[] { 194, 106 } }, "#ffe066", 1.4); kL(g, new List<double[]> { new double[] { 204, 118 }, new double[] { 200, 114 }, new double[] { 203, 112 }, new double[] { 198, 106 } }, "#ffe066", 1.4); }
-                    kL(g, new List<double[]> { new[] { X0, 160 }, new double[] { 196, 160 } }, "rgba(255,255,255,.7)", .8, new List<double> { 3, 2 }); vhTag(g, "akár 100 m", 144, 166, 7, "#ffd166");
+                    kL(g, new List<double[]> { new[] { X0, 160 }, new double[] { 196, 160 } }, "rgba(255,255,255,.7)", .8, new double[] { 3, 2 }); vhTag(g, "akár 100 m", 144, 166, 7, "#ffd166");
                     g.fillStyle = "rgba(10,20,34,.75)"; uiRR(g, 8, 6, 284, 44, 6); g.fill(); new List<string> { "• a víz vezeti az áramot – a vízben lévőt távolabb is eléri", "• első dörgésre ki a vízből, fedett helyre", "• villámsújtott: mindig kórház, 24 órás megfigyelés" }.forEach((s, i) => kT(g, s, 16, 16 + i * 12, 6.6, i != 0 ? "#fff" : "#ffd166", "left", 800));
                 }) },
             new JsObj { ["s"] = "Búcsú", ["t"] = "Nézz fel az égre – és a part felé", ["say"] = "Mielőtt kifutsz, nézd meg az előrejelzést, és mindig nézz fel az égre: tornyosul-e nyugat felől a felhő, villog-e a sárga lámpa a parton? A legjobb vitorlázó nem az, aki a viharban is kint marad, hanem az, aki időben hazaér. Köszönöm, hogy itt voltál – ha bármikor kérdésed van az időjárásról, a torony ajtaja nyitva áll. Jó szelet!",
@@ -577,15 +577,18 @@ namespace Zephyr.BR2.Game
         // ------------------------------------------------------------------ fájlszintű utasítások
         static void Load_05v_1()
         {
-            try { LX["vih"] = LX_VIH; } catch (Exception e) { console.warn("vih-leckék", e); }
+            try { LX["vih"] = LX_VIH.map((o) => new LxLesson { s = o.str("s"), t = o.str("t"), say = o.str("say"), d = o.Get<Action<Canvas2D, double>>("d") }); } catch (Exception e) { console.warn("vih-leckék", e); }
             /* a vitorlásiskola Mentés-részébe is bekerül a két porzó víz lecke (a tulajdonos: „a biztonságnál … ha felborult a hajó, azt ne hagyjuk el”) */
             try
             {
-                int k = LESSONS.findIndex((q) => new RegExp("felborult", "i").test(q.str("t")));
-                if (k >= 0 && !LESSONS.some((q) => q.truthy("vihPermet")))
+                int k = LESSONS.findIndex((q) => new RegExp("felborult", "i").test(q.t));
+                // BR2-TODO: a Lesson osztályon nincs vihPermet jelző – a már beszúrt permet-leckét a „say” szövege azonosítja (egyenértékű ellenőrzés).
+                string sayA = LX_VIH[9].str("say"), sayB = LX_VIH[10].str("say");
+                if (k >= 0 && !LESSONS.some((q) => q.say == sayA || q.say == sayB))
                 {
-                    var a = JsObject.assign(new JsObj(), LX_VIH[9], JsObj.of("s", "Mentés", "vihPermet", 1.0)); var b = JsObject.assign(new JsObj(), LX_VIH[10], JsObj.of("s", "Mentés", "vihPermet", 1.0));
-                    LESSONS.splice(k + 1, 0, a, b);
+                    var a = new Lesson { s = "Mentés", t = LX_VIH[9].str("t"), say = sayA, d = LX_VIH[9].Get<Action<Canvas2D, double>>("d") };
+                    var b = new Lesson { s = "Mentés", t = LX_VIH[10].str("t"), say = sayB, d = LX_VIH[10].Get<Action<Canvas2D, double>>("d") };
+                    LESSONS.splice<Lesson>(k + 1, 0, a, b);
                 }
             }
             catch (Exception e) { console.warn("permet-leckék", e); }

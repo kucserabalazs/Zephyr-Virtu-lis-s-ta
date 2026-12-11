@@ -135,14 +135,14 @@ namespace Zephyr.BR2.Game
             {
                 N.sendT = now;
                 var boats = new List<JsObj> { JsObj.of("key", NET.id, "o", NET.id, "x", S.x, "z", S.z, "b", S.b, "v", S.v, "heel", or_(S.heel, 0), "next", S.next, "fin", or_(S.fin, 0), "pen", or_(S.pen, 0), "dnf", truthy(S.dnf)) };
-                S.riv.forEach((r) => { if (!r.remote && !r.@out && truthy(r.key)) boats.push(JsObj.of("key", r.key, "o", NET.id, "x", r.x, "z", r.z, "b", r.b, "v", r.v, "heel", or_(r.heel, 0), "next", r.next, "fin", or_(r.fin, 0), "pen", or_(r.pen, 0), "ai", truthy(r.aiTook))); });
+                S.riv.forEach((r) => { if (!r.remote && !truthy(r["out"]) && truthy(r.key)) boats.push(JsObj.of("key", r.key, "o", NET.id, "x", r.x, "z", r.z, "b", r.b, "v", r.v, "heel", or_(r.heel, 0), "next", r.next, "fin", or_(r.fin, 0), "pen", or_(r.pen, 0), "ai", truthy(r.aiTook))); });
                 netPost(JsObj.of("k", "st", "gid", N.gid, "boats", boats));
             }
             /* kiesés-figyelés: aki 4 mp-ig hallgat, annak a hajóját a (mostani) házigazda veszi át */
             Func<string, bool> alive = (id) => id == NET.id || (N.seen.has(id) && truthy(N.seen[id]) && now - N.seen[id] < 4000);
             var hl = N.members.map((m) => m.id).filter((id) => alive(id)).sort();
             var host = hl.Count > 0 ? hl[0] : null;
-            S.riv.forEach((r) => { if (!truthy(r.key) || r.@out) return; var owner = r.owner; if (r.remote && !alive(owner) && host == NET.id) { r.remote = false; r.owner = NET.id; if (r.human) r.aiTook = true; r.errNext = 0; } });
+            S.riv.forEach((r) => { if (!truthy(r.key) || truthy(r["out"])) return; var owner = r.owner; if (r.remote && !alive(owner) && host == NET.id) { r.remote = false; r.owner = NET.id; if (r.human) r.aiTook = true; r.errNext = 0; } });
         }
 
         /* ---------------------------------------------------------------- csoport indítása (automatikus vagy saját futam) */
@@ -190,18 +190,21 @@ namespace Zephyr.BR2.Game
         {
             var S = VRR; var N = S.net; if (N == null) return ST;
             int hi = 0;
-            S.riv.forEach((r, i) => { r.human = false; r.remote = false; r.aiTook = false; r.@out = false; r.key = "ai" + str(i); r.owner = N.host; r.netS = null; });
+            S.riv.forEach((r, i) => { r.human = false; r.remote = false; r.aiTook = false; r["out"] = false; r.key = "ai" + str(i); r.owner = N.host; r.netS = null; });
             N.members.forEach((mm, i) =>
             {
                 if (i == N.me) return; var r = hi < S.riv.Count ? S.riv[hi] : null; hi++; if (r == null) return;
                 r.human = true; r.key = mm.id; r.owner = mm.id; r.remote = true;
-                r.o = JsObject.assign(new JsObj(), r.o, JsObj.of("name", or_(mm.name, "Játékos"), "num", "HUN " + str(11 + i)));
-                if (r.lbl != null) r.lbl.userData.Get<Action<List<string>>>("set")(new List<string> { r.o.str("name"), "" });
+                // BR2-TODO: r.o itt THREE.Object3D – a JS { ...r.o, name, num } másolata: új objektum, name → .name, num → userData["num"].
+                var no = new THREE.Object3D(); if (r.o != null) { no.name = r.o.name; no.userData = r.o.userData != null ? r.o.userData.clone() : null; }
+                if (no.userData == null) no.userData = new JsObj();
+                no.name = or_(mm.name, "Játékos"); no.userData["num"] = "HUN " + str(11 + i); r.o = no;
+                if (r.lbl != null) r.lbl.userData.Get<Action<List<string>>>("set")(new List<string> { r.o.name, "" });
             });
             for (int i = hi; i < S.riv.Count; i++)
             {
                 var r = S.riv[i];
-                if (N.priv) { r.@out = true; r.g.visible = false; r.lbl.visible = false; r.x += 9e4; r.z += 9e4; }
+                if (N.priv) { r["out"] = true; r.g.visible = false; r.lbl.visible = false; r.x += 9e4; r.z += 9e4; }
                 else if (N.host != NET.id) r.remote = true;
             }
             S.t = (Date.now() - N.startAt) / 1000 - 45; S.t0 = -45;
@@ -214,18 +217,18 @@ namespace Zephyr.BR2.Game
             var S = VRR; var N = S.net; if (N == null || m.str("gid") != N.gid || W.kind != "race") return; N.seen[m.str("f")] = Date.now();
             (m.Get<List<JsObj>>("boats") ?? new List<JsObj>()).forEach((q) =>
             {
-                if (q.str("key") == NET.id) return; var r = S.riv.find((o) => o.key == q.str("key")); if (r == null || r.@out) return;
+                if (q.str("key") == NET.id) return; var r = S.riv.find((o) => o.key == q.str("key")); if (r == null || truthy(r["out"])) return;
                 var qo = q.str("o");
                 if (!r.remote && qo != NET.id) { if (r.owner == NET.id && string.CompareOrdinal(qo, NET.id) < 0) { r.remote = true; r.owner = qo; } else if (r.owner != NET.id) r.remote = true; }
                 if (!r.remote) return; r.owner = qo;
                 r.netS = new NetS { x = q.num("x"), z = q.num("z"), b = q.num("b"), v = q.num("v"), heel = q.num("heel", 0), t = performance.now() };
-                r.next = q.num("next"); r.pen = q.num("pen"); if (q.truthy("ai")) r.aiTook = true;
-                if (q.truthy("fin") && !truthy(r.fin)) { r.fin = q.num("fin"); S.res.push(JsObj.of("n", r.o.str("name"), "t", q.num("fin"), "human", r.human, "ai", truthy(r.aiTook), "dnf", q.truthy("dnf"))); horn(.4, .06); }
+                r.next = (int)q.num("next"); r.pen = q.num("pen"); if (q.truthy("ai")) r.aiTook = true;
+                if (q.truthy("fin") && !truthy(r.fin)) { r.fin = q.num("fin"); S.res.push(JsObj.of("n", r.o.name, "t", q.num("fin"), "human", r.human, "ai", truthy(r.aiTook), "dnf", q.truthy("dnf"))); horn(.4, .06); }
             });
         }
 
         /* távoli hajó: a kapott helyzet felé simán (és a sebességével előre becsülve) mozog; a vitorlák a szokásos módon */
-        public static void vrNetRemoteTick(VrRival r, double dt)
+        public static void vrNetRemoteTick(VrBoat r, double dt)
         {
             var S = VRR; var q = r.netS;
             if (q != null)
@@ -241,12 +244,12 @@ namespace Zephyr.BR2.Game
             OS["boom"] = clamp((twa - 28) * .78, 7, 82) * D2R * OS.num("side"); OS["jib"] = clamp((twa - 28) * .55, 8, 52) * D2R; OS["awa"] = twa; OS["aws"] = S.tws / KN * .6 + 3;
             OS["spin"] = OS.num("spin") + (((twa > 108 && S.st == "race") ? 1 : 0) - OS.num("spin")) * JsMath.min(1, dt * .35);
             OS["heel"] = -OS.num("side") * or_(r.heel, 0); OS["pitch"] = JsMath.sin(W.t * 1.2 + r.ph) * .025;
-            r.g.userData.Get<Action<double>>("update")(dt); r.wk.push(r.x, r.z, r.g.rotation.y, r.v, dt, .05);
+            r.g.userData.Get<Action<double>>("update")(dt); r.wk.push(r.x, r.z, r.g.rotation.y, r.v, dt); // BR2-TODO: a JS 6. argumentuma (.05) a push-ban nem szerepel – a JS is figyelmen kívül hagyja
             var d2 = JsMath.hypot(r.x - S.x, r.z - S.z); r.lbl.visible = d2 > 12 * S.kz && d2 < 220;
             if (r.lbl.visible)
             {
                 r.lbl.position.set(r.x, (truthy(S.pb) ? 8 : 22) + JsMath.sin(W.t + r.i) * .3, r.z); var k = clamp(d2 * .03, 2.5, 7); r.lbl.scale.set(k, k * .32, 1);
-                r.lbl.userData.Get<Action<List<string>>>("set")(new List<string> { r.o.str("name") + (r.human ? " 👤" : ""), truthy(r.fin) ? "befutott" : $"{str(JsMath.round(d2))} m" });
+                r.lbl.userData.Get<Action<List<string>>>("set")(new List<string> { r.o.name + (r.human ? " 👤" : ""), truthy(r.fin) ? "befutott" : $"{str(JsMath.round(d2))} m" });
             }
             r.prevSide = lineSide(r);
             /* ütközés a saját hajóddal (a büntetést mindkét gépen a saját hajójára ítélik meg) */
@@ -267,7 +270,7 @@ namespace Zephyr.BR2.Game
         /* ---------------------------------------------------------------- meghívás */
         public static void netInvShow() { if (W.kind != "harbor") return; hbBoard("inv"); }
 
-        public static void hbDrawNet(UiBoard B, Canvas2D g)
+        public static void hbDrawNet(Board B, Canvas2D g)
         {
             if (HB.page == "inv")
             {

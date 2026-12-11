@@ -123,10 +123,10 @@ namespace Zephyr.BR2.Game
         static void hzInnerTick()
         {
             // JS: typeof locP === "function" – C#-ban mindig létezik
-            var p = or_(locP(), HB.pos) ?? new THREE.Vector3(0, 0, 0);
+            var p0 = or_(locP(), HB.pos); double px0 = p0 != null ? p0.x : 0, pz0 = p0 != null ? p0.z : 0;
             HOUSES.forEach((h) =>
             {
-                if (h.innerG == null) return; var B = h.box; double dx = JsMath.max(B.x0 - p.x, 0, p.x - B.x1), dz = JsMath.max(B.z0 - p.z, 0, p.z - B.z1); double dd = JsMath.hypot(dx, dz); h.innerG.visible = dd < 6.5; if (h.phIds != null && dd < 10) FOTO.need(h.phIds);
+                if (h.innerG == null) return; var B = h.box; double dx = JsMath.max(B.x0 - px0, 0, px0 - B.x1), dz = JsMath.max(B.z0 - pz0, 0, pz0 - B.z1); double dd = JsMath.hypot(dx, dz); h.innerG.visible = dd < 6.5; if (h.phIds != null && dd < 10) FOTO.need(h.phIds);
             });
         }
 
@@ -141,11 +141,11 @@ namespace Zephyr.BR2.Game
             });
             bool night = (NGT != null && NGT.on) || truthy(HB.night); HZ.beams.forEach((b) => { b.rotation.y = t * .9; b.visible = night; });
             /* 2026-11-15 (tulajdonos): a viharjelző tornyon „menjen a sárga villogó fény percenként 45” – alaphelyzetben elsőfok, valódi másodfoknál 90/perc */
-            double l = (STM != null && STM.lv != null) ? or_(STM.lv.num("keleti", 0), 0.0) : 0; double per = l == 2 ? 60.0 / 90 : 60.0 / 45; bool on = truthy(per) && (t % per) / per < .34;
+            double l = (STM != null && STM.lv != null) ? or_(STM.lv.get("keleti"), 0.0) : 0; double per = l == 2 ? 60.0 / 90 : 60.0 / 45; bool on = truthy(per) && (t % per) / per < .34;
             HZ.lamps.forEach((q) => { q.glow.visible = on; q.lamp.material.color.set(on ? "#ffe066" : "#7a6420"); q.lamp.material.emissive.set(on ? "#ffaa00" : "#000000"); });
             try { cloudHouseTick(dt); } catch (Exception) { }
             try { knotHouseTick(dt); } catch (Exception) { }
-            HZ.anim.forEach((f) => { try { f(t); } catch (Exception) { } });
+            HZ.anim.forEach((f) => { try { ((Delegate)(object)f).DynamicInvoke(t); } catch (Exception) { } });
         }
 
         /// A 2. darab fájlszintű végrehajtható utasításai (ebben a darabban nincs ilyen).

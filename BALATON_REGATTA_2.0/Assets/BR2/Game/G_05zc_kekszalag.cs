@@ -90,24 +90,25 @@ namespace Zephyr.BR2.Game
             Func<double[], KekP> rel = (ll) => { var xz = balXY(ll[0], ll[1]); return new KekP { x = xz[0] - ax, z = xz[1] - az }; };
             var B = rel(s.b); var M = s.mk != null ? rel(s.mk) : null; var first = M ?? B; double dl = or_(Math.hypot(first.x, first.z), 1.0);
             var u = new[] { first.x / dl, first.z / dl }; var c = new[] { -u[1], u[0] }; double L = si == 0 ? 520 : 70 * Math.max(.6, vrCs());   /* a Kékszalag rajtvonala széles: 200 hajó rajtol egyszerre */
-            var w = kekWind(si); var marks = new List<VrMark>();
-            if (M != null) marks.push(new VrMark { x = M.x, z = M.z, sd = 1, nm = si == 3 ? "Keszthelyi forduló" : "Kenesei forduló" });
-            marks.push(new VrMark { x = B.x, z = B.z, gate = new VrGate { w = KEK_GW }, nm = si == KEK_ST.Count - 1 ? "CÉL – Füred" : $"{si + 1}. szakaszkapu" });
+            var w = kekWind(si); var marks = new List<VrPt>();
+            if (M != null) marks.push(new VrPt { x = M.x, z = M.z, sd = 1, nm = si == 3 ? "Keszthelyi forduló" : "Kenesei forduló" });
+            marks.push(new VrPt { x = B.x, z = B.z, gate = new JsObj { ["w"] = KEK_GW }, nm = si == KEK_ST.Count - 1 ? "CÉL – Füred" : $"{si + 1}. szakaszkapu" });
             var C = new VrCourse {
                 name = $"{(KEK.fun ? "Bolondok Kékszalagja" : "Kékszalag")} {si + 1}/{KEK_ST.Count}: {s.n}", lvl = KEK.lvl != 0 ? KEK.lvl : 201, wf = w.wf, tws = w.kn * KN,
                 wxn = $"{w.kn.toFixed(0)} csomó, {(w.side == "közép" ? "középen" : w.side + "i part felé")} erősebb", marks = marks, u = u, c = c,
                 line = new VrLine { a = new VrPt { x = -c[0] * L / 2, z = -c[1] * L / 2 }, b = new VrPt { x = c[0] * L / 2, z = c[1] * L / 2 } },
-                kek = new KekC { si = si, w = w, tod = s.tod, o = new[] { ax, az } }, isNew = 1, night = s.tod == "dusk" || s.tod == "night", storm = 0 };
+                kek = true, isNew = true, storm = false };
+            C["kek"] = new KekC { si = si, w = w, tod = s.tod, o = new[] { ax, az } }; C["night"] = s.tod == "dusk" || s.tod == "night";   // BR2-TODO: a VrCourse.kek bool – a Kékszalag-adat a JsObj "kek" kulcsán
             vrMarksPrep(C);
             /* a szél erősebb oldala: a kapu keresztirányában (a kapu két vége közül az északibb / délibb, vagy a közép) */
-            var G = marks[marks.Count - 1].gate; int nside = (G.b.z < G.a.z) ? 1 : -1;   /* +1: a kapu „b” vége esik északabbra (kisebb z) */
-            C.kek.grad = new KekGrad { ox = B.x, oz = B.z, cx = (G.b.x - G.a.x) / KEK_GW, cz = (G.b.z - G.a.z) / KEK_GW, hw = KEK_GW * .62, mode = w.side == "közép" ? 0 : (w.side == "észak" ? nside : -nside), amp = w.amp };
+            var G = marks[marks.Count - 1].gate; int nside = (kgP(G, "b", "z") < kgP(G, "a", "z")) ? 1 : -1;   /* +1: a kapu „b” vége esik északabbra (kisebb z) */
+            kekC(C).grad = new KekGrad { ox = B.x, oz = B.z, cx = (kgP(G, "b", "x") - kgP(G, "a", "x")) / KEK_GW, cz = (kgP(G, "b", "z") - kgP(G, "a", "z")) / KEK_GW, hw = KEK_GW * .62, mode = w.side == "közép" ? 0 : (w.side == "észak" ? nside : -nside), amp = w.amp };
             return C;
         }
         /* a lateralis szélszorzó egy pontban (a kapu vonala mentén kiterjesztve a teljes szakaszra) */
         public static double kekGradK(double x, double z)
         {
-            var g = RW.kekGrad; if (g == null) return 1; double s = clamp(((x - g.ox) * g.cx + (z - g.oz) * g.cz) / g.hw, -1.3, 1.3);
+            var g = KEK_GRADC; if (g == null) return 1; double s = clamp(((x - g.ox) * g.cx + (z - g.oz) * g.cz) / g.hw, -1.3, 1.3);
             double f = g.mode == 0 ? 1 - 2 * Math.min(1, s * s) : clamp(s * g.mode, -1, 1); return 1 + g.amp * f;
         }
 
@@ -120,7 +121,7 @@ namespace Zephyr.BR2.Game
         }   /* (a mezőny összetett ideje is nulláról indul – a hajók újrahasznosulnak) */
         public static void kekEnd()
         {
-            KEK.on = false; RW.kekGrad = null; if (KEK.fl != null) KEK.fl.G.visible = false; try { kekSkyReset(); } catch (Exception) { }
+            KEK.on = false; KEK_GRADC = null; RW.kekGrad = false; if (KEK.fl != null) KEK.fl.G.visible = false; try { kekSkyReset(); } catch (Exception) { }
             try { VRR.water.userData.Get<THREE.Material>("mat").uniforms["uKg2"].v4.w = 0; } catch (Exception) { }
             if (NGT != null) { NGT.tw = 0; try { NGT.sky.material.uniforms["uTw"].f = 0; } catch (Exception) { } }   /* (typeof NGT !== "undefined") */
             kekBoard(false);
@@ -134,11 +135,11 @@ namespace Zephyr.BR2.Game
         /* a vrSetup végén: üldözéses rajt a 2. szakasztól; a rajtvonal kellékei csak az első szakaszban látszanak */
         public static void kekSetupHook(VrCourse C)
         {
-            var S = VRR; if (!KEK.on || C.kek == null) return; int si = C.kek.si;
-            RW.kekGrad = C.kek.grad; try { var U = S.water.userData.Get<THREE.Material>("mat").uniforms; if (U["uKg"] != null) { U["uKg"].v4.set(C.kek.grad.ox, C.kek.grad.oz, C.kek.grad.cx, C.kek.grad.cz); U["uKg2"].v4.set(C.kek.grad.mode, C.kek.grad.amp, C.kek.grad.hw, 1); } } catch (Exception) { }
+            var S = VRR; var KC = kekC(C); if (!KEK.on || KC == null) return; int si = KC.si;
+            KEK_GRADC = KC.grad; RW.kekGrad = KC.grad != null; try { var U = S.water.userData.Get<THREE.Material>("mat").uniforms; if (U["uKg"] != null) { U["uKg"].v4.set(KC.grad.ox, KC.grad.oz, KC.grad.cx, KC.grad.cz); U["uKg2"].v4.set(KC.grad.mode, KC.grad.amp, KC.grad.hw, 1); } } catch (Exception) { }
             C.limit = 0; C.ideal = 0; S.kekT0 = KEK.T;   /* (az időkeret a teljes versenyre: 3 óra – kekTick) */
             kekFleetBuild(); kekFleetPlace(C, si);
-            bool vis = si == 0; foreach (var o in new List<THREE.Object3D> { S.cb, S.pin, S.pin2, S.lineM }) { if (o != null) o.visible = vis; } if (S.cbCrew != null) S.cbCrew.forEach((c) => { if (c.g != null) c.g.visible = vis; });
+            bool vis = si == 0; foreach (var o in new List<THREE.Object3D> { S.cb, S.pin, S.pin2, S.lineM }) { if (o != null) o.visible = vis; } if (S.cbCrew != null) S.cbCrew.forEach((c) => { if (c.p != null) { THREE.Object3D pg = ((object)c.p as PersonP)?.g ?? (c.p.userData != null ? c.p.userData["g"] as THREE.Object3D : null); if (pg != null) pg.visible = vis; } });   // BR2-TODO: a c.p itt Object3D – a JS c.p.g a PersonP.g vagy a userData "g" kulcsa
             if (si > 0)
             { /* repülő rajt: a mezőny már úton van */
                 /* a repülő rajt iránya: a cél felé – ha az szembeszél volna, a közelebbi csapáson, élesszélben (szélben állva nem indulhat a szakasz) */
@@ -148,11 +149,11 @@ namespace Zephyr.BR2.Game
                 {
                     var r = S.riv[i]; var lats = new double[] { -75, 75, 150 };
                     double g = KEK.riv.get(i) - KEK.T; var p = kekGapPos(g, C, i < lats.Length ? lats[i] : (i + 1) * 70);   /* oldalt a játékostól: azonos idejű hajó se ütközzön a rajtnál */
-                    r.x = p.x; r.z = p.z; r.b = (hd + TAU) % TAU; r.v = 4.2; r.tack = wrapA(hd - C.wf) > 0 ? 1 : -1; r.started = true; r.next = 0; r.fin = null; r._mi = -1; r.prevSide = null;
+                    r.x = p.x; r.z = p.z; r.b = (hd + TAU) % TAU; r.v = 4.2; r.tack = wrapA(hd - C.wf) > 0 ? 1 : -1; r.started = true; r.next = 0; r.fin = double.NaN; /* BR2-TODO: JS null */ r._mi = -1; r.prevSide = null;
                 }
                 S.msg = $"🏁 {KEK_ST[si].n} – {KEK_ST[si].d}"; S.msgT = 9;
             }
-            else { S.msg = $"🏁 KÉKSZALAG – rajt Füred előtt! 9 szakasz a tó körül; a szél {(C.kek.w.side == "közép" ? "a tó KÖZEPÉN" : C.kek.w.side == "észak" ? "az ÉSZAKI part felé" : "a DÉLI part felé")} erősebb – a sötétebb, fodros víz a szelesebb."; S.msgT = 10; }
+            else { S.msg = $"🏁 KÉKSZALAG – rajt Füred előtt! 9 szakasz a tó körül; a szél {(KC.w.side == "közép" ? "a tó KÖZEPÉN" : KC.w.side == "észak" ? "az ÉSZAKI part felé" : "a DÉLI part felé")} erősebb – a sötétebb, fodros víz a szelesebb."; S.msgT = 10; }
             try { kekTod(KEK_ST[si].tod); } catch (Exception e) { console.warn("napszak", e); }
         }
         /* egy hajó helye az üldözéses rajtnál: g mp-cel az élboly mögött (negatív: előtte), oldalt ‘lat’ méterrel */
@@ -165,7 +166,7 @@ namespace Zephyr.BR2.Game
             /* a még úton lévők ideje: a hátralévő távolság becsült menetidővel */
             var C = S.C; var gm = S.marks[S.marks.Count - 1];
             Func<double, double, int, double> est = (x, z, nx) => { double rem = Math.hypot(gm.x - x, gm.z - z) + (nx == 0 && S.marks.Count > 1 ? Math.hypot(S.marks[0].x - x, S.marks[0].z - z) * 0 : 0); return S.t + rem / 4.6; };
-            for (int i = 0; i < S.riv.Count; i++) { var r = S.riv[i]; double bs = KEK.riv.has(i) ? KEK.riv[i] : 0, rt = r.kekT != null ? r.kekT.Value : est(r.x, r.z, r.next); KEK.riv[i] = bs + rt; }
+            for (int i = 0; i < S.riv.Count; i++) { var r = S.riv[i]; double bs = KEK.riv.has(i) ? KEK.riv[i] : 0, rt = rkT(r) != null ? rkT(r).Value : est(r.x, r.z, r.next); KEK.riv[i] = bs + rt; }
             var F = KEK.fl; if (F != null) for (int i = 0; i < F.n; i++) { double rt = F.st[i] >= 0 ? F.st[i] : est(F.x[i], F.z[i], F.nx[i]); F.T[i] = (float)(F.T[i] + rt + F.off[i]); F.off[i] = 0; }
             bool last = si >= KEK_ST.Count - 1 || KEK.over != 0; KEK.board = new KekBoardInfo { si = si, tp = tp, last = last };   /* (a 3 órás időkeret lejártával a verseny véget ér) */ S.st = "kek"; S.paused = true;
             uiSnd("success"); if (last) { foreach (var d in new double[] { 0, 400, 800 }) setTimeout(() => horn(.35, .12), d); vrApplause(5); }
@@ -186,16 +187,16 @@ namespace Zephyr.BR2.Game
         {
             var S = VRR; var C = S.C; var gm = S.marks[S.marks.Count - 1]; double vref = 4.6, my = KEK.T + (S.st == "kek" ? 0 : S.t + Math.hypot(gm.x - S.x, gm.z - S.z) / vref);
             var all = new List<KekRankRow> { new KekRankRow { me = true, n = or_(S.meName, "Te"), T = my } };
-            for (int i = 0; i < S.riv.Count; i++) { var r = S.riv[i]; all.push(new KekRankRow { n = r.o.name, T = KEK.riv.get(i) + (S.st == "kek" ? 0 : (r.kekT != null ? r.kekT.Value : S.t + Math.hypot(gm.x - r.x, gm.z - r.z) / vref)) }); }
+            for (int i = 0; i < S.riv.Count; i++) { var r = S.riv[i]; all.push(new KekRankRow { n = r.o.name, T = KEK.riv.get(i) + (S.st == "kek" ? 0 : (rkT(r) != null ? rkT(r).Value : S.t + Math.hypot(gm.x - r.x, gm.z - r.z) / vref)) }); }
             var F = KEK.fl; if (F != null) for (int i = 0; i < F.n; i++) all.push(new KekRankRow { n = F.nm[i], T = F.T[i] + (S.st == "kek" ? 0 : (F.st[i] >= 0 ? F.st[i] : S.t + Math.hypot(gm.x - F.x[i], gm.z - F.z[i]) / vref)) + F.off[i] });
             all.sort((a, b) => a.T - b.T); return all;
         }
         /* képkockánként (a verseny tickjéből) */
         public static void kekTick(double dt)
         {
-            var S = VRR; if (!KEK.on || S.C == null || S.C.kek == null) return;
+            var S = VRR; if (!KEK.on || S.C == null || kekC(S.C) == null) return;
             /* a három ismert versenytárs: a szakaszkapun átérve az idejük rögzül, és tovább sodródnak */
-            S.riv.forEach((r) => { if (r.next >= S.marks.Count && r.kekT == null) { r.kekT = S.t; r.fin = S.t; } });
+            S.riv.forEach((r) => { if (r.next >= S.marks.Count && rkT(r) == null) { r["kekT"] = S.t; r.fin = S.t; } });
             if (S.st == "race" && !S.paused) kekFleetTick(dt); else kekFleetDraw();
             if (KEK.skyOn != null) kekSkyEnforce();
             /* időkeret: 3 óra összesen */
@@ -207,7 +208,7 @@ namespace Zephyr.BR2.Game
             var S = VRR; if (!on) { if (KEK.B != null) { KEK.B.destroy(); KEK.B = null; } return; }
             if (KEK.B != null) KEK.B.destroy();
             KEK.B = uiBoard(new JsObj {
-                ["w"] = 1500.0, ["h"] = 1000.0, ["mw"] = 1.5, ["dist"] = 1.5, ["y"] = -.02, ["fps"] = 3.0, ["bar"] = 120.0, ["draw"] = (Action<UiBoard, Canvas2D>)((B, g) => {
+                ["w"] = 1500.0, ["h"] = 1000.0, ["mw"] = 1.5, ["dist"] = 1.5, ["y"] = -.02, ["fps"] = 3.0, ["bar"] = 120.0, ["draw"] = (Action<Board, Canvas2D>)((B, g) => {
                     var b = KEK.board ?? new KekBoardInfo(); var rk = kekRank(); int me = rk.findIndex((q) => q.me) + 1, N = rk.Count;
                     uiCard(g, 20, 20, 1460, 960); g.textAlign = "left"; g.textBaseline = "alphabetic";
                     g.fillStyle = "#ffd166"; g.font = $"900 30px {UIF}"; g.fillText(KEK.fun ? "BOLONDOK KÉKSZALAGJA" : "KÉKSZALAG – Balaton-kerülő túraverseny", 60, 84);
@@ -304,8 +305,8 @@ namespace Zephyr.BR2.Game
         /* a mezőny felállítása a szakasz elején: a játékoshoz mért összetett időkülönbség szerint előrébb / hátrébb, a kapu szélességében szétszórva */
         public static void kekFleetPlace(VrCourse C, int si)
         {
-            var F = KEK.fl; var R = vrRng(or_(KEK.seed, 7.0) * 7 + si * 131 + 5); var g = C.kek.grad; if (F == null) return;
-            var o = C.kek.o; Func<KekP, bool> wet = (q) => balInLake(q.x + o[0], q.z + o[1]);
+            var F = KEK.fl; var R = vrRng(or_(KEK.seed, 7.0) * 7 + si * 131 + 5); var g = kekC(C).grad; if (F == null) return;
+            var o = kekC(C).o; Func<KekP, bool> wet = (q) => balInLake(q.x + o[0], q.z + o[1]);
             for (int i = 0; i < F.n; i++)
             {
                 double gap = si == 0 ? 0 : F.T[i] - KEK.T, lat0 = (R() * 2 - 1) * (si == 0 ? 260 : 330), bk = 40 + R() * 260;
@@ -328,13 +329,14 @@ namespace Zephyr.BR2.Game
         public static readonly THREE.Vector3 _kc = new THREE.Vector3();
         public static void kekFleetTick(double dt)
         {
-            var S = VRR; var F = KEK.fl; var C = S.C; if (F == null || C.kek == null) return; double UPA = 44 * D2R; var gm = S.marks[S.marks.Count - 1]; var G = gm.gate; var ms = S.marks; var o = C.kek.o;
+            var S = VRR; var F = KEK.fl; var C = S.C; if (F == null || kekC(C) == null) return; double UPA = 44 * D2R; var gm = S.marks[S.marks.Count - 1]; var G = gm.gate; var ms = S.marks; var o = kekC(C).o;
+            double Gw = G != null ? G.num("w") : double.NaN, Gax = kgP(G, "a", "x"), Gaz = kgP(G, "a", "z"), Gbx = kgP(G, "b", "x"), Gbz = kgP(G, "b", "z"), Gd0 = kgDir(G, 0), Gd1 = kgDir(G, 1);
             for (int i = 0; i < F.n; i++)
             {
                 if (S.st != "race" && S.st != "pre") break; if (S.st == "pre") { F.v[i] = (float)(F.v[i] * Math.max(0, 1 - dt)); continue; }
                 int nx = F.nx[i]; var tgtM = ms[Math.min(nx, ms.Count - 1)]; double tx, tz;
                 if (F.st[i] >= 0) { tx = F.x[i] + Math.sin(F.b[i]) * 50; tz = F.z[i] - Math.cos(F.b[i]) * 50; }
-                else if (tgtM.gate != null) { double L = F.lane[i] * G.w * .5; tx = tgtM.x + (G.b.x - G.a.x) / G.w * L + G.dir[0] * 40; tz = tgtM.z + (G.b.z - G.a.z) / G.w * L + G.dir[1] * 40; }
+                else if (tgtM.gate != null) { double L = F.lane[i] * Gw * .5; tx = tgtM.x + (Gbx - Gax) / Gw * L + Gd0 * 40; tz = tgtM.z + (Gbz - Gaz) / Gw * L + Gd1 * 40; }
                 else { var O = new[] { tgtM.x - (nx != 0 ? ms[nx - 1].x : 0), tgtM.z - (nx != 0 ? ms[nx - 1].z : 0) }; double ol = or_(Math.hypot(O[0], O[1]), 1.0); tx = tgtM.x + O[0] / ol * 35 + O[1] / ol * 25; tz = tgtM.z + O[1] / ol * 35 - O[0] / ol * 25; }
                 double brg = Math.atan2(tx - F.x[i], -(tz - F.z[i])), rel = wrapA(brg - S.wf); double want = brg;
                 if (Math.abs(rel) < UPA) { want = S.wf + F.tk[i] * UPA; if (W.t - F.lt[i] > 18 && ((F.tk[i] > 0 && rel < -.12) || (F.tk[i] < 0 && rel > .12))) { F.tk[i] = -F.tk[i]; F.lt[i] = (float)W.t; } }
@@ -352,7 +354,7 @@ namespace Zephyr.BR2.Game
                 {
                     if (tgtM.gate != null)
                     {
-                        double s0 = (ox - tgtM.x) * G.dir[0] + (oz - tgtM.z) * G.dir[1], s1 = (F.x[i] - tgtM.x) * G.dir[0] + (F.z[i] - tgtM.z) * G.dir[1], al = ((F.x[i] - G.a.x) * (G.b.x - G.a.x) + (F.z[i] - G.a.z) * (G.b.z - G.a.z)) / (G.w * G.w);
+                        double s0 = (ox - tgtM.x) * Gd0 + (oz - tgtM.z) * Gd1, s1 = (F.x[i] - tgtM.x) * Gd0 + (F.z[i] - tgtM.z) * Gd1, al = ((F.x[i] - Gax) * (Gbx - Gax) + (F.z[i] - Gaz) * (Gbz - Gaz)) / (Gw * Gw);
                         if (s0 < 0 && s1 >= 0 && al > -.05 && al < 1.05) { F.st[i] = (float)S.t; F.nx[i] = (byte)ms.Count; }
                     }
                     else if (Math.hypot(F.x[i] - tgtM.x, F.z[i] - tgtM.z) < 45 && nx < ms.Count - 1) { double dO = (F.x[i] - tgtM.x) * (tgtM.x - (nx != 0 ? ms[nx - 1].x : 0)) + (F.z[i] - tgtM.z) * (tgtM.z - (nx != 0 ? ms[nx - 1].z : 0)); if (dO > 0) F.nx[i] = (byte)(nx + 1); }
@@ -496,7 +498,7 @@ namespace Zephyr.BR2.Game
             var S = VRR; var V = KEK.skyV; if (KEK.skyOn == null || V == null || S.water == null) return; var U = S.water.userData.Get<THREE.Material>("mat").uniforms;
             U["uSkyOn"].f = 0; U["uSkyH"].c.setRGB(V.skyH[0], V.skyH[1], V.skyH[2]); U["uSkyZ"].c.setRGB(V.skyZ[0], V.skyZ[1], V.skyZ[2]); U["uHaze"].c.setRGB(V.haze[0], V.haze[1], V.haze[2]); U["uDeep"].c.setRGB(V.deep[0], V.deep[1], V.deep[2]); U["uShallow"].c.setRGB(V.sh[0], V.sh[1], V.sh[2]);
             U["uSun"].value = KEK.sunD; U["uSunC"].c.setRGB(V.sunC[0], V.sunC[1], V.sunC[2]); U["uLight"].f = V.light; U["uSpec"].f = V.spec;
-            if (S.foto != null && S.foto.mesh != null && S.foto.mesh.visible) S.foto.mesh.visible = false; if (KEK.sky != null && !KEK.sky.visible) KEK.sky.visible = true;
+            var fm = S.foto != null ? S.foto.Get<THREE.Object3D>("mesh") : null; if (fm != null && fm.visible) fm.visible = false; if (KEK.sky != null && !KEK.sky.visible) KEK.sky.visible = true;
         }
         public static void kekSkyReset()
         {
@@ -504,12 +506,12 @@ namespace Zephyr.BR2.Game
             var U = S.water != null ? S.water.userData.Get<THREE.Material>("mat").uniforms : null; var W0 = KEK.w0;
             if (U != null && W0 != null) { U["uSkyOn"].f = W0.skyOn; U["uSkyH"].c.copy(W0.skyH); U["uSkyZ"].c.copy(W0.skyZ); U["uDeep"].c.copy(W0.deep); U["uShallow"].c.copy(W0.sh); U["uHaze"].c.copy(W0.haze); U["uSun"].value = W0.sun; U["uSunC"].c.copy(W0.sunC); U["uLight"].f = W0.light; U["uSpec"].f = W0.spec; }
             var L = S.lights; var L0 = KEK.l0; if (L != null && L0 != null) { L.hemi.intensity = L0.h; L.hemi.color.copy(L0.hc); L.hemi.groundColor.copy(L0.hg); L.sun.intensity = L0.s; L.sun.color.copy(L0.sc); L.sun.position.copy(L0.sp); if (L.amb != null) L.amb.intensity = L0.a; }
-            if (S.foto != null && S.foto.mesh != null) S.foto.mesh.visible = true; kekTint(null); kekDefLights(null);
+            var fm = S.foto != null ? S.foto.Get<THREE.Object3D>("mesh") : null; if (fm != null) fm.visible = true; kekTint(null); kekDefLights(null);
         }
         /* a táj (alapanyagú és matcap anyagok) színe a napszakhoz – ugyanazzal az alapszínnel (_dc), amit az éjszakai színezés is használ */
         public static void kekTint(double[] k)
         {
-            var S = VRR; var keep = new List<THREE.Texture> { S.ck != null ? S.ck.instT : null, S.ck != null ? S.ck.chartT : null, S.mastT }.filter((x) => x != null);
+            var S = VRR; var keep = new List<THREE.Texture> { S.ck != null ? S.ck.Get<THREE.Texture>("instT") : null, S.ck != null ? S.ck.Get<THREE.Texture>("chartT") : null, (object)S.mastT as THREE.Texture /* BR2-TODO: a mastT itt Object3D */ }.filter((x) => x != null);
             W.root.traverse((o) => {
                 if (o.material == null || o.isSprite || o.userData.truthy("night") || o.userData.truthy("kekSky")) return; for (var p = o.parent; p != null; p = p.parent) if (p.userData != null && p.userData.truthy("night")) return;
                 foreach (var m in new List<THREE.Material> { o.material })
@@ -524,7 +526,7 @@ namespace Zephyr.BR2.Game
 
         /* a kapitányi tájékoztató a Kékszalaghoz (a varázsló 4. lépése és a futam közbeni „Tájékoztató”): az egész kör, a szakaszok, a szabályok */
         public static readonly Dictionary<string, string> KEK_TODN = new Dictionary<string, string> { ["day"] = "nappal", ["gold"] = "aranyló délután", ["sunset"] = "naplemente", ["dusk"] = "alkonyat", ["night"] = "éjszaka" };
-        public static void drawKekBrief(UiBoard B, Canvas2D g, double x, double y, bool fun, int cur)
+        public static void drawKekBrief(Board B, Canvas2D g, double x, double y, bool fun, int cur)
         {
             wzPanel(g, x, y, 900, 590, false); kekMapDraw(g, x + 10, y + 10, 880, 350, B.t);
             g.textAlign = "left";
@@ -564,6 +566,26 @@ namespace Zephyr.BR2.Game
             var s0 = segs[si]; double f = u / s0.l; var qq = Q(s0.a[0] + (s0.b[0] - s0.a[0]) * f, s0.a[1] + (s0.b[1] - s0.a[1]) * f); g.fillStyle = "#ffffff"; g.beginPath(); g.arc(qq[0], qq[1], 6, 0, TAU); g.fill(); g.strokeStyle = "#c8102e"; g.lineWidth = 3; g.stroke();
         }
 
+        // ================================================================== segédek (dinamikus elérés)
+        public static KekGrad KEK_GRADC;
+        public static KekC kekC(VrCourse C) { return C == null ? null : C["kek"] as KekC; }
+        public static double? rkT(VrBoat r) { var v = r["kekT"]; return v == null ? (double?)null : Js.num(v); }
+        public static double kgP(JsObj gt, string end, string c)
+        {
+            if (gt == null) return double.NaN; var v = gt[end]; if (v == null) return double.NaN;
+            var f = v.GetType().GetField(c); if (f != null) return Js.num(f.GetValue(v));
+            if (v is JsObj j) return j.num(c);
+            if (v is double[] a) return c == "x" ? a[0] : a[1];
+            if (v is IList<double> l) return c == "x" ? l[0] : l[1];
+            return double.NaN;
+        }
+        public static double kgDir(JsObj gt, int i)
+        {
+            if (gt == null) return double.NaN; var v = gt["dir"];
+            if (v is double[] a) return a[i]; if (v is IList<double> l) return l[i]; if (v is IList<object> lo) return Js.num(lo[i]);
+            return double.NaN;
+        }
+
         // ================================================================== a fájl saját típusai
         public sealed class KekSt { public string n; public double[] a, mk, b; public string tod, ven, d; }
         public sealed class KekP { public double x, z; }
@@ -589,10 +611,15 @@ namespace Zephyr.BR2.Game
         }
         public sealed class KekState
         {
+            // --- gépi tag-egyeztetés (2026-12-11) ---
+            public readonly JsObj _dyn = new JsObj();
+            public double num(string key, double def = double.NaN) { var f = GetType().GetField(key); if (f != null) { var v = f.GetValue(this); return v == null ? def : Js.num(v); } return _dyn.num(key, def); }
+            public bool truthy(string key) { var f = GetType().GetField(key); return Js.truthy(f != null ? f.GetValue(this) : _dyn[key]); }
+
             public bool on; public int lvl; public bool fun; public int si; public double T; public double seed;
             public List<KekRes> res; public object fleet; public Dictionary<int, double> riv = new Dictionary<int, double>();
             public bool done; public int over; public int stageEnd = -1; public KekBoardInfo board;
-            public List<KekWind> W; public double? Wseed; public double t0; public KekFleet fl; public UiBoard B;
+            public List<KekWind> W; public double? Wseed; public double t0; public KekFleet fl; public Board B;
             public THREE.Mesh sky; public THREE.Vector3 sunD; public KekSkyV skyV; public string skyOn; public KekW0 w0; public KekL0 l0;
         }
     }

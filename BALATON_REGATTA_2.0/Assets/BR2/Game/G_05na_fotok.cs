@@ -208,7 +208,7 @@ namespace Zephyr.BR2.Game
             }
             public THREE.Texture frameTex(string id, string cap, double w, double h)
             {
-                const double PW = 512; double PHh = JsMath.round(PW * h / w); var t = canvasTex(PW, PHh, (Canvas2D g) => paintFrame(g, PW, PHh, cap, id, null));
+                const double PW = 512; double PHh = JsMath.round(PW * h / w); var t = canvasTex((int)PW, (int)PHh, (Canvas2D g, int _w, int _h) => paintFrame(g, PW, PHh, cap, id, null));
                 // t._canvas → a CanvasTexture képe (a vászon)
                 onready(id, (im, _) => { if (im == null) return; try { paintFrame(((HtmlElement)t.image).getContext("2d"), PW, PHh, cap, id, im); t.needsUpdate = true; } catch (Exception e) { console.warn("keret", id, e); } }); return t;
             }
@@ -238,7 +238,7 @@ namespace Zephyr.BR2.Game
                         g.font = "700 21px " + UIF; g.fillStyle = "#ffd98a"; g.fillText(nev, x0, y0); g.font = "500 " + (cols == 1 ? 20 : 19) + "px " + UIF; g.fillStyle = "#f4ead2"; g.fillText(q != null ? who(id) + " · " + lic(id) : "…", x0 + (cols == 1 ? 290 : 196), y0);
                     });
                 };
-                var t = canvasTex(PW, PHh, paint); var m = mesh(new THREE.PlaneGeometry(w, hh), basic(new THREE.MatParams { map = t }), G); m.position.set(x, y, z); m.rotation.y = ry; m.userData["noMerge"] = true;
+                var t = canvasTex((int)PW, (int)PHh, (Canvas2D g, int _w, int _h) => paint(g)); var m = mesh(new THREE.PlaneGeometry(w, hh), basic(new THREE.MatParams { map = t }), G); m.position.set(x, y, z); m.rotation.y = ry; m.userData["noMerge"] = true;
                 meta().then((JsObj _) => { try { paint(((HtmlElement)t.image).getContext("2d")); t.needsUpdate = true; } catch (Exception) { } });
                 if (h.Get<List<string>>("phIds") == null) h["phIds"] = new List<string>(); return m;
             }

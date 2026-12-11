@@ -16,7 +16,7 @@ namespace Zephyr.BR2.Game
             Func<double, double, double[]> P = (la, lo) => { var q = BAL.mapP(lo, la); return new double[] { ox + q[0] * sc, oy + q[1] * sc }; }; bool many = o.labels != "kevés" && w > 520;
             g.save(); uiRR(g, x, y, w, h, 16); g.clip(); g.fillStyle = "#e9e1c8"; g.fillRect(x, y, w, h); g.drawImage(img, ox, oy, dw, dh);
             /* medencék a viharjelzés színével (sárga = elsőfok, vörös = másodfok) */
-            var lv = STM.lv; Func<string, string> tint = (b) => lv.num(b, 0) == 2 ? "rgba(214,40,40,.30)" : lv.num(b, 0) == 1 ? "rgba(255,196,26,.30)" : null;
+            var lv = STM.lv; Func<string, string> tint = (b) => lv.get(b) == 2 ? "rgba(214,40,40,.30)" : lv.get(b) == 1 ? "rgba(255,196,26,.30)" : null;
             {
                 Func<IList<double[]>, double, double[]> ext = (L, k) => P(L[0][0] + (L[0][0] - L[1][0]) * k, L[0][1] + (L[0][1] - L[1][1]) * k);
                 var e1n = ext(STM_L1, 25); var e1s = ext(new List<double[]> { STM_L1[1], STM_L1[0] }, 25); var e2n = ext(STM_L2, 25); var e2s = ext(new List<double[]> { STM_L2[1], STM_L2[0] }, 25); double F = 6000;
@@ -49,17 +49,18 @@ namespace Zephyr.BR2.Game
             /* viharjelző lámpák */
             stmStations().forEach((s) =>
             {
-                var ll = balLL(s.x, s.z); double la = ll[0], lo = ll[1]; var q = P(la, lo); double l = lv.num(s.b, 0); if (isNaN(l)) l = 0; double per = l == 2 ? 60.0 / 90 : l == 1 ? 60.0 / 45 : 0; bool on = per != 0 && (t % per) / per < .4;
+                var ll = balLL(s.x, s.z); double la = ll[0], lo = ll[1]; var q = P(la, lo); double l = lv.get(s.b); if (isNaN(l)) l = 0; double per = l == 2 ? 60.0 / 90 : l == 1 ? 60.0 / 45 : 0; bool on = per != 0 && (t % per) / per < .4;
                 g.fillStyle = on ? "#ffd21a" : l != 0 ? "#a8861a" : "rgba(60,60,60,.55)"; g.beginPath(); g.arc(q[0], q[1], s.mid ? 3.6 : 2.6, 0, TAU); g.fill(); if (on) { g.fillStyle = "rgba(255,210,26,.35)"; g.beginPath(); g.arc(q[0], q[1], 9, 0, TAU); g.fill(); }
             });
             /* települések */
             var big = new HashSet<string> { "Siófok", "Keszthely", "Balatonfüred", "Fonyód", "Tihany", "Badacsonytomaj", "Balatonalmádi", "Zamárdi", "Balatonboglár", "Szigliget", "Révfülöp", "Balatonlelle", "Balatonkenese", "Balatonföldvár", "Tapolca", "Hévíz" };
             var few = new HashSet<string> { "Siófok", "Keszthely", "Balatonfüred", "Tihany", "Badacsonytomaj", "Fonyód", "Zamárdi" };
-            BAL_TOWNS.forEach((object[] tw) =>
+            foreach (var tw0 in BAL_TOWNS)
             {
-                string n = (string)tw[0]; double la = num(tw[1]), lo = num(tw[2]); var q = P(la, lo); bool sm = !big.Contains(n); if (sm && !many) return; if (!many && !few.Contains(n)) return; g.fillStyle = "#7a2e22"; g.beginPath(); g.arc(q[0], q[1], sm ? 2.2 : 3.4, 0, TAU); g.fill();
+                var tw = tw0;
+                string n = tw.n; double la = tw.la, lo = tw.lo; var q = P(la, lo); bool sm = !big.Contains(n); if (sm && !many) continue; if (!many && !few.Contains(n)) continue; g.fillStyle = "#7a2e22"; g.beginPath(); g.arc(q[0], q[1], sm ? 2.2 : 3.4, 0, TAU); g.fill();
                 double fs = sm ? JsMath.max(9, dw * .0115) : JsMath.max(11, dw * .0145); g.font = $"{(sm ? 500 : 700)} {str(fs)}px {UIF}"; bool north = la > 46.86 || lo < 17.3; g.textAlign = "center"; g.lineWidth = 3; g.strokeStyle = "rgba(255,250,235,.9)"; g.strokeText(n, q[0], q[1] + (north ? -6 : fs + 3)); g.fillStyle = "#2b2116"; g.fillText(n, q[0], q[1] + (north ? -6 : fs + 3));
-            });
+            }
             /* nevezetességek (kis jelek) */
             if (many) new List<(string s, double la, double lo)> { ("⛪", 46.91389, 17.88944), ("▲", 46.80351, 17.49584), ("♜", 46.8042, 17.4343), ("⚑", 46.90541, 18.0522), ("♛", 46.7703, 17.2445), ("◉", 46.779, 17.652) }.forEach(((string s, double la, double lo) e) => { var q = P(e.la, e.lo); g.font = $"700 {str(JsMath.max(12, dw * .016))}px {UIF}"; g.fillStyle = "#1d2a38"; g.textAlign = "center"; g.fillText(e.s, q[0] + 9, q[1] + 4); });
             /* a Zephyr-ház */
@@ -95,6 +96,8 @@ namespace Zephyr.BR2.Game
             public string title;
             public string labels;
             public double t;
+        
+            public static implicit operator BalMapOpt(JsObj o) => JsObjConv.To<BalMapOpt>(o);
         }
     }
 }

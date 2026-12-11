@@ -21,6 +21,8 @@ namespace Zephyr.BR2.Game
            Források az elsősegélyhez: ERC / magyar BLS-anyagok (5–6 cm mélyen, 100–120/perc, 30:2; vízből mentettnél előbb 5 befúvás).
            ===================================================================================================================== */
         public static readonly SchBoxT SCH_BOX = new SchBoxT { x0 = 3.5, x1 = 9.5, z0 = -1.5, z1 = 4 };
+        /// SCH.G – BR2-TODO: a SchState osztályban nincs „G” mező, ezért a házikó csoportja itt tárolódik (JS: SCH.G = G).
+        public static THREE.Group SCH_G;
         /* ---- rajzoló készlet (a 2D-s ábrák 300 × 190-es koordinátáiban) ---- */
         public const string SN = "#141d4d", SR = "#d61f26", SS = "#f6f4ec", SG = "#c89b3c", SW = "#2d6f9e", SGR = "#2f9e57";
 
@@ -223,7 +225,7 @@ namespace Zephyr.BR2.Game
         /* ---- a házikó (cölöpökön, a móló jobb oldalán) ---- */
         public static void schoolBuild(THREE.Object3D env)
         {
-            var G = new THREE.Group(); env.add(G); SCH.G = G; const double F = .66; var plank = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#a07a52"; g.fillRect(0, 0, w, h); for (int k = 0; k < 8; k++) { g.fillStyle = k % 2 != 0 ? "#946e48" : "#a9835b"; g.fillRect(0, k * h / 8, w, h / 8 - 3); g.fillStyle = "rgba(40,24,10,.55)"; g.fillRect(0, (k + 1) * h / 8 - 3, w, 3); } }, JsObj.of("repeat", new List<double> { 2, 4 }));
+            var G = new THREE.Group(); env.add(G); SCH_G = G; const double F = .66; var plank = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#a07a52"; g.fillRect(0, 0, w, h); for (int k = 0; k < 8; k++) { g.fillStyle = k % 2 != 0 ? "#946e48" : "#a9835b"; g.fillRect(0, k * h / 8, w, h / 8 - 3); g.fillStyle = "rgba(40,24,10,.55)"; g.fillRect(0, (k + 1) * h / 8 - 3, w, 3); } }, JsObj.of("repeat", new List<double> { 2, 4 }));
             var deckM = std(new THREE.MatParams { map = plank, roughness = .9 }); var wallM = std(new THREE.MatParams { map = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#e8e2d2"; g.fillRect(0, 0, w, h); for (double x = 0; x < w; x += 32) { g.fillStyle = "rgba(0,0,0,.08)"; g.fillRect(x, 0, 3, h); } }, JsObj.of("repeat", new List<double> { 3, 1 })), roughness = .85 });
             var trim = std(new THREE.MatParams { color = "#0b3a5e", roughness = .6 }); var roofM = std(new THREE.MatParams { color = "#7a2e22", roughness = .8 }); var post = std(new THREE.MatParams { color = "#5d4630", roughness = .95 });
             /* terasz-padló a mólótól a házig + cölöpök */
@@ -294,7 +296,7 @@ namespace Zephyr.BR2.Game
             /* FELIRAT a bejárat fölött (a móló felé) és a déli oromzaton – faragott deszkatábla */
             var sg = canvasTex(1024, 300, (g, w, h) => { var gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#7a5532"); gr.addColorStop(1, "#5a3c22"); g.fillStyle = gr; g.fillRect(0, 0, w, h); for (int k = 0; k < 60; k++) { g.strokeStyle = "rgba(40,24,10,.35)"; g.lineWidth = rr(1, 3); var y = rr(0, h); g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * .3, y + rr(-8, 8), w * .6, y + rr(-8, 8), w, y + rr(-6, 6)); g.stroke(); }
                 g.strokeStyle = "#3a2614"; g.lineWidth = 14; g.strokeRect(8, 8, w - 16, h - 16); g.textAlign = "center"; g.font = $"900 104px {UIF}"; g.fillStyle = "rgba(20,10,0,.7)"; g.fillText("VITORLÁS OKTATÁS", w / 2 + 4, 146); g.fillStyle = "#ffd98a"; g.fillText("VITORLÁS OKTATÁS", w / 2, 142);
-                g.font = $"700 44px {UIF}"; g.fillStyle = "#fff3d6"; g.fillText("Zephyr vitorlásiskola · gyere be!", w / 2, 232); new List<double[]> { new[] { 60.0, 150 }, new[] { w - 60, 150 } }.forEach((q) => { g.fillStyle = "#2a2a2a"; g.beginPath(); g.arc(q[0], q[1], 10, 0, TAU); g.fill(); }); });
+                g.font = $"700 44px {UIF}"; g.fillStyle = "#fff3d6"; g.fillText("Zephyr vitorlásiskola · gyere be!", w / 2, 232); new List<double[]> { new double[] { 60.0, 150 }, new double[] { w - 60, 150 } }.forEach((q) => { g.fillStyle = "#2a2a2a"; g.beginPath(); g.arc(q[0], q[1], 10, 0, TAU); g.fill(); }); });
             var sgn = mesh(new THREE.BoxGeometry(.06, 1.05, 3.6), frameM, G); // BR2-TODO: a JS 6 elemű anyagtömböt adott át ([frameM ×6]) – mind azonos, ezért egy anyag
             sgn.position.set(B.x0 - LR - .06, F + 3.0, zc); { var pl = mesh(new THREE.PlaneGeometry(3.6, 1.05), basic(new THREE.MatParams { map = sg }), G); pl.position.set(B.x0 - LR - .1, F + 3.0, zc); pl.rotation.y = -JsMath.PI / 2; }
             var sg2 = mesh(new THREE.PlaneGeometry(2.6, .76), basic(new THREE.MatParams { map = sg }), G); sg2.position.set((B.x0 + B.x1) / 2, F + Hh + .55, B.z1 + LR + .05);
@@ -317,7 +319,7 @@ namespace Zephyr.BR2.Game
                 g.save(); g.beginPath(); g.moveTo(6, 4); g.quadraticCurveTo(w * .55, h * .45, w - 6, h - 6); g.lineTo(6, h - 6); g.closePath(); g.clip(); g.fillStyle = "#e9dfc6"; g.fillRect(0, 0, w, h); for (double y = 30; y < h; y += 70) { g.strokeStyle = "rgba(120,100,70,.35)"; g.lineWidth = 2; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + 40); g.stroke(); }
                 for (int k = 0; k < 40; k++) { g.fillStyle = $"rgba({(int)rr(100, 140)},{(int)rr(90, 120)},{(int)rr(60, 80)},{str(rr(.05, .18))})"; g.beginPath(); g.ellipse(rr(0, w), rr(0, h), rr(10, 50), rr(6, 30), rr(0, 3), 0, TAU); g.fill(); }
                 g.fillStyle = col; g.font = $"900 64px {UIF}"; g.globalAlpha = .7; g.fillText(num, 30, h * .72); g.globalAlpha = 1; g.fillStyle = "rgba(200,190,160,.9)"; g.fillRect(40, h * .4, 90, 70); g.strokeStyle = "rgba(90,70,40,.6)"; g.setLineDash(5, 4); g.strokeRect(44, h * .4 + 4, 82, 62); g.setLineDash();
-                g.strokeStyle = "rgba(110,90,60,.8)"; g.lineWidth = 8; g.beginPath(); g.moveTo(4, 0); g.lineTo(4, h - 4); g.lineTo(w, h - 4); g.stroke(); g.restore(); g.fillStyle = "#9a9a90"; new List<double[]> { new[] { 14.0, h - 14 }, new[] { 14.0, 14 }, new[] { w - 20, h - 14 } }.forEach((q) => { g.beginPath(); g.arc(q[0], q[1], 9, 0, TAU); g.fill(); }); });
+                g.strokeStyle = "rgba(110,90,60,.8)"; g.lineWidth = 8; g.beginPath(); g.moveTo(4, 0); g.lineTo(4, h - 4); g.lineTo(w, h - 4); g.stroke(); g.restore(); g.fillStyle = "#9a9a90"; new List<double[]> { new double[] { 14.0, h - 14 }, new double[] { 14.0, 14 }, new double[] { w - 20, h - 14 } }.forEach((q) => { g.beginPath(); g.arc(q[0], q[1], 9, 0, TAU); g.fill(); }); });
             THREE.Object3D sailMesh(THREE.Texture tex, double w, double h, double x, double y, double z, double ry, double wave)
             {
                 var g = new THREE.PlaneGeometry(w, h, 10, 12); var pa = g.attributes.position; for (int i = 0; i < pa.count; i++) { double px = pa.getX(i), py = pa.getY(i); pa.setZ(i, JsMath.sin(px * 3 + py * 2) * wave + JsMath.sin(py * 5) * wave * .5); } g.computeVertexNormals();

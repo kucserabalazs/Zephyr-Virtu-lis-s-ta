@@ -357,7 +357,7 @@ namespace Zephyr.BR2.Game
                 new JsObj { ["s"] = "Búcsú", ["t"] = "Kézben tanulod, nem fejben", ["say"] = "A csomókat nem fejben, hanem kézben tanulod. Egy darab kötél elfér a zsebedben: gyakorold esténként, amíg csukott szemmel is meg nem kötöd őket. A régi mondás szerint ha ezt a négyet álmodból felébresztve is meg tudod kötni – nyolcas, reff, szorító nyolcas, palstek –, az már jó. Köszönöm, hogy itt voltál. Jó szelet!",
                     ["d"] = (Action<Canvas2D, double>)((g, t) => { knBg(g, "JÓ SZELET!"); new List<string> { "nyolc", "reff", "szorito", "palstek" }.forEach((k, i) => { double x = 14 + i * 70; var f = knFit(KNOT[k], x, 30, 64, 96); double b = 1 + .04 * JsMath.sin(t * 2 + i); g.save(); g.translate(x + 32, 78); g.scale(b, b); g.translate(-(x + 32), -78); knDraw(g, KNOT[k], f.cx, f.cy, f.s, 1); g.restore(); kT(g, new[] { "nyolcas", "reff", "szorító", "palstek" }[i], x + 32, 140, 7, "#f2d488", "center", 900); }); }) }
             };
-            try { LX["cso"] = LX_CSO; } catch (Exception e) { console.warn("cso-leckék", e); }
+            try { LX["cso"] = LX_CSO.map((o) => new LxLesson { s = o.str("s"), t = o.str("t"), say = o.str("say"), d = o.Get<Action<Canvas2D, double>>("d") }); } catch (Exception e) { console.warn("cso-leckék", e); }
         }
 
         // ------------------------------------------------------------------ a fájl objektum-alakjai

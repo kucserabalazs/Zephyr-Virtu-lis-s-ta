@@ -230,9 +230,9 @@ namespace Zephyr.BR2.Game
                 var C = cabinBuild(G, new CabinOpts { box = B, F = F, door = "n", dc = h.id == "ter" ? B.x0 + 1.6 : xc - .9, win = WIN, h = h, flagX = B.x0 - .15 });
                 houseSteps(G, h.id == "ter" ? B.x0 + 1.6 : xc - .9, B.z0, F, -1);
                 if (h.id == "ter") natureProps(G, h, C);
-                else if (h.id == "cso") { try { knotHouseBuild(G, h, C); } catch (Exception e) { console.warn("csomózóház", e); knotProps(G, h, C); } }
+                else if (h.id == "cso") { try { knotHouseBuild(G, h, JsObj.of("frameM", C.frameM, "logT", C.logT, "endT", C.endT, "plankM", C.plankM, "F", C.F, "Hh", C.Hh, "rH", C.rH)); } catch (Exception e) { console.warn("csomózóház", e); knotProps(G, h, C); } }
                 else if (h.id == "mel") { vestProps(G, h, C); h.studs = new List<HouseStud>(); }
-                else if (h.id == "vih") { try { cloudHouseBuild(G, h, C); } catch (Exception e) { console.warn("felhők háza", e); stormProps(G, h, C); } }
+                else if (h.id == "vih") { try { cloudHouseBuild(G, h, JsObj.of("frameM", C.frameM, "logT", C.logT, "endT", C.endT, "plankM", C.plankM, "F", C.F, "Hh", C.Hh, "rH", C.rH)); } catch (Exception e) { console.warn("felhők háza", e); stormProps(G, h, C); } }
                 if (h.kind == "tower") stormTower(G, h, C);
             }
             /* belső elrendezés: tábla a hátsó (déli) falon, a tanár mellette, a szék középen, a tanulók oldalt */
@@ -299,7 +299,7 @@ namespace Zephyr.BR2.Game
                 mesh(new THREE.CylinderGeometry(.04, .045, .16, 10).rotateX(JsMath.PI / 2).translate(0, .08, -.03), std(new THREE.MatParams { color = "#1b1d22", roughness = .4 }), sg); mesh(new THREE.CylinderGeometry(.04, .045, .16, 10).rotateX(JsMath.PI / 2).translate(.09, .08, -.03), std(new THREE.MatParams { color = "#1b1d22", roughness = .4 }), sg);
             }
             { var reed = std(new THREE.MatParams { color = "#b59a5a", roughness = .9 }); var parts = new List<(THREE.BufferGeometry, THREE.Matrix4)>(); for (int k = 0; k < 40; k++) { THREE.BufferGeometry g = new THREE.CylinderGeometry(.008, .01, 1.9, 4); parts.push((g, M4(B.x1 - .45 + (rand() - .5) * .25, F + .95, B.z0 + .45 + (rand() - .5) * .25, 0, (rand() - .5) * .12, (rand() - .5) * .12))); } mesh(mergeGeoms(parts), reed, G); }
-            try { termeszetBelso(G, h, C); } catch (Exception e) { console.warn("Természet belső", e); }
+            try { termeszetBelso((THREE.Group)G, h, new HouseCtx { F = C.F }); } catch (Exception e) { console.warn("Természet belső", e); }
         }
 
         public static readonly Func<HouseBox, double> zMid = (B) => (B.z0 + B.z1) / 2;
@@ -554,7 +554,13 @@ namespace Zephyr.BR2.Game
         public sealed class HouseDoor { public string wall; public double c, w; }
 
         public sealed class House
-        {
+         : JsObj{
+            // --- gépi tag-egyeztetés (2026-12-11) ---
+            public THREE.Group innerG;
+            public double innerN;
+            public List<string[]> phCred;
+            public List<string> phIds;
+
             public string id, name, sub, col, flag, kind, teacher, voice;
             public bool stilts;
             public HouseBox box;
@@ -573,6 +579,9 @@ namespace Zephyr.BR2.Game
 
         public sealed class HzState
         {
+            // --- gépi tag-egyeztetés (2026-12-11) ---
+            public bool inVih;
+
             public List<THREE.Mesh> flags = new List<THREE.Mesh>();
             public List<THREE.Group> beams = new List<THREE.Group>();
             public List<HzLamp> lamps = new List<HzLamp>();

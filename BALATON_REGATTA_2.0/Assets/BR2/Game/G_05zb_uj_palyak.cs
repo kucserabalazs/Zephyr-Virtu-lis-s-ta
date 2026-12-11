@@ -48,43 +48,45 @@ namespace Zephyr.BR2.Game
             var D = _vrNewGet(lvl); var R = vrRng(lvl * 7919 + 13); var ven = vrVenueNew(lvl);
             double wf = (D.wf + (R() - .5) * 10) * D2R; var u = vfwd(wf); var c = new double[] { -u[1], u[0] }; double cs = vrCs(), Dm = 330 * cs, A = 140 * cs, L = 70 * JsMath.max(.6, cs);
             var vxz = balXY(ven.lat, ven.lon); double vx = vxz[0], vz = vxz[1];
-            Func<VrNewMark, VrXZ> pos = (q) => { if (q.ll != null) { var xz = balXY(q.ll[0], q.ll[1]); double x = xz[0], z = xz[1]; double px = x - vx, pz = z - vz;
+            Func<VrNewMark, VrPt> pos = (q) => { if (q.ll != null) { var xz = balXY(q.ll[0], q.ll[1]); double x = xz[0], z = xz[1]; double px = x - vx, pz = z - vz;
                     /* a nevezetesség elé, a víz felé (a part normálisa mentén) – a bója a vízen álljon */
-                    if (truthy(q.off)) { try { var s = balShorePt2(q.ll[0], q.ll[1]); px = s.x + s.nx * q.off - vx; pz = s.z + s.nz * q.off - vz; } catch (Exception) { } } return new VrXZ { x = px, z = pz }; }
-                return new VrXZ { x = u[0] * Dm * q.u + c[0] * A * q.c, z = u[1] * Dm * q.u + c[1] * A * q.c }; };
-            var marks = D.m.map((q) => { var p = pos(q); var m = new VrMark { x = p.x, z = p.z }; if (q.nm != null) m.nm = q.nm; if (truthy(q.lm)) m.lm = 1; if (q.gate) { double w = or_(q.w, 55.0) * JsMath.max(.7, cs); m.gate = new VrGate { w = w }; } else if (q.sd is double sdv && sdv == -1) m.sd = -1.0; else if (q.sd is string sds && sds == "auto") m.sd = "auto"; return m; });
+                    if (truthy(q.off)) { try { var s = balShorePt2(q.ll[0], q.ll[1]); px = s.x + s.nx * q.off - vx; pz = s.z + s.nz * q.off - vz; } catch (Exception) { } } return new VrPt { x = px, z = pz }; }
+                return new VrPt { x = u[0] * Dm * q.u + c[0] * A * q.c, z = u[1] * Dm * q.u + c[1] * A * q.c }; };
+            var marks = D.m.map((q) => { var p = pos(q); var m = new VrPt { x = p.x, z = p.z }; if (q.nm != null) m.nm = q.nm; if (truthy(q.lm)) m.lm = 1; if (q.gate) { double w = or_(q.w, 55.0) * JsMath.max(.7, cs); m.gate = new JsObj { ["w"] = w }; } else if (q.sd is double sdv && sdv == -1) m.sd = -1.0; else if (q.sd is string sds && sds == "auto") m["sd"] = "auto"; return m; });   // BR2-TODO: az „auto” jelölés a JsObj["sd"] kulcsban (a típusos sd double?)
             double wk = D.kn[0] + R() * (D.kn[1] - D.kn[0]);
-            var C = new VrCourse { name = D.n, wxn = wk < 9 ? "gyenge szél" : wk < 14 ? "közepes szél" : "friss szél", lvl = lvl, wf = wf, tws = wk * KN, marks = marks, u = u, c = c, line = new VrLine { a = new VrXZ { x = -c[0] * L / 2, z = -c[1] * L / 2 }, b = new VrXZ { x = c[0] * L / 2, z = c[1] * L / 2 } }, night = D.night, storm = D.storm, isNew = 1 };
+            var C = new VrCourse { name = D.n, wxn = wk < 9 ? "gyenge szél" : wk < 14 ? "közepes szél" : "friss szél", lvl = lvl, wf = wf, tws = wk * KN, marks = marks, u = u, c = c, line = new VrLine { a = new VrPt { x = -c[0] * L / 2, z = -c[1] * L / 2 }, b = new VrPt { x = c[0] * L / 2, z = c[1] * L / 2 } }, storm = D.storm != 0, isNew = true };
+            C["night"] = D.night; C["stormLvl"] = D.storm;   // BR2-TODO: a JS storm szint (0/1/2) itt a „stormLvl” kulcsban, a típusos storm bool
             vrMarksPrep(C);
             return C;
         }
         /* a jelek előkészítése: az „auto” oldal a fordulás irányából; a kapuk két bójája és az előre-oldal (fs) a következő célpont felől */
         public static VrCourse vrMarksPrep(VrCourse C)
         {
-            var L = C.marks; var lm = new VrXZ { x = 0, z = 0 }; var fm = C.fin != null ? new VrXZ { x = (C.fin.a.x + C.fin.b.x) / 2, z = (C.fin.a.z + C.fin.b.z) / 2 } : lm;
+            var L = C.marks; var lm = new VrPt { x = 0, z = 0 }; var fm = C.fin != null ? new VrPt { x = (C.fin.a.x + C.fin.b.x) / 2, z = (C.fin.a.z + C.fin.b.z) / 2 } : lm;
             for (int i = 0; i < L.Count; i++)
             {
                 var m = L[i];
                 double ppx = i != 0 ? L[i - 1].x : lm.x, ppz = i != 0 ? L[i - 1].z : lm.z;
                 double nnx = i + 1 < L.Count ? L[i + 1].x : fm.x, nnz = i + 1 < L.Count ? L[i + 1].z : fm.z;
                 double ix = m.x - ppx, iz = m.z - ppz, ox = nnx - m.x, oz = nnz - m.z;
-                if (m.sd is string sds && sds == "auto") { double turn = ix * oz - iz * ox; m.sd = turn > 0 ? -1.0 : 1.0; }   /* jobbra fordul (x keletre, z délre: pozitív) → jobb kéz felől */
+                if (m["sd"] is string sds && sds == "auto") { double turn = ix * oz - iz * ox; m.delete("sd"); m.sd = turn > 0 ? -1.0 : 1.0; }   /* jobbra fordul (x keletre, z délre: pozitív) → jobb kéz felől */
                 if (m.gate != null)
                 { /* a kapu a BEÉRKEZŐ irányra merőleges (az előző jeltől egyenesen át lehessen menni rajta), középen a jel helye */
                     double il = or_(JsMath.hypot(ix, iz), 1.0); double dx = ix / il, dz = iz / il;
-                    double w = m.gate.w, gx = -dz, gz = dx; m.gate.a = new VrXZ { x = m.x - gx * w / 2, z = m.z - gz * w / 2 }; m.gate.b = new VrXZ { x = m.x + gx * w / 2, z = m.z + gz * w / 2 }; m.gate.dir = new double[] { dx, dz };
+                    double w = m.gate.num("w"), gx = -dz, gz = dx; m.gate["a"] = new VrPt { x = m.x - gx * w / 2, z = m.z - gz * w / 2 }; m.gate["b"] = new VrPt { x = m.x + gx * w / 2, z = m.z + gz * w / 2 }; m.gate["dir"] = new double[] { dx, dz };
                 }
             }
             return C;
         }
         /* a jel kerülésének módja szövegben (a műszer, az üzenetek és a tájékoztató közös forrása) */
-        public static string vrMkHow(VrMark m) { return m == null ? "" : m.gate != null ? "a két bója KÖZÖTT haladj át" : (m.sd is double sdv && sdv == -1) ? "JOBB kéz felől kerüld" : "BAL kéz felől kerüld"; }
-        public static string vrMkName(VrMark m, int i) { return m != null && truthy(m.nm) ? m.nm : m != null && m.gate != null ? $"{i + 1}. kapu" : $"{i + 1}. bója"; }
+        public static string vrMkHow(VrPt m) { return m == null ? "" : m.gate != null ? "a két bója KÖZÖTT haladj át" : (m.sd is double sdv && sdv == -1) ? "JOBB kéz felől kerüld" : "BAL kéz felől kerüld"; }
+        public static string vrMkName(VrPt m, int i) { return m != null && truthy(m.nm) ? m.nm : m != null && m.gate != null ? $"{i + 1}. kapu" : $"{i + 1}. bója"; }
         /* kapu áthaladás: a két bója közötti szakasz átlépése a pálya irányában (1), visszafelé (−1) */
-        public static int vrGateCheck(VrBoat o, int i, VrMark m)
+        public static int vrGateCheck(VrBoat o, int i, VrPt m)
         {
-            var G = m.gate; double sx = (o.x - m.x) * G.dir[0] + (o.z - m.z) * G.dir[1], along = ((o.x - G.a.x) * (G.b.x - G.a.x) + (o.z - G.a.z) * (G.b.z - G.a.z)) / (G.w * G.w);
-            if (o._mi != i) { o._mi = i; o._ms = sx; return 0; } double prev = o._ms; o._ms = sx;
+            var G = m.gate; var Gdir = G.Get<double[]>("dir"); var Ga = G.Get<VrPt>("a"); var Gb = G.Get<VrPt>("b"); double Gw = G.num("w");
+            double sx = (o.x - m.x) * Gdir[0] + (o.z - m.z) * Gdir[1], along = ((o.x - Ga.x) * (Gb.x - Ga.x) + (o.z - Ga.z) * (Gb.z - Ga.z)) / (Gw * Gw);
+            if (num(o._mi) != i) { o._mi = (double)i; o._ms = sx; return 0; } double prev = num(o._ms); o._ms = sx;
             if (along > -.04 && along < 1.04) { if (prev < 0 && sx >= 0) return 1; if (prev > 0 && sx <= 0 && JsMath.abs(sx) < 30) return -1; } return 0;
         }
 
@@ -127,9 +129,9 @@ namespace Zephyr.BR2.Game
                 P(new THREE.CylinderGeometry(7.4, 2.9, 6.5, 24), Wc, 0, 40.75); P(new THREE.CylinderGeometry(7.5, 7.5, 6, 24), Wc, 0, 47); P(new THREE.CylinderGeometry(7.58, 7.58, 1.3, 24, 1, true), "#34444f", 0, 47.4);
                 P(new THREE.CylinderGeometry(8.4, 8.4, .45, 24), Rc, 0, 50.2); P(new THREE.TorusGeometry(8.3, .1, 4, 32).rotateX(JsMath.PI / 2), "#9aa0a4", 0, 51.3);
                 P(new THREE.ConeGeometry(7.9, 4.6, 24), Mc, 0, 52.75); P(new THREE.CylinderGeometry(.9, .9, 1.6, 10), Wc, 0, 55.8); P(new THREE.ConeGeometry(.75, 2.6, 10), Mc, 0, 57.9);
-                L.lights = new List<object[]> { new object[] { 0d, 47d, 7.8, "#d8ecff", 1.6 }, new object[] { 0d, 47d, -7.8, "#d8ecff", 1.6 }, new object[] { 7.8, 47d, 0d, "#d8ecff", 1.6 }, new object[] { -7.8, 47d, 0d, "#d8ecff", 1.6 }, new object[] { 0d, 30d, 3.6, "#cfe2ff", 1d }, new object[] { 0d, 2d, 6.6, "#ffe6b0", 1.3 } }; } });
+                L.lights = new List<BalLight> { new BalLight(0, 47, 7.8, "#d8ecff", 1.6), new BalLight(0, 47, -7.8, "#d8ecff", 1.6), new BalLight(7.8, 47, 0, "#d8ecff", 1.6), new BalLight(-7.8, 47, 0, "#d8ecff", 1.6), new BalLight(0, 30, 3.6, "#cfe2ff", 1), new BalLight(0, 2, 6.6, "#ffe6b0", 1.3) }; } });
             /* ---- Siófoki óriáskerék: a talapzat és az A-lábak állnak; a kerék (abroncsok, küllők, kabinok) forog; éjjel színváltó LED-sor */
-            rep("Siófoki óriáskerék", new BalLm { n = "Siófoki óriáskerék", sc = 2.7, lat = 46.9131, lon = 18.0590, lights = new List<object[]>(),   /* 2026-11-16 (tulajdonos): távolabb a parton az Aranyangyaltól (~900 m keletre, a plázson) */ b = (P, L) => { string st = "#d9dde1";
+            rep("Siófoki óriáskerék", new BalLm { n = "Siófoki óriáskerék", sc = 2.7, lat = 46.9131, lon = 18.0590, lights = new List<BalLight>(),   /* 2026-11-16 (tulajdonos): távolabb a parton az Aranyangyaltól (~900 m keletre, a plázson) */ b = (P, L) => { string st = "#d9dde1";
                     P(new THREE.BoxGeometry(30, 1.2, 12), "#b9b4a8", 0, .6); P(new THREE.BoxGeometry(10, 3.4, 6), "#f2f2ee", 0, 2.3); P(new THREE.BoxGeometry(10.6, .5, 6.6), "#c62828", 0, 4.2);
                     foreach (var sz in new double[] { -1, 1 }) foreach (var sx in new double[] { -1, 1 }) { var g = new THREE.CylinderGeometry(.45, .6, 21.6, 8); g.rotateZ(sx * .42); g.rotateX(-sz * .16); P(g, st, sx * 4.3, 10.6, sz * 1.9); }
                     P(new THREE.CylinderGeometry(.9, .9, 5.4, 12).rotateX(JsMath.PI / 2), "#8f979e", 0, 20.6, 0); },
@@ -165,7 +167,7 @@ namespace Zephyr.BR2.Game
                     foreach (var (y0, h, c) in new (double, double, string)[] { (7.85, 4, Wc), (11.85, 5, Rc), (16.85, 4, Wc), (20.85, 5, Rc), (25.85, 4, Wc) }) P(new THREE.CylinderGeometry(.75, .75, h, 24), c, 0, y0 + h / 2);
                     P(new THREE.CylinderGeometry(1.35, 1.25, .85, 28), Wc, 0, 30.28);   /* a fejezet */
                     for (int k = 0; k < 4; k++) { double a = k / 4.0 * TAU + JsMath.PI / 4; P(new THREE.BoxGeometry(.55, .32, .42).rotateY(a), "#2c2f33", JsMath.sin(a) * 1.05, 30.86, JsMath.cos(a) * 1.05); }   /* reflektorok */
-                    L.lights = new List<object[]> { new object[] { 0d, 31.2, 1.25, "#ffd98a", 1.5 }, new object[] { 0d, 31.2, -1.25, "#ffd98a", 1.5 }, new object[] { 1.25, 31.2, 0d, "#ffd98a", 1.3 }, new object[] { -1.25, 31.2, 0d, "#ffd98a", 1.3 }, new object[] { 0d, 5.2, 2.3, "#ff3b30", 1.2 } }; },
+                    L.lights = new List<BalLight> { new BalLight(0, 31.2, 1.25, "#ffd98a", 1.5), new BalLight(0, 31.2, -1.25, "#ffd98a", 1.5), new BalLight(1.25, 31.2, 0, "#ffd98a", 1.3), new BalLight(-1.25, 31.2, 0, "#ffd98a", 1.3), new BalLight(0, 5.2, 2.3, "#ff3b30", 1.2) }; },
                 live = (g) => { var G = new THREE.Group(); G.position.y = 30.7; g.add(G); var m = lmGoldMat();
                     THREE.Mesh add(THREE.BufferGeometry geo, double x = 0, double y = 0, double z = 0, double rx = 0, double ry = 0, double rz = 0, THREE.Material mm = null) { var o = new THREE.Mesh(geo, mm ?? m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); W.disposables.push(geo); G.add(o); return o; }
                     /* földgömb (félgömb) hosszúsági és szélességi bordákkal */
@@ -214,7 +216,7 @@ namespace Zephyr.BR2.Game
                 /* külső csigalépcső íves alátámasztással (a torony körül egy teljes fordulat) */
                 for (int k = 0; k < 16; k++) { double a = k / 16.0 * TAU * .92, y = .35 + k * .31, r = 2.25 - (2.25 - 1.6) * y / 5.3 + .55; P(new THREE.BoxGeometry(1.0, .16, .62).rotateY(a + JsMath.PI / 2), "#e8e4da", JsMath.sin(a) * r, y, JsMath.cos(a) * r);
                     if (k % 3 == 1) { var ar = new THREE.TorusGeometry(.45, .08, 4, 10, JsMath.PI); ar.rotateY(a + JsMath.PI / 2); P(ar, Bc, JsMath.sin(a) * r, y - .5, JsMath.cos(a) * r); } }
-                L.lights = new List<object[]> { new object[] { 0d, 6d, 2.3, "#fff1d6", .9 } }; } });
+                L.lights = new List<BalLight> { new BalLight(0, 6, 2.3, "#fff1d6", .9) }; } });
             /* ---- Zamárdi: Kisboldogasszony-templom a hegyoldalban (fehér, a torony a tó felé néz; óra négy oldalon, fekete sisak) */
             BAL_LM.push(new BalLm { n = "Kisboldogasszony-templom (Zamárdi)", sc = 2.4, lat = 46.8781, lon = 17.9471, fp = new List<double[]> { new double[] { 0, -14 }, new double[] { 0, 12 }, new double[] { -6, 0 }, new double[] { 6, 0 } }, b = (P, L) => { string Wc = "#f4f2ec", Rf = "#44484e", Bk = "#17191c", Dk = "#2a2f36";
                 P(new THREE.BoxGeometry(11, 7, 24), "#d4cfc3", 0, -3.4, 2); P(new THREE.BoxGeometry(5.8, 7, 5.8), "#d4cfc3", 0, -3.4, -11.4);   /* kőlábazat a lejtő felé */
@@ -225,7 +227,7 @@ namespace Zephyr.BR2.Game
                     var rim = new THREE.TorusGeometry(1.15, .1, 4, 20).rotateY(rot); P(rim, Bk, dx * 1.03, 14.6, -11.4 + dz * 1.03); P(new THREE.BoxGeometry(dxT ? .1 : .14, .85, dxT ? .14 : .1), Bk, dx * 1.06, 14.85, -11.4 + dz * 1.06); P(new THREE.BoxGeometry(dxT ? .1 : .6, .12, dxT ? .6 : .1), Bk, dx * 1.06, 14.6, -11.4 + dz * 1.06 + (dxT ? .25 : 0));
                     P(new THREE.BoxGeometry(dxT ? .3 : 1.3, 2.4, dxT ? 1.3 : .3), Dk, dx * .95, 17.2, -11.4 + dz * .95); }
                 P(new THREE.ConeGeometry(3.3, 10.5, 8).rotateY(JsMath.PI / 8), Bk, 0, 24.65, -11.4); P(new THREE.SphereGeometry(.42, 10, 8), "#d8b04a", 0, 30.1, -11.4); P(new THREE.BoxGeometry(.18, 2.3, .18), "#d8b04a", 0, 31.5, -11.4); P(new THREE.BoxGeometry(1.2, .18, .18), "#d8b04a", 0, 31.9, -11.4);
-                L.lights = new List<object[]> { new object[] { 0d, 13d, -14.2, "#fff0d0", 1.4 }, new object[] { 0d, 22d, -11.4, "#ffe8c0", 1.2 }, new object[] { 0d, 6d, 13.2, "#ffe3b0", 1d } }; } });
+                L.lights = new List<BalLight> { new BalLight(0, 13, -14.2, "#fff0d0", 1.4), new BalLight(0, 22, -11.4, "#ffe8c0", 1.2), new BalLight(0, 6, 13.2, "#ffe3b0", 1) }; } });
             /* ---- Zamárdi vitorláskikötő a domb lábánál (a part normálisához igazítva: +z a tó felé) */
             BAL_LM.push(new BalLm { n = "Zamárdi vitorláskikötő", lat = 46.88573, lon = 17.93694, harbour = true, seg = true, hoff = 0, align = true, b = (P, L) => { string St = "#a29e95", St2 = "#c3bfb6";
                 foreach (var sd in new double[] { -1, 1 }) { P(new THREE.BoxGeometry(6, 1.7, 150), St, sd * 62, .85, 75); P(new THREE.BoxGeometry(4.6, .3, 150), St2, sd * 62, 1.85, 75); P(new THREE.BoxGeometry(37, 1.7, 6), St, sd * 43.5, .85, 150); P(new THREE.BoxGeometry(37, .3, 4.6), St2, sd * 43.5, 1.85, 150);
@@ -235,7 +237,7 @@ namespace Zephyr.BR2.Game
                 var rnd = vrRng(4242); for (int k = 0; k < 42; k++) { int row = k % 6; double x = -42 + row * 14 + (row % 2 != 0 ? 3 : -3) * 1, z = 26 + JsMath.floor(k / 6) * 14 + rnd() * 3, h = 10 + rnd() * 5;
                     P(new THREE.BoxGeometry(2.7, 1.1, 8.4), rnd() < .8 ? "#f7f7f4" : "#28456b", x, .8, z); P(new THREE.CylinderGeometry(.07, .09, h, 5), "#d0d4d8", x, 1.3 + h / 2, z - .6); }
                 P(new THREE.BoxGeometry(16, 5, 9), "#f3f0e8", -40, 2.5, -10); P(new THREE.ConeGeometry(11, 3.4, 4).rotateY(JsMath.PI / 4).scale(1, 1, .6), "#9b4a32", -40, 6.7, -10);
-                L.lights = new List<object[]> { new object[] { -25d, 8.6, 150d, "#ff3a2a", 1.2 }, new object[] { 25d, 8.6, 150d, "#36ff6a", 1.2 }, new object[] { -40d, 3d, -5d, "#ffd9a0", 1d } }; } });
+                L.lights = new List<BalLight> { new BalLight(-25, 8.6, 150, "#ff3a2a", 1.2), new BalLight(25, 8.6, 150, "#36ff6a", 1.2), new BalLight(-40, 3, -5, "#ffd9a0", 1) }; } });
         }
 
         /// VR_NEW egy eleme (pályaleírás).
@@ -265,7 +267,7 @@ namespace Zephyr.BR2.Game
         public sealed class VrGate
         {
             public double w;
-            public VrXZ a, b;
+            public VrPt a, b;
             public double[] dir;
         }
     }

@@ -119,7 +119,7 @@ namespace Zephyr.BR2.Game
             return canvasTex(560, 440, (g, w, h) =>
             {
                 double W_ = w;
-                g.save(); g.scale(W_ / 300, W_ / 300); try { LX_VIH[10].d(g, 2.2); } catch (Exception) { } g.restore(); g.fillStyle = "rgba(0,0,0,.72)"; g.fillRect(0, 0, W_, 54); g.fillStyle = "#ffd166"; g.font = $"900 30px {UIF}"; g.textAlign = "center"; g.fillText("PORZÓ VÍZ: BÚJJ SZÉLÁRNYÉKBA!", W_ / 2, 37);
+                g.save(); g.scale(W_ / 300, W_ / 300); try { ((Delegate)LX_VIH[10]["d"]).DynamicInvoke(g, 2.2); } catch (Exception) { } g.restore(); g.fillStyle = "rgba(0,0,0,.72)"; g.fillRect(0, 0, W_, 54); g.fillStyle = "#ffd166"; g.font = $"900 30px {UIF}"; g.textAlign = "center"; g.fillText("PORZÓ VÍZ: BÚJJ SZÉLÁRNYÉKBA!", W_ / 2, 37);
             });
         }
 
@@ -179,9 +179,9 @@ namespace Zephyr.BR2.Game
                 {
                     var bg = new THREE.Group(); bg.position.set(.04, .79, -.08); D.add(bg); mesh(new THREE.BoxGeometry(.34, .04, .22).translate(0, .02, 0), std(new THREE.MatParams { color = "#6b3e1e", roughness = .35 }), bg);
                     var drumTex = canvasTex(512, 160, (g, w, hh) => { double W_ = w, H_ = hh; g.fillStyle = "#f6f0dc"; g.fillRect(0, 0, W_, H_); g.strokeStyle = "rgba(60,90,150,.35)"; g.lineWidth = 1; for (int k = 0; k <= 21; k++) { g.beginPath(); g.moveTo(k * W_ / 21, 0); g.lineTo(k * W_ / 21, H_); g.stroke(); } for (int k = 0; k <= 8; k++) { g.beginPath(); g.moveTo(0, k * H_ / 8); g.lineTo(W_, k * H_ / 8); g.stroke(); } g.strokeStyle = "#6a1e7a"; g.lineWidth = 3; g.beginPath(); for (double x = 0; x <= W_ * .82; x += 3) { double y = H_ * .2 + (1016 - vhBaroCurve(x / W_)) * H_ / 32; if (x != 0) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke(); });
-                    var drum = mesh(new THREE.CylinderGeometry(.045, .045, .09, 28), std(new THREE.MatParams { map = drumTex, roughness = .7 }), bg); drum.position.set(-.07, .1, 0); drum.userData["noMerge"] = true; CH.anim.Add((t, dt) => { drum.rotation.y = -t * .02; });
+                    var drum = mesh(new THREE.CylinderGeometry(.045, .045, .09, 28), std(new THREE.MatParams { map = drumTex, roughness = .7 }), bg); drum.position.set(-.07, .1, 0); drum.userData["noMerge"] = true; CH.anim.Add((t) => { drum.rotation.y = -t * .02; });
                     var arm = new THREE.Group(); arm.position.set(.09, .1, 0); bg.add(arm); arm.userData["noMerge"] = true; mesh(new THREE.BoxGeometry(.13, .004, .006).translate(-.065, 0, 0), brass, arm); mesh(new THREE.ConeGeometry(.006, .014, 6).rotateZ(JsMath.PI / 2).translate(-.13, 0, 0), std(new THREE.MatParams { color = "#6a1e7a" }), arm);
-                    CH.anim.Add((t, dt) => { arm.rotation.z = JsMath.sin(t * .2) * .04; }); mesh(new THREE.CylinderGeometry(.03, .03, .05, 16).translate(.11, .07, 0), brass, bg); foreach (var k in new[] { 0, 1, 2, 3, 4 }) mesh(new THREE.CylinderGeometry(.028, .028, .006, 16).translate(.11, .1 + k * .008, 0), brass, bg);
+                    CH.anim.Add((t) => { arm.rotation.z = JsMath.sin(t * .2) * .04; }); mesh(new THREE.CylinderGeometry(.03, .03, .05, 16).translate(.11, .07, 0), brass, bg); foreach (var k in new[] { 0, 1, 2, 3, 4 }) mesh(new THREE.CylinderGeometry(.028, .028, .006, 16).translate(.11, .1 + k * .008, 0), brass, bg);
                     var gl = new THREE.MeshStandardMaterial(new THREE.MatParams { color = "#e8f4ff", roughness = .02, metalness = .1, transparent = true, opacity = .14, depthWrite = false }); W.disposables.push(gl); mesh(new THREE.BoxGeometry(.32, .18, .2).translate(0, .13, 0), gl, bg);
                 }
                 /* viharüveg (Fitzroy-féle, kristályokkal – kuriózum) */
@@ -196,7 +196,7 @@ namespace Zephyr.BR2.Game
                 var bt = chBaroTex(null, 1015); var baro = chGauge(P, bt, .22, 0, .02, .02); _ = baro; chGauge(P, chThermoTex("t"), .12, -.48, .04, .02); chGauge(P, chThermoTex("h"), .12, .48, .04, .02);
                 var plate = canvasTex(1024, 120, (g, w, hh) => { double W_ = w, H_ = hh; var gr = g.createLinearGradient(0, 0, 0, H_); gr.addColorStop(0, "#f2d488"); gr.addColorStop(1, "#b8862a"); g.fillStyle = gr; g.fillRect(0, 0, W_, H_); g.fillStyle = "#3a2a10"; g.font = "900 34px Georgia, serif"; g.textAlign = "center"; g.fillText("HŐMÉRŐ · BAROMÉTER · PÁRAMÉRŐ", W_ / 2, 60); }); var pl = mesh(new THREE.PlaneGeometry(.86, .1), basic(new THREE.MatParams { map = plate }), P); pl.position.set(0, -.255, .025);
                 /* a barométer mutatója (külön, lassan mozog – éppen esik a nyomás) */
-                var nd = new THREE.Group(); nd.position.set(0, .02, .052); P.add(nd); nd.userData["noMerge"] = true; mesh(new THREE.BoxGeometry(.006, .2, .003).translate(0, .07, 0), black, nd); CH.anim.Add((t, dt) => { double p = 1009 - 2 * JsMath.sin(t * .05); nd.rotation.z = -(-JsMath.PI * 1.25 + (p - 950) / 110 * JsMath.PI * 1.5 + JsMath.PI / 2); });
+                var nd = new THREE.Group(); nd.position.set(0, .02, .052); P.add(nd); nd.userData["noMerge"] = true; mesh(new THREE.BoxGeometry(.006, .2, .003).translate(0, .07, 0), black, nd); CH.anim.Add((t) => { double p = 1009 - 2 * JsMath.sin(t * .05); nd.rotation.z = -(-JsMath.PI * 1.25 + (p - 950) / 110 * JsMath.PI * 1.5 + JsMath.PI / 2); });
             }
             /* a vihar-permet plakát a nyugati falon (a tanár mögött-mellett) */
             chFramed(G, chSprayTex(), .9, .7, wx + .01, F + 1.62, 16.55, JsMath.PI / 2);
@@ -205,7 +205,7 @@ namespace Zephyr.BR2.Game
             chFramed(G, chAtlasTex(), 2.6, 1.5, ex - .01, F + 1.68, 15.6, -JsMath.PI / 2, "#2a1a0e");
             {
                 var cv = document.createElement("canvas"); cv.width = 600; cv.height = 420; var tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; W.disposables.push(tx); chMapDraw(cv.getContext("2d"), 0); tx.needsUpdate = true; chFramed(G, tx, .92, .64, ex - .01, F + 1.62, 13.78, -JsMath.PI / 2);
-                int last = -1; CH.anim.Add((t, dt) => { if (!HZ.inVih) return; double per = 60.0 / 45; int ph = (t % per) / per < .3 ? 1 : 0; if (ph == last) return; last = ph; chMapDraw(cv.getContext("2d"), t); tx.needsUpdate = true; });
+                int last = -1; CH.anim.Add((t) => { if (!HZ.inVih) return; double per = 60.0 / 45; int ph = (t % per) / per < .3 ? 1 : 0; if (ph == last) return; last = ph; chMapDraw(cv.getContext("2d"), t); tx.needsUpdate = true; });
             }
             chFramed(G, chLightningTex(), .7, .875, ex - .01, F + 1.6, 17.6, -JsMath.PI / 2);
             /* ---- ÉSZAKI FAL: Beaufort-sáv az ablak fölött; a sarokban a viharjelző lámpa valódi méretű mása (45/perc) ---- */
@@ -213,7 +213,7 @@ namespace Zephyr.BR2.Game
             {
                 var L = new THREE.Group(); L.position.set(x0 + .5, F, z0 + .5); G.add(L); mesh(new THREE.CylinderGeometry(.06, .08, 1.5, 12).translate(0, .75, 0), std(new THREE.MatParams { color = "#6a7078", roughness = .5, metalness = .6 }), L); mesh(new THREE.CylinderGeometry(.22, .26, .06, 20).translate(0, .03, 0), black, L);
                 var lm = new THREE.MeshStandardMaterial(new THREE.MatParams { color = "#8a7a3a", emissive = "#000000", roughness = .35 }); W.disposables.push(lm); var head = mesh(new THREE.CylinderGeometry(.16, .16, .32, 20).translate(0, 1.72, 0), lm, L); head.userData["noMerge"] = true; mesh(new THREE.CylinderGeometry(.19, .19, .04, 20).translate(0, 1.9, 0), black, L); mesh(new THREE.CylinderGeometry(.19, .19, .04, 20).translate(0, 1.54, 0), black, L); for (int k = 0; k < 6; k++) { double a = k / 6.0 * TAU; mesh(new THREE.BoxGeometry(.012, .32, .012).translate(JsMath.cos(a) * .165, 1.72, JsMath.sin(a) * .165), black, L); }
-                var gl = glowSprite("#ffcc22", 1.6); gl.position.set(0, 1.72, 0); L.add(gl); gl.visible = false; CH.lamps.Add(new ChLamp { m = lm, gl = gl }); // BR2-TODO: a ChLamp típus az 1. darabban (CH) van
+                var gl = glowSprite("#ffcc22", 1.6); gl.position.set(0, 1.72, 0); L.add(gl); gl.visible = false; CH.lamps.Add(JsObj.of("m", lm, "gl", gl));
                 var sign = canvasTex(256, 128, (g, w, hh) => { double W_ = w, H_ = hh; g.fillStyle = "#14304f"; g.fillRect(0, 0, W_, H_); g.fillStyle = "#ffd84a"; g.font = $"900 36px {UIF}"; g.textAlign = "center"; g.fillText("I. FOK", W_ / 2, 52); g.fillStyle = "#fff"; g.font = $"800 26px {UIF}"; g.fillText("45 / perc", W_ / 2, 96); }); var sp = mesh(new THREE.PlaneGeometry(.3, .15), basic(new THREE.MatParams { map = sign }), L); sp.position.set(.1, 1.1, .09); sp.rotation.y = .5;
             }
             /* ---- MENNYEZET: felhő-mobil (gomolyok, zivatarfelhő villámmal, nap) – lassan forog ---- */
@@ -227,13 +227,13 @@ namespace Zephyr.BR2.Game
                 {
                     var tw = new THREE.Mesh(chCloudGeo(12, .35, 1.2, 13), grey); tw.scale.set(.3, .38, .3); cbG.add(tw); W.disposables.push(tw.geometry); var anv = mesh(new THREE.CylinderGeometry(.42, .3, .06, 20).scale(1.4, 1, 1), white, cbG); anv.position.set(.1, .5, 0); var @base = mesh(new THREE.CylinderGeometry(.28, .3, .05, 16), darkC, cbG); @base.position.y = -.04;
                     var bm = new THREE.MeshBasicMaterial(new THREE.MatParams { color = "#fff6b0" }); W.disposables.push(bm); var pts = new double[][] { new double[] { 0, -.05 }, new double[] { .05, -.16 }, new double[] { -.02, -.2 }, new double[] { .06, -.34 }, new double[] { .0, -.38 }, new double[] { .08, -.52 } }; var bolt = new THREE.Group(); for (int i = 1; i < pts.Length; i++) rodBetween(new THREE.Vector3(pts[i - 1][0], pts[i - 1][1], 0), new THREE.Vector3(pts[i][0], pts[i][1], 0), .012, bm, bolt, 4); cbG.add(bolt); bolt.userData["noMerge"] = true; var bgl = glowSprite("#cfe6ff", .9); bgl.position.set(.04, -.28, 0); cbG.add(bgl);
-                    CH.anim.Add((t, dt) => { double f = (t % 6.3); bool on = f < .1 || (f > .18 && f < .26); bolt.visible = on; bgl.visible = on; });
+                    CH.anim.Add((t) => { double f = (t % 6.3); bool on = f < .1 || (f > .18 && f < .26); bolt.visible = on; bgl.visible = on; });
                 }
                 hang(0, .5, .45, cbG); cbG.scale.setScalar(.9);
                 var sun = new THREE.Group(); mesh(new THREE.SphereGeometry(.12, 16, 12), std(new THREE.MatParams { color = "#ffcf3f", emissive = "#b07a10", roughness = .4 }), sun); for (int k = 0; k < 10; k++) { double a = k / 10.0 * TAU; mesh(new THREE.ConeGeometry(.025, .09, 6).rotateZ(-JsMath.PI / 2).translate(.18, 0, 0).rotateZ(a), std(new THREE.MatParams { color = "#ffcf3f", emissive = "#a06a10" }), sun); } hang(0, -.5, .6, sun);
                 /* esőcseppek zsinóron a zivatarfelhő alatt */
                 var drop = std(new THREE.MatParams { color = "#7cc6ff", roughness = .2, metalness = .1 }); for (int k = 0; k < 3; k++) { for (int j = 0; j < 4; j++) mesh(new THREE.SphereGeometry(.018, 8, 6).scale(1, 1.4, 1), drop, cbG).position.set(-.14 + k * .14, -.14 - j * .09, .05); }
-                CH.anim.Add((t, dt) => { M.rotation.y = t * .08; c1.rotation.y = JsMath.sin(t * .3) * .3; c2.rotation.y = -t * .12; sun.rotation.z = t * .2; });
+                CH.anim.Add((t) => { M.rotation.y = t * .08; c1.rotation.y = JsMath.sin(t * .3) * .3; c2.rotation.y = -t * .12; sun.rotation.z = t * .2; });
             }
             /* ---- PADLÓ: szélrózsás szőnyeg ---- */
             { var r = mesh(new THREE.CircleGeometry(1.25, 48), std(new THREE.MatParams { map = chRoseTex(), alphaTest = .5, roughness = .95 }), G); r.rotation.x = -JsMath.PI / 2; r.position.set(xc + .1, F + .035, zc - .55); r.userData["noMerge"] = true; }
@@ -241,10 +241,10 @@ namespace Zephyr.BR2.Game
             {
                 double tx = x0 - 1.4, tz = zc, ty = landY(tx, tz) - .1 + 14; var A = new THREE.Group(); A.position.set(tx + .35, ty + .9, tz); G.add(A); A.userData["noMerge"] = true; mesh(new THREE.CylinderGeometry(.02, .02, .9, 6).translate(0, -.45, 0), black, A); var rot = new THREE.Group(); A.add(rot);
                 for (int k = 0; k < 3; k++) { double a = k / 3.0 * TAU; mesh(new THREE.CylinderGeometry(.008, .008, .3, 4).rotateZ(JsMath.PI / 2).translate(.15, 0, 0).rotateY(a), black, rot); var cup = mesh(new THREE.SphereGeometry(.06, 10, 8, 0, TAU, 0, JsMath.PI / 2).rotateZ(JsMath.PI / 2).translate(.3, 0, 0).rotateY(a), std(new THREE.MatParams { color = "#e8e8e8", roughness = .4, side = THREE.DoubleSide }), rot); _ = cup; }
-                CH.anim.Add((t, dt) => { rot.rotation.y -= or_(dt, .016) * 5.5; });
+                CH.anim.Add((t) => { rot.rotation.y -= or_(_chDt, .016) * 5.5; }); // BR2-TODO: a dt a _chDt mezőből jön (CH.anim Action<double>)
                 var V = new THREE.Group(); V.position.set(tx - .35, ty + .8, tz); G.add(V); V.userData["noMerge"] = true; mesh(new THREE.CylinderGeometry(.015, .015, .8, 6).translate(0, -.4, 0), black, V); var sock = new THREE.Group(); V.add(sock);
                 for (int k = 0; k < 5; k++) { var m = mesh(new THREE.CylinderGeometry(.09 - k * .012, .09 - (k + 1) * .012, .14, 12, 1, true).rotateZ(JsMath.PI / 2).translate(-.07 - k * .14, 0, 0), std(new THREE.MatParams { color = k % 2 != 0 ? "#ffffff" : "#ff5a1a", roughness = .8, side = THREE.DoubleSide }), sock); _ = m; }
-                CH.anim.Add((t, dt) => { sock.rotation.y = JsMath.PI * .9 + JsMath.sin(t * .7) * .15; sock.rotation.z = -.15 + JsMath.sin(t * 2.3) * .05; });
+                CH.anim.Add((t) => { sock.rotation.y = JsMath.PI * .9 + JsMath.sin(t * .7) * .15; sock.rotation.z = -.15 + JsMath.sin(t * 2.3) * .05; });
             }
             {
                 double sx = x0 - 2.8, sz = z0 + 1.0, sy = landY(sx, sz); var S = new THREE.Group(); S.position.set(sx, sy, sz); G.add(S); var wht = std(new THREE.MatParams { color = "#f4f4f0", roughness = .6 });
@@ -259,13 +259,16 @@ namespace Zephyr.BR2.Game
         /* a torony lámpája és a belső mása: alaphelyzetben ELSŐFOK (45/perc – a tulajdonos kérése), ha a keleti medence valódi jelzése másodfok, akkor 90/perc */
         static void cloudHouseTick(double dt)
         {
-            double t = W.t; HZ.inVih = SCH != null && SCH.R != null && SCH.R.h != null && SCH.R.h.id == "vih"; CH.anim.forEach((f) => { try { f(t, dt); } catch (Exception) { } });
-            double l = (STM != null && STM.lv != null) ? or_(STM.lv.keleti, 0) : 0, per = l == 2 ? 60.0 / 90 : 60.0 / 45; bool on = (t % per) / per < .32;
-            CH.lamps.forEach((q) => { q.gl.visible = on; q.m.color.set(on ? "#ffe066" : "#8a7a3a"); q.m.emissive.set(on ? "#ffaa00" : "#000000"); });
+            double t = W.t; _chDt = dt; HZ.inVih = SCH != null && SCH.R != null && SCH.R.h != null && SCH.R.h.id == "vih"; CH.anim.forEach((f) => { try { f(t); } catch (Exception) { } });
+            double l = (STM != null && STM.lv != null) ? or_(STM.lv.get("keleti"), 0) : 0, per = l == 2 ? 60.0 / 90 : 60.0 / 45; bool on = (t % per) / per < .32;
+            CH.lamps.forEach((q) => { q.Get<THREE.Object3D>("gl").visible = on; var qm = q.Get<THREE.Material>("m"); qm.color.set(on ? "#ffe066" : "#8a7a3a"); qm.emissive.set(on ? "#ffaa00" : "#000000"); });
         }
 
         /// A 2. darab fájlszintű utasításai (ebben a darabban nincs ilyen).
         static void Load_05v_2() { }
+
+        /// A cloudHouseTick dt-je az animációknak (a JS f(t, dt) második paramétere).
+        static double _chDt;
 
         /// chGauge visszatérési értéke ({ g, face }).
         public sealed class ChGaugeR { public THREE.Group g; public THREE.Mesh face; }

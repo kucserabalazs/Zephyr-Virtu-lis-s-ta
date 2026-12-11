@@ -34,7 +34,7 @@ namespace Zephyr.BR2.Game
 
             // BR2-TODO: az irisTexture fejléce (function irisTexture(hex) {) az 1. darab végén van;
             // a metódus egésze itt áll, az 1. darab nem deklarálja újra. IRIS_CACHE az 1. darabban (Dictionary<string, THREE.Texture>).
-            public static THREE.Texture irisTexture(string hex)
+            public static partial THREE.Texture irisTexture(string hex)
             {
                 if (IRIS_CACHE.get(hex) != null) return IRIS_CACHE[hex];
                 int S = 256; var c = document.createElement("canvas"); c.width = c.height = S; var x = c.getContext("2d");
@@ -195,7 +195,7 @@ namespace Zephyr.BR2.Game
                 {
                     this.H = H; this.sc = sc; this.o = o;
                     this.g = new THREE.Group(); parent.add(this.g);
-                    this.cur = new Dictionary<string, double>(EXPR["semleges"]); this.tgt = new Dictionary<string, double>(EXPR["vidam"]);
+                    this.cur = ExprDict(EXPR["semleges"]); this.tgt = ExprDict(EXPR["vidam"]);
                     this.blink = 0; this.blinkT = 1 + JsMath.random() * 2; this.sacc = new THREE.Vector2(); this.saccT = .5; this.browIdle = 0; this.talkT = 0; this.talkPh = 0;
                     var skin = o.skin; var H_ = H;
                     var SPH = new THREE.SphereGeometry(1, 32, 24);
@@ -339,11 +339,25 @@ namespace Zephyr.BR2.Game
                 public void set(string name, bool instant = false)
                 {
                     this.name = name;
-                    var t = new Dictionary<string, double>(EXPR["semleges"]);
-                    if (EXPR.ContainsKey(name)) foreach (var kv in EXPR[name]) t[kv.Key] = kv.Value;
+                    var t = ExprDict(EXPR["semleges"]);
+                    if (EXPR.ContainsKey(name)) foreach (var kv in ExprDict(EXPR[name])) t[kv.Key] = kv.Value;
                     this.tgt = t; if (instant) this.cur = new Dictionary<string, double>(this.tgt);
                 }
                 public void talk(double sec) { this.talkT = sec; }
+
+                /// JS {...EXPR[x]} megfelelője: az Expr megadott (nem null) mezői szótárba (bool → 1/0).
+                static Dictionary<string, double> ExprDict(Expr e)
+                {
+                    var d = new Dictionary<string, double>();
+                    if (e == null) return d;
+                    foreach (var f in typeof(Expr).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
+                    {
+                        var v = f.GetValue(e); if (v == null) continue;
+                        if (v is bool bv) d[f.Name] = bv ? 1 : 0;
+                        else d[f.Name] = Convert.ToDouble(v, System.Globalization.CultureInfo.InvariantCulture);
+                    }
+                    return d;
+                }
 
                 void _brow(BrowRec b, Dictionary<string, double> E)
                 {
@@ -600,8 +614,18 @@ namespace Zephyr.BR2.Game
                Szereplő
                ========================================================================== */
             // BR2-TODO: a Character osztály a 3. darabban folytatódik (partial).
-            public sealed partial class Character
+            public partial class Character
             {
+            // --- gépi tag-egyeztetés (2026-12-11) ---
+            public bool _frozen;
+            public string _holdL;
+            public string _holdR;
+            public string _prevExpr;
+            public bool _walkDemo;
+            public THREE.Mesh blob;
+            public string exprName;
+            public THREE.Object3D hips;
+
                 public string key; public CastP P; public string name;
                 public THREE.Group root; public double t;
                 public THREE.Vector3 lookTgt; public THREE.Vector2 look;
@@ -775,7 +799,7 @@ namespace Zephyr.BR2.Game
                     var headMesh = mesh(FACEM.headGeometry(H, P.sc, P.child), skin, head); headMesh.updateMatrixWorld(true);
                     if (P.stubble) { var st = mesh(FACEM.headGeometry(H * 1.004, P.sc, false), new THREE.MeshStandardMaterial(new THREE.MatParams { color = "#4d3a2e", transparent = true, opacity = .16, depthWrite = false }), head); st.castShadow = false; st.material.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <dithering_fragment>", "#include <dithering_fragment>\n"); }; st.renderOrder = 1; this._stubble = st; st.geometry = FACEM.headGeometry(H * 1.004, P.sc, false); var g = st.geometry; var p = g.attributes.position; /* csak az állra/arcra */ var keep = new List<int>(); for (int i = 0; i < p.count; i++) { double y = p.getY(i) / H, z = p.getZ(i) / H; keep.push(y < -.12 && z > -.2 ? 1 : 0); } var idx = g.index.array; var ni = new List<int>(); for (int i = 0; i < idx.Length; i += 3) if (keep[(int)idx[i]] != 0 && keep[(int)idx[i + 1]] != 0 && keep[(int)idx[i + 2]] != 0) ni.push((int)idx[i], (int)idx[i + 1], (int)idx[i + 2]); g.setIndex(ni); }
                     this.face = new FACEM.Face(head, H, P.sc, new FACEM.FaceOpts { surface = headMesh, skin = skin, skinColor = P.skin, lip = P.lip, brow = P.brow, iris = P.iris, lashes = P.lashes, age = truthy(P.age), wrinkles = P.wrinkles, child = P.child, eyeR = H * .16 * (P.eyeR ?? 1), earrings = P.earrings ? GOLD() : null, browW = P.browW });
-                    this.hair = HAIRM.buildHair(P.hair, H, P.hairC, JsObj.of("sc", P.sc, "seed", new List<char>(this.key).reduce((double a, char c) => a + c.charCodeAt(), 0.0), "amp", P.hairAmp ?? (P.hair == "rovid-kocos" ? .7 : 1), "count", P.hairCount));
+                    this.hair = HAIRM.buildHair(P.hair, H, P.hairC, new HAIRM.HairOpts { sc = P.sc, seed = new List<char>(this.key).reduce((double a, char c) => a + (int)c, 0.0), amp = P.hairAmp ?? (P.hair == "rovid-kocos" ? .7 : 1), count = P.hairCount });
                     head.add(this.hair);
                     if (P.mustache) this._mustache(head, H, P);
                     if (truthy(P.glasses)) this._glasses(head, H, P.glasses);
@@ -795,7 +819,7 @@ namespace Zephyr.BR2.Game
                         double z0 = this.face.Z(x0, y0) + H * .01;
                         var pts = new List<THREE.Vector3> { V(x0, y0, z0) }; var p = pts[0].clone();
                         for (int k = 1; k <= 4; k++) { p = p.clone().add(V(s * H * .045, -H * .025 * k * .6, -H * .01 * k)); pts.push(p); }
-                        geos.push(HAIRM.lockGeometry(pts, H * .028, JsObj.of("tip", .2, "segs", 6.0, "radial", 4.0, "phase", R())));
+                        geos.push(HAIRM.lockGeometry(pts, H * .028, new HAIRM.LockOpts { tip = .2, segs = 6, radial = 4, phase = R() }));
                     }
                     var m = mesh(THREE.BufferGeometryUtils.mergeGeometries(geos), WINDM.windify(new THREE.MeshPhysicalMaterial(new THREE.MatParams { color = P.hairC, roughness = .5, sheen = 1, sheenColor = new THREE.Color("#ffffff") }), "hair", JsObj.of("amp", .15)), head);
                 }
@@ -835,7 +859,7 @@ namespace Zephyr.BR2.Game
                     {
                         double o = (i / 25.0 - .5) * .09;
                         var pts = new List<THREE.Vector3> { V(w * .95, T * 1.0 + o * .3, -.04), V(w * .5, T * .75 + o, w * .74), V(-w * .2, T * .3 + o, hw * 1.2), V(-hw * 1.15, -T * .05 + o, hw * .7), V(-hw * 1.35, -Lg * .3 + o, .02), V(-hw * 1.2 + R() * .02, -Lg * .62 + o * 2, -hw * .4) };
-                        geos.push(HAIRM.lockGeometry(pts, .028, JsObj.of("tip", .6, "flat", .25, "segs", 22.0, "radial", 5.0, "phase", .3 + R() * .2)));
+                        geos.push(HAIRM.lockGeometry(pts, .028, new HAIRM.LockOpts { tip = .6, flat = .25, segs = 22, radial = 5, phase = .3 + R() * .2 }));
                     }
                     var him = new THREE.MeshPhysicalMaterial(new THREE.MatParams { color = "#8E2A2A", roughness = .75, sheen = 1, sheenColor = new THREE.Color("#ffb0a0"), side = THREE.DoubleSide });
                     var hm = mesh(THREE.BufferGeometryUtils.mergeGeometries(geos), WINDM.windify(him, "hair", JsObj.of("amp", .35)), this.spine); hm.userData["customDepthMaterial"] = WINDM.windDepth("hair", .35); // BR2-TODO: customDepthMaterial
@@ -903,7 +927,7 @@ namespace Zephyr.BR2.Game
                     // fehér „arcmező” a szemek mögé, hogy a szemek ne lebegjenek
                     var plate = mesh(new THREE.SphereGeometry(1, 32, 16), enamel, faceG, V(0, H * .02, -H * .02), null, new[] { H * .78, H * .58, H * .2 });
                     // haj-kunkor
-                    this.hair = HAIRM.buildHair("fursi", H * .9, v == "bolcs" ? "#ECE8E0" : v == "oltalmazo" ? "#E8B84A" : "#3b2c22", JsObj.of("seed", 3.0));
+                    this.hair = HAIRM.buildHair("fursi", H * .9, v == "bolcs" ? "#ECE8E0" : v == "oltalmazo" ? "#E8B84A" : "#3b2c22", new HAIRM.HairOpts { seed = 3 });
                     this.hair.position.set(G * .02, G * .33, 0); this.hair.scale.setScalar(.8); glyphG.add(this.hair);
                     // karok a jel közepéből
                     double arm = .26 * P.height, r = .022 * P.height;

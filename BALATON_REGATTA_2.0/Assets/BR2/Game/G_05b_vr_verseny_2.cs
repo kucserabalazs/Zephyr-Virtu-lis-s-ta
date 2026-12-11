@@ -1,6 +1,6 @@
 // FILE: Assets/BR2/Game/G_05b_vr_verseny_2.cs
 // BALATON REGATTA 2.0 – 05b-vr-verseny.js, 2/4. darab (eredeti sorok: 513–1246).
-// A VRR (VrRace), a hajó-állapotok közös őse (VrBoatSt), az ellenfél (VrRival), a pálya (VrCourseDef, VrMarkDef, VrLine, VrGate, XZ),
+// A VRR (VrRace), a hajó-állapotok közös őse (VrBoat), az ellenfél (VrBoat), a pálya (VrCourse, VrMarkDef, VrLine, VrGate, VrPt),
 // a pilótafülke (VrCockpit …) és a W / AU / SAIL / RW / KEK típusai az 1. darabban, illetve a többi fájlban vannak deklarálva.
 using System;
 using System.Collections.Generic;
@@ -14,6 +14,35 @@ namespace Zephyr.BR2.Game
     {
         /// Ebben a darabban nincs fájlszintű végrehajtható utasítás (csak deklarációk).
         static void Load_05b_2() { }
+
+        /* BR2: segédek a dinamikus JS-mezőkhöz (a mezőt név szerint éri el: C#-mező/tulajdonság, vagy a JsObj kulcsa) */
+        static object _gv(object o, string k)
+        {
+            if (o == null) return null;
+            if (o is JsObj j && j.has(k)) return j[k];
+            var f = o.GetType().GetField(k); if (f != null) return f.GetValue(o);
+            var p = o.GetType().GetProperty(k); return p != null ? p.GetValue(o) : null;
+        }
+        static double _gn(object o, string k) { return num(_gv(o, k)); }
+        static double[] _gd(object v)
+        {
+            if (v is double[] da) return da;
+            if (v is IList<double> ld) { var r = new double[ld.Count]; ld.CopyTo(r, 0); return r; }
+            if (v is float[] fa) { var r = new double[fa.Length]; for (int i = 0; i < fa.Length; i++) r[i] = fa[i]; return r; }
+            if (v is System.Collections.IList lo) { var r = new double[lo.Count]; for (int i = 0; i < lo.Count; i++) r[i] = num(lo[i]); return r; }
+            return new double[] { 0, 0 };
+        }
+        static T _as<T>(object o, T def) { return o is T t ? t : def; }
+        static void _jset(object o, string k, object v)
+        {
+            var t = o.GetType(); var f = t.GetField(k); var p = f == null ? t.GetProperty(k) : null; Type ft;
+            if (f != null) ft = f.FieldType; else if (p != null && p.CanWrite && p.GetIndexParameters().Length == 0) ft = p.PropertyType; else { if (o is JsObj j) j[k] = v; return; }
+            object cv;
+            if (v == null) cv = ft.IsValueType && Nullable.GetUnderlyingType(ft) == null ? (ft == typeof(double) ? (object)double.NaN : ft == typeof(bool) ? (object)false : Activator.CreateInstance(ft)) : null;   // BR2-TODO: JS null egy nem-nullázható double mezőben NaN
+            else if (ft == typeof(bool) || ft == typeof(bool?)) cv = truthy(v);
+            else { var u = Nullable.GetUnderlyingType(ft) ?? ft; cv = u.IsInstanceOfType(v) ? v : (u.IsPrimitive ? Convert.ChangeType(v, u) : v); }
+            if (f != null) f.SetValue(o, cv); else p.SetValue(o, cv);
+        }
 
         /* ===== PÁLYAJELZÉSEK (2026. nov. 9., a tulajdonos kérésére: „a bója fölött legyen az iránymutató nyíl, sokkal jobban látsszon,
            honnan és mit kell megkerülni; a két bója közötti áthaladás egyértelmű jelzést kapjon; az utak legyenek nyilvánvalóan jelezve”)
@@ -36,7 +65,7 @@ namespace Zephyr.BR2.Game
                 var ring = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 96, .16, 6, true), basic(new THREE.MatParams { color = "#ffd166", transparent = true, opacity = .45, depthWrite = false, blending = THREE.AdditiveBlending }), M.orbit); ring.renderOrder = 6;
             }
             /* kerülési jelzőtábla (rajz) */
-            M.signT = canvasTex(512, 640, (gg, w, h) => { }); var sm = sprM(new THREE.MatParams { map = M.signT, transparent = true, depthWrite = false, depthTest = false });
+            M.signT = (THREE.CanvasTexture)canvasTex(512, 640, (gg, w, h) => { }); var sm = sprM(new THREE.MatParams { map = M.signT, transparent = true, depthWrite = false, depthTest = false });
             M.sign = new THREE.Sprite(sm); M.sign.renderOrder = 995; env.add(M.sign);
             /* kapu: két fényoszlop, sakktábla-csík, nyilak, tábla */
             var beamT = canvasTex(32, 256, (gg, w, h) => { var gr = gg.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, "rgba(120,255,170,.95)"); gr.addColorStop(1, "rgba(120,255,170,0)"); gg.fillStyle = gr; gg.fillRect(0, 0, w, h); });
@@ -51,7 +80,7 @@ namespace Zephyr.BR2.Game
             /* útvonal: nyílsor a vízen (példányosítva) */
             var cg = new THREE.ShapeGeometry(new THREE.Shape(new List<THREE.Vector2> { new THREE.Vector2(0, 1.4), new THREE.Vector2(1.8, -.6), new THREE.Vector2(1.1, -.9), new THREE.Vector2(0, .2), new THREE.Vector2(-1.1, -.9), new THREE.Vector2(-1.8, -.6) })); cg.rotateX(-Math.PI / 2 + .6); cg.translate(0, .5, 0); W.disposables.push(cg);   /* kissé felállítva, hogy alacsony szögből is jól látsszon */
             M.chev = new THREE.InstancedMesh(cg, basic(new THREE.MatParams { color = "#ffd166", transparent = true, opacity = .85, depthWrite = false }), 90); M.chev.count = 0; M.chev.renderOrder = 4; M.chev.frustumCulled = false; env.add(M.chev);
-            VRR.CM = M; M.signKey = "";
+            VRR.CM = JsObj.of("cm", M); M.signKey = "";
         }
 
         public static void drawRoundSign(CourseMarks M, double exitRel, double n, double dist)
@@ -80,9 +109,9 @@ namespace Zephyr.BR2.Game
             M.signT.needsUpdate = true;
         }
 
-        public static void courseTick(double dt, XZ tgt, XZ from, bool isGate, bool rounding)
+        public static void courseTick(double dt, VrPt tgt, VrPt from, bool isGate, bool rounding)
         {
-            var S = VRR; var C = S.C; var M = S.CM; if (M == null) return;
+            var S = VRR; var C = S.C; var M = S.CM != null ? S.CM.Get<CourseMarks>("cm") : null; if (M == null) return;
             /* keringő nyilak + tábla a bója fölött */
             M.orbit.visible = rounding && S.fin == null; M.sign.visible = rounding && S.fin == null && !S.noSigns;
             if (rounding)
@@ -91,7 +120,7 @@ namespace Zephyr.BR2.Game
                 M.heads.forEach((m, i) => { double a = i / 8.0 * TAU; m.position.set(Math.cos(a) * 9, 0, -Math.sin(a) * 9); var tg = new THREE.Vector3(-Math.sin(a), 0, -Math.cos(a)); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tg); m.scale.setScalar(1 + .15 * Math.sin(W.t * 4 + i)); });
                 double d = Math.hypot(tgt.x - S.x, tgt.z - S.z), k = clamp(d * .13, 8, 55); M.sign.scale.set(k, k * 1.25, 1); M.sign.position.set(tgt.x, 18 + k * .75, tgt.z); M.orbit.scale.setScalar(clamp(d / 45, 1, 4.5)); M.orbit.position.y = 8 * clamp(d / 45, 1, 4.5);
                 /* a következő szakasz iránya a hajóból nézve (a kilépő nyílhoz) */
-                XZ nxt = S.next + 1 < S.marks.Count ? new XZ { x = S.marks[S.next + 1].x, z = S.marks[S.next + 1].z } : finMid();
+                VrPt nxt = S.next + 1 < S.marks.Count ? new VrPt { x = S.marks[S.next + 1].x, z = S.marks[S.next + 1].z } : finMid();
                 double app = Math.atan2(tgt.x - S.x, -(tgt.z - S.z)), ext = Math.atan2(nxt.x - tgt.x, -(nxt.z - tgt.z));
                 drawRoundSign(M, wrapA(ext - app), S.next + 1, d);
             }
@@ -177,7 +206,7 @@ namespace Zephyr.BR2.Game
 
         public static void vrSetup(double lvl)
         {
-            try { kekSkyReset(); kekPreSetup(lvl); } catch (Exception) { }   /* 2026-11-15: a Kékszalag naplementés ege / fényei előbb visszaállnak (05zc) – minden futam tiszta nappali állapotból indul */
+            try { kekSkyReset(); kekPreSetup((int)lvl); } catch (Exception) { }   /* 2026-11-15: a Kékszalag naplementés ege / fényei előbb visszaállnak (05zc) – minden futam tiszta nappali állapotból indul */
             /* 22:48: új futamnál a szünet, a versenymenü és a visszajátszás lezárul; a kalibrálás megmarad */
             try { if (VRR.replay != null) vrReplay(false); VRR.paused = false; vrPauseBoard(false); if (VRR.raceMenu != null) { VRR.raceMenu.destroy(); VRR.raceMenu = null; } VRR.menuPaused = false; VRR.rec = null; } catch (Exception) { }
             if (!truthy(VRR.diff)) { try { VRR.diff = or_(localStorage.getItem("zephyr-vr-nehezseg"), "halado"); } catch (Exception) { VRR.diff = "halado"; } } if (!VR_DIFF.has(VRR.diff)) VRR.diff = "halado";
@@ -191,8 +220,8 @@ namespace Zephyr.BR2.Game
             {
                 bool last = i == C.marks.Count - 1 && C.marks.Count > 2;
                 Func<double, double, string, JsObj, THREE.Object3D> mk = (px, pz, kind, opt) => { var b = vrRaceBuoy(kind, i + 1, 2.4, opt); b.scale.setScalar(1.5); b.position.set(px, 0, pz); VRR.markG.add(b); try { vrBake(b); } catch (Exception) { } vrBuoyWind(b, C.wf); return b; };
-                if (m.gate != null) { var G = m.gate; return new VrMark { x = m.x, z = m.z, g = mk(G.a.x, G.a.z, "gate", null), g2 = mk(G.b.x, G.b.z, "gate", null), gate = G, nm = m.nm }; }
-                return new VrMark { x = m.x, z = m.z, g = mk(m.x, m.z, last ? "last" : "mark", JsObj.of("stb", m.sd == -1)), sd = m.sd == -1 ? -1 : 1, nm = m.nm };
+                if (m.gate != null) { var G = m.gate; var Ga = _gv(G, "a"); var Gb = _gv(G, "b"); return new VrPt { x = m.x, z = m.z, g = mk(_gn(Ga, "x"), _gn(Ga, "z"), "gate", null), g2 = mk(_gn(Gb, "x"), _gn(Gb, "z"), "gate", null), gate = G, nm = m.nm }; }
+                return new VrPt { x = m.x, z = m.z, g = mk(m.x, m.z, last ? "last" : "mark", JsObj.of("stb", m.sd == -1)), sd = m.sd == -1 ? -1 : 1, nm = m.nm };
             });
             new List<THREE.Object3D> { VRR.pin, VRR.pin2 }.concat(VRR.fb ?? new List<THREE.Object3D>()).forEach((b) => vrBuoyWind(b, C.wf));
             /* rajtvonal: bal végén a rendezőhajó, jobb végén a narancs bója */
@@ -208,22 +237,23 @@ namespace Zephyr.BR2.Game
             double mx = (C.line.a.x + C.line.b.x) / 2, mz = (C.line.a.z + C.line.b.z) / 2;
             VRR.lineM.position.set(mx, .05, mz); VRR.lineM.scale.set(Math.hypot(C.line.b.x - C.line.a.x, C.line.b.z - C.line.a.z), 1, 1); VRR.lineM.rotation.z = -Math.atan2(C.line.b.z - C.line.a.z, C.line.b.x - C.line.a.x);
             /* a hajók a vonal alatt (szél alatt) 70–110 m-re, halzon; 45 mp a rajtig */
-            Func<double, double, XZ> back = (d, s) => new XZ { x = -C.u[0] * d + C.c[0] * s, z = -C.u[1] * d + C.c[1] * s };
-            var ST = vrStartPlace(C); if (VRR.net != null) ST = vrNetSetup0(ST); var p0 = ST.me;
-            VRR.wx = null; VRR.fox = 0; VRR.foz = 0; VRR.x = p0.x; VRR.z = p0.z; VRR.b = p0.b; VRR.v = p0.v; VRR.limWarn = 0; VRR.briefShown = false; VRR.doneWT = 0; VRR.del = 0; VRR.wa = 0; VRR.heel = 0; VRR.lastSide = 0; VRR.tackT = 0; VRR.next = 0;
+            Func<double, double, VrPt> back = (d, s) => new VrPt { x = -C.u[0] * d + C.c[0] * s, z = -C.u[1] * d + C.c[1] * s };
+            var ST = vrStartPlace(C); if (VRR.net != null) { object rn = vrNetSetup0(JsObj.of("me", ST.me, "riv", ST.riv)); if (rn is JsObj rj) { ST.me = _as(rj["me"], ST.me); ST.riv = _as(rj["riv"], ST.riv); } } var p0 = ST.me;
+            VRR.wx = null; VRR.fox = 0; VRR.foz = 0; VRR.x = p0.x; VRR.z = p0.z; VRR.b = p0.b; VRR.v = p0.v; _jset(VRR, "limWarn", 0.0); _jset(VRR, "briefShown", false); _jset(VRR, "doneWT", 0.0); _jset(VRR, "del", 0.0); _jset(VRR, "wa", 0.0); _jset(VRR, "heel", 0.0); _jset(VRR, "lastSide", 0.0); _jset(VRR, "tackT", 0.0); VRR.next = 0;
             VRR.t = ((Func<double>)(() => { try { return localStorage.getItem("zephyr-rajt-valodi") == "1" ? -300 : -45; } catch (Exception) { return -45; } }))();
             VRR.t0 = ((Func<double>)(() => { try { return localStorage.getItem("zephyr-rajt-valodi") == "1" ? -300 : -45; } catch (Exception) { return -45; } }))();
-            VRR.st = "pre"; VRR.horns = new JsObj(); VRR.fin = null; VRR.started = false; VRR.ocs = 0; VRR.sp = null; VRR.msg = "Rajt 45 mp múlva – állj be a vonal mögé!"; VRR.msgT = 6; VRR.ocs = 0; VRR.res = new List<JsObj>(); VRR.pen = 0; VRR.penAcc = 0; VRR.penLast = 0; VRR.foul = null; VRR.fouls = new List<JsObj>(); VRR._tkg = false; VRR._sd0 = null; VRR.doneT = 0; VRR.prevSide = null; VRR.dnf = false; VRR._mi = -1; VRR.nearMk = 0; VRR.hailT = 0; VRR.guideT = 0; VRR.offT = 0;
+            VRR.st = "pre"; VRR.horns = new JsObj(); _jset(VRR, "fin", null); VRR.started = false; VRR.ocs = 0; VRR.sp = null; VRR.msg = "Rajt 45 mp múlva – állj be a vonal mögé!"; VRR.msgT = 6; VRR.ocs = 0; VRR.res = new List<JsObj>(); VRR.pen = 0; VRR.penAcc = 0; VRR.penLast = 0; _jset(VRR, "foul", null); VRR.fouls = new List<VrFoul>(); _jset(VRR, "_tkg", false); _jset(VRR, "_sd0", null); _jset(VRR, "doneT", 0.0); _jset(VRR, "prevSide", null); _jset(VRR, "dnf", false); _jset(VRR, "_mi", -1.0); _jset(VRR, "nearMk", 0.0); _jset(VRR, "hailT", 0.0); _jset(VRR, "guideT", 0.0); _jset(VRR, "offT", 0.0);
             VRR.riv.forEach((r, i) =>
             {
                 var p = ST.riv[i];   /* 2026-11-14: véletlen, tiszta rajthelyek (vrStartPlace) */
-                r.x = p.x; r.z = p.z; r.b = p.b; r.v = p.v; r.next = 0; r.tack = wrapA(p.b - C.wf) > 0 ? 1 : -1; r.lane = null; r.holdDir = null; r.hold = 0; r.go = 0; r.spAv = null; r.lastTack = 0; r.fin = null; r.skill = 1; r.yr = 0; r.del = 0; r.spinOn = false; r.ph = rand() * 9; r._mi = -1; r.errNext = 0; r.errGW = 0; r.penT = 0; r.pen = 0; r.spinA = null; r.penLast = 0; r._tkg = false; r._sd0 = null; r._rel = null; r._ovT = 0; r._ovBy = null; r._mk = null; r.wide = 0; r._dS = null; r.started = false; r.prevSide = null; r._ls0 = null;
+                r.x = p.x; r.z = p.z; r.b = p.b; r.v = p.v; r.next = 0; _jset(r, "tack", wrapA(p.b - C.wf) > 0 ? 1.0 : -1.0);
+                foreach (var kv in new (string, object)[] { ("lane", null), ("holdDir", null), ("hold", 0.0), ("go", 0.0), ("spAv", null), ("lastTack", 0.0), ("fin", null), ("skill", 1.0), ("yr", 0.0), ("del", 0.0), ("spinOn", false), ("ph", rand() * 9), ("_mi", -1.0), ("errNext", 0.0), ("errGW", 0.0), ("penT", 0.0), ("pen", 0.0), ("spinA", null), ("penLast", 0.0), ("_tkg", false), ("_sd0", null), ("_rel", null), ("_ovT", 0.0), ("_ovBy", null), ("_mk", null), ("wide", 0.0), ("_dS", null), ("started", false), ("prevSide", null), ("_ls0", null) }) _jset(r, kv.Item1, kv.Item2);
             });
             if (VRR.podium != null) VRR.podium.visible = false; if (VRR.foulB != null) VRR.foulB.visible = false; vrFoulDom(false);
-            VRR.res = new List<JsObj>(); VRR.riv.forEach((r) => { r.fin = null; }); if (VRR.net != null) vrNetSetup(ST);
+            VRR.res = new List<JsObj>(); VRR.riv.forEach((r) => { _jset(r, "fin", null); }); if (VRR.net != null) vrNetSetup(JsObj.of("me", ST.me, "riv", ST.riv));
             try { vrBriefClose(); } catch (Exception) { }
             vrLimitSet(C); vrLavGen(C); vrSpectPlace(C); try { msStart(W.root, 3); } catch (Exception) { }
-            vrShoresSet(C, vrVenue(or_(lvl, 1))); try { stmLevels(C, vrVenue(or_(lvl, 1))); } catch (Exception e) { console.warn("vihar", e); }
+            vrShoresSet(C, vrVenue((int)or_(lvl, 1))); try { stmLevels(C, vrVenue((int)or_(lvl, 1))); } catch (Exception e) { console.warn("vihar", e); }
             try { vrNightShore(); vrNightSet(vrIsNight(lvl), C); } catch (Exception e) { console.warn("éjszaka", e); }
             if (VRR.series == null) VRR.series = vrSeriesLoad();
             /* oktató futam: nincs visszaszámlálás és nincs ellenfél – a hajó a vonal alól indul, azonnal „versenyben” */
@@ -240,6 +270,8 @@ namespace Zephyr.BR2.Game
         public static readonly THREE.Vector3 _tz = new THREE.Vector3(0, 0, 1);
         public static readonly THREE.Vector3 _ty = new THREE.Vector3(0, 1, 0);
         public static readonly THREE.Vector3 _wb = new THREE.Vector3();
+        /* BR2: a JS TI.dir mezője (a VrTil osztályban nincs ilyen tag) – objektumonként tárolva */
+        static readonly Dictionary<VrTil, THREE.Vector3> _tilDir = new Dictionary<VrTil, THREE.Vector3>();
 
         public static double wheelAngleOf(VrWheel w, THREE.Vector3 p)
         {   /* a kéz/sugár pontja a kerék síkjában: óramutató szerinti szög a kormányos szemszögéből */
@@ -424,11 +456,11 @@ namespace Zephyr.BR2.Game
         /* ---- a kerülési „útvonal-kártya” (ld. a felépítésnél): a pálya geometriájából számolt út, a jel körül, a jelhez rögzítve */
         public static void vrRIconBuild(int i)
         {
-            var S = VRR; var I = S.rIcon; var C = S.C; var m = i < S.marks.Count ? S.marks[i] : null; if (I == null || m == null) return; var lm = new XZ { x = (C.line.a.x + C.line.b.x) / 2, z = (C.line.a.z + C.line.b.z) / 2 };
-            var p = i != 0 ? new XZ { x = S.marks[i - 1].x, z = S.marks[i - 1].z } : lm; var n = i + 1 < S.marks.Count ? new XZ { x = S.marks[i + 1].x, z = S.marks[i + 1].z } : finMid();
+            var S = VRR; var I = S.rIcon; var C = S.C; var m = i < S.marks.Count ? S.marks[i] : null; if (I == null || m == null) return; var lm = new VrPt { x = (C.line.a.x + C.line.b.x) / 2, z = (C.line.a.z + C.line.b.z) / 2 };
+            var p = i != 0 ? new VrPt { x = S.marks[i - 1].x, z = S.marks[i - 1].z } : lm; var n = i + 1 < S.marks.Count ? new VrPt { x = S.marks[i + 1].x, z = S.marks[i + 1].z } : finMid();
             double ix = m.x - p.x, iz = m.z - p.z, il = or_(Math.hypot(ix, iz), 1), ox = n.x - m.x, oz = n.z - m.z, ol = or_(Math.hypot(ox, oz), 1); ix /= il; iz /= il; ox /= ol; oz /= ol;
             double cs = vrCs(), R = 12 * cs; var pts = new List<double[]>(); string col;
-            if (m.gate != null) { var G = m.gate; var d = G.dir; double L2 = Math.max(9, or_(G.w, 20) * .45) * cs; for (int k = 0; k <= 16; k++) { double u = -L2 + 2 * L2 * k / 16; pts.push(new[] { d[0] * u, d[1] * u }); } col = "#e8c95a"; }
+            if (m.gate != null) { var G = m.gate; var d = _gd(_gv(G, "dir")); double L2 = Math.max(9, or_(_gn(G, "w"), 20) * .45) * cs; for (int k = 0; k <= 16; k++) { double u = -L2 + 2 * L2 * k / 16; pts.push(new[] { d[0] * u, d[1] * u }); } col = "#e8c95a"; }
             else
             {
                 double k = m.sd == -1 ? -1 : 1; var rI = new[] { -iz * k, ix * k }; var rO = new[] { -oz * k, ox * k }; double thA = Math.atan2(rI[1], rI[0]), thE = Math.atan2(rO[1], rO[0]), sg = -k; double D = ((sg * (thE - thA)) % TAU + TAU) % TAU; if (D > TAU - .25) D = 0;
@@ -438,34 +470,34 @@ namespace Zephyr.BR2.Game
                 col = k == 1 ? "#e2483c" : "#2fbf6a";
             }
             var P = new List<double>(); var acc = new List<double> { 0 }; pts.forEach((q, j) => { P.push(m.x + q[0], m.z + q[1]); if (j != 0) acc.push(acc[j - 1] + Math.hypot(q[0] - pts[j - 1][0], q[1] - pts[j - 1][1])); });
-            I.path = new RIconPath { P = P, acc = acc, len = or_(acc[acc.Count - 1], 1) }; I.mC.color.set(col); double sc = cs; I.ar.scale.setScalar(sc); I.m = m;
+            I["path"] = new RIconPath { P = P, acc = acc, len = or_(acc[acc.Count - 1], 1) }; I.Get<THREE.Material>("mC").color.set(col); double sc = cs; I.Get<THREE.Object3D>("ar").scale.setScalar(sc); I["m"] = m;
         }
 
         /* a nyíl a festett pálya mentén fut (állandó, nyugodt tempóval), a végén elhalványul és az elején újra feltűnik; a hullámokon fekszik */
         public static void vrRIconTick(bool gateNow, double dl)
         {
-            var S = VRR; var I = S.rIcon; if (I == null) return; int i = S.next; var m = i < S.marks.Count ? S.marks[i] : null; bool on = m != null && !gateNow && S.fin == null && dl < 260; I.g.visible = on; if (!on) return;
-            string key = str(i) + "|" + str(S.marks.Count) + "|" + str(S.C != null ? S.C.name : null) + "|" + m.x.toFixed(1) + "|" + str(vrCs()); if (I.key != key) { I.key = key; vrRIconBuild(i); }
-            var Pt = I.path; if (Pt == null) return; double spd = 7.5 * vrCs(), gap = .5 * spd, ph = (W.t * spd) % (Pt.len + gap), s = Math.min(ph, Pt.len); var A = Pt.acc;
+            var S = VRR; var I = S.rIcon; if (I == null) return; int i = S.next; var m = i < S.marks.Count ? S.marks[i] : null; bool on = m != null && !gateNow && S.fin == null && dl < 260; I.Get<THREE.Object3D>("g").visible = on; if (!on) return;
+            string key = str(i) + "|" + str(S.marks.Count) + "|" + str(S.C != null ? S.C.name : null) + "|" + m.x.toFixed(1) + "|" + str(vrCs()); if (I.str("key") != key) { I["key"] = key; vrRIconBuild(i); }
+            var Pt = I.Get<RIconPath>("path"); if (Pt == null) return; double spd = 7.5 * vrCs(), gap = .5 * spd, ph = (W.t * spd) % (Pt.len + gap), s = Math.min(ph, Pt.len); var A = Pt.acc;
             int j = 1; while (j < A.Count - 1 && A[j] < s) j++; double f = clamp((s - A[j - 1]) / or_(A[j] - A[j - 1], 1), 0, 1); var P = Pt.P; double x0 = P[(j - 1) * 2], z0 = P[(j - 1) * 2 + 1], x1 = P[j * 2], z1 = P[j * 2 + 1];
             double x = x0 + (x1 - x0) * f, z = z0 + (z1 - z0) * f; double y = .1; try { y = vrWave(x, z) + .1; } catch (Exception) { }
-            I.ar.position.set(x, y, z); I.ar.rotation.y = Math.atan2(x1 - x0, z1 - z0);
+            var Iar = I.Get<THREE.Object3D>("ar"); Iar.position.set(x, y, z); Iar.rotation.y = Math.atan2(x1 - x0, z1 - z0);
             double u = s / Pt.len, edge = ph > Pt.len ? 0 : clamp(Math.min(u / .12, (1 - u) / .14), 0, 1), far = clamp((260 - dl) / 80, 0, 1), nt = vrIsNight(S.lvl) ? 1 : 0, o = edge * far;
-            I.mW.opacity = o * (nt != 0 ? .75 : .92); I.mC.opacity = o * .95;
+            I.Get<THREE.Material>("mW").opacity = o * (nt != 0 ? .75 : .92); I.Get<THREE.Material>("mC").opacity = o * .95;
         }
 
         public static double[] vrMarkO(int i)
         {
-            var S = VRR; var C = S.C; var lm = new XZ { x = (C.line.a.x + C.line.b.x) / 2, z = (C.line.a.z + C.line.b.z) / 2 }; var m = S.marks[i]; var p = i != 0 ? new XZ { x = S.marks[i - 1].x, z = S.marks[i - 1].z } : lm; var n = i + 1 < S.marks.Count ? new XZ { x = S.marks[i + 1].x, z = S.marks[i + 1].z } : finMid();
+            var S = VRR; var C = S.C; var lm = new VrPt { x = (C.line.a.x + C.line.b.x) / 2, z = (C.line.a.z + C.line.b.z) / 2 }; var m = S.marks[i]; var p = i != 0 ? new VrPt { x = S.marks[i - 1].x, z = S.marks[i - 1].z } : lm; var n = i + 1 < S.marks.Count ? new VrPt { x = S.marks[i + 1].x, z = S.marks[i + 1].z } : finMid();
             double ix = m.x - p.x, iz = m.z - p.z, il = or_(Math.hypot(ix, iz), 1), ox = n.x - m.x, oz = n.z - m.z, ol = or_(Math.hypot(ox, oz), 1); ix /= il; iz /= il; ox /= ol; oz /= ol;
             double x = ix - ox, z = iz - oz, l = Math.hypot(x, z); if (l < .35) { double k = m.sd == -1 ? -1 : 1; x = -iz * k; z = ix * k; l = 1; } return new[] { x / l, z / l };
         }
-        public static int vrRoundCheck(VrBoatSt o, int i)
+        public static int vrRoundCheck(VrBoat o, int i)
         {
             var m = VRR.marks[i]; if (m.gate != null) return vrGateCheck(o, i, m);   /* 2026-11-15: kapu (05zb) */
             var O = vrMarkO(i); double rx = o.x - m.x, rz = o.z - m.z, k = m.sd == -1 ? -1 : 1, sd = (O[0] * rz - O[1] * rx) * k, d = O[0] * rx + O[1] * rz;   /* jobb kéz felőli jelnél a kerülés iránya fordított */
-            if (o._mi != i) { o._mi = i; o._ms = sd; return 0; }
-            double prev = o._ms; o._ms = sd; if (d > 1.5 && d < 45 * Math.max(.6, vrCs())) { if (prev > 0 && sd <= 0) return 1; if (prev < 0 && sd >= 0) return -1; } return 0;
+            if (o._mi == null || num(o._mi) != i) { o._mi = (double)i; o._ms = sd; return 0; }
+            double prev = num(o._ms); o._ms = sd; if (d > 1.5 && d < 45 * Math.max(.6, vrCs())) { if (prev > 0 && sd <= 0) return 1; if (prev < 0 && sd >= 0) return -1; } return 0;
         }
         public static readonly Func<double, bool> vrStb = (b) => wrapA(VRR.wf - b) > 0;   /* a szél jobbról jön (a szél felőli irány a hajó orrától jobbra esik) */
         /* ================= 2026-11-12 13:44 – A VITORLÁZÁS VERSENYSZABÁLYAI, 2. rész (tulajdonos: „a teljes szabályrendszert építsd be; a megsértett szabályt pontosan,
@@ -483,13 +515,13 @@ namespace Zephyr.BR2.Game
             { 18, new[] { "18. szabály – Hely a jelnél", "Ha a hajók fedésben érik el a zónát (három hajóhossz a jeltől), a külső hajónak helyet kell adnia a belső hajónak a jel megkerüléséhez. Ha nincsenek fedésben, a tisztán hátul lévő hajónak kell helyet adnia a tisztán elöl lévőnek." } },
             { 21, new[] { "21. szabály – Rajthiba; büntetés végrehajtása", "A büntetőfordulót végző, illetve a korai rajt után a rajtvonal mögé visszatérő hajónak ki kell térnie a szabályosan vitorlázó hajók elől." } } };
         public const string VR_R14 = "14. szabály: az érintkezést minden hajónak el kell kerülnie, ha ez ésszerűen lehetséges.";
-        public static readonly Func<VrBoatSt, string> vrNm = (o) => (o == VRR ? VRR.meName : ((VrRival)o).o.name);
-        public static readonly Func<VrBoatSt, double> vrTwa = (o) => Math.abs(wrapA(VRR.wf - o.b));
-        public static void vrTackState(VrBoatSt o) { bool sd = vrStb(o.b); double tw = vrTwa(o); if (o._sd0 != null && sd != o._sd0 && tw < 1.2) o._tkg = true; if (tw > .66) o._tkg = false; o._sd0 = sd; }   /* 13. szabály: szélben állástól az éles menetig */
-        public static bool vrAstern(VrBoatSt a, VrBoatSt b) { var fa = vfwd(a.b); var fb = vfwd(b.b); double HL = VRR.cls != null ? VRR.cls.half * 1.25 : 7.5; return ((a.x + fa[0] * HL) - (b.x - fb[0] * HL)) * fb[0] + ((a.z + fa[1] * HL) - (b.z - fb[1] * HL)) * fb[1] < 0; }   /* „a” tisztán hátul van „b” mögött */
+        public static readonly Func<VrBoat, string> vrNm = (o) => (o == VRR ? VRR.meName : ((VrBoat)o).o.name);
+        public static readonly Func<VrBoat, double> vrTwa = (o) => Math.abs(wrapA(VRR.wf - o.b));
+        public static void vrTackState(VrBoat o) { bool sd = vrStb(o.b); double tw = vrTwa(o); if (o._sd0 != null && sd != o._sd0 && tw < 1.2) o._tkg = true; if (tw > .66) o._tkg = false; o._sd0 = sd; }   /* 13. szabály: szélben állástól az éles menetig */
+        public static bool vrAstern(VrBoat a, VrBoat b) { var fa = vfwd(a.b); var fb = vfwd(b.b); double HL = VRR.cls != null ? VRR.cls.half * 1.25 : 7.5; return ((a.x + fa[0] * HL) - (b.x - fb[0] * HL)) * fb[0] + ((a.z + fa[1] * HL) - (b.z - fb[1] * HL)) * fb[1] < 0; }   /* „a” tisztán hátul van „b” mögött */
         /* a két hajótest távolsága: a hajó egy 12 m-es szakasz (far → orr) 2,3 m-es sugárral – így az orr–far érintés és az oldalsó súrlódás is valós helyen történik
            (korábban a hajók 7,5 m-es körként ütköztek, ami egy 15 m-es hajónál a hajótest közepe volt) */
-        public static VrHullGapRes vrHullGap(VrBoatSt a, VrBoatSt b)
+        public static VrHullGapRes vrHullGap(VrBoat a, VrBoat b)
         {
             double HS = VRR.cls != null ? VRR.cls.half : 6; var fa = vfwd(a.b); var fb = vfwd(b.b); double p1x = a.x - fa[0] * HS, p1z = a.z - fa[1] * HS, q1x = b.x - fb[0] * HS, q1z = b.z - fb[1] * HS;
             double d1x = fa[0] * 2 * HS, d1z = fa[1] * 2 * HS, d2x = fb[0] * 2 * HS, d2z = fb[1] * 2 * HS, rx = p1x - q1x, rz = p1z - q1z;
@@ -497,9 +529,9 @@ namespace Zephyr.BR2.Game
             double sA = den > 1e-6 ? clamp((Bb * F - Cc * E) / den, 0, 1) : .5, tB = (Bb * sA + F) / E; if (tB < 0) { tB = 0; sA = clamp(-Cc / A, 0, 1); } else if (tB > 1) { tB = 1; sA = clamp((Bb - Cc) / A, 0, 1); }
             double cx = (q1x + d2x * tB) - (p1x + d1x * sA), cz = (q1z + d2z * tB) - (p1z + d1z * sA), d = Math.hypot(cx, cz); return new VrHullGapRes { d = d, nx = d > 1e-4 ? cx / d : fa[1], nz = d > 1e-4 ? cz / d : -fa[0], ta = sA, tb = tB };
         }
-        public static VrRuleRes vrRule(VrBoatSt a, VrBoatSt b)
+        public static VrRuleRes vrRule(VrBoat a, VrBoat b)
         {   /* melyik hajónak kell kitérnie, és melyik szabály szerint */
-            var S = VRR; Func<VrBoatSt, bool> pen = (o) => (o == S ? (S.ocs == 1 || (S.pen > 0 && Math.abs(or_(S.penAcc, 0)) > .7)) : o.spinA != null);
+            var S = VRR; Func<VrBoat, bool> pen = (o) => (o == S ? (S.ocs == 1 || (S.pen > 0 && Math.abs(or_(S.penAcc, 0)) > .7)) : o.spinA != null);
             if (pen(a) != pen(b)) return new VrRuleRes { keep = pen(a) ? a : b, n = 21 };
             if (a._tkg != b._tkg) return new VrRuleRes { keep = a._tkg ? a : b, n = 13 };
             /* 18. szabály: a zónában a jel-helyre jogosult hajó elől a másiknak kell kitérnie (a párosra a zónába éréskor rögzített állapot dönt) */
@@ -508,7 +540,7 @@ namespace Zephyr.BR2.Game
             if (vrAstern(a, b)) return new VrRuleRes { keep = a, n = 12 }; if (vrAstern(b, a)) return new VrRuleRes { keep = b, n = 12 };
             var uw = vfwd(S.wf); bool aW = (a.x - b.x) * uw[0] + (a.z - b.z) * uw[1] > 0; return new VrRuleRes { keep = aW ? a : b, n = 11 };
         }
-        public static bool vrGiveWay(VrBoatSt a, VrBoatSt o) { return vrRule(a, o).keep == a; }   /* igaz: „a”-nak kell kitérnie */
+        public static bool vrGiveWay(VrBoat a, VrBoat o) { return vrRule(a, o).keep == a; }   /* igaz: „a”-nak kell kitérnie */
         /* a rákiáltás legyen nagyon intenzív és haragos (a tulajdonos kérése): háromszor, hangosan, gyorsan, mély dühös hangon + éles, ismétlődő kürt */
         /* 2026-11-12 13:37 (tulajdonos: „a bekiabálás ne gépi hang legyen – emberi kiáltás, ami többször elhangzik; szívesen felveszem a hangomat”):
            a kiáltás FELVETT emberi hangból szól, ha van ilyen fájl: hang/starboard.mp3 (útjog-kiáltás), hang/protest.mp3 (ütközés után). Amíg nincs felvétel, a böngésző
@@ -639,7 +671,7 @@ namespace Zephyr.BR2.Game
                     else if (fresh && holding && !S.hold.get(h))
                     {   /* a kéz bezárult → a kormány a kézben van */
                         /* a menüre / táblára mutató kéz csippentése KATTINTÁS, nem fogás (különben a menü kezelése közben a kéz „megfogná” a kormányt) */
-                        var hv = X.hov != null ? X.hov.get(h) : null; bool ui = hv != null && !(hv.kind == "obj" && S.ck.wheels.some((w) => w.hit == hv.o)), pinOnly = pin && g <= .42;
+                        var hv = X.hov != null ? X.hov.get(h) : null; bool ui = hv != null && !(hv.kind == "obj" && S.ck.Get<List<VrWheel>>("wheels").some((w) => w.hit == hv.o)), pinOnly = pin && g <= .42;
                         if (!(pinOnly && ui))
                         {
                             var me = S.boat.matrixWorld.elements; double al = or_(Math.hypot(me[0], me[2]), 1), ax = me[0] / al, az = me[2] / al;   /* a hajó keresztiránya a szobában (csak az iránya – a hajótest nem dől, a dőlés a „body”-n van) */
@@ -687,12 +719,12 @@ namespace Zephyr.BR2.Game
             { double u = S.wa / WA_MAX, dz = T.inVR ? .03 : 0, ue = Math.abs(u) <= dz ? 0 : Math.sign(u) * (Math.abs(u) - dz) / (1 - dz), dT = ue * .55; S.del = or_(S.del, 0) + (dT - or_(S.del, 0)) * Math.min(1, dt * 4.5); }   /* a lapát simán, kis késéssel követi a kereket (nagy hajó) */
             if (S.grab == null) S.wOver = or_(S.wOver, 0) * Math.max(0, 1 - dt * 8);
             S.wVis = S.wa / WA_MAX * (Math.PI / 2) + or_(S.wOver, 0);   /* a kerék látszó elfordulása: ±90° a végállás (+ kis túlfordulás) */
-            S.ck.wheels.forEach((w) => { w.spin.rotation.z = S.wVis; double want = S.grab != null && (S.grab.fist || S.grab.w == w) ? 1.6 : (VRR.wHover ? .25 : 0) + (!S.everGrab && S.st == "pre" && w.sd < 0 ? .25 + .25 * Math.sin(W.t * 4) : 0); w.gripM.emissiveIntensity += (want - w.gripM.emissiveIntensity) * Math.min(1, dt * 8); });
+            S.ck.Get<List<VrWheel>>("wheels").forEach((w) => { w.spin.rotation.z = S.wVis; double want = S.grab != null && (S.grab.fist || S.grab.w == w) ? 1.6 : (VRR.wHover ? .25 : 0) + (!S.everGrab && S.st == "pre" && w.sd < 0 ? .25 + .25 * Math.sin(W.t * 4) : 0); w.gripM.emissiveIntensity += (want - w.gripM.emissiveIntensity) * Math.min(1, dt * 8); });
             if (S.tiller)
             {
-                var TI = S.ck.tiller; double th = S.wa / WA_MAX * TI.TMAX; TI.til.rotation.y = th;   /* a rúd a kormányállást mutatja; a toldó a csuklótól a kézig (vagy nyugalmi helyére) ér */
+                var TI = S.ck.Get<VrTil>("tiller"); double th = S.wa / WA_MAX * TI.TMAX; TI.til.rotation.y = th;   /* a rúd a kormányállást mutatja; a toldó a csuklótól a kézig (vagy nyugalmi helyére) ér */
                 double tx = Math.sin(th) * TI.TL, tz = TI.pz + Math.cos(th) * TI.TL; var G = S.grab != null && S.grab.tiller ? S.grab : null;
-                _wv.copy(TI.rest).applyAxisAngle(_ty, th);   /* a toldó MEREV: a rúddal együtt fordul, nem csuklik */ (TI.dir ?? (TI.dir = new THREE.Vector3())).copy(_wv);
+                _wv.copy(TI.rest).applyAxisAngle(_ty, th);   /* a toldó MEREV: a rúddal együtt fordul, nem csuklik */ (_tilDir.get(TI) ?? (_tilDir[TI] = new THREE.Vector3())).copy(_wv);
                 TI.ext.position.set(tx, TI.ty, tz); TI.ext.quaternion.setFromUnitVectors(_tz, _wv); TI.end.set(tx, TI.ty, tz).addScaledVector(_wv, TI.EL - .3);
                 double want = G != null ? 1.5 : (S.near ? .6 : 0) + (!S.everGrab && S.st == "pre" ? .3 + .3 * Math.sin(W.t * 4) : 0); TI.gripM.emissiveIntensity += (want - TI.gripM.emissiveIntensity) * Math.min(1, dt * 8);
             }
@@ -723,7 +755,7 @@ namespace Zephyr.BR2.Game
             }   /* 2026-11-15: a helyi folt a széllökésben kicsit jobbra fordítja, a lavórban balra a szelet */
             double twa = Math.abs(wrapA(S.wf - S.b)) * R2D;
             S.spinOn = S.spinOn ? twa > 98 : twa > 108; bool spin = S.spinOn && S.st != "done";   /* 2026-11-14 (tulajdonos): rajt előtt, közben és után is ugyanúgy – a hajó tulajdonságai nem függnek a rajttól */   /* hátszélben (és széles hátszélben) felhúzzák a spinakkert */
-            S.gk = S.gkW * vrLavK(S.x, S.z, S.t);   /* 2026-11-14: lavór (szélcsendes folt) a helyi szélben */ /* lökések és szélcsendesebb foltok (7–20 mp), lassú erősödés/gyengülés */
+            S.gk = S.gkW * vrLavK(S.x, S.z);   /* (a JS a 3. paramétert figyelmen kívül hagyta) */   /* 2026-11-14: lavór (szélcsendes folt) a helyi szélben */ /* lökések és szélcsendesebb foltok (7–20 mp), lassú erősödés/gyengülés */
             double vt = polar(twa, spin && S.sp != null && (S.sp.st == "fly" || S.sp.st == "pop")) * KN * VR_SPD * or_(S.heelPen, 1) * vrClsSpd(twa) * Math.pow(S.tws * S.gk / (12 * KN), .5) * (1 + .08 * Math.sin(W.t * .23) * Math.sin(W.t * .07));
             /* 2026-11-14 (tulajdonos: „a flamingó legyen nagyon gyors és egyszerűen irányítható – fikció, csak vígan lehessen száguldozni”): minden irányban gyors, nincs holtszög, nem kell cirkálni */
             /* 17:28 pontosítás: gyenge szélben a nagy hajó (Zephyr) csúcssebességének a fele, erős szélben a másfélszerese – iránytól függetlenül */
@@ -781,7 +813,7 @@ namespace Zephyr.BR2.Game
             var port = new[] { fz, -fx }; double side = (wfv[0] * port[0] + wfv[1] * port[1]) > 0 ? -1 : 1;
             if (side != S.lastSide) { if (S.lastSide != 0) { S.tackT = 3.4; flap(.16); setTimeout(winch, 1500); setTimeout(winch, 2300); if (or_(S.twa, 0) > 115) setTimeout(vrSlam, 350); } S.lastSide = side; }
             S.tackT = Math.max(0, S.tackT - dt);
-            var BS = S.boat.userData.Get<BoatSailState>("S"); BS.side = side; BS.boom = clamp((awa - 22) * .72, 5, 80) * D2R * side; BS.jib = clamp((awa - 22) * .5, 7, 50) * D2R;
+            var BS = S.boat.userData.Get<BoatS>("S"); BS.side = side; BS.boom = clamp((awa - 22) * .72, 5, 80) * D2R * side; BS.jib = clamp((awa - 22) * .5, 7, 50) * D2R;
             BS.luff = Math.max(clamp(1 - (awa - 16) / 16, 0, 1), S.tackT > 1.4 ? .7 : 0);
             /* SPINAKKER-JELENET (2026-11-12 01:34, tulajdonos: „hátszélben a spinakker kinyílása különösen szép – ahogy kibomlik, lobog, majd kifeszül a hajó fölött; ebből semmi nem
                jelenik meg… legyen gyönyörű, látványos jelenet, és amikor kijövök a hátszélből és leesik, az is legyen kidolgozott”):
@@ -794,13 +826,13 @@ namespace Zephyr.BR2.Game
                 var SP = S.sp ?? (S.sp = new VrSpinSt { st = "down", t = 0 }); Func<double, double> es = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }; SP.t += dt;
                 bool up = SP.st == "hoist" || SP.st == "spread" || SP.st == "pop" || SP.st == "fly";
                 if (spin && !up) { SP.st = "hoist"; SP.t = 0; try { winch(); setTimeout(winch, 500); setTimeout(winch, 1000); flap(.08); } catch (Exception) { } }
-                else if (!spin && up) { SP.st = "drop"; SP.t = 0; SP.h0 = or_(BS.spH, 0); SP.f0 = or_(BS.spF, 0); SP.s0 = or_(BS.spS, 0); try { flap(.2); } catch (Exception) { } }
+                else if (!spin && up) { SP.st = "drop"; SP.t = 0; SP.h0 = or_(BS.spH ?? 0, 0); SP.f0 = or_(BS.spF ?? 0, 0); SP.s0 = or_(BS.spS ?? 0, 0); try { flap(.2); } catch (Exception) { } }
                 if (SP.st == "hoist") { double u = SP.t / 1.8; BS.spH = es(u); BS.spS = .05 + .1 * u; BS.spF = 0; BS.spPop = 0; if (u >= 1) { SP.st = "spread"; SP.t = 0; try { flap(.14); winch(); } catch (Exception) { } } }
                 else if (SP.st == "spread") { double u = SP.t / 1.7; BS.spH = 1; BS.spS = .15 + .85 * es(u); BS.spF = .28 * u; if (Math.floor(SP.t / .4) != SP.fk) { SP.fk = Math.floor(SP.t / .4); try { flap(.07 + .05 * u); } catch (Exception) { } } if (u >= 1) { SP.st = "pop"; SP.t = 0; try { flap(.3); T.xr.pulse("left", .6, 60); T.xr.pulse("right", .6, 60); } catch (Exception) { } } }
                 else if (SP.st == "pop") { double u = SP.t / .8; BS.spH = 1; BS.spS = 1; BS.spF = .28 + .72 * (1 - Math.pow(1 - clamp(u, 0, 1), 3)); BS.spPop = .24 * Math.sin(Math.PI * clamp(u, 0, 1)) * (1 - .4 * u); if (u >= 1) { SP.st = "fly"; SP.t = 0; } }
                 else if (SP.st == "fly") { BS.spH = 1; BS.spS = 1; BS.spF = 1; BS.spPop = .035 * Math.sin(W.t * .9) * Math.exp(-SP.t * .15); }
                 else if (SP.st == "drop") { double u1 = SP.t / .9, u2 = (SP.t - .7) / 2.1; BS.spF = SP.f0 * (1 - es(u1)); BS.spPop = 0; BS.spH = SP.h0 * (1 - es(u2)); BS.spS = SP.s0 + (.1 - SP.s0) * es(u2); if (u2 > .2 && Math.floor(SP.t / .5) != SP.fk) { SP.fk = Math.floor(SP.t / .5); try { flap(.06); } catch (Exception) { } } if (u2 >= 1) { SP.st = "down"; SP.t = 0; } }
-                if (SP.st == "down") { BS.spH = 0; BS.spS = .05; BS.spF = 0; BS.spPop = 0; BS.spin = 0; } else BS.spin = clamp(.08 + BS.spH * .35 + BS.spF * .6, .05, 1);
+                if (SP.st == "down") { BS.spH = 0; BS.spS = .05; BS.spF = 0; BS.spPop = 0; BS.spin = 0; } else BS.spin = clamp(.08 + (BS.spH ?? 0) * .35 + (BS.spF ?? 0) * .6, .05, 1);
             }
             /* DŐLÉS – fizikai modell (kutatás alapján): a dőlő nyomaték ∝ látszólagos szélsebesség² × oldalerő-tényező(látszólagos szélszög) × cos^1,3(dőlés),
                a felállító nyomaték ∝ sin(dőlés). Az oldalerő éles szélben (cirkálás, 25–55°) a legnagyobb, félszélben kisebb (több hajtás, kevesebb dőlés),
@@ -846,9 +878,9 @@ namespace Zephyr.BR2.Game
             vrRootPlace(dt);   /* (05zd) a kormányos helye lehorgonyozva + a kis hajó ülése + a bemérés; 19:52 (tulajdonos): a hajó dőlése NE forgassa a nézőpontot – visszavonva */
             /* legénység: a szél felőli oldalra ül (forduláskor átmászik) */
             S.crewSide = S.crewSide == null ? -side : S.crewSide + (-side - S.crewSide) * Math.min(1, dt * .9);
-            S.ck.crew.forEach((c, i) =>
+            S.ck.Get<List<VrCrew>>("crew").forEach((c, i) =>
             {
-                var s = S.ck.sh(c.u); double cs = S.crewSide.Value; c.g.position.set(cs * (s.hb - .55), s.y - .02, s.z); double ry = cs > 0 ? Math.PI / 2 : -Math.PI / 2; c.g.rotation.y = ry; c.g.rotation.z = Math.sin(W.t * 2 + i) * .02;
+                var s = S.ck.Get<Func<double, VrSh>>("sh")(c.u); double cs = S.crewSide.Value; c.g.position.set(cs * (s.hb - .55), s.y - .02, s.z); double ry = cs > 0 ? Math.PI / 2 : -Math.PI / 2; c.g.rotation.y = ry; c.g.rotation.z = Math.sin(W.t * 2 + i) * .02;
                 if (c.up == null) return; double t = W.t + c.ph, U = clamp(or_(S.aws, 6) / 8, .35, 1.4);
                 /* kihajolás a dőléssel, lélegzés; a fej körbenéz (vitorla – bója – ellenfél), néha bólint */
                 c.up.rotation.x = -.12 - clamp(Math.abs(or_(S.heel, 0)) * 1.1, 0, .45) + .02 * Math.sin(t * 1.3); c.up.rotation.z = .03 * Math.sin(t * .9);
@@ -862,7 +894,7 @@ namespace Zephyr.BR2.Game
                     double fl = Math.sin(t * (6.5 + q.k * 3) + q.ph + k2), fl2 = Math.sin(t * (4.1 + q.k * 2) + q.ph * 1.7);
                     _wb.set(_wv.x + .3 * fl * U, -.55 / (.4 + U) + .28 * fl2 * U, _wv.z).normalize(); q.m.quaternion.setFromUnitVectors(_tz, _wb);
                 });
-                if (c.hair != null) { try { c.hair.tick(t, _wv, U); } catch (Exception) { } }
+                if (c.hair != null) { try { ((Delegate)_gv(c.hair, "tick")).DynamicInvoke(t, _wv, U); } catch (Exception) { } }
                 c.collar.rotation.x = -.5 - .35 * U * (.6 + .4 * Math.sin(t * 9.3));
             });
             /* környezet a hajó körül */
@@ -870,8 +902,8 @@ namespace Zephyr.BR2.Game
             S.env.position.set(-S.x, 0, -S.z).applyAxisAngle(new THREE.Vector3(0, 1, 0), S.b);
             /* VÍZ 2.0: a víz a hajóhoz igazodik (folytonosan), a hullámidő közös a ringással, a szélmező sodródik (05x: rwUpdate) */
             rwUpdate(dt);
-            S.wake.push(S.x, S.z, Math.atan2(fx, fz), S.v, dt, .05);
-            S.gulls.tick(dt, S.x, S.z);
+            S.wake.push(S.x, S.z, Math.atan2(fx, fz), S.v, dt);   /* (a JS 6. paramétere – .05 – a push-ban nem használt) */
+            S.gulls.Get<Action<double, double, double>>("tick")(dt, S.x, S.z);
             try { rwFloatTick(dt); } catch (Exception) { }   /* 2026-11-15: a bóják, a rendezőhajó és a nézőhajók a valódi hullámokon ringanak (05z) */
             /* verseny-állapot */
             S.t += dt; if (S.net != null && S.net.startAt != 0) S.t = (Date.now() - S.net.startAt) / 1000 - 45;
@@ -899,7 +931,7 @@ namespace Zephyr.BR2.Game
                 {
                     S.st = "race"; cbHorn(1.2, .2); hapt(.6, 120);
                     /* korai rajt (OCS): a rajtjelkor a vonal pálya felőli oldalán vagy → egyéni visszahívás, vissza kell menni a vonal mögé */
-                    S.started = false; S.pen = 0; S.penAcc = 0; S.penLast = 0; S.riv.forEach((q) => { q.pen = 0; q.spinA = null; q.penLast = 0; q._dP = null; });
+                    S.started = false; S.pen = 0; S.penAcc = 0; S.penLast = 0; S.riv.forEach((q) => { q.pen = 0; q.spinA = null; q.penLast = 0; q["_dP"] = null; });
                     if (lineSide(S) > 0) { S.ocs = 1; S.msg = "Korai rajt! X lobogó fel – fordulj vissza, és menj át újra a rajtvonalon."; S.msgT = 8; setTimeout(() => cbHorn(.5, .16), 700); }
                     else { S.msg = "RAJT! Menj át a két rajtbója KÖZÖTT, aztán irány az 1. bója"; S.msgT = 6; }
                     S.guideT = W.t + 12;
@@ -937,10 +969,10 @@ namespace Zephyr.BR2.Game
             /* (2026-11-14: a „5 perccel az ellenfelek után feladtad” szabály helyett IDŐLIMIT van – vrExtTick) */
             S.msgT = Math.max(0, or_(S.msgT, 0) - dt);
             /* a következő bója jelzése */
-            XZ tgt = S.ocs == 1 ? new XZ { x = (C.line.a.x + C.line.b.x) / 2 - C.u[0] * 30, z = (C.line.a.z + C.line.b.z) / 2 - C.u[1] * 30 } : S.next < S.marks.Count ? new XZ { x = S.marks[S.next].x, z = S.marks[S.next].z } : finMid();
+            VrPt tgt = S.ocs == 1 ? new VrPt { x = (C.line.a.x + C.line.b.x) / 2 - C.u[0] * 30, z = (C.line.a.z + C.line.b.z) / 2 - C.u[1] * 30 } : S.next < S.marks.Count ? new VrPt { x = S.marks[S.next].x, z = S.marks[S.next].z } : finMid();
             {
-                XZ lineMid = S.st == "pre" || S.ocs != 0 ? new XZ { x = (C.line.a.x + C.line.b.x) / 2, z = (C.line.a.z + C.line.b.z) / 2 } : finMid(); bool isGate = S.st == "pre" || S.ocs != 0 || S.next >= S.marks.Count;
-                courseTick(dt, isGate ? lineMid : tgt, new XZ { x = S.x, z = S.z }, isGate, !isGate);
+                VrPt lineMid = S.st == "pre" || S.ocs != 0 ? new VrPt { x = (C.line.a.x + C.line.b.x) / 2, z = (C.line.a.z + C.line.b.z) / 2 } : finMid(); bool isGate = S.st == "pre" || S.ocs != 0 || S.next >= S.marks.Count;
+                courseTick(dt, isGate ? lineMid : tgt, new VrPt { x = S.x, z = S.z }, isGate, !isGate);
             }   /* az útvonal mindig a hajódtól indul */
             S.arrow.visible = S.fin == null && S.next < S.marks.Count && S.st != "pre" && S.ocs == 0; S.arrow.position.set(tgt.x, .25, tgt.z); S.arrow.children.forEach((m) => { m.material.opacity = .5 + .3 * Math.sin(W.t * 3); }); if (S.arrowRing != null) { S.arrowRing.rotation.y = W.t * .55; S.arrowRing.material.opacity = .8 + .18 * Math.sin(W.t * 4); }
             S.beam.position.set(tgt.x, 30, tgt.z); S.beam.visible = S.fin == null && Math.hypot(tgt.x - S.x, tgt.z - S.z) > 35;   /* közel már a vízen lévő nyíl mutat */ S.beamLbl.visible = false; S.beamLbl.position.set(tgt.x, 14 + Math.sin(W.t * 1.5) * .4, tgt.z);
@@ -969,7 +1001,7 @@ namespace Zephyr.BR2.Game
             }
             /* 2026-11-11: a vízen és a levegőben NINCS több tábla, felirat, keringő jel, festett nyíl – csak a fényoszlop a következő célnál és a rajt-/célvonal két oszlopa */
             {
-                var M = S.CM; if (M != null) { M.orbit.visible = false; M.sign.visible = false; if (M.gateL != null) M.gateL.visible = false; M.chev.visible = false; (M.garrows ?? new List<THREE.Mesh>()).forEach((m) => { m.visible = false; }); }
+                var M = S.CM != null ? S.CM.Get<CourseMarks>("cm") : null; if (M != null) { M.orbit.visible = false; M.sign.visible = false; if (M.gateL != null) M.gateL.visible = false; M.chev.visible = false; (M.garrows ?? new List<THREE.Mesh>()).forEach((m) => { m.visible = false; }); }
                 S.arrow.visible = false; S.beamLbl.visible = false; S.beam.visible = S.fin == null;
                 bool gateNow = S.st == "pre" || S.ocs != 0 || !S.started || S.next >= S.marks.Count; double dl = Math.hypot(tgt.x - S.x, tgt.z - S.z);
                 if (S.beam2 != null) { S.beam2.visible = gateNow && S.fin == null; if (gateNow && S.ocs != 1) { bool fg = C.fin != null && S.started && S.next >= S.marks.Count && S.fb != null; var p1 = fg ? S.fb[0] : S.pin; var p2 = fg ? S.fb[1] : S.pin2; S.beam.position.set(p1.position.x, 30, p1.position.z); S.beam2.position.set(p2.position.x, 30, p2.position.z); } }
@@ -1020,7 +1052,7 @@ namespace Zephyr.BR2.Game
         /// VRR.rgrab – a kerék sugaras fogása (kontrollerrel).
         public sealed class VrRGrab { public VrWheel w; public double a; public string key; public bool ray; }
         /// vrRule eredménye.
-        public sealed class VrRuleRes { public VrBoatSt keep; public int n; }
+        public sealed class VrRuleRes { public VrBoat keep; public int n; }
         /// vrHullGap eredménye.
         public sealed class VrHullGapRes { public double d, nx, nz, ta, tb; }
         /// VR_HYD – a hajó vízellenállásának adatai.

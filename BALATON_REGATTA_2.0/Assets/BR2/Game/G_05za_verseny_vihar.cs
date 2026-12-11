@@ -180,7 +180,7 @@ namespace Zephyr.BR2.Game
             {
                 double b00 = S.balC != null ? S.balC[0] : 0, b01 = S.balC != null ? S.balC[1] : 0;
                 var re = new RegExp("Badacsony|Gulács|György|Csobánc|Tóti");
-                var pk = balPeaks().filter((p) => re.test(or_(or_(p.n, p.name), ""))); var ps = pk.Count > 0 ? pk : balPeaks(); double sx = 0, sz = 0; ps.forEach((p) => { sx += p.x; sz += p.z; }); sx /= ps.Count; sz /= ps.Count;
+                var pk = balPeaks().filter((p) => re.test(or_(p.n, ""))); var ps = pk.Count > 0 ? pk : balPeaks(); double sx = 0, sz = 0; ps.forEach((p) => { sx += p.x; sz += p.z; }); sx /= ps.Count; sz /= ps.Count; // BR2-TODO: a JS p.name tartalék-mezője a BalPeak-ben nem létezik (mindig undefined volt)
                 if (JsMath.hypot(sx - b00, sz - b01) > 3000) az = JsMath.atan2(sx - b00, -(sz - b01));
             }
             catch (Exception) { }

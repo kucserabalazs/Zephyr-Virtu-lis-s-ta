@@ -135,7 +135,7 @@ namespace Zephyr.BR2.Game
             /* helyzetfények és farzászló */
             new List<(double, string)> { (-1, "#ff2a2a"), (1, "#22e055") }.forEach(((double, string) sc) => { double sd = sc.Item1; string c = sc.Item2; var l = mesh(new THREE.BoxGeometry(.08, .07, .12), basic(new THREE.MatParams { color = c }), g); l.position.set(sd * (wC / 2 + .02), d0 + 1.1, -1.6); l.userData["noBake"] = true; });
             {
-                var ft = canvasTex(96, 64, (Canvas2D gg) => { gg.fillStyle = "#ce2939"; gg.fillRect(0, 0, 96, 22); gg.fillStyle = "#ffffff"; gg.fillRect(0, 21, 96, 22); gg.fillStyle = "#477050"; gg.fillRect(0, 42, 96, 22); }, null);
+                var ft = canvasTex(96, 64, (Canvas2D gg, int ww, int hh2) => { gg.fillStyle = "#ce2939"; gg.fillRect(0, 0, 96, 22); gg.fillStyle = "#ffffff"; gg.fillRect(0, 21, 96, 22); gg.fillStyle = "#477050"; gg.fillRect(0, 42, 96, 22); }, null);
                 mesh(mergeGeoms(new List<(THREE.BufferGeometry, THREE.Matrix4)> { rodGeom(new THREE.Vector3(.6, dy(.03), zz(.02)), new THREE.Vector3(.6, dy(.03) + 1.3, zz(.02) - .35), .014, 5) }), chrome, g);
                 var fl = mesh(new THREE.PlaneGeometry(.7, .46, 5, 1), basic(new THREE.MatParams { map = ft, side = THREE.DoubleSide }), g); fl.position.set(.6, dy(.03) + 1.08, zz(.02) - .68); fl.rotation.y = JsMath.PI / 2; fl.userData["noBake"] = true; g.userData["flag"] = fl;
             }
@@ -174,13 +174,13 @@ namespace Zephyr.BR2.Game
             var flags = new List<THREE.Object3D>();
             new List<string> { "#ffffff", "#e5262f", "#ff7a00" }.forEach((string c, int i) =>
             {
-                var ft = canvasTex(128, 96, (Canvas2D gg) => { gg.fillStyle = i == 0 ? "#1f4fbf" : c; gg.fillRect(0, 0, 128, 96); if (i == 0) { gg.fillStyle = "#fff"; gg.fillRect(36, 26, 56, 44); } if (i == 1) { gg.fillStyle = "#fff"; gg.font = "900 48px system-ui"; gg.textAlign = "center"; gg.fillText("R27", 64, 66); } }, null);
+                var ft = canvasTex(128, 96, (Canvas2D gg, int ww, int hh2) => { gg.fillStyle = i == 0 ? "#1f4fbf" : c; gg.fillRect(0, 0, 128, 96); if (i == 0) { gg.fillStyle = "#fff"; gg.fillRect(36, 26, 56, 44); } if (i == 1) { gg.fillStyle = "#fff"; gg.font = "900 48px system-ui"; gg.textAlign = "center"; gg.fillText("R27", 64, 66); } }, null);
                 var f = mesh(new THREE.PlaneGeometry(.9, .62, 6, 1), basic(new THREE.MatParams { map = ft, side = THREE.DoubleSide }), g);
                 f.position.set(.45, 6.5 - i * .85 + dY, zb); f.visible = i != 0; flags.push(f);
             });
             /* X lobogó (egyéni visszahívás – korai rajt): fehér alapon kék kereszt; alapból lent */
             {
-                var xt = canvasTex(128, 96, (Canvas2D gg) => { gg.fillStyle = "#ffffff"; gg.fillRect(0, 0, 128, 96); gg.fillStyle = "#1f4fbf"; gg.fillRect(52, 0, 24, 96); gg.fillRect(0, 36, 128, 24); }, null);
+                var xt = canvasTex(128, 96, (Canvas2D gg, int ww, int hh2) => { gg.fillStyle = "#ffffff"; gg.fillRect(0, 0, 128, 96); gg.fillStyle = "#1f4fbf"; gg.fillRect(52, 0, 24, 96); gg.fillRect(0, 36, 128, 24); }, null);
                 var f = mesh(new THREE.PlaneGeometry(.9, .62, 6, 1), basic(new THREE.MatParams { map = xt, side = THREE.DoubleSide }), g); f.position.set(.45, 7.35 + dY, zb); f.visible = false; flags.push(f);
             }
             g.userData["flags"] = flags;

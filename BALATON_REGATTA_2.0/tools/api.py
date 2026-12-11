@@ -68,6 +68,7 @@ def call_stream(params, cimke):
             t = ev.get('type')
             if t == 'message_start': usage.update(ev['message'].get('usage', {}))
             elif t == 'content_block_delta' and ev['delta'].get('type') == 'text_delta': text.append(ev['delta']['text'])
+            elif t == 'error': raise RuntimeError('stream hiba: ' + json.dumps(ev)[:300])
             elif t == 'message_delta':
                 usage.update({k: v for k, v in ev.get('usage', {}).items() if v is not None}); stop = ev['delta'].get('stop_reason')
     usd = naplo(cimke, usage, False, stop)

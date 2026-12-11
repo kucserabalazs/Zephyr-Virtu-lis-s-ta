@@ -318,8 +318,8 @@ namespace Zephyr.BR2.Game
             try { var cw = new THREE.Vector3(); T.camObj.getWorldPosition(cw); U["uCam"].v3.copy(S.env.worldToLocal(cw)); } catch (Exception) { }
             /* a legközelebbi 4 hajó (a saját mindig) – orrhullám, Kelvin-ék */
             var L = new List<double[]>(); var me = S.cls ?? BOATCLS.get("zephyr"); bool zep = me == null || me.id == "zephyr";
-            if (!S.pb) L.push(new double[] { S.x, S.z, S.b, S.v, zep ? HULL.L / 2 * VR_SC * .97 : me.half, zep ? HULL.B / 2 * VR_SC * .8 : me.rad * .8, 0 });
-            if (S.riv != null) S.riv.forEach((r) => { if (r == null || r.@out || r.g == null || !r.g.visible) return; double d = JsMath.hypot(r.x - S.x, r.z - S.z); if (d > 260) return; var rc = (truthy(r.mcls) ? BOATCLS.get(r.mcls) : null) ?? me; bool z2 = rc == null || rc.id == "zephyr"; L.push(new double[] { r.x, r.z, r.b, or_(r.v, 0.0), z2 ? HULL.L / 2 * VR_SC * .97 : rc.half, z2 ? HULL.B / 2 * VR_SC * .8 : rc.rad * .8, d }); });
+            if (S.pb == null) L.push(new double[] { S.x, S.z, S.b, S.v, zep ? HULL.L / 2 * VR_SC * .97 : me.half, zep ? HULL.B / 2 * VR_SC * .8 : me.rad * .8, 0 });
+            if (S.riv != null) S.riv.forEach((r) => { if (r == null || truthy(r["out"]) || r.g == null || !r.g.visible) return; double d = JsMath.hypot(r.x - S.x, r.z - S.z); if (d > 260) return; var rc = (truthy(r["mcls"]) ? BOATCLS.get(r.str("mcls")) : null) ?? me; bool z2 = rc == null || rc.id == "zephyr"; L.push(new double[] { r.x, r.z, r.b, or_(r.v, 0.0), z2 ? HULL.L / 2 * VR_SC * .97 : rc.half, z2 ? HULL.B / 2 * VR_SC * .8 : rc.rad * .8, d }); });
             L.sort((a, b) => a[6] - b[6]);
             var uBs = U["uBs"].Get<List<THREE.Vector4>>(); var uBt = U["uBt"].Get<List<THREE.Vector4>>();
             for (int i = 0; i < 4; i++) { var q = i < L.Count ? L[i] : null; if (q == null) { uBs[i].set(0, 0, 0, 0); continue; } var f = vfwd(q[2]); uBt[i].set(q[0], q[1], f[0], f[1]); uBs[i].set(q[4], q[5], JsMath.max(0, q[3]), 1); }
@@ -373,7 +373,7 @@ namespace Zephyr.BR2.Game
            a szél viszi, a nehézségi erő húzza; a sebességük irányába nyúlnak; a nap felőli oldaluk világosabb. Csepp-fürt (orr- és tatpermet) és finom pára. */
         public static THREE.Texture rwSprayTex()
         {
-            return canvasTex(256, 128, (g) =>
+            return canvasTex(256, 128, (g, _w, _h) =>
             {
                 var rnd = vrRng(77);
                 /* bal: cseppfürt (sok apró, éles csepp + néhány nagyobb, fényes szélű) */
@@ -445,11 +445,11 @@ namespace Zephyr.BR2.Game
         /* a futam minden képkockáján: orrpermet a sebesség és a hullámra csapódás szerint, tatpermet a bólintásnál, finom pára friss szélben */
         public static void rwSprayTick(double dt)
         {
-            var S = VRR; RwSpray P = S.spray; if (P == null || P.m == null) return; var U = P.mat.uniforms; U["uT"].value = RW.t;
+            var S = VRR; RwSpray P = S["spray"] as RwSpray; /* BR2-TODO: a permet a VRR dinamikus „spray” kulcsán él */ if (P == null || P.m == null) return; var U = P.mat.uniforms; U["uT"].value = RW.t;
             var wfv = vfwd(S.wf); double tws = S.tws * or_(S.gk, 1.0); U["uWv"].v3.set(-wfv[0] * tws, 0, -wfv[1] * tws);
             U["uLight"].value = (NGT != null && NGT.on) ? .3 : 1.0; if (RW.mat != null) U["uSun"].value = RW.mat.uniforms["uSun"].value;
             bool zep = S.cls == null || S.cls.id == "zephyr"; double Lh = zep ? HULL.L / 2 * VR_SC : or_(S.cls.half, 2.0), Bh = zep ? HULL.B / 2 * VR_SC * .8 : or_(S.cls.rad, .8) * .8, sc = zep ? 1 : .55;
-            double k = S.pb ? 0 : clamp((S.v - 2.4) / 4.5, 0, 1.5), burst = S.sprayBurst; S.sprayBurst = 0;
+            double k = S.pb != null ? 0 : clamp((S.v - 2.4) / 4.5, 0, 1.5), burst = S.sprayBurst; S.sprayBurst = 0;
             double side = or_(S.heelSide, 1.0), hx = S.x, hz = S.z, hb = S.b, hv = S.v;
             /* a szél felőli oldal: ide csap fel a víz (a hajó dőlése a szél alatti oldal felé) */
             double wSide = or_(JsMath.sign(wrapA(S.wf - S.b)), 1.0);
@@ -490,9 +490,9 @@ namespace Zephyr.BR2.Game
             /* a közeli ellenfelek orrpermete (olcsón) */
             if (S.riv != null) S.riv.forEach((r) =>
             {
-                if (r == null || r.@out || r.g == null || !r.g.visible) return; double d = JsMath.hypot(r.x - S.x, r.z - S.z); if (d > 140) return; double kr = clamp((or_(r.v, 0.0) - 2.6) / 4.5, 0, 1.3); r.spAcc = or_(r.spAcc, 0.0) + dt * kr * 16;
-                var rc = (truthy(r.mcls) ? BOATCLS.get(r.mcls) : null) ?? S.cls; bool z2 = rc == null || rc.id == "zephyr"; double rL = z2 ? HULL.L / 2 * VR_SC : rc.half, rB = z2 ? HULL.B / 2 * VR_SC * .8 : rc.rad * .8, sc2 = z2 ? 1 : .55;
-                while (r.spAcc > 1) { r.spAcc -= 1; double sd = JsMath.random() < .5 ? -1 : 1; rwSprayEmit(P, sd * rB * (.35 + JsMath.random() * .3), .25, -rL * .88, sd * (1.2 + JsMath.random() * 1.6) * sc2, (1.4 + JsMath.random() * 1.6) * sc2, -.8, .34 * sc2, .9, 0, .5, 1 + JsMath.random() * .5, r.x, r.z, r.b, or_(r.v, 0.0)); }
+                if (r == null || truthy(r["out"]) || r.g == null || !r.g.visible) return; double d = JsMath.hypot(r.x - S.x, r.z - S.z); if (d > 140) return; double kr = clamp((or_(r.v, 0.0) - 2.6) / 4.5, 0, 1.3); r["spAcc"] = or_(r.num("spAcc", 0), 0.0) + dt * kr * 16;
+                var rc = (truthy(r["mcls"]) ? BOATCLS.get(r.str("mcls")) : null) ?? S.cls; bool z2 = rc == null || rc.id == "zephyr"; double rL = z2 ? HULL.L / 2 * VR_SC : rc.half, rB = z2 ? HULL.B / 2 * VR_SC * .8 : rc.rad * .8, sc2 = z2 ? 1 : .55;
+                while (r.num("spAcc", 0) > 1) { r["spAcc"] = r.num("spAcc", 0) - 1; double sd = JsMath.random() < .5 ? -1 : 1; rwSprayEmit(P, sd * rB * (.35 + JsMath.random() * .3), .25, -rL * .88, sd * (1.2 + JsMath.random() * 1.6) * sc2, (1.4 + JsMath.random() * 1.6) * sc2, -.8, .34 * sc2, .9, 0, .5, 1 + JsMath.random() * .5, r.x, r.z, r.b, or_(r.v, 0.0)); }
             });
             rwSprayFlush(P);
         }

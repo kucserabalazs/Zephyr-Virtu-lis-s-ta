@@ -26,11 +26,13 @@ namespace Zephyr.BR2.Game
             VRR.shoreG = new THREE.Group(); env.add(VRR.shoreG);
             try
             {
-                var nl0 = VRR.lvl != 0 ? VRR.lvl : 1; stmLevels(vrCourse(nl0), vrVenue(nl0));
-                vrShoresSet(new JsObj { ["u"] = new List<double> { 0, -1 } }, JsObject.assign(new JsObj(), VENUES.find((q) => q.str("id") == "zamardi"), new JsObj { ["harbor"] = true }));
+                var nl0 = (int)(VRR.lvl != 0 ? VRR.lvl : 1); stmLevels(vrCourse(nl0), vrVenue(nl0));
+                var vz0 = VENUES.find((q) => q.str("id") == "zamardi"); var v0 = new Venue(); JsObject.assign(v0, vz0); v0.lat = vz0.lat; v0.lon = vz0.lon; v0.harbor = true;
+                var c0 = new VrCourse(); c0.u = new double[] { 0, -1 };
+                vrShoresSet(c0, v0);
             }
             catch (Exception e) { console.warn(e); }
-            HB.lights = addLights(SUN.clone());
+            HB.lights = addLights(SUN.clone(), false);
             var wood = std(new THREE.MatParams
             {
                 map = canvasTex(256, 256, (g, w, h) =>
@@ -101,25 +103,25 @@ namespace Zephyr.BR2.Game
             try { hzInnerSplit(); } catch (Exception e) { console.warn("házbelsők", e); }   /* 2026-11-15: a házak belseje csak közelről rajzolódik */
             try { hbPolish(env); } catch (Exception e) { console.warn("kikötő-hangulat", e); }   /* 2026-11-15 este: horgony-emlékmű, fényfüzér, sétányi lámpák, virágládák (05u) */
             /* szakértői jelentés B.25: nyilvános hálózathoz csak online módban kapcsolódunk (egyedül játszva nem) */
-            try { var z = wzLoad(); if (z != null && z.str("mode") == "online") netStart(); } catch (Exception) { }
+            try { var z = wzLoad(); if (z != null && z.mode == "online") netStart(); } catch (Exception) { }
             faceYaw(0);
             audioStart(new JsObj { ["water"] = .05, ["wind"] = .02 });
             try { msStart(W.root, 3); } catch (Exception) { }
             /* 2026-11-14 22:48: a fekete bemutatóterem (Balaton Sailing VR menü) és a mólón járható felületek (séta a kikötőben) */
             try { wzBuild(root); } catch (Exception e) { console.warn("menü-terem", e); }
-            hbTpSurf(env, 0, -pierL / 2 + 2, 2.8, pierL, .67, .45); HB.berths.forEach((b) => { double fl = b.big ? 13 : 6; hbTpSurf(env, b.sd * (1.5 + fl / 2), b.z + (b.big ? 4.2 : 2.6), fl, 1.0, .67, .4); }); HB.pos = new HbPos { x = 0, z = 0 };
+            hbTpSurf(env, 0, -pierL / 2 + 2, 2.8, pierL, .67, .45); HB.berths.forEach((b) => { double fl = b.big ? 13 : 6; hbTpSurf(env, b.sd * (1.5 + fl / 2), b.z + (b.big ? 4.2 : 2.6), fl, 1.0, .67, .4); }); HB.pos = new VrPt { x = 0, z = 0 };
             HB.wz = wzLoad();
             {
                 var st = W._hbState; var at = W._hbAt; W._hbState = null; W._hbAt = null; W._hbWalk = false;
                 /* 2026-11-15 este (tulajdonos: „a kikötőben kezdődik a játék, a móló végén a vitorlázás megkezdése”): a kikötő mindig sétával indul a kikötői téren;
                    futam után („Kikötő”) a versenyirodánál; VR-be lépéskor / kilépéskor ott folytatódik, ahol voltál (a menüben is) */
-                if (st != null && st.truthy("wiz")) { HB.pos = st.Get<HbPos>("pos") ?? new HbPos { x = 0, z = -45.5 }; wzGo(or_(st.num("step", 0), 1)); }
-                else { hbWalk(true); if (st != null && st["pos"] != null) { HB.pos = st.Get<HbPos>("pos"); } else if (at == "station") { HB.pos = new HbPos { x = 0, z = -45.5 }; } else { HB.pos = new HbPos { x = -1.0, z = 4.6 }; } faceYaw(st != null && st["yaw"] != null ? st.num("yaw") : 0); }
+                if (st != null && st.truthy("wiz")) { HB.pos = st.Get<VrPt>("pos") ?? new VrPt { x = 0, z = -45.5 }; wzGo((int)or_(st.num("step", 0), 1)); }
+                else { hbWalk(true); if (st != null && st["pos"] != null) { HB.pos = st.Get<VrPt>("pos"); } else if (at == "station") { HB.pos = new VrPt { x = 0, z = -45.5 }; } else { HB.pos = new VrPt { x = -1.0, z = 4.6 }; } faceYaw(st != null && st["yaw"] != null ? st.num("yaw") : 0); }
             }
-            W._hb = new JsObj { ["preview"] = (Action<string>)hbPreview, ["board"] = (Action<string>)hbBoard, ["go"] = (Action<bool, double, bool, bool>)hbGo, ["HB"] = HB, ["wz"] = (Action<double>)(s => wzGo(s)), ["walk"] = (Action<bool>)(on => hbWalk(on)), ["school"] = (Action)(() => hbSchool()), ["SCH"] = SCH, ["rooms"] = ROOMS, ["sit"] = (Action<object>)(r => roomSit((dynamic_R)r)), ["stand"] = (Action)(() => roomStand()), ["houses"] = HOUSES, ["LAND"] = LAND, ["greet"] = GREET, ["vhash"] = (Func<string, object>)(s => vHash(s)), ["start"] = (Action)(() => { wzPlan(); wzStart(); }) };
+            W._hb = new JsObj { ["preview"] = (Action<string>)hbPreview, ["board"] = (Action<string>)hbBoard, ["go"] = (Action<bool, double, bool, bool>)hbGo, ["HB"] = HB, ["wz"] = (Action<double>)(s => wzGo((int)s)), ["walk"] = (Action<bool>)(on => hbWalk(on)), ["school"] = (Action)(() => hbSchool()), ["SCH"] = SCH, ["rooms"] = ROOMS, ["sit"] = (Action<object>)(r => roomSit((Room)r)), ["stand"] = (Action)(() => roomStand()), ["houses"] = HOUSES, ["LAND"] = LAND, ["greet"] = GREET, ["vhash"] = (Func<string, object>)(s => vHash(s)), ["start"] = (Action)(() => { wzPlan(); wzStart(); }) };
             /* 2026-11-15 (tulajdonos: „nem lehet megfordulni … ott a tenyér menü, ha valamire szükség van”): a tenyérmenüben forgás és lépés,
                a házban a tanterem minden gombja; a kontroller karjával is fordulsz (balra/jobbra 45°) és lépsz (előre/hátra) */
-            return new JsObj { ["noPanel"] = true, ["menu"] = (Action)(() => hbMenu()), ["tick"] = (Action<double>)hbTick, ["panel"] = (Action<UiPanel>)hbPanel, ["hud"] = (Action<UiHud>)hbHud, ["stick"] = (Action<double, double>)hbStick, ["wrist"] = (Func<List<object[]>>)hbWrist };
+            return new JsObj { ["noPanel"] = true, ["menu"] = (Action)(() => hbMenu()), ["tick"] = (Action<double>)hbTick, ["panel"] = (Action<PanelApi>)hbPanel, ["hud"] = (Action<HudApi>)hbHud, ["stick"] = (Action<double, double>)hbStick, ["wrist"] = (Func<List<object[]>>)hbWrist };
         }
 
         /* ---------------------------------------------------------------- 2026-11-14: balatoni kikötői részletek – viharjelző oszlop (a keleti medence valódi fokozatával),
@@ -231,13 +233,13 @@ namespace Zephyr.BR2.Game
                 hullMaskSet(HB.water != null ? HB.water.userData.Get<THREE.Material>("mat") : null, list);
             }
             catch (Exception) { }
-            var hp = HB.pos ?? new HbPos { x = 0, z = 0 };
+            var hp = HB.pos ?? new VrPt { x = 0, z = 0 };
             double hpx = hp.x, hpz = hp.z; if (HB.walk) { var lp = locP(); hpx = lp.x; hpz = lp.z; }
             double fy = HB.walk ? landWalkY(hpx, hpz) : .66, sit = HB.seat ? (T.inVR ? (VRR.seated ? 0 : .42) : .44) : 0; W.root.position.set(-hp.x, (T.inVR ? -fy : -fy - 1.62) + sit, -hp.z); W.root.quaternion.identity();   /* 2026-11-15: a parton a felszín, a házakban a padló a talaj; ülve 42–44 cm-rel lejjebb a szem */   /* séta: a választott pallópontra lépsz · a móló felszíne a padló (VR) / a szemmagasság alatt 1,62 m (2D) */
             var wmat = HB.water.userData.Get<THREE.Material>("mat"); wmat.uniforms["uT"].f = W.t; wmat.uniforms["uOff"].v2.set(0, 0);
             if (HB.storm != null)
             {
-                double l = or_(STM.lv.num("keleti", 0), 0); double per = l == 2 ? 60.0 / 90 : l == 1 ? 60.0 / 45 : 0; bool on = per != 0 && (W.t % per) / per < .34;
+                double l = or_(STM.lv.get("keleti"), 0); double per = l == 2 ? 60.0 / 90 : l == 1 ? 60.0 / 45 : 0; bool on = per != 0 && (W.t % per) / per < .34;
                 HB.storm.Get<THREE.Object3D>("glow").visible = on; HB.storm.Get<THREE.Object3D>("lamp").material.color.set(on ? "#ffe066" : l != 0 ? "#7a6420" : "#4a4a40");
             }
             (HB.swans ?? new List<HbSwan>()).forEach((q, i) => { q.a += dt * q.w; q.g.position.set(q.cx + JsMath.cos(q.a) * q.r, JsMath.sin(W.t * 1.3 + i) * .03, q.cz + JsMath.sin(q.a) * q.r * .6); q.g.rotation.y = -q.a + (q.w > 0 ? JsMath.PI : 0); q.neck.rotation.x = .08 * JsMath.sin(W.t * .7 + i * 2); });
@@ -255,7 +257,7 @@ namespace Zephyr.BR2.Game
                 for (var i = 0; i < pa.count; i++) { double x = b0[i * 3]; pa.array[i * 3 + 2] = (float)(JsMath.sin(x * 5 - W.t * 6) * .08 * (x + .7)); }
                 pa.needsUpdate = true;
             });
-            if (HB.gulls != null) HB.gulls.Get<Action<double, double, double>>("tick")(dt, 0, -20);
+            if (HB.gulls != null) HB.gulls.tick(dt, 0, -20);
             /* előnézet: a hajó a móló előtti forgókorongon forog */
             if (HB.prev != null)
             {
@@ -265,20 +267,20 @@ namespace Zephyr.BR2.Game
             try { schoolTick(dt); } catch (Exception e) { console.warn("iskola", e); }
             try { hbStationTick(dt); } catch (Exception e) { if (HB.stErr == 0) { HB.stErr = 1; console.warn("versenyiroda", e); } }
             try { locTick(dt); } catch (Exception e) { if (HB.locErr == 0) { HB.locErr = 1; console.warn("mozgás", e); } }
-            try { houseTick(dt); if (LAND.foam != null) LAND.foam.offset.set((W.t * .01) % 1, JsMath.sin(W.t * .7) * .06); } catch (Exception) { }
+            try { houseTick(dt); var foam = LAND.Get<THREE.Texture>("foam"); if (foam != null) foam.offset.set((W.t * .01) % 1, JsMath.sin(W.t * .7) * .06); } catch (Exception) { }
             uiTickAll(dt); if (NET.on) { vrNetTick(dt); if (HB.page == "net" && HB.B != null) HB.B.dirty = 1; }
         }
 
-        public static void hbPanel(UiPanel P)
+        public static void hbPanel(PanelApi P)
         {
             P.title("Zephyr kikötő · vitorlásverseny", $"Hajó: {boatCls(HB.sel).n} · játékos: {or_(vrProfile().name, "névtelen")}");
             P.row(0, "Bökj rá egy kikötött hajóra: előtted megforog, és kiválaszthatod. A kikötői menüben minden beállítás megvan.", "#ffd166");
-            P.buttons(new List<(string, Action)> { ("⛵ Indulás", () => hbGo(false)), ("⚓ Kikötői menü", hbMenu), ("‹ " + BACK_T(), () => W.close()) });
+            P.buttons(new List<(string, Action, bool)> { ("⛵ Indulás", () => hbGo(false), false), ("⚓ Kikötői menü", (Action)hbMenu, false), ("‹ " + BACK_T(), () => W.close(), false) });
         }
 
-        public static void hbHud(UiHud H)
+        public static void hbHud(HudApi H)
         {
-            H.title("Zephyr kikötő · vitorlásverseny", $"Hajó: {boatCls(HB.sel).n} · bökj rá egy kikötött hajóra"); H.steer(new List<(string, Action)> { ("⛵ A rajthoz", () => hbToStation()), ("🏁 Verseny indítása", () => hbStationGo()) }, () => { });
+            H.title("Zephyr kikötő · vitorlásverseny", $"Hajó: {boatCls(HB.sel).n} · bökj rá egy kikötött hajóra"); H.steer(new List<(string, Action, bool)> { ("⛵ A rajthoz", () => hbToStation(), false), ("🏁 Verseny indítása", () => hbStationGo(), false) }, () => { });
             bool coarse = false; // BR2-TODO (2D felület): matchMedia("(pointer: coarse)").matches – a rétegben nincs matchMedia
             H.hint(coarse ? "Séta: a bal alsó kör-karral · nézelődés: húzd az ujjad · a móló végén, a versenyirodánál indul a verseny" : "Séta: W A S D vagy a nyilak · fordulás: Q / E vagy egérrel húzva · a móló végén, a versenyirodánál indul a verseny");
         }
@@ -287,7 +289,7 @@ namespace Zephyr.BR2.Game
         public static void hbGo(bool tut, double lvl = 0, bool force = false, bool night = false)
         {
             if (night) VRR.nightForce = true; else if (!HB.wzKeep) VRR.nightForce = null;
-            if (!tut && !force && NET.on && netActive().Count > 0 && NET.queue == null) { NET.queue = new JsObj { ["t"] = Date.now(), ["ann"] = 0.0 }; netPost(new JsObj { ["k"] = "q", ["on"] = 1.0, ["cls"] = HB.sel }); hbBoard("net"); return; }
+            if (!tut && !force && NET.on && netActive().Count > 0 && NET.queue == null) { NET.queue = new NetQueue { t = Date.now(), ann = 0 }; netPost(new JsObj { ["k"] = "q", ["on"] = 1.0, ["cls"] = HB.sel }); hbBoard("net"); return; }
             try { localStorage.setItem("zephyr-hajo", or_(HB.sel, vrClsId())); } catch (Exception) { }
             uiCloseAll(); VRR.forceCls = null; if (tut) VRR.lvl = 0; else if (lvl != 0) VRR.lvl = lvl; else if (VRR.lvl == 0) VRR.lvl = (VRR.series != null && VRR.series.races != null ? VRR.series.races.Count % 5 : 0) + 1;
             setTimeout(() => { W._raceGo = true; W.open("race"); }, 30);
@@ -295,14 +297,14 @@ namespace Zephyr.BR2.Game
 
         /* ---------------------------------------------------------------- hajó-előnézet a forgókorongon */
         /* egy kikötött hajó csak a sétán, házon kívül és a közeléből választható ki (a falon át véletlenül se ugorjon elő a forgó hajó) */
-        public static bool hbNearBoat(HbBoat o) { var p = HB.pos ?? new HbPos { x = 0, z = 0 }; return JsMath.hypot(p.x - o.b.x, p.z - o.b.z) < (o.b.big ? 16 : 12); }
+        public static bool hbNearBoat(HbBoat o) { var p = HB.pos ?? new VrPt { x = 0, z = 0 }; return JsMath.hypot(p.x - o.b.x, p.z - o.b.z) < (o.b.big ? 16 : 12); }
 
         public static void hbTurn(double a) { try { T.vrPanel.turn(a); } catch (Exception) { try { faceYaw(T.camYaw() + a); } catch (Exception) { } } }
 
         /* lépés 1,2 m-t a nézés irányába – csak járható felületre (a teleport-felületekre lefelé nézve) */
         public static void hbStep(double dir)
         {
-            if (!HB.walk) return; if (HB.seat) { roomStand(); return; } var p = HB.pos ?? new HbPos { x = 0, z = 0 }; double yaw = 0; try { yaw = T.camYaw(); } catch (Exception) { }
+            if (!HB.walk) return; if (HB.seat) { roomStand(); return; } var p = HB.pos ?? new VrPt { x = 0, z = 0 }; double yaw = 0; try { yaw = T.camYaw(); } catch (Exception) { }
             double nx = p.x - JsMath.sin(yaw) * 1.2 * dir, nz = p.z - JsMath.cos(yaw) * 1.2 * dir;
             var rc = new THREE.Raycaster(); var surf = new List<THREE.Object3D>(); try { T.xr.extra.forEach((o) => { if (o.userData != null && o.userData.truthy("tp") && o.parent != null) surf.push(o); }); } catch (Exception) { }
             var o0 = new THREE.Vector3(nx, 6, nz); W.root.localToWorld(o0); rc.set(o0, new THREE.Vector3(0, -1, 0)); rc.far = 12; var hits = rc.intersectObjects(surf, false); var h = hits.Count > 0 ? hits[0] : null;
@@ -327,7 +329,7 @@ namespace Zephyr.BR2.Game
                     new object[] { "🚪", "Ki a házból", (Action)(() => schoolLeave(false)) } } });
             }
             it.push(new object[] { "⛵", "A rajthoz (a móló végére)", (Action)(() => hbToStation()) }, new object[] { "🏁", "Verseny indítása", (Action)(() => hbStationGo()) }, new object[] { "⚓", "Kikötői menü", (Action)hbMenu },
-                new object[] { "↩", "Vissza a kikötői térre", (Action)(() => { roomOut(); try { locBlink(200); } catch (Exception) { } HB.pos = new HbPos { x = -1.0, z = 4.6 }; faceYaw(0); }) },
+                new object[] { "↩", "Vissza a kikötői térre", (Action)(() => { roomOut(); try { locBlink(200); } catch (Exception) { } HB.pos = new VrPt { x = -1.0, z = 4.6 }; faceYaw(0); }) },
                 new object[] { "‹", GM_ON() ? "Játékok főmenü" : "A sétához", (Action)(() => W.close()) });
             return it;
         }
@@ -342,8 +344,8 @@ namespace Zephyr.BR2.Game
             var P0 = big ? new double[] { -8.6, -4.6 } : id == "flamingo" ? new double[] { -5.6, -3.6 } : new double[] { -6.2, -3.8 };   /* 2026-11-15: a móló bal oldalán, nyílt víz fölött (jobbra már az oktatóházak állnak) */
             double y0 = big ? .42 : id == "finn" || id == "j420" ? .62 : .36;   /* a dingi hajóteste a forgókorongon ül (nem süllyed bele) */
             g.position.set(P0[0], y0, P0[1]); HB.env.add(g);
-            var disc = new THREE.Group(); disc.position.set(P0[0], .26, P0[1]); HB.env.add(disc); if (HB.walk) { roomOut(); HB.pos = new HbPos { x = -.4, z = -1.5 }; }
-            { var pp = HB.walk ? HB.pos : new HbPos { x = 0, z = 0 }; faceYaw(JsMath.atan2(-(P0[0] - pp.x), -(P0[1] - pp.z)) + .25); }
+            var disc = new THREE.Group(); disc.position.set(P0[0], .26, P0[1]); HB.env.add(disc); if (HB.walk) { roomOut(); HB.pos = new VrPt { x = -.4, z = -1.5 }; }
+            { var pp = HB.walk ? HB.pos : new VrPt { x = 0, z = 0 }; faceYaw(JsMath.atan2(-(P0[0] - pp.x), -(P0[1] - pp.z)) + .25); }
             { var dg = new THREE.CylinderGeometry(big ? 4.5 : 3.2, big ? 4.6 : 3.3, .5, 48); dg.translate(0, -.2, 0); mesh(dg, std(new THREE.MatParams { color = "#8a6a4a", roughness = .8 }), disc); var rg = new THREE.TorusGeometry(big ? 4.55 : 3.25, .06, 8, 64); rg.rotateX(JsMath.PI / 2); rg.translate(0, .07, 0); mesh(rg, std(new THREE.MatParams { color = "#d4a13a", metalness = .8, roughness = .3 }), disc); }
             HB.prev = new HbPrev { id = id, g = g, disc = disc, rot = 0, y0 = y0 }; HB.sel = id; hbBoard("boat");
         }
@@ -354,13 +356,13 @@ namespace Zephyr.BR2.Game
         public static void hbBoard(string page)
         {
             HB.page = page; bool wzp = new RegExp(@"^w\d|^acct").test(page); double sd = wzp ? -.36 : page == "boat" ? .62 : 0;
-            if (HB.B == null) HB.B = uiBoard(new JsObj { ["w"] = 1500.0, ["h"] = 1000.0, ["mw"] = 1.45, ["dist"] = 1.25, ["side"] = sd, ["y"] = -.08, ["fps"] = 4.0, ["bar"] = 140.0, ["draw"] = (Action<UiBoard, Canvas2D>)hbDraw });
-            HB.B.o["side"] = sd; HB.B.show(true); if (T.inVR) HB.B.place(); HB.B.dirty = 1;
+            if (HB.B == null) HB.B = uiBoard(new JsObj { ["w"] = 1500.0, ["h"] = 1000.0, ["mw"] = 1.45, ["dist"] = 1.25, ["side"] = sd, ["y"] = -.08, ["fps"] = 4.0, ["bar"] = 140.0, ["draw"] = (Action<Board, Canvas2D>)hbDraw });
+            HB.B.o.side = sd; HB.B.show(true); if (T.inVR) HB.B.place(); HB.B.dirty = 1;
             /* 2D: a menü lépéseinél a tábla jobbra húzódik, bal oldalt látszik a forgó 3D hajó */
             if (HB.B.dom != null && HB.B.dcv != null) { HB.B.dom.style["justifyContent"] = wzp ? "flex-end" : "center"; HB.B.dom.style["background"] = wzp ? "transparent" : "rgba(3,12,26,.35)"; HB.B.dom.style["paddingRight"] = wzp ? "2vw" : "0"; HB.B.dcv.style["maxWidth"] = wzp ? "64vw" : "97vw"; } // BR2-TODO (2D felület)
         }
 
-        public static void hbDraw(UiBoard B, Canvas2D g)
+        public static void hbDraw(Board B, Canvas2D g)
         {
             var p = HB.page; var pr = vrProfile();
             if (new RegExp(@"^w\d|^acct").test(p)) { wzDraw(B, g); return; }
@@ -370,7 +372,7 @@ namespace Zephyr.BR2.Game
                 /* 2026-11-14 (tulajdonos: „a kikötő és az egész kezelőfelület legyen sokkal érthetőbb, kidolgozottabb, részletgazdagabb, balatoni hangulatú”):
                    bal oldalt a Balaton térképe a következő futam helyével, a széllel és a hivatalos viharjelzéssel; jobb oldalt a játékos, a hajó és az indítás;
                    alul minden gomb ikonnal és egy sornyi magyarázattal. */
-                var nl = VRR.lvl != 0 ? VRR.lvl : ((VRR.series != null && VRR.series.races != null ? VRR.series.races.Count % 5 : 0) + 1); var ven = vrVenue(nl);
+                var nl = (int)(VRR.lvl != 0 ? VRR.lvl : ((VRR.series != null && VRR.series.races != null ? VRR.series.races.Count % 5 : 0) + 1)); var ven = vrVenue(nl);
                 var C0 = HB.C0 != null && HB.C0.num("lvl") == nl ? HB.C0 : (HB.C0 = vrCourse(nl));
                 uiFrame(B, g, "⚓ ZEPHYR KIKÖTŐ · ZAMÁRDI", "Balatoni vitorlásverseny – válassz hajót, nézd meg a pályát, és indulhatsz");
                 /* --- a mai futam térképe --- */
@@ -385,7 +387,7 @@ namespace Zephyr.BR2.Game
                 }
                 {
                     var L = STM.lv; Func<double, string> col = (l) => l == 2 ? "rgb(230,57,53)" : l == 1 ? "rgb(255,200,26)" : "rgb(120,200,140)"; Func<double, string> tx = (l) => l == 2 ? "másodfok" : l == 1 ? "elsőfok" : "alapfok"; double fl = JsMath.floor(B.t * 1.5) % 2;
-                    new List<(string k, string n)> { ("nyugati", "Nyugati"), ("kozepso", "Középső"), ("keleti", "Keleti") }.forEach((kn, i) => { var lv = L.num(kn.k, 0); uiChip(g, 58 + i * 230, 690, 218, 34, $"{kn.n}: {tx(lv)}", col(lv), lv != 0 ? fl : 1); });
+                    new List<(string k, string n)> { ("nyugati", "Nyugati"), ("kozepso", "Középső"), ("keleti", "Keleti") }.forEach((kn, i) => { var lv = L.get(kn.k); uiChip(g, 58 + i * 230, 690, 218, 34, $"{kn.n}: {tx(lv)}", col(lv), lv != 0 ? fl != 0 : true); });
                     g.fillStyle = "rgba(225,238,250,.6)"; g.font = $"500 14px {UIF}"; uiFit(g, $"Balatoni viharjelzés medencénként (sárga villogás: 45/perc = elsőfok, 90/perc = másodfok) · {STM.src}", 684, 14, 500); g.fillText($"Balatoni viharjelzés medencénként (sárga villogás: 45/perc = elsőfok, 90/perc = másodfok) · {STM.src}", 58, 744);
                 }
                 /* --- játékos --- */
@@ -426,7 +428,7 @@ namespace Zephyr.BR2.Game
                     ["flamingo"] = new List<string> { "Felfújható óriás flamingó: S-nyak, fekete hegyű csőr", "Horgászbot az árboc, strandtörölköző a grósz – a neveddel", "Hátszélben egy nagy pöttyös melltartó dagad ki spinakkerként" } };
                 var spec = specs.get(c.id) ?? new List<string>();
                 g.font = $"700 26px {UIF}"; spec.forEach((s, i) => { g.fillStyle = "#ffd166"; g.fillText("•", 70, 520 + i * 52); g.fillStyle = "#fff"; g.fillText(s, 100, 520 + i * 52); });
-                B.btn(40, 750, 820, 120, "✓ Ezt választom – tovább a beállításokhoz", () => { HB.sel = c.id; HB.wz = HB.wz ?? wzLoad(); HB.wz["cls"] = c.id; wzSave(); wzGo(2); }, new JsObj { ["gold"] = true, ["fs"] = 34.0 });
+                B.btn(40, 750, 820, 120, "✓ Ezt választom – tovább a beállításokhoz", () => { HB.sel = c.id; HB.wz = HB.wz ?? wzLoad(); HB.wz.cls = c.id; wzSave(); wzGo(2); }, new JsObj { ["gold"] = true, ["fs"] = 34.0 });
                 B.btn(880, 750, 280, 120, "◀ Másik", () => { var i = BOAT_ORDER.indexOf(HB.sel); hbPreview(BOAT_ORDER[(i + BOAT_ORDER.Count - 1) % BOAT_ORDER.Count]); }, null);
                 B.btn(1180, 750, 280, 120, "Másik ▶", () => { var i = BOAT_ORDER.indexOf(HB.sel); hbPreview(BOAT_ORDER[(i + 1) % BOAT_ORDER.Count]); }, null);
                 B.btn(40, 890, 1420, 80, "‹ Vissza a sétához a mólón", () => { if (HB.prev != null) { HB.env.remove(HB.prev.g); HB.env.remove(HB.prev.disc); HB.prev = null; } hbBoard("walk"); }, new JsObj { ["fs"] = 30.0 });
@@ -460,7 +462,7 @@ namespace Zephyr.BR2.Game
         /* ---------------------------------------------------------------- JÁTÉKOS: név (VR-billentyűzet is), fénykép */
         public static readonly List<string> KB_ROWS = new List<string> { "1234567890ÖÜÓ", "QWERTZUIOPŐÚ", "ASDFGHJKLÉÁŰ", "YXCVBNMÍ.-" };
 
-        public static void hbDrawProfile(UiBoard B, Canvas2D g)
+        public static void hbDrawProfile(Board B, Canvas2D g)
         {
             var pr = vrProfile(); if (HB.edit == null) HB.edit = or_(pr.name, "");
             uiFrame(B, g, "✎ JÁTÉKOS", "a neved a nagyvitorlára kerül, és ezzel kerülsz az eredménylistára");
@@ -489,7 +491,7 @@ namespace Zephyr.BR2.Game
                     if (HB.B != null) HB.B.dirty = 1;
                 };
                 window.addEventListener("keydown", HB.kbd); // BR2-TODO (2D felület)
-                W.upd.push(() => { }); var prevClose = W.onClose; W.onClose = () => { window.removeEventListener("keydown", HB.kbd); HB.kbd = null; if (prevClose != null) prevClose(); };
+                W.upd.push((dt) => { }); var prevClose = W.onClose; W.onClose = () => { window.removeEventListener("keydown", HB.kbd); HB.kbd = null; if (prevClose != null) prevClose(); };
             }
         }
 
@@ -523,7 +525,7 @@ namespace Zephyr.BR2.Game
         }
 
         /* ---------------------------------------------------------------- EREDMÉNYEK ÉS TRÓFEÁK */
-        public static void hbDrawTrophy(UiBoard B, Canvas2D g)
+        public static void hbDrawTrophy(Board B, Canvas2D g)
         {
             uiFrame(B, g, "🏆 EREDMÉNYEK ÉS TRÓFEÁK", "a sorozatok első három helyezettjének serlege a nevük alatt");
             var list = vrTrophies(); var keys0 = new List<string>(); list.forEach((t) => { if (!keys0.includes(t.name)) keys0.push(t.name); });
@@ -534,7 +536,7 @@ namespace Zephyr.BR2.Game
             names.slice(0, 5).forEach((n, i) =>
             {
                 double y = 200 + i * 86; var t = list.filter((q) => q.name == n); g.fillStyle = "#fff"; uiFit(g, n, 330, 32, 900); g.fillText(n, 70, y + 32);
-                var tt = t.slice(-10); tt.forEach((q, k) => uiCup(g, 440 + k * 62, y + 36, 50, q.place)); g.fillStyle = "rgba(255,255,255,.8)"; g.font = $"600 19px {UIF}"; var l = t[t.Count - 1];
+                var tt = t.slice(-10); tt.forEach((q, k) => uiCup(g, 440 + k * 62, y + 36, 50, (int)q.place)); g.fillStyle = "rgba(255,255,255,.8)"; g.font = $"600 19px {UIF}"; var l = t[t.Count - 1];
                 g.fillText($"{t.Count} serleg · utoljára: {l.date} · {l.cls} · {str(l.place)}. hely", 440 + tt.Count * 62 + 20, y + 40);
             });
             /* a futó sorozat */
@@ -548,8 +550,7 @@ namespace Zephyr.BR2.Game
         static void Load_05f() { }
 
         // ------------------------------------------------------------------ típusok
-        /// HB pozíció ({ x, z }).
-        public sealed class HbPos { public double x, z; }
+        /* EGYESÍTVE: VrPt – a definíció az egyesített osztályban */
         /// Kikötőhely.
         public sealed class HbBerth { public string id; public double sd, z, x; public bool big; }
         /// Kikötött hajó.
@@ -564,6 +565,23 @@ namespace Zephyr.BR2.Game
         /// A kikötő állapota (JS: const HB = {} – tetszőleges kulcsokkal; a többi modul által írt mezők is itt).
         public sealed class HbState
         {
+            // --- gépi tag-egyeztetés (2026-12-11) ---
+            public readonly JsObj _dyn = new JsObj();
+            public T Get<T>(string key, T def = default) { var f = GetType().GetField(key); if (f != null) { var v = f.GetValue(this); return v is T tv ? tv : def; } return _dyn.Get<T>(key, def); }
+            public bool truthy(string key) { var f = GetType().GetField(key); return Js.truthy(f != null ? f.GetValue(this) : _dyn[key]); }
+            public bool _frz;
+            public string acctBack;
+            public object bulbs;
+            public bool night;
+            public List<JsObj> solids;
+            public List<HbTp> tps;
+            public Dictionary<int, VrCourse> wzC;
+            public THREE.Group wzG;
+            public WzModelRec wzM;
+            public THREE.Vector3 wzP;
+            public THREE.Object3D wzPed;
+            public List<double> wzPlan;
+
             public THREE.Group env, far;
             public THREE.Object3D water;
             public object lights;
@@ -573,12 +591,14 @@ namespace Zephyr.BR2.Game
             public HbPrev prev;
             public HbAmb amb;
             public string sel, mode, page, edit;
-            public JsObj gulls, storm, wz, C0;
+            public JsObj storm, C0;
+            public Gulls gulls;
+            public WzState wz;
             public THREE.Mesh flag0, flag1;
             public THREE.Sprite signLbl;
-            public HbPos pos;
+            public VrPt pos;
             public bool walk, seat, wizOn, wzKeep;
-            public UiBoard B;
+            public Board B;
             public Action<JsObj> kbd;
             public int stErr, locErr;
             /// A többi, dinamikusan ráírt kulcs.

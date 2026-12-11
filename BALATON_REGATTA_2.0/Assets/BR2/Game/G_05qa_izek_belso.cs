@@ -178,8 +178,8 @@ namespace Zephyr.BR2.Game
                 put("kemence", new THREE.CylinderGeometry(.24, .5, 1.74, 4, 1, true).rotateY(JsMath.PI / 4), kx - .3, F + 1.15 + .87, kz, 0);
                 put("soot", new THREE.BoxGeometry(.04, .02, .7), vx + VL / 2 + .02, F + .575, kz, 0);
                 var gl = mesh(new THREE.PlaneGeometry(.52, .44), basic(new THREE.MatParams { map = TX["glow"], transparent = true, depthWrite = false }), G); gl.position.set(vx + VL / 2 + .008, F + .56 + .24, kz); gl.rotation.y = JsMath.PI / 2; gl.userData["noMerge"] = true;
-                if (HZ.anim == null) HZ.anim = new List<Action<double>>();
-                HZ.anim.push((tt) => { gl.material.opacity = .84 + .16 * JsMath.sin(tt * 9.1) * JsMath.sin(tt * 3.7 + 1); gl.scale.set(1 + .02 * JsMath.sin(tt * 7), 1 + .04 * JsMath.sin(tt * 11), 1); });
+                if (HZ.anim == null) HZ.anim = new List<object>();
+                HZ.anim.push((object)(Action<double>)((double tt) => { gl.material.opacity = .84 + .16 * JsMath.sin(tt * 9.1) * JsMath.sin(tt * 3.7 + 1); gl.scale.set(1 + .02 * JsMath.sin(tt * 7), 1 + .04 * JsMath.sin(tt * 11), 1); }));
                 /* fahasáb a kemence mellett, kenyerek a kemence tetején, sütőlapát a falnak támasztva */
                 for (int r = 0; r < 3; r++) for (int c = 0; c < 4 - r; c++) put("woodL", new THREE.CylinderGeometry(.07, .07, .5, 8).rotateZ(JsMath.PI / 2), vx + VL / 2 + .5, F + .08 + r * .13, Z1 - .32 - (c + r * .5) * .15, 0);
                 for (int k = 0; k < 3; k++) put("bread", new THREE.SphereGeometry(.12, 12, 8), kx + .45, F + .61, kz - .5 + k * .35, 0, 0, 0, 1.3, .6, 1);
@@ -251,7 +251,8 @@ namespace Zephyr.BR2.Game
             pts.keys().forEach(k =>
             {
                 if (pts[k].Count == 0) return; var m = MT.get(k); if (m == null) { console.warn("Ízek belső: nincs anyag", k); return; }
-                var me = mesh(mergeGeoms(pts[k]), m, G); me.castShadow = false;
+                var lst = pts[k].map<object, (THREE.BufferGeometry g, THREE.Matrix4 m)>(e => e is object[] a ? ((THREE.BufferGeometry)a[0], (THREE.Matrix4)a[1]) : ((THREE.BufferGeometry)e, new THREE.Matrix4()));
+                var me = mesh(mergeGeoms(lst), m, G); me.castShadow = false;
             });
             /* ---------- valódi ételfotók keretben a falon + a „Képek forrása” tábla (a lecke-fotók azonosítói a 05r-ben) */
             FOTO.frame(G, h, "hortobagyi", "Hortobágyi húsos palacsinta", 18.55, F + 1.62, Z0 + .03, 0, .86, .6);

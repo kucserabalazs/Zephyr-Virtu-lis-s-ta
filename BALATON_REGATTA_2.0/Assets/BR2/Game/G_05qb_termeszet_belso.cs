@@ -39,7 +39,7 @@ namespace Zephyr.BR2.Game
             Func<string, double, double, double, double, double, double, THREE.Mesh> plaque = (txt, x, y, z, ry, w, hh) =>
             {
                 double PWp = 1024, PHp = JsMath.round(PWp * hh / w);
-                var tx = canvasTex(PWp, PHp, (g, ww, h2) =>
+                var tx = canvasTex((int)PWp, (int)PHp, (g, ww, h2) =>
                 {
                     var gr = g.createLinearGradient(0, 0, 0, h2); gr.addColorStop(0, "#7a5532"); gr.addColorStop(1, "#4f3820"); g.fillStyle = gr; g.fillRect(0, 0, ww, h2);
                     for (int k = 0; k < 26; k++) { g.strokeStyle = "rgba(40,24,10,.3)"; g.lineWidth = 1 + rand() * 2; double yy = rand() * h2; g.beginPath(); g.moveTo(0, yy); g.lineTo(ww, yy + rand() * 8 - 4); g.stroke(); }
@@ -85,7 +85,7 @@ namespace Zephyr.BR2.Game
                 var ov = mesh(new THREE.PlaneGeometry(1.12, .62), basic(new THREE.MatParams { map = tex }), G); ov.position.set(X0 + .662, F + 1.0, Z0 + 1.3); ov.rotation.y = HALF; ov.visible = false; ov.userData["noMerge"] = true;
                 var bub = JsArray.from(16, (_) => new TbBubble { x = rand() * 512, y = rand() * 283, r = 1.6 + rand() * 3.6, v = 16 + rand() * 30, ph = rand() * 6 }); double last = -9, lastT = 0;
                 const double SL = 7.5, FD = 1.3;
-                HZ.anim.push((t) =>
+                HZ.anim.push((Action<double>)((t) =>
                 {
                     if (h.innerG == null || !h.innerG.visible || t - last < .09) return; double dt = JsMath.min(.2, t - lastT); lastT = t; last = t;
                     var ready = AQ.filter((id) => FOTO.img(id) != null); if (ready.Count == 0) return;
@@ -93,7 +93,7 @@ namespace Zephyr.BR2.Game
                     Action<string, double, double> pic = (id, al, ff) =>
                     {
                         var im = FOTO.img(id); if (im == null) return; var fc = FOTO.FOC.get(id) ?? new double[] { .5, .5 }; cg.globalAlpha = al;
-                        FOTO.cover(cg, im, 0, 0, 512, 283, new JsObj { ["z"] = 1.05 + .13 * ff, ["fx"] = fc[0] + (ff - .5) * .06, ["fy"] = fc[1] }); cg.globalAlpha = 1;
+                        FOTO.cover(cg, im, 0, 0, 512, 283, new FotoCov { z = 1.05 + .13 * ff, fx = fc[0] + (ff - .5) * .06, fy = fc[1] }); cg.globalAlpha = 1;
                     };
                     cg.fillStyle = "#0c3f52"; cg.fillRect(0, 0, 512, 283); pic(a, 1, f); if (mx > 0) pic(b, mx, 0);
                     /* vízszín, fénysugarak, buborékok, üvegfény */
@@ -110,7 +110,7 @@ namespace Zephyr.BR2.Game
                     cg.font = $"800 26px {UIF}"; cg.textAlign = "left"; double tw = cg.measureText(nm).width + 30; cg.fillStyle = "rgba(10,25,35,.58)"; uiRR(cg, 12, 242, tw, 32, 16); cg.fill(); cg.fillStyle = "#e9fbff"; cg.fillText(nm, 27, 266);
                     string cr = FOTO.credit(idc); if (truthy(cr)) { cg.font = $"600 14px {UIF}"; cg.textAlign = "right"; cg.fillStyle = "rgba(0,0,0,.6)"; cg.fillText(cr, 503, 273); cg.fillStyle = "rgba(255,255,255,.92)"; cg.fillText(cr, 502, 272); }
                     ov.visible = true; tex.needsUpdate = true;
-                });
+                }));
             }
 
             /* ---------- TAVIRÓZSÁS VÁLYÚ az északi ablak alatt (a növények a párkány alatt maradnak) */
@@ -225,7 +225,7 @@ namespace Zephyr.BR2.Game
                     new List<double[]> { new[] { .045, 1.0 }, new[] { .018, 1.0 } }.forEach((q) => new List<double> { 1, -1 }.forEach((sg) => { var w = mesh(new THREE.PlaneGeometry(.12, .028).rotateX(-HALF).translate(.06, 0, 0), dW, g); w.position.z = q[0]; w.scale.x = sg; ws.push((w, sg)); }));
                     mobs.push(new TbMob { g = g, ws = ws, ph = i * 2.3 + .7, y0 = g.position.y, bf = 0 });
                 });
-                HZ.anim.push((t) =>
+                HZ.anim.push((Action<double>)((t) =>
                 {
                     if (h.innerG == null || !h.innerG.visible) return;
                     mobs.forEach((m) =>
@@ -233,7 +233,7 @@ namespace Zephyr.BR2.Game
                         m.g.rotation.y = t * .22 + m.ph; m.g.position.y = m.y0 + JsMath.sin(t * .8 + m.ph) * .03;
                         double a = truthy(m.bf) ? .3 + .62 * JsMath.sin(t * 7 + m.ph) : .1 * JsMath.sin(t * 28 + m.ph); m.ws.forEach((ws) => { ws.w.rotation.z = ws.sg * a; });
                     });
-                });
+                }));
             }
         }
 

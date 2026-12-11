@@ -54,13 +54,13 @@ namespace Zephyr.BR2.Game
         }
 
         /* indítás: minden korábbi összeolvasztás visszaáll, és kezdődik a 3 mp-es figyelés */
-        public static void msStart(THREE.Object3D root, double delay = 0) { msReset(); if (W.truthy("noMerge")) return; MS.re = 0; MS.pend = new MsPend { root = root, delay = or_(delay, 3.0) }; }
+        public static void msStart(THREE.Object3D root, double delay = 0) { msReset(); if (W._dyn != null && W._dyn.truthy("noMerge")) return; MS.re = 0; MS.pend = new MsPend { root = root, delay = or_(delay, 3.0) }; }   // BR2-TODO: W.noMerge → W._dyn["noMerge"]
 
         public static void msSnap()
         {
             var P = MS.pend; MS.pend = null; MS.root = P.root; MS.t = P.delay; MS.snap = new Dictionary<THREE.Object3D, string>(); MS.nsnap = new Dictionary<THREE.Object3D, string>();
             P.root.traverse((o) => { if (msOk(o)) MS.snap.set(o, msSig(o)); else if (!o.isMesh && o != P.root) MS.nsnap.set(o, msNSig(o)); });
-            MS.stat["snap"] = (double)MS.snap.Count; W["_ms"] = MS;
+            MS.stat["snap"] = (double)MS.snap.Count; if (W._dyn != null) W._dyn["_ms"] = MS;   // BR2-TODO: W._ms → W._dyn["_ms"]
         }
 
         public static void msReset() { MS.list.forEach(msDissolve); MS.list = new List<MsGroup>(); MS.snap = null; }
@@ -163,7 +163,7 @@ namespace Zephyr.BR2.Game
 
         static void Load_05k()
         {
-            W["_ms"] = MS;
+            if (W._dyn != null) W._dyn["_ms"] = MS;   // BR2-TODO: W._ms → W._dyn["_ms"]
         }
 
         // ------------------------------------------------------------------ típusok

@@ -46,7 +46,7 @@ namespace Zephyr.BR2.Game
             }
             /* ---------- FÉNYFÜZÉR a móló két oldalán: a kaputól lámpáról lámpára a versenyirodáig ---------- */
             {
-                var bulbs = new List<THREE.Matrix4>(); var wires = new List<object>(); var m4 = new THREE.Matrix4();
+                var bulbs = new List<THREE.Matrix4>(); var wires = new List<(THREE.BufferGeometry g, THREE.Matrix4 m)>(); var m4 = new THREE.Matrix4();
                 foreach (var x in new[] { -1.35, 1.35 })
                 {
                     var posts = new List<double[]> { new[] { x * 1.3, 3.55, 1.5 }, new[] { x, 3.25, -4 }, new[] { x, 3.25, -16 }, new[] { x, 3.25, -28 }, new[] { x, 3.25, -40 }, new[] { x * 2.93, F_STN() + 2.65, -47.3 } };
@@ -58,7 +58,7 @@ namespace Zephyr.BR2.Game
                         for (int k = 0; k <= n; k++)
                         {
                             double t = (double)k / n; var p = new THREE.Vector3(ax + (bx - ax) * t, ay + (by - ay) * t - JsMath.sin(t * JsMath.PI) * sag, az + (bz - az) * t);
-                            if (prev != null) wires.push(rodGeom(prev, p, .007)); if (k > 0 && k < n) { m4.makeTranslation(p.x, p.y - .07, p.z); bulbs.push(m4.clone()); } prev = p;
+                            if (prev != null) { wires.Add(rodGeom(prev, p, .007)); } if (k > 0 && k < n) { m4.makeTranslation(p.x, p.y - .07, p.z); bulbs.push(m4.clone()); } prev = p;
                         }
                     }
                 }
@@ -71,13 +71,13 @@ namespace Zephyr.BR2.Game
                 /* 2026-11-15 este: egy lámpa a Természetvédelmi ház belsejébe került (a sétány ott a házakig ér) – a házak alaprajzán (+0,7 m) nem állhat lámpa */
                 Func<double, double, bool> inHouse = (hx, hz) => HOUSES.some((h) => hx > h.box.x0 - .7 && hx < h.box.x1 + .7 && hz > h.box.z0 - .7 && hz < h.box.z1 + .7);
                 for (double x = -36; x <= 36; x += .5) { if (JsMath.abs(x) < 4.8 || paths.some((px) => JsMath.abs(px - x) < 1.9) || (spots.Count > 0 && x - spots[spots.Count - 1] < 7.5) || inHouse(x, landPromZ(x) + 1.65)) continue; spots.push(x); }
-                var parts = new List<object>(); var heads = new List<THREE.Matrix4>();
+                var parts = new List<(THREE.BufferGeometry g, THREE.Matrix4 m)>(); var heads = new List<THREE.Matrix4>();
                 spots.forEach((x) =>
                 {
                     double z = landPromZ(x) + 1.65, y = landWalkY(x, z) - .05;
-                    parts.push(new object[] { new THREE.CylinderGeometry(.16, .2, .45, 12), M4(x, y + .22, z) }, new object[] { new THREE.CylinderGeometry(.05, .07, 3.0, 10), M4(x, y + 1.9, z) }, new object[] { new THREE.SphereGeometry(.08, 10, 8), M4(x, y + 3.42, z) });
-                    { var c = new THREE.TorusGeometry(.32, .025, 6, 16, JsMath.PI); parts.push(new object[] { c, M4(x, y + 3.25, z, 0, 0, 0) }); }
-                    foreach (var s in new[] { -1.0, 1.0 }) { parts.push(new object[] { new THREE.CylinderGeometry(.11, .07, .1, 4), M4(x + s * .32, y + 3.2, z, JsMath.PI / 4) }, new object[] { new THREE.ConeGeometry(.15, .16, 4), M4(x + s * .32, y + 3.62, z, JsMath.PI / 4) }); heads.push(M4(x + s * .32, y + 3.4, z)); }
+                    parts.push(((THREE.BufferGeometry)new THREE.CylinderGeometry(.16, .2, .45, 12), M4(x, y + .22, z)), ((THREE.BufferGeometry)new THREE.CylinderGeometry(.05, .07, 3.0, 10), M4(x, y + 1.9, z)), ((THREE.BufferGeometry)new THREE.SphereGeometry(.08, 10, 8), M4(x, y + 3.42, z)));
+                    { var c = new THREE.TorusGeometry(.32, .025, 6, 16, JsMath.PI); parts.push(((THREE.BufferGeometry)c, M4(x, y + 3.25, z, 0, 0, 0))); }
+                    foreach (var s in new[] { -1.0, 1.0 }) { parts.push(((THREE.BufferGeometry)new THREE.CylinderGeometry(.11, .07, .1, 4), M4(x + s * .32, y + 3.2, z, JsMath.PI / 4)), ((THREE.BufferGeometry)new THREE.ConeGeometry(.15, .16, 4), M4(x + s * .32, y + 3.62, z, JsMath.PI / 4))); heads.push(M4(x + s * .32, y + 3.4, z)); }
                 });
                 if (parts.Count > 0) mesh(mergeGeoms(parts), iron, G);
                 var gm = std(new THREE.MatParams { color = "#fff4d8", emissive = "#ffd27a", emissiveIntensity = .9, roughness = .2, transparent = true, opacity = .92 }); var gi = new THREE.InstancedMesh(new THREE.BoxGeometry(.17, .3, .17), gm, JsMath.max(1, heads.Count)); heads.forEach((m, i) => gi.setMatrixAt(i, m)); gi.count = heads.Count; G.add(gi); W.disposables.push(gi.geometry);
@@ -85,13 +85,13 @@ namespace Zephyr.BR2.Game
             }
             /* ---------- VIRÁGLÁDÁK az oktatóházak bejárata mellett ---------- */
             {
-                var box = new List<object>(); var fl = new List<THREE.Matrix4>(); var fc = new List<string>(); var C = new List<string> { "#e63946", "#ffb703", "#f1faee", "#c77dff", "#ff70a6", "#4cc9f0" }; var cc = new THREE.Color();
+                var box = new List<(THREE.BufferGeometry g, THREE.Matrix4 m)>(); var fl = new List<THREE.Matrix4>(); var fc = new List<string>(); var C = new List<string> { "#e63946", "#ffb703", "#f1faee", "#c77dff", "#ff70a6", "#4cc9f0" }; var cc = new THREE.Color();
                 HOUSES.forEach((h, hi) =>
                 {
                     var d = h.dr; if (d == null || d.wall != "n" || h.kind == "light") return; var B = h.box; double z = B.z0 - (h.kind == "csarda" ? 2.0 : .55);
                     foreach (var s in new[] { -1.0, 1.0 })
                     {
-                        double x = d.c + s * (d.w / 2 + .55), y = landWalkY(x, z) - .02; box.push(new object[] { new THREE.BoxGeometry(.85, .38, .36), M4(x, y + .19, z) });
+                        double x = d.c + s * (d.w / 2 + .55), y = landWalkY(x, z) - .02; box.push(((THREE.BufferGeometry)new THREE.BoxGeometry(.85, .38, .36), M4(x, y + .19, z)));
                         for (int k = 0; k < 16; k++) { fl.push(M4(x + (rand() - .5) * .72, y + .42 + rand() * .12, z + (rand() - .5) * .24)); fc.push(C[(k + hi) % C.Count]); }
                     }
                 });

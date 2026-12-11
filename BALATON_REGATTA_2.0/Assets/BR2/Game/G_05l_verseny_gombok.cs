@@ -19,7 +19,7 @@ namespace Zephyr.BR2.Game
 
         public static THREE.Texture vrBtnTex(string label, string sub, string[] col, double tw)
         {   /* tw: a textúra szélessége (keskeny, lapos gombhoz 384 – így a felirat nem torzul) */
-            return canvasTex(truthy(tw) ? tw : 256, 128, (Canvas2D g, double w, double h) =>
+            return canvasTex((int)(truthy(tw) ? tw : 256), 128, (Canvas2D g, int w, int h) =>
             {
                 var gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, col[0]); gr.addColorStop(1, col[1]); g.fillStyle = gr; g.fillRect(0, 0, w, h);
                 g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 6; g.strokeRect(5, 5, w - 10, h - 10); g.fillStyle = "#ffffff"; g.textAlign = "center"; g.textBaseline = "middle";
@@ -106,7 +106,7 @@ namespace Zephyr.BR2.Game
             /* 2026-11-16 04:2x (tulajdonos): „a szünet gombnak, hogyha az ember kimegy és elmozdul a helyéről, az újraindításkor legyen egy kalibrálási lehetőség: az elindulás előtt akar-e
                kalibrálni, vagy rögtön folytatni szeretné” – VR-ben a folytatásnál két nagy gomb: rögtön tovább, vagy előbb bemérés (a játék a bemérés végéig áll, utána magától megy tovább) */
             if (S.pauseB != null) return;
-            S.pauseB = uiBoard(JsObj.of("w", 1200.0, "h", 600.0, "mw", 1.1, "dist", 1.25, "y", .05, "fps", 2.0, "bar", 110.0, "draw", (Action<UiBoard, Canvas2D>)((B, g) =>
+            S.pauseB = uiBoard(JsObj.of("w", 1200.0, "h", 600.0, "mw", 1.1, "dist", 1.25, "y", .05, "fps", 2.0, "bar", 110.0, "draw", (Action<Board, Canvas2D>)((B, g) =>
             {
                 var cal = calActive();
                 uiFrame(B, g, "⏸ SZÜNET", cal ? "a játék áll – folytatás előtt választhatsz: rögtön tovább, vagy előbb bemérlek" : "a játék áll – semmi nem mozdul, amíg nem folytatod");
@@ -151,7 +151,7 @@ namespace Zephyr.BR2.Game
             if (calActive()) { vrCalStart("button"); return; }   /* 2026-11-16: VR-ben bemérés + ellenőrzés, a játék addig áll (05zd) */
             var h = new THREE.Vector3(); try { T.camObj.getWorldPosition(h); } catch (Exception) { return; } var yaw = T.camYaw();
             /* a fej a rig terében (a W.root a rig gyermeke – a rig maga az origóban áll) */
-            S.cal = new VrCal { yaw = yaw, x = T.inVR ? h.x : 0, z = T.inVR ? h.z : 0 };
+            S.cal = new CalPos { yaw = yaw, x = T.inVR ? h.x : 0, z = T.inVR ? h.z : 0 };
             try { localStorage.setItem("zephyr-vr-kalibral", JSON.stringify(JsObj.of("t", Date.now()))); } catch (Exception) { }
             S.msg = "◎ Kalibrálva: a kormányos helye most ott van, ahol állsz, a hajó orra arra néz, amerre nézel."; S.msgT = 5; W.panelDirty = 1; try { beep(); } catch (Exception) { }
         }
@@ -171,14 +171,14 @@ namespace Zephyr.BR2.Game
             if (!on) { if (S.raceMenu != null) { S.raceMenu.destroy(); S.raceMenu = null; } if (S.menuPaused) { S.menuPaused = false; vrPause(false); } return; }
             if (S.raceMenu != null) { S.raceMenu.show(true); return; }
             if (!truthy(S.net) && !S.paused && S.st != "done") { vrPause(true); vrPauseBoard(false); S.menuPaused = true; }
-            S.raceMenu = uiBoard(JsObj.of("w", 1400.0, "h", 900.0, "mw", 1.35, "dist", 1.3, "y", 0.0, "fps", 2.0, "bar", 120.0, "draw", (Action<UiBoard, Canvas2D>)((B, g) =>
+            S.raceMenu = uiBoard(JsObj.of("w", 1400.0, "h", 900.0, "mw", 1.35, "dist", 1.3, "y", 0.0, "fps", 2.0, "bar", 120.0, "draw", (Action<Board, Canvas2D>)((B, g) =>
             {
                 uiFrame(B, g, "☰ BALATON SAILING VR · VERSENYMENÜ", (truthy(S.lvl) ? str(S.lvl) + ". futam" : "oktató futam") + " · " + S.C.name + (S.venue != null ? " · " + S.venue.n : "") + (S.paused ? " · a játék áll" : ""));
-                double bw = 640, bh = 120, x1 = 40, x2 = 720;
+                int bw = 640, bh = 120, x1 = 40, x2 = 720;
                 B.btn(x1, 170, bw, bh, "▶ Vissza a futamba", () => vrRaceMenu(false), JsObj.of("gold", true, "fs", 40.0, "sub", "a menü bezárul, a játék folytatódik"));
                 B.btn(x2, 170, bw, bh, "↻ Futam újrakezdése", () => { vrRaceMenu(false); vrSetup(S.lvl); }, JsObj.of("sub", "ugyanez a pálya elölről"));
                 // BR2-TODO: az eredeti vrPreBrief(S.lvl, true) – a térkép szerint egyparaméteres; a második argumentum (true) nem adható át.
-                B.btn(x1, 310, bw, bh, "🗺 Kapitányi tájékoztató", () => { vrRaceMenu(false); vrPreBrief(S.lvl); }, JsObj.of("sub", "a pálya útvonala, szél, bóják"));
+                B.btn(x1, 310, bw, bh, "🗺 Kapitányi tájékoztató", () => { vrRaceMenu(false); vrPreBrief((int)S.lvl); }, JsObj.of("sub", "a pálya útvonala, szél, bóják"));
                 B.btn(x2, 310, bw, bh, "◎ Kalibrálás", () => vrCalibrate(), JsObj.of("sub", "a hajó a mostani helyedhez és irányodhoz"));
                 B.btn(x1, 450, bw, bh, S.tiller ? "☸ Kormánykerékre váltok" : "⎯ Botkormányra váltok", () => { vrSteerMode(); B.dirty = 1; }, JsObj.of("sub", "csak a Zephyren", "off", S.pb != null));
                 B.btn(x2, 450, bw, bh, S.seated ? "🧍 Álló mód" : "🪑 Ülő mód", () => { vrSeat(); B.dirty = 1; }, JsObj.of("sub", "testhelyzet a VR-ben"));
@@ -242,7 +242,7 @@ namespace Zephyr.BR2.Game
                 rsave = S.riv.map((r) => new double[] { r.x, r.z, r.b, r.v }),
                 cal = S.cal
             };
-            S.repB = uiBoard(JsObj.of("w", 1300.0, "h", 410.0, "mw", .82, "dist", 1.2, "y", -.42, "dock", "bottom", "fps", 4.0, "bar", 80.0, "draw", (Action<UiBoard, Canvas2D>)((B, g) =>
+            S.repB = uiBoard(JsObj.of("w", 1300.0, "h", 410.0, "mw", .82, "dist", 1.2, "y", -.42, "dock", "bottom", "fps", 4.0, "bar", 80.0, "draw", (Action<Board, Canvas2D>)((B, g) =>
             {
                 var P = S.replay; if (P == null) return; var F = S.rec.f; double t0 = F[0][0], t1 = F[F.Count - 1][0];
                 var cn = (REP_CAMS.find((q) => q[0] == P.cam) ?? REP_CAMS[0])[1];
@@ -264,7 +264,7 @@ namespace Zephyr.BR2.Game
            A hajók a valódi (látott) hullámokon ringanak, a vitorlák a felvétel szerint állnak, a nyomvonal és a permet is a felvételből épül újra. */
         public static readonly List<string[]> REP_CAMS = new List<string[]> { new[] { "auto", "🎬 Automatikus" }, new[] { "dron", "🚁 Drón" }, new[] { "kov", "⛵ Követő" }, new[] { "old", "↔ Oldalról" }, new[] { "boja", "🟠 Bójánál" }, new[] { "fent", "🗺 Felülről" } };
 
-        public static RepCam vrRepCam(VrReplay P, dynamic_S S, double dt)
+        public static RepCam vrRepCam(VrReplay P, VrrState S, double dt)
         {
             var mode = P.cam == "auto" ? REP_CAMS[1 + (int)(JsMath.floor(P.camT / 9) % 5)][0] : P.cam; if (mode != P.mode) { P.mode = mode; P.cut = true; } P.camT += dt;
             var f = vfwd(S.b); var side = new double[] { -f[1], f[0] }; double[] eye, look;   /* tó-koordinátában */
@@ -320,9 +320,11 @@ namespace Zephyr.BR2.Game
                 r.g.position.set(r.x, hmR[0], r.z); r.g.rotation.y = JsMath.atan2(f[0], f[1]);
                 var rs = r.g.userData.Get<JsObj>("S"); if (rs != null) { rs["heel"] = L(j + 3); sail(rs, j + 4); rs["pitch"] = -hmR[1]; }
                 try { r.g.userData.Get<Action<double>>("update")(dt); } catch (Exception) { }
-                try { if (r.wk != null) r.wk.push(r.x, r.z, r.g.rotation.y, or_(r.v, 0), dt * P.spd, .05); } catch (Exception) { }
+                // BR2-TODO: az eredeti hatodik argumentuma (.05) – a Wake.push ötparaméteres, így nem adható át.
+                try { if (r.wk != null) r.wk.push(r.x, r.z, r.g.rotation.y, or_(r.v, 0), dt * P.spd); } catch (Exception) { }
             });
-            try { var f = vfwd(S.b); S.wake.push(S.x, S.z, JsMath.atan2(f[0], f[1]), S.v, dt * P.spd, .05); } catch (Exception) { }
+            // BR2-TODO: az eredeti hatodik argumentuma (.05) – a Wake.push ötparaméteres, így nem adható át.
+            try { var f = vfwd(S.b); S.wake.push(S.x, S.z, JsMath.atan2(f[0], f[1]), S.v, dt * P.spd); } catch (Exception) { }
             /* környezet a saját hajó körül (mint a futamban) */
             S.env.rotation.y = S.b; S.far.rotation.y = S.b; S.env.position.set(-S.x, 0, -S.z).applyAxisAngle(_YAX, S.b);
             try { rwUpdate(dt); } catch (Exception) { }   /* VÍZ 2.0 (05x) */
@@ -382,7 +384,7 @@ namespace Zephyr.BR2.Game
         public sealed class VrReplay
         {
             public int i; public double t, spd, a, camT; public bool play, cut, userLook; public string cam, mode; public int mi;
-            public double[] eye, look; public double[] save; public List<double[]> rsave; public VrCal cal;
+            public double[] eye, look; public double[] save; public List<double[]> rsave; public CalPos cal;
             public JsObj hmO; public List<JsObj> hmR;
         }
         public sealed class RepCam { public double[] eye, look; }

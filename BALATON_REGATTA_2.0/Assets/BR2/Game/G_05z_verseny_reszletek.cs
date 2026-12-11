@@ -318,7 +318,7 @@ namespace Zephyr.BR2.Game
             if (S.cb != null) hullKeepRoll(S.cb, 13, 4.6, .85, 3.2);
             if (S.spect != null) foreach (var q in S.spect) hullKeepRoll(q.g, 11 * or_(q.sc, 1.0), 4 * or_(q.sc, 1.0), .85, 3.4);
             /* a rajt- és célvonal csíkja a hullámokra simul */
-            rwDrape(S.lineM, .07); rwDrape(S.finM, .08); if (S.CM != null && S.CM.gate != null && S.CM.gate.visible) rwDrape(S.CM.strip, .11);
+            rwDrape(S.lineM, .07); rwDrape(S.finM, .08); if (S.CM != null && S.CM.Get<THREE.Object3D>("gate") != null && S.CM.Get<THREE.Object3D>("gate").visible) rwDrape(S.CM.Get<THREE.Object3D>("strip"), .11);
         }
 
         /* egy vízszintes (−π/2-vel elforgatott) sík csúcsait a hullámfelszínre simítja; a sík a környezet (env) közvetlen gyermeke, vagy egy azonosság-transzformú csoporté */
@@ -377,6 +377,8 @@ namespace Zephyr.BR2.Game
         public sealed class HullState
         {
             public double[] y, v;
+        
+            public static implicit operator HullState(JsObj o) => JsObjConv.To<HullState>(o);
         }
     }
 }

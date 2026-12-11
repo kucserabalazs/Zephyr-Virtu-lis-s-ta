@@ -41,15 +41,15 @@ namespace Zephyr.BR2.Game
 
         public static void vrChart()
         {
-            var S = VRR; var t = S.ck != null ? S.ck.chartT : null; if (t == null || S.C == null) return;
+            var S = VRR; var t = S.ck != null ? S.ck.Get<THREE.Texture>("chartT") : null; if (t == null || S.C == null) return;
             // BR2-TODO: a JS t._canvas mezője helyett a CanvasTexture képe (image) a vászon
             var cv = (HtmlCanvas)t.image;
             var g = cv.getContext("2d"); double N = 1024, NH = cv.height, XH = NH - 1024; var C = S.C; var F = MU.font;   /* 2026-11-16 18:44: a vászon magasabb (a kisebb SZÜNET gomb helyén nagyobb kijelző) – a többletet (XH) a térkép kapja
             /* ---- a pillanatnyi feladat */
-            var lineMid = new VrXZ { x = (C.line.a.x + C.line.b.x) / 2, z = (C.line.a.z + C.line.b.z) / 2 };
+            var lineMid = new VrPt { x = (C.line.a.x + C.line.b.x) / 2, z = (C.line.a.z + C.line.b.z) / 2 };
             bool gate = S.st == "pre" || truthy(S.ocs) || (S.st == "race" && !truthy(S.started)) || S.next >= S.marks.Count;
             bool finNow = truthy(S.started) && !truthy(S.ocs) && S.next >= S.marks.Count;
-            VrXZ tg = gate ? (finNow ? finMid() : lineMid) : S.marks[S.next];
+            VrPt tg = gate ? (finNow ? finMid() : lineMid) : S.marks[S.next];
             double dT = JsMath.hypot(tg.x - S.x, tg.z - S.z), brgT = JsMath.atan2(tg.x - S.x, -(tg.z - S.z)), relT = wrapA(brgT - S.b), vmg = S.v * JsMath.cos(relT);
             double? eta = vmg > .4 ? dT / vmg : (double?)null;
             var hint = vrHint(S, tg, dT, relT, gate, finNow); bool upwind = JsMath.abs(wrapA(brgT - S.wf)) * R2D < 42;
@@ -101,17 +101,17 @@ namespace Zephyr.BR2.Game
               /* távolsággyűrűk */
               double step = span > 700 ? 200 : span > 300 ? 100 : 50; g.strokeStyle = "rgba(127,211,255,.18)"; g.lineWidth = 2; g.setLineDash(6, 10); for (double r = step; r * k < Hm; r += step) { g.beginPath(); g.arc(ox, oy, r * k, 0, TAU); g.stroke(); } g.setLineDash();
               /* a pálya: a hátralévő szakaszok */
-              var way = new List<VrXZ> { lineMid }.concat(S.marks.map((m) => new VrXZ { x = m.x, z = m.z }), new List<VrXZ> { finMid() });
+              var way = new List<VrPt> { lineMid }.concat(S.marks.map((m) => new VrPt { x = m.x, z = m.z }), new List<VrPt> { finMid() });
               for (int i = 0; i < way.Count - 1; i++) { var a = P(way[i].x, way[i].z); var b = P(way[i + 1].x, way[i + 1].z); g.setLineDash(16, 12); g.lineWidth = 5; g.strokeStyle = i < S.next ? "rgba(160,180,200,.18)" : "rgba(255,209,102,.55)"; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } g.setLineDash();
               /* cirkálóhatárok a szél felőli célhoz (zöld szaggatott): ha ezt eléred, fordulhatsz */
               if (upwind && !gate) { var b = P(tg.x, tg.z); g.strokeStyle = "rgba(61,220,132,.75)"; g.lineWidth = 4; g.setLineDash(12, 10); new List<double> { -44, 44 }.forEach((d) => { var v = dir(S.wf + JsMath.PI + d * D2R); g.beginPath(); g.moveTo(b[0], b[1]); g.lineTo(b[0] + v[0] * 1400, b[1] + v[1] * 1400); g.stroke(); }); g.setLineDash(); }
               /* rajt- és célvonal */
-              Action<VrXZ, VrXZ, bool, string> line = (A, B, on, col) => { var a = P(A.x, A.z); var b = P(B.x, B.z); g.strokeStyle = on ? col : "rgba(255,255,255,.4)"; g.lineWidth = on ? 9 : 4; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); new List<double[]> { a, b }.forEach((q) => { g.fillStyle = on ? col : "#fff"; g.beginPath(); g.arc(q[0], q[1], on ? 13 : 8, 0, TAU); g.fill(); }); };
+              Action<VrPt, VrPt, bool, string> line = (A, B, on, col) => { var a = P(A.x, A.z); var b = P(B.x, B.z); g.strokeStyle = on ? col : "rgba(255,255,255,.4)"; g.lineWidth = on ? 9 : 4; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); new List<double[]> { a, b }.forEach((q) => { g.fillStyle = on ? col : "#fff"; g.beginPath(); g.arc(q[0], q[1], on ? 13 : 8, 0, TAU); g.fill(); }); };
               line(C.line.a, C.line.b, gate && !finNow, "#3ddc84"); if (C.fin != null) line(C.fin.a, C.fin.b, finNow, "#ffe14d"); else if (finNow) line(C.line.a, C.line.b, true, "#ffe14d");
               /* bóják; a következőnél a kerülési ív (az óramutatóval ellentétes, a bója BAL kéz felől marad) */
               S.marks.forEach((m, i) => { var pp = P(m.x, m.z); double x = pp[0], y = pp[1]; bool cur = i == S.next && !gate, done = i < S.next; double r = cur ? 24 : 15;
                 /* 2026-11-15: kapu = két pont, köztük a vonal (az aktuális zöld); jobb kéz felőli jelnél az ív az óramutató járásával egyező, zöld */
-                if (m.gate != null) { var a = P(m.gate.a.x, m.gate.a.z); var b = P(m.gate.b.x, m.gate.b.z); g.strokeStyle = done ? "rgba(47,191,113,.6)" : cur ? "#3ddc84" : "rgba(233,242,58,.75)"; g.lineWidth = cur ? 8 : 5; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+                if (m.gate != null) { Func<object, double[]> GP = (o) => o is VrPt vp ? P(vp.x, vp.z) : P(((JsObj)o).num("x"), ((JsObj)o).num("z")); var a = GP(m.gate["a"]); var b = GP(m.gate["b"]); g.strokeStyle = done ? "rgba(47,191,113,.6)" : cur ? "#3ddc84" : "rgba(233,242,58,.75)"; g.lineWidth = cur ? 8 : 5; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
                   new List<double[]> { a, b }.forEach((q) => { g.beginPath(); g.arc(q[0], q[1], cur ? 13 : 9, 0, TAU); g.fillStyle = done ? "#2fbf71" : "#e9f23a"; g.fill(); g.lineWidth = 3; g.strokeStyle = "#fff"; g.stroke(); });
                   g.fillStyle = "#fff"; g.font = F(800, cur ? 24 : 18); g.textAlign = "center"; g.fillText(done ? "✓" : "K", x, y - 14); g.textAlign = "left"; return; }
                 if (cur) { bool stb = m.sd == -1; string col = stb ? "#3ddc84" : "#ff6b5a"; double Ra = JsMath.max(24 * k, r + 20), a0 = JsMath.atan2(oy - y, ox - x) + (stb ? .8 : -.8), th = a0 + (stb ? 1 : -1) * JsMath.PI * 1.45;
@@ -120,8 +120,8 @@ namespace Zephyr.BR2.Game
                 g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = done ? "#2fbf71" : cur ? "#ffb703" : "#ff7a00"; g.fill(); g.lineWidth = m.sd == -1 && !done ? 6 : 4; g.strokeStyle = m.sd == -1 && !done ? "#3ddc84" : "#fff"; g.stroke();
                 g.fillStyle = done ? "#fff" : "#0b1b2a"; g.font = F(900, cur ? 30 : 20); g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(done ? "✓" : str(i + 1), x, y + 1); g.textBaseline = "alphabetic"; });
               /* ellenfelek */
-              var rivs = S.riv ?? new List<VrRival>();
-              rivs.forEach((r, i) => { if (r == null || truthy(r.@out)) return; var pp = P(r.x, r.z); double x = pp[0], y = pp[1]; string col = MU.rcol[i % MU.rcol.Count]; g.save(); g.translate(x, y); g.rotate(r.b - S.b); g.fillStyle = col; g.strokeStyle = "#04121f"; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -20); g.quadraticCurveTo(11, -5, 8, 15); g.lineTo(-8, 15); g.quadraticCurveTo(-11, -5, 0, -20); g.closePath(); g.fill(); g.stroke(); g.restore();
+              var rivs = S.riv ?? new List<VrBoat>();
+              rivs.forEach((r, i) => { if (r == null || truthy(r["out"])) return; var pp = P(r.x, r.z); double x = pp[0], y = pp[1]; string col = MU.rcol[i % MU.rcol.Count]; g.save(); g.translate(x, y); g.rotate(r.b - S.b); g.fillStyle = col; g.strokeStyle = "#04121f"; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -20); g.quadraticCurveTo(11, -5, 8, 15); g.lineTo(-8, 15); g.quadraticCurveTo(-11, -5, 0, -20); g.closePath(); g.fill(); g.stroke(); g.restore();
                 if (r.pen > 0) { g.strokeStyle = "#ff4b3a"; g.lineWidth = 4; g.beginPath(); g.arc(x, y, 26, 0, TAU); g.stroke(); } string nm = str(or_(r.o != null ? r.o.name : null, "")).split(" ")[0].slice(0, 9); g.font = F(700, 22); g.textAlign = "left"; g.lineWidth = 5; g.strokeStyle = "#04121f"; g.strokeText(nm, x + 16, y - 12); g.fillStyle = col; g.fillText(nm, x + 16, y - 12); });
               /* saját hajó */
               g.save(); g.translate(ox, oy); g.shadowColor = "rgba(255,90,70,.9)"; g.shadowBlur = 18; g.fillStyle = "#ff4b3a"; g.strokeStyle = "#fff"; g.lineWidth = 4; g.beginPath(); g.moveTo(0, -34); g.quadraticCurveTo(19, -9, 14, 26); g.lineTo(-14, 26); g.quadraticCurveTo(-19, -9, 0, -34); g.closePath(); g.fill(); g.shadowBlur = 0; g.stroke(); g.restore();
@@ -136,7 +136,7 @@ namespace Zephyr.BR2.Game
                 if (badge != null) { muPill(g, x + 16, y0 + 140, cw - 38, 38, 19, badge[1]); g.fillStyle = or_(badge.Length > 2 ? badge[2] : null, "#fff"); g.font = F(800, 22); g.fillText(badge[0], x + cw / 2 - 3, y0 + 166); } };
               cell(0, "SEBESSÉG", (S.v / KN).toFixed(1).replace(".", ","), "csomó", null, null);
               if (truthy(KEK.on) && S.C != null && truthy(S.C.kek)) { var rk = kekRank(); int me = rk.findIndex((q) => truthy(q.me)) + 1; cell(1, "ÖSSZETETT", S.st == "pre" ? "–" : $"{str(me)}.", $"a {str(rk.Count)} hajóból", null, null); }   /* Kékszalag (05zc) */
-              else cell(1, "HELYEZÉS", S.st == "pre" ? "–" : $"{str(truthy(S.fin) ? S.res.findIndex((q) => truthy(q.me)) + 1 : (object)vrPlace())}.", $"a {str((S.riv ?? new List<VrRival>()).Count + 1)} hajóból", null, null);
+              else cell(1, "HELYEZÉS", S.st == "pre" ? "–" : $"{str(truthy(S.fin) ? S.res.findIndex((q) => truthy(q["me"])) + 1 : (object)vrPlace())}.", $"a {str((S.riv ?? new List<VrBoat>()).Count + 1)} hajóból", null, null);
               if (truthy(KEK.on) && S.C != null && truthy(S.C.kek) && S.st != "pre") cell(2, "ÖSSZIDŐ", kekHms(KEK.T + (S.st == "kek" || truthy(KEK.done) ? 0 : S.t)), $"{str(KEK.si + 1)}/{str(KEK_ST.Count)}. szakasz", null, null);
               else cell(2, S.st == "pre" ? "RAJTIG" : "IDŐ", mmss(S.st == "pre" ? -S.t : S.t), S.st == "pre" ? (S.t > -10 ? "KÉSZÜLJ!" : "perc:mp") : "perc:mp", S.st == "pre" && S.t > -10 ? "#ffd166" : null, null);
               double wk = (S.tws * or_(S.gk, 1.0)) / KN;
@@ -154,4 +154,4 @@ namespace Zephyr.BR2.Game
         }
     }
 }
-// MEGJEGYZÉS: feltételezi a 05b-ben deklarált VRR-típusokat (VrXZ pont x/z-vel, bója: gate/sd, VrRival: out/x/z/b/pen/o.name, lw: g/l/k, vrHint indexelhető [szöveg, szín] eredménye), a JS t._canvas helyett a CanvasTexture image-ét használja.
+// MEGJEGYZÉS: feltételezi a 05b-ben deklarált VRR-típusokat (VrPt pont x/z-vel, bója: gate/sd, VrBoat: out/x/z/b/pen/o.name, lw: g/l/k, vrHint indexelhető [szöveg, szín] eredménye), a JS t._canvas helyett a CanvasTexture image-ét használja.

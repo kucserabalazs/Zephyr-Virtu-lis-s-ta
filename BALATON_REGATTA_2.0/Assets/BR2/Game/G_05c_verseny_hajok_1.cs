@@ -284,7 +284,7 @@ namespace Zephyr.BR2.Game
         /* keepHead (2026-11-15, tantermek): a fej érintetlen marad (pislogás, beszéd, tekintet), a test csontonként összeolvad – a csontváz továbbra is mozog */
         public static void famFreeze(FAM.Character c, bool keepHead = false)
         {
-            for (int k = 0; k < 6; k++) { if (!keepHead) c.face.update(.5, k, JsObj.of("x", 0.0, "y", 0.0)); foreach (var A in c.arms) { A.hand.set(keepHead ? "laza" : "fog"); A.hand.update(.5, 0); } }
+            for (int k = 0; k < 6; k++) { if (!keepHead) c.face.update(.5, k, new THREE.Vector2(0.0, 0.0)); foreach (var A in c.arms) { A.hand.set(keepHead ? "laza" : "fog"); A.hand.update(.5, 0); } }
             var bones = new HashSet<THREE.Object3D> { c.root, c.mover, c.squash, c.pelvis, c.spine, c.chest, c.neck, c.headG };
             foreach (var A in c.arms) foreach (var b in new[] { A.sh, A.elbow, A.wrist }) bones.Add(b);
             foreach (var Lg in c.legs) foreach (var b in new[] { Lg.hip, Lg.knee, Lg.foot }) bones.Add(b);
@@ -312,7 +312,7 @@ namespace Zephyr.BR2.Game
                         rel.multiplyMatrices(inv, m.matrixWorld); var g2 = m.geometry.index != null ? m.geometry.toNonIndexed() : m.geometry.clone(); g2.applyMatrix4(rel);
                         g2.attributes.keys().forEach((k2) => { if (!new List<string> { "position", "normal", "aSway", "aT", "aPhase", "aLen", "color" }.includes(k2) && !(k2 == "uv" && keepUv)) g2.deleteAttribute(k2); }); g2.morphAttributes = new Dictionary<string, List<THREE.BufferAttribute>>(); return g2;
                     });
-                    THREE.BufferGeometry mg = null; try { mg = FAM.mergeGeometries(geos); } catch (Exception) { mg = null; }
+                    THREE.BufferGeometry mg = null; try { mg = ((Delegate)FAM.mergeGeometries).DynamicInvoke(geos) as THREE.BufferGeometry; } catch (Exception) { mg = null; }
                     if (mg == null) return;
                     var nm = new THREE.Mesh(mg, ms[0].material); nm.userData["customDepthMaterial"] = cdm(ms[0]); nm.castShadow = ms[0].castShadow; nm.renderOrder = ms[0].renderOrder; B.add(nm); W.disposables.push(mg);
                     ms.forEach((m) => { m.parent.remove(m); });
@@ -325,14 +325,14 @@ namespace Zephyr.BR2.Game
             int sd0 = (int)or_(o.num("seed", 0), 0); string key = "_lg" + str(famN++); bool cast = o.truthy("beard");
             double lod = (o.has("lod") && o["lod"] != null) ? o.num("lod") : (truthy(W._famFull) || o.truthy("full") ? 1 : .5);
             string hairC = cast ? "#5e4228" : or_(o.str("hair"), HAIR[sd0 % 6]); var brow = new THREE.Color(hairC).multiplyScalar(.7).getStyle();
-            FAM.CAST[key] = new JsObj
+            ((JsObj)FAM.CAST)[key] = new JsObj
             {
                 ["name"] = "Matróz", ["kind"] = "ember", ["height"] = 1.78, ["H"] = .118, ["sc"] = new List<double> { 1, 1.07, .99 }, ["skin"] = or_(o.str("skin"), SKIN[sd0 % 5]), ["lip"] = "#B9776E", ["hairC"] = hairC, ["brow"] = brow,
                 ["hair"] = cast ? "antik-hosszu" : (o.truthy("cap") || o.truthy("sunhat") || o.truthy("banana") ? "rovid-kocos" : new[] { "rovid-kocos", "rovid-kocos", "hosszu-hullamos" }[sd0 % 3]), ["hairAmp"] = cast ? 1.5 : .9, ["hairCount"] = lod < 1 ? (object)110.0 : cast ? (object)300.0 : null,
                 ["iris"] = new[] { "#5B7FA6", "#4E7A5C", "#6B4A2F", "#5B6E7E" }[sd0 % 4], ["top"] = or_(o.str("top"), "#1f5fa8"), ["bottom"] = or_(o.str("bot"), "#27303c"), ["shoes"] = or_(o.str("shoe"), "#f2f2f2"), ["sole"] = o.truthy("pro") ? "#e8e8e8" : "#d9d6cc",
                 ["b"] = new JsObj { ["sh"] = .205, ["hip"] = .165, ["torso"] = .5, ["leg"] = .82, ["arm"] = .64, ["belly"] = 1.0 }, ["sleeve"] = (o["sleeve"] is bool slb && !slb) ? "rovid" : "hosszu", ["bareLegs"] = o.truthy("bareLegs"), ["stubble"] = o.truthy("pro") || sd0 % 2 == 1, ["hand"] = .092, ["browW"] = .26, ["lashes"] = false
             };
-            var c = new FAM.Character(key, new JsObj { ["expr"] = cast ? "vidam" : new[] { "hatarozott", "vidam", "gondolkodo" }[sd0 % 3] }); FAM.CAST.delete(key);
+            var c = new FAM.Character(key, new JsObj { ["expr"] = cast ? "vidam" : new[] { "hatarozott", "vidam", "gondolkodo" }[sd0 % 3] }); ((JsObj)FAM.CAST).delete(key);
             c.blob.visible = false; famStd(c.root); c.root.userData["noMerge"] = true; c.root.traverse((m) => { if (m.isMesh) m.castShadow = false; });
             var g = new THREE.Group(); g.add(c.root);
             var sk = c.skin; var T = .5;
@@ -370,21 +370,22 @@ namespace Zephyr.BR2.Game
                a mellkasig érő, kócos szakáll és lelógó bajusz: tincsenként, a szélben lobogva (a tincsek töve sötétebb, a vége kifakult) */
             if (cast)
             {
-                double H = .118; var f = c.face; var R = FAM.rng(77 + sd0); var geos = new List<THREE.BufferGeometry>(); Func<double, double, double, THREE.Vector3> V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+                double H = .118; var f = c.face; var R = (Func<double>)((Delegate)FAM.rng).DynamicInvoke((double)(77 + sd0)); var geos = new List<THREE.BufferGeometry>(); Func<double, double, double, THREE.Vector3> V3 = (x, y, z) => new THREE.Vector3(x, y, z);
                 for (int i = 0; i < 150; i++)
                 {
                     double a = (R() * 2 - 1) * 1.45, x0 = JsMath.sin(a) * H * .8, y0 = -H * (.5 + R() * .3) + JsMath.pow(JsMath.abs(JsMath.sin(a)), 1.5) * H * .42, z0 = (f.Z != null ? f.Z(x0 * .9, y0) : JsMath.cos(a) * H * .8) - H * .02;
                     double L = H * (1.6 + R() * 1.4) * (1 - JsMath.abs(a) * .25); var pts = new List<THREE.Vector3> { V3(x0, y0, z0) }; var p = pts[0].clone(); var d = V3(JsMath.sin(a) * .35 + (R() - .5) * .3, -1, .55 + R() * .2).normalize();
                     for (int k = 1; k <= 6; k++) { d.y -= .25; d.x += (R() - .5) * .5; d.z -= .12; d.normalize(); p = p.clone().addScaledVector(d, L / 6); if (p.z < H * .15 && p.y < -H * .9) p.z = H * .15 + (R() * .02); pts.push(p); }
-                    geos.push(FAM.lockGeometry(pts, H * (.07 + R() * .05), new JsObj { ["tip"] = .12, ["segs"] = 10.0, ["radial"] = 4.0, ["flat"] = .5, ["phase"] = R() }));
+                    // BR2-TODO: a FAM.lockGeometry paramétertípusa (LockOpts) futásidőben egyeztetendő.
+                    geos.push((THREE.BufferGeometry)((Delegate)FAM.lockGeometry).DynamicInvoke(pts, H * (.07 + R() * .05), new JsObj { ["tip"] = .12, ["segs"] = 10.0, ["radial"] = 4.0, ["flat"] = .5, ["phase"] = R() }));
                 }
                 for (int i = 0; i < 40; i++)
                 {
                     int s = i % 2 != 0 ? 1 : -1; double x0 = s * H * (.02 + R() * .2), y0 = -H * .28 + R() * H * .04, z0 = (f.Z != null ? f.Z(x0, y0) : H * .9) + H * .01; var pts = new List<THREE.Vector3> { V3(x0, y0, z0) }; var p = pts[0].clone();
                     for (int k = 1; k <= 5; k++) { p = p.clone().add(V3(s * H * .05, -H * .06 * k * .6, -H * .006 * k)); pts.push(p); }
-                    geos.push(FAM.lockGeometry(pts, H * .035, new JsObj { ["tip"] = .2, ["segs"] = 7.0, ["radial"] = 4.0, ["phase"] = R() }));
+                    geos.push((THREE.BufferGeometry)((Delegate)FAM.lockGeometry).DynamicInvoke(pts, H * .035, new JsObj { ["tip"] = .2, ["segs"] = 7.0, ["radial"] = 4.0, ["phase"] = R() }));
                 }
-                var bc = new THREE.Color("#6a4a2a"); var bm = FAM.windify(new THREE.MeshStandardMaterial(new THREE.MatParams { color = bc, roughness = .75, side = THREE.DoubleSide }), "hair", new JsObj { ["amp"] = .9 });
+                var bc = new THREE.Color("#6a4a2a"); var bm = (THREE.Material)((Delegate)FAM.windify).DynamicInvoke(new THREE.MeshStandardMaterial(new THREE.MatParams { color = bc, roughness = .75, side = THREE.DoubleSide }), "hair", new JsObj { ["amp"] = .9 });
                 /* a tincsek vége kifakult: a „aT” (tő 0 → vég 1) alapján a színt a világosabb, napszítta árnyalat felé keverjük */
                 // BR2-TODO: GLSL-patch – a Unity-ben a hajshader (FAM) HLSL-párjának kell a vTip-keverést megvalósítania.
                 var ob = bm.onBeforeCompile; bm.onBeforeCompile = (sh) =>
@@ -393,7 +394,7 @@ namespace Zephyr.BR2.Game
                     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vTip;").replace("vec4 diffuseColor = vec4( diffuse, opacity );", "vec4 diffuseColor = vec4( mix(diffuse, vec3(.62,.47,.28), smoothstep(.4,1.,vTip)), opacity );");
                 };
                 bm.customProgramCacheKey = () => "fam-beard-tip"; W.disposables.push(bm);
-                var bmesh = mesh(FAM.mergeGeometries(geos), bm, c.head); bmesh.userData["customDepthMaterial"] = FAM.windDepth("hair", .9);
+                var bmesh = mesh(((Delegate)FAM.mergeGeometries).DynamicInvoke(geos) as THREE.BufferGeometry, bm, c.head); bmesh.userData["customDepthMaterial"] = ((Delegate)FAM.windDepth).DynamicInvoke("hair", .9);
                 /* a haj vége is kifakul (ugyanaz a keverés a fejhaj anyagán) */
                 c.hair.traverse((m) =>
                 {
@@ -574,11 +575,13 @@ namespace Zephyr.BR2.Game
             {
                 var c = P.fam; string want = or_(o.num("shout", 0), 0) > .3 || o.truthy("cheer") ? "nevet" : fall > .3 ? "meglepett" : hike > .5 ? "hatarozott" : null;
                 if (want != null && c.exprName != want) { P._ex = or_(P._ex, c.exprName); c.setExpr(want); } else if (want == null && truthy(P._ex)) { c.setExpr(P._ex); P._ex = null; }
-                c.face.update(dt, t, JsObj.of("x", clamp(-(o["turn"] != null ? o.num("turn") : 0) * .3, -.5, .5), "y", 0.0));
+                c.face.update(dt, t, new THREE.Vector2(clamp(-(o["turn"] != null ? o.num("turn") : 0) * .3, -.5, .5), 0.0));
                 for (int i = 0; i < c.arms.Count; i++) { var A = c.arms[i]; A.hand.set((i == 0 ? o.truthy("pull") : true) && !(wave > 0 && i == 1) ? "fog" : wave > 0 && i == 1 ? "nyitott" : "laza"); A.hand.update(dt, t + A.s); }
             }
-            if (P.fam != null) { double now = performance.now() / 1000; if (FAM.WIND._t != now) { FAM.WIND._t = now; FAM.WIND.strength = .75; FAM.WIND.update(0, now); } }
+            if (P.fam != null) { double now = performance.now() / 1000; if (_famWindT != now) { var WD = FAM.WIND; _famWindT = now; WD.strength = .75; WD.update(0, now); } }
         }
+        /// FAM.WIND._t megfelelője (a WindState-ben nincs _t mező).
+        public static double _famWindT = double.NaN;
 
         /* --------------------------------------------------------------- közös dingi-test (lofton hajótest két oldalra), fedélzettel */
         public static DHull dinghyHull(JsObj o)

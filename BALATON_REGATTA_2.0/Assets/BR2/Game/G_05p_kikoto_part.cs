@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using Zephyr.BR2.Three;
 using static Zephyr.BR2.Three.Js;
+using GM = System.ValueTuple<Zephyr.BR2.Three.THREE.BufferGeometry, Zephyr.BR2.Three.THREE.Matrix4>;
 
 namespace Zephyr.BR2.Game
 {
@@ -103,7 +104,7 @@ namespace Zephyr.BR2.Game
                     }
                 });
                 var q1 = new THREE.PlaneGeometry(.55, .36); q1.translate(0, .17, 0); var q2 = q1.clone().rotateY(JsMath.PI / 2); var q3 = q1.clone().rotateY(JsMath.PI / 4);
-                var tg = mergeGeoms(new List<object[]> { new object[] { q1, new THREE.Matrix4() }, new object[] { q2, new THREE.Matrix4() }, new object[] { q3, new THREE.Matrix4() } });
+                var tg = mergeGeoms(new List<GM> { (q1, new THREE.Matrix4()), (q2, new THREE.Matrix4()), (q3, new THREE.Matrix4()) });
                 var tm = std(new THREE.MatParams { map = gt, alphaTest = .45, side = THREE.DoubleSide, roughness = .9 }); int N = 2600; var im = new THREE.InstancedMesh(tg, tm, N); int k2 = 0; var m4 = new THREE.Matrix4(); var cl = new THREE.Color();
                 for (int t = 0; t < N * 6 && k2 < N; t++)
                 {
@@ -119,17 +120,17 @@ namespace Zephyr.BR2.Game
                 spots.forEach((sp, si) => { double x = sp[0], z = sp[1]; double r0 = (rand() - .5) * .8 + JsMath.PI; int n = rand() < .25 ? 3 : 2; for (int k = 0; k < n; k++) { double off = (k - (n - 1) / 2.0) * 1.05; L.push(new LandItem { x = x + JsMath.cos(r0) * off, z = z - JsMath.sin(r0) * off, r = r0 + (rand() - .5) * .25, camp = rand() < .35, c = si }); } });
                 LAND["spots"] = spots;
                 /* napágy: fehér műanyag keret, emelt háttámla, 4 láb + párna (külön példányos háló, csoportonként azonos színű) */
-                var fr = new List<object[]>(); var cu = new List<object[]>(); var cmp = new List<object[]>(); var cmpF = new List<object[]>();
-                Action<List<object[]>, double, double, double, double, double, double, double> box = (arr, w, h, d, x, y, z, rx) => { var b = new THREE.BoxGeometry(w, h, d); arr.push(new object[] { b, M4(x, y, z, 0, rx) }); };
+                var fr = new List<GM>(); var cu = new List<GM>(); var cmp = new List<GM>(); var cmpF = new List<GM>();
+                Action<List<GM>, double, double, double, double, double, double, double> box = (arr, w, h, d, x, y, z, rx) => { var b = new THREE.BoxGeometry(w, h, d); arr.push((b, M4(x, y, z, 0, rx))); };
                 box(fr, .66, .05, 1.3, 0, .32, .25, 0); box(fr, .66, .05, .7, 0, .5, -.62, -.62); foreach (var p in new[] { new[] { -.29, .62 }, new[] { .29, .62 }, new[] { -.29, -.2 }, new[] { .29, -.2 } }) box(fr, .05, .32, .05, p[0], .16, p[1], 0); box(fr, .05, .05, .5, -.29, .03, .2, 0); box(fr, .05, .05, .5, .29, .03, .2, 0);
-                box(cu, .6, .06, 1.24, 0, .37, .26, 0); box(cu, .6, .06, .64, 0, .55, -.6, -.62); { var pl = new THREE.CapsuleGeometry(.07, .34, 4, 10); pl.rotateZ(JsMath.PI / 2); cu.push(new object[] { pl, M4(0, .68, -.82, 0, -.62) }); }
+                box(cu, .6, .06, 1.24, 0, .37, .26, 0); box(cu, .6, .06, .64, 0, .55, -.6, -.62); { var pl = new THREE.CapsuleGeometry(.07, .34, 4, 10); pl.rotateZ(JsMath.PI / 2); cu.push((pl, M4(0, .68, -.82, 0, -.62))); }
                 /* kempingágy: fém cső-keret, kifeszített csíkos vászon, alacsonyabb */
-                foreach (var x in new[] { -.3, .3 }) { var t = new THREE.CylinderGeometry(.016, .016, 1.9, 6); t.rotateX(JsMath.PI / 2); cmpF.push(new object[] { t, M4(x, .3, 0) }); }
-                foreach (var z in new[] { -.8, .8 }) { var t = new THREE.CylinderGeometry(.016, .016, .7, 6); t.rotateZ(JsMath.PI / 2); cmpF.push(new object[] { t, M4(0, .3, z) }); new List<int> { 0 }.forEach((Action<int>)(_ => { })); }
-                foreach (var p in new[] { new[] { -.3, -.75 }, new[] { .3, -.75 }, new[] { -.3, .75 }, new[] { .3, .75 } }) { double x = p[0], z = p[1]; var t = new THREE.CylinderGeometry(.014, .014, .42, 6); t.rotateX(z > 0 ? .5 : -.5); cmpF.push(new object[] { t, M4(x, .15, z * .92) }); }
-                { var sg = new THREE.PlaneGeometry(.6, 1.7, 1, 8); sg.rotateX(-JsMath.PI / 2); var pa = sg.attributes.position; for (int i = 0; i < pa.count; i++) pa.setY(i, .29 - .035 * (1 - JsMath.pow(pa.getZ(i) / .85, 2))); sg.computeVertexNormals(); cmp.push(new object[] { sg, new THREE.Matrix4() }); }
+                foreach (var x in new[] { -.3, .3 }) { var t = new THREE.CylinderGeometry(.016, .016, 1.9, 6); t.rotateX(JsMath.PI / 2); cmpF.push((t, M4(x, .3, 0))); }
+                foreach (var z in new[] { -.8, .8 }) { var t = new THREE.CylinderGeometry(.016, .016, .7, 6); t.rotateZ(JsMath.PI / 2); cmpF.push((t, M4(0, .3, z))); new List<int> { 0 }.forEach((Action<int>)(_ => { })); }
+                foreach (var p in new[] { new[] { -.3, -.75 }, new[] { .3, -.75 }, new[] { -.3, .75 }, new[] { .3, .75 } }) { double x = p[0], z = p[1]; var t = new THREE.CylinderGeometry(.014, .014, .42, 6); t.rotateX(z > 0 ? .5 : -.5); cmpF.push((t, M4(x, .15, z * .92))); }
+                { var sg = new THREE.PlaneGeometry(.6, 1.7, 1, 8); sg.rotateX(-JsMath.PI / 2); var pa = sg.attributes.position; for (int i = 0; i < pa.count; i++) pa.setY(i, .29 - .035 * (1 - JsMath.pow(pa.getZ(i) / .85, 2))); sg.computeVertexNormals(); cmp.push((sg, new THREE.Matrix4())); }
                 var stripes = canvasTex(64, 256, (g, w, h) => { for (int k = 0; k < 16; k++) { g.fillStyle = k % 2 != 0 ? "#ffffff" : "#d0d0d0"; g.fillRect(0, k * 16, w, 16); } });
-                Func<List<object[]>, THREE.Material, List<LandItem>, Func<LandItem, THREE.Color>, THREE.InstancedMesh> mk = (parts, mat, list, colFn) =>
+                Func<List<GM>, THREE.Material, List<LandItem>, Func<LandItem, THREE.Color>, THREE.InstancedMesh> mk = (parts, mat, list, colFn) =>
                 {
                     var geo = mergeGeoms(parts); var im = new THREE.InstancedMesh(geo, mat, JsMath.max(1, list.Count)); var m4 = new THREE.Matrix4();
                     list.forEach((o, i) => { m4.compose(new THREE.Vector3(o.x, landY(o.x, o.z), o.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, o.r, 0)), new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i, m4); if (colFn != null) im.setColorAt(i, colFn(o)); });
@@ -140,25 +141,25 @@ namespace Zephyr.BR2.Game
                 mk(fr, std(new THREE.MatParams { color = "#f3f3ef", roughness = .45 }), lou, null); mk(cu, std(new THREE.MatParams { color = "#ffffff", roughness = .85 }), lou, (o) => new THREE.Color(CU[o.c % CU.Count]));
                 mk(cmpF, std(new THREE.MatParams { color = "#b9bec4", roughness = .35, metalness = .7 }), cam, null); mk(cmp, std(new THREE.MatParams { map = stripes, roughness = .85, side = THREE.DoubleSide }), cam, (o) => new THREE.Color(CU[(o.c + 2) % CU.Count]));
                 /* napernyő: rúd + 8 cikkelyes, kissé lelógó vászon, csoportonként egy */
-                var up = new List<object[]>(); var uc = new List<object[]>();
+                var up = new List<GM>(); var uc = new List<GM>();
                 {
-                    var p = new THREE.CylinderGeometry(.022, .022, 2.35, 6); p.translate(0, 1.17, 0); up.push(new object[] { p, new THREE.Matrix4() });
+                    var p = new THREE.CylinderGeometry(.022, .022, 2.35, 6); p.translate(0, 1.17, 0); up.push((p, new THREE.Matrix4()));
                     var cg = new THREE.ConeGeometry(1.25, .42, 8, 1, true); cg.translate(0, 2.25, 0); var pa = cg.attributes.position;
                     for (int i = 0; i < pa.count; i++) { double a = JsMath.atan2(pa.getZ(i), pa.getX(i)), r = JsMath.hypot(pa.getX(i), pa.getZ(i)); if (r > .5) pa.setY(i, pa.getY(i) - .05 * JsMath.cos(a * 8)); }
-                    cg.computeVertexNormals(); uc.push(new object[] { cg, new THREE.Matrix4() });
+                    cg.computeVertexNormals(); uc.push((cg, new THREE.Matrix4()));
                 }
                 var ul = spots.map((sp, i) => new LandItem { x = sp[0] + .2, z = sp[1] - 1.1, r = rand() * TAU, c = i });
                 mk(up, std(new THREE.MatParams { color = "#e8e4da", roughness = .5 }), ul, null); var um = std(new THREE.MatParams { color = "#ffffff", roughness = .8, side = THREE.DoubleSide }); mk(uc, um, ul, (o) => new THREE.Color(UMB[o.c % UMB.Count]));
             }
             /* ---------- STRANDTÖRÖLKÖZŐK a homokon ---------- */
             {
-                var parts = new List<object[]>();
+                var parts = new List<GM>();
                 for (int k = 0; k < 18; k++)
                 {
                     double x = -100 + rand() * 190; if (JsMath.abs(x - 8) < 14 || JsMath.abs(x + 3) < 7) continue; double z = landShore(x) + 2.4 + rand() * 3; var pg = new THREE.PlaneGeometry(.9, 1.7); pg.rotateX(-JsMath.PI / 2);
                     var cc = new THREE.Color(new[] { "#1f6fb2", "#e2513b", "#f2c94c", "#e46aa0", "#2f9e6a" }[k % 5]); int n = pg.attributes.position.count; var ca = new float[n * 3];
                     for (int i = 0; i < n; i++) { ca[i * 3] = (float)cc.r; ca[i * 3 + 1] = (float)cc.g; ca[i * 3 + 2] = (float)cc.b; }
-                    pg.setAttribute("color", new THREE.BufferAttribute(ca, 3)); parts.push(new object[] { pg, M4(x, landY(x, z) + .02, z, rand() * 1.2 - .6) });
+                    pg.setAttribute("color", new THREE.BufferAttribute(ca, 3)); parts.push((pg, M4(x, landY(x, z) + .02, z, rand() * 1.2 - .6)));
                 }
                 if (parts.Count > 0) mesh(mergeGeoms(parts), std(new THREE.MatParams { vertexColors = true, roughness = .95 }), G);
             }
@@ -198,20 +199,20 @@ namespace Zephyr.BR2.Game
                         g.closePath(); g.fill(); g.strokeStyle = "rgba(30,50,15,.5)"; g.lineWidth = 1; g.beginPath(); g.moveTo(0, 0); g.lineTo(s, 0); g.stroke(); g.restore();
                     }
                 });
-                var tr = new List<object[]>(); var lv = new List<object[]>(); var core = new List<object[]>(); var trees = new List<double[]>();
+                var tr = new List<GM>(); var lv = new List<GM>(); var core = new List<GM>(); var trees = new List<double[]>();
                 for (double x = -104; x <= 104; x += 7 + rand() * 4) { double z = landPromZ(x) + 24 + rand() * 7; if (LAND_NOGRASS(x, z)) continue; trees.push(new[] { x, z }); }
                 for (double x = -100; x <= 100; x += 10 + rand() * 6) { double z = landPromZ(x) + 36 + rand() * 9; trees.push(new[] { x, z }); }
                 foreach (var p in new[] { new double[] { -88, 15 }, new double[] { -66, 16 }, new double[] { 56, 16 }, new double[] { 90, 18 } }) { if (!LAND_NOGRASS(p[0], p[1])) trees.push(p); }
                 trees.forEach((tp) =>
                 {
-                    double x = tp[0], z = tp[1]; double y = landY(x, z), H = 6 + rand() * 3, r0 = .3 + rand() * .12; var tk = new THREE.CylinderGeometry(r0 * .62, r0, H, 9, 3); tk.translate(0, H / 2, 0); tr.push(new object[] { tk, M4(x, y, z, rand() * TAU, (rand() - .5) * .06) });
+                    double x = tp[0], z = tp[1]; double y = landY(x, z), H = 6 + rand() * 3, r0 = .3 + rand() * .12; var tk = new THREE.CylinderGeometry(r0 * .62, r0, H, 9, 3); tk.translate(0, H / 2, 0); tr.push((tk, M4(x, y, z, rand() * TAU, (rand() - .5) * .06)));
                     var crowns = new List<THREE.Vector3>(); int nb = 3 + (int)(rand() * 3);
                     for (int b = 0; b < nb; b++) { double a = (double)b / nb * TAU + rand(), el = .7 + rand() * .35, L2 = 2.4 + rand() * 1.6; var s = new THREE.Vector3(x, y + H * (.62 + rand() * .2), z); var e = s.clone().add(new THREE.Vector3(JsMath.cos(a) * JsMath.cos(el) * L2, JsMath.sin(el) * L2, JsMath.sin(a) * JsMath.cos(el) * L2)); tr.push(rodGeom(s, e, r0 * .38)); crowns.push(e); }
                     crowns.push(new THREE.Vector3(x, y + H + .6, z));
                     crowns.forEach((cc) =>
                     {
-                        double R = 2.0 + rand() * 1.1; var sg = new THREE.IcosahedronGeometry(R * .78, 1); core.push(new object[] { sg, M4(cc.x, cc.y, cc.z, 0, 0, 0, 1, .75, 1) });
-                        for (int k = 0; k < 16; k++) { var v = new THREE.Vector3(rand() - .5, (rand() - .5) * .8, rand() - .5).normalize().multiplyScalar(R * (.55 + rand() * .45)); var pg = new THREE.PlaneGeometry(1.5, 1.5); lv.push(new object[] { pg, M4(cc.x + v.x, cc.y + v.y * .8, cc.z + v.z, rand() * TAU, rand() * 1.2 - .6, rand() * TAU) }); }
+                        double R = 2.0 + rand() * 1.1; var sg = new THREE.IcosahedronGeometry(R * .78, 1); core.push((sg, M4(cc.x, cc.y, cc.z, 0, 0, 0, 1, .75, 1)));
+                        for (int k = 0; k < 16; k++) { var v = new THREE.Vector3(rand() - .5, (rand() - .5) * .8, rand() - .5).normalize().multiplyScalar(R * (.55 + rand() * .45)); var pg = new THREE.PlaneGeometry(1.5, 1.5); lv.push((pg, M4(cc.x + v.x, cc.y + v.y * .8, cc.z + v.z, rand() * TAU, rand() * 1.2 - .6, rand() * TAU))); }
                     });
                 });
                 LAND["trees"] = trees;
@@ -221,7 +222,7 @@ namespace Zephyr.BR2.Game
             }
             /* ---------- KŐHULLÁMTÖRŐ kelet felé (a világítótoronyhoz), a tetején járható betonpalló ---------- */
             {
-                var path = new List<double[]> { new[] { 24.5, landShore(24.5) + 1 }, new[] { 25.6, -10.0 }, new[] { 26.6, -20.0 }, new[] { 27.8, -24.0 } }; LAND["bw"] = path; var parts = new List<object[]>(); var col2 = new THREE.Color();
+                var path = new List<double[]> { new[] { 24.5, landShore(24.5) + 1 }, new[] { 25.6, -10.0 }, new[] { 26.6, -20.0 }, new[] { 27.8, -24.0 } }; LAND["bw"] = path; var parts = new List<GM>(); var col2 = new THREE.Color();
                 for (int s = 0; s < path.Count - 1; s++)
                 {
                     double ax = path[s][0], az = path[s][1], bx = path[s + 1][0], bz = path[s + 1][1], L2 = JsMath.hypot(bx - ax, bz - az);
@@ -233,7 +234,7 @@ namespace Zephyr.BR2.Game
                             double r = .35 + rand() * .4; var g = new THREE.DodecahedronGeometry(r, 0); double off = (q < 3 ? -1 : 1) * (1.05 + (q % 3) * .55) + (rand() - .5) * .25, nx = -(bz - az) / L2, nz = (bx - ax) / L2;
                             int n = g.attributes.position.count; var ca = new float[n * 3]; col2.setHSL(.08, .07, .24 + rand() * .16);
                             for (int i = 0; i < n; i++) { ca[i * 3] = (float)col2.r; ca[i * 3 + 1] = (float)col2.g; ca[i * 3 + 2] = (float)col2.b; }
-                            g.setAttribute("color", new THREE.BufferAttribute(ca, 3)); parts.push(new object[] { g, M4(x + nx * off, .32 - (JsMath.abs(off) - 1) * .45 + rand() * .12, z + nz * off, rand() * 3, rand() * 3, rand() * 3) });
+                            g.setAttribute("color", new THREE.BufferAttribute(ca, 3)); parts.push((g, M4(x + nx * off, .32 - (JsMath.abs(off) - 1) * .45 + rand() * .12, z + nz * off, rand() * 3, rand() * 3, rand() * 3)));
                         }
                     }
                 }

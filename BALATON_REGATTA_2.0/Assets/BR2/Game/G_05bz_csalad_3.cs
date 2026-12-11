@@ -13,8 +13,10 @@ namespace Zephyr.BR2.Game
         /// A FAMM modul (JS: const FAMM = (() => { … })();) – a segédek (mesh, ball, tube, V, GOLD, clothMat, damp, ease, bell) az előző darabokban.
         public static partial class FAMM
         {
-            public sealed partial class Character
+            public partial class Character
             {
+                /// Kellék olvasása a props JsObj-ból (JS: this.props.x).
+                THREE.Object3D Pp(string k) => this.props.Get<THREE.Object3D>(k);
                 public void _jabot(THREE.Object3D parent, THREE.Vector3 pos, double s)
                 {
                     var wm = clothMat("#FBF8F1");
@@ -37,8 +39,8 @@ namespace Zephyr.BR2.Game
                 }
                 public void _teddy()
                 {
-                    var A = this.arms[0]; var g = this._palm(A); this.props.teddy = g; A.hand.set("fog"); this._holdL = "fog";
-                    var fur = clothMat("#A8713F", JsObj.of("sheen", 1.0, "rough", .95)); var lt = clothMat("#E4C39A"); var dk = new THREE.MeshStandardMaterial(new THREE.MatParams { color = "#1b1412", roughness = .3 });
+                    var A = this.arms[0]; var g = this._palm(A); this.props["teddy"] = g; A.hand.set("fog"); this._holdL = "fog";
+                    var fur = clothMat("#A8713F", new ClothOpts { sheen = 1.0, rough = .95 }); var lt = clothMat("#E4C39A"); var dk = new THREE.MeshStandardMaterial(new THREE.MatParams { color = "#1b1412", roughness = .3 });
                     var t = new THREE.Group(); t.position.set(A.s * .02, -.06, .08); t.rotation.y = -A.s * .4; g.add(t);
                     ball(.075, fur, t, V(0, 0, 0), new double[] { 1, 1.12, .9 }); ball(.04, lt, t, V(0, -.005, .055), new double[] { 1, 1.2, .6 });
                     ball(.062, fur, t, V(0, .115, 0));
@@ -49,7 +51,7 @@ namespace Zephyr.BR2.Game
                 public void _cane()
                 {
                     var A = this.arms[0]; var g = this._palm(A); A.hand.set("fog"); this._holdL = "fog";
-                    var c = new THREE.Group(); g.add(c); this.props.cane = c;
+                    var c = new THREE.Group(); g.add(c); this.props["cane"] = c;
                     var cm = new THREE.MeshPhysicalMaterial(new THREE.MatParams { color = "#5E3D24", roughness = .35, clearcoat = .8 });
                     mesh(new THREE.CylinderGeometry(.012, .012, .86, 14), cm, c, V(0, -.43, 0));
                     tube(new List<THREE.Vector3> { V(0, 0, 0), V(0, .05, 0), V(.04, .085, 0), V(.09, .07, 0), V(.1, .04, 0) }, .016, cm, c);
@@ -59,13 +61,13 @@ namespace Zephyr.BR2.Game
                 public void _scales()
                 {
                     var A = this.arms[1]; var g = this._palm(A); A.hand.set("fog"); this._holdR = "fog";
-                    var gm = GOLD(); var s = new THREE.Group(); g.add(s); this.props.scales = s;
+                    var gm = GOLD(); var s = new THREE.Group(); g.add(s); this.props["scales"] = s;
                     mesh(new THREE.CylinderGeometry(.008, .008, .12, 12), gm, s, V(0, .03, 0));
                     ball(.014, gm, s, V(0, .095, 0));
-                    var beam = new THREE.Group(); beam.position.y = .09; s.add(beam); this.props.beam = beam;
+                    var beam = new THREE.Group(); beam.position.y = .09; s.add(beam); this.props["beam"] = beam;
                     mesh(new THREE.CylinderGeometry(.006, .006, .44, 12), gm, beam, null, new double[] { 0, 0, JsMath.PI / 2 });
                     foreach (var k in new double[] { -1, 1 }) ball(.01, gm, beam, V(k * .22, 0, 0));
-                    this.props.pans = new List<double> { -1, 1 }.map(k =>
+                    this.props["pans"] = new List<double> { -1, 1 }.map(k =>
                     {
                         var p = new THREE.Group(); p.position.x = k * .22; beam.add(p);
                         foreach (var a in new double[] { 0, 2.09, 4.19 }) { var ch = mesh(new THREE.CylinderGeometry(.0018, .0018, .2, 5), gm, p, V(JsMath.cos(a) * .03, -.1, JsMath.sin(a) * .03), new double[] { JsMath.sin(a) * .15, 0, -JsMath.cos(a) * .15 }); ch.castShadow = false; }
@@ -76,7 +78,7 @@ namespace Zephyr.BR2.Game
                 public void _sword()
                 {
                     var A = this.arms[0]; var g = this._palm(A); A.hand.set("fog"); this._holdL = "fog";
-                    var s = new THREE.Group(); g.add(s); this.props.sword = s; s.rotation.x = JsMath.PI;
+                    var s = new THREE.Group(); g.add(s); this.props["sword"] = s; s.rotation.x = JsMath.PI;
                     var steel = new THREE.MeshPhysicalMaterial(new THREE.MatParams { color = "#e8ebee", metalness = 1, roughness = .12, clearcoat = 1 });
                     var bl = new THREE.Shape(); bl.moveTo(-.022, 0); bl.lineTo(-.018, .62); bl.lineTo(0, .7); bl.lineTo(.018, .62); bl.lineTo(.022, 0); bl.lineTo(-.022, 0);
                     var bg = new THREE.ExtrudeGeometry(bl, new THREE.ExtrudeOptions { depth = .004, bevelEnabled = true, bevelSize = .004, bevelThickness = .004, bevelSegments = 2 }); bg.translate(0, 0, -.002);
@@ -90,7 +92,7 @@ namespace Zephyr.BR2.Game
                 {
                     var A = this.arms[1]; var g = this._palm(A); A.hand.set("fog"); this._holdR = "fog";
                     var wood = new THREE.MeshPhysicalMaterial(new THREE.MatParams { color = "#4A2A16", roughness = .3, clearcoat = 1 });
-                    var gv = new THREE.Group(); g.add(gv); this.props.gavel = gv;
+                    var gv = new THREE.Group(); g.add(gv); this.props["gavel"] = gv;
                     mesh(new THREE.CylinderGeometry(.008, .01, .2, 14), wood, gv, V(0, -.02, 0));
                     var head = new THREE.Group(); head.position.y = -.12; gv.add(head);
                     mesh(new THREE.CylinderGeometry(.03, .03, .1, 24), wood, head, null, new double[] { 0, 0, JsMath.PI / 2 });
@@ -98,8 +100,8 @@ namespace Zephyr.BR2.Game
                 }
                 public void _quill()
                 {
-                    var A = this.arms[1]; var g = this._palm(A); this.props.quill = g;
-                    var q = new THREE.Group(); q.visible = false; g.add(q); this.props.quillG = q; q.rotation.set(.3, 0, A.s * .5);
+                    var A = this.arms[1]; var g = this._palm(A); this.props["quill"] = g;
+                    var q = new THREE.Group(); q.visible = false; g.add(q); this.props["quillG"] = q; q.rotation.set(.3, 0, A.s * .5);
                     var vane = new THREE.Shape(); vane.moveTo(0, 0); vane.quadraticCurveTo(.03, .1, .008, .22); vane.quadraticCurveTo(-.01, .12, 0, 0);
                     mesh(new THREE.ShapeGeometry(vane, 12), new THREE.MeshPhysicalMaterial(new THREE.MatParams { color = "#F6F2E8", side = THREE.DoubleSide, roughness = .6, sheen = 1 }), q, V(0, .02, 0));
                     mesh(new THREE.CylinderGeometry(.002, .003, .26, 6), new THREE.MeshStandardMaterial(new THREE.MatParams { color = "#d8cfb8" }), q, V(.004, .1, 0));
@@ -108,7 +110,7 @@ namespace Zephyr.BR2.Game
                 public void _book()
                 {
                     var A = this.arms[0]; var g = this._palm(A); A.hand.set("tal"); this._holdL = "tal";
-                    var b = new THREE.Group(); b.position.set(A.s * .01, -.02, .05); b.rotation.set(-1.0, 0, 0); g.add(b); this.props.book = b;
+                    var b = new THREE.Group(); b.position.set(A.s * .01, -.02, .05); b.rotation.set(-1.0, 0, 0); g.add(b); this.props["book"] = b;
                     var cover = new THREE.MeshPhysicalMaterial(new THREE.MatParams { color = "#6B1230", roughness = .5, sheen = .8, sheenColor = new THREE.Color("#c9577a") });
                     var page = new THREE.MeshStandardMaterial(new THREE.MatParams { color = "#F3EAD3", roughness = .9 });
                     double W = .11, Hh = .15;
@@ -119,7 +121,7 @@ namespace Zephyr.BR2.Game
                         mesh(new THREE.BoxGeometry(W * .94, Hh * .94, .012), page, half, V(k * W * .48, 0, .006));
                         mesh(new THREE.BoxGeometry(W * .3, .004, .002), GOLD(), half, V(k * W * .5, Hh * .38, -.008));
                     }
-                    var leaf = new THREE.Group(); b.add(leaf); this.props.leaf = leaf;
+                    var leaf = new THREE.Group(); b.add(leaf); this.props["leaf"] = leaf;
                     mesh(new THREE.BoxGeometry(W * .92, Hh * .92, .0015), page, leaf, V(W * .46, 0, .014));
                 }
                 public void _heart()
@@ -127,7 +129,7 @@ namespace Zephyr.BR2.Game
                     var A = this.arms[1]; var g = this._palm(A); A.hand.set("fog"); this._holdR = "fog";
                     var s = new THREE.Shape(); s.moveTo(0, -.05); s.bezierCurveTo(-.1, .01, -.05, .075, 0, .032); s.bezierCurveTo(.05, .075, .1, .01, 0, -.05);
                     var geo = new THREE.ExtrudeGeometry(s, new THREE.ExtrudeOptions { depth = .02, bevelEnabled = true, bevelSize = .01, bevelThickness = .01, bevelSegments = 4, curveSegments = 20 }); geo.center();
-                    var h = mesh(geo, new THREE.MeshPhysicalMaterial(new THREE.MatParams { color = "#C8333E", roughness = .2, clearcoat = 1 }), g, V(0, -.03, .06)); this.props.heart = h;
+                    var h = mesh(geo, new THREE.MeshPhysicalMaterial(new THREE.MatParams { color = "#C8333E", roughness = .2, clearcoat = 1 }), g, V(0, -.03, .06)); this.props["heart"] = h;
                 }
 
                 /* azonos anyagú, mozdulatlan gyerekhálók összevonása csoportonként → kevesebb rajzolási hívás */
@@ -149,7 +151,7 @@ namespace Zephyr.BR2.Game
                     {
                         if (list.Count < 2) return;
                         var geos = list.map(m => { m.updateMatrix(); var g = m.geometry.clone().applyMatrix4(m.matrix); foreach (var k in JsObject.keys(g.attributes)) if (!new List<string> { "position", "normal", "aSway", "aT", "aPhase", "aLen" }.includes(k)) g.deleteAttribute(k); return g; });
-                        THREE.BufferGeometry merged; try { merged = mergeGeometries(geos); } catch (Exception) { merged = null; }
+                        THREE.BufferGeometry merged; try { merged = THREE.BufferGeometryUtils.mergeGeometries(geos); } catch (Exception) { merged = null; }
                         if (merged == null) return;
                         var nm = new THREE.Mesh(merged, list[0].material); nm.castShadow = list[0].castShadow; nm.receiveShadow = true;
                         if (nm.userData == null) nm.userData = new JsObj();
@@ -165,7 +167,8 @@ namespace Zephyr.BR2.Game
                     this.blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial(new THREE.MatParams { map = shTex, transparent = true, depthWrite = false, opacity = .5 }));
                     this.blob.rotation.x = -JsMath.PI / 2; this.blob.position.y = .003; this.blob.scale.setScalar(this.P.height * .55); this.root.add(this.blob);
                     this.root.traverse(o => { if (o.isMesh && o.material != null && o.material.transparent && o != this.blob) o.castShadow = false; });
-                    this.hips = this.legs;
+                    // BR2-TODO: a JS a hips mezőbe a lábtömböt írja – típus miatt a props["hips"] kulcson tároljuk.
+                    this.props["hips"] = this.legs;
                 }
                 public static THREE.Texture _sh;
                 public static THREE.Texture shadowTexture()
@@ -190,7 +193,7 @@ namespace Zephyr.BR2.Game
                     if (name == "nevet") { this._prevExpr = this.exprName; this.face.set("nevet"); }
                     if (name == "sir") { this._prevExpr = this.exprName; this.face.set("szomoru"); }
                     if (name == "setal" && this.walkTo == null) this._walkDemo = true;
-                    if (this.props.quillG != null) this.props.quillG.visible = name == "ir";
+                    if (Pp("quillG") != null) Pp("quillG").visible = name == "ir";
                     return this;
                 }
                 public Character lookAt(THREE.Vector3 v) { this.lookTgt.copy(v); return this; }
@@ -204,7 +207,7 @@ namespace Zephyr.BR2.Game
                 {
                     this.t += dt; var t = this.t; var P = this.P; var para = P.kind == "para";
                     var a = this.action; double at = 0;
-                    if (!string.IsNullOrEmpty(a)) { this.actT += dt; at = this.actT / this.actDur; if (at >= 1) { if (a == "nevet" || a == "sir") this.face.set(or_(this._prevExpr, "vidam")); if (this.props.quillG != null) this.props.quillG.visible = false; this.action = a = null; at = 0; } }
+                    if (!string.IsNullOrEmpty(a)) { this.actT += dt; at = this.actT / this.actDur; if (at >= 1) { if (a == "nevet" || a == "sir") this.face.set(or_(this._prevExpr, "vidam")); if (Pp("quillG") != null) Pp("quillG").visible = false; this.action = a = null; at = 0; } }
                     var k = !string.IsNullOrEmpty(a) ? JsMath.min(1, JsMath.min(at, 1 - at) * 7) : 0;   // be/ki úsztatás
                     // ---- séta ----
                     double walkAmt = 0;
@@ -246,10 +249,10 @@ namespace Zephyr.BR2.Game
                     double nod = 0; if (a == "bolint") nod = JsMath.sin(this.actT * 11) * .18 * k;
                     var sob = a == "sir" ? JsMath.sin(this.actT * 15) * .025 + .22 : 0;
                     var headK = para ? .35 : .6;
-                    var tilt0 = C.num("tilt", 0);
+                    var tilt0 = C.TryGetValue("tilt", out var tiltV) ? tiltV : 0;
                     if (!para) this.headG.rotation.set(this.look.y * headK + nod + sob + JsMath.sin(t * 1.65) * .015 + bow * .3, this.look.x * headK, tilt0 + JsMath.sin(t * .55) * .025);
                     else this.headG.rotation.set(this.look.y * .2 + nod * .5, this.look.x * .35, tilt0 * .6);
-                    this.face.update(dt, t, JsObj.of("x", this.look.x * (para ? .9 : .55), "y", this.look.y * .5));
+                    this.face.update(dt, t, new THREE.Vector2(this.look.x * (para ? .9 : .55), this.look.y * .5));
                     // copfok rugózása
                     var pigs = this.hair?.userData?.Get<List<JsObj>>("pigtails");
                     if (pigs != null) pigs.forEach(p => { var pg = p.Get<THREE.Object3D>("g"); var ps = p.num("s"); pg.rotation.z = ps * (.12 + jumpY * 3 + JsMath.sin(t * 4.2 + ps) * .04) + JsMath.sin(wph) * .1 * W; pg.rotation.x = JsMath.sin(t * 2.7 + ps) * .05 - jumpY * 2; });
@@ -260,14 +263,14 @@ namespace Zephyr.BR2.Game
                     var rr = new ArmPose { z = .1 + idle, x = 0, ey = 0, e = -.18, wy = 0, wz = 0, wx = 0, pose = or_(this._holdR, "laza") };
                     lr.x = JsMath.sin(wph) * .45 * W; rr.x = -JsMath.sin(wph) * .45 * W;
                     if (para) { lr.z = -.5 - idle; rr.z = .5 + idle; }
-                    if (this.props.teddy != null) { lr.x = -.75; lr.e = -1.25; lr.z = -.05; lr.wx = .2; }
-                    if (this.props.cane != null) { lr.x = -.32; lr.e = -.32; lr.z = -.16; }
-                    if (this.props.scales != null) { rr.z = 1.05; rr.x = -.5; rr.e = -1.25; rr.wx = .1; rr.wz = -.2; }
-                    if (this.props.sword != null) { lr.z = -.28; lr.x = -.25; lr.e = -.25; }
-                    if (this.props.gavel != null) { rr.x = -.5; rr.e = -.9; rr.z = .25; }
-                    if (this.props.heart != null) { rr.x = -.7; rr.e = -.9; rr.z = .2; }
+                    if (Pp("teddy") != null) { lr.x = -.75; lr.e = -1.25; lr.z = -.05; lr.wx = .2; }
+                    if (Pp("cane") != null) { lr.x = -.32; lr.e = -.32; lr.z = -.16; }
+                    if (Pp("scales") != null) { rr.z = 1.05; rr.x = -.5; rr.e = -1.25; rr.wx = .1; rr.wz = -.2; }
+                    if (Pp("sword") != null) { lr.z = -.28; lr.x = -.25; lr.e = -.25; }
+                    if (Pp("gavel") != null) { rr.x = -.5; rr.e = -.9; rr.z = .25; }
+                    if (Pp("heart") != null) { rr.x = -.7; rr.e = -.9; rr.z = .2; }
                     if (this._handOnHeart && string.IsNullOrEmpty(a)) { rr.x = -.55; rr.z = -.35; rr.e = -1.35; rr.wy = -.4; rr.pose = "tal"; lr.x = -.55; lr.z = .35; lr.e = -1.35; lr.wy = .4; lr.pose = "tal"; }   // összekulcsolt, oltalmazó kéztartás
-                    if (this.props.leaf != null) { var ph = (t % 9) / 9; this.props.leaf.rotation.y = -JsMath.PI * ease(clamp((ph - .55) / .35, 0, 1)) * .9; }
+                    if (Pp("leaf") != null) { var ph = (t % 9) / 9; Pp("leaf").rotation.y = -JsMath.PI * ease(clamp((ph - .55) / .35, 0, 1)) * .9; }
                     var right = R; // a gesztusokat a +x oldali kar végzi (a nézőnek bal oldalon)
                     var G = rr;
                     // BR2-TODO: az eredeti „lerp(0, -1.4 * G === rr ? 1 : 1, k)” a JS-precedencia miatt mindig lerp(0, 1, k) – így írva.
@@ -281,7 +284,7 @@ namespace Zephyr.BR2.Game
                     if (a == "kezetfog") { G.x = lerp(G.x, -1.05, k); G.z = lerp(G.z, .2, k); G.e = lerp(G.e, -.35, k) + JsMath.sin(this.actT * 9) * .12 * bell(at, .2, .85); G.wy = -1.5 * k; G.pose = "fog"; }
                     if (a == "ir") { G.x = lerp(G.x, -.95, k); G.z = lerp(G.z, .25, k); G.e = lerp(G.e, -1.25, k); G.wx = .5 * k; G.wz = JsMath.sin(this.actT * 12) * .12 * k; G.ey = JsMath.sin(this.actT * 3) * .08 * k; G.pose = "csippent"; lr.x = lerp(lr.x, -.8, k); lr.e = lerp(lr.e, -1.3, k); if (string.IsNullOrEmpty(this._holdL)) lr.pose = "tal"; }
                     if (a == "meghajol") { G.x = lerp(G.x, -.75, k); G.z = lerp(G.z, -.15, k); G.e = lerp(G.e, -1.7, k); G.pose = "lapos"; lr.z = lerp(lr.z, -.25, k); }
-                    if (a == "merlegel" && this.props.beam != null) { rr.z = 1.15 + JsMath.sin(this.actT * 1.4) * .05; }
+                    if (a == "merlegel" && Pp("beam") != null) { rr.z = 1.15 + JsMath.sin(this.actT * 1.4) * .05; }
                     if (a == "kalapacs") { var up = bell(at, .05, .55) * .55; rr.x = lerp(-.5, -1.1, up); rr.e = lerp(-.9, -1.2, up); }   // egyetlen, nyugodt koppintás
                     foreach (var pair in new[] { (L, lr), (R, rr) })
                     {
@@ -294,16 +297,16 @@ namespace Zephyr.BR2.Game
                     // ---- kellékek ----
                     this.root.updateMatrixWorld(true);
                     void keepUpright(THREE.Object3D obj, THREE.Quaternion extra = null) { var q = new THREE.Quaternion(); obj.parent.getWorldQuaternion(q); var qr = new THREE.Quaternion(); this.mover.getWorldQuaternion(qr); obj.quaternion.copy(q.invert().multiply(qr)); if (extra != null) obj.quaternion.multiply(extra); }
-                    if (this.props.cane != null) keepUpright(this.props.cane);
-                    if (this.props.scales != null)
+                    if (Pp("cane") != null) keepUpright(Pp("cane"));
+                    if (Pp("scales") != null)
                     {
-                        keepUpright(this.props.scales);
+                        keepUpright(Pp("scales"));
                         var tilt = a == "merlegel" ? JsMath.sin(this.actT * 1.7) * .3 * JsMath.exp(-this.actT * .35) : JsMath.sin(t * .9) * .04;
-                        this.props.beam.rotation.z = damp(this.props.beam.rotation.z, tilt, 6, dt);
-                        this.props.pans.forEach(p => { p.rotation.z = -this.props.beam.rotation.z + JsMath.sin(t * 1.3 + p.position.x * 20) * .03; p.rotation.x = JsMath.sin(t * 1.1 + p.position.x * 9) * .03; });
+                        Pp("beam").rotation.z = damp(Pp("beam").rotation.z, tilt, 6, dt);
+                        this.props.Get<List<THREE.Object3D>>("pans").forEach(p => { p.rotation.z = -Pp("beam").rotation.z + JsMath.sin(t * 1.3 + p.position.x * 20) * .03; p.rotation.x = JsMath.sin(t * 1.1 + p.position.x * 9) * .03; });
                     }
-                    if (this.props.sword != null) keepUpright(this.props.sword, new THREE.Quaternion().setFromEuler(new THREE.Euler(JsMath.PI, 0, .08)));
-                    if (this.props.gavel != null) { var q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, JsMath.PI / 2)); this.props.gavel.quaternion.copy(q); }
+                    if (Pp("sword") != null) keepUpright(Pp("sword"), new THREE.Quaternion().setFromEuler(new THREE.Euler(JsMath.PI, 0, .08)));
+                    if (Pp("gavel") != null) { var q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, JsMath.PI / 2)); Pp("gavel").quaternion.copy(q); }
                     // ---- árnyék ----
                     this.blob.scale.setScalar(P.height * .55 * (1 - jumpY * 1.5)); this.blob.material.opacity = .5 * (1 - jumpY * 2);
                 }
@@ -323,14 +326,25 @@ namespace Zephyr.BR2.Game
         public sealed class FamApi
         {
             public Type Character;
-            public object CAST, WIND;
+            public object CAST; public WINDM.WindState WIND;
             public Delegate lockGeometry, windify, windDepth, mergeGeometries, rng;
         }
         public static FamApi FAM;
 
+        /// Statikus metódus → Delegate (a pontos szignatúra reflexióval).
+        static Delegate FamMd(Type t, string n)
+        {
+            foreach (var m in t.GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static))
+            {
+                if (m.Name != n || m.IsGenericMethodDefinition) continue;
+                var ts = new List<Type>(); foreach (var p in m.GetParameters()) ts.Add(p.ParameterType); ts.Add(m.ReturnType);
+                return m.CreateDelegate(System.Linq.Expressions.Expression.GetDelegateType(ts.ToArray()));
+            }
+            return null;
+        }
         static void Load_05bz_3()
         {
-            FAM = new FamApi { Character = typeof(FAMM.Character), CAST = FAMM.CAST, WIND = WINDM.WIND, lockGeometry = HAIRM.lockGeometry, windify = WINDM.windify, windDepth = WINDM.windDepth, mergeGeometries = new Func<IList<THREE.BufferGeometry>, bool, THREE.BufferGeometry>(THREE.BufferGeometryUtils.mergeGeometries), rng = HAIRM.rng };
+            FAM = new FamApi { Character = typeof(FAMM.Character), CAST = FAMM.CAST, WIND = WINDM.WIND, lockGeometry = FamMd(typeof(HAIRM), "lockGeometry"), windify = FamMd(typeof(WINDM), "windify"), windDepth = FamMd(typeof(WINDM), "windDepth"), mergeGeometries = new Func<IList<THREE.BufferGeometry>, bool, THREE.BufferGeometry>(THREE.BufferGeometryUtils.mergeGeometries), rng = FamMd(typeof(HAIRM), "rng") };
         }
     }
 }

@@ -15,7 +15,7 @@ namespace Zephyr.BR2.Game
         public static readonly double TWS = 12 * KN, WIND_FROM = 315 * D2R;   /* 12 csomós északnyugati szél – a Balaton jellegzetes szele */
         public static readonly Func<double, double[]> fwd = (b) => new double[] { JsMath.sin(b), -JsMath.cos(b) };
 
-        public static Activity buildSail()
+        public static ModeHooks buildSail()
         {
             var root = W.root;
             WIND_DIR = JsMath.atan2(-JsMath.cos(WIND_FROM + JsMath.PI), JsMath.sin(WIND_FROM + JsMath.PI));   /* a hullámok a szél irányába haladnak */
@@ -67,7 +67,7 @@ namespace Zephyr.BR2.Game
             T.xr.extra.add(handle); W.objs.push(handle);
             faceYaw(0);   /* előre, az orr felé */
             audioStart(new JsObj { ["water"] = .04, ["wind"] = .03 });
-            return new Activity { tick = sailTick, panel = sailPanel, hud = sailHud };
+            return new ModeHooks { tick = sailTick, panel = sailPanel, hud = sailHud };
         }
 
         /* a kormányrúd szöge a sugár és a rúd magasságában fekvő vízszintes sík metszéspontjából */
@@ -185,7 +185,7 @@ namespace Zephyr.BR2.Game
             P.row(1, "A rúd jobbra → a hajó balra fordul (mint a valóságban).", "#ffffff");
             P.row(2, "Fordulóhoz vezesd át az orrot a szél irányán.", "#ffffff");
             P.row(3, "Tihany az orrtól balra-előre, Badacsony messze nyugaton.", "#7fd3ff");
-            P.buttons(new List<(string, Action)> { ("Egyenesbe", () => SAIL.del = 0), ("‹ " + BACK_T(), () => W.close()) });
+            P.buttons(new List<(string lbl, Action fn, bool on)> { ("Egyenesbe", () => SAIL.del = 0, false), ("‹ " + BACK_T(), () => W.close(), false) });
         }
 
         public static void sailHud(HudApi H)

@@ -221,12 +221,63 @@ namespace Zephyr.BR2.Game
         // ------------------------------------------------------------------ típusok
         public sealed class WorldState
         {
+            // --- gépi tag-egyeztetés (2026-12-11) ---
+            public readonly JsObj _dyn = new JsObj { ["disposables"] = new List<object>() };
+            public T Get<T>(string key, T def = default) { var f = GetType().GetField(key); if (f != null) { var v = f.GetValue(this); return v is T tv ? tv : def; } return _dyn.Get<T>(key, def); }
+            public JsObj _bal;
+            public CalApi _calApi;
+            public CalSim _calSim;
+            public bool _famFull;
+            public JsObj _hb;
+            public string _hbAt;
+            public JsObj _hbState;
+            public bool _hbWalk;
+            public KekState _kek;
+            public JsObj _kekApi;
+            public JsObj _loc;
+            public object _net;
+            public JsObj _netf;
+            public NgtState _ngt;
+            public bool _raceGo;
+            public JsObj _rw;
+            public object _storm;
+            public delegate void CloseFn(Action after = null, bool silent = false);
+            public CloseFn close;
+            public bool dbgEye;
+            public bool debug;
+            public object famCrew;
+            public double fovE;
+            public double? fovL;
+            public double fovT;
+            public double hudT;
+            public bool lod;
+            public Action onClose;
+            public Action<string> open;
+            public double panelDirty;
+            public bool panelHidden;
+            public JsObj panelPos;
+            public Action<THREE.Object3D, List<THREE.Object3D>> precompileObj;
+            public Action<THREE.Object3D> preloadTex;
+            public Action<double> tick;
+            public Action togglePanel;
+            public Action vrCalibrate;
+            public Action<bool> vrChanged;
+            public Action<bool> vrPause;
+            public Action vrPauseToggle;
+            public Action<bool> vrRaceMenu;
+            public Action<bool> vrReplay;
+            public Action vrResumeCal;
+
             public bool active; public string kind; public THREE.Object3D root; public List<THREE.Object3D> objs; public List<object> disposables;
             public List<Action<double>> upd; public object hud, panel; public double t, scale = 1;
             public Action<double, double> stick; public JsObj spec;
         }
-        public sealed class CanvasTexOpt { public List<double> repeat; }
-        public sealed class LabelOpt { public double fs, w, size; public string bg, edge, c0; }
+        public sealed class CanvasTexOpt { public List<double> repeat; 
+            public static implicit operator CanvasTexOpt(JsObj o) => JsObjConv.To<CanvasTexOpt>(o);
+        }
+        public sealed class LabelOpt { public double fs, w, size; public string bg, edge, c0; 
+            public static implicit operator LabelOpt(JsObj o) => JsObjConv.To<LabelOpt>(o);
+        }
         public sealed class AuNode { public AudioBufferSourceNode n; public BiquadFilterNode f; public GainNode g; }
         public delegate void AuSetFn(string k, double v, double tc = 0);
         public sealed class AuState

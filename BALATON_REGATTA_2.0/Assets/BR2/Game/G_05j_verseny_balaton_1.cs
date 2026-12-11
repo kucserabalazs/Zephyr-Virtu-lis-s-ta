@@ -133,8 +133,16 @@ namespace Zephyr.BR2.Game
             new Venue { id = "zamardi", n = "Zamárdi – a Zephyr előtt", lat = 46.898, lon = 17.945, basin = "keleti", d = "Hazai pálya a Zephyr Apartmanház előtt: délen a Kőhegy a kilátóval, nyugatra a Tihanyi-félsziget az apátsággal, északon Füred és Alsóörs." } };
         public static Venue vrVenue(int lvl)
         {
-            if (lvl == 201 || lvl == 202) return kekVenue(KEK.on ? KEK.si : 0); if (vrIsNew(lvl)) return vrVenueNew(lvl);   /* 2026-11-15: az új pályák saját helyszínnel (05zb) */ /* BR2: typeof vrIsNew === "function" C#-ban mindig igaz */
+            if (lvl == 201 || lvl == 202) return BR2_toVenue(kekVenue(KEK.on ? KEK.si : 0)); if (vrIsNew(lvl)) return vrVenueNew(lvl);   /* 2026-11-15: az új pályák saját helyszínnel (05zb) */ /* BR2: typeof vrIsNew === "function" C#-ban mindig igaz */
             return VENUES[((or_(lvl, 1)) - 1 + VENUES.Count) % VENUES.Count];
+        }
+        /// BR2: a kekVenue JsObj-eredménye → Venue (ha már Venue, változatlanul; különben a mezők átmásolva).
+        static Venue BR2_toVenue(JsObj o)
+        {
+            if (o == null) return null; if (o is Venue v0) return v0;
+            var v = new Venue { id = o.str("id"), n = o.str("n"), basin = o.str("basin"), d = o.str("d"), lat = o.num("lat", 0), lon = o.num("lon", 0), harbor = o.truthy("harbor") };
+            foreach (var kv in o) v[kv.Key] = kv.Value;
+            return v;
         }
         /* a kikötő: Zamárdi, a Zephyr-háztól egyenesen a partra lépve (a móló a part elejétől észak felé fut) */
         public static double[] balHarborCentre() { var s = balShorePt(46.8915, 17.9575); return new double[] { s.x + s.nx * 12, s.z + s.nz * 12 }; }
@@ -644,7 +652,13 @@ namespace Zephyr.BR2.Game
         public sealed class BalLabel { public string n; public BalPlaceR p; public double d; }
         public sealed class BalNightShore { public List<double[]> NL, NS; public double D, ax; }
         /// Versenyhelyszín.
-        public sealed class Venue { public string id, n, basin, d; public double lat, lon; public bool harbor; }
+        public class Venue : JsObj
+        {
+            // --- gépi tag-egyeztetés (2026-12-11) ---
+            public string str(string key) { var f = GetType().GetField(key); if (f == null) return null; var v = f.GetValue(this); return v == null ? null : Js.str(v); }
+ public string id, n, basin, d; public double lat, lon; public bool harbor; 
+            // EGYESÍTÉS: azonos nevű tag már van (a metódus marad): public string n;
+        }
         public sealed class StmStation { public string n; public double x, z; public string b; public bool mid; }
         public sealed class StmState
         {

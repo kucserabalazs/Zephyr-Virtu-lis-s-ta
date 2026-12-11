@@ -47,12 +47,12 @@ namespace Zephyr.BR2.Game
         {
             var L = HB.tps;
             if (L != null) for (int i = 0; i < L.Count; i++) { var r = L[i]; if (x >= r.x0 - .3 && x <= r.x1 + .3 && z >= r.z0 - .3 && z <= r.z1 + .3) return landWalkY(x, z); }
-            if (truthy(LAND.built) && x > -98 && x < 98 && z > 1.4 && z < 46 && z - landShore(x) > .45) return landWalkY(x, z);
+            if (truthy(LAND["built"]) && x > -98 && x < 98 && z > 1.4 && z < 46 && z - landShore(x) > .45) return landWalkY(x, z);
             return null;
         }
 
         /* ---------------------------------------------------------------- falak: a házak téglalapja, nyílás csak az ajtónál */
-        public static readonly Func<XZ, HbRect, double, bool> locIn = (p, B, m) => p.x > B.x0 - m && p.x < B.x1 + m && p.z > B.z0 - m && p.z < B.z1 + m;
+        public static readonly Func<VrPt, HbRect, double, bool> locIn = (p, B, m) => p.x > B.x0 - m && p.x < B.x1 + m && p.z > B.z0 - m && p.z < B.z1 + m;
 
         public static HbDoor locDoor(HbHouse h)
         {
@@ -68,17 +68,19 @@ namespace Zephyr.BR2.Game
             return JsMath.abs(along - d.c) < d.w / 2 - .1 && JsMath.abs(perp - wc) < .7;
         }
 
-        public static double locWallD(XZ p, HbRect B)
+        public static double locWallD(VrPt p, HbRect B)
         {
             if (locIn(p, B, 0)) return JsMath.min(p.x - B.x0, B.x1 - p.x, p.z - B.z0, B.z1 - p.z);
             double dx = JsMath.max(B.x0 - p.x, 0, p.x - B.x1), dz = JsMath.max(B.z0 - p.z, 0, p.z - B.z1); return JsMath.hypot(dx, dz);
         }
 
-        public static bool locBlocked(XZ p, XZ q)
+        public static bool locBlocked(VrPt p, VrPt q)
         {
             var S = HB.solids;
-            if (S != null) for (int i = 0; i < S.Count; i++) { var r = S[i]; if (q.x > r.x0 - .2 && q.x < r.x1 + .2 && q.z > r.z0 - .2 && q.z < r.z1 + .2) return true; }
-            var HL = STN.house != null ? HOUSES.concat(new[] { STN.house }) : HOUSES;
+            if (S != null) for (int i = 0; i < S.Count; i++) { var r = S[i]; if (q.x > r.num("x0") - .2 && q.x < r.num("x1") + .2 && q.z > r.num("z0") - .2 && q.z < r.num("z1") + .2) return true; }
+            var HL = new List<HbHouse>();
+            foreach (var hx in HOUSES) HL.Add((HbHouse)(object)hx);
+            if (STN.house != null) HL.Add((HbHouse)(object)STN.house);
             for (int i = 0; i < HL.Count; i++)
             {
                 var h = HL[i]; var B = h.box; if (B == null || h.kind == "light" && h.dr == null) continue;
@@ -94,32 +96,32 @@ namespace Zephyr.BR2.Game
         /* 2026-11-15 19:24 (tulajdonos a szemüvegből: „nem oda lép, ahova mutatok”): VR-ben a FEJED nincs feltétlenül a játéktér közepén (a szoba egy másik
            pontján állsz, vagy a fordulás után elmozdult) – eddig a játéktér KÖZEPE ugrott a célra, te pedig mellé érkeztél. Most a fejed kerül pontosan a célkörre,
            és a falak, a padló, a tantermek is a fejed helyét nézik. */
-        public static XZ locHeadOff()
+        public static VrPt locHeadOff()
         {
-            try { if (T.inVR /* && T.headPos */) { var h = T.headPos(); if (h != null && isFinite(h.x) && isFinite(h.z)) return new XZ { x = h.x, z = h.z }; } } catch (Exception) { }
-            return new XZ { x = 0, z = 0 };
+            try { if (T.inVR /* && T.headPos */) { var h = T.headPos(); if (h != null && isFinite(h.x) && isFinite(h.z)) return new VrPt { x = h.x, z = h.z }; } } catch (Exception) { }
+            return new VrPt { x = 0, z = 0 };
         }
 
-        public static XZ locP() { var p = HB.pos ?? new XZ { x = 0, z = 0 }; var o = locHeadOff(); return new XZ { x = p.x + o.x, z = p.z + o.z }; }
+        public static VrPt locP() { var p = HB.pos ?? new VrPt { x = 0, z = 0 }; var o = locHeadOff(); return new VrPt { x = p.x + o.x, z = p.z + o.z }; }
 
-        public static void locJump(double x, double z) { var o = locHeadOff(); HB.pos = new XZ { x = x - o.x, z = z - o.z }; }
+        public static void locJump(double x, double z) { var o = locHeadOff(); HB.pos = new VrPt { x = x - o.x, z = z - o.z }; }
 
         public static bool locMove(double dx, double dz)
         {
-            var o = locHeadOff(); var b = HB.pos ?? new XZ { x = 0, z = 0 }; var p = new XZ { x = b.x + o.x, z = b.z + o.z };
-            Func<XZ, bool> ok = (qq) => locFloor(qq.x, qq.z) != null && !locBlocked(p, qq);
-            var q = new XZ { x = p.x + dx, z = p.z + dz };
-            if (!ok(q)) { var qa = new XZ { x = p.x + dx, z = p.z }; var qb = new XZ { x = p.x, z = p.z + dz }; if (JsMath.abs(dx) > 1e-4 && ok(qa)) q = qa; else if (JsMath.abs(dz) > 1e-4 && ok(qb)) q = qb; else return false; }
-            HB.pos = new XZ { x = q.x - o.x, z = q.z - o.z }; return true;
+            var o = locHeadOff(); var b = HB.pos ?? new VrPt { x = 0, z = 0 }; var p = new VrPt { x = b.x + o.x, z = b.z + o.z };
+            Func<VrPt, bool> ok = (qq) => locFloor(qq.x, qq.z) != null && !locBlocked(p, qq);
+            var q = new VrPt { x = p.x + dx, z = p.z + dz };
+            if (!ok(q)) { var qa = new VrPt { x = p.x + dx, z = p.z }; var qb = new VrPt { x = p.x, z = p.z + dz }; if (JsMath.abs(dx) > 1e-4 && ok(qa)) q = qa; else if (JsMath.abs(dz) > 1e-4 && ok(qb)) q = qb; else return false; }
+            HB.pos = new VrPt { x = q.x - o.x, z = q.z - o.z }; return true;
         }
 
         /* ---------------------------------------------------------------- fordulás a FEJED körül (nem a játéktér közepe körül) */
         public static void locTurn(double a, bool smooth = false)
         {
-            if (a == 0 || isNaN(a)) return; XZ v = null;
-            try { if (T.inVR && T.rig != null /* && T.headPos */) { var h = T.headPos(); var rp = T.rig.object3D.position; if (h != null) v = new XZ { x = h.x - rp.x, z = h.z - rp.z }; } } catch (Exception) { }
+            if (a == 0 || isNaN(a)) return; VrPt v = null;
+            try { if (T.inVR && T.rig != null /* && T.headPos */) { var h = T.headPos(); var rp = T.rig.object3D.position; if (h != null) v = new VrPt { x = h.x - rp.x, z = h.z - rp.z }; } } catch (Exception) { }
             if (smooth) { try { T.rig.object3D.rotation.y += a; } catch (Exception) { } } else hbTurn(a);   /* folyamatos fordulásnál nincs kattanó hang minden képkockán */
-            if (v != null && HB.pos != null) { double c = JsMath.cos(a), s = JsMath.sin(a), nx = v.x * c + v.z * s, nz = -v.x * s + v.z * c; HB.pos = new XZ { x = HB.pos.x + v.x - nx, z = HB.pos.z + v.z - nz }; }
+            if (v != null && HB.pos != null) { double c = JsMath.cos(a), s = JsMath.sin(a), nx = v.x * c + v.z * s, nz = -v.x * s + v.z * c; HB.pos = new VrPt { x = HB.pos.x + v.x - nx, z = HB.pos.z + v.z - nz }; }
             if (!smooth) { locBlink(130); try { hapt(.25, 18); } catch (Exception) { } }
         }
 
@@ -433,7 +435,7 @@ namespace Zephyr.BR2.Game
             W._loc = new JsObj
             {
                 ["LOC"] = LOC, ["blink"] = (Action<double>)(ms => locBlink(ms)), ["move"] = (Func<double, double, bool>)((dx, dz) => locMove(dx, dz)),
-                ["floor"] = (Func<double, double, double?>)locFloor, ["blocked"] = (Func<XZ, XZ, bool>)locBlocked, ["turn"] = (Action<double, bool>)locTurn,
+                ["floor"] = (Func<double, double, double?>)locFloor, ["blocked"] = (Func<VrPt, VrPt, bool>)locBlocked, ["turn"] = (Action<double, bool>)locTurn,
                 ["cfg"] = (Func<JsObj>)locCfg, ["help"] = (Action<bool>)locHelp, ["aim"] = (Action<XrSource, string>)locAim, ["aimGo"] = (Action)locAimGo,
                 ["right"] = (Action<double, double, XrSource, double>)locRight
             };   /* tesztekhez */

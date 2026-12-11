@@ -11,7 +11,7 @@ namespace Zephyr.BR2.Three
     /// Dinamikus JS-objektum ({ … } tetszőleges kulcsokkal, userData). Nem létező kulcs olvasása null-t ad (undefined).
     /// Objektum-literál: new JsObj { ["a"] = 1, ["b"] = "x" } vagy new JsObj { { "a", 1 } }.
     /// Kulcssorrend a JS szerint: előbb a tömbindex-szerű kulcsok növekvő sorrendben, utána a többi beszúrási sorrendben.
-    public sealed class JsObj : IEnumerable<KeyValuePair<string, object>>
+    public class JsObj : IEnumerable<KeyValuePair<string, object>>
     {
         private readonly Dictionary<string, object> _map = new Dictionary<string, object>();
         private readonly List<string> _order = new List<string>();

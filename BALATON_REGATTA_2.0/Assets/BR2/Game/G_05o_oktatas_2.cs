@@ -16,6 +16,9 @@ namespace Zephyr.BR2.Game
            A tanár emberi hangon beszél (előre felvett magyar hang, „hang/lecke/<ház>/<lecke>.mp3”), a szája mozog; mellette 1–2 tanuló a családból,
            ugyanolyan részletesen kidolgozva (kevesebb szereplő, de jó minőségben). A tábla és a könyv vászna közös – mindig csak abban a házban él, ahol vagy. */
         public static readonly SchState SCH = new SchState();
+        /* HB.seat a JS-ben a terem (Room), amelyben ülsz; a HbState-ben bool – a terem a HB.extra["seat"]-ben él, a bool jelző szinkronban marad */
+        static Room hbSeatR { get { return HB.extra.Get<Room>("seat"); } set { HB.extra["seat"] = value; HB.seat = value != null; } }
+        static Lesson lxL(LxLesson x) { return x == null ? null : new Lesson { d = x.d, s = x.s, say = x.say, t = x.t }; }
         public static readonly Dictionary<string, Room> ROOMS = new Dictionary<string, Room>();
         public static readonly RoomBufs RB = new RoomBufs();
         public static readonly Dictionary<string, string> SEC_C = new Dictionary<string, string> { { "Üdvözlés", "#e9c46a" }, { "A verseny szabályai", "#7cc6ff" }, { "Mentés", "#ff9a5a" }, { "Elsősegély", "#ff6b6b" }, { "Búcsú", "#7CFC9A" } };
@@ -33,12 +36,12 @@ namespace Zephyr.BR2.Game
 
         static void Load_05o_2() { /* ebben a darabban nincs fájlszintű végrehajtható utasítás */ }
 
-        public static void roomOut() { if (HB.seat != null) HB.seat = null; if (SCH.R != null) roomExit(SCH.R); }
+        public static void roomOut() { if (hbSeatR != null) hbSeatR = null; if (SCH.R != null) roomExit(SCH.R); }
         public static List<Lesson> roomLessons(string id)
         {
             if (id == "isk") return LESSONS.filter((q) => q.s != "Elsősegély");
-            if (id == "els") return new List<Lesson> { LX_ELS[0] }.concat(LESSONS.filter((q) => q.s == "Elsősegély"), new List<Lesson> { LX_ELS[1] });
-            return LX.get(id) ?? new List<Lesson>();
+            if (id == "els") return new List<Lesson> { lxL(LX_ELS[0]) }.concat(LESSONS.filter((q) => q.s == "Elsősegély"), new List<Lesson> { lxL(LX_ELS[1]) });
+            var lx = LX.get(id); return lx != null ? lx.map((q) => lxL(q)) : new List<Lesson>();
         }
         public static readonly Func<Room, int, double> roomDur = (R, i) => truthy(R.adur) && R.adurI == i ? R.adur + 1.4 : JsMath.max(10, ((i >= 0 && i < R.lessons.Count ? R.lessons[i] : null) ?? R.lessons[0]).say.Length / 13.5 + 3);
         public static THREE.Texture roomStaticTex(House h)
@@ -295,13 +298,13 @@ namespace Zephyr.BR2.Game
         /* ---- leülés / felállás ---- */
         public static void roomSit(Room R)
         {
-            if (!HB.walk) hbWalk(true); if (SCH.R != R) roomEnter(R); locJump(R.h.seat.x, R.h.seat.z); R.seatPos = new THREE.Vector3(HB.pos.x, 0, HB.pos.z); HB.seat = R; R.sitAt = W.t; try { faceYaw(R.yaw + JsMath.PI); } catch (Exception) { }
+            if (!HB.walk) hbWalk(true); if (SCH.R != R) roomEnter(R); locJump(R.h.seat.x, R.h.seat.z); R.seatPos = new THREE.Vector3(HB.pos.x, 0, HB.pos.z); hbSeatR = R; R.sitAt = W.t; try { faceYaw(R.yaw + JsMath.PI); } catch (Exception) { }
             if (!T.inVR) { try { var lc = T.cam.components.get("look-controls"); if (lc != null && lc.Get<THREE.Object3D>("pitchObject") != null) lc.Get<THREE.Object3D>("pitchObject").rotation.x = -.08; } catch (Exception) { } }
             try { uiSnd("success"); } catch (Exception) { } if (SCH.LB != null) { SCH.LB.destroy(); SCH.LB = null; } roomEnter(R); bookDraw(R); roomBar(); if (!R.playing && !(R.t > 0)) R.autoAt = JsMath.max(W.t + 1.6, or_(R.greetEnd, 0.0));
         }
         public static void roomStand()
         {
-            var R = HB.seat; HB.seat = null; if (R != null) R.autoAt = 0; if (SCH.BL != null) { SCH.BL.destroy(); SCH.BL = null; }
+            var R = hbSeatR; hbSeatR = null; if (R != null) R.autoAt = 0; if (SCH.BL != null) { SCH.BL.destroy(); SCH.BL = null; }
             if (R != null) { locJump(R.h.seat.x - JsMath.sin(R.yaw) * .9, R.h.seat.z - JsMath.cos(R.yaw) * .9); }
             if (SCH.R != null && !T.inVR) { var B = roomLB(SCH.R); B.show(true); roomDock(B); }
         }
@@ -309,30 +312,30 @@ namespace Zephyr.BR2.Game
         public static void roomBar()
         {
             if (T.inVR) return; if (SCH.BL != null && UIB.list.indexOf(SCH.BL) >= 0) return;
-            SCH.BL = uiBoard(new UiBoardOpts { w = 1500, h = 150, mw = 1.15, dist = 1.05, y = -.5, fps = 3, draw = (B, g) => {
+            SCH.BL = uiBoard(new BoardOpts { w = 1500, h = 150, mw = 1.15, dist = 1.05, y = -.5, fps = 3, draw = (B, g) => {
                 var R = SCH.R; if (R == null) return; g.fillStyle = "rgba(8,26,48,.9)"; uiRR(g, 0, 0, 1500, 150, 26); g.fill();
-                B.btn(16, 22, 470, 106, "📖 Lenézek a könyvre", () => { try { var lc = T.cam.components.get("look-controls"); var po = lc.Get<THREE.Object3D>("pitchObject"); po.rotation.x = po.rotation.x < -.4 ? -.08 : -.72; } catch (Exception) { } }, new UiBtnOpts { fs = 30 });
-                B.btn(500, 22, 340, 106, R.playing ? "⏸ Szünet" : "▶ Indítás", () => { if (!R.playing && R.t == 0 && !R.done.get(R.i)) { R.mode = "all"; roomGo(R, R.i, true); } else roomPause(R); B.dirty = 1; }, new UiBtnOpts { fs = 30 });
-                B.btn(854, 22, 300, 106, "Következő ▶", () => { roomGo(R, R.i + 1, true); B.dirty = 1; }, new UiBtnOpts { fs = 28, off = R.i >= R.lessons.Count - 1 }); B.btn(1168, 22, 316, 106, "🧍 Felállok", () => roomStand(), new UiBtnOpts { fs = 30 });
+                B.btn(16, 22, 470, 106, "📖 Lenézek a könyvre", () => { try { var lc = T.cam.components.get("look-controls"); var po = lc.Get<THREE.Object3D>("pitchObject"); po.rotation.x = po.rotation.x < -.4 ? -.08 : -.72; } catch (Exception) { } }, new BtnStyle { fs = 30 });
+                B.btn(500, 22, 340, 106, R.playing ? "⏸ Szünet" : "▶ Indítás", () => { if (!R.playing && R.t == 0 && !R.done.get(R.i)) { R.mode = "all"; roomGo(R, R.i, true); } else roomPause(R); B.dirty = 1; }, new BtnStyle { fs = 30 });
+                B.btn(854, 22, 300, 106, "Következő ▶", () => { roomGo(R, R.i + 1, true); B.dirty = 1; }, new BtnStyle { fs = 28, off = R.i >= R.lessons.Count - 1 }); B.btn(1168, 22, 316, 106, "🧍 Felállok", () => roomStand(), new BtnStyle { fs = 30 });
             } });
             SCH.BL.show(true); roomDock(SCH.BL); setTimeout(() => roomDock(SCH.BL), 60);
         }
         /* állva a házban: a vezérlő tábla (felirat + gombok), mint eddig – és a „Leülök” gomb */
         /* állva a házban (csak 2D-ben): keskeny sáv alul – VR-ben semmi nem lebeg előtted, minden a tenyérmenüben */
-        public static UiBoard roomLB(Room R)
+        public static Board roomLB(Room R)
         {
             if (SCH.LB != null && UIB.list.indexOf(SCH.LB) >= 0) return SCH.LB;
-            SCH.LB = uiBoard(new UiBoardOpts { w = 1500, h = 150, mw = 1.15, dist = 1.05, y = -.5, fps = 3, draw = (B, g) => {
+            SCH.LB = uiBoard(new BoardOpts { w = 1500, h = 150, mw = 1.15, dist = 1.05, y = -.5, fps = 3, draw = (B, g) => {
                 g.fillStyle = "rgba(8,26,48,.9)"; uiRR(g, 0, 0, 1500, 150, 26); g.fill(); g.strokeStyle = R.h.col; g.lineWidth = 5; uiRR(g, 3, 3, 1494, 144, 24); g.stroke();
-                B.btn(16, 22, 420, 106, "🪑 Leülök", () => roomSit(R), new UiBtnOpts { gold = true, fs = 32 });
-                B.btn(450, 22, 400, 106, R.playing ? "⏸ Szünet" : "▶ Teljes anyag", () => { if (R.playing || R.t > 0) roomPause(R); else { R.mode = "all"; roomGo(R, 0, true); } B.dirty = 1; }, new UiBtnOpts { fs = 30 });
-                B.btn(864, 22, 140, 106, SCH.voice ? "🔊" : "🔇", () => { SCH.voice = !SCH.voice; if (!SCH.voice) roomHush(); B.dirty = 1; }, new UiBtnOpts { fs = 34 });
-                if (R.h.id == "isk") B.btn(1018, 22, 230, 106, "🎓 Pálya ▶", () => schoolLeave(true), new UiBtnOpts { fs = 28 });
-                B.btn(R.h.id == "isk" ? 1262 : 1018, 22, R.h.id == "isk" ? 222 : 466, 106, "🚪 Ki", () => schoolLeave(false), new UiBtnOpts { fs = 30 });
+                B.btn(16, 22, 420, 106, "🪑 Leülök", () => roomSit(R), new BtnStyle { gold = true, fs = 32 });
+                B.btn(450, 22, 400, 106, R.playing ? "⏸ Szünet" : "▶ Teljes anyag", () => { if (R.playing || R.t > 0) roomPause(R); else { R.mode = "all"; roomGo(R, 0, true); } B.dirty = 1; }, new BtnStyle { fs = 30 });
+                B.btn(864, 22, 140, 106, SCH.voice ? "🔊" : "🔇", () => { SCH.voice = !SCH.voice; if (!SCH.voice) roomHush(); B.dirty = 1; }, new BtnStyle { fs = 34 });
+                if (R.h.id == "isk") B.btn(1018, 22, 230, 106, "🎓 Pálya ▶", () => schoolLeave(true), new BtnStyle { fs = 28 });
+                B.btn(R.h.id == "isk" ? 1262 : 1018, 22, R.h.id == "isk" ? 222 : 466, 106, "🚪 Ki", () => schoolLeave(false), new BtnStyle { fs = 30 });
             } });
             return SCH.LB;
         }
-        public static void roomDock(UiBoard B)
+        public static void roomDock(Board B)
         {
             if (B != null && B.dom != null && B.dcv != null)
             { // BR2-TODO (2D felület)
@@ -341,7 +344,7 @@ namespace Zephyr.BR2.Game
         }
         public static void schoolLeave(bool toCourse)
         {
-            var R = SCH.R; roomHush(); if (R != null) R.playing = false; HB.seat = null; if (SCH.LB != null) { SCH.LB.destroy(); SCH.LB = null; } if (SCH.BL != null) { SCH.BL.destroy(); SCH.BL = null; }
+            var R = SCH.R; roomHush(); if (R != null) R.playing = false; hbSeatR = null; if (SCH.LB != null) { SCH.LB.destroy(); SCH.LB = null; } if (SCH.BL != null) { SCH.BL.destroy(); SCH.BL = null; }
             if (toCourse) { wzStartTut(); return; } var o = R != null ? R.h.@out : null; if (o != null) locJump(o.x, o.z); else locJump(1.6, 1.2);
             if (o != null) { try { faceYaw(JsMath.atan2(-(o.lx - o.x), -(o.lz - o.z))); } catch (Exception) { } }
         }
@@ -350,19 +353,20 @@ namespace Zephyr.BR2.Game
         public static void roomEnter(Room R)
         {
             if (SCH.R == R) return; if (SCH.R != null) roomExit(SCH.R); SCH.R = R; R.board.material.map = RB.tex; R.board.material.needsUpdate = true; R.book.material.map = RB.btex; R.book.material.needsUpdate = true; roomFigs(R, true); roomDraw(R); bookDraw(R);
-            if (HB.B != null) HB.B.show(false); if (HB.seat == null && !T.inVR) { var B = roomLB(R); B.show(true); roomDock(B); setTimeout(() => roomDock(B), 60); }
+            if (HB.B != null) HB.B.show(false); if (hbSeatR == null && !T.inVR) { var B = roomLB(R); B.show(true); roomDock(B); setTimeout(() => roomDock(B), 60); }
             if (!R.playing && W.t - (R.greetT ?? -99) > 45) { R.greetT = W.t; setTimeout(() => { if (SCH.R == R && !R.playing) roomGreet(R); }, 500); }
         }
         public static void roomExit(Room R)
         {
             roomHush(); R.playing = false; R.autoAt = 0; R.board.material.map = R.statT; R.board.material.needsUpdate = true; R.book.material.map = R.bookStat; R.book.material.needsUpdate = true; SCH.R = null;
-            if (SCH.LB != null) { SCH.LB.destroy(); SCH.LB = null; } if (SCH.BL != null) { SCH.BL.destroy(); SCH.BL = null; } HB.seat = null;
+            if (SCH.LB != null) { SCH.LB.destroy(); SCH.LB = null; } if (SCH.BL != null) { SCH.BL.destroy(); SCH.BL = null; } hbSeatR = null;
         }
         public static Room roomAt(THREE.Vector3 p) { foreach (var id in ROOMS.keys()) { var B = ROOMS[id].h.box; if (p.x > B.x0 && p.x < B.x1 && p.z > B.z0 && p.z < B.z1) return ROOMS[id]; } return null; }
         public static void schoolTick(double dt)
         {
-            if (!SCH.built) return; var p = locP() ?? HB.pos ?? new THREE.Vector3(0, 0, 0); var R = HB.walk ? roomAt(p) : null;   /* 2026-11-15: a FEJED helye számít (VR-ben a játéktér közepétől eltérhet) */
-            if (HB.seat != null && (JsMath.hypot(HB.pos.x - (HB.seat.seatPos != null ? HB.seat.seatPos.x : HB.seat.h.seat.x), HB.pos.z - (HB.seat.seatPos != null ? HB.seat.seatPos.z : HB.seat.h.seat.z)) > .05 || !HB.walk)) { HB.seat = null; if (SCH.BL != null) { SCH.BL.destroy(); SCH.BL = null; } if (R != null && R == SCH.R) { var B = roomLB(R); B.show(true); roomDock(B); } }
+            if (!SCH.built) return; var lp0 = locP(); var p = lp0 != null ? new THREE.Vector3(lp0.x, lp0.y, lp0.z) : (HB.pos != null ? new THREE.Vector3(HB.pos.x, HB.pos.y, HB.pos.z) : new THREE.Vector3(0, 0, 0)); var R = HB.walk ? roomAt(p) : null;   /* 2026-11-15: a FEJED helye számít (VR-ben a játéktér közepétől eltérhet) */
+            var SR = hbSeatR;
+            if (SR != null && (JsMath.hypot(HB.pos.x - (SR.seatPos != null ? SR.seatPos.x : SR.h.seat.x), HB.pos.z - (SR.seatPos != null ? SR.seatPos.z : SR.h.seat.z)) > .05 || !HB.walk)) { hbSeatR = null; if (SCH.BL != null) { SCH.BL.destroy(); SCH.BL = null; } if (R != null && R == SCH.R) { var B = roomLB(R); B.show(true); roomDock(B); } }
             if (R != SCH.R) { if (R != null) roomEnter(R); else if (SCH.R != null) roomExit(SCH.R); }
             /* háttérben, sorban (a legközelebbitől) előre felépítjük a szereplőket – félmásodpercenként egy házét –, és a shadereiket is lefordíttatjuk, így belépéskor nem akad */
             SCH.preT = SCH.preT + dt;
@@ -388,14 +392,14 @@ namespace Zephyr.BR2.Game
                     double tgt = ty + (Q.playing ? d2 * .3 : 0), r0 = Q.tch.root.rotation.y; double dd = tgt - r0; dd = JsMath.atan2(JsMath.sin(dd), JsMath.cos(dd)); Q.tch.root.rotation.y = r0 + dd * JsMath.min(1, dt * 2.5);
                 }
                 Q.studs.forEach((f) => {
-                    var c = f.c; if (SCH.R == Q && Q.tch != null) { var v = new THREE.Vector3(); Q.tch.root.getWorldPosition(v); v.y += 1.6; c.lookAt(v); } c.update(dt, W.t); figSit(f, or_(f.st.seatY, Q.h.id == "isk" ? .51 : .47));
+                    var c = f.c; if (SCH.R == Q && Q.tch != null) { var v = new THREE.Vector3(); Q.tch.root.getWorldPosition(v); v.y += 1.6; c.lookAt(v); } c.update(dt, W.t); figSit(f, Q.h.id == "isk" ? .51 : .47); // BR2-TODO: f.st.seatY – a HouseStud-ban nincs seatY (JS-ben sehol sem kap értéket, így az alapérték érvényes)
                     f.nx -= dt; if (f.nx <= 0) { f.nx = 5 + JsMath.random() * 7; if (SCH.R == Q && Q.playing) c.act(new[] { "bolint", "ir", "bolint", f.st.k == "gyerek" ? "integet" : "bolint" }[(int)(JsMath.random() * 4)]); }
                 });
             }
-            if (HB.signLbl != null) HB.signLbl.visible = SCH.R == null; foreach (var id in ROOMS.keys()) if (ROOMS[id].chairG != null) ROOMS[id].chairG.visible = HB.seat != ROOMS[id];
+            if (HB.signLbl != null) HB.signLbl.visible = SCH.R == null; foreach (var id in ROOMS.keys()) if (ROOMS[id].chairG != null) ROOMS[id].chairG.visible = hbSeatR != ROOMS[id];
             if (R != null && R.flip != null) { var f = R.flip; f.t += dt / .45; double k = kEase(JsMath.min(1, f.t)); f.m.rotation.z = f.dir > 0 ? -k * JsMath.PI : -(1 - k) * JsMath.PI; if (f.t >= 1) { f.m.parent.remove(f.m); f.m.geometry.dispose(); R.flip = null; } }
             if (R == null) return;
-            if (truthy(R.autoAt) && HB.seat == R && W.t > R.autoAt && !R.playing) { R.autoAt = 0; if (!(R.t > 0)) { R.mode = "all"; roomGo(R, 0, true); } }
+            if (truthy(R.autoAt) && hbSeatR == R && W.t > R.autoAt && !R.playing) { R.autoAt = 0; if (!(R.t > 0)) { R.mode = "all"; roomGo(R, 0, true); } }
             if (R.playing && !truthy(R.wait))
             {
                 R.t += dt;
@@ -410,7 +414,7 @@ namespace Zephyr.BR2.Game
         /// SCH – az iskola állapota (R: az aktuális terem; LB/BL: 2D-s sávok).
         public sealed class SchState
         {
-            public Room R; public bool voice = true; public bool built; public UiBoard LB, BL; public double preT;
+            public Room R; public bool voice = true; public bool built; public Board LB, BL; public double preT;
             public bool inside => R != null;
             public bool paused => R != null && !R.playing;
         }
