@@ -1706,6 +1706,8 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 - Mentve: GitHub (vendegkezeles ág, f179537) és a Mac GitHub-mappája (weboldal/uj/index.html felülírva).
 - A nagy, 511 fájlos nyilvános előnézet-gyűjtemény (claude.ai/artifact/WehAkHNWGr8toMUp1vQyPJ) ebben a munkamenetben NEM lett frissítve ezzel a változással – az előző munkamenetben használt összeállító szkript (elonezet.py) nem maradt meg erre a munkamenetre, és új nélkül kockázatos lenne kézzel másolni (az ottani index.html szerkezete eltér a nyers fájltól). Ha Balázs most szeretné élőben, a jobb oldali panelen megnézni a teljes oldalt ezzel a változással, szólnia kell – az újraépítés plusz munkát (és keretet) igényel.
 
+- Alap programforrások bővítve (2026-12-11 01:35, Balázs jóváhagyásával): +Balatonfüred, Tihany, Balatonszárszó (programturizmus.hu/telepules-<név>.html) → összesen 7 forrás (Zamárdi, Siófok, Balatonföldvár, Szántód, Balatonfüred, Tihany, Balatonszárszó). WebFetch-csel ellenőrizve: mind sima programlista, iCal/RSS/schema.org nincs rajtuk (a nyers HTML-t nem láttuk), friss tartalmuk van. Kihagyva: Balatonakarattya (1 saját esemény), Balatonlelle (a látott példány októberi, elavult). programok.php default_ev_feeds(), ág: vendegkezeles. Tesztek: 22/22.
+
 ### NYITOTT ÜGYEK (Balázs döntésére vár) – kiegészítés
 - Programajánló: élesítés előtt a „Próba” gombbal ki kell próbálni valódi forrásokat (programturizmus.hu Zamárdi/Siófok/Balatonföldvár/Szántód), mert ebben a munkamenetben a hálózat ezt nem engedte meg.
 - A nagy nyilvános előnézet-gyűjtemény frissítése (lásd fent) – kell-e most, vagy elég a következő munkamenetben, az összeállító eszköz újraírásával együtt?
