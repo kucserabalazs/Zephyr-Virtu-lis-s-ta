@@ -38,3 +38,54 @@
 - ÖSSZES KREDIT-KÖLTSÉG eddig: 43,84 USD (kredit maradék kb. 26,50 USD).
 - MÉG NINCS ELLENŐRIZVE: a réteg megvalósítása (Three/*.cs) Unity és SkiaSharp nélkül nem fordítható itt – ez a Mac-en, a Unity-ben derül ki.
 - KÖVETKEZŐ (Balázs döntése): Unity 6.6 projekt a Mac-en (URP, OpenXR + Meta, XR Hands, SkiaSharp), fordítás, hibajavítás, első indítás.
+
+## Unity-projekt (2026-12-11 02:38–03:07, Balázs: „kezd el”)
+- Helye: BALATONI_UDULES.hu/BALATON_REGATTA_2.0/unity (Unity 6.6 – 6000.6.9f1), a Unity Hubban hozzáadva és megnyitva.
+- Alap a régi projektből MÁSOLVA (a régihez nem nyúltunk): ProjectSettings, Assets/XR, Assets/Settings (URP), Assets/Plugins (Android), Packages/manifest.json (+ com.unity.xr.hands 1.9.0; collab-proxy és glTFast nélkül).
+- Csomagazonosító: com.kucserabalazs.balatonregatta2, név: „Balaton Regatta 2.0”, 2.0.0 – nem írja felül a régi játékot a szemüvegen.
+- SkiaSharp (rajzvászon): github.com/ammariqais/SkiaForUnity (MIT) – Assets/SkiaSharp (macOS + Android arm64 natív könyvtárak).
+- Híd: Assets/Editor/BR2/ZephyrBridge.cs (a régi másolata), Bridge/zb.sh, Bridge/hibak.sh (a Unity naplójából a fordítási hibák). Menük: BR2/1 Jelenet letrehozasa, BR2/2 Projekt beallitasa.
+- Kézzel pótolt rétegrészek: WebAudioTimeline.cs (Bus, Ev, ParamTimeline), WebAudioGraph.cs (AudioGraph, Fft); javítás: GetInstanceID (Unity 6.6-ban elavult), a dynamic típus helyett ArmRec.
+- EREDMÉNY: a Unity-ben 0 fordítási hiba (29 figyelmeztetés). Jelenet: Assets/Scenes/BR2.unity (XR Origin + fejkamera + BR2Main). Indítás: G.Boot() (Game/G_Boot.cs) – mind a 39 betöltés lefut, utána W.open("race").
+- ELSŐ INDÍTÁS (szerkesztőben, szemüveg nélkül): a kikötő építésekor hiba – a Balaton partvonala (HV_SHORE) a böngészőben külön adatfájlból jön, ez még nincs átmásolva; a képeket (TextureLoader) sem találja.
+- KÖVETKEZŐ: a webes játék külső adatainak és képeinek összeírása és átmásolása (StreamingAssets/BR2), utána újabb indítás, hibák sorban.
+- Mentés: GitHub balaton-regatta-2.0 ág 72c91e0; Mac: BR2_unity_projekt_2026-12-11_0306.tgz.
+
+## Első futó kép (2026-12-11 03:40–03:51, Balázs: „folytasd a munkát”)
+- Átmásolva: a webes játék képei, leckehangjai, adatfájljai (weboldal/vr-zephyr-games/img, kepek, hang – 282 fájl, 32 MB) → unity/Assets/StreamingAssets/BR2/.
+- Partvonal: HV_SHORE (06g-balaton-part.js, 683 pont) gépi úton → Game/G_HV_SHORE.cs, a G.Boot tölti be.
+- Rendszerszintű javítás: a játék osztályai (283 db) a JsObj-ból származnak, és a JsObj o["x"] hozzáférése a valódi C#-mezőt éri el (Three/JsObj.cs) – így a JS-ben dinamikusan kezelt objektumok (userData, Object.assign) ugyanazok az objektumok maradnak. A beállítás-osztályok (CanvasTexOpt, LabelOpt, BtnStyle, BoardOpts, HullState, BalMapOpt) kivételek.
+- További javítások: Dom querySelector nem talált elemre üres csonkot ad (2D-felület); (geometria, mátrix) párok a 05qa-ban (GeomPar, push-lapítás).
+- EREDMÉNY: a próbafutásban 0 futási hiba; a kikötő felépül (móló, lámpafüzér, világítótorony, mentőöv, hajók). Kép: BR2_elso_kep_kikoto_2026-12-11_0350.jpg.
+- LÁTHATÓ HIÁNYOK: a rajzvászonból készülő textúrák (deszka, víz, ég, feliratok) fehérek – a Canvas2D/SkiaSharp → textúra út ellenőrzendő; a víz egyszínű kék; fények.
+- Próbaeszköz: Bridge/proba.sh (fordítás + próbafutás + egyedi futási hibák).
+- Mentés: GitHub balaton-regatta-2.0 ág.
+
+## ÁTADÁS – 2026-12-11 08:58 (Balázs: „állítsuk meg a munkát, csináljál meg minden mentést”)
+### Miért állt meg
+- A heti keret 84%-on (kedden nullázódik); a maradék kell két új weboldalra (meglévő oldalak részeiből összerakva – később beszéljük meg). A Regatta kedd után folytatódik.
+
+### Hol tart a munka
+- Unity-projekt: BALATONI_UDULES.hu/BALATON_REGATTA_2.0/unity (Unity 6.6, 6000.6.9f1), a Unity Hubban „unity …/BALATON_REGATTA_2.0/unity” néven. Jelenet: Assets/Scenes/BR2.unity. Fordítás: 0 hiba.
+- Próbafutás (szerkesztőben): 0 futási hiba, a kikötő felépül (kép: BR2_elso_kep_kikoto_2026-12-11_0350.jpg).
+- NYITOTT HIBA – fehér felületek: a 08:52-es mérés (Assets/BR2/BR2Diag.cs, hívás: Bridge/zb.sh method "BR2Diag.Vaszon") szerint a rajzvászon → textúra út JÓ (piros vászon → piros textúra), de a jelenetben 0 renderelő anyagán van _BaseMap-textúra. Gyanú: a textúra nem kerül rá az anyagra (ThreeMaterial.Unity.cs SetTex / needsUpdate / EnsureUnity hívási pont), vagy a mérés a játék leállítása után futott – ELSŐ LÉPÉS: játék közben (proba.sh, utána azonnal method) újramérni.
+- Utána: víz (ShaderMaterial → URP shader), fények, égbolt; majd szemüveges próba (Android/Quest csomag – még nem készült).
+
+### Hogyan folytasd (pontosan)
+1. Unity megnyitása: Unity Hub → Projects → a felső „unity” sor (…/BALATON_REGATTA_2.0/unity). Ha „Enter Safe Mode?” jön: „Ignore”.
+2. Fordítás + próbafutás + hibalista: a Mac-munkakörnyezetből `bash Bridge/proba.sh <név> 50` (a BALATON_REGATTA_2.0 mappában). Csak fordítás: `bash Bridge/zb.sh refresh`. Leállítás: `bash Bridge/zb.sh stop`.
+3. A kódot a felhőben javítom (br2tools másolat), tgz-ben küldöm: Bridge/br2_frissites.tgz → kicsomagolás a unity/Assets/BR2 alá.
+4. Helyi fordítási próba Unity nélkül: br2check/fordit.sh (Roslyn + szerződés) – a felhőben, újra fel kell építeni (dotnet-sdk-8.0, szerz/ mappa a tools/szerzodes.md-ből).
+
+### Pénz / keret
+- API-kredit: 100 USD (Max), jóváírva 2026-12-07, LEJÁR 2026-12-31 11:47. Elköltve összesen 43,84 USD (átírás + összehangolás), maradék a Console szerint kb. 26,50 USD. Kulcs: BALATONI_UDULES.hu/claude-kulcs.txt. A kredit csak kódírásra (API) használható, a próbákra/javításokra nem.
+- Előfizetés: „Your subscription will be canceled on Dec 31, 2026” – Balázs meghosszabbítja.
+- Panaszlevél a hiányzó (okt. 31-i ciklus) 100 USD-ért: elküldve 2026-12-11 03:37, Conversation ID 215477252892276, a gépi ügyintéző emberhez továbbította. Válasz: claude.ai → Help → Get help → Messages. Levél: PANASZLEVEL_API_KREDIT_2026-12-11.md.
+
+### Mentések
+- Mac: ez a mappa; BR2_2026-12-11_0237.tgz (kód az összehangolás után), BR2_unity_projekt_2026-12-11_0306.tgz, BR2_teljes_mentes_2026-12-11_0858.tgz (unity/Assets/BR2 + Editor + Scenes + Packages + ProjectSettings + Bridge + tools + FOLYTATAS).
+- GitHub: kucserabalazs/Zephyr-Virtu-lis-s-ta, ág: balaton-regatta-2.0 (a fő ághoz nem nyúltunk).
+- A régi Unity-s Balaton Regatta (ZEPHYR_BALATON_REGATTA) érintetlen.
+
+### Folytatás vezényszava (Balázs döntése, 2026-12-11 08:56)
+„Folytatjuk: Balaton Regatta 2.0” – ezzel kezdődik az új beszélgetés; Claude ekkor ezt a FOLYTATAS.md-t olvassa el (a végéről, az „ÁTADÁS – 2026-12-11 08:58” résztől).
