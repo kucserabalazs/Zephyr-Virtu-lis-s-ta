@@ -208,7 +208,7 @@ namespace Zephyr.BR2.Game
                     double prev = pts[0][0];
                     foreach (var pt in pts) { double b = pt[0], e = pt[1]; double x = X(b); if (b < prev) x += w; g.lineTo(x, yOf(e)); prev = b; }
                     g.lineTo(X(pts[pts.Count - 1][0]) + (pts[pts.Count - 1][0] < pts[0][0] ? w : 0), h); g.closePath();
-                    g.fillStyle = fill; g.fill(); if (truthy(edge)) { g.strokeStyle = edge; g.lineWidth = 1; g.stroke(); }
+                    g.fillStyle = fill; g.fill(); if (Js.truthy(edge)) { g.strokeStyle = edge; g.lineWidth = 1; g.stroke(); }
                 }
                 Func<double, double, double> ns = (b, f) => JsMath.sin(b * f) * .5 + JsMath.sin(b * f * 2.7 + 1) * .25 + JsMath.sin(b * f * 6.1 + 2) * .12;
                 /* Badacsony és a tanúhegyek (Gulács, Szent György-hegy, Szigliget) – nagyon messze, kékes pára */
@@ -242,7 +242,7 @@ namespace Zephyr.BR2.Game
                 g.fillStyle = "rgba(236,232,220,.95)"; g.fillRect(ax - 9, ay - 6, 18, 8); g.fillRect(ax - 9, ay - 16, 4, 12); g.fillRect(ax + 5, ay - 16, 4, 12);
                 g.beginPath(); g.moveTo(ax - 10, ay - 16); g.lineTo(ax - 7, ay - 24); g.lineTo(ax - 4, ay - 16); g.moveTo(ax + 4, ay - 16); g.lineTo(ax + 7, ay - 24); g.lineTo(ax + 10, ay - 16); g.fillStyle = "rgba(170,90,70,.9)"; g.fill();
                 /* Balatonfüred és a parti települések: apró világos házfoltok */
-                for (int k = 0; k < 260; k++) { double b = 318 + rand() * 75, bb = b % 360; double y0 = yOf(.18 + rand() * .3); g.fillStyle = "rgba(" + str(220 + rand() * 30) + "," + str(215 + rand() * 30) + "," + str(200 + rand() * 30) + ",.55)"; g.fillRect(X(bb), y0, 2 + rand() * 3, 2); }
+                for (int k = 0; k < 260; k++) { double b = 318 + rand() * 75, bb = b % 360; double y0 = yOf(.18 + rand() * .3); g.fillStyle = "rgba(" + Js.str(220 + rand() * 30) + "," + Js.str(215 + rand() * 30) + "," + Js.str(200 + rand() * 30) + ",.55)"; g.fillRect(X(bb), y0, 2 + rand() * 3, 2); }
                 /* déli part: Zamárdi (közel, 1,5 km): fasor, házak, a strand nádasa */
                 var south = new List<double[]> { new double[] { 75, .05 } };
                 for (double b = 75; b <= 287; b += .2) { double e = .42 + .25 * JsMath.abs(ns(b, 1.7)) + .12 * JsMath.abs(ns(b, 5.3)); if (b < 95 || b > 270) e *= .55; e *= clamp((b - 75) / 9, .1, 1) * clamp((288 - b) / 9, .1, 1);   /* a két vége lágyan fut ki, nem „levágott sáv” */ south.push(new double[] { b, e }); }
@@ -283,10 +283,10 @@ namespace Zephyr.BR2.Game
 
         // ------------------------------------------------------------------ típusok
         /// FOTO_EG = { u, el, hor, zen }.
-        public sealed class FotoEg { public double u, el; public double[] hor, zen; }
+        public sealed class FotoEg : JsObj { public double u, el; public double[] hor, zen; }
         /// makePhotoSky eredménye ({ sun, ry, mesh }).
-        public sealed class PhotoSky { public THREE.Vector3 sun; public double ry; public THREE.Mesh mesh; }
+        public sealed class PhotoSky : JsObj { public THREE.Vector3 sun; public double ry; public THREE.Mesh mesh; }
         /// makeWater opt ({ rings, seg, rmax, sun }).
-        public sealed class WaterOpt { public double? rings, seg, rmax; public THREE.Vector3 sun; }
+        public sealed class WaterOpt : JsObj { public double? rings, seg, rmax; public THREE.Vector3 sun; }
     }
 }

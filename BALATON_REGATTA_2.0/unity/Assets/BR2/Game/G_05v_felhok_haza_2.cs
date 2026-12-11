@@ -79,7 +79,7 @@ namespace Zephyr.BR2.Game
                     if (b >= 4) { g.fillStyle = "rgba(255,255,255,.9)"; for (int k = 0; k < b; k++) { double xx = x + (k * 5.7 + b) % ww; g.beginPath(); g.ellipse(xx, wy + JsMath.sin(xx * 1.2 + b) * amp - .4, .8 + b * .08, .35, 0, 0, TAU); g.fill(); } }
                     if (hot) { g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = .25; for (int k = 0; k < (b - 6) * 14; k++) { double xx = x + (k * 3.3) % ww, yy = wy - ((k * .37) % 1) * (b - 7) * 2.6; g.beginPath(); g.moveTo(xx, yy); g.lineTo(xx + 1.6, yy - .1); g.stroke(); } }
                     g.restore();
-                    g.strokeStyle = hot ? "#ff6b5a" : "rgba(255,255,255,.3)"; g.lineWidth = hot ? .6 : .25; g.strokeRect(x, y, ww, h); kT(g, str(b), x + 3, y + 3, 3.4, hot ? "#ffb0a6" : "#fff", "left", 900); kT(g, KM[b], x + ww / 2, y + h + 3.2, 2.6, "#cfe3ff", "center", 800); kT(g, NM[b], x + ww / 2, y + h + 7.2, 2.4, hot ? "#ffb0a6" : "#fff", "center", 700);
+                    g.strokeStyle = hot ? "#ff6b5a" : "rgba(255,255,255,.3)"; g.lineWidth = hot ? .6 : .25; g.strokeRect(x, y, ww, h); kT(g, Js.str(b), x + 3, y + 3, 3.4, hot ? "#ffb0a6" : "#fff", "left", 900); kT(g, KM[b], x + ww / 2, y + h + 3.2, 2.6, "#cfe3ff", "center", 800); kT(g, NM[b], x + ww / 2, y + h + 7.2, 2.4, hot ? "#ffb0a6" : "#fff", "center", 700);
                 }
                 kT(g, "km/h", 298, H - 9, 2.4, "#cfe3ff", "right", 700);
             });
@@ -271,6 +271,6 @@ namespace Zephyr.BR2.Game
         static double _chDt;
 
         /// chGauge visszatérési értéke ({ g, face }).
-        public sealed class ChGaugeR { public THREE.Group g; public THREE.Mesh face; }
+        public sealed class ChGaugeR : JsObj { public THREE.Group g; public THREE.Mesh face; }
     }
 }

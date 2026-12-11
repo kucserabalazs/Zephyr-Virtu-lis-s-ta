@@ -36,7 +36,7 @@ namespace Zephyr.BR2.Game
                 {
                     double L = 150 + JsMath.round(JsMath.random() * 105), top = h - L;   /* a szál a vászon aljától (gyökér) top-ig tart */
                     double v = 150 + JsMath.round(JsMath.random() * 105);
-                    g.fillStyle = "rgb(" + str(v) + "," + str(v) + "," + str(v) + ")"; g.fillRect(x, top, 1, L);
+                    g.fillStyle = "rgb(" + Js.str(v) + "," + Js.str(v) + "," + Js.str(v) + ")"; g.fillRect(x, top, 1, L);
                     if (JsMath.random() < .35) { g.fillStyle = "rgba(255,255,255,.55)"; g.fillRect(x, top + JsMath.random() * L * .5, 1, 18 + JsMath.random() * 60); }   /* fényes szálak */
                 }
                 /* finom keresztirányú sötétedés (a tincs belseje) */
@@ -129,15 +129,15 @@ namespace Zephyr.BR2.Game
                 var gr = g.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, vrBuoyShade(col, -.3)); gr.addColorStop(.13, vrBuoyShade(col, -.1)); gr.addColorStop(.55, col); gr.addColorStop(1, vrBuoyShade(col, .08));
                 g.fillStyle = gr; g.fillRect(0, 0, w, h);
                 var al = g.createLinearGradient(0, h, 0, h * .84); al.addColorStop(0, "rgba(46,58,30,.7)"); al.addColorStop(.55, "rgba(70,78,40,.32)"); al.addColorStop(1, "rgba(70,78,40,0)"); g.fillStyle = al; g.fillRect(0, h * .84, w, h * .16);
-                for (var k = 0; k < 900; k++) { double y = h - JsMath.pow(JsMath.random(), 2.2) * h * .16; g.fillStyle = "rgba(" + str((int)(30 + JsMath.random() * 40)) + "," + str((int)(45 + JsMath.random() * 30)) + "," + str((int)(20 + JsMath.random() * 20)) + "," + str(JsMath.random() * .3) + ")"; g.fillRect(JsMath.random() * w, y, 2 + JsMath.random() * 5, 1 + JsMath.random() * 2); }
+                for (var k = 0; k < 900; k++) { double y = h - JsMath.pow(JsMath.random(), 2.2) * h * .16; g.fillStyle = "rgba(" + Js.str((int)(30 + JsMath.random() * 40)) + "," + Js.str((int)(45 + JsMath.random() * 30)) + "," + Js.str((int)(20 + JsMath.random() * 20)) + "," + Js.str(JsMath.random() * .3) + ")"; g.fillRect(JsMath.random() * w, y, 2 + JsMath.random() * 5, 1 + JsMath.random() * 2); }
                 /* PVC-gyűrődések: halvány vízszintes ívek a váll és a talp közelében */
-                for (var k = 0; k < 26; k++) { double y = JsMath.random() < .5 ? h * (.06 + JsMath.random() * .12) : h * (.18 + JsMath.random() * .1), x = JsMath.random() * w; g.strokeStyle = "rgba(255,255,255," + str(.05 + JsMath.random() * .07) + ")"; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 40, y - 6, x + 90 + JsMath.random() * 80, y + 2); g.stroke(); }
+                for (var k = 0; k < 26; k++) { double y = JsMath.random() < .5 ? h * (.06 + JsMath.random() * .12) : h * (.18 + JsMath.random() * .1), x = JsMath.random() * w; g.strokeStyle = "rgba(255,255,255," + Js.str(.05 + JsMath.random() * .07) + ")"; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 40, y - 6, x + 90 + JsMath.random() * 80, y + 2); g.stroke(); }
                 /* hegesztett függőleges varratok (8 panel) */
                 for (var k = 0; k < 8; k++) { double x = (k + .5) * w / 8; g.fillStyle = "rgba(0,0,0,.2)"; g.fillRect(x - 2, 0, 3, h); g.fillStyle = "rgba(255,255,255,.16)"; g.fillRect(x + 1, 0, 2, h); }
                 /* reklámcsík */
                 double b0 = h * (1 - .7), b1 = h * (1 - .56); g.fillStyle = "#f6f7f4"; g.fillRect(0, b0, w, b1 - b0); g.fillStyle = "#0b2f5e"; g.fillRect(0, b0, w, 6); g.fillRect(0, b1 - 6, w, 6);
-                g.fillStyle = "#0b2f5e"; g.font = "900 " + str(JsMath.round((b1 - b0) * .5)) + "px " + UIF; g.textAlign = "center"; g.textBaseline = "middle";
-                new List<double> { .25, .75 }.forEach((u) => { var s = "BALATON SAILING VR"; var fs = JsMath.round((b1 - b0) * .5); while (g.measureText(s).width > w * .44 && fs > 20) { fs -= 2; g.font = "900 " + str(fs) + "px " + UIF; } g.fillText(s, w * u, (b0 + b1) / 2 + 2); });
+                g.fillStyle = "#0b2f5e"; g.font = "900 " + Js.str(JsMath.round((b1 - b0) * .5)) + "px " + UIF; g.textAlign = "center"; g.textBaseline = "middle";
+                new List<double> { .25, .75 }.forEach((u) => { var s = "BALATON SAILING VR"; var fs = JsMath.round((b1 - b0) * .5); while (g.measureText(s).width > w * .44 && fs > 20) { fs -= 2; g.font = "900 " + Js.str(fs) + "px " + UIF; } g.fillText(s, w * u, (b0 + b1) / 2 + 2); });
                 /* szám / felirat háromszor körben */
                 double cy = h * (1 - .36);
                 new List<double> { 1.0 / 6, 3.0 / 6, 5.0 / 6 }.forEach((u) =>
@@ -146,14 +146,14 @@ namespace Zephyr.BR2.Game
                     if (new RegExp("^\\d+$").test(label))
                     {
                         double r = h * .135; g.fillStyle = "#ffffff"; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.fill(); g.lineWidth = ring == "#0b2f5e" ? 7 : 14; g.strokeStyle = ring; g.stroke();
-                        g.fillStyle = "#0b2f5e"; g.font = "900 " + str(JsMath.round(r * 1.45)) + "px " + UIF; g.fillText(label, cx, cy + r * .06);
+                        g.fillStyle = "#0b2f5e"; g.font = "900 " + Js.str(JsMath.round(r * 1.45)) + "px " + UIF; g.fillText(label, cx, cy + r * .06);
                     }
                     else
                     {
                         double rw = w * .2, rh = h * .2; g.fillStyle = "#ffffff"; g.beginPath();
                         g.roundRect(cx - rw / 2, cy - rh / 2, rw, rh, 22);   /* (a JS-ben: roundRect ? roundRect : rect – a rétegben mindig van roundRect) */
                         g.fill(); g.lineWidth = 6; g.strokeStyle = "#0b2f5e"; g.stroke();
-                        g.fillStyle = "#0b2f5e"; var fs = JsMath.round(rh * .62); g.font = "900 " + str(fs) + "px " + UIF; while (g.measureText(label).width > rw * .86 && fs > 20) { fs -= 2; g.font = "900 " + str(fs) + "px " + UIF; } g.fillText(label, cx, cy + 3);
+                        g.fillStyle = "#0b2f5e"; var fs = JsMath.round(rh * .62); g.font = "900 " + Js.str(fs) + "px " + UIF; while (g.measureText(label).width > rw * .86 && fs > 20) { fs -= 2; g.font = "900 " + Js.str(fs) + "px " + UIF; } g.fillText(label, cx, cy + 3);
                     }
                 });
             });
@@ -171,12 +171,12 @@ namespace Zephyr.BR2.Game
                 for (var k = 0; k < 1400; k++)
                 {
                     double a = JsMath.random() * TAU, rr = R0 * (1 + JsMath.pow(JsMath.random(), 1.6) * .75), x = cx + JsMath.cos(a) * rr, y = cy + JsMath.sin(a) * rr * .92, s = 1 + JsMath.random() * 3;
-                    g.fillStyle = "rgba(255,255,255," + str((.25 + JsMath.random() * .5) * (1 - (rr - R0) / (R0 * .8))) + ")"; g.beginPath(); g.arc(x, y, s, 0, TAU); g.fill();
+                    g.fillStyle = "rgba(255,255,255," + Js.str((.25 + JsMath.random() * .5) * (1 - (rr - R0) / (R0 * .8))) + ")"; g.beginPath(); g.arc(x, y, s, 0, TAU); g.fill();
                 }
                 for (var k = 0; k < 1500; k++)
                 {
                     double v = JsMath.random(), sd = JsMath.random() < .5 ? -1 : 1, spread = R0 * (.75 + v * 1.3), x = cx + sd * spread * (.6 + JsMath.random() * .5) * (1 - v * .2), y = cy + R0 * .6 + v * (h - cy - R0 * .6) * .95;
-                    g.fillStyle = "rgba(255,255,255," + str((.18 + JsMath.random() * .4) * JsMath.pow(1 - v, 1.4)) + ")"; g.fillRect(x, y, 1 + JsMath.random() * 3, 2 + JsMath.random() * 6);
+                    g.fillStyle = "rgba(255,255,255," + Js.str((.18 + JsMath.random() * .4) * JsMath.pow(1 - v, 1.4)) + ")"; g.fillRect(x, y, 1 + JsMath.random() * 3, 2 + JsMath.random() * 6);
                 }
             });
             TEXC[key] = tex;
@@ -187,7 +187,7 @@ namespace Zephyr.BR2.Game
         public static THREE.Group vrRaceBuoy(string kind, double num, double H, JsObj opt)
         {
             opt = opt ?? new JsObj(); H = or_(H, 2.4);
-            string col = kind == "last" || kind == "fin" ? "#ffcb1f" : kind == "gate" ? "#e9f23a" : "#ff6f0f", label = kind == "pin" ? "RAJT" : kind == "fin" ? "CÉL" : kind == "gate" ? "KAPU" : str(or_(num, 1.0)), ring = opt.truthy("stb") ? "#1f9e4a" : "#0b2f5e", fcol = opt.truthy("stb") || kind == "gate" ? "#1fa34a" : col;
+            string col = kind == "last" || kind == "fin" ? "#ffcb1f" : kind == "gate" ? "#e9f23a" : "#ff6f0f", label = kind == "pin" ? "RAJT" : kind == "fin" ? "CÉL" : kind == "gate" ? "KAPU" : Js.str(or_(num, 1.0)), ring = opt.truthy("stb") ? "#1f9e4a" : "#0b2f5e", fcol = opt.truthy("stb") || kind == "gate" ? "#1fa34a" : col;
             var g = new THREE.Group(); var I = new THREE.Matrix4(); double R = .8;
             /* test: felfújt henger, kissé domború oldalfallal és kerek vállal */
             var prof = new List<double[]> { new[] { 0, -.42 }, new[] { .52, -.42 }, new[] { .72, -.33 }, new[] { .79, -.12 }, new[] { .806, H * .18 }, new[] { .812, H * .5 }, new[] { .804, H * .76 }, new[] { .77, H * .88 }, new[] { .66, H * .965 }, new[] { .46, H * 1.02 }, new[] { .2, H * 1.045 }, new[] { 0, H * 1.05 } }.map(ry => new THREE.Vector2(ry[0], ry[1]));
@@ -259,9 +259,9 @@ namespace Zephyr.BR2.Game
         {
             P = P ?? HM_HEAVY; double fx = JsMath.sin(b), fz = -JsMath.cos(b), rx = JsMath.cos(b), rz = JsMath.sin(b);
             double s0 = 0, su = 0, sv = 0, uu = 0, vv = 0;
-            if (truthy(RW.waves)) for (var i = 0; i < 5; i++) { double u = ((double)i / 4 - .5) * L; for (var j = 0; j < 3; j++) { double v = (j - 1) * .5 * B, hw = rwHeight(x + fx * u + rx * v, z + fz * u + rz * v); s0 += hw; su += u * hw; sv += v * hw; uu += u * u; vv += v * v; } }
+            if (Js.truthy(RW.waves)) for (var i = 0; i < 5; i++) { double u = ((double)i / 4 - .5) * L; for (var j = 0; j < 3; j++) { double v = (j - 1) * .5 * B, hw = rwHeight(x + fx * u + rx * v, z + fz * u + rz * v); s0 += hw; su += u * hw; sv += v * hw; uu += u * u; vv += v * v; } }
             // BR2-TODO: a JS-ben a belső változó neve „h” – C#-ban ütközne a lenti h-val, ezért „hw”.
-            double T0 = truthy(uu) ? s0 / 15 : 0, tp = truthy(uu) ? JsMath.atan(su / uu) * P.kp : 0, tr = truthy(vv) ? JsMath.atan(sv / vv) * P.kr : 0;
+            double T0 = Js.truthy(uu) ? s0 / 15 : 0, tp = Js.truthy(uu) ? JsMath.atan(su / uu) * P.kp : 0, tr = Js.truthy(vv) ? JsMath.atan(sv / vv) * P.kr : 0;
             if (st.y == null || dt > .5 || !(dt >= 0)) { st.y = new[] { T0, tp, tr }; st.v = new double[] { 0, 0, 0 }; return st.y; }
             double[] tg = { T0, tp, tr }, T = { P.th, P.tp, P.tr }, Z = { P.zh, P.zp, P.zr }; double n = JsMath.max(1, JsMath.ceil(dt / .02)), h = dt / n;
             for (var k = 0; k < 3; k++) { double w = TAU / T[k]; for (var q = 0; q < n; q++) { st.v[k] += (w * w * (tg[k] - st.y[k]) - 2 * Z[k] * w * st.v[k]) * h; st.y[k] += st.v[k] * h; } }
@@ -293,7 +293,7 @@ namespace Zephyr.BR2.Game
 
         public static void rwFloatTick(double dt)
         {
-            var S = VRR; if (!truthy(RW.waves)) return; double t = W.t; bool night = NGT != null && NGT.on;
+            var S = VRR; if (!Js.truthy(RW.waves)) return; double t = W.t; bool night = NGT != null && NGT.on;
             Action<THREE.Object3D> buoy = (g) =>
             {
                 if (g == null || g.visible == false) return; var Bu = g.userData["buoy"] as VrBuoy; double sc = or_(g.scale.x, 1.0);
@@ -337,7 +337,7 @@ namespace Zephyr.BR2.Game
 
         // ------------------------------------------------------------------ típusok
         /// vrHairBuild eredménye (JS: { ch, hg, tick }).
-        public sealed class VrHair
+        public sealed class VrHair : JsObj
         {
             public List<VrHairStrand> ch;
             public THREE.Object3D hg;
@@ -346,7 +346,7 @@ namespace Zephyr.BR2.Game
         }
 
         /// Egy tincs (H.ch eleme).
-        public sealed class VrHairStrand
+        public sealed class VrHairStrand : JsObj
         {
             public THREE.Mesh m;
             public THREE.BufferGeometry g;
@@ -358,7 +358,7 @@ namespace Zephyr.BR2.Game
         }
 
         /// g.userData.buoy.
-        public sealed class VrBuoy
+        public sealed class VrBuoy : JsObj
         {
             public THREE.Mesh flag, wash, lamp;
             public THREE.BufferGeometry fg;
@@ -368,7 +368,7 @@ namespace Zephyr.BR2.Game
         }
 
         /// HM_* paraméterek.
-        public sealed class HullP
+        public sealed class HullP : JsObj
         {
             public double th, zh, tp, zp, tr, zr, kp, kr;
         }

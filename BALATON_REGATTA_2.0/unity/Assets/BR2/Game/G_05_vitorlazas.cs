@@ -168,7 +168,7 @@ namespace Zephyr.BR2.Game
             g.fillStyle = "#06090d"; g.fillRect(0, 0, w, h);
             Action<double, string, string, string> cell = (x, lbl, val, unit) => { g.fillStyle = "#7fd3ff"; g.font = "600 26px system-ui"; g.textAlign = "left"; g.fillText(lbl, x + 14, 40); g.fillStyle = "#e9f6ff"; g.font = "800 92px system-ui"; g.fillText(val, x + 10, 150); g.fillStyle = "#7fd3ff"; g.font = "600 26px system-ui"; g.fillText(unit, x + 14, 200); };
             cell(0, "SEBESSÉG", (SAIL.v / KN).toFixed(1), "csomó");
-            cell(256, "SZÉL", str(JsMath.round(SAIL.awa)) + "°", (SAIL.aws / KN).toFixed(0) + " csomó");
+            cell(256, "SZÉL", Js.str(JsMath.round(SAIL.awa)) + "°", (SAIL.aws / KN).toFixed(0) + " csomó");
             g.strokeStyle = "#1c2a36"; g.lineWidth = 3; g.beginPath(); g.moveTo(256, 18); g.lineTo(256, 238); g.stroke();
             t.needsUpdate = true;
         }
@@ -259,7 +259,7 @@ namespace Zephyr.BR2.Game
         static void Load_05() { }
 
         // ------------------------------------------------------------------ típusok
-        public sealed class SailState
+        public sealed class SailState : JsObj
         {
             public THREE.Object3D far, env, water, boat;
             public Wake wake;
@@ -273,7 +273,7 @@ namespace Zephyr.BR2.Game
             public object lights;
         }
 
-        public sealed class SailOther
+        public sealed class SailOther : JsObj
         {
             public THREE.Object3D g;
             public double x, z, b, v, ph;
@@ -281,19 +281,19 @@ namespace Zephyr.BR2.Game
             public Wake wk;
         }
 
-        public sealed class Ferry
+        public sealed class Ferry : JsObj
         {
             public THREE.Group g;
             public Action<double> tick;
         }
 
-        public sealed class Gulls
+        public sealed class Gulls : JsObj
         {
             public THREE.Group group;
             public Action<double, double, double> tick;
         }
 
-        public sealed class Gull
+        public sealed class Gull : JsObj
         {
             public THREE.Group b, wl, wr;
             public double r, h, sp, a, ph, cx, cz;

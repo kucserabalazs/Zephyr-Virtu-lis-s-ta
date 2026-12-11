@@ -34,10 +34,10 @@ namespace Zephyr.BR2.Game
         public static bool vrIsNight(double lvl)
         {
             if (lvl == 201 || lvl == 202) return new RegExp("dusk|night").test(KEK_ST[KEK.on ? KEK.si : 0].tod);
-            if (vrIsNew(lvl)) return truthy(VR_NEW[(int)lvl].night);   /* 2026-11-15: az új pályák napszaka rögzített */ // (typeof vrIsNew === "function" C#-ban mindig igaz)
-            if (VRR.nightForce != null) return truthy(VRR.nightForce);
-            if (truthy(VRR.todMix)) return ((uint)(ulong)((long)or_(lvl, 0) * 2654435761L)) % 3 == 1;   /* 22:48: vegyes napszak – futamonként változik */
-            if (VRR.net != null && VRR.net.night != null) return truthy(VRR.net.night);
+            if (vrIsNew(lvl)) return Js.truthy(VR_NEW[(int)lvl].night);   /* 2026-11-15: az új pályák napszaka rögzített */ // (typeof vrIsNew === "function" C#-ban mindig igaz)
+            if (VRR.nightForce != null) return Js.truthy(VRR.nightForce);
+            if (Js.truthy(VRR.todMix)) return ((uint)(ulong)((long)or_(lvl, 0) * 2654435761L)) % 3 == 1;   /* 22:48: vegyes napszak – futamonként változik */
+            if (VRR.net != null && VRR.net.night != null) return Js.truthy(VRR.net.night);
             var p = vrNightPref(); return p == "ej" ? true : p == "nap" ? false : lvl != 0 && !isNaN(lvl) && lvl % 3 == 0;
         }
 
@@ -149,7 +149,7 @@ namespace Zephyr.BR2.Game
                    messziről is jól látható, éles pont. (A saját hajón nincs látható égő – ott csak a fényük világít.) */
                 if (kind == "big")
                 {
-                    var hs = truthy(HULL) ? hullShape(.9) : null; double zb = hs != null ? hs.z : bb.max.z - .25, yd = hs != null ? hs.sheer + .12 : 1.6, xs = hs != null ? hs.hb + .06 : .5, zs = bb.min.z + .05, ys = truthy(HULL) ? hullShape(.03).sheer + .35 : 1;
+                    var hs = Js.truthy(HULL) ? hullShape(.9) : null; double zb = hs != null ? hs.z : bb.max.z - .25, yd = hs != null ? hs.sheer + .12 : 1.6, xs = hs != null ? hs.hb + .06 : .5, zs = bb.min.z + .05, ys = Js.truthy(HULL) ? hullShape(.03).sheer + .35 : 1;
                     put("#2aff5a", -xs, yd, zb, new double[] { 0, 112.5 }, .8); put("#ff2a1a", xs, yd, zb, new double[] { -112.5, 0 }, .8); put("#fff6e0", 0, ys, zs, "stern", .75);
                     /* vitorlával haladó hajó: oldalfények + farfény; ÁRBOCFÉNY (fehér topfény) NINCS – az csak gépi hajtásnál kötelező (Hajózási Szabályzat 3.12; COLREG 25) */
                 }
@@ -169,7 +169,7 @@ namespace Zephyr.BR2.Game
                 else if (kind == "gate") put("#ffffff", 0, bb.max.y + .35, 0, "flw", 1.1);
                 NGT.nav.push(new NgtNav { g = g, body = body, L = L, kind = kind, owner = owner, ownerOut = ownerOut });
             }
-            S.riv.forEach((r) => addNav(r.g, S.cls.id == "zephyr" ? "big" : "small", r, () => truthy(r["out"])));
+            S.riv.forEach((r) => addNav(r.g, S.cls.id == "zephyr" ? "big" : "small", r, () => Js.truthy(r["out"])));
             if (S.spect != null) foreach (var q in S.spect) addNav(q.g, "anchor", q, null); if (S.cb != null) addNav(S.cb, "anchor", S.cb, null);
             NGT.marksDone = false;
             /* a Zephyr kokpitjában vörös éjszakai fedélzeti világítás (nem vakítja el a kormányost) */
@@ -177,11 +177,11 @@ namespace Zephyr.BR2.Game
             {
                 THREE.Object3D own = S.pb != null ? S.pb : S.boat; var b0 = own.userData.Get<THREE.Object3D>("body") ?? own; var bb = hb(b0); double zb = bb.max.z - .25;
                 double pbDeck = S.pb != null && S.pb.userData.truthy("deckY") ? S.pb.userData.num("deckY") : .3;
-                double yd = S.pb != null ? pbDeck + .25 : (truthy(HULL) ? hullShape(.97).sheer + .55 : 1.6); NGT.sideL = new List<object>();
+                double yd = S.pb != null ? pbDeck + .25 : (Js.truthy(HULL) ? hullShape(.97).sheer + .55 : 1.6); NGT.sideL = new List<object>();
                 foreach (var (sd, c) in new (double, string)[] { (-1, "#2aff5a"), (1, "#ff2a1a") })
                 {
                     var l = new THREE.PointLight(c, 0, S.pb != null ? 4 : 9, 1.4); /* 19:23 (tulajdonos): a fények a hajó orrának bal és jobb oldalán, a perem magasságában; az égők nem látszanak, csak a fényük */
-                    if (S.pb != null) l.position.set(sd * .2, pbDeck + .02, zb - .35); else if (truthy(HULL)) { var hs = hullShape(.9); l.position.set(sd * (hs.hb + .03), hs.sheer + .06, hs.z); } else l.position.set(sd * .5, yd, zb - .3);
+                    if (S.pb != null) l.position.set(sd * .2, pbDeck + .02, zb - .35); else if (Js.truthy(HULL)) { var hs = hullShape(.9); l.position.set(sd * (hs.hb + .03), hs.sheer + .06, hs.z); } else l.position.set(sd * .5, yd, zb - .3);
                     b0.add(l); l.userData["night"] = 1.0; NGT.sideL.push(l);
                     var wm = new THREE.MeshBasicMaterial(new THREE.MatParams { map = glowTex(), color = c, transparent = true, opacity = 0, depthWrite = false, blending = THREE.AdditiveBlending }); W.disposables.push(wm);
                     var q = new THREE.Mesh(new THREE.PlaneGeometry(S.pb != null ? 3 : 3.2, S.pb != null ? 3 : 3.2), wm); q.rotation.x = -JsMath.PI / 2; q.position.set(sd * (S.pb != null ? .8 : 1), S.pb != null ? .04 : .04 / VR_SC, zb - (S.pb != null ? .6 : 1)); q.userData["night"] = 1.0; q.visible = false; q.renderOrder = -4; own.add(q); NGT.sideL.push(new NgtWq { wq = q });
@@ -312,8 +312,8 @@ namespace Zephyr.BR2.Game
             NGT.moon.position.copy(NGT.moonDir).multiplyScalar(3500); NGT.moon.lookAt(0, 0, 0); NGT.moon.scale.setScalar(3500 * JsMath.tan(2.5 * D2R));   /* „romantikus” telihold: a horizont közelében nagyobbnak látszik */
             NGT.halo.position.copy(NGT.moonDir).multiplyScalar(3450); NGT.halo.scale.setScalar(3450 * JsMath.tan(9 * D2R));   /* a kamera látótávolságán (4 km) belül */
             /* viharjelzés a szélhez: a várható legerősebb lökés (~1,35 × átlag) km/h-ban */
-            string vb = S.venue != null && truthy(S.venue.basin) ? S.venue.basin : "keleti";
-            if (truthy(C.isNew)) { if (!truthy(STM.live)) STM.lv[vb] = on ? or_(num(C.storm), 0) : 0; } else if (truthy(C.lvl) && C.lvl % 6 == 0 && on && !truthy(STM.live)) STM.lv[vb] = 2;
+            string vb = S.venue != null && Js.truthy(S.venue.basin) ? S.venue.basin : "keleti";
+            if (Js.truthy(C.isNew)) { if (!Js.truthy(STM.live)) STM.lv[vb] = on ? or_(Js.num(C.storm), 0) : 0; } else if (Js.truthy(C.lvl) && C.lvl % 6 == 0 && on && !Js.truthy(STM.live)) STM.lv[vb] = 2;
             NGT.storm = or_(STM.lv.get(vb), 0);   /* 2026-11-15: az új pályák saját időjárása (05zb) */   /* 2026-11-14: a hivatalos medencénkénti viharjelzés (05j STM) */   /* minden 6. futam éjszakája: zivatar a távolban */
             if (NGT.shoreM != null) NGT.shoreM.uniforms["uStorm"].f = NGT.storm == 2 ? 60.0 / 90 : NGT.storm == 1 ? 60.0 / 45 : 0;
             if (NGT.station != null && false) { NGT.station.position.set(-C.c[0] * 420 + C.u[0] * 300, 0, -C.c[1] * 420 + C.u[1] * 300); NGT.station.visible = on; }
@@ -363,9 +363,9 @@ namespace Zephyr.BR2.Game
                     var r2 = glowSprite(col, 1); r2.position.set(0, .05, 0); r2.scale.set(1.2, 5, 1); r2.material.opacity = .35; g.add(r2);
                     NGT.nav.push(new NgtNav { g = g, body = g, L = new List<NgtL> { new NgtL { s = s, sec = "flash", @base = 1.2, per = per, on = on2 }, new NgtL { s = r2, sec = "flashR", per = per, on = on2 } }, kind = kind });
                 }
-                S.marks.forEach((m) => { if (truthy(m.gate)) { add(m.g, "gate", 2.5, .6, "#7dffb0"); add(m.g2, "gate", 2.5, .6, "#7dffb0"); } else add(m.g, "mark", 4, .9, m.sd == -1 ? "#3dff6a" : "#ffcc22"); });   /* 2026-11-15: kapu = zöldesfehér, jobb kéz felőli jel = zöld villogó */
+                S.marks.forEach((m) => { if (Js.truthy(m.gate)) { add(m.g, "gate", 2.5, .6, "#7dffb0"); add(m.g2, "gate", 2.5, .6, "#7dffb0"); } else add(m.g, "mark", 4, .9, m.sd == -1 ? "#3dff6a" : "#ffcc22"); });   /* 2026-11-15: kapu = zöldesfehér, jobb kéz felőli jel = zöld villogó */
                 new List<THREE.Object3D> { S.pin, S.pin2 }.filter((p) => p != null).forEach((p) => add(p, "gate", 2.5, .6, "#ffffff"));
-                if (truthy(S.C.fin) && S.fb != null) S.fb.forEach((p) => add(p, "gate", 1.5, .75, "#fff2a0"));
+                if (Js.truthy(S.C.fin) && S.fb != null) S.fb.forEach((p) => add(p, "gate", 1.5, .75, "#fff2a0"));
             }   /* célbóják: világító sárgás-fehér villogó */
             T.camObj.getWorldPosition(_cw);
             NGT.nav.forEach((n) =>
@@ -381,7 +381,7 @@ namespace Zephyr.BR2.Game
                     if (found)
                     {
                         if (!ReferenceEquals(S, o)) { double d = JsMath.hypot(S.x - ox, S.z - oz); if (d < 30) near = JsMath.max(near, 1 - d / 30); }
-                        foreach (var q in S.riv) { if (ReferenceEquals(q, o) || truthy(q["out"])) continue; double d = JsMath.hypot(q.x - ox, q.z - oz); if (d < 30) near = JsMath.max(near, 1 - d / 30); }
+                        foreach (var q in S.riv) { if (ReferenceEquals(q, o) || Js.truthy(q["out"])) continue; double d = JsMath.hypot(q.x - ox, q.z - oz); if (d < 30) near = JsMath.max(near, 1 - d / 30); }
                     }
                 }
                 n.L.forEach((l) =>
@@ -448,14 +448,14 @@ namespace Zephyr.BR2.Game
         }
 
         // ---------------------------------------------------------------- típusok
-        public sealed class NgtMet { public THREE.Mesh q; public double t, life, max, len; public THREE.Vector3 p0, dir; }
+        public sealed class NgtMet : JsObj { public THREE.Mesh q; public double t, life, max, len; public THREE.Vector3 p0, dir; }
         /// NGT.nav[].L eleme: sec = double[] (szektor) vagy szöveg ("stern", "torch", "all", "win", "fly", "flw", "flash", "flashR").
-        public sealed class NgtL { public THREE.Object3D s; public object sec; public double @base; public string col; public double per, on; }
-        public sealed class NgtNav { public THREE.Object3D g, body; public List<NgtL> L; public string kind; public object owner; public Func<bool> ownerOut; }
-        public sealed class NgtWq { public THREE.Mesh wq; }
-        public sealed class NgtSaveW { public double skyOn, light, spec; public THREE.Color skyH, skyZ, deep, sh, haze, sunC; public object sun; }
-        public sealed class NgtSaveL { public double h, s, a; public THREE.Color hc, hg, sc; public THREE.Vector3 sp; }
-        public sealed class NgtState
+        public sealed class NgtL : JsObj { public THREE.Object3D s; public object sec; public double @base; public string col; public double per, on; }
+        public sealed class NgtNav : JsObj { public THREE.Object3D g, body; public List<NgtL> L; public string kind; public object owner; public Func<bool> ownerOut; }
+        public sealed class NgtWq : JsObj { public THREE.Mesh wq; }
+        public sealed class NgtSaveW : JsObj { public double skyOn, light, spec; public THREE.Color skyH, skyZ, deep, sh, haze, sunC; public object sun; }
+        public sealed class NgtSaveL : JsObj { public double h, s, a; public THREE.Color hc, hg, sc; public THREE.Vector3 sp; }
+        public sealed class NgtState : JsObj
         {
             // --- gépi tag-egyeztetés (2026-12-11) ---
             public THREE.Material nrM;

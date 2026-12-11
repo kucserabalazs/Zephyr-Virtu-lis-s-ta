@@ -87,14 +87,14 @@ namespace Zephyr.BR2.Game
 
             // BR2-TODO: a rétegben nincs InterleavedBuffer / InterleavedBufferAttribute; csak az interleaveAttributes
             // használja, ezért itt egy minimális helyi megfelelő áll.
-            public sealed class InterleavedBuffer
+            public sealed class InterleavedBuffer : JsObj
             {
                 public float[] array;
                 public int stride;
                 public InterleavedBuffer(float[] array, int stride) { this.array = array; this.stride = stride; }
             }
 
-            public sealed class InterleavedBufferAttribute
+            public sealed class InterleavedBufferAttribute : JsObj
             {
                 public InterleavedBuffer data;
                 public int itemSize, offset;
@@ -860,7 +860,7 @@ namespace Zephyr.BR2.Game
                         {
 
                             // double tilde truncates the decimal value
-                            hash += str(_i32(_get(attribute, getters[k], index) * hashMultiplier + hashAdditive)) + ",";
+                            hash += Js.str(_i32(_get(attribute, getters[k], index) * hashMultiplier + hashAdditive)) + ",";
 
                         }
 
@@ -1087,7 +1087,7 @@ namespace Zephyr.BR2.Game
             }
 
             /// computeMorphedAttributes eredménye.
-            public sealed class MorphedAttributes
+            public sealed class MorphedAttributes : JsObj
             {
                 public THREE.BufferAttribute positionAttribute, normalAttribute, morphedPositionAttribute, morphedNormalAttribute;
             }
@@ -1545,7 +1545,7 @@ namespace Zephyr.BR2.Game
                     var x = _i32(v.x * hashMultiplier);
                     var y = _i32(v.y * hashMultiplier);
                     var z = _i32(v.z * hashMultiplier);
-                    return str(x) + "," + str(y) + "," + str(z);
+                    return Js.str(x) + "," + Js.str(y) + "," + Js.str(z);
 
                 }
 
@@ -1654,7 +1654,7 @@ namespace Zephyr.BR2.Game
                ========================================================================== */
 
             /// A WIND objektum alakja.
-            public sealed class WindState
+            public sealed class WindState : JsObj
             {
                 public THREE.Uniforms uniforms;
                 public double strength;
@@ -1750,7 +1750,7 @@ namespace Zephyr.BR2.Game
       mvPosition = viewMatrix * wpos;
       gl_Position = projectionMatrix * mvPosition;");
                 };
-                material.customProgramCacheKey = () => "wind-" + kind + "-" + str(amp);
+                material.customProgramCacheKey = () => "wind-" + kind + "-" + Js.str(amp);
                 return material;
             }
 
@@ -1787,7 +1787,7 @@ namespace Zephyr.BR2.Game
             static double clamp(double v, double a, double b) => THREE.MathUtils.clamp(v, a, b);
 
             /// lockGeometry beállításai (JS: { segs, radial, phase, tip, flat, still }).
-            public sealed class LockOpts
+            public sealed class LockOpts : JsObj
             {
                 public double? segs, radial, phase, tip, flat;
                 public bool still;
@@ -1806,7 +1806,7 @@ namespace Zephyr.BR2.Game
             }
 
             /// grow beállításai.
-            public sealed class GrowOpts
+            public sealed class GrowOpts : JsObj
             {
                 public double steps, len;
                 public double? @out, lift, gravity, gravCurve, towardK, wave, wph, waveAmp, curl, thick, below, backZ;
@@ -1815,7 +1815,7 @@ namespace Zephyr.BR2.Game
             }
 
             /// buildHair beállításai (JS: opts).
-            public sealed class HairOpts
+            public sealed class HairOpts : JsObj
             {
                 public double? seed, count, amp;
                 public double[] sc;
@@ -1900,10 +1900,10 @@ namespace Zephyr.BR2.Game
                 for (int i = 0; i < steps; i++)
                 {
                     var t = i / steps;
-                    dir.y -= (o.gravity ?? .35) * step / H * (truthy(o.gravCurve) ? JsMath.pow(t, o.gravCurve.Value) : 1);
+                    dir.y -= (o.gravity ?? .35) * step / H * (Js.truthy(o.gravCurve) ? JsMath.pow(t, o.gravCurve.Value) : 1);
                     if (o.toward != null) dir.addScaledVector(o.toward.clone().sub(p).normalize(), o.towardK ?? .5);
-                    if (truthy(o.wave)) { var w = JsMath.sin(t * JsMath.PI * o.wave.Value + (o.wph ?? 0)) * (o.waveAmp ?? .5); var side = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize(); dir.addScaledVector(side, w * .35); }
-                    if (truthy(o.curl)) { dir.x += (R() - .5) * o.curl.Value; dir.z += (R() - .5) * o.curl.Value; dir.y += (R() - .5) * o.curl.Value * .5; }
+                    if (Js.truthy(o.wave)) { var w = JsMath.sin(t * JsMath.PI * o.wave.Value + (o.wph ?? 0)) * (o.waveAmp ?? .5); var side = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize(); dir.addScaledVector(side, w * .35); }
+                    if (Js.truthy(o.curl)) { dir.x += (R() - .5) * o.curl.Value; dir.z += (R() - .5) * o.curl.Value; dir.y += (R() - .5) * o.curl.Value * .5; }
                     dir.normalize();
                     p = p.clone().addScaledVector(dir, step);
                     // ne menjen a fejbe: a fej ellipszoidjából kitoljuk
@@ -2153,7 +2153,7 @@ namespace Zephyr.BR2.Game
                ========================================================================== */
 
             /// Egy kéztartás alakja.
-            public sealed class Pose
+            public sealed class Pose : JsObj
             {
                 public double[][] f;
                 public double spread;
@@ -2188,13 +2188,13 @@ namespace Zephyr.BR2.Game
             static THREE.Material NAIL_MAT = null;
 
             /// Ujj: a tő-csoport és a három ízület.
-            public sealed class HandFinger
+            public sealed class HandFinger : JsObj
             {
                 public THREE.Group @base;
                 public List<THREE.Group> joints;
             }
 
-            public class Hand
+            public class Hand : JsObj
             {
                 public double s;
                 public THREE.Group group;
@@ -2287,7 +2287,7 @@ namespace Zephyr.BR2.Game
                     var k = 1 - JsMath.exp(-dt * 10);
                     this.apply(k);
                     // apró élő ujjmozgás
-                    if (this.poseName == "laza" || !truthy(this.poseName)) this.fingers.forEach((F, i) => { F.joints[0].rotation.z += -this.s * JsMath.sin(idleT * 1.3 + i * .8) * .025; });
+                    if (this.poseName == "laza" || !Js.truthy(this.poseName)) this.fingers.forEach((F, i) => { F.joints[0].rotation.z += -this.s * JsMath.sin(idleT * 1.3 + i * .8) * .025; });
                 }
             }
 
@@ -2314,7 +2314,7 @@ namespace Zephyr.BR2.Game
             public static double lerp(double x, double y, double t) => THREE.MathUtils.lerp(x, y, t);
 
             /// Egy arckifejezés paraméterei.
-            public sealed class Expr
+            public sealed class Expr : JsObj
             {
                 public double bi, bo, bs, lu, ld, ch, sm, op, wd, tt, tear, blush, tilt, asym, pk;
             }

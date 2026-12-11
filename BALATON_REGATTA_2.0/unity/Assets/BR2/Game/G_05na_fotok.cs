@@ -27,7 +27,7 @@ namespace Zephyr.BR2.Game
         }
 
         /// Egy kép állapota (S[id]).
-        public sealed class FotoEnt
+        public sealed class FotoEnt : JsObj
         {
             public string id;
             public int s;
@@ -37,20 +37,20 @@ namespace Zephyr.BR2.Game
         }
 
         /// cover/covId beállításai ({ z, fx, fy }).
-        public sealed class FotoCov
+        public sealed class FotoCov : JsObj
         {
             public double? fx, fy, z;
         }
 
         /// lessons() specifikációja ({ ids: [...], cap: [...] }).
-        public sealed class FotoSpec
+        public sealed class FotoSpec : JsObj
         {
             public List<string> ids = new List<string>();
             public List<string> cap;
         }
 
         /// A FOTO-modul (a JS-zárvány megfelelője).
-        public sealed class FotoApi
+        public sealed class FotoApi : JsObj
         {
             readonly Dictionary<string, FotoEnt> S = new Dictionary<string, FotoEnt>();
             JsObj M_m = null; JsPromise<JsObj> M_p = null;
@@ -108,7 +108,7 @@ namespace Zephyr.BR2.Game
                     Action done = () => { e.img = im; e.s = 2; e.used = performance.now(); evict(); fire(e); };
                     im.onload = () => { im.decode().then((object _) => done()).@catch((Exception _) => done()); };
                     im.onerror = (object _) => { e.s = 3; fire(e); };
-                    im.src = "kepek/" + e.id + ".jpg?h=" + hash(str(q["cim"]) + "|" + str(q["w"]));
+                    im.src = "kepek/" + e.id + ".jpg?h=" + hash(Js.str(q["cim"]) + "|" + Js.str(q["w"]));
                 });
             }
 
@@ -127,15 +127,15 @@ namespace Zephyr.BR2.Game
             public string who(string id)
             {
                 var q = info(id); if (q == null) return "";
-                string a = str(or_<object>(q["szerzo"], "")).replace(new RegExp("\\(.*$"), "").replace(new RegExp("https?:\\S+", "g"), "").replace(new RegExp("\\s+", "g"), " ").trim();
+                string a = Js.str(or_<object>(q["szerzo"], "")).replace(new RegExp("\\(.*$"), "").replace(new RegExp("https?:\\S+", "g"), "").replace(new RegExp("\\s+", "g"), " ").trim();
                 if (a == "" || new RegExp("^no machine", "i").test(a)) a = "ismeretlen szerző"; if (a.Length > 26) a = a.slice(0, 25).trim() + "…"; return a;
             }
-            public string lic(string id) { var q = info(id); if (q == null) return ""; var l = str(or_<object>(q["licenc"], "")); return new RegExp("^public domain", "i").test(l) ? "közkincs" : l; }
+            public string lic(string id) { var q = info(id); if (q == null) return ""; var l = Js.str(or_<object>(q["licenc"], "")); return new RegExp("^public domain", "i").test(l) ? "közkincs" : l; }
             /* a kép alá írt forrássor; ha g (a megfelelő betűvel) és maxW adott, a hosszú szerzőnevet rövidíti, hogy elférjen */
             public string credit(string id, Canvas2D g = null, double maxW = 0)
             {
                 var a = who(id); if (a == "") return ""; var l = lic(id); Func<string> tx = () => "Fotó: " + a + " · " + l;
-                if (g != null && truthy(maxW)) while (g.measureText(tx()).width > maxW && a.Length > 5) a = a.replace(new RegExp("…$"), "").slice(0, -2) + "…";
+                if (g != null && Js.truthy(maxW)) while (g.measureText(tx()).width > maxW && a.Length > 5) a = a.replace(new RegExp("…$"), "").slice(0, -2) + "…";
                 return tx();
             }
             /* fókuszpont (a kép melyik részét tartsa meg a vágás): azonosító → [x, y] törtekben; alapból a közepe */
@@ -169,7 +169,7 @@ namespace Zephyr.BR2.Game
             };
             void chip(Canvas2D g, string txt, double x, double y, double fs)
             {
-                g.font = "800 " + str(fs) + "px " + UIF; double w = g.measureText(txt).width + fs * 1.1, h = fs * 1.55; g.fillStyle = "rgba(20,12,4,.62)"; uiRR(g, x, y - h, w, h, h / 2); g.fill(); g.fillStyle = "#fff6dc"; g.textAlign = "left"; g.fillText(txt, x + fs * .55, y - h * .3);
+                g.font = "800 " + Js.str(fs) + "px " + UIF; double w = g.measureText(txt).width + fs * 1.1, h = fs * 1.55; g.fillStyle = "rgba(20,12,4,.62)"; uiRR(g, x, y - h, w, h, h / 2); g.fill(); g.fillStyle = "#fff6dc"; g.textAlign = "left"; g.fillText(txt, x + fs * .55, y - h * .3);
             }
             public Action<Canvas2D, double> lesson(Action<Canvas2D, double> oldD, FotoSpec spec)
             {
@@ -185,7 +185,7 @@ namespace Zephyr.BR2.Game
                         var r = lay[i]; g.save(); g.beginPath(); g.rect(r[0], r[1], r[2], r[3]); g.clip(); covId(g, id, r[0], r[1], r[2], r[3], new FotoCov { z = z }); g.restore();
                         var gr = g.createLinearGradient(0, r[1] + r[3] - 46, 0, r[1] + r[3]); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,.55)"); g.fillStyle = gr; g.fillRect(r[0], r[1] + r[3] - 46, r[2], 46);
                         int ci = ids.indexOf(id); var c = ci >= 0 && ci < cap.Count ? cap[ci] : null; if (!string.IsNullOrEmpty(c)) chip(g, c, r[0] + 6, r[1] + r[3] - 14, ready.Count == 1 ? 13 : 9.5);
-                        g.font = "600 " + str(ready.Count == 1 ? 6.2 : 5.4) + "px " + UIF; var cr = credit(id, g, r[2] - 12);
+                        g.font = "600 " + Js.str(ready.Count == 1 ? 6.2 : 5.4) + "px " + UIF; var cr = credit(id, g, r[2] - 12);
                         if (cr != "") { g.textAlign = "right"; g.fillStyle = "rgba(0,0,0,.65)"; g.fillText(cr, r[0] + r[2] - 4.6, r[1] + r[3] - 3.6); g.fillStyle = "rgba(255,255,255,.92)"; g.fillText(cr, r[0] + r[2] - 5, r[1] + r[3] - 4); g.textAlign = "left"; }
                     });
                 };
@@ -203,8 +203,8 @@ namespace Zephyr.BR2.Game
                 double pad = JsMath.round(w * .045), ph = hh - pad - JsMath.round(w * .13);
                 if (im != null) { g.save(); g.beginPath(); g.rect(pad, pad, w - 2 * pad, ph); g.clip(); var f = FOC.ContainsKey(id) ? FOC[id] : new[] { .5, .5 }; cover(g, im, pad, pad, w - 2 * pad, ph, new FotoCov { fx = f[0], fy = f[1] }); g.restore(); g.strokeStyle = "rgba(60,40,20,.55)"; g.lineWidth = 2; g.strokeRect(pad, pad, w - 2 * pad, ph); }
                 else { var gr = g.createLinearGradient(0, pad, 0, pad + ph); gr.addColorStop(0, "#d9c9a3"); gr.addColorStop(1, "#bfa77a"); g.fillStyle = gr; g.fillRect(pad, pad, w - 2 * pad, ph); }
-                g.textAlign = "center"; g.fillStyle = "#3a2614"; double fs = JsMath.round(w * .066); g.font = "800 " + str(fs) + "px " + UIF; while (g.measureText(cap).width > w - 2 * pad && fs > 12) { fs -= 2; g.font = "800 " + str(fs) + "px " + UIF; } g.fillText(cap, w / 2, hh - JsMath.round(w * .066));
-                g.font = "600 " + str(JsMath.round(w * .033)) + "px " + UIF; var cr = im != null ? credit(id, g, w - 2 * pad) : ""; if (cr != "") { g.fillStyle = "#7a6648"; g.fillText(cr, w / 2, hh - JsMath.round(w * .02)); }
+                g.textAlign = "center"; g.fillStyle = "#3a2614"; double fs = JsMath.round(w * .066); g.font = "800 " + Js.str(fs) + "px " + UIF; while (g.measureText(cap).width > w - 2 * pad && fs > 12) { fs -= 2; g.font = "800 " + Js.str(fs) + "px " + UIF; } g.fillText(cap, w / 2, hh - JsMath.round(w * .066));
+                g.font = "600 " + Js.str(JsMath.round(w * .033)) + "px " + UIF; var cr = im != null ? credit(id, g, w - 2 * pad) : ""; if (cr != "") { g.fillStyle = "#7a6648"; g.fillText(cr, w / 2, hh - JsMath.round(w * .02)); }
             }
             public THREE.Texture frameTex(string id, string cap, double w, double h)
             {

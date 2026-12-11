@@ -13,7 +13,7 @@ namespace Zephyr.BR2.Game
         /// A FAMM modul (JS: const FAMM = (() => { … })();) – a segédek (mesh, ball, tube, V, GOLD, clothMat, damp, ease, bell) az előző darabokban.
         public static partial class FAMM
         {
-            public partial class Character
+            public partial class Character : JsObj
             {
                 /// Kellék olvasása a props JsObj-ból (JS: this.props.x).
                 THREE.Object3D Pp(string k) => this.props.Get<THREE.Object3D>(k);
@@ -144,7 +144,7 @@ namespace Zephyr.BR2.Game
                         if (!m.isMesh || m.isInstancedMesh || (m.userData != null && m.userData.truthy("keep")) || m.children.Count > 0 || m.geometry.attributes.normal == null) return;
                         if (m.material.transparent) return;
                         var cdm = m.userData?.Get<THREE.Material>("customDepthMaterial");
-                        var key = m.material.uuid + "|" + JsObject.keys(m.geometry.attributes).sort().join(",") + "|" + str(m.geometry.index != null) + "|" + str(m.castShadow) + "|" + (cdm != null ? cdm.uuid : "");
+                        var key = m.material.uuid + "|" + JsObject.keys(m.geometry.attributes).sort().join(",") + "|" + Js.str(m.geometry.index != null) + "|" + Js.str(m.castShadow) + "|" + (cdm != null ? cdm.uuid : "");
                         if (!buckets.has(key)) buckets.set(key, new List<THREE.Object3D>()); buckets.get(key).push(m);
                     });
                     buckets.forEach((list, _key) =>
@@ -185,7 +185,7 @@ namespace Zephyr.BR2.Game
                 static readonly Dictionary<string, double> ACT_DUR = new Dictionary<string, double> { ["integet"] = 2.8, ["bolint"] = 1.6, ["ugral"] = 2.2, ["tapsol"] = 2.4, ["mutat"] = 2.8, ["rax"] = 2.8, ["olel"] = 1e9, ["nevet"] = 2.4, ["sir"] = 3.2, ["setal"] = 3, ["fordul"] = 2.2, ["kezetfog"] = 2.8, ["ir"] = 3.6, ["meghajol"] = 2.4, ["merlegel"] = 4, ["kalapacs"] = 2.6 };
                 public Character act(string name)
                 {
-                    var dignified = this.P.kind == "para" || truthy(this.P.goddess);
+                    var dignified = this.P.kind == "para" || Js.truthy(this.P.goddess);
                     if (dignified && (name == "integet" || name == "ugral" || name == "tapsol" || name == "nevet" || name == "sir")) name = name == "integet" ? "meghajol" : "bolint";
                     if (!string.IsNullOrEmpty(name) && name == this.action && name == "olel") name = null;
                     this.action = name; this.actT = 0;
@@ -200,7 +200,7 @@ namespace Zephyr.BR2.Game
                 public Character moveTo(double x, double? z = null, double speed = .75) { this.walkTo = V(x, 0, z ?? this.root.position.z); this.walkSpeed = speed; this._walkDemo = false; return this; }
 
                 /// Kartartás (JS: { z, x, ey, e, wy, wz, wx, pose }).
-                public sealed class ArmPose { public double z, x, ey, e, wy, wz, wx; public string pose; }
+                public sealed class ArmPose : JsObj { public double z, x, ey, e, wy, wz, wx; public string pose; }
 
                 /* ---------------- képkocka ---------------- */
                 public void update(double dt, double time)
@@ -226,7 +226,7 @@ namespace Zephyr.BR2.Game
                     this.squash.scale.set(1 / JsMath.sqrt(sq), sq, 1 / JsMath.sqrt(sq));
                     this.spine.scale.set(1 + breathe * .01, 1 + breathe * .018, 1 + breathe * .016);
                     double bow = 0; if (a == "meghajol") bow = bell(at, .1, .9) * .55;
-                    this.spine.rotation.x = (truthy(P.age) ? .05 : 0) + W * .06 + bow + (a == "sir" ? .1 : 0) + (a == "kalapacs" ? bell(at, .45, .75) * .12 : 0);
+                    this.spine.rotation.x = (Js.truthy(P.age) ? .05 : 0) + W * .06 + bow + (a == "sir" ? .1 : 0) + (a == "kalapacs" ? bell(at, .45, .75) * .12 : 0);
                     this.spine.rotation.z = JsMath.sin(t * .75) * .02 + JsMath.sin(wph) * .035 * W + (a == "merlegel" ? JsMath.sin(this.actT * 1.6) * .05 : 0);
                     this.spine.rotation.y = JsMath.sin(wph) * .08 * W;
                     if (para) this.glyph.rotation.z = JsMath.sin(t * 1.2) * .03 + (a == "ugral" ? JsMath.sin(this.actT * 9) * .06 : 0);
@@ -313,7 +313,7 @@ namespace Zephyr.BR2.Game
             }
 
             /// Kellékek (JS: this.props = {}).
-            public sealed class CharProps
+            public sealed class CharProps : JsObj
             {
                 public THREE.Object3D teddy, cane, scales, beam, sword, gavel, quill, quillG, book, leaf, heart;
                 public List<THREE.Object3D> pans;
@@ -323,7 +323,7 @@ namespace Zephyr.BR2.Game
         }
 
         /// JS: const FAM = { Character, CAST, WIND, lockGeometry, windify, windDepth, mergeGeometries, rng }.
-        public sealed class FamApi
+        public sealed class FamApi : JsObj
         {
             public Type Character;
             public object CAST; public WINDM.WindState WIND;

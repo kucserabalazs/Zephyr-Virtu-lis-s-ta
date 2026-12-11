@@ -92,7 +92,7 @@ namespace Zephyr.BR2.Game
                 g.clearRect(0, 0, w, JsMath.ceil(h));
                 g.fillStyle = or_(opt.bg, "rgba(9,34,70,.9)"); g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 34); g.fill();   // BR2-TODO: a g.roundRect ? … : g.rect(…) ág – a rétegben mindig van roundRect
                 g.lineWidth = 6; g.strokeStyle = or_(opt.edge, "#ffd166"); g.stroke();
-                L.forEach((ln, i) => { g.fillStyle = i == 0 ? or_(opt.c0, "#ffd166") : "#fff"; g.font = $"{(i == 0 ? 800 : 600)} {str(i == 0 ? fs : fs * .78)}px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ln, w / 2, pad + fs * .62 + i * fs * 1.25); });
+                L.forEach((ln, i) => { g.fillStyle = i == 0 ? or_(opt.c0, "#ffd166") : "#fff"; g.font = $"{(i == 0 ? 800 : 600)} {Js.str(i == 0 ? fs : fs * .78)}px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ln, w / 2, pad + fs * .62 + i * fs * 1.25); });
             };
             var t = canvasTex((int)w, (int)JsMath.ceil(h), (g, _w, _h) => draw(g, lines));
             var sm = new THREE.SpriteMaterial(new THREE.MatParams { map = t, transparent = true, depthTest = false, depthWrite = false }); W.disposables.Add(sm);
@@ -219,7 +219,7 @@ namespace Zephyr.BR2.Game
         }
 
         // ------------------------------------------------------------------ típusok
-        public sealed class WorldState
+        public sealed class WorldState : JsObj
         {
             // --- gépi tag-egyeztetés (2026-12-11) ---
             public readonly JsObj _dyn = new JsObj { ["disposables"] = new List<object>() };
@@ -278,14 +278,14 @@ namespace Zephyr.BR2.Game
         public sealed class LabelOpt { public double fs, w, size; public string bg, edge, c0; 
             public static implicit operator LabelOpt(JsObj o) => JsObjConv.To<LabelOpt>(o);
         }
-        public sealed class AuNode { public AudioBufferSourceNode n; public BiquadFilterNode f; public GainNode g; }
+        public sealed class AuNode : JsObj { public AudioBufferSourceNode n; public BiquadFilterNode f; public GainNode g; }
         public delegate void AuSetFn(string k, double v, double tc = 0);
-        public sealed class AuState
+        public sealed class AuState : JsObj
         {
             public List<AuNode> nodes = new List<AuNode>();
             public AuNode water, rush, wind; public StereoPannerNode windPan; public AuSetFn set;
             public AuNode get(string k) => k == "water" ? water : k == "rush" ? rush : k == "wind" ? wind : null;
         }
-        public sealed class Sp3Res { public AudioNode node; public double delay; }
+        public sealed class Sp3Res : JsObj { public AudioNode node; public double delay; }
     }
 }

@@ -79,7 +79,7 @@ namespace Zephyr.BR2.Game
             var S = VRR; if (S.C == null || S.replay != null) return;
             if (!calActive()) { S.calR = null; return; }
             S.cal = null; S.calDrop = null; S.calLift = null;   /* a korábbi bemérés eldobva (egy másik futam / helyszín világához tartozott) */
-            S.calR = new CalState { ph = "still", why = truthy(why) ? why : "start", hold = S.net == null, t = 0, st = 0, vt = 0, okT = 0, fT = 0, n = 0, cap = null, last = null, v = null, w = null, dev = null, info = "", infoT = 0 };
+            S.calR = new CalState { ph = "still", why = Js.truthy(why) ? why : "start", hold = S.net == null, t = 0, st = 0, vt = 0, okT = 0, fT = 0, n = 0, cap = null, last = null, v = null, w = null, dev = null, info = "", infoT = 0 };
             W.panelDirty = 1;   /* (a tábla az első képkockán nyílik – addigra a nézési irány is beáll) */
         }
         /* a futam elején: a munkamenetben egyszer bemér; ha már volt, a régi bemérést veszi át (nincs megállás, nincs tábla) */
@@ -110,7 +110,7 @@ namespace Zephyr.BR2.Game
             if (ok && R != null)
             {
                 try { localStorage.setItem("zephyr-vr-kalibral", JSON.stringify(JsObj.of("t", Date.now(), "ul", S.seated ? 1.0 : 0.0, "szem", S.calEye))); } catch (Exception) { }
-                S.msg = $"◎ Bemérve – {(S.seated ? "ülő" : "álló")} helyzet: a kormányos helye a fejed alatt, a hajó orra előtted.{(R.why == "start" ? (truthy(S.lvl) ? " Indul a rajt!" : " Indulhatsz!") : " Folytatjuk!")}"; S.msgT = 5;
+                S.msg = $"◎ Bemérve – {(S.seated ? "ülő" : "álló")} helyzet: a kormányos helye a fejed alatt, a hajó orra előtted.{(R.why == "start" ? (Js.truthy(S.lvl) ? " Indul a rajt!" : " Indulhatsz!") : " Folytatjuk!")}"; S.msgT = 5;
             }
             W.panelDirty = 1;
         }
@@ -186,15 +186,15 @@ namespace Zephyr.BR2.Game
         }
         public static void calDraw(Board B, Canvas2D g)
         {
-            var S = VRR; var R = S.calR ?? new CalState { ph = "ok", why = "start", st = 0, vt = 0 }; double W0 = B.o.w; bool small = truthy(S.pb) && S.cls != null && S.cls.half < 4;
+            var S = VRR; var R = S.calR ?? new CalState { ph = "ok", why = "start", st = 0, vt = 0 }; double W0 = B.o.w; bool small = Js.truthy(S.pb) && S.cls != null && S.cls.half < 4;
             bool start = R.why == "start";
-            string where = S.C != null ? (S.C.kek ? S.C.name : truthy(S.lvl) ? $"{str(S.lvl)}. futam" : "oktató futam") + (S.venue != null && truthy(S.venue.n) ? " · " + S.venue.n : "") : "";
+            string where = S.C != null ? (S.C.kek ? S.C.name : Js.truthy(S.lvl) ? $"{Js.str(S.lvl)}. futam" : "oktató futam") + (S.venue != null && Js.truthy(S.venue.n) ? " · " + S.venue.n : "") : "";
             uiFrame(B, g, start ? "◎ BEMÉRÉS A JÁTÉK ELEJÉN" : R.why == "seat" ? "◎ ÜLŐ / ÁLLÓ HELYZET BEMÉRÉSE" : R.why == "resume" ? "◎ BEMÉRÉS A FOLYTATÁS ELŐTT" : "◎ BEMÉRÉS (KALIBRÁLÁS)",
                 start ? $"{where} – a játék akkor indul, ha jó helyen vagy" : R.hold ? "a játék addig áll, amíg be nem mértelek" : "online futam: a visszaszámlálás közben mérlek be");
             string pos = R.cap != null ? (S.seated ? "ÜLSZ" : "ÁLLSZ") : "", lck = S.seatLock != null ? " (a 🪑 gombbal megadva)" : "";
             var steps = new List<CalStep> {
                 new CalStep { t = "Állj vagy ülj oda, ahol játszani fogsz, és nézz előre", s = "arra, amerre a hajó orrát szeretnéd látni – maradj nyugodtan egy pillanatig", p = R.ph == "still" ? clamp(R.st / CAL_STILL, 0, 1) : 1, on = R.ph == "still" },
-                new CalStep { t = R.cap != null ? $"Bemérve: {pos}{lck} – szemmagasság {calM(R.cap.y)} m" : "Bemérés", s = R.cap != null ? (S.seated ? (small ? "a kis hajó ülése a magasságodhoz igazítva" : $"a fedélzet {str(JsMath.round(or_(S.calDrop ?? 0, 0) * 100))} cm-rel lejjebb került – így ülve is a kerék fölött látsz") : (small ? "a kis hajó ülése a magasságodhoz igazítva" : "a fedélzet a valódi padlód magasságában, a kormányos helye a lábad alatt")) : "a kormányos helye a fejed alá, a hajó orra a nézési irányodba kerül", p = R.cap != null ? 1 : 0, on = false },
+                new CalStep { t = R.cap != null ? $"Bemérve: {pos}{lck} – szemmagasság {calM(R.cap.y)} m" : "Bemérés", s = R.cap != null ? (S.seated ? (small ? "a kis hajó ülése a magasságodhoz igazítva" : $"a fedélzet {Js.str(JsMath.round(or_(S.calDrop ?? 0, 0) * 100))} cm-rel lejjebb került – így ülve is a kerék fölött látsz") : (small ? "a kis hajó ülése a magasságodhoz igazítva" : "a fedélzet a valódi padlód magasságában, a kormányos helye a lábad alatt")) : "a kormányos helye a fejed alá, a hajó orra a nézési irányodba kerül", p = R.cap != null ? 1 : 0, on = false },
                 new CalStep { t = "Ellenőrzés: ott maradtál?", s = R.ph == "verify" ? "maradj így – figyelem, hogy a helyeden maradsz-e…" : R.ph == "ok" ? "igen – a helyeden maradtál" : "20 cm-en és 20°-on belül kell maradnod", p = R.ph == "verify" ? clamp(R.vt / CAL_VERIFY, 0, 1) : R.ph == "ok" ? 1 : 0, on = R.ph == "verify" }
             };
             double x0 = 40, cw = W0 - 80 - 330, ch = 150; double y = 162;
@@ -204,7 +204,7 @@ namespace Zephyr.BR2.Game
                 uiCard(g, x0, y, cw, ch, JsObj.of("bg", st.on ? "rgba(14,58,96,.92)" : "rgba(5,24,48,.86)"));
                 /* sorszám-kör: kész = zöld pipa, folyamatban = arany */
                 double cx = x0 + 62, cy = y + ch / 2; g.beginPath(); g.arc(cx, cy, 38, 0, TAU); g.fillStyle = done ? "#2aa866" : st.on ? "#d99a26" : "rgba(255,255,255,.14)"; g.fill();
-                if (done) uiIcon(g, "check", cx, cy, 40, "#ffffff"); else { g.fillStyle = "#fff"; g.font = $"900 40px {UIF}"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(str(i + 1), cx, cy + 2); g.textAlign = "left"; g.textBaseline = "alphabetic"; }
+                if (done) uiIcon(g, "check", cx, cy, 40, "#ffffff"); else { g.fillStyle = "#fff"; g.font = $"900 40px {UIF}"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(Js.str(i + 1), cx, cy + 2); g.textAlign = "left"; g.textBaseline = "alphabetic"; }
                 double tx = x0 + 124, tw = cw - 150; g.fillStyle = "#fff1c4"; uiFit(g, st.t, tw, 38, 800); g.fillText(st.t, tx, y + 54);
                 g.fillStyle = "#d6e8ff"; uiFit(g, st.s, tw, 27, 600); g.fillText(st.s, tx, y + 92);
                 /* folyamatjelző */
@@ -230,7 +230,7 @@ namespace Zephyr.BR2.Game
                 /* a nézési irányod a ponton */
                 if (R.cap != null && D != null) { double a = R.last != null ? wrapA(R.last.yaw - R.cap.yaw) : 0; g.strokeStyle = "#fff"; g.lineWidth = 4; g.beginPath(); g.moveTo(px, py); g.lineTo(px - JsMath.sin(a) * 42, py - JsMath.cos(a) * 42); g.stroke(); }
                 g.fillStyle = "#fff"; g.font = $"700 22px {UIF}"; g.fillText(R.cap != null ? (okNow ? "a kormányos helyén vagy" : "lépj vissza a körbe") : "még nincs bemérve", cx, cy + rr + 46);
-                if (R.cap != null && D != null) { g.fillStyle = "#d6e8ff"; g.font = $"600 20px {UIF}"; g.fillText($"eltérés {str(JsMath.round(D.dx * 100))} cm · {str(JsMath.round(D.da * R2D))}°", cx, cy + rr + 76); }
+                if (R.cap != null && D != null) { g.fillStyle = "#d6e8ff"; g.font = $"600 20px {UIF}"; g.fillText($"eltérés {Js.str(JsMath.round(D.dx * 100))} cm · {Js.str(JsMath.round(D.da * R2D))}°", cx, cy + rr + 76); }
                 g.textAlign = "left";
             }
             /* alul: az eredmény / figyelmeztetés / tipp */
@@ -238,9 +238,9 @@ namespace Zephyr.BR2.Game
             if (R.ph == "ok")
             {
                 uiRR(g, 40, by2, W0 - 80, 96, 22); g.fillStyle = "rgba(42,168,102,.92)"; g.fill(); g.fillStyle = "#fff"; g.textAlign = "center";
-                string t = $"✓ RENDBEN – jó helyen {(S.seated ? "ülsz" : "állsz")}.{(start ? (truthy(S.lvl) ? " Indul a rajt!" : " Indulhatsz!") : " Folytatjuk!")}"; uiFit(g, t, W0 - 140, 46, 900); g.fillText(t, W0 / 2, by2 + 63); g.textAlign = "left";
+                string t = $"✓ RENDBEN – jó helyen {(S.seated ? "ülsz" : "állsz")}.{(start ? (Js.truthy(S.lvl) ? " Indul a rajt!" : " Indulhatsz!") : " Folytatjuk!")}"; uiFit(g, t, W0 - 140, 46, 900); g.fillText(t, W0 / 2, by2 + 63); g.textAlign = "left";
             }
-            else if (truthy(R.info)) { uiRR(g, 40, by2, W0 - 80, 96, 22); g.fillStyle = "rgba(201,138,0,.9)"; g.fill(); g.fillStyle = "#fff"; g.textAlign = "center"; uiFit(g, R.info, W0 - 140, 40, 800); g.fillText(R.info, W0 / 2, by2 + 60); g.textAlign = "left"; }
+            else if (Js.truthy(R.info)) { uiRR(g, 40, by2, W0 - 80, 96, 22); g.fillStyle = "rgba(201,138,0,.9)"; g.fill(); g.fillStyle = "#fff"; g.textAlign = "center"; uiFit(g, R.info, W0 - 140, 40, 800); g.fillText(R.info, W0 / 2, by2 + 60); g.textAlign = "left"; }
             else { g.fillStyle = "#d6e8ff"; g.textAlign = "center"; string t = "Ha ülve játszol, de állónak mértelek (vagy fordítva): tenyérmenü → 🪑 – onnan megadhatod."; uiFit(g, t, W0 - 120, 26, 600); g.fillText(t, W0 / 2, by2 + 56); g.textAlign = "left"; }
         }
 
@@ -250,23 +250,23 @@ namespace Zephyr.BR2.Game
         }
 
         // ---------------------------------------------------------------- típusok
-        public sealed class CalsT { public bool done; public CalSave sv; }
-        public sealed class CalSave { public double yaw, x, z; public double? eye; public bool? seated; }
-        public sealed class CalPos { public double yaw, x, z; }
-        public sealed class CalHead { public double x, y, z, yaw; public bool ok; }
+        public sealed class CalsT : JsObj { public bool done; public CalSave sv; }
+        public sealed class CalSave : JsObj { public double yaw, x, z; public double? eye; public bool? seated; }
+        public sealed class CalPos : JsObj { public double yaw, x, z; }
+        public sealed class CalHead : JsObj { public double x, y, z, yaw; public bool ok; }
         /// W._calSim (tesztekhez): ok == null → igaz.
-        public sealed class CalSim { public double x, y, z, yaw; public bool? ok; }
-        public sealed class CalLast { public double x, y, z, yaw; }
-        public sealed class CalDev { public double dx, da, dy; public double? ox, oz; }
-        public sealed class CalState
+        public sealed class CalSim : JsObj { public double x, y, z, yaw; public bool? ok; }
+        public sealed class CalLast : JsObj { public double x, y, z, yaw; }
+        public sealed class CalDev : JsObj { public double dx, da, dy; public double? ox, oz; }
+        public sealed class CalState : JsObj
         {
             public string ph, why; public bool hold;
             public double t, st, vt, okT, fT; public int n;
             public CalLast cap, last; public double? v, w; public CalDev dev;
             public string info = ""; public double infoT;
         }
-        public sealed class CalStep { public string t, s; public double p; public bool on; }
-        public sealed class CalApi
+        public sealed class CalStep : JsObj { public string t, s; public double p; public bool on; }
+        public sealed class CalApi : JsObj
         {
             public Action<string> start; public Action<bool> end;
             public Func<CalState> getR; public Func<CalsT> getS;

@@ -102,11 +102,11 @@ namespace Zephyr.BR2.Game
         {
             var m = o.material; var side = m.side;
             object nkv = m.userData != null ? m.userData["nightK"] : null;
-            string nk = truthy(nkv) && nkv is IEnumerable en ? en.Cast<object>().join(",") : "";
+            string nk = Js.truthy(nkv) && nkv is IEnumerable en ? en.Cast<object>().join(",") : "";
             if (m.map != null) return $"X|{m.uuid}";
-            if (m.isMeshBasicMaterial) return $"B|{side}|{str(m.fog)}|{str(m.depthTest)}|{str(m.depthWrite)}|{str(m.toneMapped)}|{nk}";
-            if (m.isMeshMatcapMaterial) return $"M|{side}|{m.matcap.uuid}|{str(m.flatShading)}|{nk}";
-            return $"S|{side}|{str(JsMath.round(m.roughness * 4))}|{str(JsMath.round(m.metalness * 2))}|{str(m.flatShading)}|{nk}";
+            if (m.isMeshBasicMaterial) return $"B|{side}|{Js.str(m.fog)}|{Js.str(m.depthTest)}|{Js.str(m.depthWrite)}|{Js.str(m.toneMapped)}|{nk}";
+            if (m.isMeshMatcapMaterial) return $"M|{side}|{m.matcap.uuid}|{Js.str(m.flatShading)}|{nk}";
+            return $"S|{side}|{Js.str(JsMath.round(m.roughness * 4))}|{Js.str(JsMath.round(m.metalness * 2))}|{Js.str(m.flatShading)}|{nk}";
         }
 
         public static void msMerge(List<THREE.Object3D> list, HashSet<THREE.Object3D> stat)
@@ -167,16 +167,16 @@ namespace Zephyr.BR2.Game
         }
 
         // ------------------------------------------------------------------ típusok
-        public sealed class MsPend { public THREE.Object3D root; public double delay; }
-        public sealed class MsSrc { public THREE.Object3D o; public string sig; }
-        public sealed class MsGroup
+        public sealed class MsPend : JsObj { public THREE.Object3D root; public double delay; }
+        public sealed class MsSrc : JsObj { public THREE.Object3D o; public string sig; }
+        public sealed class MsGroup : JsObj
         {
             public THREE.Mesh mesh;
             public List<MsSrc> src;
             public List<KeyValuePair<THREE.Object3D, string>> chain;
             public bool gone;
         }
-        public sealed class MsState
+        public sealed class MsState : JsObj
         {
             public List<MsGroup> list = new List<MsGroup>();
             public Dictionary<THREE.Object3D, string> snap = null;

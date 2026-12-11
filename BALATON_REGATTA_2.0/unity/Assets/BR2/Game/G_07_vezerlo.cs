@@ -124,11 +124,11 @@ namespace Zephyr.BR2.Game
                 g.beginPath(); g.roundRect(5, 5, PW - 10, PH - 10, 40); g.fillStyle = bg; g.fill(); g.lineWidth = 2.5; g.strokeStyle = "rgba(221,232,242,.30)"; g.stroke();
                 double rowY = 0;
                 /* hosszú szöveg: a betűméret addig csökken, amíg ki nem fér (ne lógjon ki a panelből) */
-                Action<double, double, double, string, double> fitFont = (wt, fs, min, t, maxW) => { g.font = $"{str(wt)} {str(fs)}px Inter, system-ui, sans-serif"; while (fs > min && g.measureText(t).width > maxW) { fs -= 2; g.font = $"{str(wt)} {str(fs)}px Inter, system-ui, sans-serif"; } };
+                Action<double, double, double, string, double> fitFont = (wt, fs, min, t, maxW) => { g.font = $"{Js.str(wt)} {Js.str(fs)}px Inter, system-ui, sans-serif"; while (fs > min && g.measureText(t).width > maxW) { fs -= 2; g.font = $"{Js.str(wt)} {Js.str(fs)}px Inter, system-ui, sans-serif"; } };
                 var api = new PanelApi
                 {
                     _title = (t, s) => { g.fillStyle = "#E4BB63"; g.textAlign = "left"; g.textBaseline = "middle"; fitFont(750, 48, 32, t, PW - 200); g.fillText(t, 44, 66); g.fillStyle = "#fff"; fitFont(600, 34, 22, s ?? "", PW - 88); g.fillText(s ?? "", 44, 122); g.fillStyle = "rgba(255,255,255,.18)"; g.fillRect(40, 158, PW - 80, 2); },
-                    _row = (i, t, c, r) => { double y = 210 + i * 66; g.fillStyle = truthy(c) ? c : "#fff"; g.beginPath(); g.arc(58, y, 11, 0, TAU); g.fill(); g.fillStyle = "#fff"; g.textAlign = "left"; fitFont(600, 36, 22, t, PW - 84 - (truthy(r) ? 220 : 44)); g.fillText(t, 84, y); if (truthy(r)) { g.textAlign = "right"; g.fillStyle = "#7fd3ff"; g.fillText(r, PW - 50, y); } rowY = y; },
+                    _row = (i, t, c, r) => { double y = 210 + i * 66; g.fillStyle = Js.truthy(c) ? c : "#fff"; g.beginPath(); g.arc(58, y, 11, 0, TAU); g.fill(); g.fillStyle = "#fff"; g.textAlign = "left"; fitFont(600, 36, 22, t, PW - 84 - (Js.truthy(r) ? 220 : 44)); g.fillText(t, 84, y); if (Js.truthy(r)) { g.textAlign = "right"; g.fillStyle = "#7fd3ff"; g.fillText(r, PW - 50, y); } rowY = y; },
                     _buttons = (list, row) =>
                     {
                         int n = list.Count; double gap = 16, w = (PW - 80 - gap * (n - 1)) / n, y = PH - 150 - row * 126, h = 110;
@@ -190,7 +190,7 @@ namespace Zephyr.BR2.Game
             JsObj saved = !fresh && W.kind != null ? W.panelPos[W.kind] as JsObj : null;
             if (saved != null && saved["rel"] != null)
             {
-                var rel = new List<double>(); if (saved["rel"] is IEnumerable en) foreach (var q in en) rel.Add(num(q));
+                var rel = new List<double>(); if (saved["rel"] is IEnumerable en) foreach (var q in en) rel.Add(Js.num(q));
                 var head = T.headPos() ?? new THREE.Vector3(0, T.headY(), 0); double yaw0 = T.camYaw();
                 P.m.position.copy(head).add(new THREE.Vector3().fromArray(rel).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw0)); P.m.rotation.set(saved["t"] is double ? saved.num("t") : -.15, saved.num("r") + yaw0, 0, "YXZ"); P.m.scale.setScalar(saved["s"] is double ? clamp(saved.num("s"), .45, 6) : 1); T.sceneEl.object3D.add(P.m); return;
             }
@@ -336,7 +336,7 @@ namespace Zephyr.BR2.Game
             if (!W.active || (W.kind != "sail" && W.kind != "race") || T.inVR) return;
             var target = e["target"] as HtmlElement;
             if (target != null && new RegExp("INPUT|TEXTAREA|SELECT").test(target.tagName ?? "")) return;
-            if (v && W.kind == "race" && truthy(VRR.replay)) return;
+            if (v && W.kind == "race" && Js.truthy(VRR.replay)) return;
             string k = e.str("key");
             if (k == "ArrowLeft" || k == "a" || k == "A") { SAIL.keys["L"] = v; e.Get<Action>("preventDefault")?.Invoke(); }
             if (k == "ArrowRight" || k == "d" || k == "D") { SAIL.keys["R"] = v; e.Get<Action>("preventDefault")?.Invoke(); }
@@ -405,7 +405,7 @@ namespace Zephyr.BR2.Game
             var pn = makePanel(); W.panel = pn; pn.draw();
             /* 2026-11-15 (tulajdonos: „a fölösleges régi menütáblákat, amiket már kiváltanak más gombok, tüntesd el”): a Balaton Sailing VR-ben (kikötő, futam)
                a régi nagy panel nem jelenik meg – helyette a műszer gombjai (MENÜ · SZÜNET · KALIBRÁL), a versenymenü és a kikötői táblák szolgálnak */
-            if (T.inVR && !(W.spec != null && truthy(specRaw("noPanel")))) { placePanel(); if (W.panelHidden) { T.xr.extra.delete(pn.m); placePill(); } }
+            if (T.inVR && !(W.spec != null && Js.truthy(specRaw("noPanel")))) { placePanel(); if (W.panelHidden) { T.xr.extra.delete(pn.m); placePill(); } }
             var cvs = T.sceneEl.canvas;
             cvs.addEventListener("pointermove", on2DMove); cvs.addEventListener("pointerdown", on2DDown); cvs.addEventListener("pointerup", on2DUp);
             window.addEventListener("keydown", kd); window.addEventListener("keyup", ku);
@@ -425,7 +425,7 @@ namespace Zephyr.BR2.Game
             /* 2026-11-15: ha a lap elveszti a fókuszt (másik ablak, értesítés) miközben a billentyű / gomb le van nyomva, a felengedés nem érkezik meg – a hajó a végtelenségig fordulna */
             try
             {
-                Action relK = () => { try { if (truthy(SAIL.keys)) { SAIL.keys["L"] = false; SAIL.keys["R"] = false; } document.querySelectorAll("#worldHud .wh-steer .wh-b.on").forEach((b) => b.classList.remove("on")); } catch (Exception) { } };
+                Action relK = () => { try { if (Js.truthy(SAIL.keys)) { SAIL.keys["L"] = false; SAIL.keys["R"] = false; } document.querySelectorAll("#worldHud .wh-steer .wh-b.on").forEach((b) => b.classList.remove("on")); } catch (Exception) { } };
                 window.addEventListener("blur", (e) => relK()); document.addEventListener("visibilitychange", (e) => { if (document.hidden) relK(); });
             }
             catch (Exception) { }
@@ -516,12 +516,12 @@ namespace Zephyr.BR2.Game
                 W.upd.forEach((f) => f(dt));
                 specCall("tick", dt);
                 var WPn = W.panel as WPanel;
-                if (WPn != null) { bool np = W.spec != null && truthy(specRaw("noPanel")); if (np) T.xr.extra.delete(WPn.m); WPn.m.visible = T.inVR && !W.panelHidden && !np; if (WPn.pill != null) { WPn.pill.visible = false; T.xr.extra.delete(WPn.pill); }   /* 2026-11-11 (tulajdonos): a bezárt menü után SEMMI nem marad a térben – a kis „Menü” fül megszűnt; visszahozás: tenyérmozdulat, csuklóóra vagy lenézve az öv-gomb */ if (T.inVR) WPn.tick(dt); }
+                if (WPn != null) { bool np = W.spec != null && Js.truthy(specRaw("noPanel")); if (np) T.xr.extra.delete(WPn.m); WPn.m.visible = T.inVR && !W.panelHidden && !np; if (WPn.pill != null) { WPn.pill.visible = false; T.xr.extra.delete(WPn.pill); }   /* 2026-11-11 (tulajdonos): a bezárt menü után SEMMI nem marad a térben – a kis „Menü” fül megszűnt; visszahozás: tenyérmozdulat, csuklóóra vagy lenézve az öv-gomb */ if (T.inVR) WPn.tick(dt); }
                 W.hudT += dt; if (!T.inVR && W.hud != null && W.hudT > .4) { W.hudT = 0; ((Hud)W.hud).draw(); }
             };
             W.togglePanel = () =>
             {
-                if (W.panel == null) return; if (W.spec != null && truthy(specRaw("noPanel"))) { try { if (specRaw("menu") != null) specCall("menu"); } catch (Exception) { } return; } W.panelHidden = !W.panelHidden;
+                if (W.panel == null) return; if (W.spec != null && Js.truthy(specRaw("noPanel"))) { try { if (specRaw("menu") != null) specCall("menu"); } catch (Exception) { } return; } W.panelHidden = !W.panelHidden;
                 var P = W.panel as WPanel;
                 if (W.panelHidden && P.pill != null)
                 {   /* a fül a panel bal felső sarkánál marad, ugyanabban az irányban */
@@ -539,7 +539,7 @@ namespace Zephyr.BR2.Game
                 if (k == "harbor" && W._hb != null && W._hb.truthy("HB"))
                 {
                     var H = W._hb.Get<JsObj>("HB"); var pos = H.Get<JsObj>("pos"); string page = H.str("page");
-                    W._hbState = JsObj.of("pos", pos != null ? JsObj.of("x", pos.num("x"), "z", pos.num("z")) : null, "wiz", H.truthy("wizOn"), "step", page != null && new RegExp("^w(\\d)").test(page) ? num(page.slice(1, 2)) : 1.0,
+                    W._hbState = JsObj.of("pos", pos != null ? JsObj.of("x", pos.num("x"), "z", pos.num("z")) : null, "wiz", H.truthy("wizOn"), "step", page != null && new RegExp("^w(\\d)").test(page) ? Js.num(page.slice(1, 2)) : 1.0,
                         "yaw", ((Func<double>)(() => { try { return T.camYaw(); } catch (Exception) { return 0; } }))());
                 }
                 Action tryIt = null;
@@ -589,10 +589,10 @@ namespace Zephyr.BR2.Game
         }
 
         // ------------------------------------------------------------------ típusok
-        public sealed class Lights { public THREE.HemisphereLight hemi; public THREE.DirectionalLight sun; public THREE.AmbientLight amb; }
-        public sealed class PBtn { public double x, y, w, h; public Action fn; }
-        public sealed class PDrag { public string key; public double dist; public THREE.Vector3 off; public double hd0, tilt, t0, sc0; }
-        public sealed class WPanel
+        public sealed class Lights : JsObj { public THREE.HemisphereLight hemi; public THREE.DirectionalLight sun; public THREE.AmbientLight amb; }
+        public sealed class PBtn : JsObj { public double x, y, w, h; public Action fn; }
+        public sealed class PDrag : JsObj { public string key; public double dist; public THREE.Vector3 off; public double hd0, tilt, t0, sc0; }
+        public sealed class WPanel : JsObj
         {
             public THREE.Mesh m; public HtmlElement cv; public THREE.CanvasTexture tex; public List<PBtn> btns; public int hov; public THREE.Vector2 uv;
             public PDrag drag; public THREE.Mesh pill, bar, barHit; public bool barHov; public Action draw; public Action<double> tick;
@@ -612,7 +612,7 @@ namespace Zephyr.BR2.Game
             public string id;
             public THREE.Group disc;
         }
-        public sealed class Hud { public HtmlElement el; public Action draw; }
+        public sealed class Hud : JsObj { public HtmlElement el; public Action draw; }
         public class HudApi : JsObj
         {
             internal Action<string, string> _title; internal Action<IList<string>> _list; internal Action<string> _hint;
@@ -626,9 +626,9 @@ namespace Zephyr.BR2.Game
             // EGYESÍTÉS: azonos nevű tag már van (a metódus marad): public string title, hint;
             // EGYESÍTÉS: azonos nevű tag már van (a metódus marad): public bool steer;
         }
-        public sealed class P2Down { public double x, y, t; }
-        public sealed class P2State { public P2Down down; public THREE.Object3D hov; }
-        public sealed class SavedState
+        public sealed class P2Down : JsObj { public double x, y, t; }
+        public sealed class P2State : JsObj { public P2Down down; public THREE.Object3D hov; }
+        public sealed class SavedState : JsObj
         {
             public double rigY, pitch, yaw; public bool skyVis, spotsVis, clip; public string scene; public bool skyDepth; public int skyOrder;
             public double? camNear; public double camFar;

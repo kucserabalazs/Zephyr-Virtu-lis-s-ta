@@ -76,7 +76,7 @@ namespace Zephyr.BR2.Game
         {
             if (/* typeof vrIsNew === "function" – C#-ban mindig létezik */ true && vrIsNew(lvl)) return vrCourseNew(lvl);   /* 2026-11-15: új pályák (101–110, 05zb) */
             if (lvl == 201 || lvl == 202) return kekCourse((int)(KEK.truthy("on") ? KEK.num("si") : 0));   /* 2026-11-15: Kékszalag – az aktuális szakasz (05zc) */
-            if (!truthy(lvl))
+            if (!Js.truthy(lvl))
             {
                 double wf0 = 320 * D2R; var u0 = vfwd(wf0); var c0 = new double[] { -u0[1], u0[0] }; double L0 = 70 * JsMath.max(.6, vrCs());   /* OKTATÓ FUTAM: egyetlen bója szél felé, 170 m-re; egyenletes, közepes szél */
                 return new VrCourse { name = "Oktató futam", lvl = 0, wf = wf0, tws = 9 * KN, marks = new List<VrPt> { new VrPt { x = u0[0] * 170 * vrCs(), z = u0[1] * 170 * vrCs() } }, u = u0, c = c0, line = new VrLine { a = new VrPt { x = -c0[0] * L0 / 2, z = -c0[1] * L0 / 2 }, b = new VrPt { x = c0[0] * L0 / 2, z = c0[1] * L0 / 2 } } };
@@ -104,7 +104,7 @@ namespace Zephyr.BR2.Game
             var disp = W.Get<List<object>>("disposables");
             var carbon = std(new THREE.MatParams { color = "#1b1d21", roughness = .35, metalness = .4 }); var chrome = std(new THREE.MatParams { color = "#e6eaee", roughness = .12, metalness = 1 }); var leather = std(new THREE.MatParams { color = "#5a3a24", roughness = .7 });
             var white = std(new THREE.MatParams { color = "#f6f6f2", roughness = .3 }); var grey = std(new THREE.MatParams { color = "#3a3f46", roughness = .5, metalness = .3 });
-            var teakT = canvasTex(512, 512, (gg, w, h) => { for (double y = 0, j = 0; y < h; y += 16, j++) { double off = (j * 97) % 256; for (double x = -off; x < w; x += 256) { gg.fillStyle = $"hsl({str(rr(26, 31))},{str(rr(36, 48))}%,{str(rr(38, 47))}%)"; gg.fillRect(x, y, 254, 14); for (int k = 0; k < 6; k++) { gg.fillStyle = $"rgba(60,32,14,{str(rr(.06, .15))})"; gg.fillRect(x + rand() * 240, y + rr(2, 12), rr(30, 120), 1); } gg.fillStyle = "#17140f"; gg.fillRect(x + 254, y, 2, 14); } gg.fillStyle = "#17140f"; gg.fillRect(0, y + 14, w, 2); } });
+            var teakT = canvasTex(512, 512, (gg, w, h) => { for (double y = 0, j = 0; y < h; y += 16, j++) { double off = (j * 97) % 256; for (double x = -off; x < w; x += 256) { gg.fillStyle = $"hsl({Js.str(rr(26, 31))},{Js.str(rr(36, 48))}%,{Js.str(rr(38, 47))}%)"; gg.fillRect(x, y, 254, 14); for (int k = 0; k < 6; k++) { gg.fillStyle = $"rgba(60,32,14,{Js.str(rr(.06, .15))})"; gg.fillRect(x + rand() * 240, y + rr(2, 12), rr(30, 120), 1); } gg.fillStyle = "#17140f"; gg.fillRect(x + 254, y, 2, 14); } gg.fillStyle = "#17140f"; gg.fillRect(0, y + 14, w, 2); } });
             teakT.wrapS = teakT.wrapT = THREE.RepeatWrapping; teakT.repeat.set(3, 9);
             var teak = std(new THREE.MatParams { map = teakT, roughness = .75 });
             /* tíkborítás a fedélzet hátsó harmadán (a tükörtől a kerekek előtti utazósínig), a fedélzet ívét követve */
@@ -560,7 +560,7 @@ namespace Zephyr.BR2.Game
             var water = makeRaceWater(env, null); VRR["water"] = water;   /* 2026-11-15: VÍZ 2.0 (05x) – közös hullámmodell, szélfoltok, orrhullám, Kelvin-ék */
             VRR["foto"] = makePhotoSky(far, oldSky, water);   /* valódi égfotó + a víz ezt tükrözi */
             var prof = VRR.Get<JsObj>("prof");
-            var boat = makeBoat(JsObj.of("sailName", prof != null && truthy(prof["name"]) ? prof.str("name") : "", "detail", 0.0, "vis", false, "crew", 0.0, "hull", "#f5f2e8", "boot", "#141d4d", "stripe", "#141d4d", "jib", "#f6f4ec", "main", "#d61f26", "num", " ", "cls", " ", "logoImg", "img/zephyr-hajo-logo.png", "reg", "H-30381", "lazyBag", "#6e1423", "nsCol", "#3f6fa6", "teakDeck", true, "spin", new List<string> { "#ffffff", "#ffffff", "#f3f3ee" }, "spinArt", true, "win", true, "fine", true, "sheetPt", new List<double> { 0, hullShape(.2).sheer + .07 + .19 / VR_SC, hullShape(.14).z + 2.25 / VR_SC }, "travHalf", hullShape(.2).hb - .55 / VR_SC));   /* 2026-11-11, a tulajdonos: a grósz (nagyvitorla) piros, a spinakker fehér, rajta az eredeti logó */
+            var boat = makeBoat(JsObj.of("sailName", prof != null && Js.truthy(prof["name"]) ? prof.str("name") : "", "detail", 0.0, "vis", false, "crew", 0.0, "hull", "#f5f2e8", "boot", "#141d4d", "stripe", "#141d4d", "jib", "#f6f4ec", "main", "#d61f26", "num", " ", "cls", " ", "logoImg", "img/zephyr-hajo-logo.png", "reg", "H-30381", "lazyBag", "#6e1423", "nsCol", "#3f6fa6", "teakDeck", true, "spin", new List<string> { "#ffffff", "#ffffff", "#f3f3ee" }, "spinArt", true, "win", true, "fine", true, "sheetPt", new List<double> { 0, hullShape(.2).sheer + .07 + .19 / VR_SC, hullShape(.14).z + 2.25 / VR_SC }, "travHalf", hullShape(.2).hb - .55 / VR_SC));   /* 2026-11-11, a tulajdonos: a grósz (nagyvitorla) piros, a spinakker fehér, rajta az eredeti logó */
             boat.scale.setScalar(VR_SC); boat.rotation.y = JsMath.PI; root.add(boat); VRR["boat"] = boat;
             var CK2 = vrCockpit(boat); VRR["ck"] = CK2; VRR["baked"] = vrBake(boat);
             /* a felhasználó helye: a jobb oldali (styrbord) kerék mögött; a hajó orra −z felé néz (a hajó π-vel elforgatva) */
@@ -585,11 +585,11 @@ namespace Zephyr.BR2.Game
             VRR["spray"] = rwSprayBuild(env);
             /* ellenfelek (ugyanakkora hajók) */
             /* 2026-11-14 22:48: VEGYES FLOTTA – a tulajdonos választása szerint mindenféle hajó indulhat (nincs hivatalos pontozás, nem kerül a ranglistára) */
-            var mixC = truthy(VRR["mixFleet"]) ? ((Func<List<string>>)(() => { var pool = BOAT_ORDER.filter((q) => q != cls.str("id")); for (int i = pool.Count - 1; i > 0; i--) { int j = (int)JsMath.floor(JsMath.random() * (i + 1)); var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp; } return VR_RIV.map((q, i) => pool[i % pool.Count]); }))() : null;
+            var mixC = Js.truthy(VRR["mixFleet"]) ? ((Func<List<string>>)(() => { var pool = BOAT_ORDER.filter((q) => q != cls.str("id")); for (int i = pool.Count - 1; i > 0; i--) { int j = (int)JsMath.floor(JsMath.random() * (i + 1)); var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp; } return VR_RIV.map((q, i) => pool[i % pool.Count]); }))() : null;
             VRR["riv"] = VR_RIV.map((o0, i) =>
             {
                 var o = mixC != null ? JsObject.assign(new JsObj(), o0, JsObj.of("mcls", mixC[i])) : o0; var g = vrRivalModel(o, i); env.add(g); string rc = mixC != null ? mixC[i] : cls.str("id"); var wk = rwWake(env, rc == "zephyr" ? 1.15 : .45);
-                var lbl = labelSprite(new List<string> { o.str("name"), mixC != null ? $"{o.str("num")} · {str(BOATCLS.get(rc).sh)}" : o.str("num") }, JsObj.of("size", 4.2, "fs", 60.0, "w", 620.0)); env.add(lbl);
+                var lbl = labelSprite(new List<string> { o.str("name"), mixC != null ? $"{o.str("num")} · {Js.str(BOATCLS.get(rc).sh)}" : o.str("num") }, JsObj.of("size", 4.2, "fs", 60.0, "w", 620.0)); env.add(lbl);
                 return JsObj.of("o", o, "g", g, "wk", wk, "i", (double)i, "lbl", lbl, "mcls", rc, "spdK", mixC != null ? (double)BOATCLS.get(rc).spd / cls.num("spd") : 1.0);
             });
             var podium = labelSprite(new List<string> { "", "", "", "", "" }, JsObj.of("size", 2.4, "fs", 56.0, "w", 900.0)); VRR["podium"] = podium; root.add(podium); podium.visible = false;
@@ -678,7 +678,7 @@ namespace Zephyr.BR2.Game
             {
                 var old = VRR.Get<THREE.Object3D>("helpL"); old.parent.remove(old);
                 // BR2-TODO: window.ZEPHYR_BV nincs a Window-szerződésben – a window.ZEPHYR["ZEPHYR_BV"] kulcsból olvassuk
-                var helpL = labelSprite(new List<string> { "Fogd meg a kormányrudat!", "fogd meg a mellkasod előtt (ököl) · eltolod magadtól: végállás jobbra · a válladhoz húzod: végállás balra · nyitott tenyér: elenged · változat: " + str(or_<object>(window.ZEPHYR["ZEPHYR_BV"], "?")).slice(0, 5) }, JsObj.of("size", .55, "fs", 56.0, "w", 820.0)); VRR["helpL"] = helpL; CK2.G.add(helpL); helpL.position.set(-.6, CK2.deckY + 1.75, CK2.tiller.pz + 1.6);
+                var helpL = labelSprite(new List<string> { "Fogd meg a kormányrudat!", "fogd meg a mellkasod előtt (ököl) · eltolod magadtól: végállás jobbra · a válladhoz húzod: végállás balra · nyitott tenyér: elenged · változat: " + Js.str(or_<object>(window.ZEPHYR["ZEPHYR_BV"], "?")).slice(0, 5) }, JsObj.of("size", .55, "fs", 56.0, "w", 820.0)); VRR["helpL"] = helpL; CK2.G.add(helpL); helpL.position.set(-.6, CK2.deckY + 1.75, CK2.tiller.pz + 1.6);
             }
             // BR2-TODO: a WorldState nem dinamikus – a teszt-horgok a window.ZEPHYR szótárba kerülnek
             SAIL.keys = new JsObj(); window.ZEPHYR["vrr"] = VRR; window.ZEPHYR["vrSetup"] = (Action<double>)((l) => vrSetup(l)); window.ZEPHYR["vrFist"] = FIST; window.ZEPHYR["_vrx"] = JsObj.of("skip", (Action)(() => vrSkip()), "brief", (Action)(() => vrBriefOpen()), "finish", (Action)(() => vrFinish()));   /* (tesztekhez) */
@@ -694,10 +694,10 @@ namespace Zephyr.BR2.Game
 
         // ------------------------------------------------------------------ típusok (05b, 1. darab)
         /// Pályasablon ({ n, m, fin }).
-        public sealed class VrTpl { public string n; public List<double[]> m; public double[] fin; }
+        public sealed class VrTpl : JsObj { public string n; public List<double[]> m; public double[] fin; }
         /* EGYESÍTVE: VrPt – a definíció az egyesített osztályban */
         /// Vonal két végponttal ({ a, b }).
-        public sealed class VrLine { public VrPt a, b; }
+        public sealed class VrLine : JsObj { public VrPt a, b; }
         /// Futam-leírás ({ name, wxn, lvl, wf, tws, marks, u, c, line, fin }); a többi modul saját kulcsai az extra-ban.
         public class VrCourse : JsObj
         {
@@ -718,16 +718,16 @@ namespace Zephyr.BR2.Game
             public bool isNew;
         }
         /// sh(u) eredménye ({ z, hb, y }).
-        public sealed class VrSh { public double z, hb, y; }
+        public sealed class VrSh : JsObj { public double z, hb, y; }
         /// Kormánykerék ({ sd, ped, wheel, spin, hit, gripM, WR, axle }).
-        public sealed class VrWheel
+        public sealed class VrWheel : JsObj
         {
             public double sd, WR;
             public THREE.Object3D ped, wheel, spin, hit, axle;
             public THREE.Material gripM;
         }
         /// Botkormány (TIL).
-        public sealed class VrTil
+        public sealed class VrTil : JsObj
         {
             public double TL, EL, TMAX, REACH, pz, py, ty;
             public THREE.Vector3 restV, ax, rest, end;
@@ -735,11 +735,11 @@ namespace Zephyr.BR2.Game
             public THREE.Material gripM;
         }
         /// Egy hajtincs ({ m, len, ph, k }).
-        public sealed class VrStrand { public THREE.Object3D m; public double len, ph, k; }
+        public sealed class VrStrand : JsObj { public THREE.Object3D m; public double len, ph, k; }
         /// Egy kar ({ shd, el, sd }).
-        public sealed class VrArm { public THREE.Object3D shd, el; public double sd; }
+        public sealed class VrArm : JsObj { public THREE.Object3D shd, el; public double sd; }
         /// Legénységtag ({ g, u, up, hg, strands, hair, collar, arms, ph }).
-        public sealed class VrCrew
+        public sealed class VrCrew : JsObj
         {
             public THREE.Object3D g, up, hg, collar;
             public double u, ph;
@@ -748,7 +748,7 @@ namespace Zephyr.BR2.Game
             public List<VrArm> arms;
         }
         /// A kokpit (vrCockpit eredménye).
-        public sealed class VrCk
+        public sealed class VrCk : JsObj
         {
             public THREE.Group G;
             public List<VrWheel> wheels;
@@ -760,7 +760,7 @@ namespace Zephyr.BR2.Game
             public Func<double, VrSh> sh;
         }
         /// VRB ({ mc: {}, mats: new Map() }).
-        public sealed class VrBakeState
+        public sealed class VrBakeState : JsObj
         {
             public readonly Dictionary<string, THREE.Texture> mc = new Dictionary<string, THREE.Texture>();
             public readonly Dictionary<string, THREE.Material> mats = new Dictionary<string, THREE.Material>();

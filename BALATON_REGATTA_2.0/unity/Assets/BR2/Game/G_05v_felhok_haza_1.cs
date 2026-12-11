@@ -58,7 +58,7 @@ namespace Zephyr.BR2.Game
         {
             g.save(); g.translate(x, y); g.scale(1, ry / rx);
             var gr = g.createRadialGradient(0, 0, 0, 0, 0, rx);
-            gr.addColorStop(0, $"rgba({rgb},{str(a)})"); gr.addColorStop(.55, $"rgba({rgb},{str(a * .55)})"); gr.addColorStop(1, $"rgba({rgb},0)");
+            gr.addColorStop(0, $"rgba({rgb},{Js.str(a)})"); gr.addColorStop(.55, $"rgba({rgb},{Js.str(a * .55)})"); gr.addColorStop(1, $"rgba({rgb},0)");
             g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, TAU); g.fill(); g.restore();
         }
 
@@ -151,12 +151,12 @@ namespace Zephyr.BR2.Game
 
         public static HtmlElement cldPaint(string kind, double w, double h, double seed)
         {
-            string key = kind + "|" + str(w) + "|" + str(h) + "|" + str(seed); if (CLD.cache.has(key)) return CLD.cache.get(key);
+            string key = kind + "|" + Js.str(w) + "|" + Js.str(h) + "|" + Js.str(seed); if (CLD.cache.has(key)) return CLD.cache.get(key);
             int W0 = (int)JsMath.max(2, JsMath.round(w * CLD.PX)), H0 = (int)JsMath.max(2, JsMath.round(h * CLD.PX)); var cv = document.createElement("canvas"); cv.width = W0; cv.height = H0; var g = cv.getContext("2d"); g.scale(CLD.PX, CLD.PX); var rnd = cldRnd(or_(seed, 7.0));
             try { (CLD_P.get(kind) ?? CLD_P["cu"])(g, w, h, rnd); } catch (Exception e) { console.warn("felhő", kind, e); }
             /* lágyítás: elmosott példány + rá az éles félig áttetszően → puha, de formás szél (ahol a böngésző nem tud szűrőt, ott éles marad) */
             var sf = CLD_SOFT.get(kind) ?? new double[] { 1.2, .6 }; var @out = document.createElement("canvas"); @out.width = W0; @out.height = H0; var o = @out.getContext("2d");
-            try { o.filter = $"blur({str(sf[0])}px)"; } catch (Exception) { }
+            try { o.filter = $"blur({Js.str(sf[0])}px)"; } catch (Exception) { }
             o.drawImage(cv, 0, 0);
             try { o.filter = "none"; } catch (Exception) { }
             if (sf[1] > 0) { o.globalAlpha = sf[1]; o.drawImage(cv, 0, 0); o.globalAlpha = 1; }
@@ -226,7 +226,7 @@ namespace Zephyr.BR2.Game
                 for (int i = 0; i < 14; i++)
                 {
                     double x0 = rnd() * w * .75, y0 = h * (.2 + rnd() * .65), L = w * (.18 + rnd() * .3), hk = h * (.1 + rnd() * .16);
-                    for (int k = 0; k < 9; k++) { g.strokeStyle = $"rgba(255,255,255,{str(.06 + rnd() * .16)})"; g.lineWidth = .3 + rnd() * 1.4; double dy = (rnd() - .5) * 3.2, e = rnd() * .2; g.beginPath(); g.moveTo(x0 + e * L, y0 + dy); g.bezierCurveTo(x0 + L * .4, y0 + dy - 1.2, x0 + L * .78, y0 + dy + 1, x0 + L * (.95 + e * .2), y0 + dy - hk * (.7 + rnd() * .4)); g.stroke(); }
+                    for (int k = 0; k < 9; k++) { g.strokeStyle = $"rgba(255,255,255,{Js.str(.06 + rnd() * .16)})"; g.lineWidth = .3 + rnd() * 1.4; double dy = (rnd() - .5) * 3.2, e = rnd() * .2; g.beginPath(); g.moveTo(x0 + e * L, y0 + dy); g.bezierCurveTo(x0 + L * .4, y0 + dy - 1.2, x0 + L * .78, y0 + dy + 1, x0 + L * (.95 + e * .2), y0 + dy - hk * (.7 + rnd() * .4)); g.stroke(); }
                 }
             },
             /* fátyolfelhő (Cirrostratus): tejszerű fátyol, halvány csíkokkal */
@@ -321,10 +321,10 @@ namespace Zephyr.BR2.Game
         /* a balatoni viharjelző lámpa (sárga, villogó): per = villanások közti idő (mp) */
         public static void vhLamp(Canvas2D g, double x, double y, double s, double t, double per, string lab = null)
         {
-            bool on = truthy(per) && (t % per) / per < .3; g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = "#3a3f46"; g.fillRect(-1.6, 0, 3.2, 40); g.fillStyle = "#2a2e33"; uiRR(g, -7, -2, 14, 5, 2); g.fill();
+            bool on = Js.truthy(per) && (t % per) / per < .3; g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = "#3a3f46"; g.fillRect(-1.6, 0, 3.2, 40); g.fillStyle = "#2a2e33"; uiRR(g, -7, -2, 14, 5, 2); g.fill();
             if (on) { var gr = g.createRadialGradient(0, -9, 0, 0, -9, 30); gr.addColorStop(0, "rgba(255,214,60,.95)"); gr.addColorStop(.3, "rgba(255,200,40,.35)"); gr.addColorStop(1, "rgba(255,200,40,0)"); g.fillStyle = gr; g.beginPath(); g.arc(0, -9, 30, 0, TAU); g.fill(); }
             g.fillStyle = on ? "#ffe066" : "#8a7a3a"; g.beginPath(); g.ellipse(0, -9, 6, 8, 0, 0, TAU); g.fill(); g.strokeStyle = "#2a2e33"; g.lineWidth = 1.2; for (int k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(-6, -9 + k * 3.5); g.lineTo(6, -9 + k * 3.5); g.stroke(); } g.fillStyle = "#2a2e33"; uiRR(g, -5, -19, 10, 3, 1); g.fill(); g.restore();
-            if (truthy(lab)) kT(g, lab, x, y + 46 * s, 8, "#fff", "center", 900);
+            if (Js.truthy(lab)) kT(g, lab, x, y + 46 * s, 8, "#fff", "center", 900);
         }
 
         /* villám: elágazó, cikcakkos csatorna (seed szerint mindig ugyanaz), felvillanó fényudvarral */
@@ -347,7 +347,7 @@ namespace Zephyr.BR2.Game
         /* porzó víz (hullámpermet): a felszín fölött 50–70 cm-es, vízszintesen száguldó permetréteg */
         public static void vhSpray(Canvas2D g, double x0, double x1, double ySurf, double hgt, double t, double dens, double dir = 0)
         {
-            g.save(); var gr = g.createLinearGradient(0, ySurf - hgt, 0, ySurf); gr.addColorStop(0, "rgba(235,242,248,0)"); gr.addColorStop(1, $"rgba(235,242,248,{str(.45 * dens)})"); g.fillStyle = gr; g.fillRect(x0, ySurf - hgt, x1 - x0, hgt);
+            g.save(); var gr = g.createLinearGradient(0, ySurf - hgt, 0, ySurf); gr.addColorStop(0, "rgba(235,242,248,0)"); gr.addColorStop(1, $"rgba(235,242,248,{Js.str(.45 * dens)})"); g.fillStyle = gr; g.fillRect(x0, ySurf - hgt, x1 - x0, hgt);
             g.strokeStyle = "rgba(255,255,255,.75)"; g.lineCap = "round"; int n = (int)(90 * dens); double d = or_(dir, 1.0);
             for (int i = 0; i < n; i++) { double sp = 140 + (i % 9) * 22, L = x1 - x0, xx = x0 + (((d > 0 ? t * sp : -t * sp) + i * 47.3) % L + L) % L, yy = ySurf - JsMath.pow(((i * .618) % 1), 1.6) * hgt; g.lineWidth = .4 + (i % 3) * .3; g.beginPath(); g.moveTo(xx, yy); g.lineTo(xx - d * (5 + (i % 5) * 2), yy + .4); g.stroke(); }
             g.fillStyle = "rgba(255,255,255,.8)"; for (int i = 0; i < n * .6; i++) { double L = x1 - x0, xx = x0 + (((d > 0 ? t * 120 : -t * 120) + i * 31.1) % L + L) % L, yy = ySurf - ((i * .382) % 1) * hgt * .9; g.beginPath(); g.arc(xx, yy, .45, 0, TAU); g.fill(); }
@@ -358,7 +358,7 @@ namespace Zephyr.BR2.Game
         public static void vhWaves(Canvas2D g, double y, double amp, double t, string col, string col2 = null, double sp = 0)
         {
             g.fillStyle = col; g.beginPath(); g.moveTo(0, 190); for (double x = 0; x <= 300; x += 3) g.lineTo(x, y + JsMath.sin(x * .08 - t * or_(sp, 3.0)) * amp + JsMath.sin(x * .19 - t * 4.1) * amp * .35); g.lineTo(300, 190); g.closePath(); g.fill();
-            if (truthy(col2)) { g.strokeStyle = col2; g.lineWidth = .8; g.beginPath(); for (double x = 0; x <= 300; x += 3) { double yy = y + JsMath.sin(x * .08 - t * or_(sp, 3.0)) * amp + JsMath.sin(x * .19 - t * 4.1) * amp * .35; if (x != 0) g.lineTo(x, yy); else g.moveTo(x, yy); } g.stroke(); }
+            if (Js.truthy(col2)) { g.strokeStyle = col2; g.lineWidth = .8; g.beginPath(); for (double x = 0; x <= 300; x += 3) { double yy = y + JsMath.sin(x * .08 - t * or_(sp, 3.0)) * amp + JsMath.sin(x * .19 - t * 4.1) * amp * .35; if (x != 0) g.lineTo(x, yy); else g.moveTo(x, yy); } g.stroke(); }
         }
 
         /* veszély-jelvény a felhők mellé */
@@ -383,7 +383,7 @@ namespace Zephyr.BR2.Game
         /* felirat sötét, áttetsző címkén (bármilyen háttér előtt olvasható) */
         public static void vhTag(Canvas2D g, string s, double x, double y, double sz, string col = null, string bg = null, string al = null)
         {
-            g.save(); g.font = $"800 {str(sz)}px {UIF}"; double w = g.measureText(s).width + sz * .9, xx = al == "left" ? x : al == "right" ? x - w : x - w / 2; g.fillStyle = or_(bg, "rgba(10,20,34,.62)"); uiRR(g, xx, y - sz * .72, w, sz * 1.45, sz * .5); g.fill(); g.fillStyle = or_(col, "#fff"); g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(s, xx + sz * .45, y + .2); g.restore();
+            g.save(); g.font = $"800 {Js.str(sz)}px {UIF}"; double w = g.measureText(s).width + sz * .9, xx = al == "left" ? x : al == "right" ? x - w : x - w / 2; g.fillStyle = or_(bg, "rgba(10,20,34,.62)"); uiRR(g, xx, y - sz * .72, w, sz * 1.45, sz * .5); g.fill(); g.fillStyle = or_(col, "#fff"); g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(s, xx + sz * .45, y + .2); g.restore();
         }
 
         public static void vhCloud(Canvas2D g, string kind, double x, double y, double w, double h, double seed = 0, double? a = null)
@@ -400,10 +400,10 @@ namespace Zephyr.BR2.Game
             for (double p = 950; p <= 1060; p += 2)
             {
                 double a = ang(p); bool big = p % 10 == 0; g.lineWidth = big ? R * .02 : R * .008; g.beginPath(); g.moveTo(cx + JsMath.cos(a) * R * .86, cy + JsMath.sin(a) * R * .86); g.lineTo(cx + JsMath.cos(a) * R * (big ? .72 : .79), cy + JsMath.sin(a) * R * (big ? .72 : .79)); g.stroke();
-                if (big && p % 20 == 0) { g.save(); g.fillStyle = "#2a2418"; g.font = $"800 {str(R * .1)}px {UIF}"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(str(p), cx + JsMath.cos(a) * R * .62, cy + JsMath.sin(a) * R * .62); g.restore(); }
+                if (big && p % 20 == 0) { g.save(); g.fillStyle = "#2a2418"; g.font = $"800 {Js.str(R * .1)}px {UIF}"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(Js.str(p), cx + JsMath.cos(a) * R * .62, cy + JsMath.sin(a) * R * .62); g.restore(); }
             }
-            new List<(string s, double p, string c)> { ("VIHAR", 965, "#8a1d1d"), ("ESŐ", 985, "#2a4f8a"), ("VÁLTOZÓ", 1005, "#3a3a3a"), ("SZÉP", 1025, "#2f7a3f"), ("SZÁRAZ", 1045, "#8a6a1a") }.forEach(e => { double a = ang(e.p); g.save(); g.translate(cx + JsMath.cos(a) * R * .42, cy + JsMath.sin(a) * R * .42); g.rotate(a + JsMath.PI / 2); g.fillStyle = e.c; g.font = $"900 {str(R * .085)}px {UIF}"; g.textAlign = "center"; g.fillText(e.s, 0, 0); g.restore(); });
-            g.save(); g.fillStyle = "#4a3a20"; g.font = $"700 {str(R * .07)}px {UIF}"; g.textAlign = "center"; g.fillText("hPa", cx, cy + R * .38); g.restore();
+            new List<(string s, double p, string c)> { ("VIHAR", 965, "#8a1d1d"), ("ESŐ", 985, "#2a4f8a"), ("VÁLTOZÓ", 1005, "#3a3a3a"), ("SZÉP", 1025, "#2f7a3f"), ("SZÁRAZ", 1045, "#8a6a1a") }.forEach(e => { double a = ang(e.p); g.save(); g.translate(cx + JsMath.cos(a) * R * .42, cy + JsMath.sin(a) * R * .42); g.rotate(a + JsMath.PI / 2); g.fillStyle = e.c; g.font = $"900 {Js.str(R * .085)}px {UIF}"; g.textAlign = "center"; g.fillText(e.s, 0, 0); g.restore(); });
+            g.save(); g.fillStyle = "#4a3a20"; g.font = $"700 {Js.str(R * .07)}px {UIF}"; g.textAlign = "center"; g.fillText("hPa", cx, cy + R * .38); g.restore();
             if (@ref != null) { double a = ang(@ref.Value); kL(g, new List<double[]> { new[] { cx, cy }, new[] { cx + JsMath.cos(a) * R * .8, cy + JsMath.sin(a) * R * .8 } }, "#b8862a", R * .03); }
             if (hpa == null) return;
             { double a = ang(hpa.Value); g.save(); g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = R * .05; kL(g, new List<double[]> { new[] { cx - JsMath.cos(a) * R * .18, cy - JsMath.sin(a) * R * .18 }, new[] { cx + JsMath.cos(a) * R * .82, cy + JsMath.sin(a) * R * .82 } }, "#14161a", R * .025); g.restore(); sCirc(g, cx, cy, R * .06, "#b8862a", "#5a4a2a", R * .01); }
@@ -471,7 +471,7 @@ namespace Zephyr.BR2.Game
             new JsObj { ["s"] = "Barométer", ["t"] = "A barométer: a változás beszél", ["say"] = "A légnyomás átlaga a tengerszinten 1013 hektopascal, de a barométernél nem az állás a lényeg, hanem a változás. Nézd meg háromóránként: ha 1–3 hektopascalt esett, lassú romlás jön. Ha 3–6-ot, egy aktív időjárási rendszer érkezik hat–tizenkét órán belül. Ha háromóra alatt hatnál többet esik, heves idő várható. A hidegfrontot a gyors esés, majd a hirtelen emelkedés jelzi – ekkor jön a szél. Az üvegen lévő réz jelzőmutatót állítsd az aktuális értékre, így később látod, mennyit változott. És ne kopogtasd az üvegét: attól csak pontatlanabb lesz.",
                 ["d"] = (Action<Canvas2D, double>)((g, t) => {
                     g.drawImage(vhBg("v6", (q) => {
-                        var gr = q.createLinearGradient(0, 0, 0, 190); gr.addColorStop(0, "#5a3a22"); gr.addColorStop(1, "#3a2414"); q.fillStyle = gr; q.fillRect(0, 0, 300, 190); for (int i = 0; i < 26; i++) { q.fillStyle = $"rgba(0,0,0,{str(.05 + (i % 3) * .03)})"; q.fillRect(0, i * 7.3, 300, 1); }
+                        var gr = q.createLinearGradient(0, 0, 0, 190); gr.addColorStop(0, "#5a3a22"); gr.addColorStop(1, "#3a2414"); q.fillStyle = gr; q.fillRect(0, 0, 300, 190); for (int i = 0; i < 26; i++) { q.fillStyle = $"rgba(0,0,0,{Js.str(.05 + (i % 3) * .03)})"; q.fillRect(0, i * 7.3, 300, 1); }
                         q.fillStyle = "#f4eedb"; uiRR(q, 168, 28, 122, 120, 6); q.fill(); q.strokeStyle = "rgba(60,40,20,.35)"; q.lineWidth = .4; for (int k = 0; k <= 12; k++) { q.beginPath(); q.moveTo(174 + k * 9.5, 34); q.lineTo(174 + k * 9.5, 142); q.stroke(); } for (int k = 0; k <= 10; k++) { q.beginPath(); q.moveTo(174, 34 + k * 10.8); q.lineTo(288, 34 + k * 10.8); q.stroke(); }
                     }), 0, 0, 300, 190);
                     double u = (t % 14) / 14, p = vhBaroCurve(u); vhBaro(g, 82, 95, 66, p, 1016);
@@ -498,7 +498,7 @@ namespace Zephyr.BR2.Game
                         if (b >= 4) { g.fillStyle = "rgba(255,255,255,.85)"; for (int k = 0; k < 2 + i; k++) { double xx = x + ((k * 9.3 + t * 12) % w), yy = wy + JsMath.sin(xx * .5 - t * (2 + i * .5)) * amp; g.beginPath(); g.ellipse(xx, yy - .6, 1.4 + i * .2, .7, 0, 0, TAU); g.fill(); } }
                         if (b >= 8) vhSpray(g, x, x + w, wy + 1, 6 + (b - 8) * 6, t, .4 + (b - 8) * .25, 1); g.restore();
                         g.strokeStyle = hot ? "#ff6b5a" : "rgba(255,255,255,.35)"; g.lineWidth = hot ? 1.4 : .6; uiRR(g, x, y, w, h, 4); g.stroke();
-                        kT(g, str(b), x + w / 2, 14, 10, hot ? "#ff9a8a" : "#fff", "center", 900); kT(g, km, x + w / 2, 144, 6.3, "#cfe3ff", "center", 800);
+                        kT(g, Js.str(b), x + w / 2, 14, 10, hot ? "#ff9a8a" : "#fff", "center", 900); kT(g, km, x + w / 2, 144, 6.3, "#cfe3ff", "center", 800);
                     });
                     kT(g, "km/h", 296, 152, 5.2, "#cfe3ff", "right", 700); g.fillStyle = "rgba(214,31,38,.88)"; uiRR(g, 8, 156, 284, 14, 5); g.fill(); kT(g, "8-astól PORZIK a víz – a vízben lévőnek életveszélyes", 150, 163.5, 7, "#fff", "center", 900);
                     kT(g, "3–4: jó vitorlázószél · 6: szálló permet · 100 km/h felett: vízfüggöny, látótáv ≈ 0 m", 150, 180, 6.2, "#ffd166", "center", 800);
@@ -534,7 +534,7 @@ namespace Zephyr.BR2.Game
                 ["d"] = (Action<Canvas2D, double>)((g, t) => {
                     double P = 7, u = (t % P); g.drawImage(vhBg("v11", (q) => { vhSky(q, "#1d2838", "#55657a", 140); vhCloud(q, "cb", 160, 0, 150, 140, 101); vhShore(q, 140, true); vhLake(q, 140, "storm"); }), 0, 0, 300, 190);
                     if (u < .15) { vhBolt(g, 236, 98, 140, 9, 1); g.fillStyle = "rgba(220,235,255,.18)"; g.fillRect(0, 0, 300, 190); } vhSail(g, 70, 156, 1.4, -.1);
-                    double sec = JsMath.min(JsMath.floor(u * 2.2), 9); g.fillStyle = "rgba(10,20,34,.75)"; uiRR(g, 14, 18, 120, 76, 8); g.fill(); kT(g, $"{str(u < 4.2 ? sec : 9)} mp", 74, 42, 22, u < 4.2 ? "#fff" : "#ffd166", "center", 900);
+                    double sec = JsMath.min(JsMath.floor(u * 2.2), 9); g.fillStyle = "rgba(10,20,34,.75)"; uiRR(g, 14, 18, 120, 76, 8); g.fill(); kT(g, $"{Js.str(u < 4.2 ? sec : 9)} mp", 74, 42, 22, u < 4.2 ? "#fff" : "#ffd166", "center", 900);
                     if (u > 4.1) { g.save(); g.globalAlpha = JsMath.min(1, (u - 4.1) * 3); kT(g, "DÖRR…", 74, 64, 10, "#ffd166", "center", 900); kT(g, "9 mp ÷ 3 = 3 km", 74, 82, 9, "#fff", "center", 900); g.restore(); }
                     g.fillStyle = "rgba(10,20,34,.72)"; uiRR(g, 8, 150, 284, 34, 6); g.fill(); kT(g, "30 mp alatt (10 km-en belül): AZONNAL partra · 15 mp alatt: nagyon közel", 150, 161, 6.8, "#ffd166", "center", 900); kT(g, "a villám a zivatar előtt, 10 km-nél messzebb is lecsaphat", 150, 174, 6.4, "#fff", "center", 700);
                 }) },
@@ -543,7 +543,7 @@ namespace Zephyr.BR2.Game
                     double P = 6, u = (t % P) / P; g.drawImage(vhBg("v12", (q) => { vhSky(q, "#1a2332", "#46546a", 92); vhCloud(q, "ns", 0, -6, 300, 70, 111); q.fillStyle = "#2d4a52"; q.fillRect(0, 92, 300, 98); }), 0, 0, 300, 190);
                     double X0 = 92, Y0 = 92; if (u < .06) { vhBolt(g, X0 + 6, 18, Y0, 13, 1); g.fillStyle = "rgba(220,235,255,.2)"; g.fillRect(0, 0, 300, 190); }
                     /* felülnézeti gyűrűk a vízen: az áram szétterjed */
-                    g.save(); g.translate(X0, 140); g.scale(1, .32); for (int k = 0; k < 4; k++) { double r = ((u * 4 + k) % 4) / 4 * 170; g.strokeStyle = $"rgba(150,220,255,{str(.7 * (1 - r / 170))})"; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); } g.restore();
+                    g.save(); g.translate(X0, 140); g.scale(1, .32); for (int k = 0; k < 4; k++) { double r = ((u * 4 + k) % 4) / 4 * 170; g.strokeStyle = $"rgba(150,220,255,{Js.str(.7 * (1 - r / 170))})"; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); } g.restore();
                     g.save(); g.fillStyle = "rgba(255,255,255,.85)"; g.beginPath(); g.ellipse(X0, 140, 10, 3, 0, 0, TAU); g.fill(); g.restore();
                     bool shock = ((u * 4) % 1) < .25 && u > .1; vhSwimmer(g, 196, 138, 1.8, t, -1); if (shock) { kL(g, new List<double[]> { new double[] { 188, 118 }, new double[] { 192, 114 }, new double[] { 189, 112 }, new double[] { 194, 106 } }, "#ffe066", 1.4); kL(g, new List<double[]> { new double[] { 204, 118 }, new double[] { 200, 114 }, new double[] { 203, 112 }, new double[] { 198, 106 } }, "#ffe066", 1.4); }
                     kL(g, new List<double[]> { new[] { X0, 160 }, new double[] { 196, 160 } }, "rgba(255,255,255,.7)", .8, new double[] { 3, 2 }); vhTag(g, "akár 100 m", 144, 166, 7, "#ffd166");
@@ -602,12 +602,12 @@ namespace Zephyr.BR2.Game
 
         // ------------------------------------------------------------------ típusok
         /// CLD ({ cache: Map, PX }).
-        public sealed class CldState { public Dictionary<string, HtmlElement> cache = new Dictionary<string, HtmlElement>(); public double PX = 3.4; }
+        public sealed class CldState : JsObj { public Dictionary<string, HtmlElement> cache = new Dictionary<string, HtmlElement>(); public double PX = 3.4; }
         /// cBody beállításai ({ hi, lo, top, base, k }).
-        public sealed class CldBodyOpt { public double[] hi, lo; public double? top, @base, k; }
+        public sealed class CldBodyOpt : JsObj { public double[] hi, lo; public double? top, @base, k; }
         /// VH ({ bg: Map }).
-        public sealed class VhState { public Dictionary<string, HtmlElement> bg = new Dictionary<string, HtmlElement>(); }
+        public sealed class VhState : JsObj { public Dictionary<string, HtmlElement> bg = new Dictionary<string, HtmlElement>(); }
         /// CH ({ anim: [], lamps: [] }).
-        public sealed class ChState { public List<Action<double>> anim = new List<Action<double>>(); public List<JsObj> lamps = new List<JsObj>(); }
+        public sealed class ChState : JsObj { public List<Action<double>> anim = new List<Action<double>>(); public List<JsObj> lamps = new List<JsObj>(); }
     }
 }

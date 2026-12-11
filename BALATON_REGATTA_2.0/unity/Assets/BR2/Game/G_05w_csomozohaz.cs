@@ -118,7 +118,7 @@ namespace Zephyr.BR2.Game
         public static void knBg(Canvas2D g, string title)
         {
             var gr = g.createLinearGradient(0, 0, 0, 190); gr.addColorStop(0, "#16324f"); gr.addColorStop(1, "#0d2238"); g.fillStyle = gr; g.fillRect(0, 0, 300, 190); g.fillStyle = "rgba(255,255,255,.03)"; for (int i = 0; i < 60; i++) g.fillRect((i * 53) % 300, (i * 29) % 190, 1, 1);
-            g.strokeStyle = "#c9a23a"; g.lineWidth = 1.2; g.strokeRect(5, 5, 290, 180); if (truthy(title)) { g.fillStyle = "#f2d488"; uiRR(g, 90, 166, 120, 16, 3); g.fill(); kT(g, title, 150, 174.5, 7.6, "#2a1a0a", "center", 900); }
+            g.strokeStyle = "#c9a23a"; g.lineWidth = 1.2; g.strokeRect(5, 5, 290, 180); if (Js.truthy(title)) { g.fillStyle = "#f2d488"; uiRR(g, 90, 166, 120, 16, 3); g.fill(); kT(g, title, 150, 174.5, 7.6, "#2a1a0a", "center", 900); }
         }
         /* periódus: kötés 6 mp, tartás 3,5 mp */
         public delegate double KnUFn(double t, double per = 0);
@@ -140,7 +140,7 @@ namespace Zephyr.BR2.Game
                 for (int k = -3; k < 6; k++)
                 {
                     double x0 = k * w / 3.0; var gr = g.createLinearGradient(x0, 0, x0 + w / 3.0, 0);
-                    gr.addColorStop(0, $"hsla({str(hs.h * 360)},{str(hs.s * 100)}%,{str(JsMath.max(5, hs.l * 100 - 22))}%,1)"); gr.addColorStop(.45, $"hsla({str(hs.h * 360)},{str(hs.s * 100)}%,{str(JsMath.min(95, hs.l * 100 + 10))}%,1)"); gr.addColorStop(1, $"hsla({str(hs.h * 360)},{str(hs.s * 100)}%,{str(JsMath.max(5, hs.l * 100 - 22))}%,1)");
+                    gr.addColorStop(0, $"hsla({Js.str(hs.h * 360)},{Js.str(hs.s * 100)}%,{Js.str(JsMath.max(5, hs.l * 100 - 22))}%,1)"); gr.addColorStop(.45, $"hsla({Js.str(hs.h * 360)},{Js.str(hs.s * 100)}%,{Js.str(JsMath.min(95, hs.l * 100 + 10))}%,1)"); gr.addColorStop(1, $"hsla({Js.str(hs.h * 360)},{Js.str(hs.s * 100)}%,{Js.str(JsMath.max(5, hs.l * 100 - 22))}%,1)");
                     g.fillStyle = gr; g.beginPath(); g.moveTo(x0, 0); g.lineTo(x0 + w / 3.0, 0); g.lineTo(x0 + w / 3.0 + w * .5, h); g.lineTo(x0 + w * .5, h); g.closePath(); g.fill();
                 }
                 g.fillStyle = "rgba(0,0,0,.08)"; for (int i = 0; i < 160; i++) g.fillRect(JsMath.random() * w, JsMath.random() * h, 1, 1);
@@ -157,7 +157,7 @@ namespace Zephyr.BR2.Game
         public static THREE.Group khKnot(KnotDef K, THREE.Object3D parent, double x, double y, double sc, List<string> colOver = null)
         {
             var g = new THREE.Group(); g.position.set(x, y, 0); parent.add(g);
-            K.ropes.forEach((R, i) => { if (R.hide && K.obj == null) return; var P = knCurve(R.P, 4).map((p) => new double[] { p[0] * sc, p[1] * sc, p[2] * sc + .012 }); khTube(P, or_(R.r ?? 0.0, K.r) * sc * .92, (colOver != null && i < colOver.Count && truthy(colOver[i])) ? colOver[i] : R.col, g); });
+            K.ropes.forEach((R, i) => { if (R.hide && K.obj == null) return; var P = knCurve(R.P, 4).map((p) => new double[] { p[0] * sc, p[1] * sc, p[2] * sc + .012 }); khTube(P, or_(R.r ?? 0.0, K.r) * sc * .92, (colOver != null && i < colOver.Count && Js.truthy(colOver[i])) ? colOver[i] : R.col, g); });
             if (K.obj != null && K.obj.k == "post") mesh(new THREE.CylinderGeometry(K.obj.r * sc, K.obj.r * sc, (K.obj.y1 - K.obj.y0) * sc * .8, 14).translate(0, 0, .012), std(new THREE.MatParams { color = "#9a6a3a", roughness = .6 }), g);
             if (K.obj != null && K.obj.k == "ring") mesh(new THREE.TorusGeometry(K.obj.R * sc, K.obj.t * sc, 10, 32).translate(K.obj.cx * sc, K.obj.cy * sc, .012), std(new THREE.MatParams { color = "#b8bcc2", metalness = .8, roughness = .3 }), g);
             if (K.obj != null && K.obj.k == "cleat") { var cl = std(new THREE.MatParams { color = "#c9ced5", metalness = .75, roughness = .3 }); mesh(new THREE.CapsuleGeometry(.75 * sc, 9.2 * sc, 4, 10).rotateZ(JsMath.PI / 2).translate(0, 0, .03), cl, g); mesh(new THREE.BoxGeometry(4.4 * sc, 1.6 * sc, .02), cl, g).position.z = .012; }
@@ -191,7 +191,7 @@ namespace Zephyr.BR2.Game
             /* ---- NYUGATI FAL: a nagy CSOMÓTÁBLA – sötétkék filc, lakkozott keret kötélszegéllyel, 9 valódi csomó réztáblácskával ---- */
             {
                 var P = new THREE.Group(); P.position.set(x0 + .2, F + 1.62, zc - .05); P.rotation.y = JsMath.PI / 2; G.add(P); double W2 = 3.3, H2 = 1.5;   /* 2026-11-16 éjjel: 5 × 2 csomó (a halászcsomóval) – szélesebb tábla */
-                var felt = canvasTex(704, 320, (g, w, hh) => { var gr = g.createLinearGradient(0, 0, 0, hh); gr.addColorStop(0, "#1a3a5c"); gr.addColorStop(1, "#102a44"); g.fillStyle = gr; g.fillRect(0, 0, w, hh); for (int i = 0; i < 2600; i++) { g.fillStyle = $"rgba(255,255,255,{str(JsMath.random() * .04)})"; g.fillRect(JsMath.random() * w, JsMath.random() * hh, 1, 1); } g.fillStyle = "#f2d488"; g.font = "900 22px Georgia, serif"; g.textAlign = "center"; g.fillText("HAJÓS CSOMÓK · ZEPHYR KIKÖTŐ", w / 2.0, 26); });
+                var felt = canvasTex(704, 320, (g, w, hh) => { var gr = g.createLinearGradient(0, 0, 0, hh); gr.addColorStop(0, "#1a3a5c"); gr.addColorStop(1, "#102a44"); g.fillStyle = gr; g.fillRect(0, 0, w, hh); for (int i = 0; i < 2600; i++) { g.fillStyle = $"rgba(255,255,255,{Js.str(JsMath.random() * .04)})"; g.fillRect(JsMath.random() * w, JsMath.random() * hh, 1, 1); } g.fillStyle = "#f2d488"; g.font = "900 22px Georgia, serif"; g.textAlign = "center"; g.fillText("HAJÓS CSOMÓK · ZEPHYR KIKÖTŐ", w / 2.0, 26); });
                 mesh(new THREE.PlaneGeometry(W2, H2), basic(new THREE.MatParams { map = felt }), P); var lac = std(new THREE.MatParams { color = "#7a4a22", roughness = .25, metalness = .05 });
                 new List<double[]> { new double[] { 0, H2 / 2 + .05, W2 + .2, .1 }, new double[] { 0, -H2 / 2 - .05, W2 + .2, .1 }, new double[] { -W2 / 2 - .05, 0, .1, H2 }, new double[] { W2 / 2 + .05, 0, .1, H2 } }.forEach((e) => mesh(new THREE.BoxGeometry(e[2], e[3], .05).translate(e[0], e[1], .015), lac, P));
                 {
@@ -362,22 +362,22 @@ namespace Zephyr.BR2.Game
 
         // ------------------------------------------------------------------ a fájl objektum-alakjai
         /// Egy kötél a csomóban ({ col, split, P, r, hide }).
-        public sealed class KnRope { public string col; public double? split; public List<double[]> P; public double? r; public bool hide; }
+        public sealed class KnRope : JsObj { public string col; public double? split; public List<double[]> P; public double? r; public bool hide; }
         /// A csomóhoz tartozó tárgy ({ k: "post" | "ring" | "cleat", … }).
-        public sealed class KnObj { public string k; public double r, y0, y1, cx, cy, R, t, z; }
+        public sealed class KnObj : JsObj { public string k; public double r, y0, y1, cx, cy, R, t, z; }
         /// Egy csomó ({ r, obj, ropes, _prep }).
-        public sealed class KnotDef { public double r; public KnObj obj; public List<KnRope> ropes; public KnPrepR _prep; }
+        public sealed class KnotDef : JsObj { public double r; public KnObj obj; public List<KnRope> ropes; public KnPrepR _prep; }
         /// Rajzszakasz.
-        public sealed class KnSeg { public double[] a, b; public double z; public int ri, i; public double s0, s1; public bool stand; public double r; public string col; }
+        public sealed class KnSeg : JsObj { public double[] a, b; public double z; public int ri, i; public double s0, s1; public bool stand; public double r; public string col; }
         /// knPrep eredménye ({ segs, bb }).
-        public sealed class KnPrepR { public List<KnSeg> segs; public double[] bb; }
+        public sealed class KnPrepR : JsObj { public List<KnSeg> segs; public double[] bb; }
         /// A kötél vége ({ x, y, w, col }).
-        public sealed class KnTip { public double x, y, w; public string col; }
+        public sealed class KnTip : JsObj { public double x, y, w; public string col; }
         /// knFit eredménye ({ cx, cy, s }).
-        public sealed class KnFitR { public double cx, cy, s; }
+        public sealed class KnFitR : JsObj { public double cx, cy, s; }
         /// KN_COL ({ stand, work }).
-        public sealed class KnColors { public string stand, work; }
+        public sealed class KnColors : JsObj { public string stand, work; }
         /// KH ({ anim, ropeM }).
-        public sealed class KhState { public readonly List<Action<double, double>> anim = new List<Action<double, double>>(); public readonly Dictionary<string, THREE.Material> ropeM = new Dictionary<string, THREE.Material>(); }
+        public sealed class KhState : JsObj { public readonly List<Action<double, double>> anim = new List<Action<double, double>>(); public readonly Dictionary<string, THREE.Material> ropeM = new Dictionary<string, THREE.Material>(); }
     }
 }

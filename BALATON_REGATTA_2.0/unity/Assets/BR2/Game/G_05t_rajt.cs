@@ -23,7 +23,7 @@ namespace Zephyr.BR2.Game
         {
             var G = new THREE.Group(); G.name = "versenyiroda"; env.add(G); STN.G = G; double F = STN.F, zc = (STN.z0 + STN.z1) / 2, D = STN.z0 - STN.z1;
             var plank = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#8a6a4a"; g.fillRect(0, 0, w, h); for (int k = 0; k < 8; k++) { g.fillStyle = k % 2 != 0 ? "#7f5f40" : "#93724f"; g.fillRect(0, k * h / 8.0, w, h / 8.0 - 3); g.fillStyle = "rgba(30,18,8,.6)"; g.fillRect(0, (k + 1) * h / 8.0 - 3, w, 3); }
-                for (int k = 0; k < 160; k++) { g.fillStyle = $"rgba(40,25,10,{str(rand() * .2)})"; g.fillRect(rand() * w, rand() * h, 20 + rand() * 60, 1); } }, new JsObj { ["repeat"] = new List<double> { 7, 4 } });
+                for (int k = 0; k < 160; k++) { g.fillStyle = $"rgba(40,25,10,{Js.str(rand() * .2)})"; g.fillRect(rand() * w, rand() * h, 20 + rand() * 60, 1); } }, new JsObj { ["repeat"] = new List<double> { 7, 4 } });
             var deck = std(new THREE.MatParams { map = plank, roughness = .9 }); var post = std(new THREE.MatParams { color = "#5d4630", roughness = .95 }); var white = std(new THREE.MatParams { color = "#f5f4ef", roughness = .55 }); var navy = std(new THREE.MatParams { color = "#0b2f5e", roughness = .5 });
             var gold = std(new THREE.MatParams { color = "#d4a13a", metalness = .8, roughness = .28 }); var steel = std(new THREE.MatParams { color = "#c9ccd0", metalness = .75, roughness = .3 }); var dark = std(new THREE.MatParams { color = "#1d232b", roughness = .5 });
             /* T alakú pallófej (14 × 8 m) cölöpökön, vastag peremgerendával */
@@ -174,7 +174,7 @@ namespace Zephyr.BR2.Game
             {
                 STN.clock.t = 0; double s = 300 - JsMath.floor(W.t) % 300; var tx = STN.clock.tex;
                 // BR2-TODO: a JS tx._canvas mezője helyett a textúra image-e (a canvasTex által adott HtmlCanvas).
-                var g = ((HtmlElement)tx.image).getContext("2d"); g.fillStyle = "#0a0a0a"; g.fillRect(0, 0, 512, 220); g.fillStyle = "#ff3b2f"; g.font = $"900 170px {UIF}"; g.textAlign = "center"; g.shadowColor = "#ff3b2f"; g.shadowBlur = 24; g.fillText(str(JsMath.floor(s / 60)) + ":" + str(s % 60).padStart(2, "0"), 256, 175); g.shadowBlur = 0; tx.needsUpdate = true;
+                var g = ((HtmlElement)tx.image).getContext("2d"); g.fillStyle = "#0a0a0a"; g.fillRect(0, 0, 512, 220); g.fillStyle = "#ff3b2f"; g.font = $"900 170px {UIF}"; g.textAlign = "center"; g.shadowColor = "#ff3b2f"; g.shadowBlur = 24; g.fillText(Js.str(JsMath.floor(s / 60)) + ":" + Js.str(s % 60).padStart(2, "0"), 256, 175); g.shadowBlur = 0; tx.needsUpdate = true;
             }
         }
 
@@ -188,9 +188,9 @@ namespace Zephyr.BR2.Game
         public static void Load_05t() { }
 
         // ------------------------------------------------------------------ típusok (STN alakja)
-        public sealed class StnBox { public double x0, x1, z0, z1; }
-        public sealed class StnClock { public THREE.Texture tex; public double t; }
-        public sealed class StnState
+        public sealed class StnBox : JsObj { public double x0, x1, z0, z1; }
+        public sealed class StnClock : JsObj { public THREE.Texture tex; public double t; }
+        public sealed class StnState : JsObj
         {
             public double z0, z1, x, F;
             public THREE.Group G;

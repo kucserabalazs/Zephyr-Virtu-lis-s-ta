@@ -73,7 +73,7 @@ namespace Zephyr.BR2.Game
         /* EGYESÍTVE: VrBoat – a definíció az egyesített osztályban */
 
         /// VRR elírt típusneve (vrRepCam).   // EGYEZTETÉS: azonos a VRR (VrRace) állapottal – BR2-TODO: a vrRepCam paraméterét VrRace-re javítani
-        public sealed class dynamic_S
+        public sealed class dynamic_S : JsObj
         {
             public double x, z, b, v, lvl, msgT, t, sprayBurst;
             public VrRec rec;
@@ -108,7 +108,7 @@ namespace Zephyr.BR2.Game
 
         // ================================================================== kikötő, házak
         /// Téglalap (x0..x1, z0..z1).   // EGYEZTETÉS: azonos a(z) HouseBox / HbTp / StnBox / SchBoxT osztállyal
-        public sealed class HbRect
+        public sealed class HbRect : JsObj
         {
             public double x0, x1, z0, z1;
             public static implicit operator HbRect(HouseBox b) => b == null ? null : new HbRect { x0 = b.x0, x1 = b.x1, z0 = b.z0, z1 = b.z1 };
@@ -118,7 +118,7 @@ namespace Zephyr.BR2.Game
         }
 
         /// Ajtó (fal, középpont, szélesség).   // EGYEZTETÉS: azonos a(z) HouseDoor osztállyal
-        public sealed class HbDoor
+        public sealed class HbDoor : JsObj
         {
             public string wall;
             public double c, w;
@@ -126,7 +126,7 @@ namespace Zephyr.BR2.Game
         }
 
         /// Ház a mozgáshoz.   // EGYEZTETÉS: azonos a(z) House osztállyal
-        public sealed class HbHouse
+        public sealed class HbHouse : JsObj
         {
             public double x, z;
             public HbDoor dr;
@@ -135,7 +135,7 @@ namespace Zephyr.BR2.Game
         }
 
         /// Belső-építő környezet.   // EGYEZTETÉS: azonos a(z) HouseInner osztállyal
-        public sealed class HouseCtx
+        public sealed class HouseCtx : JsObj
         {
             public double F;
             public static implicit operator HouseCtx(HouseInner h) => h == null ? null : new HouseCtx { F = h.F };

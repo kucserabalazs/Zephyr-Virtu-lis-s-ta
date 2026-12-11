@@ -26,12 +26,12 @@ namespace Zephyr.BR2.Game
         }
         static void vrFoulMe(VrBoat r, int n)
         {
-            var S = VRR; hapt(.9, 200); if (truthy(S.penLast) && W.t - S.penLast < 25) { S.penLast = W.t; return; } S.penLast = W.t; S.pen = S.pen + 1; S.penAcc = 0;
-            var rn = vrFoulInfo(S, r, n); S.msg = $"⚠ SZABÁLYSÉRTÉS ({rn}) – ütközés a(z) {r.o.name} hajóval, te vagy a hibás. Büntetés: {str(S.pen)} × 360° forduló, befutó előtt tedd meg."; S.msgT = 9; beep(); setTimeout(() => beep(), 250); W.panelDirty = 1;
+            var S = VRR; hapt(.9, 200); if (Js.truthy(S.penLast) && W.t - S.penLast < 25) { S.penLast = W.t; return; } S.penLast = W.t; S.pen = S.pen + 1; S.penAcc = 0;
+            var rn = vrFoulInfo(S, r, n); S.msg = $"⚠ SZABÁLYSÉRTÉS ({rn}) – ütközés a(z) {r.o.name} hajóval, te vagy a hibás. Büntetés: {Js.str(S.pen)} × 360° forduló, befutó előtt tedd meg."; S.msgT = 9; beep(); setTimeout(() => beep(), 250); W.panelDirty = 1;
         }
         static void vrFoulRiv(VrBoat r, int n)
         {
-            var S = VRR; if (truthy(r.penLast) && W.t - r.penLast < 25) { r.penLast = W.t; return; } r.penLast = W.t; r.pen = r.pen + 1;
+            var S = VRR; if (Js.truthy(r.penLast) && W.t - r.penLast < 25) { r.penLast = W.t; return; } r.penLast = W.t; r.pen = r.pen + 1;
             var rn = vrFoulInfo(r, S, n); S.msg = $"A(z) {r.o.name} beléd jött – ő a hibás ({rn}), büntetőfordulót kap."; S.msgT = 7; W.panelDirty = 1;
         }
         /* a befutó utáni nagy tábla: minden szabálysértés – ki kivel ütközött, ki a hibás, a szabály címe és szövege */
@@ -40,7 +40,7 @@ namespace Zephyr.BR2.Game
             // BR2-TODO (2D felület): a böngészős HTML-tábla a Dom csonkon keresztül
             var S = VRR; var F = S.fouls ?? new List<VrFoul>(); var d = document.getElementById("vrFoulDom"); if (!show || F.Count == 0) { if (d != null) d.remove(); return; }
             if (d == null) { d = document.createElement("div"); d.id = "vrFoulDom"; d.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483000;visibility:visible;pointer-events:auto;box-sizing:border-box;width:min(94vw,680px);max-height:74vh;overflow:auto;-webkit-overflow-scrolling:touch;background:rgba(6,14,24,.96);border:3px solid #ffd166;border-radius:18px;padding:16px 18px 18px;color:#e9f6ff;font:500 18px/1.45 system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.6)"; (document.getElementById("worldHud") ?? document.body).appendChild(d); }
-            Func<object, string> esc = (t) => str(t).replace(new RegExp("[&<>]", "g"), (c) => new Dictionary<string, string> { { "&", "&amp;" }, { "<", "&lt;" }, { ">", "&gt;" } }[c.Value]);
+            Func<object, string> esc = (t) => Js.str(t).replace(new RegExp("[&<>]", "g"), (c) => new Dictionary<string, string> { { "&", "&amp;" }, { "<", "&lt;" }, { ">", "&gt;" } }[c.Value]);
             d.innerHTML = $"<div style=\"font:900 24px/1.2 system-ui;color:#ffd166;margin-bottom:10px\">Szabálysértések a futamban ({F.Count})</div>" + F.map((q) => $"<div style=\"margin:0 0 14px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06)\"><div style=\"font-weight:800;font-size:20px;color:{(q.mine ? "#ff8a7a" : "#fff")}\">{mmss(q.at)} – {esc(q.bad)} összeütközött a(z) {esc(q.other)} hajóval. A hibás: {esc(q.bad)}.</div><div style=\"font-weight:800;color:#7fd3ff;margin-top:6px\">{esc(q.title)}</div><div>{esc(q.text)}</div></div>").join("") + $"<div style=\"font-size:15px;color:#9fb7c9\">{esc(VR_R14)} Büntetés: szabálysértésenként egy teljes (360°) forduló.</div><button type=\"button\" style=\"display:block;margin:14px auto 0;padding:12px 34px;font:800 20px system-ui;border-radius:999px;border:2px solid #ffd166;background:#12304d;color:#ffd166\">Bezár</button>";
             var dd = d; var btn = d.querySelector("button"); if (btn != null) btn.onclick = (e) => dd.remove();
             /* a tábla eltűnik, ha kilépsz a versenyből, új futam indul vagy VR-be lépsz */
@@ -141,7 +141,7 @@ namespace Zephyr.BR2.Game
         static void vrRivalTick(VrBoat r, double dt)
         {
             var S = VRR; var C = S.C;
-            if (truthy(r["out"])) return; if (truthy(r.remote)) { vrNetRemoteTick(r, dt); return; }
+            if (Js.truthy(r["out"])) return; if (Js.truthy(r.remote)) { vrNetRemoteTick(r, dt); return; }
             r.gkL = or_(S.gkW, 1.0) * vrLavK(r.x, r.z); double UPA = (S.cls ?? BOATCLS["zephyr"]).up, kz = or_(S.kz, 1.0);   // JS: vrLavK(r.x, r.z, S.t) – a 3. paramétert a függvény nem használja
             double tx, tz; bool fin = r.next >= S.marks.Count;
             if (S.st == "pre") { var q = vrRivalPreTarget(r); tx = q.x; tz = q.z; }
@@ -155,8 +155,8 @@ namespace Zephyr.BR2.Game
                     /* 2026-11-16: ha a bója közelében a ROSSZ oldalán jár (onnan a fenti pontot elérve sosem lépné át a kerülési félegyenest, és a bója körül köröz),
                        előbb a helyes oldalra, a bója mellé megy – a valóságban is így: a jelet a megfelelő oldaláról közelíti meg */
                     double rx = r.x - m.x, rz = r.z - m.z, sdc = (O[0] * rz - O[1] * rx) * k, dm = JsMath.hypot(rx, rz); if (r._rsN != r.next) { r._rsN = r.next; r._rsPre = 0; }
-                    if (dm < 70 && sdc < -2) r._rsPre = 1.0; else if (num(r._rsPre) != 0 && sdc > 6) r._rsPre = 0.0;
-                    if (num(r._rsPre) != 0) { double pr = 20 + r.num("wide", 0) * .5; tx = m.x + -O[1] * k * pr - O[0] * 4; tz = m.z + O[0] * k * pr - O[1] * 4; }
+                    if (dm < 70 && sdc < -2) r._rsPre = 1.0; else if (Js.num(r._rsPre) != 0 && sdc > 6) r._rsPre = 0.0;
+                    if (Js.num(r._rsPre) != 0) { double pr = 20 + r.num("wide", 0) * .5; tx = m.x + -O[1] * k * pr - O[0] * 4; tz = m.z + O[0] * k * pr - O[1] * 4; }
                 }
             }
             else { var fm = finMid(); tx = fm.x - C.u[0] * 15; tz = fm.z - C.u[1] * 15; }
@@ -168,9 +168,9 @@ namespace Zephyr.BR2.Game
                 else if (ls > 0) { tx = mx - C.u[0] * 30; tz = mz - C.u[1] * 30; }   /* a vonal rossz oldalán van érvényes rajt nélkül: vissza a vonal mögé */
                 else { tx = mx + C.u[0] * 16; tz = mz + C.u[1] * 16; }             /* a vonal mögül: a két bója között át */
             }
-            if (truthy(r.fin)) { tx = r.x + vfwd(r.b)[0] * 50; tz = r.z + vfwd(r.b)[1] * 50; }
+            if (Js.truthy(r.fin)) { tx = r.x + vfwd(r.b)[0] * 50; tz = r.z + vfwd(r.b)[1] * 50; }
             /* életszerű hibák: néha nem veszi észre a másik hajót, elrontja a fordulót, késve fordul vagy túl nagy ívben kerül */
-            if (S.st == "race" && !truthy(r.fin)) { if (!truthy(r.errNext)) r.errNext = W.t + rr(18, 45) * vrDiff().err; if (W.t > r.errNext) { r.errNext = W.t + rr(25, 60) * vrDiff().err; double k = rand(); if (k < .36) r["errGW"] = W.t + 10; else if (k < .55) { r.v *= .5; r.tack = -r.tack; r.lastTack = W.t; } else if (k < .8) r.lastTack = W.t - 2; else r["wide"] = rr(20, 38); } }
+            if (S.st == "race" && !Js.truthy(r.fin)) { if (!Js.truthy(r.errNext)) r.errNext = W.t + rr(18, 45) * vrDiff().err; if (W.t > r.errNext) { r.errNext = W.t + rr(25, 60) * vrDiff().err; double k = rand(); if (k < .36) r["errGW"] = W.t + 10; else if (k < .55) { r.v *= .5; r.tack = -r.tack; r.lastTack = W.t; } else if (k < .8) r.lastTack = W.t - 2; else r["wide"] = rr(20, 38); } }
             double brgW = JsMath.atan2(tx - r.x, -(tz - r.z));
             double want = brgW;
             double rel = wrapA(brgW - S.wf);
@@ -188,14 +188,14 @@ namespace Zephyr.BR2.Game
             /* ütközés elkerülése (a saját hajónkkal és egymással) */
             new List<VrBoat> { S }.concat(S.riv).forEach((o) =>
             {
-                if (o == r) return; if (truthy(o["out"])) return; double dx = o.x - r.x, dz = o.z - r.z, d = JsMath.hypot(dx, dz); if (d >= 40 * kz) return;
-                double brg = wrapA(JsMath.atan2(dx, -dz) - r.b); bool ahead = JsMath.abs(brg) < 1.9, racing = S.st == "race" && !truthy(r.fin) && !truthy(o.fin), gw = racing ? vrGiveWay(r, o) : true, careless = r.num("errGW") > W.t;
+                if (o == r) return; if (Js.truthy(o["out"])) return; double dx = o.x - r.x, dz = o.z - r.z, d = JsMath.hypot(dx, dz); if (d >= 40 * kz) return;
+                double brg = wrapA(JsMath.atan2(dx, -dz) - r.b); bool ahead = JsMath.abs(brg) < 1.9, racing = S.st == "race" && !Js.truthy(r.fin) && !Js.truthy(o.fin), gw = racing ? vrGiveWay(r, o) : true, careless = r.num("errGW") > W.t;
                 if (gw && !careless) { if (d < 36 * kz && ahead) want += (brg > 0 ? -1 : 1) * .7 * (1 - d / (36 * kz)); }
                 else if (d < 9 * kz) want += (brg > 0 ? -1 : 1) * .35 * (1 - d / (9 * kz));   /* az útjogos tartja az irányát, csak az utolsó pillanatban tér ki */
                 if (o == (VrBoat)S && racing && !gw)
                 {
                     bool closing = r._dS != null && d < r._dS - .002;
-                    if (d < 26 * kz && closing && JsMath.abs(wrapA(JsMath.atan2(-dx, dz) - S.b)) < 1.7 && (!truthy(S.hailT) || W.t - S.hailT > 4.5))
+                    if (d < 26 * kz && closing && JsMath.abs(wrapA(JsMath.atan2(-dx, dz) - S.b)) < 1.7 && (!Js.truthy(S.hailT) || W.t - S.hailT > 4.5))
                     {
                         S.hailT = W.t; int rn = vrRule(S, r).n; var sh = new Dictionary<int, string> { { 10, "STARBOARD!!! STARBOARD!!!" }, { 11, "SZÉL ALATT VAGYOK – FEL, FEL!" }, { 12, "ELŐTTED VAGYOK – NE GYERE BELÉM!" }, { 13, "FORDULSZ – TÉRJ KI!" }, { 18, "HELYET A BÓJÁNÁL! HELYET!" }, { 21, "BÜNTETŐT FUTSZ – TÉRJ KI!" } }.get(rn) ?? "TÉRJ KI!";
                         S.msg = $"„{sh}” – a(z) {r.o.name} hajónak útjoga van ({(VR_RRS.get(rn) != null ? VR_RRS[rn][0] : "útjog")}): TÉRJ KI AZONNAL!"; S.msgT = 6; vrHail(rn == 10 ? "Starboard!" : "Térj ki!");
@@ -212,12 +212,12 @@ namespace Zephyr.BR2.Game
                 double relB = wrapA(r.b - S.wf); if (r.v < 1.1 && JsMath.abs(relB) < (UPA - 2) * D2R) { r.ironT = r.ironT + dt; if (r.ironT > 2.5) { double sd = or_(or_(JsMath.sign(relB), r.tack), 1.0); want = S.wf + sd * (UPA + 18) * D2R; if (r.tack != sd) { r.tack = sd; r.lastTack = W.t; } } } else r.ironT = 0;
             }   /* 2026-11-16: a kiszabaduláskor ezen a csapáson marad – ne forduljon rögtön vissza a szélbe */
             /* egymásba se csússzanak: fizikai szétválasztás */
-            S.riv.forEach((o) => { if (o == r || truthy(o["out"])) return; double dx = r.x - o.x, dz = r.z - o.z, d = JsMath.hypot(dx, dz), D9 = 9 * kz; if (d < D9 && d > .01) { double k = (D9 - d) / 2; r.x += dx / d * k; r.z += dz / d * k; o.x -= dx / d * k; o.z -= dz / d * k; } });
+            S.riv.forEach((o) => { if (o == r || Js.truthy(o["out"])) return; double dx = r.x - o.x, dz = r.z - o.z, d = JsMath.hypot(dx, dz), D9 = 9 * kz; if (d < D9 && d > .01) { double k = (D9 - d) / 2; r.x += dx / d * k; r.z += dz / d * k; o.x -= dx / d * k; o.z -= dz / d * k; } });
             /* AZONOS FIZIKA (2026. nov. 9., a tulajdonos kérésére: „mindenkire ugyanaz a fizikai törvény vonatkozzon”):
                az ellenfél is kormánylapáttal fordul (ugyanaz a fordulási képlet, mint nálad), ugyanaz a poláris diagram, ugyanaz a széllökés,
                ugyanaz a gyorsulás/lassulás, a túldőlés büntetése és a luvgierigkeit; nincs „ügyességi” sebességbónusz. A gépi kormányos csak a
                kormányt kezeli – ugyanúgy nem tud a szél felé 38°-nál élesebben haladni, mint te. */
-            if (r.pen > 0 && S.st == "race" && !truthy(r.fin))
+            if (r.pen > 0 && S.st == "race" && !Js.truthy(r.fin))
             {
                 bool free = JsMath.hypot(S.x - r.x, S.z - r.z) > 28; S.riv.forEach((o) => { if (o != r && JsMath.hypot(o.x - r.x, o.z - r.z) < 22) free = false; });
                 if (r["spinA"] != null || free) { if (r["spinA"] == null) { r["spinA"] = 0.0; r.spinD = or_(r.tack, 1.0); } want = r.b + r.spinD * 1.2; }
@@ -226,9 +226,9 @@ namespace Zephyr.BR2.Game
             { double yrT = JsMath.sin(r.del) * (.085 * r.v + .24); r.yr = r.yr + (yrT - r.yr) * JsMath.min(1, dt * 3.2); }
             r.b = (r.b + r.yr * dt + TAU) % TAU;
             if (r["spinA"] != null) { double sa = r.num("spinA") + JsMath.abs(r.yr * dt); r["spinA"] = sa; if (sa >= TAU) { r["spinA"] = null; r.pen--; r.lastTack = W.t; } }
-            double twa = JsMath.abs(wrapA(S.wf - r.b)) * R2D; r.spinOn = r.spinOn ? twa > 98 : twa > 108; bool spin = r.spinOn && !truthy(r.fin);
+            double twa = JsMath.abs(wrapA(S.wf - r.b)) * R2D; r.spinOn = r.spinOn ? twa > 98 : twa > 108; bool spin = r.spinOn && !Js.truthy(r.fin);
             double heelPen = r.heel > 22 * D2R ? 1 - (r.heel - 22 * D2R) / (30 * D2R) * .3 : 1;
-            double vt = polar(twa, spin) * KN * VR_SPD * heelPen * vrClsSpd(twa) * or_(r.spdK, 1.0) * JsMath.pow(S.tws * or_(r.gkL, 1.0) / (12 * KN), .5) * (1 + .08 * JsMath.sin(W.t * .23) * JsMath.sin(W.t * .07)) * (truthy(r.fin) ? .4 : 1);
+            double vt = polar(twa, spin) * KN * VR_SPD * heelPen * vrClsSpd(twa) * or_(r.spdK, 1.0) * JsMath.pow(S.tws * or_(r.gkL, 1.0) / (12 * KN), .5) * (1 + .08 * JsMath.sin(W.t * .23) * JsMath.sin(W.t * .07)) * (Js.truthy(r.fin) ? .4 : 1);
             r.v += (vt - r.v) * JsMath.min(1, dt / (vt > r.v ? 2.8 : 5)); r.v *= 1 - JsMath.abs(r.del) * .16 * dt;
             r.yr += JsMath.sign(wrapA(S.wf - r.b)) * JsMath.max(0, r.heel) * .1 * JsMath.min(1, r.v / 5) * dt * 3;
             var f = vfwd(r.b); double _rx = r.x, _rz = r.z; r.x += f[0] * r.v * dt; r.z += f[1] * r.v * dt;
@@ -236,16 +236,16 @@ namespace Zephyr.BR2.Game
             /* bójakerülés: ugyanaz a szabály, mint nálad (26 m-en belül, a bója a hajó BAL oldalán) */
             /* 2026-11-15: biztonsági háló a gépi hajóknak – ha egy jelnél 2,5 percnél tovább nem boldogul (ütközés, kikerülés, hiba miatt köröz), és már közel jár hozzá,
                a jelet teljesítettnek vesszük; aki 2 perccel a rajtjel után sem rajtolt el szabályosan, azt elindítjuk (a gépi próbán ritkán egy-egy hajó beragadt) */
-            if (S.st == "race" && !truthy(r.fin) && !truthy(r.remote))
+            if (S.st == "race" && !Js.truthy(r.fin) && !Js.truthy(r.remote))
             {
-                if (r._nk == null || num(r._nk) != r.next) { r._nk = (double)r.next; r._mkT = W.t; }
+                if (r._nk == null || Js.num(r._nk) != r.next) { r._nk = (double)r.next; r._mkT = W.t; }
                 if (!r.started && S.t > 120) r.started = true;
                 else if (r.started && !fin && W.t - or_(r._mkT, W.t) > 150) { var m = S.marks[r.next]; double dm = JsMath.hypot(m.x - r.x, m.z - r.z); if (dm < (m.gate != null ? m.gate.num("w") / 2 + 12 : 32)) { r.next++; r["wide"] = 0.0; } }
             }
-            if (S.st == "race" && !truthy(r.fin) && r.started && !(r.next >= S.marks.Count && r.pen > 0))
+            if (S.st == "race" && !Js.truthy(r.fin) && r.started && !(r.next >= S.marks.Count && r.pen > 0))
             {
                 if (r.next < S.marks.Count) { if (vrRoundCheck(r, r.next) == 1) { r.next++; r["wide"] = 0.0; } }
-                else if (crossLine(r)) {   /* (2026-11-16: a „fin” a tick elején számolódik – a biztonsági háló közben léptethet) */ cbHorn(.4, .12); r.fin = S.t; S.res.push(new JsObj { ["n"] = r.o.name, ["t"] = S.t, ["ai"] = truthy(r.aiTook), ["human"] = truthy(r.human) }); horn(.4, .06); }
+                else if (crossLine(r)) {   /* (2026-11-16: a „fin” a tick elején számolódik – a biztonsági háló közben léptethet) */ cbHorn(.4, .12); r.fin = S.t; S.res.push(new JsObj { ["n"] = r.o.name, ["t"] = S.t, ["ai"] = Js.truthy(r.aiTook), ["human"] = Js.truthy(r.human) }); horn(.4, .06); }
             }
             r.prevSide = lineSide(r);
             /* ütközés a saját hajónkkal: szétlöki a két hajót, mindkettő lelassul, koppanás és kiabálás helyett kürt */
@@ -254,18 +254,18 @@ namespace Zephyr.BR2.Game
                 if (d < HT)
                 {
                     double k = (HT - d) / 2; r.x += dx * k; r.z += dz * k; S.x -= dx * k; S.z -= dz * k;
-                    if (!truthy(r.bumpT) || W.t - r.bumpT > 3)
+                    if (!Js.truthy(r.bumpT) || W.t - r.bumpT > 3)
                     {
                         r.bumpT = W.t; r.v *= .6; S.v *= .6;
                         try { var a2 = T.ac(); if (a2 != null) { var s2 = a2.createBufferSource(); s2.buffer = T.noiseBuf; var f2 = a2.createBiquadFilter(); f2.type = "lowpass"; f2.frequency.value = 220; var g2 = a2.createGain(); g2.gain.setValueAtTime(.35, a2.currentTime); g2.gain.exponentialRampToValueAtTime(.001, a2.currentTime + .6); s2.connect(f2).connect(g2).connect(T.outBus); s2.start(); } } catch (Exception) { }
                         /* 2026-11-12 13:36 (tulajdonos): büntetés CSAK ütközésért jár. Ha az egyik hajó HÁTULRÓL megy bele a másikba, nem az útjog (starboard) dönt:
                            aki hátulról jött bele, az a hibás. Egyébként az útjogra kötelezett hajó a hibás. Aki a figyelmeztetésre időben kitér, és nincs ütközés, nem kap büntetést. */
-                        bool racing2 = S.st == "race" && !truthy(S.fin) && !truthy(r.fin); var rule = racing2 ? vrRule(S, r) : null;
+                        bool racing2 = S.st == "race" && !Js.truthy(S.fin) && !Js.truthy(r.fin); var rule = racing2 ? vrRule(S, r) : null;
                         /* 15. szabály: aki tisztán hátulról, szél alatt létesített fedést, és ezzel útjogot szerzett, kezdetben helyet kell adnia – ha 3 mp-en belül ütköznek, ő a hibás */
                         if (rule != null && rule.n == 18) { /* a jel-hely szabálya dönt */ }
                         else if (rule != null && (rule.n == 11 || rule.n == 12))
                         {
-                            bool bowS = hg.ta > .8 && hg.tb < .25, bowR = hg.tb > .8 && hg.ta < .25, fresh = truthy(r._ovT) && W.t - r._ovT < 3;
+                            bool bowS = hg.ta > .8 && hg.tb < .25, bowR = hg.tb > .8 && hg.ta < .25, fresh = Js.truthy(r._ovT) && W.t - r._ovT < 3;
                             if (bowS && (rule.n == 12 || fresh || r._rel != "O")) rule = new VrRuleRes { keep = S, n = 12 };            /* az én orrom érte az ő farát: én jöttem bele hátulról */
                             else if (bowR && (rule.n == 12 || fresh || r._rel != "O")) rule = new VrRuleRes { keep = r, n = 12 };       /* az ő orra érte az én faromat */
                             else if (rule.n == 11 && fresh && r._ovBy != null && r._ovBy != rule.keep) rule = new VrRuleRes { keep = r._ovBy, n = 15 };
@@ -316,19 +316,19 @@ namespace Zephyr.BR2.Game
             r.wk.push(r.x, r.z, r.g.rotation.y, r.v, dt);   // JS: 6. paraméter (.05) – a push 5 paraméteres, figyelmen kívül marad
             /* névtábla a hajó fölött (helyezéssel), 25–220 m között látszik */
             r.lbl.visible = d2 > 25 * kz && d2 < 220;
-            if (r.lbl.visible) { r.lbl.position.set(r.x, (truthy(S.pb) ? 8 : 22) + JsMath.sin(W.t + r.i) * .3, r.z); double k = clamp(d2 * .03, 2.5, 7); r.lbl.scale.set(k, k * .32, 1); r.lbl.userData.Get<Action<List<string>>>("set")(new List<string> { r.o.name, truthy(r.fin) ? $"befutott: {S.res.findIndex((q) => q.str("n") == r.o.name) + 1}." : $"{str(JsMath.round(d2))} m · {(r.next < S.marks.Count ? (r.next + 1) + ". bója felé" : "a befutó felé")}" }); }
+            if (r.lbl.visible) { r.lbl.position.set(r.x, (Js.truthy(S.pb) ? 8 : 22) + JsMath.sin(W.t + r.i) * .3, r.z); double k = clamp(d2 * .03, 2.5, 7); r.lbl.scale.set(k, k * .32, 1); r.lbl.userData.Get<Action<List<string>>>("set")(new List<string> { r.o.name, Js.truthy(r.fin) ? $"befutott: {S.res.findIndex((q) => q.str("n") == r.o.name) + 1}." : $"{Js.str(JsMath.round(d2))} m · {(r.next < S.marks.Count ? (r.next + 1) + ". bója felé" : "a befutó felé")}" }); }
         }
         static void vrFinish()
         {
             var S = VRR; int me = S.res.findIndex((q) => q.truthy("me"));
-            if (!truthy(S.lvl))
+            if (!Js.truthy(S.lvl))
             {
                 S.st = "done"; try { localStorage.setItem("zephyr-vr-oktato", "1"); } catch (Exception) { } S.msg = "🎓 OKTATÁS KÉSZ! Tudsz kormányozni, fordulni, bóját kerülni és befutni. Jöhet az 1. futam!"; S.msgT = 999; W.panelDirty = 1;
                 S.podium.userData.Get<Action<List<string>>>("set")(new List<string> { "🎓 Oktatás kész!", "Kormányzás ✓  Holtszög ✓  Forduló ✓", "Bójakerülés ✓  Perdülés ✓  Befutó ✓", "Időd: " + mmss(S.t), "Jöhet az 1. futam!" }); S.podium.visible = true; return;
             }
             /* bajnokság: helyezési pontok (a nem befutó 5 pontot kap); 5 futam után a legkevesebb pont nyer */
             try { vrSeriesAdd(); } catch (Exception e) { console.warn("sorozat", e); }   /* 2026-11-14: RRS A4 pontozás, 5 futamos sorozat, trófeák (05e) */
-            var best = S.best[str(S.lvl)]; if (me >= 0 && !S.dnf && (!truthy(best) || S.res[me].num("t") < num(best))) { S.best[str(S.lvl)] = S.res[me].num("t"); try { localStorage.setItem("zephyr-vr-verseny", JSON.stringify(S.best)); } catch (Exception) { } }
+            var best = S.best[Js.str(S.lvl)]; if (me >= 0 && !S.dnf && (!Js.truthy(best) || S.res[me].num("t") < Js.num(best))) { S.best[Js.str(S.lvl)] = S.res[me].num("t"); try { localStorage.setItem("zephyr-vr-verseny", JSON.stringify(S.best)); } catch (Exception) { } }
             S.st = "done"; S.msg = S.dnf ? "Nem értél be – próbáld újra!" : me == 0 ? "🏆 GYŐZELEM!" : $"{me + 1}. hely"; S.msgT = 999; W.panelDirty = 1;
             /* eredménytábla a kormány fölött, előtted */
             S.podium.userData.Get<Action<List<string>>>("set")(new List<string> { S.dnf ? "Nem értél be" : me == 0 ? "🏆 GYŐZELEM!" : $"{me + 1}. hely" }.concat(S.res.map((q, i) => $"{i + 1}. {q.str("n")} – {(q.truthy("dnf") ? "nem ért be" : mmss(q.num("t")))}"))); S.podium.visible = true;
@@ -340,10 +340,10 @@ namespace Zephyr.BR2.Game
             }
             if (me == 0) { new List<double> { 0, 400, 800 }.forEach((d) => setTimeout(() => horn(.35, .12), d)); }
         }
-        static readonly Func<double, string> mmss = (t) => { double s = JsMath.max(0, JsMath.abs(t)); return $"{(t < 0 ? "−" : "")}{str(JsMath.floor(s / 60))}:{str(JsMath.floor(s % 60)).padStart(2, "0")}"; };
+        static readonly Func<double, string> mmss = (t) => { double s = JsMath.max(0, JsMath.abs(t)); return $"{(t < 0 ? "−" : "")}{Js.str(JsMath.floor(s / 60))}:{Js.str(JsMath.floor(s % 60)).padStart(2, "0")}"; };
         static int vrPlace()
         {
-            var S = VRR; Func<VrBoat, double> prog = (o) => (truthy(o.fin) ? 1e6 - o.fin : 0) + o.next * 1e4 - JsMath.hypot((o == (VrBoat)S ? S.tgt : null) != null ? S.tgt.x - o.x : 0, (o == (VrBoat)S && S.tgt != null) ? S.tgt.z - o.z : 0);
+            var S = VRR; Func<VrBoat, double> prog = (o) => (Js.truthy(o.fin) ? 1e6 - o.fin : 0) + o.next * 1e4 - JsMath.hypot((o == (VrBoat)S ? S.tgt : null) != null ? S.tgt.x - o.x : 0, (o == (VrBoat)S && S.tgt != null) ? S.tgt.z - o.z : 0);
             var all = new List<VrBoat> { S }.concat(S.riv).map((o) => (o: o, p: prog(o))).sort((a, b) => b.p - a.p); return all.findIndex((q) => q.o == (VrBoat)S) + 1;
         }
         /* műszerek: a talapzati kijelzők (sebesség, szél, bója iránya) és az árbóckijelző (idő, helyezés) */
@@ -370,22 +370,22 @@ namespace Zephyr.BR2.Game
         static string[] vrHint(VrBoat S0, VrPt tg, double dT, double relT, bool gate, bool finNow)
         {
             var S = VRR;
-            if (S.pen > 0) return new[] { $"⚠ BÜNTETÉS: fordulj egy teljes kört (360°) – még {str(S.pen)}×", "#b3261e" };
-            if (truthy(S.ocs)) return new[] { "⚠ KORAI RAJT: fordulj vissza a rajtvonal mögé, és lépd át újra", "#b3261e" };
+            if (S.pen > 0) return new[] { $"⚠ BÜNTETÉS: fordulj egy teljes kört (360°) – még {Js.str(S.pen)}×", "#b3261e" };
+            if (Js.truthy(S.ocs)) return new[] { "⚠ KORAI RAJT: fordulj vissza a rajtvonal mögé, és lépd át újra", "#b3261e" };
             if (S.st == "pre") return new[] { S.t > -12 ? "Készülj! Állj a vonal mögé, orral a kapu felé" : $"Rajtig {mmss(-S.t)} – maradj a rajtvonal mögött, a két rajtbója között", "#1f6fb5" };
-            if (truthy(S.fin)) return new[] { "🏁 Befutottál! Gratulálunk", "#1e8e4f" };
+            if (Js.truthy(S.fin)) return new[] { "🏁 Befutottál! Gratulálunk", "#1e8e4f" };
             if (!S.started) return new[] { "RAJT! Haladj át a két rajtbója KÖZÖTT a pálya felé", "#c98a00" };
             double brg = JsMath.atan2(tg.x - S.x, -(tg.z - S.z)), off = JsMath.abs(wrapA(brg - S.wf)) * R2D; string side = wrapA(brg - S.b) > 0 ? "jobbra" : "balra"; double deg = JsMath.round(JsMath.abs(relT) * R2D);
-            if (finNow) return new[] { dT < 60 ? "CÉL előtted – haladj át a két célbója KÖZÖTT" : $"CÉL: {str(JsMath.round(dT))} m · {(deg < 6 ? "egyenesen előre" : str(deg) + "° " + side)}", "#1e8e4f" };
+            if (finNow) return new[] { dT < 60 ? "CÉL előtted – haladj át a két célbója KÖZÖTT" : $"CÉL: {Js.str(JsMath.round(dT))} m · {(deg < 6 ? "egyenesen előre" : Js.str(deg) + "° " + side)}", "#1e8e4f" };
             var nx = S.next + 1 < S.marks.Count ? new VrPt { x = S.marks[S.next + 1].x, z = S.marks[S.next + 1].z } : finMid(); var m = tg; double nb = JsMath.atan2(nx.x - m.x, -(nx.z - m.z)), turn = wrapA(nb - JsMath.atan2(m.x - S.x, -(m.z - S.z))); string nd = turn > 0 ? "jobbra" : "balra";
             if (dT < 45) { var mk = S.marks[S.next]; string nn = S.next + 1 < S.marks.Count ? vrMkName(S.marks[S.next + 1], S.next + 1) : "cél"; return new[] { mk.gate != null ? $"KAPU: haladj át a két bója KÖZÖTT – utána fordulj {nd}, irány: {nn}" : $"KERÜLÉS: {vrMkName(mk, S.next)} – {(mk.sd == -1 ? "JOBB kéz felől hagyd ↻" : "BAL kéz felől hagyd ↺")} – utána fordulj {nd}, irány: {nn}", mk.sd == -1 ? "#1e8e4f" : "#c98a00" }; }
             if (off < 40)
             { /* a bója a szélben van: cirkálni kell; a fordulópont: ha a bója már a másik csapáson elérhető */
                 double tw = JsMath.abs(wrapA(S.wf - S.b)) * R2D, other = JsMath.abs(wrapA(brg - (S.wf + (wrapA(S.wf - S.b) > 0 ? -1 : 1) * 44 * D2R))) * R2D;
-                if (other < 8) return new[] { $"FORDULJ MOST! A másik csapáson eléred a {S.next + 1}. bóját ({str(JsMath.round(dT))} m)", "#2e7d32" };
-                return new[] { $"Cirkálj: a {vrMkName(S.marks[S.next], S.next)} a szélben van, {str(JsMath.round(dT))} m · tartsd {(tw < 36 ? "lejjebb – túl éles vagy!" : "a csapást")}", "#1f6fb5" };
+                if (other < 8) return new[] { $"FORDULJ MOST! A másik csapáson eléred a {S.next + 1}. bóját ({Js.str(JsMath.round(dT))} m)", "#2e7d32" };
+                return new[] { $"Cirkálj: a {vrMkName(S.marks[S.next], S.next)} a szélben van, {Js.str(JsMath.round(dT))} m · tartsd {(tw < 36 ? "lejjebb – túl éles vagy!" : "a csapást")}", "#1f6fb5" };
             }
-            return new[] { $"{vrMkName(S.marks[S.next], S.next)}: {str(JsMath.round(dT))} m · {(deg < 6 ? "egyenesen előtted ✓" : "kormányozz " + str(deg) + "°-ot " + side)}", "#1f6fb5" };
+            return new[] { $"{vrMkName(S.marks[S.next], S.next)}: {Js.str(JsMath.round(dT))} m · {(deg < 6 ? "egyenesen előtted ✓" : "kormányozz " + Js.str(deg) + "°-ot " + side)}", "#1f6fb5" };
         }
         static void vrChartOld()
         {   /* 2026-11-15: helyette az új kijelző (05y: vrChart) */
@@ -393,13 +393,13 @@ namespace Zephyr.BR2.Game
             var g = ((HtmlElement)t.image).getContext("2d"); double W2 = 1024; var C = S.C;   // JS: t._canvas – a CanvasTexture vászna
             double cx = W2 / 2, cy = 562, RR = 288; var RCOL = new List<string> { "#7fd3ff", "#b6f09c", "#f5a6ff", "#ffd9a0" };
             var bgG = g.createLinearGradient(0, 0, 0, W2); bgG.addColorStop(0, "#061726"); bgG.addColorStop(1, "#020a12"); g.fillStyle = bgG; g.fillRect(0, 0, W2, W2);
-            var lineMid = new VrPt { x = (C.line.a.x + C.line.b.x) / 2, z = (C.line.a.z + C.line.b.z) / 2 }; bool gate = S.st == "pre" || truthy(S.ocs) || (S.st == "race" && !S.started) || S.next >= S.marks.Count, finNow = S.started && !truthy(S.ocs) && S.next >= S.marks.Count; var tg = gate ? (finNow ? finMid() : lineMid) : new VrPt { x = S.marks[S.next].x, z = S.marks[S.next].z };
+            var lineMid = new VrPt { x = (C.line.a.x + C.line.b.x) / 2, z = (C.line.a.z + C.line.b.z) / 2 }; bool gate = S.st == "pre" || Js.truthy(S.ocs) || (S.st == "race" && !S.started) || S.next >= S.marks.Count, finNow = S.started && !Js.truthy(S.ocs) && S.next >= S.marks.Count; var tg = gate ? (finNow ? finMid() : lineMid) : new VrPt { x = S.marks[S.next].x, z = S.marks[S.next].z };
             double dT = JsMath.hypot(tg.x - S.x, tg.z - S.z), span = clamp(dT * 1.12, 90, 1200), k = RR / span, c0 = JsMath.cos(-S.b), s0 = JsMath.sin(-S.b);
             Func<double, double, double[]> P = (x, z) => { double dx = x - S.x, dz = z - S.z; return new[] { cx + (dx * c0 - dz * s0) * k, cy + (dx * s0 + dz * c0) * k }; };
             Func<double, double[]> dir = (brg) => { double a = brg - S.b; return new[] { JsMath.sin(a), -JsMath.cos(a) }; };   /* világirány → képernyőirány (a hajó orra felül) */
             double brgT = JsMath.atan2(tg.x - S.x, -(tg.z - S.z)), relT = wrapA(brgT - S.b), vmg = S.v * JsMath.cos(relT); double? eta = vmg > .4 ? dT / vmg : (double?)null;
             /* nyomvonal gyűjtése */
-            if (S.trail == null || S.trailL != S.lvl || S.t < -44) { S.trail = new List<double>(); S.trailL = S.lvl; } if (!truthy(S.trailT) || W.t - S.trailT > 1.2) { S.trailT = W.t; S.trail.push(S.x, S.z); if (S.trail.Count > 240) S.trail.splice(0, 2); }
+            if (S.trail == null || S.trailL != S.lvl || S.t < -44) { S.trail = new List<double>(); S.trailL = S.lvl; } if (!Js.truthy(S.trailT) || W.t - S.trailT > 1.2) { S.trailT = W.t; S.trail.push(S.x, S.z); if (S.trail.Count > 240) S.trail.splice(0, 2); }
             /* ---------- térkép */
             g.save(); g.beginPath(); g.arc(cx, cy, RR, 0, TAU); var wg = g.createRadialGradient(cx, cy, 20, cx, cy, RR); wg.addColorStop(0, "#0d3a5c"); wg.addColorStop(1, "#06243a"); g.fillStyle = wg; g.fill(); g.clip();
             /* holtszög (a szélbe ±38°): halvány piros cikk a hajótól */
@@ -415,7 +415,7 @@ namespace Zephyr.BR2.Game
             }
             /* távolsággyűrűk + szálkereszt */
             double step = span > 700 ? 200 : span > 300 ? 100 : span > 140 ? 50 : 25; g.lineWidth = 2; g.font = "600 22px system-ui"; g.textAlign = "left";
-            for (double r = step; r * k < RR; r += step) { g.strokeStyle = "rgba(127,211,255,.22)"; g.setLineDash(6, 8); g.beginPath(); g.arc(cx, cy, r * k, 0, TAU); g.stroke(); g.setLineDash(); g.fillStyle = "rgba(127,211,255,.75)"; g.fillText(str(r) + " m", cx + 8, cy - r * k - 5); }
+            for (double r = step; r * k < RR; r += step) { g.strokeStyle = "rgba(127,211,255,.22)"; g.setLineDash(6, 8); g.beginPath(); g.arc(cx, cy, r * k, 0, TAU); g.stroke(); g.setLineDash(); g.fillStyle = "rgba(127,211,255,.75)"; g.fillText(Js.str(r) + " m", cx + 8, cy - r * k - 5); }
             g.strokeStyle = "rgba(127,211,255,.12)"; g.beginPath(); g.moveTo(cx - RR, cy); g.lineTo(cx + RR, cy); g.moveTo(cx, cy - RR); g.lineTo(cx, cy + RR); g.stroke();
             /* cirkálóhatárok (layline) a következő bójához: a szélhez ±42°-on húzott zöld szaggatott vonalak */
             if (!gate) { var b = P(tg.x, tg.z); g.strokeStyle = "rgba(124,252,154,.45)"; g.lineWidth = 3; g.setLineDash(10, 10); new List<double> { -42, 42 }.forEach((d) => { var v = dir(S.wf + JsMath.PI + d * D2R); g.beginPath(); g.moveTo(b[0], b[1]); g.lineTo(b[0] + v[0] * RR * 2, b[1] + v[1] * RR * 2); g.stroke(); }); g.setLineDash(); }
@@ -424,7 +424,7 @@ namespace Zephyr.BR2.Game
             for (int i = 0; i < way.Count - 1; i++) { var a = P(way[i].x, way[i].z); var b = P(way[i + 1].x, way[i + 1].z); g.setLineDash(14, 12); g.lineWidth = 4; g.strokeStyle = i < S.next ? "rgba(160,180,200,.2)" : "rgba(255,209,102,.5)"; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
             g.setLineDash();
             /* saját nyomvonal (halványuló) */
-            { var T2 = S.trail; int n = T2.Count / 2; for (int i = 1; i < n; i++) { var a = P(T2[i * 2 - 2], T2[i * 2 - 1]); var b = P(T2[i * 2], T2[i * 2 + 1]); g.strokeStyle = $"rgba(255,120,100,{str(.12 + .55 * i / n)})"; g.lineWidth = 4; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } }
+            { var T2 = S.trail; int n = T2.Count / 2; for (int i = 1; i < n; i++) { var a = P(T2[i * 2 - 2], T2[i * 2 - 1]); var b = P(T2[i * 2], T2[i * 2 + 1]); g.strokeStyle = $"rgba(255,120,100,{Js.str(.12 + .55 * i / n)})"; g.lineWidth = 4; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } }
             /* célkapu (külön célvonal) */
             if (C.fin != null) { var fa = P(C.fin.a.x, C.fin.a.z); var fb = P(C.fin.b.x, C.fin.b.z); bool on = S.started && S.next >= S.marks.Count; g.strokeStyle = on ? "#ffe14d" : "rgba(255,225,77,.6)"; g.lineWidth = on ? 10 : 5; g.beginPath(); g.moveTo(fa[0], fa[1]); g.lineTo(fb[0], fb[1]); g.stroke(); new List<double[]> { fa, fb }.forEach((q) => { g.fillStyle = "#ffd21a"; g.beginPath(); g.arc(q[0], q[1], on ? 14 : 9, 0, TAU); g.fill(); g.strokeStyle = "#04121f"; g.lineWidth = 3; g.stroke(); }); }
             /* rajt-/célkapu */
@@ -470,7 +470,7 @@ namespace Zephyr.BR2.Game
                     g.fillStyle = "#ffe14d"; g.font = "800 24px system-ui"; g.textAlign = "center"; g.fillText("BAL KÉZ FELŐL ↺", x, y - Rz - 10);
                 }
                 g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = done ? "#2fbf71" : cur ? "#ffb703" : "#ff7a00"; g.fill(); g.lineWidth = 4; g.strokeStyle = "#fff"; g.stroke();
-                g.fillStyle = done ? "#ffffff" : "#0b1b2a"; g.font = $"900 {(cur ? 38 : 26)}px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(done ? "✓" : str(i + 1), x, y + 2); g.textBaseline = "alphabetic";
+                g.fillStyle = done ? "#ffffff" : "#0b1b2a"; g.font = $"900 {(cur ? 38 : 26)}px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(done ? "✓" : Js.str(i + 1), x, y + 2); g.textBaseline = "alphabetic";
             });
             /* ellenfelek: hajótest-alak, sebességvektor, név; aki büntetőben van: piros gyűrű */
             S.riv.forEach((r, i) =>
@@ -479,7 +479,7 @@ namespace Zephyr.BR2.Game
                 g.strokeStyle = col; g.globalAlpha = .7; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + v[0] * (L + 20), y + v[1] * (L + 20)); g.stroke(); g.globalAlpha = 1;
                 g.save(); g.translate(x, y); g.rotate(r.b - S.b); g.fillStyle = col; g.strokeStyle = "#04121f"; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -24); g.quadraticCurveTo(13, -6, 10, 18); g.lineTo(-10, 18); g.quadraticCurveTo(-13, -6, 0, -24); g.closePath(); g.fill(); g.stroke(); g.restore();
                 if (r.pen > 0) { g.strokeStyle = "#ff4b3a"; g.lineWidth = 4; g.beginPath(); g.arc(x, y, 32, 0, TAU); g.stroke(); }
-                var nm = str(r.o.name ?? "").split(" ")[0].slice(0, 9); g.font = "700 22px system-ui"; g.textAlign = "left"; g.lineWidth = 5; g.strokeStyle = "#04121f"; g.strokeText(nm, x + 18, y - 14); g.fillStyle = col; g.fillText(nm, x + 18, y - 14);
+                var nm = Js.str(r.o.name ?? "").split(" ")[0].slice(0, 9); g.font = "700 22px system-ui"; g.textAlign = "left"; g.lineWidth = 5; g.strokeStyle = "#04121f"; g.strokeText(nm, x + 18, y - 14); g.fillStyle = col; g.fillText(nm, x + 18, y - 14);
             });
             /* saját hajó: nagy, piros hajótest, fehér szegéllyel, vitorlával a szél alatti oldalon */
             g.save(); g.translate(cx, cy); g.shadowColor = "rgba(255,90,70,.9)"; g.shadowBlur = 22; g.fillStyle = "#ff4b3a"; g.strokeStyle = "#ffffff"; g.lineWidth = 5; g.beginPath(); g.moveTo(0, -44); g.quadraticCurveTo(24, -12, 18, 34); g.lineTo(-18, 34); g.quadraticCurveTo(-24, -12, 0, -44); g.closePath(); g.fill(); g.shadowBlur = 0; g.stroke();
@@ -507,11 +507,11 @@ namespace Zephyr.BR2.Game
             Action<double, double, double, double, string> pill = (x, y, w, h, col) => { g.fillStyle = col; g.beginPath(); g.roundRect(x, y, w, h, 16); g.fill(); };
             pill(12, 10, 1000, 112, "rgba(10,34,54,.95)"); g.strokeStyle = "#2f5f80"; g.lineWidth = 3; g.beginPath(); g.roundRect(12, 10, 1000, 112, 16); g.stroke();
             g.textAlign = "left"; g.fillStyle = "#ffd166"; g.font = "800 30px system-ui"; g.fillText(gate ? (S.next >= S.marks.Count && S.started ? "CÉLVONAL" : "RAJTVONAL") : $"{S.next + 1}. BÓJA / {S.marks.Count}", 30, 46);
-            g.fillStyle = "#ffffff"; g.font = "900 62px system-ui"; g.fillText(str(JsMath.round(dT)) + " m", 30, 108);
+            g.fillStyle = "#ffffff"; g.font = "900 62px system-ui"; g.fillText(Js.str(JsMath.round(dT)) + " m", 30, 108);
             g.textAlign = "center"; g.fillStyle = "#7fd3ff"; g.font = "700 26px system-ui"; g.fillText("ÉRKEZÉS", 420, 46); g.fillStyle = "#ffffff"; g.font = "800 54px system-ui"; g.fillText(eta != null && eta < 3600 ? mmss(eta.Value) : "–:––", 420, 106);
-            g.fillStyle = "#7fd3ff"; g.font = "700 26px system-ui"; g.fillText("KORMÁNYOZZ", 620, 46); g.fillStyle = JsMath.abs(relT) < .12 ? "#7CFC9A" : "#ffffff"; g.font = "800 54px system-ui"; g.fillText(JsMath.abs(relT) < .06 ? "✓ jó" : (relT > 0 ? "▶ " : "◀ ") + str(JsMath.round(JsMath.abs(relT) * R2D)) + "°", 620, 106);
+            g.fillStyle = "#7fd3ff"; g.font = "700 26px system-ui"; g.fillText("KORMÁNYOZZ", 620, 46); g.fillStyle = JsMath.abs(relT) < .12 ? "#7CFC9A" : "#ffffff"; g.font = "800 54px system-ui"; g.fillText(JsMath.abs(relT) < .06 ? "✓ jó" : (relT > 0 ? "▶ " : "◀ ") + Js.str(JsMath.round(JsMath.abs(relT) * R2D)) + "°", 620, 106);
             {
-                var st = S.pen > 0 ? new[] { "BÜNTETŐ", str(S.pen) + " × 360°", "#b3261e" } : truthy(S.ocs) ? new[] { "HIBÁS RAJT", "vissza!", "#b3261e" } : S.st == "pre" ? new[] { "RAJTIG", mmss(-S.t), "#1f6fb5" } : truthy(S.fin) ? new[] { "BEFUTOTTÁL", mmss(S.fin), "#1e8e4f" } : !S.started ? new[] { "RAJT!", "a kapun át", "#c98a00" } : new[] { "VERSENY", mmss(S.t), "#1e8e4f" };
+                var st = S.pen > 0 ? new[] { "BÜNTETŐ", Js.str(S.pen) + " × 360°", "#b3261e" } : Js.truthy(S.ocs) ? new[] { "HIBÁS RAJT", "vissza!", "#b3261e" } : S.st == "pre" ? new[] { "RAJTIG", mmss(-S.t), "#1f6fb5" } : Js.truthy(S.fin) ? new[] { "BEFUTOTTÁL", mmss(S.fin), "#1e8e4f" } : !S.started ? new[] { "RAJT!", "a kapun át", "#c98a00" } : new[] { "VERSENY", mmss(S.t), "#1e8e4f" };
                 pill(772, 18, 232, 96, st[2]); g.textAlign = "center"; g.fillStyle = "#ffffff"; g.font = "800 26px system-ui"; g.fillText(st[0], 888, 50); g.font = "900 44px system-ui"; g.fillText(st[1], 888, 100);
             }
             /* ---------- 2026-11-14 22:48: PÁLYASZAKASZ-SÁV – minden szakasz egy cella (rajt → bóják → cél), a mostani kiemelve, a jellegével (felszél/félszél/hátszél) */
@@ -532,18 +532,18 @@ namespace Zephyr.BR2.Game
             { var h = vrHint(S, tg, dT, relT, gate, finNow); double y0 = 182; g.fillStyle = h[1]; g.beginPath(); g.roundRect(12, y0, 1000, 44, 12); g.fill(); g.fillStyle = "#ffffff"; g.textAlign = "center"; uiFit(g, h[0], 970, 27, 900); g.fillText(h[0], 512, y0 + 32); }
             /* ---------- rangsor (bal alsó sarok a térkép mellett) */
             {
-                Func<VrBoat, double> prog = (o) => (truthy(o.fin) ? 1e6 - o.fin : 0) + o.next * 1e4 - (o.next < S.marks.Count ? JsMath.hypot(S.marks[o.next].x - o.x, S.marks[o.next].z - o.z) : JsMath.hypot(lineMid.x - o.x, lineMid.z - o.z));
+                Func<VrBoat, double> prog = (o) => (Js.truthy(o.fin) ? 1e6 - o.fin : 0) + o.next * 1e4 - (o.next < S.marks.Count ? JsMath.hypot(S.marks[o.next].x - o.x, S.marks[o.next].z - o.z) : JsMath.hypot(lineMid.x - o.x, lineMid.z - o.z));
                 var all = new List<VrBoat> { S }.concat(S.riv).sort((a, b) => prog(b) - prog(a)); g.textAlign = "left"; g.font = "700 22px system-ui";
                 all.forEach((o, i) =>
                 {
                     bool me = o == (VrBoat)S; double y = 786 + i * 27; var col = me ? "#ff6a5a" : RCOL[S.riv.indexOf(o) % RCOL.Count]; g.fillStyle = col; g.beginPath(); g.arc(26, y - 8, 8, 0, TAU); g.fill();
-                    g.fillStyle = me ? "#ffffff" : "#cfe3f2"; g.fillText($"{i + 1}. {(me ? VRR.meName : str(o.o.name ?? "").slice(0, 12))}{(o.pen > 0 ? " ⚠" : "")}", 42, y);
+                    g.fillStyle = me ? "#ffffff" : "#cfe3f2"; g.fillText($"{i + 1}. {(me ? VRR.meName : Js.str(o.o.name ?? "").slice(0, 12))}{(o.pen > 0 ? " ⚠" : "")}", 42, y);
                 });
             }
             /* szél a jobb alsó sarokban */
             {
                 g.textAlign = "right"; g.fillStyle = "#58c7ff"; g.font = "700 22px system-ui"; g.fillText("SZÉL", 1004, 790); g.fillStyle = "#ffffff"; g.font = "800 40px system-ui"; g.fillText(((S.tws * or_(S.gk, 1.0)) / KN).toFixed(0) + " cs", 1004, 832);
-                g.fillStyle = S.twa < 38 ? "#ff6a5a" : "#cfe3f2"; g.font = "700 26px system-ui"; g.fillText("szélszög " + str(JsMath.round(S.twa)) + "°", 1004, 866);
+                g.fillStyle = S.twa < 38 ? "#ff6a5a" : "#cfe3f2"; g.font = "700 26px system-ui"; g.fillText("szélszög " + Js.str(JsMath.round(S.twa)) + "°", 1004, 866);
             }
             /* ---------- alsó sáv: idő, hely, sebesség, VMG, irány */
             pill(12, 902, 1000, 112, "rgba(10,34,54,.95)"); g.strokeStyle = "#2f5f80"; g.lineWidth = 3; g.beginPath(); g.roundRect(12, 902, 1000, 112, 16); g.stroke();
@@ -552,8 +552,8 @@ namespace Zephyr.BR2.Game
                 double x = 12 + 200 * i + 100; g.textAlign = "center"; g.fillStyle = "#7fd3ff"; g.font = "700 24px system-ui"; g.fillText(lbl, x, 934); g.fillStyle = col ?? "#ffffff"; g.font = "900 58px system-ui"; g.fillText(val, x, 1000);
                 if (i != 0) { g.strokeStyle = "rgba(127,211,255,.25)"; g.lineWidth = 2; g.beginPath(); g.moveTo(12 + 200 * i, 914); g.lineTo(12 + 200 * i, 1002); g.stroke(); }
             };
-            cell(0, S.st == "pre" ? "RAJTIG" : "IDŐ", mmss(S.st == "pre" ? -S.t : S.t), null); cell(1, "HELY", S.st == "pre" ? "–" : $"{(truthy(S.fin) ? S.res.findIndex((q) => q.truthy("me")) + 1 : vrPlace())}/4", null);
-            cell(2, "CSOMÓ", (S.v / KN).toFixed(1), null); cell(3, "VMG", (vmg / KN).toFixed(1), vmg > 0 ? "#7CFC9A" : "#ff6a5a"); cell(4, "IRÁNY", str(JsMath.round(((S.b * R2D) % 360 + 360) % 360)).padStart(3, "0") + "°", null);
+            cell(0, S.st == "pre" ? "RAJTIG" : "IDŐ", mmss(S.st == "pre" ? -S.t : S.t), null); cell(1, "HELY", S.st == "pre" ? "–" : $"{(Js.truthy(S.fin) ? S.res.findIndex((q) => q.truthy("me")) + 1 : vrPlace())}/4", null);
+            cell(2, "CSOMÓ", (S.v / KN).toFixed(1), null); cell(3, "VMG", (vmg / KN).toFixed(1), vmg > 0 ? "#7CFC9A" : "#ff6a5a"); cell(4, "IRÁNY", Js.str(JsMath.round(((S.b * R2D) % 360 + 360) % 360)).padStart(3, "0") + "°", null);
             t.needsUpdate = true;
         }
         static void vrInstruments()
@@ -567,7 +567,7 @@ namespace Zephyr.BR2.Game
             for (int d = 0; d < 360; d += 10)
             {
                 double a = d * D2R - JsMath.PI / 2; bool big = d % 30 == 0; double r0 = R - (big ? 34 : 22); g.strokeStyle = "#e9f6ff"; g.lineWidth = big ? 5 : 2; g.beginPath(); g.moveTo(cx + JsMath.cos(a) * r0, cy + JsMath.sin(a) * r0); g.lineTo(cx + JsMath.cos(a) * (R - 12), cy + JsMath.sin(a) * (R - 12)); g.stroke();
-                if (big && d % 60 == 0 && d != 0) { g.fillStyle = "#cfe3f2"; g.font = "700 26px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(str(d > 180 ? 360 - d : d), cx + JsMath.cos(a) * (R - 56), cy + JsMath.sin(a) * (R - 56)); g.textBaseline = "alphabetic"; }
+                if (big && d % 60 == 0 && d != 0) { g.fillStyle = "#cfe3f2"; g.font = "700 26px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(Js.str(d > 180 ? 360 - d : d), cx + JsMath.cos(a) * (R - 56), cy + JsMath.sin(a) * (R - 56)); g.textBaseline = "alphabetic"; }
             }
             /* a hajó körvonala középen (orr felfelé) */
             g.fillStyle = "#16314a"; g.strokeStyle = "#7fd3ff"; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, cy - 96); g.quadraticCurveTo(cx + 44, cy - 20, cx + 30, cy + 92); g.lineTo(cx - 30, cy + 92); g.quadraticCurveTo(cx - 44, cy - 20, cx, cy - 96); g.fill(); g.stroke();
@@ -577,14 +577,14 @@ namespace Zephyr.BR2.Game
             g.strokeStyle = S.twa < 38 ? "rgba(255,106,90,.75)" : "rgba(255,209,102,.75)"; g.lineWidth = 6; g.beginPath(); g.moveTo(0, -R + 50); g.lineTo(0, -104); g.stroke(); g.restore();
             /* szélerősség csomóban, középen */
             double kn = (S.tws * or_(S.gk, 1.0)) / KN; g.fillStyle = "#ffffff"; g.font = "800 78px system-ui"; g.textAlign = "center"; g.fillText(kn.toFixed(0), cx, cy + 30); g.fillStyle = "#7fd3ff"; g.font = "700 24px system-ui"; g.fillText("csomó szél", cx, cy + 64);
-            if (S.pen > 0) { g.fillStyle = "#b3261e"; g.fillRect(cx - 250, cy + 96, 500, 76); g.fillStyle = "#ffffff"; g.font = "900 44px system-ui"; g.fillText($"BÜNTETŐ: {str(S.pen)} × 360°", cx, cy + 150); }
+            if (S.pen > 0) { g.fillStyle = "#b3261e"; g.fillRect(cx - 250, cy + 96, 500, 76); g.fillStyle = "#ffffff"; g.font = "900 44px system-ui"; g.fillText($"BÜNTETŐ: {Js.str(S.pen)} × 360°", cx, cy + 150); }
             t.needsUpdate = true;
             vrChart();
             // BR2-TODO: a JS-ben S.mastT maga a textúra; itt az Object3D-ként tárolt kijelző anyagának térképe
             var m = S.mastT?.material?.map ?? S.Get<THREE.Texture>("mastT"); var g2 = ((HtmlElement)m.image).getContext("2d"); g2.fillStyle = "#06090d"; g2.fillRect(0, 0, 1024, 256);
             Action<double, string, string> cell = (x, lbl, val) => { g2.fillStyle = "#7fd3ff"; g2.font = "600 30px system-ui"; g2.textAlign = "center"; g2.fillText(lbl, x + 170, 52); g2.fillStyle = "#e9f6ff"; g2.font = "800 110px system-ui"; g2.fillText(val, x + 170, 180); };
             cell(0, S.st == "pre" ? "RAJTIG" : "IDŐ", mmss(S.t)); if (S.pen > 0) { g2.fillStyle = "#b3261e"; g2.fillRect(341, 0, 342, 256); }
-            cell(341, S.pen > 0 ? "BÜNTETŐ 360°" : "HELY", S.pen > 0 ? "× " + str(S.pen) : S.st == "pre" ? "–" : $"{(truthy(S.fin) ? S.res.findIndex((q) => q.truthy("me")) + 1 : vrPlace())}/4"); cell(682, "SEBESSÉG", (S.v / KN).toFixed(1));
+            cell(341, S.pen > 0 ? "BÜNTETŐ 360°" : "HELY", S.pen > 0 ? "× " + Js.str(S.pen) : S.st == "pre" ? "–" : $"{(Js.truthy(S.fin) ? S.res.findIndex((q) => q.truthy("me")) + 1 : vrPlace())}/4"); cell(682, "SEBESSÉG", (S.v / KN).toFixed(1));
             m.needsUpdate = true;
         }
 
@@ -606,13 +606,13 @@ namespace Zephyr.BR2.Game
             public THREE.Object3D g, g2;
         }
         /// S.foul / S.fouls eleme.
-        public sealed class VrFoul { public double t, at; public string bad, other; public bool mine; public string title, text; }
+        public sealed class VrFoul : JsObj { public double t, at; public string bad, other; public bool mine; public string title, text; }
         /// r._mk – a 18. szabály jel-hely jogosultsága.
-        public sealed class VrMk { public int i; public VrBoat ent; public bool ovl; }
+        public sealed class VrMk : JsObj { public int i; public VrBoat ent; public bool ovl; }
         /// S.sfx – a folyamatos hangok állapota.
-        public sealed class VrSfxSt { public double slapT, gullT; public VrSfxNode flog, whis; public GainNode lfoG; }
+        public sealed class VrSfxSt : JsObj { public double slapT, gullT; public VrSfxNode flog, whis; public GainNode lfoG; }
         /// mk() eredménye ({ n, f, g } + n2: a lüktető oszcillátor).
-        public sealed class VrSfxNode { public AudioBufferSourceNode n; public BiquadFilterNode f; public GainNode g; public OscillatorNode n2; /// az AU.nodes-ba tett közös bejegyzés
+        public sealed class VrSfxNode : JsObj { public AudioBufferSourceNode n; public BiquadFilterNode f; public GainNode g; public OscillatorNode n2; /// az AU.nodes-ba tett közös bejegyzés
             public AuNode au; }
     }
 }

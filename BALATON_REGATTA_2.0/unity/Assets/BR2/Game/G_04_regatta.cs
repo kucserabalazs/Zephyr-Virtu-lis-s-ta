@@ -160,8 +160,8 @@ namespace Zephyr.BR2.Game
             });
             ranks.sort((a, b) => b.prog - a.prog); REG.rank = ranks;
             /* újrakezdés, ha mindenki beért */
-            if (REG.finishOrder.Count == REG.boats.Count && !truthy(REG.restartAt)) REG.restartAt = REG.t + 40;
-            if (truthy(REG.restartAt) && REG.t > REG.restartAt) regRestart();
+            if (REG.finishOrder.Count == REG.boats.Count && !Js.truthy(REG.restartAt)) REG.restartAt = REG.t + 40;
+            if (Js.truthy(REG.restartAt) && REG.t > REG.restartAt) regRestart();
             W.panelDirty = or_(W.panelDirty, 0) + dt;
         }
 
@@ -174,7 +174,7 @@ namespace Zephyr.BR2.Game
         public static string regStatus()
         {
             var t = REG.t;
-            if (t < 0) return "Rajt " + str(JsMath.ceil(-t)) + " mp múlva";
+            if (t < 0) return "Rajt " + Js.str(JsMath.ceil(-t)) + " mp múlva";
             if (REG.finishOrder.Count == REG.boats.Count) return "Vége – új futam hamarosan";
             var lead = REG.rank != null && REG.rank.Count > 0 ? REG.rank[0] : null; var L = lead != null ? REG.legs[JsMath.max(0, lead.leg)] : "W";
             return (lead != null && lead.leg >= 2 ? "2. kör" : "1. kör") + " · " + (L == "W" ? "felvonal (cirkálás)" : L == "G" ? "hátszél (spinakker)" : "befutó felé");
@@ -210,7 +210,7 @@ namespace Zephyr.BR2.Game
 
         // ------------------------------------------------------------------ típusok
         /// REG ({ waterY, g, F, R, P, marks, buoyW, pin, cb, boats, t, speed, legs, horns, finishOrder, restartAt, lights, rank }).
-        public sealed class RegState
+        public sealed class RegState : JsObj
         {
             public double waterY;
             public THREE.Group g;
@@ -230,7 +230,7 @@ namespace Zephyr.BR2.Game
         }
 
         /// Egy regatta-hajó állapota (st).
-        public sealed class RegBoat
+        public sealed class RegBoat : JsObj
         {
             public int i;
             public JsObj b;

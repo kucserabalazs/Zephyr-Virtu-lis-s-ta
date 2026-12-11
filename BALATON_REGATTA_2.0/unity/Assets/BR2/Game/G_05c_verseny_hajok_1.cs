@@ -177,7 +177,7 @@ namespace Zephyr.BR2.Game
                 if (o.truthy("arpad")) for (int k = 0; k < 8; k++) { g.fillStyle = k % 2 != 0 ? "#f4f1ea" : "#c4161c"; g.fillRect(0, h * k / 8, w, h / 8 + 1); }
                 /* 2026-11-14: vitorlakészítői részletek – ferde szabású panelek varrással, szövetszerkezet, élszalag a belépő élen, hátsóél-zsinór,
                    sugaras sarokerősítések (nyak, szkótasarok, fej), mélységjelző csíkok (draft stripes), jelzőszál-ablakok */
-                for (int k = 0; k < 2600; k++) { g.fillStyle = "rgba(0,0,0," + str(JsMath.random() * .018) + ")"; g.fillRect(JsMath.random() * w, JsMath.random() * h, 2, 2); }
+                for (int k = 0; k < 2600; k++) { g.fillStyle = "rgba(0,0,0," + Js.str(JsMath.random() * .018) + ")"; g.fillRect(JsMath.random() * w, JsMath.random() * h, 2, 2); }
                 for (double y = 0; y < h + 80; y += 68) { g.strokeStyle = "rgba(0,0,0,.075)"; g.lineWidth = 2; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y - 22); g.stroke(); g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 1; g.beginPath(); g.moveTo(0, y + 3); g.lineTo(w, y - 19); g.stroke(); }
                 g.fillStyle = "rgba(255,255,255,.6)"; g.fillRect(0, 0, 16, h); g.fillStyle = "rgba(0,0,0,.14)"; g.fillRect(16, 0, 2, h);   /* élszalag (az árboc felőli él a textúra bal széle) */
                 g.fillStyle = "rgba(0,0,0,.12)"; g.fillRect(w - 6, 0, 6, h); g.fillRect(0, h - 8, w, 8);   /* hátsóél-zsinór, alsó él */
@@ -195,11 +195,11 @@ namespace Zephyr.BR2.Game
                 if (o.truthy("band")) { g.fillStyle = o.str("band"); g.fillRect(0, h * .9, w, h * .1); }
                 if (o.truthy("win")) { var wn = o.Get<double[]>("win"); double x0 = wn[0], y0 = wn[1], ww = wn[2], hh = wn[3]; g.fillStyle = "rgba(200,225,240,.55)"; g.fillRect(w * x0, h * (1 - y0 - hh), w * ww, h * hh); g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 4; g.strokeRect(w * x0, h * (1 - y0 - hh), w * ww, h * hh); }
                 g.textAlign = "center"; g.textBaseline = "middle";
-                if (o.truthy("ins")) { g.fillStyle = or_(o.str("insC"), "#1f4fbf"); g.font = "900 120px system-ui, sans-serif"; g.fillText(str(o["ins"]), w * .55, h * .17); }
-                if (o.truthy("num")) { g.fillStyle = or_(o.str("numC"), "#14161b"); g.font = "800 92px system-ui, sans-serif"; g.fillText(str(o["num"]), w * .55, h * .36); }
+                if (o.truthy("ins")) { g.fillStyle = or_(o.str("insC"), "#1f4fbf"); g.font = "900 120px system-ui, sans-serif"; g.fillText(Js.str(o["ins"]), w * .55, h * .17); }
+                if (o.truthy("num")) { g.fillStyle = or_(o.str("numC"), "#14161b"); g.font = "800 92px system-ui, sans-serif"; g.fillText(Js.str(o["num"]), w * .55, h * .36); }
                 if (o.truthy("name"))
                 {
-                    var nm = str(o["name"]).toUpperCase().slice(0, 16); double fs = 96; g.font = "900 " + str(fs) + "px system-ui, sans-serif"; while (g.measureText(nm).width > w * .86 && fs > 30) { fs -= 4; g.font = "900 " + str(fs) + "px system-ui, sans-serif"; }
+                    var nm = Js.str(o["name"]).toUpperCase().slice(0, 16); double fs = 96; g.font = "900 " + Js.str(fs) + "px system-ui, sans-serif"; while (g.measureText(nm).width > w * .86 && fs > 30) { fs -= 4; g.font = "900 " + Js.str(fs) + "px system-ui, sans-serif"; }
                     g.lineWidth = 10; g.strokeStyle = "rgba(255,255,255,.9)"; g.strokeText(nm, w * .56, h * .5); g.fillStyle = or_(o.str("nameC"), "#c8102e"); g.fillText(nm, w * .56, h * .5);
                 }
             });
@@ -216,7 +216,7 @@ namespace Zephyr.BR2.Game
             _zvTex = canvasTex(512, 256, (g, w, h) =>
             {
                 g.fillStyle = "#17181b"; g.fillRect(0, 0, w, h);
-                for (int k = 0; k < 900; k++) { g.fillStyle = "rgba(255,255,255," + str(JsMath.random() * .03) + ")"; g.fillRect(JsMath.random() * w, JsMath.random() * h, 2, 1); }
+                for (int k = 0; k < 900; k++) { g.fillStyle = "rgba(255,255,255," + Js.str(JsMath.random() * .03) + ")"; g.fillRect(JsMath.random() * w, JsMath.random() * h, 2, 1); }
                 Action<int> red = (sd) =>
                 {
                     g.fillStyle = "#d4121e"; g.beginPath();
@@ -253,7 +253,7 @@ namespace Zephyr.BR2.Game
                 {
                     var nm = new THREE.MeshStandardMaterial(new THREE.MatParams { color = om.color, map = om.map, roughness = om.roughness, metalness = om.metalness, transparent = om.transparent, opacity = om.transmission > .5 ? JsMath.min(om.opacity, .25) : om.opacity, side = om.side, depthWrite = om.depthWrite, emissive = om.emissive, emissiveIntensity = om.emissiveIntensity, alphaTest = om.alphaTest, vertexColors = om.vertexColors });
                     // BR2-TODO: JS-ben az onBeforeCompile forrásszövegében keresi az "uWind"-et; C#-ban a FAM.windify a userData["uWind"] jelzőt kell, hogy beállítsa.
-                    if (om.onBeforeCompile != null && om.userData != null && om.userData.truthy("uWind")) { nm.onBeforeCompile = om.onBeforeCompile; nm.customProgramCacheKey = () => "fam-wind-" + or_(om.userData.str("kind"), "") + str(om.onBeforeCompile.GetHashCode()); }
+                    if (om.onBeforeCompile != null && om.userData != null && om.userData.truthy("uWind")) { nm.onBeforeCompile = om.onBeforeCompile; nm.customProgramCacheKey = () => "fam-wind-" + or_(om.userData.str("kind"), "") + Js.str(om.onBeforeCompile.GetHashCode()); }
                     else if (om.onBeforeCompile != null) { nm.onBeforeCompile = om.onBeforeCompile; nm.customProgramCacheKey = () => "fam-" + om.uuid; }
                     nm.userData = om.userData; W.disposables.push(nm); cache.set(om, nm);
                 }
@@ -322,8 +322,8 @@ namespace Zephyr.BR2.Game
         }
         public static THREE.Group makeFamPerson(JsObj o)
         {
-            int sd0 = (int)or_(o.num("seed", 0), 0); string key = "_lg" + str(famN++); bool cast = o.truthy("beard");
-            double lod = (o.has("lod") && o["lod"] != null) ? o.num("lod") : (truthy(W._famFull) || o.truthy("full") ? 1 : .5);
+            int sd0 = (int)or_(o.num("seed", 0), 0); string key = "_lg" + Js.str(famN++); bool cast = o.truthy("beard");
+            double lod = (o.has("lod") && o["lod"] != null) ? o.num("lod") : (Js.truthy(W._famFull) || o.truthy("full") ? 1 : .5);
             string hairC = cast ? "#5e4228" : or_(o.str("hair"), HAIR[sd0 % 6]); var brow = new THREE.Color(hairC).multiplyScalar(.7).getStyle();
             ((JsObj)FAM.CAST)[key] = new JsObj
             {
@@ -410,7 +410,7 @@ namespace Zephyr.BR2.Game
                     }
                 });
             }
-            if (!truthy(W._famFull) && !o.truthy("full")) famFreeze(c);
+            if (!Js.truthy(W._famFull) && !o.truthy("full")) famFreeze(c);
             var L0 = c.legs[0]; var L1 = c.legs[1]; var A0 = c.arms[0]; var A1 = c.arms[1];
             var P = new PersonP
             {
@@ -574,7 +574,7 @@ namespace Zephyr.BR2.Game
             if (P.fam != null && !P.fam._frozen)
             {
                 var c = P.fam; string want = or_(o.num("shout", 0), 0) > .3 || o.truthy("cheer") ? "nevet" : fall > .3 ? "meglepett" : hike > .5 ? "hatarozott" : null;
-                if (want != null && c.exprName != want) { P._ex = or_(P._ex, c.exprName); c.setExpr(want); } else if (want == null && truthy(P._ex)) { c.setExpr(P._ex); P._ex = null; }
+                if (want != null && c.exprName != want) { P._ex = or_(P._ex, c.exprName); c.setExpr(want); } else if (want == null && Js.truthy(P._ex)) { c.setExpr(P._ex); P._ex = null; }
                 c.face.update(dt, t, new THREE.Vector2(clamp(-(o["turn"] != null ? o.num("turn") : 0) * .3, -.5, .5), 0.0));
                 for (int i = 0; i < c.arms.Count; i++) { var A = c.arms[i]; A.hand.set((i == 0 ? o.truthy("pull") : true) && !(wave > 0 && i == 1) ? "fog" : wave > 0 && i == 1 ? "nyitott" : "laza"); A.hand.update(dt, t + A.s); }
             }
@@ -608,7 +608,7 @@ namespace Zephyr.BR2.Game
                 if (o.truthy("nat")) foreach (var (cc, a, b) in new[] { ("#ce2939", 0.0, .11), ("#ffffff", .11, .22), ("#477050", .22, .33) }) { gg.fillStyle = cc; gg.fillRect(0, h * (.5 - b), w, h * (b - a)); gg.fillRect(0, h * (.5 + a), w, h * (b - a)); }
                 gg.fillStyle = or_(o.str("boot"), "#1f3a6a"); gg.fillRect(0, h * (o.truthy("nat") ? .49 : .47), w, h * (o.truthy("nat") ? .02 : .06));
                 if (o.truthy("stripe")) { gg.fillStyle = o.str("stripe"); gg.fillRect(0, h * .02, w, h * .05); gg.fillRect(0, h * .93, w, h * .05); }
-                if (o.truthy("reg")) { var rg = str(o["reg"]); gg.fillStyle = o.truthy("nat") ? "#ffffff" : "#14161b"; gg.font = "800 30px system-ui"; gg.textAlign = "center"; gg.fillText(rg, w * .72, h * .2); gg.save(); gg.translate(w * .72, h * .8); gg.scale(1, -1); gg.fillText(rg, 0, 0); gg.restore(); }
+                if (o.truthy("reg")) { var rg = Js.str(o["reg"]); gg.fillStyle = o.truthy("nat") ? "#ffffff" : "#14161b"; gg.font = "800 30px system-ui"; gg.textAlign = "center"; gg.fillText(rg, w * .72, h * .2); gg.save(); gg.translate(w * .72, h * .8); gg.scale(1, -1); gg.fillText(rg, 0, 0); gg.restore(); }
             });
             var hm = new THREE.MeshStandardMaterial(new THREE.MatParams { map = tex, roughness = .32, side = THREE.DoubleSide }); W.disposables.push(hm);
             var hull = new THREE.Mesh(g, hm);
@@ -669,9 +669,9 @@ namespace Zephyr.BR2.Game
         static void Load_05c_1() { }
 
         // ------------------------------------------------------------------ típusok
-        public sealed class BoatCls { public string id, n, sh, len, crew, d; public double spd, cs, up, half, rad, hit; }
-        public sealed class Telltale { public double v, ph; public THREE.Line ln; }
-        public sealed class SoftSail
+        public sealed class BoatCls : JsObj { public string id, n, sh, len, crew, d; public double spd, cs, up, half, rad, hit; }
+        public sealed class Telltale : JsObj { public double v, ph; public THREE.Line ln; }
+        public sealed class SoftSail : JsObj
         {
             public double a, lf, t, side, U, Uf, gk, depth;
             public float[] sv, fl, cr;
@@ -680,9 +680,9 @@ namespace Zephyr.BR2.Game
             public THREE.Mesh mesh;
             public THREE.BufferGeometry geo;
         }
-        public sealed class ArmP { public THREE.Object3D sh, el; }
-        public sealed class LegP { public THREE.Object3D hp, kn; }
-        public sealed class PersonP
+        public sealed class ArmP : JsObj { public THREE.Object3D sh, el; }
+        public sealed class LegP : JsObj { public THREE.Object3D hp, kn; }
+        public sealed class PersonP : JsObj
         {
             public THREE.Object3D g, hips, torso, head;
             public ArmP aL, aR;
@@ -691,7 +691,7 @@ namespace Zephyr.BR2.Game
             public FAM.Character fam;
             public string _ex;
         }
-        public sealed class DHull { public THREE.Group G; public Func<double, double> half, keel, sheer, zOf; public double L, B; }
-        public sealed class DRudder { public THREE.Group g, til; }
+        public sealed class DHull : JsObj { public THREE.Group G; public Func<double, double> half, keel, sheer, zOf; public double L, B; }
+        public sealed class DRudder : JsObj { public THREE.Group g, til; }
     }
 }

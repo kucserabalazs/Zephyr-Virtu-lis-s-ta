@@ -43,7 +43,7 @@ namespace Zephyr.BR2.Game
             if (id == "els") return new List<Lesson> { lxL(LX_ELS[0]) }.concat(LESSONS.filter((q) => q.s == "Elsősegély"), new List<Lesson> { lxL(LX_ELS[1]) });
             var lx = LX.get(id); return lx != null ? lx.map((q) => lxL(q)) : new List<Lesson>();
         }
-        public static readonly Func<Room, int, double> roomDur = (R, i) => truthy(R.adur) && R.adurI == i ? R.adur + 1.4 : JsMath.max(10, ((i >= 0 && i < R.lessons.Count ? R.lessons[i] : null) ?? R.lessons[0]).say.Length / 13.5 + 3);
+        public static readonly Func<Room, int, double> roomDur = (R, i) => Js.truthy(R.adur) && R.adurI == i ? R.adur + 1.4 : JsMath.max(10, ((i >= 0 && i < R.lessons.Count ? R.lessons[i] : null) ?? R.lessons[0]).say.Length / 13.5 + 3);
         public static THREE.Texture roomStaticTex(House h)
         {
             return canvasTex(900, 500, (g, w, hh) => {
@@ -119,7 +119,7 @@ namespace Zephyr.BR2.Game
                     {
                         var f = figMake(st.k); f.root.position.set(st.x, h.F, st.z); f.root.rotation.y = JsMath.atan2(h.board.x - st.x, h.board.z - st.z); (h.G ?? HB.env).add(f.root); f.st = st; f.nx = 3 + JsMath.random() * 5;
                         /* pad a tanuló alá (rönkpad) */
-                        if (!truthy(st.bench) && h.id != "isk")
+                        if (!Js.truthy(st.bench) && h.id != "isk")
                         {
                             var bm = mesh(new THREE.CylinderGeometry(.13, .13, .9, 12).rotateZ(JsMath.PI / 2).scale(1, .55, 1), std(new THREE.MatParams { map = HZ.logT, roughness = .9 }), h.G); bm.position.set(st.x, h.F + .40, st.z); bm.rotation.y = f.root.rotation.y;
                             foreach (var dx in new[] { -.35, .35 }) { var l = mesh(new THREE.CylinderGeometry(.08, .09, .34, 8), std(new THREE.MatParams { map = HZ.logT, roughness = .9 }), h.G); l.position.set(st.x + JsMath.cos(f.root.rotation.y) * dx, h.F + .17, st.z - JsMath.sin(f.root.rotation.y) * dx); }
@@ -158,7 +158,7 @@ namespace Zephyr.BR2.Game
             var secC = or_(SEC_C.get(L.s), R.h.col); g.fillStyle = secC; uiRR(g, 40, 30, 640, 70, 35); g.fill(); g.fillStyle = "#14161b"; g.font = $"900 38px {UIF}"; g.fillText(L.s.toUpperCase(), 70, 79); g.fillStyle = "rgba(255,255,255,.8)"; g.font = $"700 34px {UIF}"; g.textAlign = "right"; g.fillText($"{R.i + 1} / {R.lessons.Count}", W2 - 50, 78); g.textAlign = "left";
             g.save(); g.translate(40, 140); g.save(); uiRR(g, 0, 0, 1020, 646, 26); g.clip(); g.scale(1020.0 / 300, 646.0 / 190); try { L.d(g, R.t); } catch (Exception e) { console.warn("ábra", e); } g.restore(); g.lineWidth = 6; g.strokeStyle = "rgba(255,255,255,.85)"; uiRR(g, 0, 0, 1020, 646, 26); g.stroke(); g.restore();
             g.fillStyle = "#fff8e0"; g.font = $"900 46px {UIF}"; double nt = or_((double)uiWrap(g, L.t, 1090, 186, 680, 54, 3), 1.0); /* 2026-11-15 este: hosszabb tananyagnál kisebb betű, hogy a teljes szöveg kiférjen a táblára */
-            double ty0 = 186 + nt * 54 + 34; int tlen = L.say.Length; double tfs = tlen > 640 ? 25 : tlen > 520 ? 27 : tlen > 420 ? 29 : 31, tlh = JsMath.round(tfs * 1.32); g.fillStyle = "rgba(255,255,255,.9)"; g.font = $"600 {str(tfs)}px {UIF}"; uiWrap(g, L.say, 1090, ty0, 680, tlh, (int)JsMath.floor((888 - ty0) / tlh));
+            double ty0 = 186 + nt * 54 + 34; int tlen = L.say.Length; double tfs = tlen > 640 ? 25 : tlen > 520 ? 27 : tlen > 420 ? 29 : 31, tlh = JsMath.round(tfs * 1.32); g.fillStyle = "rgba(255,255,255,.9)"; g.font = $"600 {Js.str(tfs)}px {UIF}"; uiWrap(g, L.say, 1090, ty0, 680, tlh, (int)JsMath.floor((888 - ty0) / tlh));
             R.lessons.forEach((q, i) => { double x = 60 + i * (1700.0 / R.lessons.Count); bool on = i == R.i; g.fillStyle = on ? "#ffd166" : i < R.i ? "rgba(255,255,255,.75)" : "rgba(255,255,255,.22)"; g.beginPath(); g.arc(x, 940, on ? 15 : 9, 0, TAU); g.fill(); });
             g.fillStyle = "rgba(255,209,102,.8)"; g.fillRect(40, 900, 1020 * cl01(R.t / roomDur(R, R.i)), 8);
             if (!R.playing) { g.fillStyle = "rgba(0,0,0,.45)"; uiRR(g, 760, 360, 300, 110, 20); g.fill(); g.fillStyle = "#ffd166"; g.font = $"900 44px {UIF}"; g.textAlign = "center"; g.fillText(R.t > 0 ? "⏸ szünet" : "▶ indítsd!", 910, 432); g.textAlign = "left"; }
@@ -178,7 +178,7 @@ namespace Zephyr.BR2.Game
             {
                 var L = i >= 0 && i < R.lessons.Count ? R.lessons[i] : null; if (L == null) return; bool on = i == R.i && (R.playing || R.t > 0), hv = R.bhov == "L" + i;
                 if (on || hv) { g.fillStyle = on ? "rgba(255,209,102,.6)" : "rgba(0,0,0,.06)"; uiRR(g, x - 10, y - 46, 720, 84, 16); g.fill(); }
-                g.fillStyle = or_(SEC_C.get(L.s), h.col); g.beginPath(); g.arc(x + 26, y - 4, 26, 0, TAU); g.fill(); g.fillStyle = "#14161b"; g.font = $"900 28px {UIF}"; g.textAlign = "center"; g.fillText(str(i + 1), x + 26, y + 6); g.textAlign = "left";
+                g.fillStyle = or_(SEC_C.get(L.s), h.col); g.beginPath(); g.arc(x + 26, y - 4, 26, 0, TAU); g.fill(); g.fillStyle = "#14161b"; g.font = $"900 28px {UIF}"; g.textAlign = "center"; g.fillText(Js.str(i + 1), x + 26, y + 6); g.textAlign = "left";
                 g.fillStyle = "#1e1a14"; g.font = $"800 32px {UIF}"; var t = L.t; while (g.measureText(t).width > 600 && t.Length > 4) t = t.slice(0, -2); if (t != L.t) t += "…"; g.fillText(t, x + 66, y - 2); g.fillStyle = "#7a6440"; g.font = $"600 22px {UIF}"; g.fillText(L.s + (R.done.get(i) ? "  ✔" : ""), x + 66, y + 28);
                 hits.push(new BookHit { x = x - 10, y = y - 46, w = 720, h = 84, id = "L" + i, fn = () => { R.mode = "one"; roomGo(R, i, true); } });
             }
@@ -222,7 +222,7 @@ namespace Zephyr.BR2.Game
         public static readonly VManState VMAN = new VManState();
         public static string vHash(string s)
         {
-            uint h = 0x811c9dc5; var S = str(s);
+            uint h = 0x811c9dc5; var S = Js.str(s);
             for (int i = 0; i < S.Length; i++) { int cp = char.IsSurrogatePair(S, i) ? char.ConvertToUtf32(S, i) : S[i]; if (cp > 0xffff) i++; h ^= (uint)cp; h = unchecked((uint)JsMath.imul(unchecked((int)h), 16777619)); }
             return ((double)h).toString(36);
         }
@@ -231,18 +231,18 @@ namespace Zephyr.BR2.Game
             if (VMAN.p == null)
             {
                 var bv = window.ZEPHYR["ZEPHYR_BV"]; // BR2-TODO: window.ZEPHYR_BV → window.ZEPHYR["ZEPHYR_BV"]
-                VMAN.p = fetch("hang/lecke/hangok.json?v=" + (truthy(bv) ? str(bv) : str(Date.now())))
+                VMAN.p = fetch("hang/lecke/hangok.json?v=" + (Js.truthy(bv) ? Js.str(bv) : Js.str(Date.now())))
                     .then<object>((r) => (r.ok ? r.json() : JsPromise.resolve<object>(null))).@catch((e) => { })
                     .then<JsObj>((m) => { VMAN.m = (m as JsObj) ?? new JsObj(); return VMAN.m; });
             }
             return VMAN.p;
         }
-        public static string vFile(string id, string txt) { var m = VMAN.m != null ? VMAN.m.Get<JsObj>(id) : null; var f = m != null ? m.str(vHash(txt)) : null; return truthy(f) ? $"hang/lecke/{id}/{f}.mp3" : null; }
+        public static string vFile(string id, string txt) { var m = VMAN.m != null ? VMAN.m.Get<JsObj>(id) : null; var f = m != null ? m.str(vHash(txt)) : null; return Js.truthy(f) ? $"hang/lecke/{id}/{f}.mp3" : null; }
         public static readonly Func<Lesson, string> vText = (L) => L.t + ". " + L.say;
         public static JsPromise<AudioBuffer> vBuf(string url)
         {
             var a = T.ac(); if (a == null || url == null) return JsPromise.resolve<AudioBuffer>(null); var v = VOX.get(url); if (v is string vs && vs == "x") return JsPromise.resolve<AudioBuffer>(null); if (v is JsPromise<AudioBuffer> vp) return vp; if (v is AudioBuffer vb) return JsPromise.resolve(vb);
-            var pr = fetch(url).then<byte[]>((r) => { if (!r.ok) throw new Exception(str(r.status)); return r.arrayBuffer(); })
+            var pr = fetch(url).then<byte[]>((r) => { if (!r.ok) throw new Exception(Js.str(r.status)); return r.arrayBuffer(); })
                 .then<AudioBuffer>((ab) => JsPromise.create<AudioBuffer>((res, rej) => { /* BR2-TODO: decodeAudioData (mp3) nincs a rétegben – amíg nincs, a géphang-tartalék szól */ rej(new Exception("decodeAudioData")); }))
                 .then<AudioBuffer>((b) => { VOX.set(url, b); return b; }).@catch((e) => { VOX.set(url, "x"); });
             VOX.set(url, pr); return pr;
@@ -254,7 +254,7 @@ namespace Zephyr.BR2.Game
             {
                 var ss = window.speechSynthesis; if (ss == null) return false; var vs = ss.getVoices().filter((q) => new RegExp("^hu", "i").test(q.lang)); if (vs.Count == 0) return false;
                 bool fem = R.h.voice == "anna" || R.h.voice == "berta"; var v = vs.find((q) => (fem ? new RegExp("t[üu]nde|female|n[őo]i|anna|noemi|ilona", "i") : new RegExp("szabolcs|male|f[ée]rfi|imre|tam[áa]s", "i")).test(q.name)) ?? vs[0];
-                var u = new SpeechSynthesisUtterance(str(txt).replace(new RegExp("[„”]", "g"), "")); u.voice = v; u.lang = v.lang; u.rate = .98; u.pitch = fem ? 1.08 : .85; ss.speak(u); // BR2-TODO: csonk
+                var u = new SpeechSynthesisUtterance(Js.str(txt).replace(new RegExp("[„”]", "g"), "")); u.voice = v; u.lang = v.lang; u.rate = .98; u.pitch = fem ? 1.08 : .85; ss.speak(u); // BR2-TODO: csonk
                 if (R.tch != null) R.tch.c.say(durHint); return true;
             }
             catch (Exception) { return false; }
@@ -269,14 +269,14 @@ namespace Zephyr.BR2.Game
         }
         public static void roomGreet(Room R)
         {
-            roomHush(); var txt = GREET.get(R.h.id); if (!SCH.voice || !truthy(txt)) return; R.greetEnd = W.t + txt.Length / 13.0; if (R.tch != null) { R.tch.c.act("integet"); R.tch.c.say(txt.Length / 13.0); }
-            vManifest().then<AudioBuffer>((_) => vBuf(vFile(R.h.id, txt))).then((b) => { if (SCH.R != R || R.playing) return; if (b != null && truthy(b.duration)) { try { vPlay(R, b); R.greetEnd = W.t + b.duration + .3; } catch (Exception) { } } else vSynth(txt, R, txt.Length / 13.0); });
+            roomHush(); var txt = GREET.get(R.h.id); if (!SCH.voice || !Js.truthy(txt)) return; R.greetEnd = W.t + txt.Length / 13.0; if (R.tch != null) { R.tch.c.act("integet"); R.tch.c.say(txt.Length / 13.0); }
+            vManifest().then<AudioBuffer>((_) => vBuf(vFile(R.h.id, txt))).then((b) => { if (SCH.R != R || R.playing) return; if (b != null && Js.truthy(b.duration)) { try { vPlay(R, b); R.greetEnd = W.t + b.duration + .3; } catch (Exception) { } } else vSynth(txt, R, txt.Length / 13.0); });
         }
         /* 2026-11-15 (tulajdonos: „a hangok nem szólalnak meg vagy csak megkésve”): a ház közelében előre betöltjük a köszöntést és az első leckét, lejátszáskor a következőt */
         public static void roomPre(Room R)
         {
             if (R.pre) return; R.pre = true;
-            try { vManifest().then((_) => { var g = GREET.get(R.h.id); if (truthy(g)) vBuf(vFile(R.h.id, g)); var L = R.lessons != null && R.lessons.Count > 0 ? R.lessons[0] : null; if (L != null) vBuf(vFile(R.h.id, vText(L))); }).@catch((e) => { }); } catch (Exception) { }
+            try { vManifest().then((_) => { var g = GREET.get(R.h.id); if (Js.truthy(g)) vBuf(vFile(R.h.id, g)); var L = R.lessons != null && R.lessons.Count > 0 ? R.lessons[0] : null; if (L != null) vBuf(vFile(R.h.id, vText(L))); }).@catch((e) => { }); } catch (Exception) { }
         }
         public static void roomSpeak(Room R)
         {
@@ -284,7 +284,7 @@ namespace Zephyr.BR2.Game
             try { var N = R.i + 1 < R.lessons.Count ? R.lessons[R.i + 1] : null; if (N != null) vManifest().then<AudioBuffer>((_) => vBuf(vFile(R.h.id, vText(N)))).@catch((e) => { }); } catch (Exception) { }
             Action fallback = () => { R.wait = 0; vSynth(vText(L), R, roomDur(R, R.i) - 2.5); };
             vManifest().then<AudioBuffer>((_) => vBuf(vFile(R.h.id, vText(L)))).then((b) => {
-                if (SCH.R != R || R.i != i0 || !R.playing) return; if (b == null || !truthy(b.duration)) { fallback(); return; }
+                if (SCH.R != R || R.i != i0 || !R.playing) return; if (b == null || !Js.truthy(b.duration)) { fallback(); return; }
                 try { vPlay(R, b); R.adur = b.duration; R.adurI = i0; R.t = 0; R.wait = 0; } catch (Exception) { fallback(); }
             });
         }
@@ -399,32 +399,32 @@ namespace Zephyr.BR2.Game
             if (HB.signLbl != null) HB.signLbl.visible = SCH.R == null; foreach (var id in ROOMS.keys()) if (ROOMS[id].chairG != null) ROOMS[id].chairG.visible = hbSeatR != ROOMS[id];
             if (R != null && R.flip != null) { var f = R.flip; f.t += dt / .45; double k = kEase(JsMath.min(1, f.t)); f.m.rotation.z = f.dir > 0 ? -k * JsMath.PI : -(1 - k) * JsMath.PI; if (f.t >= 1) { f.m.parent.remove(f.m); f.m.geometry.dispose(); R.flip = null; } }
             if (R == null) return;
-            if (truthy(R.autoAt) && hbSeatR == R && W.t > R.autoAt && !R.playing) { R.autoAt = 0; if (!(R.t > 0)) { R.mode = "all"; roomGo(R, 0, true); } }
-            if (R.playing && !truthy(R.wait))
+            if (Js.truthy(R.autoAt) && hbSeatR == R && W.t > R.autoAt && !R.playing) { R.autoAt = 0; if (!(R.t > 0)) { R.mode = "all"; roomGo(R, 0, true); } }
+            if (R.playing && !Js.truthy(R.wait))
             {
                 R.t += dt;
                 if (R.t > roomDur(R, R.i)) { R.done[R.i] = true; if (R.mode == "all" && R.i < R.lessons.Count - 1) roomGo(R, R.i + 1); else { R.playing = false; R.t = roomDur(R, R.i); if (R.tch != null) R.tch.c.act("bolint"); R.studs.forEach((f) => f.c.act(f.st.k == "gyerek" ? "tapsol" : "bolint")); bookDraw(R); if (SCH.LB != null) SCH.LB.dirty = 1; if (SCH.BL != null) SCH.BL.dirty = 1; } }
             }
-            else if (truthy(R.wait)) { R.wait += dt; if (R.wait > 4) R.wait = 0; }
+            else if (Js.truthy(R.wait)) { R.wait += dt; if (R.wait > 4) R.wait = 0; }
             RB.acc = RB.acc + dt; if (RB.acc > 1.0 / 12) { RB.acc = 0; roomDraw(R); }   /* 2026-11-15: 24 → 12 kép/mp (a nagy tábla feltöltése a Questen akasztott) */
             if (SCH.LB != null && SCH.LB.dom != null) roomDock(SCH.LB);
         }
 
         // ------------------------------------------------------------------ típusok (a JS-objektumok alakja)
         /// SCH – az iskola állapota (R: az aktuális terem; LB/BL: 2D-s sávok).
-        public sealed class SchState
+        public sealed class SchState : JsObj
         {
             public Room R; public bool voice = true; public bool built; public Board LB, BL; public double preT;
             public bool inside => R != null;
             public bool paused => R != null && !R.playing;
         }
         /// RB – a közös tábla- és könyvvászon.
-        public sealed class RoomBufs
+        public sealed class RoomBufs : JsObj
         {
             public HtmlElement cv, bcv; public Canvas2D g, bg; public THREE.CanvasTexture tex, btex; public THREE.Material flipM; public AudioBufferSourceNode src; public double acc;
         }
         /// Egy tanterem (R).
-        public sealed class Room
+        public sealed class Room : JsObj
         {
             public House h; public List<Lesson> lessons; public int i; public double t; public bool playing; public string mode; public int page;
             public Dictionary<int, bool> done; public Fig tch; public List<Fig> studs; public bool near;
@@ -434,12 +434,12 @@ namespace Zephyr.BR2.Game
             public THREE.Vector3 seatPos; public double sitAt, autoAt;
         }
         /// Szereplő (tanár/tanuló).
-        public sealed class Fig { public FAM.Character c; public THREE.Object3D root; public double s; public HouseStud st; public double nx; public double? thR; public double hipOff; }
+        public sealed class Fig : JsObj { public FAM.Character c; public THREE.Object3D root; public double s; public HouseStud st; public double nx; public double? thR; public double hipOff; }
         /// A könyv egy kattintható területe.
-        public sealed class BookHit { public double x, y, w, h; public string id; public Action fn; }
+        public sealed class BookHit : JsObj { public double x, y, w, h; public string id; public Action fn; }
         /// Lapozás-animáció.
-        public sealed class BookFlipState { public THREE.Mesh m; public double t; public int dir; }
+        public sealed class BookFlipState : JsObj { public THREE.Mesh m; public double t; public int dir; }
         /// VMAN – a hangjegyzék.
-        public sealed class VManState { public JsPromise<JsObj> p; public JsObj m; }
+        public sealed class VManState : JsObj { public JsPromise<JsObj> p; public JsObj m; }
     }
 }

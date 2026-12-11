@@ -10,7 +10,7 @@ namespace Zephyr.BR2.Game
     public static partial class G
     {
         /// A melltartó-spinakker egy kosara (JS: { m, g, sd, ph, rim }).
-        public sealed class FlamingoCup
+        public sealed class FlamingoCup : JsObj
         {
             public THREE.Mesh m;
             public THREE.BufferGeometry g;
@@ -80,11 +80,11 @@ namespace Zephyr.BR2.Game
             {
                 double w = w0, h = h0;
                 var stL = o.Get<List<object>>("towel");
-                var st = stL != null ? stL.map(x => str(x)) : new List<string> { "#ff4f6d", "#ffffff", "#2fb7e8", "#ffd23a", "#ffffff", "#2fa85a" };
+                var st = stL != null ? stL.map(x => Js.str(x)) : new List<string> { "#ff4f6d", "#ffffff", "#2fb7e8", "#ffd23a", "#ffffff", "#2fa85a" };
                 for (int k = 0; k < 12; k++) { g.fillStyle = st[k % st.Count]; g.fillRect(0, k * h / 12, w, h / 12 + 1); }
-                for (int k = 0; k < 4000; k++) { g.fillStyle = $"rgba(0,0,0,{str(JsMath.random() * .05)})"; g.fillRect(JsMath.random() * w, JsMath.random() * h, 2, 2); }   /* frottír */
+                for (int k = 0; k < 4000; k++) { g.fillStyle = $"rgba(0,0,0,{Js.str(JsMath.random() * .05)})"; g.fillRect(JsMath.random() * w, JsMath.random() * h, 2, 2); }   /* frottír */
                 g.fillStyle = "rgba(255,255,255,.85)"; for (double x = 0; x < w; x += 10) { g.fillRect(x, h - 14, 4, 14); g.fillRect(x, 0, 4, 12); }   /* rojt */
-                var nm = str(or_<object>(o["name"], "STRAND")).toUpperCase().slice(0, 12); double fs = 110; g.font = $"900 {str(fs)}px system-ui, sans-serif"; while (g.measureText(nm).width > w * .86 && fs > 36) { fs -= 4; g.font = $"900 {str(fs)}px system-ui, sans-serif"; }
+                var nm = Js.str(or_<object>(o["name"], "STRAND")).toUpperCase().slice(0, 12); double fs = 110; g.font = $"900 {Js.str(fs)}px system-ui, sans-serif"; while (g.measureText(nm).width > w * .86 && fs > 36) { fs -= 4; g.font = $"900 {Js.str(fs)}px system-ui, sans-serif"; }
                 g.save(); g.translate(w * .52, h * .5); g.rotate(-JsMath.PI / 2); g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 14; g.strokeStyle = "#0b2f5e"; g.strokeText(nm, 0, 0); g.fillStyle = "#ffffff"; g.fillText(nm, 0, 0); g.restore();
             });
             var towG = new THREE.Group(); towG.position.set(0, .45, -.02); rod.add(towG);

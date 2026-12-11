@@ -20,7 +20,7 @@ namespace Zephyr.BR2.Game
     {
         public static readonly MuCfg MU = new MuCfg
         {
-            font = (w, px) => $"{str(w)} {str(px)}px Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+            font = (w, px) => $"{Js.str(w)} {Js.str(px)}px Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
             rcol = new List<string> { "#7fd3ff", "#b6f09c", "#f5a6ff", "#ffd9a0" }
         };
 
@@ -35,8 +35,8 @@ namespace Zephyr.BR2.Game
         {
             g.beginPath();
             g.roundRect(x, y, w, h, r); // JS: if (g.roundRect) … else g.rect(…) – a rétegben mindig van roundRect
-            if (truthy(fill)) { g.fillStyle = fill; g.fill(); }
-            if (truthy(stroke)) { g.strokeStyle = stroke; g.lineWidth = or_(lw, 3.0); g.stroke(); }
+            if (Js.truthy(fill)) { g.fillStyle = fill; g.fill(); }
+            if (Js.truthy(stroke)) { g.strokeStyle = stroke; g.lineWidth = or_(lw, 3.0); g.stroke(); }
         }
 
         public static void vrChart()
@@ -47,8 +47,8 @@ namespace Zephyr.BR2.Game
             var g = cv.getContext("2d"); double N = 1024, NH = cv.height, XH = NH - 1024; var C = S.C; var F = MU.font;   /* 2026-11-16 18:44: a vászon magasabb (a kisebb SZÜNET gomb helyén nagyobb kijelző) – a többletet (XH) a térkép kapja
             /* ---- a pillanatnyi feladat */
             var lineMid = new VrPt { x = (C.line.a.x + C.line.b.x) / 2, z = (C.line.a.z + C.line.b.z) / 2 };
-            bool gate = S.st == "pre" || truthy(S.ocs) || (S.st == "race" && !truthy(S.started)) || S.next >= S.marks.Count;
-            bool finNow = truthy(S.started) && !truthy(S.ocs) && S.next >= S.marks.Count;
+            bool gate = S.st == "pre" || Js.truthy(S.ocs) || (S.st == "race" && !Js.truthy(S.started)) || S.next >= S.marks.Count;
+            bool finNow = Js.truthy(S.started) && !Js.truthy(S.ocs) && S.next >= S.marks.Count;
             VrPt tg = gate ? (finNow ? finMid() : lineMid) : S.marks[S.next];
             double dT = JsMath.hypot(tg.x - S.x, tg.z - S.z), brgT = JsMath.atan2(tg.x - S.x, -(tg.z - S.z)), relT = wrapA(brgT - S.b), vmg = S.v * JsMath.cos(relT);
             double? eta = vmg > .4 ? dT / vmg : (double?)null;
@@ -57,22 +57,22 @@ namespace Zephyr.BR2.Game
             g.fillStyle = "#04111d"; g.fillRect(0, 0, N, NH);
             /* ================= 1) FELSŐ TÁBLA ================= */
             muPill(g, 14, 14, 996, 290, 26, "#0b2236", "#24506f", 3);
-            string lbl = S.pen > 0 ? "BÜNTETÉS" : truthy(S.ocs) ? "KORAI RAJT" : S.st == "pre" ? "RAJT ELŐTT" : truthy(S.fin) ? "BEFUTOTTÁL" : "KÖVETKEZŐ CÉL";
-            var mkN = !gate && !truthy(S.fin) ? S.marks[S.next] : null;
-            string name = truthy(S.fin) ? "CÉL ✓" : truthy(S.ocs) ? "VISSZA A VONAL MÖGÉ" : gate ? (finNow ? "CÉLVONAL" : "RAJTVONAL") : vrMkName(mkN, S.next).toUpperCase();
-            string of = !gate && !truthy(S.fin) ? $" / {str(S.marks.Count)}" : "";
+            string lbl = S.pen > 0 ? "BÜNTETÉS" : Js.truthy(S.ocs) ? "KORAI RAJT" : S.st == "pre" ? "RAJT ELŐTT" : Js.truthy(S.fin) ? "BEFUTOTTÁL" : "KÖVETKEZŐ CÉL";
+            var mkN = !gate && !Js.truthy(S.fin) ? S.marks[S.next] : null;
+            string name = Js.truthy(S.fin) ? "CÉL ✓" : Js.truthy(S.ocs) ? "VISSZA A VONAL MÖGÉ" : gate ? (finNow ? "CÉLVONAL" : "RAJTVONAL") : vrMkName(mkN, S.next).toUpperCase();
+            string of = !gate && !Js.truthy(S.fin) ? $" / {Js.str(S.marks.Count)}" : "";
             g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillStyle = "#ffd166"; g.font = F(800, 32); g.fillText(lbl, 44, 66);
-            { double s = muFit(g, name, 500, 80, 900); g.fillStyle = "#ffffff"; g.fillText(name, 44, 64 + s * .98); double w0 = g.measureText(name).width; if (truthy(of)) { g.font = F(700, 40); g.fillStyle = "#7f9fb8"; g.fillText(of, 44 + w0 + 8, 64 + s * .98); } }
+            { double s = muFit(g, name, 500, 80, 900); g.fillStyle = "#ffffff"; g.fillText(name, 44, 64 + s * .98); double w0 = g.measureText(name).width; if (Js.truthy(of)) { g.font = F(700, 40); g.fillStyle = "#7f9fb8"; g.fillText(of, 44 + w0 + 8, 64 + s * .98); } }
             /* kerülés iránya – nemzetközi színekkel: bal kéz felől = PIROS (port), kapu = zöld */
-            { double y = 164; if (truthy(S.fin)) { muPill(g, 40, y, 520, 54, 27, "#1e8e4f"); g.fillStyle = "#fff"; g.font = F(800, 32); g.fillText("🏁  gratulálunk!", 64, y + 38); }
+            { double y = 164; if (Js.truthy(S.fin)) { muPill(g, 40, y, 520, 54, 27, "#1e8e4f"); g.fillStyle = "#fff"; g.font = F(800, 32); g.fillText("🏁  gratulálunk!", 64, y + 38); }
               else if (gate) { muPill(g, 40, y, 520, 54, 27, "#1e8e4f"); g.fillStyle = "#fff"; muFit(g, finNow ? "⇥  a két célbója KÖZÖTT át" : "⇥  a két rajtbója KÖZÖTT át", 480, 32, 800); g.fillText(finNow ? "⇥  a két célbója KÖZÖTT át" : "⇥  a két rajtbója KÖZÖTT át", 64, y + 38); }
               /* 2026-11-15: kapu a pálya közepén = zöld „KÖZÖTT át”; jobb kéz felőli jel = ZÖLD (starboard); bal kéz felőli = PIROS (port) */
               else if (mkN != null && mkN.gate != null) { muPill(g, 40, y, 520, 54, 27, "#1e8e4f"); g.fillStyle = "#fff"; g.font = F(800, 32); g.fillText("⇥  KAPU: a két bója KÖZÖTT át", 64, y + 38); }
               else if (mkN != null && mkN.sd == -1) { muPill(g, 40, y, 520, 54, 27, "#1e8e4f"); g.fillStyle = "#fff"; g.font = F(800, 32); g.fillText("↻  JOBB KÉZ FELŐL kerüld", 64, y + 38); }
               else { muPill(g, 40, y, 520, 54, 27, "#c9302c"); g.fillStyle = "#fff"; g.font = F(800, 32); g.fillText("↺  BAL KÉZ FELŐL kerüld", 64, y + 38); } }
             /* távolság + érkezés */
-            { g.fillStyle = "#ffffff"; g.font = F(900, 58); string ds = dT >= 1000 ? (dT / 1000).toFixed(1).replace(".", ",") + " km" : str(JsMath.round(dT)) + " m"; g.fillText(ds, 44, 284); double w0 = g.measureText(ds).width;
-              if (eta != null && eta < 3600 && !truthy(S.fin)) { g.font = F(700, 34); g.fillStyle = "#9fc3dc"; g.fillText("· " + mmss(eta.Value), 44 + w0 + 14, 282); } }
+            { g.fillStyle = "#ffffff"; g.font = F(900, 58); string ds = dT >= 1000 ? (dT / 1000).toFixed(1).replace(".", ",") + " km" : Js.str(JsMath.round(dT)) + " m"; g.fillText(ds, 44, 284); double w0 = g.measureText(ds).width;
+              if (eta != null && eta < 3600 && !Js.truthy(S.fin)) { g.font = F(700, 34); g.fillStyle = "#9fc3dc"; g.fillText("· " + mmss(eta.Value), 44 + w0 + 14, 282); } }
             /* kormányzó-tárcsa: a hajó orra felfelé; a nagy arany nyíl a cél iránya; piros cikk = a szél felőli holtszög */
             { double cx = 812, cy = 150, R = 118; g.save(); g.translate(cx, cy);
               g.fillStyle = "#061829"; g.beginPath(); g.arc(0, 0, R + 10, 0, TAU); g.fill(); g.strokeStyle = "#2f6a90"; g.lineWidth = 4; g.stroke();
@@ -85,10 +85,10 @@ namespace Zephyr.BR2.Game
               /* a cél iránya */
               bool good = JsMath.abs(relT) < 7 * D2R && !upwind; string col = good ? "#3ddc84" : upwind ? "#ff9a8a" : "#ffd166"; g.save(); g.rotate(relT); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 16; g.lineCap = "round";
               g.beginPath(); g.moveTo(0, -36); g.lineTo(0, -R + 40); g.stroke(); g.beginPath(); g.moveTo(0, -R + 6); g.lineTo(26, -R + 46); g.lineTo(-26, -R + 46); g.closePath(); g.fill(); g.restore(); g.restore();
-              double deg = JsMath.round(JsMath.abs(relT) * R2D); string txt = truthy(S.fin) ? "" : upwind && !gate ? "CIRKÁLJ" : good ? "✓ EGYENESEN" : (relT > 0 ? "JOBBRA " : "BALRA ") + str(deg) + "°";
+              double deg = JsMath.round(JsMath.abs(relT) * R2D); string txt = Js.truthy(S.fin) ? "" : upwind && !gate ? "CIRKÁLJ" : good ? "✓ EGYENESEN" : (relT > 0 ? "JOBBRA " : "BALRA ") + Js.str(deg) + "°";
               g.textAlign = "center"; g.fillStyle = good ? "#3ddc84" : upwind ? "#ff9a8a" : "#ffffff"; muFit(g, txt, 330, 40, 900); g.fillText(txt, cx, 296 - 12); g.textAlign = "left"; }
             /* ================= 2) MIT TEGYÉL – egy mondat ================= */
-            { muPill(g, 14, 318, 996, 78, 20, str(hint[1])); g.fillStyle = "#ffffff"; g.textAlign = "center"; muFit(g, str(hint[0]), 960, 36, 800); g.fillText(str(hint[0]), 512, 369); g.textAlign = "left"; }
+            { muPill(g, 14, 318, 996, 78, 20, Js.str(hint[1])); g.fillStyle = "#ffffff"; g.textAlign = "center"; muFit(g, Js.str(hint[0]), 960, 36, 800); g.fillText(Js.str(hint[0]), 512, 369); g.textAlign = "left"; }
             /* ================= 2b) TÉRKÉP – orral felfelé, a hajó alul-középen ================= */
             { double X0 = 14, Y0 = 410, Wm = 996, Hm = 396 + XH, ox = X0 + Wm / 2, oy = Y0 + Hm * .74; g.save(); muPill(g, X0, Y0, Wm, Hm, 22, "#0a2a43", "#24506f", 3); g.beginPath(); g.roundRect(X0, Y0, Wm, Hm, 22); g.clip();
               double span = clamp(JsMath.max(dT * 1.25, 110), 110, 1400), k = (Hm * .68) / span, c0 = JsMath.cos(-S.b), s0 = JsMath.sin(-S.b);
@@ -96,8 +96,8 @@ namespace Zephyr.BR2.Game
               Func<double, double[]> dir = (b) => { double a = b - S.b; return new[] { JsMath.sin(a), -JsMath.cos(a) }; };
               /* széllökések (sötét) és lavórok (világos) a vízen – ugyanabból a szélmezőből, amit a vízen látsz */
               try { int NX = 30, NY = 12; double cw = Wm / NX, ch = Hm / NY; for (int j = 0; j < NY; j++) for (int i = 0; i < NX; i++) { double sx = X0 + (i + .5) * cw, sy = Y0 + (j + .5) * ch, dx = (sx - ox) / k, dz = (sy - oy) / k, wx = S.x + dx * JsMath.cos(S.b) - dz * JsMath.sin(S.b), wz = S.z + dx * JsMath.sin(S.b) + dz * JsMath.cos(S.b); var f = rwFieldAt(wx, wz);
-                  if (f[0] > .2) { g.fillStyle = $"rgba(2,10,22,{str(JsMath.min(.55, (f[0] - .2) * 1.1))})"; g.beginPath(); g.arc(sx, sy, cw * .75, 0, TAU); g.fill(); }
-                  if (f[1] > .2) { g.fillStyle = $"rgba(200,236,255,{str(JsMath.min(.42, (f[1] - .2) * .9))})"; g.beginPath(); g.arc(sx, sy, cw * .75, 0, TAU); g.fill(); } } } catch (Exception) { }
+                  if (f[0] > .2) { g.fillStyle = $"rgba(2,10,22,{Js.str(JsMath.min(.55, (f[0] - .2) * 1.1))})"; g.beginPath(); g.arc(sx, sy, cw * .75, 0, TAU); g.fill(); }
+                  if (f[1] > .2) { g.fillStyle = $"rgba(200,236,255,{Js.str(JsMath.min(.42, (f[1] - .2) * .9))})"; g.beginPath(); g.arc(sx, sy, cw * .75, 0, TAU); g.fill(); } } } catch (Exception) { }
               /* távolsággyűrűk */
               double step = span > 700 ? 200 : span > 300 ? 100 : 50; g.strokeStyle = "rgba(127,211,255,.18)"; g.lineWidth = 2; g.setLineDash(6, 10); for (double r = step; r * k < Hm; r += step) { g.beginPath(); g.arc(ox, oy, r * k, 0, TAU); g.stroke(); } g.setLineDash();
               /* a pálya: a hátralévő szakaszok */
@@ -118,11 +118,11 @@ namespace Zephyr.BR2.Game
                   g.strokeStyle = col; g.lineWidth = 7; g.lineCap = "round"; g.beginPath(); g.arc(x, y, Ra, a0, th, !stb); g.stroke(); g.lineCap = "butt";
                   double ex = x + Ra * JsMath.cos(th), ey = y + Ra * JsMath.sin(th), tx = (stb ? -1 : 1) * JsMath.sin(th), ty = (stb ? 1 : -1) * JsMath.cos(th); g.fillStyle = col; g.beginPath(); g.moveTo(ex + tx * 18, ey + ty * 18); g.lineTo(ex + JsMath.cos(th) * 13 - tx * 6, ey + JsMath.sin(th) * 13 - ty * 6); g.lineTo(ex - JsMath.cos(th) * 13 - tx * 6, ey - JsMath.sin(th) * 13 - ty * 6); g.closePath(); g.fill(); }
                 g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = done ? "#2fbf71" : cur ? "#ffb703" : "#ff7a00"; g.fill(); g.lineWidth = m.sd == -1 && !done ? 6 : 4; g.strokeStyle = m.sd == -1 && !done ? "#3ddc84" : "#fff"; g.stroke();
-                g.fillStyle = done ? "#fff" : "#0b1b2a"; g.font = F(900, cur ? 30 : 20); g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(done ? "✓" : str(i + 1), x, y + 1); g.textBaseline = "alphabetic"; });
+                g.fillStyle = done ? "#fff" : "#0b1b2a"; g.font = F(900, cur ? 30 : 20); g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(done ? "✓" : Js.str(i + 1), x, y + 1); g.textBaseline = "alphabetic"; });
               /* ellenfelek */
               var rivs = S.riv ?? new List<VrBoat>();
-              rivs.forEach((r, i) => { if (r == null || truthy(r["out"])) return; var pp = P(r.x, r.z); double x = pp[0], y = pp[1]; string col = MU.rcol[i % MU.rcol.Count]; g.save(); g.translate(x, y); g.rotate(r.b - S.b); g.fillStyle = col; g.strokeStyle = "#04121f"; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -20); g.quadraticCurveTo(11, -5, 8, 15); g.lineTo(-8, 15); g.quadraticCurveTo(-11, -5, 0, -20); g.closePath(); g.fill(); g.stroke(); g.restore();
-                if (r.pen > 0) { g.strokeStyle = "#ff4b3a"; g.lineWidth = 4; g.beginPath(); g.arc(x, y, 26, 0, TAU); g.stroke(); } string nm = str(or_(r.o != null ? r.o.name : null, "")).split(" ")[0].slice(0, 9); g.font = F(700, 22); g.textAlign = "left"; g.lineWidth = 5; g.strokeStyle = "#04121f"; g.strokeText(nm, x + 16, y - 12); g.fillStyle = col; g.fillText(nm, x + 16, y - 12); });
+              rivs.forEach((r, i) => { if (r == null || Js.truthy(r["out"])) return; var pp = P(r.x, r.z); double x = pp[0], y = pp[1]; string col = MU.rcol[i % MU.rcol.Count]; g.save(); g.translate(x, y); g.rotate(r.b - S.b); g.fillStyle = col; g.strokeStyle = "#04121f"; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -20); g.quadraticCurveTo(11, -5, 8, 15); g.lineTo(-8, 15); g.quadraticCurveTo(-11, -5, 0, -20); g.closePath(); g.fill(); g.stroke(); g.restore();
+                if (r.pen > 0) { g.strokeStyle = "#ff4b3a"; g.lineWidth = 4; g.beginPath(); g.arc(x, y, 26, 0, TAU); g.stroke(); } string nm = Js.str(or_(r.o != null ? r.o.name : null, "")).split(" ")[0].slice(0, 9); g.font = F(700, 22); g.textAlign = "left"; g.lineWidth = 5; g.strokeStyle = "#04121f"; g.strokeText(nm, x + 16, y - 12); g.fillStyle = col; g.fillText(nm, x + 16, y - 12); });
               /* saját hajó */
               g.save(); g.translate(ox, oy); g.shadowColor = "rgba(255,90,70,.9)"; g.shadowBlur = 18; g.fillStyle = "#ff4b3a"; g.strokeStyle = "#fff"; g.lineWidth = 4; g.beginPath(); g.moveTo(0, -34); g.quadraticCurveTo(19, -9, 14, 26); g.lineTo(-14, 26); g.quadraticCurveTo(-19, -9, 0, -34); g.closePath(); g.fill(); g.shadowBlur = 0; g.stroke(); g.restore();
               /* szélnyíl és jelmagyarázat a bal felső sarokban */
@@ -132,22 +132,22 @@ namespace Zephyr.BR2.Game
             /* ================= 3) NÉGY NAGY SZÁM ================= */
             { double y0 = 822 + XH, cw = 248;
               Action<int, string, string, string, string, string[]> cell = (i, top, big, unit, col, badge) => { double x = 14 + i * (cw + 1.3); muPill(g, x, y0, cw - 6, 188, 20, "#0b2236", "#24506f", 3); g.textAlign = "center"; g.fillStyle = "#7fd3ff"; g.font = F(800, 26); g.fillText(top, x + cw / 2 - 3, y0 + 40);
-                g.fillStyle = or_(col, "#fff"); muFit(g, big, cw - 30, 88, 900); g.fillText(big, x + cw / 2 - 3, y0 + 128); if (truthy(unit)) { g.fillStyle = "#9fc3dc"; g.font = F(700, 24); g.fillText(unit, x + cw / 2 - 3, y0 + 166); }
+                g.fillStyle = or_(col, "#fff"); muFit(g, big, cw - 30, 88, 900); g.fillText(big, x + cw / 2 - 3, y0 + 128); if (Js.truthy(unit)) { g.fillStyle = "#9fc3dc"; g.font = F(700, 24); g.fillText(unit, x + cw / 2 - 3, y0 + 166); }
                 if (badge != null) { muPill(g, x + 16, y0 + 140, cw - 38, 38, 19, badge[1]); g.fillStyle = or_(badge.Length > 2 ? badge[2] : null, "#fff"); g.font = F(800, 22); g.fillText(badge[0], x + cw / 2 - 3, y0 + 166); } };
               cell(0, "SEBESSÉG", (S.v / KN).toFixed(1).replace(".", ","), "csomó", null, null);
-              if (truthy(KEK.on) && S.C != null && truthy(S.C.kek)) { var rk = kekRank(); int me = rk.findIndex((q) => truthy(q.me)) + 1; cell(1, "ÖSSZETETT", S.st == "pre" ? "–" : $"{str(me)}.", $"a {str(rk.Count)} hajóból", null, null); }   /* Kékszalag (05zc) */
-              else cell(1, "HELYEZÉS", S.st == "pre" ? "–" : $"{str(truthy(S.fin) ? S.res.findIndex((q) => truthy(q["me"])) + 1 : (object)vrPlace())}.", $"a {str((S.riv ?? new List<VrBoat>()).Count + 1)} hajóból", null, null);
-              if (truthy(KEK.on) && S.C != null && truthy(S.C.kek) && S.st != "pre") cell(2, "ÖSSZIDŐ", kekHms(KEK.T + (S.st == "kek" || truthy(KEK.done) ? 0 : S.t)), $"{str(KEK.si + 1)}/{str(KEK_ST.Count)}. szakasz", null, null);
+              if (Js.truthy(KEK.on) && S.C != null && Js.truthy(S.C.kek)) { var rk = kekRank(); int me = rk.findIndex((q) => Js.truthy(q.me)) + 1; cell(1, "ÖSSZETETT", S.st == "pre" ? "–" : $"{Js.str(me)}.", $"a {Js.str(rk.Count)} hajóból", null, null); }   /* Kékszalag (05zc) */
+              else cell(1, "HELYEZÉS", S.st == "pre" ? "–" : $"{Js.str(Js.truthy(S.fin) ? S.res.findIndex((q) => Js.truthy(q["me"])) + 1 : (object)vrPlace())}.", $"a {Js.str((S.riv ?? new List<VrBoat>()).Count + 1)} hajóból", null, null);
+              if (Js.truthy(KEK.on) && S.C != null && Js.truthy(S.C.kek) && S.st != "pre") cell(2, "ÖSSZIDŐ", kekHms(KEK.T + (S.st == "kek" || Js.truthy(KEK.done) ? 0 : S.t)), $"{Js.str(KEK.si + 1)}/{Js.str(KEK_ST.Count)}. szakasz", null, null);
               else cell(2, S.st == "pre" ? "RAJTIG" : "IDŐ", mmss(S.st == "pre" ? -S.t : S.t), S.st == "pre" ? (S.t > -10 ? "KÉSZÜLJ!" : "perc:mp") : "perc:mp", S.st == "pre" && S.t > -10 ? "#ffd166" : null, null);
               double wk = (S.tws * or_(S.gk, 1.0)) / KN;
-              string[] bd = lwG > .35 ? new[] { $"LÖKÉS +{str(JsMath.round((lwK - 1) * 100))}%", "#0d3f6e" } : lwL > .35 ? new[] { $"LAVÓR −{str(JsMath.round((1 - lwK) * 100))}%", "#cfe9f7", "#06223a" } : null;
+              string[] bd = lwG > .35 ? new[] { $"LÖKÉS +{Js.str(JsMath.round((lwK - 1) * 100))}%", "#0d3f6e" } : lwL > .35 ? new[] { $"LAVÓR −{Js.str(JsMath.round((1 - lwK) * 100))}%", "#cfe9f7", "#06223a" } : null;
               cell(3, "SZÉL", wk.toFixed(0), bd != null ? "" : "csomó", null, bd); g.textAlign = "left"; }
             t.needsUpdate = true;
         }
 
         static void Load_05y() { }
 
-        public sealed class MuCfg
+        public sealed class MuCfg : JsObj
         {
             public Func<double, double, string> font;
             public List<string> rcol;

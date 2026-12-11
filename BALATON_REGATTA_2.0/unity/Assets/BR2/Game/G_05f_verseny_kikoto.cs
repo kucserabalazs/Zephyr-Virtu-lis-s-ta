@@ -39,7 +39,7 @@ namespace Zephyr.BR2.Game
                 {
                     g.fillStyle = "#8a6a4a"; g.fillRect(0, 0, w, h);
                     for (var k = 0; k < 8; k++) { g.fillStyle = k % 2 != 0 ? "#7f5f40" : "#93724f"; g.fillRect(0, k * h / 8.0, w, h / 8.0 - 3); g.fillStyle = "rgba(30,18,8,.6)"; g.fillRect(0, (k + 1) * h / 8.0 - 3, w, 3); }
-                    for (var k = 0; k < 160; k++) { g.fillStyle = $"rgba(40,25,10,{str(JsMath.random() * .2)})"; g.fillRect(JsMath.random() * w, JsMath.random() * h, 20 + JsMath.random() * 60, 1); }
+                    for (var k = 0; k < 160; k++) { g.fillStyle = $"rgba(40,25,10,{Js.str(JsMath.random() * .2)})"; g.fillRect(JsMath.random() * w, JsMath.random() * h, 20 + JsMath.random() * 60, 1); }
                 }, new JsObj { ["repeat"] = new List<double> { 1, 12 } }),
                 roughness = .9
             });
@@ -376,7 +376,7 @@ namespace Zephyr.BR2.Game
                 var C0 = HB.C0 != null && HB.C0.num("lvl") == nl ? HB.C0 : (HB.C0 = vrCourse(nl));
                 uiFrame(B, g, "⚓ ZEPHYR KIKÖTŐ · ZAMÁRDI", "Balatoni vitorlásverseny – válassz hajót, nézd meg a pályát, és indulhatsz");
                 /* --- a mai futam térképe --- */
-                uiCard(g, 36, 152, 724, 604, null); uiH(g, $"A KÖVETKEZŐ FUTAM: {str(nl)}. · {C0.str("name").toUpperCase()}", 58, 196, "map");
+                uiCard(g, 36, 152, 724, 604, null); uiH(g, $"A KÖVETKEZŐ FUTAM: {Js.str(nl)}. · {C0.str("name").toUpperCase()}", 58, 196, "map");
                 drawBalMap(g, 54, 212, 688, 350, new JsObj { ["venue"] = ven, ["wf"] = C0.num("wf"), ["t"] = B.t });
                 g.fillStyle = "#fff"; g.font = $"800 26px {UIF}"; uiFit(g, ven.str("n"), 680, 26, 800); g.fillText(ven.str("n"), 58, 594);
                 g.fillStyle = "rgba(225,238,250,.88)"; g.font = $"500 19px {UIF}"; uiWrap(g, ven.str("d"), 58, 622, 684, 23, 2);
@@ -393,7 +393,7 @@ namespace Zephyr.BR2.Game
                 /* --- játékos --- */
                 uiCard(g, 784, 152, 680, 168, null); uiH(g, "JÁTÉKOS", 806, 196, "user");
                 {
-                    var im = truthy(pr.photo) ? uiImg(pr.photo) : null; g.save(); g.beginPath(); g.arc(860, 260, 46, 0, TAU); g.fillStyle = "#123b6b"; g.fill(); g.clip();
+                    var im = Js.truthy(pr.photo) ? uiImg(pr.photo) : null; g.save(); g.beginPath(); g.arc(860, 260, 46, 0, TAU); g.fillStyle = "#123b6b"; g.fill(); g.clip();
                     if (im != null && im.complete && im.naturalWidth != 0) g.drawImage(im, 814, 214, 92, 92); else { g.fillStyle = "#f2c14e"; g.font = $"900 52px {UIF}"; g.textAlign = "center"; g.fillText(or_(pr.name, "?").slice(0, 1).toUpperCase(), 860, 278); g.textAlign = "left"; }
                     g.restore(); g.strokeStyle = "#d4a13a"; g.lineWidth = 3; g.beginPath(); g.arc(860, 260, 47, 0, TAU); g.stroke();
                     g.fillStyle = "#fff"; uiFit(g, or_(pr.name, "Nincs még neved"), 300, 34, 900); g.fillText(or_(pr.name, "Nincs még neved"), 924, 254); g.fillStyle = "rgba(225,238,250,.8)"; g.font = $"500 18px {UIF}"; g.fillText("a neved a nagyvitorlára kerül", 924, 284);
@@ -470,13 +470,13 @@ namespace Zephyr.BR2.Game
             double kw = 98, kh = 84;
             KB_ROWS.forEach((row, r) => { double x0 = 40 + r * 30; row.split("").forEach((ch, i) => B.btn(x0 + i * (kw + 8), 310 + r * (kh + 8), kw, kh, ch, () => { if (HB.edit.Length < 16) HB.edit += HB.edit.Length != 0 ? ch.toLowerCase() : ch; }, new JsObj { ["fs"] = 40.0 })); });
             B.btn(40 + 4 * 30 + 10 * (kw + 8), 310 + 3 * (kh + 8), 2 * kw + 8, kh, "⌫", () => { HB.edit = HB.edit.slice(0, -1); }, new JsObj { ["fs"] = 40.0 });
-            B.btn(340, 310 + 4 * (kh + 8), 640, kh, "szóköz", () => { if (HB.edit.Length < 16 && truthy(HB.edit) && !new RegExp(" $").test(HB.edit)) HB.edit += " "; }, null);
+            B.btn(340, 310 + 4 * (kh + 8), 640, kh, "szóköz", () => { if (HB.edit.Length < 16 && Js.truthy(HB.edit) && !new RegExp(" $").test(HB.edit)) HB.edit += " "; }, null);
             /* fénykép */
             {
-                var im = truthy(pr.photo) ? uiImg(pr.photo) : null; g.save(); g.beginPath(); g.arc(1060, 818, 44, 0, TAU); g.fillStyle = "#123b6b"; g.fill(); g.clip(); if (im != null && im.complete && im.naturalWidth != 0) g.drawImage(im, 1016, 774, 88, 88); g.restore();
-                g.fillStyle = "rgba(255,255,255,.75)"; g.font = $"600 20px {UIF}"; g.fillText(truthy(pr.photo) ? "a fényképed" : "nincs fénykép", 1120, 826);
+                var im = Js.truthy(pr.photo) ? uiImg(pr.photo) : null; g.save(); g.beginPath(); g.arc(1060, 818, 44, 0, TAU); g.fillStyle = "#123b6b"; g.fill(); g.clip(); if (im != null && im.complete && im.naturalWidth != 0) g.drawImage(im, 1016, 774, 88, 88); g.restore();
+                g.fillStyle = "rgba(255,255,255,.75)"; g.font = $"600 20px {UIF}"; g.fillText(Js.truthy(pr.photo) ? "a fényképed" : "nincs fénykép", 1120, 826);
             }
-            B.btn(40, 776, 520, 84, "📷 Fénykép választása", hbPhoto, null); B.btn(580, 776, 380, 84, "Fotó törlése", () => { var p = vrProfile(); p.photo = ""; vrProfileSave(p); }, truthy(pr.photo) ? new JsObj() : new JsObj { ["off"] = true });
+            B.btn(40, 776, 520, 84, "📷 Fénykép választása", hbPhoto, null); B.btn(580, 776, 380, 84, "Fotó törlése", () => { var p = vrProfile(); p.photo = ""; vrProfileSave(p); }, Js.truthy(pr.photo) ? new JsObj() : new JsObj { ["off"] = true });
             if (T.inVR) { g.fillStyle = "#ffd166"; g.font = $"600 18px {UIF}"; g.fillText("Tipp: a fényképet szemüveg nélkül (telefonon, gépen) a legkönnyebb megadni.", 1120, 856); }
             B.btn(40, 884, 900, 96, "✓ Mentés", () => { var p = vrProfile(); p.name = HB.edit.trim().slice(0, 16); vrProfileSave(p); HB.edit = null; hbRebuildBoats(); hbMenu(); }, new JsObj { ["gold"] = true });
             B.btn(960, 884, 500, 96, "Mégse", () => { HB.edit = null; hbMenu(); }, null);
@@ -537,11 +537,11 @@ namespace Zephyr.BR2.Game
             {
                 double y = 200 + i * 86; var t = list.filter((q) => q.name == n); g.fillStyle = "#fff"; uiFit(g, n, 330, 32, 900); g.fillText(n, 70, y + 32);
                 var tt = t.slice(-10); tt.forEach((q, k) => uiCup(g, 440 + k * 62, y + 36, 50, (int)q.place)); g.fillStyle = "rgba(255,255,255,.8)"; g.font = $"600 19px {UIF}"; var l = t[t.Count - 1];
-                g.fillText($"{t.Count} serleg · utoljára: {l.date} · {l.cls} · {str(l.place)}. hely", 440 + tt.Count * 62 + 20, y + 40);
+                g.fillText($"{t.Count} serleg · utoljára: {l.date} · {l.cls} · {Js.str(l.place)}. hely", 440 + tt.Count * 62 + 20, y + 40);
             });
             /* a futó sorozat */
             var ser = VRR.series ?? vrSeriesLoad(); uiCard(g, 40, 640, 1420, 210, null); uiH(g, $"A JELENLEGI SOROZAT · {ser.races.Count}/5 futam", 70, 686, null);
-            if (ser.races.Count > 0) { var tab = vrSeriesTable(ser); g.font = $"700 26px {UIF}"; tab.slice(0, 4).forEach((e, i) => { g.fillStyle = e.me ? "#ffd166" : "#fff"; g.fillText($"{i + 1}. {e.n} – {str(e.sum)} pont ({e.pts.join(", ")})", 70 + (i % 2) * 700, 740 + JsMath.floor(i / 2.0) * 44); }); }
+            if (ser.races.Count > 0) { var tab = vrSeriesTable(ser); g.font = $"700 26px {UIF}"; tab.slice(0, 4).forEach((e, i) => { g.fillStyle = e.me ? "#ffd166" : "#fff"; g.fillText($"{i + 1}. {e.n} – {Js.str(e.sum)} pont ({e.pts.join(", ")})", 70 + (i % 2) * 700, 740 + JsMath.floor(i / 2.0) * 44); }); }
             else { g.fillStyle = "#fff"; g.font = $"600 24px {UIF}"; g.fillText("Még nem futottál ebben a sorozatban.", 70, 740); }
             B.btn(40, 880, 1420, 96, "‹ Vissza a kikötői menübe", hbMenu, new JsObj { ["gold"] = true });
         }
@@ -552,23 +552,23 @@ namespace Zephyr.BR2.Game
         // ------------------------------------------------------------------ típusok
         /* EGYESÍTVE: VrPt – a definíció az egyesített osztályban */
         /// Kikötőhely.
-        public sealed class HbBerth { public string id; public double sd, z, x; public bool big; }
+        public sealed class HbBerth : JsObj { public string id; public double sd, z, x; public bool big; }
         /// Kikötött hajó.
-        public sealed class HbBoat { public HbBerth b; public THREE.Object3D g; public THREE.Mesh hit; public THREE.Sprite lbl; public bool hov; public double ph; }
+        public sealed class HbBoat : JsObj { public HbBerth b; public THREE.Object3D g; public THREE.Mesh hit; public THREE.Sprite lbl; public bool hov; public double ph; }
         /// Hattyú.
-        public sealed class HbSwan { public THREE.Group g, neck; public double cx, cz, r, w, a; }
+        public sealed class HbSwan : JsObj { public THREE.Group g, neck; public double cx, cz, r, w, a; }
         /// Forgókorongos előnézet.
-        public sealed class HbPrev { public string id; public THREE.Object3D g; public THREE.Group disc; public double rot, y0; }
+        public sealed class HbPrev : JsObj { public string id; public THREE.Object3D g; public THREE.Group disc; public double rot, y0; }
         /// Hangkép-időzítők.
-        public sealed class HbAmb { public double ting, creak, lap; }
+        public sealed class HbAmb : JsObj { public double ting, creak, lap; }
 
         /// A kikötő állapota (JS: const HB = {} – tetszőleges kulcsokkal; a többi modul által írt mezők is itt).
-        public sealed class HbState
+        public sealed class HbState : JsObj
         {
             // --- gépi tag-egyeztetés (2026-12-11) ---
             public readonly JsObj _dyn = new JsObj();
             public T Get<T>(string key, T def = default) { var f = GetType().GetField(key); if (f != null) { var v = f.GetValue(this); return v is T tv ? tv : def; } return _dyn.Get<T>(key, def); }
-            public bool truthy(string key) { var f = GetType().GetField(key); return Js.truthy(f != null ? f.GetValue(this) : _dyn[key]); }
+            // (a saját str/num/truthy helyett a JsObj típusos hídja szolgál)
             public bool _frz;
             public string acctBack;
             public object bulbs;

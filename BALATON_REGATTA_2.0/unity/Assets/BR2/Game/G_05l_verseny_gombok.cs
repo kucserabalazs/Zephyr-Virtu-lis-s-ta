@@ -19,13 +19,13 @@ namespace Zephyr.BR2.Game
 
         public static THREE.Texture vrBtnTex(string label, string sub, string[] col, double tw)
         {   /* tw: a textúra szélessége (keskeny, lapos gombhoz 384 – így a felirat nem torzul) */
-            return canvasTex((int)(truthy(tw) ? tw : 256), 128, (Canvas2D g, int w, int h) =>
+            return canvasTex((int)(Js.truthy(tw) ? tw : 256), 128, (Canvas2D g, int w, int h) =>
             {
                 var gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, col[0]); gr.addColorStop(1, col[1]); g.fillStyle = gr; g.fillRect(0, 0, w, h);
                 g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 6; g.strokeRect(5, 5, w - 10, h - 10); g.fillStyle = "#ffffff"; g.textAlign = "center"; g.textBaseline = "middle";
-                double fs = 46; do { g.font = "900 " + str(fs) + "px system-ui, sans-serif"; fs -= 2; } while (g.measureText(label).width > w - 22 && fs > 20);
-                g.fillText(label, w / 2, truthy(sub) ? 50 : 64);
-                if (truthy(sub)) { g.font = "700 22px system-ui, sans-serif"; g.fillStyle = "rgba(255,255,255,.85)"; g.fillText(sub, w / 2, 96); }
+                double fs = 46; do { g.font = "900 " + Js.str(fs) + "px system-ui, sans-serif"; fs -= 2; } while (g.measureText(label).width > w - 22 && fs > 20);
+                g.fillText(label, w / 2, Js.truthy(sub) ? 50 : 64);
+                if (Js.truthy(sub)) { g.font = "700 22px system-ui, sans-serif"; g.fillStyle = "rgba(255,255,255,.85)"; g.fillText(sub, w / 2, 96); }
             }, null);
         }
 
@@ -35,7 +35,7 @@ namespace Zephyr.BR2.Game
         public static List<VbtnSt> vrPodBtns(THREE.Object3D parent, double w, double y, double z, double hk)
         {
             var defs = new List<(string l, string sb, string[] col, Action fn)> { ("⏸ SZÜNET", "megállít", new[] { "#c98a00", "#7a5200" }, () => vrPauseToggle()) };
-            double bw = JsMath.min(w * .66, .34), bh = bw * (truthy(hk) ? hk : .45); var @out = new List<VbtnSt>(); bool flat = bh / bw < .4;   /* 2026-11-16 18:44: a műszeren kicsi, lapos gomb – alcím nélkül, szélesebb textúrával */
+            double bw = JsMath.min(w * .66, .34), bh = bw * (Js.truthy(hk) ? hk : .45); var @out = new List<VbtnSt>(); bool flat = bh / bw < .4;   /* 2026-11-16 18:44: a műszeren kicsi, lapos gomb – alcím nélkül, szélesebb textúrával */
             for (int i = 0; i < defs.Count; i++)
             {
                 var (l, sb, col, fn) = defs[i];
@@ -81,7 +81,7 @@ namespace Zephyr.BR2.Game
         public static void vrPause(bool on)
         {
             var S = VRR; if (S.C == null) return;
-            if (truthy(S.net) && on) { S.msg = "Online futamban a szünet nem állítja meg a többieket – a versenymenü elérhető."; S.msgT = 5; return; }
+            if (Js.truthy(S.net) && on) { S.msg = "Online futamban a szünet nem állítja meg a többieket – a versenymenü elérhető."; S.msgT = 5; return; }
             S.paused = on;
             if (on)
             {
@@ -128,7 +128,7 @@ namespace Zephyr.BR2.Game
             var S = VRR; if (S.C == null) return;
             if (S.replay != null) { vrReplay(false); return; }   /* visszajátszás alatt a SZÜNET gomb (és a tenyérmenü szünet-gombja) kilép a visszajátszásból */
             if (!S.paused) { vrPause(true); return; }
-            if (truthy(S.calR)) return; if (!calActive()) { vrPause(false); return; } vrPauseBoard(false); vrPauseBoard(true);
+            if (Js.truthy(S.calR)) return; if (!calActive()) { vrPause(false); return; } vrPauseBoard(false); vrPauseBoard(true);
         }
 
         /* szünet után: előbb bemérés, aztán folytatás – a játék a bemérés végéig áll, a végén a bemérés (vrCalEnd) folytatja */
@@ -170,10 +170,10 @@ namespace Zephyr.BR2.Game
             var S = VRR;
             if (!on) { if (S.raceMenu != null) { S.raceMenu.destroy(); S.raceMenu = null; } if (S.menuPaused) { S.menuPaused = false; vrPause(false); } return; }
             if (S.raceMenu != null) { S.raceMenu.show(true); return; }
-            if (!truthy(S.net) && !S.paused && S.st != "done") { vrPause(true); vrPauseBoard(false); S.menuPaused = true; }
+            if (!Js.truthy(S.net) && !S.paused && S.st != "done") { vrPause(true); vrPauseBoard(false); S.menuPaused = true; }
             S.raceMenu = uiBoard(JsObj.of("w", 1400.0, "h", 900.0, "mw", 1.35, "dist", 1.3, "y", 0.0, "fps", 2.0, "bar", 120.0, "draw", (Action<Board, Canvas2D>)((B, g) =>
             {
-                uiFrame(B, g, "☰ BALATON SAILING VR · VERSENYMENÜ", (truthy(S.lvl) ? str(S.lvl) + ". futam" : "oktató futam") + " · " + S.C.name + (S.venue != null ? " · " + S.venue.n : "") + (S.paused ? " · a játék áll" : ""));
+                uiFrame(B, g, "☰ BALATON SAILING VR · VERSENYMENÜ", (Js.truthy(S.lvl) ? Js.str(S.lvl) + ". futam" : "oktató futam") + " · " + S.C.name + (S.venue != null ? " · " + S.venue.n : "") + (S.paused ? " · a játék áll" : ""));
                 int bw = 640, bh = 120, x1 = 40, x2 = 720;
                 B.btn(x1, 170, bw, bh, "▶ Vissza a futamba", () => vrRaceMenu(false), JsObj.of("gold", true, "fs", 40.0, "sub", "a menü bezárul, a játék folytatódik"));
                 B.btn(x2, 170, bw, bh, "↻ Futam újrakezdése", () => { vrRaceMenu(false); vrSetup(S.lvl); }, JsObj.of("sub", "ugyanez a pálya elölről"));
@@ -197,7 +197,7 @@ namespace Zephyr.BR2.Game
         public static List<double> vrRecSail(JsObj OS)
         {
             if (OS == null) return new List<double> { 60, 5, 1, 0 };
-            double sp = 0; if (OS["spin"] != null) { sp = num(OS["spin"]); if (!truthy(sp)) sp = 0; }
+            double sp = 0; if (OS["spin"] != null) { sp = Js.num(OS["spin"]); if (!Js.truthy(sp)) sp = 0; }
             return new List<double> { OS["awa"] != null ? OS.num("awa") : 60, OS["aws"] != null ? OS.num("aws") : 5, or_(OS.num("side", 0), 1), sp };
         }
 
@@ -246,11 +246,11 @@ namespace Zephyr.BR2.Game
             {
                 var P = S.replay; if (P == null) return; var F = S.rec.f; double t0 = F[0][0], t1 = F[F.Count - 1][0];
                 var cn = (REP_CAMS.find((q) => q[0] == P.cam) ?? REP_CAMS[0])[1];
-                uiFrame(B, g, "🎥 VISSZAJÁTSZÁS", mmss(JsMath.max(0, P.t)) + " / " + mmss(JsMath.max(0, t1)) + " · " + str(P.spd) + "× · " + cn + (P.cam == "auto" ? " (" + ((REP_CAMS.find((q) => q[0] == P.mode) ?? new[] { "0", "" })[1]) + ")" : ""));
+                uiFrame(B, g, "🎥 VISSZAJÁTSZÁS", mmss(JsMath.max(0, P.t)) + " / " + mmss(JsMath.max(0, t1)) + " · " + Js.str(P.spd) + "× · " + cn + (P.cam == "auto" ? " (" + ((REP_CAMS.find((q) => q[0] == P.mode) ?? new[] { "0", "" })[1]) + ")" : ""));
                 g.fillStyle = "rgba(255,255,255,.15)"; g.fillRect(40, 150, 1220, 14); g.fillStyle = "#ffd166"; g.fillRect(40, 150, 1220 * clamp((P.t - t0) / JsMath.max(1, t1 - t0), 0, 1), 14);
                 B.btn(40, 186, 230, 90, P.play ? "⏸ Szünet" : "▶ Lejátszás", () => { P.play = !P.play; B.dirty = 1; }, JsObj.of("gold", true));
                 B.btn(290, 186, 200, 90, "⏮ Elejére", () => { P.t = t0; P.i = 0; B.dirty = 1; }, null);
-                new List<double> { 1, 4, 8 }.forEach((k, j) => B.btn(510 + j * 150, 186, 136, 90, str(k) + "×", () => { P.spd = k; B.dirty = 1; }, JsObj.of("green", P.spd == k)));
+                new List<double> { 1, 4, 8 }.forEach((k, j) => B.btn(510 + j * 150, 186, 136, 90, Js.str(k) + "×", () => { P.spd = k; B.dirty = 1; }, JsObj.of("green", P.spd == k)));
                 B.btn(980, 186, 280, 90, "✕ Kilépés", () => vrReplay(false), JsObj.of("red", true));
                 REP_CAMS.forEach((q, j) => { var id = q[0]; var lb = q[1]; B.btn(40 + j * 205, 296, 195, 90, lb, () => { P.cam = id; P.camT = 0; P.cut = true; B.dirty = 1; }, JsObj.of("green", P.cam == id, "fs", 26.0)); });
             })));
@@ -275,7 +275,7 @@ namespace Zephyr.BR2.Game
                 eye = new[] { cx + JsMath.sin(P.a) * 70, 32, cz + JsMath.cos(P.a) * 70 }; look = new[] { cx, 0, cz };
             }
             else if (mode == "kov") { eye = new[] { S.x - f[0] * 26 + side[0] * 4, 7.5, S.z - f[1] * 26 + side[1] * 4 }; look = new[] { S.x + f[0] * 12, 3, S.z + f[1] * 12 }; }
-            else if (mode == "old") { double sd = truthy(JsMath.floor(P.camT / 18) % 2) ? 1 : -1; eye = new[] { S.x + side[0] * 17 * sd + f[0] * 6, 2.6, S.z + side[1] * 17 * sd + f[1] * 6 }; look = new[] { S.x, 4.5, S.z }; }
+            else if (mode == "old") { double sd = Js.truthy(JsMath.floor(P.camT / 18) % 2) ? 1 : -1; eye = new[] { S.x + side[0] * 17 * sd + f[0] * 6, 2.6, S.z + side[1] * 17 * sd + f[1] * 6 }; look = new[] { S.x, 4.5, S.z }; }
             else if (mode == "boja")
             {
                 int ix = Math.Min(S.marks.Count - 1, P.mi); var mm = ix >= 0 ? S.marks[ix] : null;
@@ -372,21 +372,21 @@ namespace Zephyr.BR2.Game
         }
 
         // ---------------------------------------------------------------- a fájl saját típusai
-        public sealed class VbtnSt
+        public sealed class VbtnSt : JsObj
         {
             public THREE.Mesh b; public double z0, t; public bool hov; public Action fn; public string l; public bool flat;
             /// A felirat-anyag (JS: b.material[4]) és az oldalak anyaga.
             public THREE.Material mtx, side;
         }
-        public sealed class VbtnReg { public List<VbtnSt> list = new List<VbtnSt>(); }
-        public sealed class VrCal { public double yaw, x, z; }
-        public sealed class VrRec { public List<List<double>> f; public double acc, lvl, v; public bool end; }
-        public sealed class VrReplay
+        public sealed class VbtnReg : JsObj { public List<VbtnSt> list = new List<VbtnSt>(); }
+        public sealed class VrCal : JsObj { public double yaw, x, z; }
+        public sealed class VrRec : JsObj { public List<List<double>> f; public double acc, lvl, v; public bool end; }
+        public sealed class VrReplay : JsObj
         {
             public int i; public double t, spd, a, camT; public bool play, cut, userLook; public string cam, mode; public int mi;
             public double[] eye, look; public double[] save; public List<double[]> rsave; public CalPos cal;
             public JsObj hmO; public List<JsObj> hmR;
         }
-        public sealed class RepCam { public double[] eye, look; }
+        public sealed class RepCam : JsObj { public double[] eye, look; }
     }
 }

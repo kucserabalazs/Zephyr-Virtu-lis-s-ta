@@ -101,7 +101,7 @@ namespace Zephyr.BR2.Game
             }
         }
 
-        public static double F_STN() { return (STN != null && truthy(STN.F)) ? STN.F : .66; }
+        public static double F_STN() { return (STN != null && Js.truthy(STN.F)) ? STN.F : .66; }
 
         /// A fájlnak nincs legfelső szintű végrehajtható utasítása.
         static void Load_05u() { }

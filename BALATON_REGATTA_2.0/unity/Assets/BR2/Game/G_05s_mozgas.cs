@@ -40,14 +40,14 @@ namespace Zephyr.BR2.Game
             try { uiSnd("press"); } catch (Exception) { }
         }
 
-        public static bool locActive() { return truthy(W.active) && W.kind == "harbor" && truthy(HB.walk) && !truthy(HB.wizOn); }
+        public static bool locActive() { return Js.truthy(W.active) && W.kind == "harbor" && Js.truthy(HB.walk) && !Js.truthy(HB.wizOn); }
 
         /* ---------------------------------------------------------------- hol lehet állni? (a teleport-felületek téglalapjai + a part) */
         public static double? locFloor(double x, double z)
         {
             var L = HB.tps;
             if (L != null) for (int i = 0; i < L.Count; i++) { var r = L[i]; if (x >= r.x0 - .3 && x <= r.x1 + .3 && z >= r.z0 - .3 && z <= r.z1 + .3) return landWalkY(x, z); }
-            if (truthy(LAND["built"]) && x > -98 && x < 98 && z > 1.4 && z < 46 && z - landShore(x) > .45) return landWalkY(x, z);
+            if (Js.truthy(LAND["built"]) && x > -98 && x < 98 && z > 1.4 && z < 46 && z - landShore(x) > .45) return landWalkY(x, z);
             return null;
         }
 
@@ -231,7 +231,7 @@ namespace Zephyr.BR2.Game
         {
             var A = LOC.aim; LOC.aim = null; if (LOC.aimG != null) LOC.aimG.visible = false; if (A == null) return;
             if (!A.ok) { try { uiSnd("warn"); } catch (Exception) { } return; }
-            if (truthy(HB.seat)) { try { roomStand(); } catch (Exception) { } }
+            if (Js.truthy(HB.seat)) { try { roomStand(); } catch (Exception) { } }
             locBlink(160); locJump(A.x, A.z); try { hapt(.35, 25); } catch (Exception) { } try { uiSnd("press"); } catch (Exception) { }
         }
 
@@ -330,7 +330,7 @@ namespace Zephyr.BR2.Game
                     double rl = 0, rt = 0, rw = 132, rh = 132; // BR2-TODO (2D felület): el.getBoundingClientRect()
                     double cx = rl + rw / 2, cy = rt + rh / 2; double dx = (t.num("clientX") - cx) / 48, dy = (t.num("clientY") - cy) / 48; double L = JsMath.hypot(dx, dy);
                     if (L > 1) { dx /= L; dy /= L; }
-                    LOC.joy = new LocJoy { x = dx, y = dy }; kn.style["transform"] = $"translate({str(dx * 40)}px,{str(dy * 40)}px)";
+                    LOC.joy = new LocJoy { x = dx, y = dy }; kn.style["transform"] = $"translate({Js.str(dx * 40)}px,{Js.str(dy * 40)}px)";
                 };
                 el.addEventListener("pointerdown", (e) => { /* el.setPointerCapture(e.pointerId) – BR2-TODO (2D felület) */ upd(e); (e["preventDefault"] as Action)?.Invoke(); (e["stopPropagation"] as Action)?.Invoke(); });
                 el.addEventListener("pointermove", (e) => { if (LOC.joy != null) upd(e); (e["preventDefault"] as Action)?.Invoke(); });
@@ -378,7 +378,7 @@ namespace Zephyr.BR2.Game
         {
             var C = locCfg(); double D = or_(C.num("deg"), 30.0); string turn = C.str("turn"); double spd = C.num("spd"); bool vig = C.truthy("vig");
             return new List<object[]> {
-                new object[] { "↺", $"Balra {str(D)}°", (Action)(() => locTurn(D * D2R)) }, new object[] { "↻", $"Jobbra {str(D)}°", (Action)(() => locTurn(-D * D2R)) },
+                new object[] { "↺", $"Balra {Js.str(D)}°", (Action)(() => locTurn(D * D2R)) }, new object[] { "↻", $"Jobbra {Js.str(D)}°", (Action)(() => locTurn(-D * D2R)) },
                 new object[] { "⤾", "Megfordulok", (Action)(() => locTurn(JsMath.PI)) }, new object[] { "⬆", "Előre lépek", (Action)(() => hbStep(1)) }, new object[] { "⬇", "Hátra lépek", (Action)(() => hbStep(-1)) },
                 new object[] { "⚙", "Mozgás beállításai", new List<object[]> {
                     new object[] { "↻", "Fordulás 30°", (Action)(() => { locSet("turn", "snap"); locSet("deg", 30.0); }), turn == "snap" && D == 30 },
@@ -421,7 +421,7 @@ namespace Zephyr.BR2.Game
             double m = JsMath.hypot(mx, mz);
             if (m > .18)
             {
-                if (truthy(HB.seat)) { try { roomStand(); } catch (Exception) { } return; }
+                if (Js.truthy(HB.seat)) { try { roomStand(); } catch (Exception) { } return; }
                 double k = JsMath.min(1, (m - .18) / .72), sp = C.num("spd") * (.35 + .65 * k) * (T.inVR ? 1 : 1.25); double yaw = 0; try { yaw = T.camYaw(); } catch (Exception) { }
                 double fx = -JsMath.sin(yaw), fz = -JsMath.cos(yaw), rx = JsMath.cos(yaw), rz = -JsMath.sin(yaw), f = -mz / m, r = mx / m;
                 locMove((fx * f + rx * r) * sp * dt, (fz * f + rz * r) * sp * dt); LOC.mv = 1;
@@ -443,7 +443,7 @@ namespace Zephyr.BR2.Game
 
         // ------------------------------------------------------------------ típusok
         /// LOC = { cfg, hand, aim, vigM, vigK, blinkM, blinkT, snapArm, backArm, keys, joy, mv, sturn, joyEl, help, … }
-        public sealed class LocState
+        public sealed class LocState : JsObj
         {
             public JsObj cfg;
             public Dictionary<string, LocHand> hand = new Dictionary<string, LocHand>();
@@ -458,11 +458,11 @@ namespace Zephyr.BR2.Game
             public THREE.Mesh help; public double helpT; public bool helpTried;
             public THREE.Group aimG; public LocAimP aimP;
         }
-        public sealed class LocHand { public bool on; public List<double[]> H; public bool ui; }
-        public sealed class LocAim { public string key; public bool ok; public double x, z; }
-        public sealed class LocPt { public double x, z, y; }
-        public sealed class LocJoy { public double x, y; }
-        public sealed class LocAimP
+        public sealed class LocHand : JsObj { public bool on; public List<double[]> H; public bool ui; }
+        public sealed class LocAim : JsObj { public string key; public bool ok; public double x, z; }
+        public sealed class LocPt : JsObj { public double x, z, y; }
+        public sealed class LocJoy : JsObj { public double x, y; }
+        public sealed class LocAimP : JsObj
         {
             public THREE.InstancedMesh dots; public THREE.Group ring;
             public THREE.MeshBasicMaterial rM, dM, dotM, cM; public THREE.Mesh ar; public int N;

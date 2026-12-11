@@ -35,7 +35,7 @@ namespace Zephyr.BR2.Game
                         res.json().then((object jv) =>
                         {
                             var j = jv as JsObj; ACCT.srv = true;
-                            if (!res.ok) { reject(new Exception(j != null && j.truthy("message") ? str(j["message"]) : "Hiba (" + res.status + ")")); return; }
+                            if (!res.ok) { reject(new Exception(j != null && j.truthy("message") ? Js.str(j["message"]) : "Hiba (" + res.status + ")")); return; }
                             resolve(j);
                         }).@catch(e => { ACCT.srv = false; reject(new Exception("nincs szerver")); });
                     })
@@ -46,11 +46,11 @@ namespace Zephyr.BR2.Game
         public static void acctSet(string tok, JsObj fiok)
         {
             ACCT.tok = tok; ACCT.fiok = fiok;
-            try { if (truthy(tok)) localStorage.setItem("zephyr-bsvr-token", tok); else localStorage.removeItem("zephyr-bsvr-token"); localStorage.setItem("zephyr-bsvr-fiok", JSON.stringify(fiok)); } catch (Exception) { }
+            try { if (Js.truthy(tok)) localStorage.setItem("zephyr-bsvr-token", tok); else localStorage.removeItem("zephyr-bsvr-token"); localStorage.setItem("zephyr-bsvr-fiok", JSON.stringify(fiok)); } catch (Exception) { }
             if (fiok != null && fiok.truthy("nev"))
             {
                 // BR2-TODO: a vrProfile() eredményének típusa a 05d-ből (name mezővel)
-                try { var p = vrProfile(); if (!truthy(p.name)) { p.name = fiok.str("nev"); localStorage.setItem("zephyr-jatekos", JSON.stringify(p)); } } catch (Exception) { }
+                try { var p = vrProfile(); if (!Js.truthy(p.name)) { p.name = fiok.str("nev"); localStorage.setItem("zephyr-jatekos", JSON.stringify(p)); } } catch (Exception) { }
             }
             acctRedraw();
         }
@@ -98,7 +98,7 @@ namespace Zephyr.BR2.Game
         public static JsPromise<object> acctLogout()
         {
             JsPromise<object> p;
-            try { p = truthy(ACCT.tok) ? acctApi("jatekos_kilepes", new JsObj { ["token"] = ACCT.tok }).then<object>((JsObj j) => (object)null) : JsPromise.resolve<object>(null); }
+            try { p = Js.truthy(ACCT.tok) ? acctApi("jatekos_kilepes", new JsObj { ["token"] = ACCT.tok }).then<object>((JsObj j) => (object)null) : JsPromise.resolve<object>(null); }
             catch (Exception) { p = JsPromise.resolve<object>(null); }
             return p.@catch(e => { }).@finally(() =>
             {
@@ -110,7 +110,7 @@ namespace Zephyr.BR2.Game
         /* a szerverről letöltött adatok a helyi tárba (a szerveren lévő az irányadó) */
         public static void acctPull(object adat)
         {
-            if (!truthy(adat) || typeof_(adat) != "object") return;
+            if (!Js.truthy(adat) || typeof_(adat) != "object") return;
             var o = adat as JsObj; if (o == null) return;
             var L = (o["local"] as JsObj) ?? new JsObj();
             JsObject.keys(L).forEach((string k) => { if (ACCT_KEYS.indexOf(k) >= 0 && L[k] != null) { try { localStorage.setItem(k, L[k]); } catch (Exception) { } } });
@@ -128,13 +128,13 @@ namespace Zephyr.BR2.Game
         /* mentés: összevonva, 3 mp-cel az utolsó változás után */
         public static void acctSync()
         {
-            acctInit(); if (!truthy(ACCT.tok)) return;
+            acctInit(); if (!Js.truthy(ACCT.tok)) return;
             clearTimeout(ACCT.syncT); ACCT.syncT = setTimeout(() => acctSyncNow(), 3000);
         }
 
         public static JsPromise<object> acctSyncNow()
         {
-            if (!truthy(ACCT.tok)) return JsPromise.resolve<object>(null);
+            if (!Js.truthy(ACCT.tok)) return JsPromise.resolve<object>(null);
             JsPromise<object> p;
             try
             {
@@ -156,12 +156,12 @@ namespace Zephyr.BR2.Game
         {
             acctInit(); var f = ACCT.fiok;
             if (f == null) return new AcctStat { on = false, t = "Nincs fiók – regisztrálj e-maillel, hogy minden eredményed megmaradjon" };
-            return new AcctStat { on = true, t = $"{or_(f.str("nev"), "")} · {str(f["email"])}{(f.truthy("helyi") ? " · csak ezen az eszközön" : f.truthy("ellenorzott") ? " · ✓ megerősítve" : " · megerősítésre vár")}" };
+            return new AcctStat { on = true, t = $"{or_(f.str("nev"), "")} · {Js.str(f["email"])}{(f.truthy("helyi") ? " · csak ezen az eszközön" : f.truthy("ellenorzott") ? " · ✓ megerősítve" : " · megerősítésre vár")}" };
         }
 
         static void Load_05m() { }
 
-        public sealed class AcctState
+        public sealed class AcctState : JsObj
         {
             public string tok;
             public JsObj fiok;
@@ -174,6 +174,6 @@ namespace Zephyr.BR2.Game
             public double last;
         }
 
-        public sealed class AcctStat { public bool on; public string t; }
+        public sealed class AcctStat : JsObj { public bool on; public string t; }
     }
 }
