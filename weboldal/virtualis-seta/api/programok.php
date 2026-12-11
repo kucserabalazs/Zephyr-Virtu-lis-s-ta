@@ -247,9 +247,11 @@ function ev_submit_clean($P) {
    (Zamárdi és a vele egy irányítószám-körzetben / kompjárattal, autóval legközelebb eső helyek).
    Bármikor bővíthető az admin Programok részén, a „Próba” gombbal kipróbálva. */
 function default_ev_feeds() {
-    $mk = function ($town) { return array('id' => bin2hex(random_bytes(5)), 'name' => $town . ' – programturizmus.hu', 'url' => 'https://www.programturizmus.hu/telepules-' . $town . '.html',
+    $mk = function ($town, $nev) { return array('id' => bin2hex(random_bytes(5)), 'name' => $nev . ' – programturizmus.hu', 'url' => 'https://www.programturizmus.hu/telepules-' . $town . '.html',
         'town' => '', 'cat' => 'egyeb', 'on' => 1, 'last' => '', 'ok' => null, 'msg' => '', 'count' => 0); };
     /* a 'town' mezőt üresen hagyjuk: a programturizmus.hu oldalak minden programnál megadják a települést,
        így azt magától felismeri (ev_guess_town) – nem kell ráerőltetni egy alapértelmezett települést */
-    return array_map($mk, array('zamardi', 'siofok', 'balatonfoldvar', 'szantod'));
+    $t = array('zamardi' => 'Zamárdi', 'siofok' => 'Siófok', 'balatonfoldvar' => 'Balatonföldvár', 'szantod' => 'Szántód',
+        'balatonfured' => 'Balatonfüred', 'tihany' => 'Tihany', 'balatonszarszo' => 'Balatonszárszó');   /* 2026-12-11: +Balatonfüred, Tihany, Balatonszárszó */
+    return array_map($mk, array_keys($t), array_values($t));
 }
