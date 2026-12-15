@@ -1018,7 +1018,7 @@ button.uzus { cursor: pointer; } .uzus > span { flex: 1; min-width: 0; } .uzus b
       const w = (wday) => { let d = t; while (pd(d).getDay() !== wday) d = addD(d, 1); return d; };
       D = {
         today: t, warnings: [], initial: false,
-        settings: { apartments: apts, seasons, price_rules: [], tax: 600, deposit_pct: 30, min_nights: 2, max_nights: 30, lead_days: 1, horizon_days: 400, season_from: "05-15", season_to: "10-15", weekend_pct: 0, checkin: "15:00", checkout: "10:00", phone: "+36 20 536 3120", email: "kucserabalazs79@gmail.com", notify_email: "kucserabalazs79@gmail.com", address: "8621 Zamárdi, Gáspár András utca 58.", bank_holder: "", bank_name: "", bank_account: "", bank_iban: "", bank_swift: "", bank_address: "", szep_otp: "SZK/2022/002754", szep_mbh: "S14598", szep_kh: "84059114", ntak: "MA22033593 / MA22033128", pending_days: 3, pay_days: 5, rules_url: "", privacy_url: "", prices_checked: 1, ical: {}, ical_key: "demo", sync_log: {}, remind_hour: 18, remind_waste: 1, guest_mode: "day", week_day: 0, remind_email: "", guest_ev: 1, guest_ev_days: 7, guest_ev_approved: 0, guest_ev_bike_km: 25, ferry_url: "https://bahart.hu/" },
+        settings: { apartments: apts, seasons, price_rules: [], book_mode: "instant", tax: 600, deposit_pct: 30, min_nights: 2, max_nights: 30, lead_days: 1, horizon_days: 400, season_from: "05-15", season_to: "10-15", weekend_pct: 0, checkin: "15:00", checkout: "10:00", phone: "+36 20 536 3120", email: "kucserabalazs79@gmail.com", notify_email: "kucserabalazs79@gmail.com", address: "8621 Zamárdi, Gáspár András utca 58.", bank_holder: "", bank_name: "", bank_account: "", bank_iban: "", bank_swift: "", bank_address: "", szep_otp: "SZK/2022/002754", szep_mbh: "S14598", szep_kh: "84059114", ntak: "MA22033593 / MA22033128", pending_days: 3, pay_days: 5, rules_url: "", privacy_url: "", prices_checked: 1, ical: {}, ical_key: "demo", sync_log: {}, remind_hour: 18, remind_waste: 1, guest_mode: "day", week_day: 0, remind_email: "", guest_ev: 1, guest_ev_days: 7, guest_ev_approved: 0, guest_ev_bike_km: 25, ferry_url: "https://bahart.hu/" },
         bookings: B, ical_links: {},
         waste: [
           { id: "a1", name: "Kommunális hulladék", kind: "weekly", weekday: pd(addD(t, 1)).getDay(), nth: 1, start: t, season_from: "", season_to: "", dates: [], skip: [], note: "Reggel 6 óráig legyen kint.", color: "#5b6b7a", active: 1 },
@@ -3109,7 +3109,12 @@ button.uzus { cursor: pointer; } .uzus > span { flex: 1; min-width: 0; } .uzus b
         <label class="f"><span>Férőhely</span><input type="number" min="1" max="12" data-ap="${i}" data-k="cap" value="${esc(a.cap)}"></label>
         <label class="f"><span>Alapár / éj</span><input type="number" step="500" data-ap="${i}" data-k="price" value="${esc(a.price)}"></label>
         <label class="sw" style="padding:0" title="Kiadható"><input type="checkbox" data-ap="${i}" data-k="active" ${+a.active ? "checked" : ""}></label></div>`).join("") + `<p class="mut xs" style="margin:0">A kikapcsolt apartman nem foglalható a weboldalon.</p>`);
-    h += sec("lock", "Foglalási szabályok", "éjszakák, előleg, határidők, adó", `
+    h += sec("lock", "Foglalási szabályok", "jóváhagyás, éjszakák, előleg, határidők, adó", `
+      <div class="f"><span>Foglalás a weboldalon</span>
+        <div class="radio">
+          <label><input type="radio" name="bkmode" data-s="book_mode" value="instant" ${s.book_mode !== "approve" ? "checked" : ""}><span><b>Azonnali foglalás – jóváhagyás nélkül</b><small>A foglalás előtt a rendszer frissen megnézi a Szállás.hu és az Airbnb naptárát. Ha szabad, a foglalás azonnal érvényes, és a vendég rögtön fizethet.</small></span></label>
+          <label><input type="radio" name="bkmode" data-s="book_mode" value="approve" ${s.book_mode === "approve" ? "checked" : ""}><span><b>Foglalási kérés – én hagyom jóvá</b><small>A vendég kérést küld, te jóváhagyod vagy elutasítod. A fizetési lehetőséget a jóváhagyó levélben kapja meg.</small></span></label>
+        </div></div>
       <div class="grid2">${num("min_nights", "Minimum éjszaka", "éj", 1, 60)}${num("max_nights", "Maximum éjszaka", "éj", 1, 120)}</div>
       <div class="grid2">${num("lead_days", "Legkorábban ennyi nappal előre", "nap", 0, 60, "0 = aznapra is")}${num("horizon_days", "Legfeljebb ennyi napra előre", "nap", 30, 420)}</div>
       <div class="grid2">${num("deposit_pct", "Előleg", "%", 0, 100)}${num("tax", "Idegenforgalmi adó / fő / éj", "Ft", 0, 100000, "18 év felett")}</div>
