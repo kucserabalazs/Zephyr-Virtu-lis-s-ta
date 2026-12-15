@@ -759,6 +759,7 @@
         ${[0, 1, 2, 3].map((k) => `<ellipse cx="${[22, 28.5, 35, 31][k]}" cy="${[84, 91, 98, 76][k]}" rx=".75" ry="1.25" fill="#fff" opacity=".8"><animate attributeName="cy" values="${[84, 91, 98, 76][k]};${[114, 118, 122, 112][k]}" dur="${2 + k * .45}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;.9;0" dur="${2 + k * .45}s" repeatCount="indefinite"/></ellipse>`).join("")}
       </g>
     </g></svg><b class="zfl-collar"></b></span><span class="zfl-splash"><i></i><i></i><i></i></span>`;
+  const ZBL_SUNK = new Map();
   function lakeHtml() {
     const dated = !!(st.ci && st.co), n = dated ? diff(st.ci, st.co) : 0, sel = selApts(), err = dated ? (selError() || aptError()) : "";
     {
@@ -767,12 +768,13 @@
       const cards = order.map((a) => { const s2 = aptState(a), on = st.apts.includes(a.id), ph = BK_PHOTO[a.id];
         const price = dated && !s2.down ? `<b>${money(aptTotal(a.id))}</b><small>${n} éjszaka</small>` : `<b>${money(a.price)}-tól</b><small>/ éj</small>`;
         /* 3D-s üveggömb a szoba valódi 360°-os képével (mint a VR-foglalásban): lassan forog, rákattintva a sétában körülnézhetsz */
-        const orb = ph ? `<button type="button" class="zbl-orb" data-pano="${ph}" aria-label="${esc(a.name)} – megnézem 360°-ban" title="Megnézem 360°-ban"><span class="zbl-orb-in" style="background-image:url('${bkImg()}${ph}-g.jpg')"></span><span class="zbl-orb-gl"></span><em>360°</em></button>` : "";
-        return `<div class="zbl-c${on ? " sel" : ""}${s2.down && dated ? " down" : ""}" style="--ac:${a.color}">${orb}
+        const orb = ph ? `<button type="button" class="zbl-orb" data-pano="${ph}" aria-label="${esc(a.name)} – megnézem 360°-ban" title="Megnézem 360°-ban"><span class="zbl-orb-in" style="background-image:url('${bkImg()}${ph}-g.jpg')"></span><span class="zbl-orb-gl"></span><span class="zbl-orb-crk"></span><em>360°</em></button>` : "";
+        const dn = s2.down && dated, el0 = dn && ZBL_SUNK.has(a.id) ? Date.now() - ZBL_SUNK.get(a.id) : -1, fin = el0 > 12500;
+        return `<div class="zbl-c${on ? " sel" : ""}${fin ? " down sunk" : ""}"${dn ? ` data-zdn="${a.id}"` : ""} style="--ac:${a.color}${el0 > 0 && !fin ? `;--zo:-${(el0 / 1000).toFixed(2)}s` : ""}">${orb}
           <button type="button" class="zbl-main" data-float="${a.id}" data-down="${s2.down ? 1 : ""}" aria-label="${esc(a.name)} – naptár és részletek">
-            <span class="zbl-ph"${bkPic(a.id) ? ` style="background-image:url('${bkPic(a.id)}')"` : ""}><i class="zbl-no">${a.no}</i>${s2.down && dated ? HAND : ""}${s2.down && dated ? `<em class="zbl-tag">${esc(s2.why)}</em>` : on ? `<em class="zbl-tag ok">✓ Kiválasztva</em>` : ""}</span>
+            <span class="zbl-ph"${bkPic(a.id) ? ` style="background-image:url('${bkPic(a.id)}')"` : ""}><i class="zbl-no">${a.no}</i>${s2.down && dated ? `<em class="zbl-tag">${esc(s2.why)}</em>` : on ? `<em class="zbl-tag ok">✓ Kiválasztva</em>` : ""}</span>
             <span class="zbl-t"><b class="zbl-nm">${esc(a.name)}</b><span class="zbl-cap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.2 5 2.4 5 5.8"/></svg>legfeljebb ${a.cap} fő</span><span class="zbl-pr">${price}</span></span></button>
-          <div class="zbl-act">${ph ? `<button type="button" class="zbl-360" data-pano="${ph}">Megnézem 360°-ban</button>` : ""}${!s2.down && dated ? `<button type="button" class="zbl-pick" data-float="${a.id}" data-pick="1" aria-pressed="${on}"><span class="zbl-boat${s2.down && dated ? " down" : ""}" aria-hidden="true">${shipArt(a.id, a.color, "")}</span>${on ? "✓ Kiválasztva" : "Kiválasztom"}</button><button type="button" class="zbl-more" data-goapt="${a.id}">Naptár és részletek ›</button>` : `<button type="button" class="zbl-pick ghost" data-float="${a.id}"><span class="zbl-boat${s2.down && dated ? " down" : ""}" aria-hidden="true">${shipArt(a.id, a.color, "")}</span>${dated ? "Mikor szabad? ›" : "Szabad napok ›"}</button>`}<button type="button" class="zbl-more zbl-inv" data-jegyzek="${a.id}">Mi van az apartmanban? ›</button></div></div>`; }).join("");
+          <div class="zbl-act">${ph ? `<button type="button" class="zbl-360" data-pano="${ph}">Megnézem 360°-ban</button>` : ""}${!s2.down && dated ? `<button type="button" class="zbl-pick" data-float="${a.id}" data-pick="1" aria-pressed="${on}"><span class="zbl-sea" aria-hidden="true"><span class="zbl-boat">${shipArt(a.id, a.color, "")}</span>${s2.down && dated ? HAND : ""}<i class="zbl-wv"></i><b class="zbl-bub"><i></i><i></i><i></i><i></i></b></span>${on ? "✓ Kiválasztva" : "Kiválasztom"}</button><button type="button" class="zbl-more" data-goapt="${a.id}">Naptár és részletek ›</button>` : `<button type="button" class="zbl-pick ghost" data-float="${a.id}"><span class="zbl-sea" aria-hidden="true"><span class="zbl-boat">${shipArt(a.id, a.color, "")}</span>${s2.down && dated ? HAND : ""}<i class="zbl-wv"></i><b class="zbl-bub"><i></i><i></i><i></i><i></i></b></span>${dated ? "Mikor szabad? ›" : "Szabad napok ›"}</button>`}<button type="button" class="zbl-more zbl-inv" data-jegyzek="${a.id}">Mi van az apartmanban? ›</button></div></div>`; }).join("");
       return `<section class="zbl"><div class="zbl-hd"><div><h3 class="zfl-h">Apartmanjaink</h3><p class="zbl-tip">${dated ? "Felül azok, amelyek erre az időszakra szabadok. Koppintson egy kártyára a kiválasztáshoz – nagyobb társaság több apartmant is kijelölhet." : "Adja meg az időpontot – utána a teljes árat látja. Egy kártyára koppintva az apartman saját naptára nyílik."}</p></div></div>
         <div class="zbl-grid">${cards}${cfg.apartments.some((a) => a.id === "kadett") ? "" : `<div class="zbl-c priv" style="--ac:#f08a24" aria-disabled="true" title="A Kadett saját használatú – nem foglalható, nem látogatható">
           <span class="zbl-ph zbl-ph-priv"><i class="zbl-no">6</i><svg class="zbl-lock" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 22v-6a9 9 0 0 1 18 0v6"/><rect x="11" y="22" width="26" height="19" rx="4"/><circle cx="24" cy="31" r="2.6"/></svg><em class="zbl-tag">Privát</em></span>
@@ -781,7 +783,19 @@
     }
   }
   /* süllyedés/emelkedés: az előző állapotból indul, két képkocka múlva vált */
+  /* 2026-12-15 (Balázs): foglalt apartman – a hajó 8 mp alatt elsüllyed, a helyén 3 mp alatt kiemelkedik a kéz és lengeti a zászlót,
+     a fotó fekete-fehérre vált, a 360°-os gömb betört tükör lesz. Amelyik már elsüllyedt, újrarajzoláskor nem süllyed el újra. */
+  function zblAnim() {
+    const now = new Set();
+    el.querySelectorAll(".zbl-c[data-zdn]").forEach((c) => now.add(c.dataset.zdn));
+    [...ZBL_SUNK.keys()].forEach((id) => { if (!now.has(id)) ZBL_SUNK.delete(id); });
+    /* ha közben újrarajzolódik a lista, a mozgás onnan folytatódik, ahol tartott (--zo: az eltelt idő) */
+    const fresh = [...el.querySelectorAll(".zbl-c[data-zdn]:not(.down)")];
+    fresh.forEach((c) => { if (!ZBL_SUNK.has(c.dataset.zdn)) ZBL_SUNK.set(c.dataset.zdn, Date.now()); });
+    if (fresh.length) requestAnimationFrame(() => requestAnimationFrame(() => fresh.forEach((c) => c.classList.add("down"))));
+  }
   function lakeAnim() {
+    zblAnim();
     st.prevDown = {};
     el.querySelectorAll(".zfl[data-float]").forEach((b) => { st.prevDown[b.dataset.float] = !!b.dataset.down; });
     requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll(".zfl[data-float]").forEach((b) => b.classList.toggle("down", !!b.dataset.down))));

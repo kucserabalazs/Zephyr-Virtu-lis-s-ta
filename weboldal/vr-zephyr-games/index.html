@@ -1338,19 +1338,54 @@ html.zfb-lock, html.zfb-lock body { overflow: hidden; }
 .zbl-ph { overflow: hidden; }
 .zbl-boat { position: absolute; left: 10px; bottom: 2px; z-index: 1; width: 96px; height: 76px; pointer-events: none; filter: drop-shadow(0 3px 5px rgba(0,0,0,.4)); transform-origin: 50% 90%; animation: zblBob 3.6s ease-in-out infinite; transition: opacity 1.6s ease, transform 2.2s ease; }
 .zbl-boat svg { width: 100%; height: 100%; display: block; }
-/* 2026-12-15 (Balázs): a ringó hajó a „Szabad napok” gomb fölött, a gomb közepéhez igazítva, 8 px távolsággal */
+/* 2026-12-15 (Balázs): a ringó hajó a „Szabad napok” gomb fölött, a gomb közepéhez igazítva, 8 px távolsággal.
+   Foglalt apartman: a hajó 8 mp alatt elsüllyed, a helyén 3 mp alatt kiemelkedik a kéz és lengeti a zászlót,
+   a fotó 8 mp alatt fekete-fehér lesz, a 360°-os gömb betört tükörré válik. */
 .zbl-act .zbl-pick { position: relative; overflow: visible; }
-.zbl-act .zbl-pick .zbl-boat { left: calc(50% - 44px); bottom: calc(100% + 8px); top: auto; right: auto; width: 88px; height: 70px; filter: drop-shadow(0 4px 4px rgba(11,47,94,.22)); }
+.zbl-sea { position: absolute; left: calc(50% - 60px); bottom: calc(100% + 4px); width: 120px; height: 118px; overflow: hidden; pointer-events: none; }
+.zbl-sea .zbl-boat { left: 16px; bottom: 4px; top: auto; right: auto; width: 88px; height: 70px; z-index: 1; filter: drop-shadow(0 4px 4px rgba(11,47,94,.22)); }
+.zbl-wv { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 13px; opacity: 0; transition: opacity 1s ease;
+  background: radial-gradient(14px 6px at 50% 0, rgba(255,255,255,.95) 45%, rgba(255,255,255,0) 52%) 0 0 / 22px 6px repeat-x,
+    linear-gradient(180deg, rgba(120,190,225,.55), rgba(22,96,150,.85));
+  -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  animation: zblWv 2.6s linear infinite; }
+@keyframes zblWv { to { background-position: 22px 0, 0 0; } }
+.zbl-bub { position: absolute; z-index: 2; left: 50%; bottom: 6px; width: 1px; height: 1px; }
+.zbl-bub i { position: absolute; left: 0; bottom: 0; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.95); background: rgba(160,215,240,.35); box-shadow: 0 0 0 1px rgba(22,96,150,.35); opacity: 0; }
+.zbl-c.down .zbl-wv { opacity: 1; }
+.zbl-c.down .zbl-sea .zbl-boat { animation: zblSink 8s cubic-bezier(.4,.05,.6,1) forwards; animation-delay: var(--zo, 0s); }
+@keyframes zblSink { 0% { transform: translateY(0) rotate(0); } 10% { transform: translateY(2px) rotate(-5deg); } 30% { transform: translateY(10px) rotate(-9deg); }
+  60% { transform: translateY(34px) rotate(-14deg); opacity: 1; } 92% { transform: translateY(74px) rotate(-20deg); opacity: 1; } 100% { transform: translateY(84px) rotate(-22deg); opacity: 0; } }
+.zbl-c.down .zbl-bub i { animation: zblBub 2.4s ease-out calc(1.2s + var(--zo, 0s)) 3; }
+.zbl-c.down .zbl-bub i:nth-child(2) { left: -16px; width: 5px; height: 5px; animation-delay: calc(2.4s + var(--zo, 0s)); }
+.zbl-c.down .zbl-bub i:nth-child(3) { left: 12px; width: 6px; height: 6px; animation-delay: calc(3.6s + var(--zo, 0s)); }
+.zbl-c.down .zbl-bub i:nth-child(4) { left: -6px; width: 4px; height: 4px; animation-delay: calc(5s + var(--zo, 0s)); }
+@keyframes zblBub { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(4px, -26px); } }
+.zbl-sea .zfl-hand { left: 10px; top: auto; bottom: 8px; width: 100px; height: 110px; margin-left: 0; z-index: 2; }
+.zbl-sea .zfl-hand svg { left: 22px; bottom: -27px; width: 66px; height: 124px; transform: translateY(132px); transition: none; }
+.zbl-sea .zfl-collar { opacity: 0; }
+.zbl-c.down .zbl-sea .zfl-hand svg { transform: translateY(0); transition: transform 3s cubic-bezier(.25,.75,.35,1) calc(8s + var(--zo, 0s)); }
+.zbl-c.down .zbl-sea .zfl-hand .zh-arm { transform-box: view-box; transform-origin: 27px 112px; animation: zhWave 2.4s ease-in-out calc(11s + var(--zo, 0s)) infinite; }
+.zbl-c.down .zbl-sea .zfl-collar { opacity: 1; transform: scale(1); transition: opacity 1s calc(8.4s + var(--zo, 0s)), transform 1s calc(8.4s + var(--zo, 0s)); }
+@media (max-width: 700px) { .zbl-sea .zfl-hand { left: 14px; height: 96px; } .zbl-sea .zfl-hand svg { left: 22px; bottom: -23px; width: 56px; height: 106px; transform: translateY(114px); } }
+.zbl-ph::before { content: ""; position: absolute; inset: 0; z-index: 0; background: inherit; background-color: #7f868e; background-blend-mode: luminosity; opacity: 0; transition: opacity 8s ease; }
+.zbl-c.down .zbl-ph::before { opacity: 1; transition-delay: var(--zo, 0s); }
+.zbl-orb-crk { position: absolute; inset: 0; z-index: 2; border-radius: 50%; pointer-events: none; background: url('../virtualis-seta/img/gomb-tores.png') center / cover no-repeat; opacity: 0; transform: scale(1.04); }
+.zbl-c.down .zbl-orb-crk { opacity: 1; transform: scale(1); transition: opacity .25s ease calc(8s + var(--zo, 0s)), transform .25s ease calc(8s + var(--zo, 0s)); }
+.zbl-c.down .zbl-orb-in { filter: grayscale(.85) brightness(.82) contrast(1.08); transition: filter 1.2s ease calc(8s + var(--zo, 0s)); animation-play-state: paused; }
+.zbl-c.down .zbl-orb { animation: zblCrack .45s ease calc(8s + var(--zo, 0s)) 1 both; }
+@keyframes zblCrack { 0%, 100% { translate: 0 0; } 20% { translate: -3px 1px; } 40% { translate: 3px -1px; } 60% { translate: -2px 0; } 80% { translate: 1px 1px; } }
+/* újrarajzoláskor (már elsüllyedt) azonnal a végállapot */
+.zbl-c.sunk .zbl-sea .zbl-boat { animation: none; opacity: 0; }
+.zbl-c.sunk .zbl-bub i, .zbl-c.sunk .zbl-orb { animation: none; }
+.zbl-c.sunk .zbl-sea .zfl-hand svg, .zbl-c.sunk .zbl-ph::before, .zbl-c.sunk .zbl-orb-crk, .zbl-c.sunk .zbl-orb-in, .zbl-c.sunk .zbl-wv, .zbl-c.sunk .zbl-sea .zfl-collar { transition: none; }
+.zbl-c.sunk .zbl-sea .zfl-hand .zh-arm { animation-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { .zbl-c.down .zbl-sea .zbl-boat { animation: none; opacity: 0; } .zbl-c.down .zbl-sea .zfl-hand svg, .zbl-c.down .zbl-ph::before, .zbl-c.down .zbl-orb-crk, .zbl-c.down .zbl-orb-in { transition: none; } .zbl-c.down .zbl-bub i, .zbl-c.down .zbl-orb, .zbl-wv { animation: none; } }
 .zbl-boat.down { opacity: 0; transform: translateY(44px) rotate(-16deg); animation: none; }
 @keyframes zblBob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-3px) rotate(2deg); } }
 .zbl-c.down { opacity: 1; filter: none; }
-.zbl-c.down .zbl-ph { background-color: #7f868e; background-blend-mode: luminosity; }
 .zbl-c.down .zbl-t { opacity: .72; }
 .zbl-c.down .zbl-tag { right: auto; left: 10px; }
-.zbl-ph .zfl-hand { left: auto; right: 6px; top: auto; bottom: 0; margin-left: 0; z-index: 2; transform: scale(1.3); transform-origin: 100% 100%; }
-.zbl-c.down .zfl-hand svg { transform: translateY(0); transition: transform 2.2s cubic-bezier(.25,.75,.35,1) .3s; }
-.zbl-c.down .zfl-hand .zh-arm { transform-box: view-box; transform-origin: 27px 112px; animation: zhWave 2.4s ease-in-out 2.6s infinite; }
-.zbl-ph .zfl-hand { transform: scale(1.55); }
 .zbl-act { flex-wrap: wrap; }
 .zbl-more { flex: 1 0 100%; width: 100%; }
 @media (prefers-reduced-motion: reduce) { .zbl-boat { animation: none; } }
@@ -2296,7 +2331,7 @@ body.in-vr #tools, body.world-on #tools { display: none !important; }
   </div>
 </div>
 
-<script src="../foglalas/zephyr-foglalo.js?v=6e8c6fed0e"></script>
+<script src="../foglalas/zephyr-foglalo.js?v=151c7a09aa"></script>
 <script>
 /* ==========================================================================
    TÚRA ADATOK
@@ -12182,7 +12217,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
   /* ---- „ÚJ VÁLTOZAT” GOMB (2026-11-11, tulajdonos a szemüvegből: „nagyon nehezen tudom az új oldalt megnyitni” – a Quest böngészője a régit mutatja) ----
      Az oldal betöltés után (és 3 percenként, valamint visszatéréskor) megnézi a verzio.json-t; ha a szerveren újabb változat van, nagy arany gomb jelenik meg:
      egy koppintás, és a legfrissebb oldal töltődik be – címet gépelni nem kell. */
-  { const BV = "bb260e33b4"; let shown = false; window.ZEPHYR_BV = BV;
+  { const BV = "0a186e4378"; let shown = false; window.ZEPHYR_BV = BV;
     /* 2026-11-12 01:04: a tulajdonos a szemüvegben órákig a RÉGI változatot látta (VR-ben a gomb nem jelenik meg, és az oldalt nem töltötte újra).
        A TESZTOLDALON (github.io) ezért az oldal MAGÁTÓL frissül, ha a szerveren újabb változat van – VR-en kívül, betöltéskor, visszatéréskor és VR-ből kilépve.
        Az éles oldalon marad a gomb (ott egy vendég foglalás közben lehet). A VR játékok panelje kiírja a futó változat jelét. */
