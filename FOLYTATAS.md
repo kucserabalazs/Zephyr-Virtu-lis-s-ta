@@ -1715,3 +1715,5 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 ### NYITOTT ÜGYEK (Balázs döntésére vár) – kiegészítés
 - Programajánló: élesítés előtt a „Próba” gombbal ki kell próbálni valódi forrásokat (programturizmus.hu Zamárdi/Siófok/Balatonföldvár/Szántód), mert ebben a munkamenetben a hálózat ezt nem engedte meg.
 - ÉLESÍTÉS: a mai (és a 12-10-i) munka „mehet”-re vár.
+
+- 2026-12-15 18:12 (Balázs): a foglalóban az apartmankártyák ringó hajója a fotóról a kártya fehér részére került (név/ár mellé, jobbra, a gombok fölé; .zbl-t .zbl-boat), mindhárom oldalon (kezdőoldal, séta, játékoldal); foglaló-verzió frissítve. Commit 63173c0. Előnézet 1797354763-b59a. NINCS ÉLESÍTVE.
