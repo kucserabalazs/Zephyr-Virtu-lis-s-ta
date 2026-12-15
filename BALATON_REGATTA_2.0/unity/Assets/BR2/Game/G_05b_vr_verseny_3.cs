@@ -581,7 +581,7 @@ namespace Zephyr.BR2.Game
             t.needsUpdate = true;
             vrChart();
             // BR2-TODO: a JS-ben S.mastT maga a textúra; itt az Object3D-ként tárolt kijelző anyagának térképe
-            var m = S.mastT?.material?.map ?? S.Get<THREE.Texture>("mastT"); var g2 = ((HtmlElement)m.image).getContext("2d"); g2.fillStyle = "#06090d"; g2.fillRect(0, 0, 1024, 256);
+            var m = S.Get<THREE.Texture>("mastTex") ?? S.mastT?.material?.map; var cvM = m?.image as HtmlElement; if (cvM == null) return; var g2 = cvM.getContext("2d"); if (g2 == null) return; g2.fillStyle = "#06090d"; g2.fillRect(0, 0, 1024, 256);
             Action<double, string, string> cell = (x, lbl, val) => { g2.fillStyle = "#7fd3ff"; g2.font = "600 30px system-ui"; g2.textAlign = "center"; g2.fillText(lbl, x + 170, 52); g2.fillStyle = "#e9f6ff"; g2.font = "800 110px system-ui"; g2.fillText(val, x + 170, 180); };
             cell(0, S.st == "pre" ? "RAJTIG" : "IDŐ", mmss(S.t)); if (S.pen > 0) { g2.fillStyle = "#b3261e"; g2.fillRect(341, 0, 342, 256); }
             cell(341, S.pen > 0 ? "BÜNTETŐ 360°" : "HELY", S.pen > 0 ? "× " + Js.str(S.pen) : S.st == "pre" ? "–" : $"{(Js.truthy(S.fin) ? S.res.findIndex((q) => q.truthy("me")) + 1 : vrPlace())}/4"); cell(682, "SEBESSÉG", (S.v / KN).toFixed(1));

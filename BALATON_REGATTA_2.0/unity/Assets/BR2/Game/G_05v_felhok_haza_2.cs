@@ -119,7 +119,7 @@ namespace Zephyr.BR2.Game
             return canvasTex(560, 440, (g, w, h) =>
             {
                 double W_ = w;
-                g.save(); g.scale(W_ / 300, W_ / 300); try { ((Delegate)LX_VIH[10]["d"]).DynamicInvoke(g, 2.2); } catch (Exception) { } g.restore(); g.fillStyle = "rgba(0,0,0,.72)"; g.fillRect(0, 0, W_, 54); g.fillStyle = "#ffd166"; g.font = $"900 30px {UIF}"; g.textAlign = "center"; g.fillText("PORZÓ VÍZ: BÚJJ SZÉLÁRNYÉKBA!", W_ / 2, 37);
+                g.save(); g.scale(W_ / 300, W_ / 300); try { Dyn((Delegate)LX_VIH[10]["d"], g, 2.2); } catch (Exception) { } g.restore(); g.fillStyle = "rgba(0,0,0,.72)"; g.fillRect(0, 0, W_, 54); g.fillStyle = "#ffd166"; g.font = $"900 30px {UIF}"; g.textAlign = "center"; g.fillText("PORZÓ VÍZ: BÚJJ SZÉLÁRNYÉKBA!", W_ / 2, 37);
             });
         }
 

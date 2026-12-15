@@ -656,7 +656,7 @@ namespace Zephyr.BR2.Game
             /* nagy műszerkijelző az árbócon (mint a valódi versenyhajókon): idő, helyezés, bója */
             var mastT = canvasTex(1024, 256, (gg, _w, _h) => { gg.fillStyle = "#06090d"; gg.fillRect(0, 0, 1024, 256); });
             var mastS = mesh(new THREE.PlaneGeometry(1.6, .4), basic(new THREE.MatParams { map = mastT }), boat.userData.Get<THREE.Object3D>("body")); mastS.scale.setScalar(1 / VR_SC); mastS.position.set(0, (hullShape(.42).sheer + .46) + 2.1 / VR_SC * 1.4, .95 - .12); mastS.rotation.y = JsMath.PI;
-            VRR["mastT"] = mastT;
+            VRR["mastT"] = mastT; VRR["mastTex"] = mastT;   /* 2026-12-16: a VrrState.mastT mező Object3D típusú – a textúra külön kulcson */
             VRR["gulls"] = makeGulls(env);
             vrSpectBuild(env);   /* 2026-11-14: kidolgozott nézőhajók tagolt, integető emberekkel (05d) */
             VRR["lights"] = addLights(SUN.clone(), false);

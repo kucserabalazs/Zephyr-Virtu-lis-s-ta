@@ -110,3 +110,11 @@
 - Újratelepítés: „Balaton Regatta 2.0 telepitese a Questre.command” (dupla kattintás, szemüveg USB-n).
 - Hang: a Unity szerkesztő némítva (BR2Nemitas) – a szemüveges csomag hangja ettől független.
 - KÖVETKEZŐ: Balázs felveszi a szemüveget → BR2Build.Naplo (logcat) → hibák javítása; utána a külső világok (hullámvasút, sakk, makett) átírása, ha kéri.
+
+## Ver 2.0.2 – 2026-12-16 00:48 (Balázs: „nem tudok semerre menni”, „a víz nem hullámzik, a szél nem fújja a vitorlákat, élettelen”)
+- OK: a világ órája (W.tick) sehol nem volt bekötve – a böngészőben a túra-motor hívta minden képkockán. JAVÍTVA: G_Boot → BR2Main.onTick = W.tick(dt, legfeljebb 0,1 s). Ettől mozog a víz, szél, hajók, legénység, séta (05s), táblák.
+- Az óra elindulása után előjött hibák javítva: makeFamPerson – FAMM.CAST típusos szótár (CastP) a JsObj helyett; új G.Dyn (Game/G_Dyn.cs): reflexiós hívás JsObj→típusos opció (pl. HAIRM.LockOpts) átalakítással és hiányzó paraméterek pótlásával (minden ((Delegate)X).DynamicInvoke → Dyn); vrInstruments – a pulttextúra külön kulcson (VRR["mastTex"]), mert a VrrState.mastT mező Object3D.
+- Próba a szerkesztőben: kikötő, verseny, éjszaka – 0 futási hiba; két kép 4 mp különbséggel: a képpontok 13%-a eltér (a hajó 9,7 → 10,2 csomó).
+- Mérés a szemüvegen: BR2Main 3 mp-enként „BR2KEZ …” sort ír a naplóba (VR, kézkövetés, bemeneti források, csippentés, események) – BR2Build.AdbSor + logcat; Balázsnak fel kell vennie a szemüveget.
+- Csomag: Builds/balaton_regatta_2.apk 82,8 MB, Ver: 2.0.2 – 2026-12-16, TELEPÍTVE.
+- A szemüvegen a régi „Zephyr: Balaton Regatta” is fent van (com.kucserabalazs.zephyrbalatonregatta) – Balázs először azt indította.

@@ -18,6 +18,9 @@ namespace Zephyr.BR2.Game
                 try { f(); }
                 catch (Exception e) { UnityEngine.Debug.LogError("BR2 betöltés hiba (" + f.Method.Name + "): " + e); }
             }
+            // A világ órája: a böngészőben a túra-motor minden képkockán hívta a W.tick(dt)-t (hullám, szél, hajók, séta, táblák).
+            // 2026-12-16: ez a bekötés hiányzott – nélküle minden állt („élettelen, fotószerű”, „nem tudok semerre menni”).
+            Zephyr.BR2.Three.BR2Main.onTick = (dt) => { try { if (W != null && W.tick != null) W.tick(System.Math.Min(dt, .1)); } catch (Exception e) { UnityEngine.Debug.LogException(e); } };
             try { if (W != null && W.open != null) W.open("race"); else UnityEngine.Debug.LogWarning("BR2: W.open nincs beállítva"); }
             catch (Exception e) { UnityEngine.Debug.LogError("BR2: W.open(\"race\") hiba: " + e); }
         }

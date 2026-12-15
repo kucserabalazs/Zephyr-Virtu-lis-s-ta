@@ -894,7 +894,7 @@ namespace Zephyr.BR2.Game
                     double fl = Math.sin(t * (6.5 + q.k * 3) + q.ph + k2), fl2 = Math.sin(t * (4.1 + q.k * 2) + q.ph * 1.7);
                     _wb.set(_wv.x + .3 * fl * U, -.55 / (.4 + U) + .28 * fl2 * U, _wv.z).normalize(); q.m.quaternion.setFromUnitVectors(_tz, _wb);
                 });
-                if (c.hair != null) { try { ((Delegate)_gv(c.hair, "tick")).DynamicInvoke(t, _wv, U); } catch (Exception) { } }
+                if (c.hair != null) { try { Dyn((Delegate)_gv(c.hair, "tick"), t, _wv, U); } catch (Exception) { } }
                 c.collar.rotation.x = -.5 - .35 * U * (.6 + .4 * Math.sin(t * 9.3));
             });
             /* környezet a hajó körül */

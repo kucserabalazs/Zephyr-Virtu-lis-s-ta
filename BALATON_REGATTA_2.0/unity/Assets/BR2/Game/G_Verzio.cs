@@ -4,6 +4,6 @@ namespace Zephyr.BR2.Game
 {
     public static partial class G
     {
-        public const string BR2_VER = "2.0.1 – 2026-12-15";
+        public const string BR2_VER = "2.0.2 – 2026-12-16";
     }
 }

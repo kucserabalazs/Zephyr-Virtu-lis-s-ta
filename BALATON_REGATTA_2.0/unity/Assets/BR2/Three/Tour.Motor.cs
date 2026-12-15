@@ -763,8 +763,10 @@ namespace Zephyr.BR2.Three
             xr.pinch[key] = n0;
         }
 
+        public static int dbgFired, dbgFiredNoSession; public static string dbgLast = "";
         void fire(string type, XRInputSource s)
         {
+            if (type != "inputsourceschange") { if (xr.session == null) dbgFiredNoSession++; else dbgFired++; dbgLast = type + ":" + (s != null ? s.handedness : "?"); }
             if (xr.session == null) return;
             xr.session.dispatch(new XRInputSourceEvent { type = type, inputSource = s, frame = frame });
         }

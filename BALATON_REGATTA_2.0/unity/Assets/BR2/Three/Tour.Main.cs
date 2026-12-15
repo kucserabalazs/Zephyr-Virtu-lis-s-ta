@@ -68,6 +68,7 @@ namespace Zephyr.BR2.Three
         }
 
         /// Sorrend: időzítők → xrTick → onTick → xrRaf.
+        float _dbgNext;
         void Update()
         {
             XrBackend.Refresh();
@@ -75,6 +76,21 @@ namespace Zephyr.BR2.Three
             if (T == null) return;
             bool vr = T.inVR;
             BR2Scheduler.Step(Js.performance.now(), !vr);
+            if (U.Time.unscaledTime > _dbgNext)
+            {
+                _dbgNext = U.Time.unscaledTime + 3f;
+                try
+                {
+                    var ses = T.xr.session; var sb = new System.Text.StringBuilder("BR2KEZ vr=").Append(vr).Append(" hands=").Append(XrBackend.hands != null)
+                        .Append(" session=").Append(ses != null).Append(" src=").Append(ses != null ? ses.inputSources.Count : -1)
+                        .Append(" fired=").Append(Tour.dbgFired).Append(" fired-session-nélkül=").Append(Tour.dbgFiredNoSession).Append(" utolsó=").Append(Tour.dbgLast);
+                    if (ses != null) foreach (var src in ses.inputSources) sb.Append(" [").Append(src.handedness).Append(src.hand != null ? " kéz" : " kontroller").Append("]");
+                    foreach (var kv in T.xr.pinch) sb.Append(" pinch-").Append(kv.Key).Append('=').Append(kv.Value);
+                    try { sb.Append(" világ=").Append(Zephyr.BR2.Game.G.W.kind); } catch (Exception) { }
+                    U.Debug.Log(sb.ToString());
+                }
+                catch (Exception e) { U.Debug.Log("BR2KEZ hiba: " + e.Message); }
+            }
             try { T.headTick(headCamera); } catch (Exception e) { U.Debug.LogException(e); }
             try { T.xrTick(); } catch (Exception e) { U.Debug.LogException(e); }
             try { if (onTick != null) onTick(U.Time.unscaledDeltaTime); } catch (Exception e) { U.Debug.LogException(e); }
