@@ -48,6 +48,7 @@ namespace Zephyr.BR2.Three
         /// Topológiával: háromszögnél körüljárás-fordítás; vonalnál/pontnál csak z tükrözés. loop: LineLoop zárása.
         internal static void ToUnityMesh(THREE.BufferGeometry g, U.Mesh target, U.MeshTopology topo, bool loop)
         {
+            if (topo == U.MeshTopology.Points) { ToUnityPointQuads(g, target); return; }
             target.Clear();
             var at = g.attributes;
             var pos = at.position;
@@ -89,6 +90,7 @@ namespace Zephyr.BR2.Three
                 for (int i = 0; i < n; i++) ts[i] = new U.Vector4((float)a.getX(i), (float)a.getY(i), (float)-a.getZ(i), a.itemSize > 3 ? (float)-a.getW(i) : -1f);
                 target.tangents = ts;
             }
+            CustomAttrs(g, target, n);
             int[] full;
             if (g.index != null) { full = new int[g.index.count]; for (int i = 0; i < full.Length; i++) full[i] = (int)g.index.getX(i); }
             else { full = new int[n]; for (int i = 0; i < n; i++) full[i] = i; }
@@ -111,6 +113,85 @@ namespace Zephyr.BR2.Three
                 if (loop && seg.Count > 0) seg.Add(seg[0]);
                 target.SetIndices(seg.ToArray(), topo, k, false);
             }
+            target.RecalculateBounds();
+        }
+
+        // ---- egyedi (nem szabványos) csúcsattribútumok → UV-csatornák (a BR2 shaderek ezeket a csatornákat olvassák)
+        // név → (csatorna, első komponens). Háromszög/vonal geometriáknál; a pontfelhőknél lásd ToUnityPointQuads.
+        static readonly Dictionary<string, int[]> AttrMap = new Dictionary<string, int[]>
+        {
+            ["alpha"] = new[] { 1, 0 }, ["ae"] = new[] { 1, 0 }, ["bu"] = new[] { 1, 0 },
+            ["aT"] = new[] { 1, 0 }, ["aPhase"] = new[] { 1, 1 }, ["aLen"] = new[] { 1, 2 }, ["aSway"] = new[] { 1, 0 },
+            ["aux"] = new[] { 0, 0 }, ["aS"] = new[] { 0, 0 },
+        };
+        static readonly HashSet<string> StdAttrs = new HashSet<string> { "position", "normal", "uv", "uv1", "color", "tangent" };
+
+        static void CustomAttrs(THREE.BufferGeometry g, U.Mesh target, int n)
+        {
+            Dictionary<int, U.Vector4[]> ch = null;
+            foreach (var kv in g.attributes)
+            {
+                if (kv.Value == null || StdAttrs.Contains(kv.Key)) continue;
+                if (!AttrMap.TryGetValue(kv.Key, out var dst)) { ThreeUtil.WarnOnce("attr:" + kv.Key, "BR2-TODO: ismeretlen egyedi attribútum: " + kv.Key); continue; }
+                var a = kv.Value; if (a.count < n) continue;
+                if (ch == null) ch = new Dictionary<int, U.Vector4[]>();
+                if (!ch.TryGetValue(dst[0], out var arr)) { arr = new U.Vector4[n]; ch[dst[0]] = arr; }
+                int k0 = dst[1];
+                for (int i = 0; i < n; i++)
+                    for (int c = 0; c < a.itemSize && k0 + c < 4; c++)
+                    {
+                        double x = c == 0 ? a.getX(i) : c == 1 ? a.getY(i) : c == 2 ? a.getZ(i) : a.getW(i);
+                        arr[i][k0 + c] = (float)x;
+                    }
+            }
+            if (ch != null) foreach (var kv in ch) target.SetUVs(kv.Key, new List<U.Vector4>(kv.Value));
+        }
+
+        /// THREE.Points → négyszögek (pontonként 4 csúcs): TEXCOORD0 = sarok (−0,5..0,5), az egyedi attribútumok
+        /// beszúrási sorrendben TEXCOORD1, 2, … (egy attribútum = egy csatorna). A shader a csúcs-szakaszban tolja szét a sarkokat
+        /// (képpontban mért méret), így nem kell geometria-shader és pontméret – Metalon és a Questen is működik.
+        static void ToUnityPointQuads(THREE.BufferGeometry g, U.Mesh target)
+        {
+            target.Clear();
+            var at = g.attributes; var pos = at.position; if (pos == null) return;
+            int total = pos.count;
+            int s0 = Math.Max(0, g.drawRange.start), s1 = (int)Math.Min((long)total, (long)g.drawRange.start + g.drawRange.count);
+            int n = Math.Max(0, s1 - s0); int m = n * 4;
+            target.indexFormat = m > 65535 ? U.Rendering.IndexFormat.UInt32 : U.Rendering.IndexFormat.UInt16;
+            var v = new U.Vector3[m]; var cr = new U.Vector2[m];
+            var corners = new[] { new U.Vector2(-.5f, -.5f), new U.Vector2(.5f, -.5f), new U.Vector2(.5f, .5f), new U.Vector2(-.5f, .5f) };
+            for (int i = 0; i < n; i++)
+            {
+                int p = s0 + i; var q = new U.Vector3((float)pos.getX(p), (float)pos.getY(p), pos.itemSize > 2 ? (float)-pos.getZ(p) : 0f);
+                for (int k = 0; k < 4; k++) { v[i * 4 + k] = q; cr[i * 4 + k] = corners[k]; }
+            }
+            target.vertices = v; target.SetUVs(0, cr);
+            if (at.color != null && at.color.count >= total)
+            {
+                var a = at.color; var cs = new U.Color[m];
+                float kk = (a.normalized && a.itemType == "Uint8") ? 1f / 255f : (a.normalized && a.itemType == "Uint16") ? 1f / 65535f : 1f;
+                for (int i = 0; i < n; i++) { int p = s0 + i; var c = new U.Color((float)a.getX(p) * kk, (float)a.getY(p) * kk, (float)a.getZ(p) * kk, a.itemSize > 3 ? (float)a.getW(p) * kk : 1f); for (int k = 0; k < 4; k++) cs[i * 4 + k] = c; }
+                target.colors = cs;
+            }
+            int chn = 1;
+            foreach (var kv in at)
+            {
+                if (kv.Value == null || StdAttrs.Contains(kv.Key)) continue;
+                if (chn > 7) break;
+                var a = kv.Value; if (a.count < total) { chn++; continue; }
+                var arr = new List<U.Vector4>(m);
+                for (int i = 0; i < n; i++)
+                {
+                    int p = s0 + i;
+                    var x = new U.Vector4((float)a.getX(p), a.itemSize > 1 ? (float)a.getY(p) : 0f, a.itemSize > 2 ? (float)a.getZ(p) : 0f, a.itemSize > 3 ? (float)a.getW(p) : 0f);
+                    for (int k = 0; k < 4; k++) arr.Add(x);
+                }
+                target.SetUVs(chn++, arr);
+            }
+            var idx = new int[n * 6];
+            for (int i = 0; i < n; i++) { int b = i * 4, o = i * 6; idx[o] = b; idx[o + 1] = b + 2; idx[o + 2] = b + 1; idx[o + 3] = b; idx[o + 4] = b + 3; idx[o + 5] = b + 2; }
+            target.subMeshCount = 1;
+            target.SetIndices(idx, U.MeshTopology.Triangles, 0, false);
             target.RecalculateBounds();
         }
     }

@@ -99,3 +99,14 @@
 - Hátralévő hiányzó shaderek (BR2-TODO): BR2/Sprite, BR2/Points, BR2/Line, BR2/Matcap, BR2/Physical; URP-ben nem állítható: anyagonkénti fog=false, polygonOffset, colorWrite=false, flatShading.
 - Mentés: BR2_feluletek_javitva_2026-12-15_1935.tgz; GitHub balaton-regatta-2.0 ág.
 - KÖVETKEZŐ (Balázs döntése szerint): a többi jelenet (verseny a vízen, éjszaka) képes ellenőrzése, a hiányzó BR2-shaderek, majd Android/Quest csomag.
+
+## TELJES JÁTÉK + SZEMÜVEGES CSOMAG – 2026-12-15 20:25 (Balázs: „Csináld meg minél részletgazdagabban… az egészet, hogy a szemüvegen meg tudjam nézni”)
+- Részek próbája a szerkesztőben (BR2Diag: Kikoto, Verseny, Ejszaka, Vitorlazas, Regatta; képek: kepek_proba/): kikötő, verseny, éjszaka, vitorlázás 0 futási hibával fut.
+- NEM átírt külső világok (nem részei a 34 versenyfájlnak): hullámvasút (buildCoaster), vitorlás sakk (buildChess), makett (buildMaquette) – „hiányzó világ”. A Regatta (steg-séta) a túra-panorámák nélkül üres.
+- Javítva: pontfelhők (THREE.Points) → négyszögek a rétegben (Coord.ToUnityPointQuads, TEXCOORD0 = sarok, egyedi attribútumok TEXCOORD1…); egyedi attribútumok név szerint UV-csatornára (Coord.CustomAttrs: alpha/ae/bu/aT/aPhase/aLen/aSway → T1, aux/aS → T0). Csillagok és parti fények shadere geometria-shader nélkül (Metal + Quest); új BR2/Points shader.
+- Shader-változatok a csomaghoz: Assets/BR2/Resources/BR2Variansok (51 anyag: 31 futás közben gyűjtött + 20 BR2 shader) – Editor/BR2/BR2Variansok.cs (Gyujt, MindenShader).
+- Csomag: Editor/BR2/BR2Build.cs (Allapot, Csomag, Telepites, Naplo, SzemuvegProba, AdbSor). Builds/balaton_regatta_2.apk (82,8 MB), Ver: 2.0.1 – 2026-12-15 (főmenü fejlécében), csomagazonosító com.kucserabalazs.balatonregatta2. TELEPÍTVE a Quest 2-re (USB).
+- Gépi indítás felvétel nélkül nem ment: „Launch is blocked: a Reprojected OS dialog is currently showing” – a szemüveget fel kell venni. A szemüvegen futás még NEM ellenőrzött.
+- Újratelepítés: „Balaton Regatta 2.0 telepitese a Questre.command” (dupla kattintás, szemüveg USB-n).
+- Hang: a Unity szerkesztő némítva (BR2Nemitas) – a szemüveges csomag hangja ettől független.
+- KÖVETKEZŐ: Balázs felveszi a szemüveget → BR2Build.Naplo (logcat) → hibák javítása; utána a külső világok (hullámvasút, sakk, makett) átírása, ha kéri.

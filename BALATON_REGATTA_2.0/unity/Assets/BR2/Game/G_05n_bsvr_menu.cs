@@ -142,7 +142,7 @@ namespace Zephyr.BR2.Game
             /* fogantyú (megfogható felső sáv) */ g.fillStyle = "rgba(255,255,255,.25)"; uiRR(g, w / 2 - 70, 22, 140, 8, 4); g.fill();
             /* logó: vitorla + felirat */
             g.save(); g.translate(64, 84); g.fillStyle = "#d4a13a"; g.beginPath(); g.moveTo(0, -38); g.lineTo(0, 22); g.lineTo(34, 22); g.closePath(); g.fill(); g.fillStyle = "#c8102e"; g.beginPath(); g.moveTo(-5, -30); g.lineTo(-5, 22); g.lineTo(-26, 22); g.closePath(); g.fill(); g.fillStyle = "#e9eef6"; g.beginPath(); g.moveTo(-34, 28); g.lineTo(40, 28); g.lineTo(28, 40); g.lineTo(-24, 40); g.closePath(); g.fill(); g.restore();
-            g.textAlign = "left"; g.fillStyle = "#ffffff"; g.font = $"900 40px {UIF}"; g.fillText("BALATON SAILING VR", 116, 78); g.fillStyle = "rgba(212,161,58,.95)"; g.font = $"700 19px {UIF}"; g.fillText("ZEPHYR · ZAMÁRDI · VIRTUÁLIS VITORLÁSVERSENY", 118, 108);
+            g.textAlign = "left"; g.fillStyle = "#ffffff"; g.font = $"900 40px {UIF}"; g.fillText("BALATON SAILING VR", 116, 78); g.fillStyle = "rgba(212,161,58,.95)"; g.font = $"700 19px {UIF}"; g.fillText("ZEPHYR · ZAMÁRDI · VIRTUÁLIS VITORLÁSVERSENY", 118, 108); g.fillStyle = "rgba(255,255,255,.75)"; g.font = $"700 18px {UIF}"; g.fillText("Ver: " + BR2_VER, 118, 134);   /* Balázs szabálya: minden szemüveges csomagnak látható változatszáma van */
             /* lépésjelző */
             if (step != 0) WZ_STEPS.forEach((t, i) =>
             {
