@@ -248,7 +248,17 @@ namespace Zephyr.BR2.Three
                 if (!o.frustumCulled && rec.mf.sharedMesh != null) rec.mf.sharedMesh.bounds = new U.Bounds(U.Vector3.zero, U.Vector3.one * 1e6f);
             }
             var um = UMat(mat);
-            rec.mr.sharedMaterial = um;
+            // Egyetlen anyag + csoportokra (groups) bontott geometria (pl. BoxGeometry 6 lapja): a three.js ilyenkor
+            // a teljes geometriát rajzolja – itt minden részhálóra ugyanaz az anyag kerül.
+            int subs = rec.mf.sharedMesh != null ? rec.mf.sharedMesh.subMeshCount : 1;
+            if (subs > 1 && um != null)
+            {
+                var cur = rec.mr.sharedMaterials;
+                bool same = cur != null && cur.Length == subs;
+                if (same) for (int i = 0; i < subs; i++) if (cur[i] != um) { same = false; break; }
+                if (!same) { var arr = new U.Material[subs]; for (int i = 0; i < subs; i++) arr[i] = um; rec.mr.sharedMaterials = arr; }
+            }
+            else rec.mr.sharedMaterial = um;
             rec.mr.shadowCastingMode = o.castShadow ? U.Rendering.ShadowCastingMode.On : U.Rendering.ShadowCastingMode.Off;
             rec.mr.receiveShadows = o.receiveShadow;
             rec.mr.sortingOrder = o.renderOrder;
@@ -402,6 +412,9 @@ namespace Zephyr.BR2.Three
         static U.Material UMat(THREE.Material mat)
         {
             if (mat == null) return null;
+            // A teljes leképezés (textúrák, átlátszóság, oldalak, csúcsszínek) – képkockánként egyszer fut.
+            try { var full = mat.SyncUnity(); if (full != null) return full; }
+            catch (System.Exception e) { ThreeUtil.WarnOnce("umat:" + mat.id, "BR2: anyag-leképezés hiba (" + mat.type + "): " + e.Message); }
             var um = mat.unityMaterial;
             if (um == null)
             {

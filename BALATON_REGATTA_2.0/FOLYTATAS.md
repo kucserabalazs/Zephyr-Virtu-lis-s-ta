@@ -89,3 +89,13 @@
 
 ### Folytatás vezényszava (Balázs döntése, 2026-12-11 08:56)
 „Folytatjuk: Balaton Regatta 2.0” – ezzel kezdődik az új beszélgetés; Claude ekkor ezt a FOLYTATAS.md-t olvassa el (a végéről, az „ÁTADÁS – 2026-12-11 08:58” résztől).
+
+## FEHÉR FELÜLETEK JAVÍTVA – 2026-12-15 19:35 (Balázs: „Csináld meg mind a 3 lépést”)
+- OK 1: a jelenet (SceneSync.UMat, Three/ThreeCore.Objects.2.cs) soha nem hívta az anyagréteg SyncUnity()-jét, csak egy egyszínű tartalék URP-anyagot épített → nem volt kép, víz-, ég-shader, átlátszóság. JAVÍTVA: UMat → mat.SyncUnity() (hiba esetén a régi tartalék).
+- OK 2: a csoportokra bontott geometriákból (BoxGeometry 6 lapja stb.) egy anyaggal csak az 1. részháló rajzolódott (a móló, a stégek, a faház teteje hiányzott). JAVÍTVA: egy anyagnál minden részhálóra ugyanaz az anyag kerül.
+- Hang: Balázs kérésére a Unity hangja némítva (Assets/Editor/BR2/BR2Nemitas.cs – szerkesztőben és próbafutáskor is).
+- Új segédek (BR2Diag): Kep (2D kép a kamerából a mappába), KepFelul (8 m-rel feljebb, 35°-kal lefelé), Molo (doboz-keresés); a Vaszon anyag-statisztikát is ír.
+- EREDMÉNY: 0 fordítási, 0 futási hiba; képek: BR2_kep_2026-12-15_1933.jpg (szemmagasság), BR2_kep_2026-12-15_1933_felul.jpg (felülről).
+- Hátralévő hiányzó shaderek (BR2-TODO): BR2/Sprite, BR2/Points, BR2/Line, BR2/Matcap, BR2/Physical; URP-ben nem állítható: anyagonkénti fog=false, polygonOffset, colorWrite=false, flatShading.
+- Mentés: BR2_feluletek_javitva_2026-12-15_1935.tgz; GitHub balaton-regatta-2.0 ág.
+- KÖVETKEZŐ (Balázs döntése szerint): a többi jelenet (verseny a vízen, éjszaka) képes ellenőrzése, a hiányzó BR2-shaderek, majd Android/Quest csomag.

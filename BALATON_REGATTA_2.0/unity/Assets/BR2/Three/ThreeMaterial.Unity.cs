@@ -260,10 +260,14 @@ namespace Zephyr.BR2.Three
             }
 
             /// Textúra + _ST (skála/eltolás) + a teljes UV-mátrix két sora a BR2 shadereknek (_UvR0/_UvR1).
+            public static int dbgBaseNull, dbgBaseVan, dbgBaseUresTex;
             void SetTex(U.Material um, string prop, Texture t)
             {
+                if (prop == "_BaseMap") { if (t == null) dbgBaseNull++; else dbgBaseVan++; }
                 if (t == null) { um.SetTexture(prop, (U.Texture)null); return; }
-                um.SetTexture(prop, t.EnsureUnity() ?? ThreeUtil.EmptyTex());
+                var ut0 = t.EnsureUnity();
+                if (prop == "_BaseMap" && ut0 == null) dbgBaseUresTex++;
+                um.SetTexture(prop, ut0 ?? ThreeUtil.EmptyTex());
                 U.Vector4 st, r0, r1;
                 bool rotated = t.UnityUv(out st, out r0, out r1);
                 um.SetVector(prop + "_ST", st);
