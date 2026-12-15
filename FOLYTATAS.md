@@ -1719,3 +1719,5 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 - 2026-12-15 18:12 (Balázs): a foglalóban az apartmankártyák ringó hajója a fotóról a kártya fehér részére került (név/ár mellé, jobbra, a gombok fölé; .zbl-t .zbl-boat), mindhárom oldalon (kezdőoldal, séta, játékoldal); foglaló-verzió frissítve. Commit 63173c0. Előnézet 1797354763-b59a. NINCS ÉLESÍTVE.
 
 - 2026-12-15 18:26 – Foglaló: a ringó hajó a „Szabad napok” (ill. „Kiválasztom”) gomb fölött, a gomb közepéhez igazítva, 8 px távolsággal (commit 85bd447, vendegkezeles). Előnézet: 1797355559-94b7. NINCS ÉLESÍTVE.
+
+- 2026-12-15 18:37 – Foglaló, foglalt apartman: a hajó 8 mp alatt elsüllyed (buborékok, vízcsík), a helyén 3 mp alatt kiemelkedik a kéz és lengeti a FOGLALT zászlót; a fotó 8 mp alatt fekete-fehér; a 360° gömb betört tükör (img/gomb-tores.png, saját rajz – ChatGPT-s csere lehetséges). Újrarajzoláskor ott folytatja, ahol tartott. Commit 0989da0. Előnézet 1797356191-e7fa. NINCS ÉLESÍTVE.
