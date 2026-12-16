@@ -18,7 +18,7 @@ define('LEV_IMG_DIR', ZB_DATA_DIR . '/levelezo-kepek');
 
 function lev_defaults() {
     return array('contacts' => array(), 'cards' => array(), 'seq' => 0,
-        'cfg' => array('from_email' => '', 'from_name' => 'Zephyr Apartmanház', 'reply_to' => '', 'per_hour' => 12,
+        'cfg' => array('from_email' => '', 'from_name' => 'Zephyr Apartmanház', 'reply_to' => '', 'per_hour' => 12, 'day_plan' => '15,25,40',
             'smtp_host' => '', 'smtp_port' => 465, 'smtp_user' => '', 'smtp_pass' => '', 'base' => ''),
         'key' => '', 'last_send' => 0, 'log' => array());
 }
@@ -221,7 +221,18 @@ function lev_active_card($d) {
     foreach ($d['cards'] as $i => $c) { if ($c['status'] === 'sending' && (int) $c['start_at'] <= time()) { return $i; } }
     return -1;
 }
-/* legfeljebb $max levél, és csak ha a tempó engedi (óránként per_hour) */
+/* napi felfutás (2026-12-16, Balázs): az első küldési napon 15, a másodikon 25, utána naponta 40 levél – így az új feladót a levelezők fokozatosan ismerik meg.
+   A day_plan üres: nincs napi korlát. Visszaadja, ma még hány levél mehet ki. */
+function lev_day_left($d) {
+    $plan = array_values(array_filter(array_map('intval', explode(',', (string) (isset($d['cfg']['day_plan']) ? $d['cfg']['day_plan'] : ''))), function ($x) { return $x > 0; }));
+    if (!$plan) { return 100000; }
+    $log = isset($d['day_log']) && is_array($d['day_log']) ? $d['day_log'] : array();
+    $today = date('Y-m-d'); $before = 0;
+    foreach ($log as $day => $n) { if ($day < $today && $n > 0) { $before++; } }
+    $limit = $plan[min($before, count($plan) - 1)];
+    return max(0, $limit - (isset($log[$today]) ? (int) $log[$today] : 0));
+}
+/* legfeljebb $max levél, és csak ha a tempó engedi (óránként per_hour, naponta day_plan) */
 function lev_tick($max = 3) {
     if (!lev_lock()) { return array('sent' => 0, 'msg' => 'Épp fut egy másik küldés.'); }
     $d = lev_load(); $sent = 0; $msg = '';
@@ -230,13 +241,14 @@ function lev_tick($max = 3) {
     for ($k = 0; $k < $max; $k++) {
         $ci = lev_active_card($d); if ($ci < 0) { break; }
         if (time() - (int) $d['last_send'] < $gap) { break; }
+        if (lev_day_left($d) < 1) { $msg = 'A mai napi keret elfogyott, holnap folytatódik.'; break; }
         $card = &$d['cards'][$ci];
         $email = '';
         while ($card['queue']) { $e = array_shift($card['queue']); $c = lev_contact($d, $e); if ($c && empty($c['unsub'])) { $email = $e; break; } $card['skipped'][] = $e; }
         if ($email === '') { $card['status'] = 'done'; $card['done_at'] = time(); unset($card); continue; }
         list($ok, $m) = lev_send_one($d, $card, lev_contact($d, $email));
         $d['last_send'] = time();
-        if ($ok) { $card['sent'][$email] = time(); $sent++; }
+        if ($ok) { $card['sent'][$email] = time(); $sent++; $td = date('Y-m-d'); if (!isset($d['day_log']) || !is_array($d['day_log'])) { $d['day_log'] = array(); } $d['day_log'][$td] = (isset($d['day_log'][$td]) ? (int) $d['day_log'][$td] : 0) + 1; }
         else {
             $card['fail'][$email] = mb_substr($m, 0, 200);
             /* kapcsolati vagy belépési hiba: a küldés megáll (nem pazaroljuk a címeket), a cím visszakerül a sor elejére */
@@ -255,6 +267,7 @@ function lev_piggyback() {
     if (!is_file(LEV_DB)) { return; }
     $d = lev_load(); if (lev_active_card($d) < 0) { return; }
     if (time() - (int) $d['last_send'] < 3600 / max(1, min(120, (int) $d['cfg']['per_hour']))) { return; }
+    if (lev_day_left($d) < 1) { return; }
     register_shutdown_function(function () { if (function_exists('fastcgi_finish_request')) { @fastcgi_finish_request(); } @ignore_user_abort(true); @set_time_limit(60); lev_tick(1); });
 }
 
@@ -361,6 +374,7 @@ function lev_route($r, $method, $P) {
         foreach (array('from_email', 'reply_to') as $k) { if (isset($P[$k])) { $v = lev_norm_email($P[$k]); if ($P[$k] !== '' && $v === '') { lev_unlock(); fail('Érvénytelen e-mail-cím.', 400, $k); } $c[$k] = $v; } }
         if (isset($P['from_name'])) { $c['from_name'] = mb_substr(trim((string) $P['from_name']), 0, 60); }
         if (isset($P['per_hour'])) { $c['per_hour'] = max(1, min(120, (int) $P['per_hour'])); }
+        if (isset($P['day_plan'])) { $c['day_plan'] = implode(',', array_slice(array_values(array_filter(array_map('intval', preg_split('/[^0-9]+/', (string) $P['day_plan'])), function ($x) { return $x > 0 && $x <= 2000; })), 0, 10)); }
         if (isset($P['smtp_host'])) { $c['smtp_host'] = preg_replace('/[^a-z0-9.\-]/i', '', (string) $P['smtp_host']); }
         if (isset($P['smtp_port'])) { $c['smtp_port'] = in_array((int) $P['smtp_port'], array(465, 587, 25), true) ? (int) $P['smtp_port'] : 465; }
         if (isset($P['smtp_user'])) { $c['smtp_user'] = mb_substr(trim((string) $P['smtp_user']), 0, 120); }
@@ -420,7 +434,8 @@ function lev_route($r, $method, $P) {
         $at = isset($P['start_at']) ? (int) $P['start_at'] : 0; $c['start_at'] = $at > time() ? $at : time();
         $c['status'] = 'sending'; $c['pause_reason'] = '';
         $n = count($c['queue']); $hours = $n / max(1, (int) $d['cfg']['per_hour']);
-        $msg = ($at > time() ? 'Időzítve: ' . date('Y.m.d. H:i', $at) . '. ' : 'A küldés elindult. ') . "{$n} levél, óránként " . (int) $d['cfg']['per_hour'] . ' – nagyjából ' . (round($hours * 10) / 10) . ' óra.';
+        $msg = ($at > time() ? 'Időzítve: ' . date('Y.m.d. H:i', $at) . '. ' : 'A küldés elindult. ') . "{$n} levél, óránként legfeljebb " . (int) $d['cfg']['per_hour']
+            . (!empty($d['cfg']['day_plan']) ? ', naponta ' . str_replace(',', ', ', $d['cfg']['day_plan']) . ' (az utolsó szám ismétlődik)' : ' – nagyjából ' . (round($hours * 10) / 10) . ' óra') . '.';
         unset($c);
         break;
     case 'lev_pause':
