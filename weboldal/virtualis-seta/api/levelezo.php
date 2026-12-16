@@ -82,7 +82,7 @@ function lev_compose($d, $card, $c) {
     $greet = lev_greet($card, $c);
     $unsub = lev_unsub_url($d, $c['email']);
     $sig = trim((string) $card['signature']) !== '' ? (string) $card['signature'] : "Üdvözlettel:\nKucsera Balázs\nZephyr Apartmanház, Zamárdi";
-    $txt = $greet . "\n\n" . trim((string) $card['text']) . "\n\n" . $sig . "\n\n—\nEzt a levelet azért kapja, mert korábban a vendégünk volt, és hozzájárult, hogy írjunk Önnek.\nLeiratkozás: " . $unsub . "\n";
+    $txt = $greet . "\n\n" . trim((string) $card['text']) . "\n\n" . $sig . "\n\n—\nEzt a levelet azért kapja, mert korábban a vendégünk volt.\nLeiratkozás: " . $unsub . "\n";
     $e = function ($x) { return htmlspecialchars((string) $x, ENT_QUOTES, 'UTF-8'); };
     $para = implode('', array_map(function ($p) use ($e) { return '<p style="margin:0 0 14px;font-size:17px;line-height:1.6;color:#1d2b3a;">' . nl2br($e($p)) . '</p>'; }, preg_split('/\n\s*\n/', trim((string) $card['text']))));
     $img = !empty($card['img']) && is_file(LEV_IMG_DIR . '/' . $card['img']);
@@ -93,7 +93,7 @@ function lev_compose($d, $card, $c) {
         . ($img ? '<tr><td><img src="cid:lap@zephyr" width="620" alt="' . $e($card['title']) . '" style="display:block;width:100%;height:auto;border:0;"></td></tr>' : '')
         . '<tr><td style="padding:24px 24px 8px;font-family:Georgia,\'Times New Roman\',serif;"><p style="margin:0 0 14px;font-size:20px;font-weight:bold;color:#0B2F5E;">' . $e($greet) . '</p>' . $para
         . '<p style="margin:18px 0 0;font-size:16px;line-height:1.5;color:#0B2F5E;">' . nl2br($e($sig)) . '</p></td></tr>'
-        . '<tr><td style="padding:18px 24px 22px;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#7A8896;">Ezt a levelet azért kapja, mert korábban a vendégünk volt, és hozzájárult, hogy írjunk Önnek. '
+        . '<tr><td style="padding:18px 24px 22px;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#7A8896;">Ezt a levelet azért kapja, mert korábban a vendégünk volt. '
         . 'Ha nem szeretne több levelet: <a href="' . $e($unsub) . '" style="color:#7A8896;">leiratkozás</a>.</td></tr></table></td></tr></table></body></html>';
     return array($txt, $html, $img ? LEV_IMG_DIR . '/' . $card['img'] : '', $unsub);
 }
