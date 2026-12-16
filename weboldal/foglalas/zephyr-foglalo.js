@@ -1,5 +1,5 @@
 /* Zephyr Apartmanház – online foglalási felület (vendég oldal) – KÖZÖS FÁJL (2026-12-10, 33. pont)
-   Ezt az egy fájlt tölti be a kezdőoldal (uj/), a virtuális séta (virtualis-seta/) és a játékoldal (vr-zephyr-games/):
+   Ezt az egy fájlt tölti be a kezdőoldal (uj/) és a virtuális séta (virtualis-seta/):
      <script src="../foglalas/zephyr-foglalo.js?v=…"></script>
    A „?v=” a fájl ujjlenyomata – változtatás után frissíteni kell: python3 forras/tools/foglalo_verzio.py
    Használat: ZephyrBooking.open({ apt: "korvett" })

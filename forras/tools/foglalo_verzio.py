@@ -1,4 +1,4 @@
-"""A közös foglaló program (weboldal/foglalas/zephyr-foglalo.js) ujjlenyomatának beírása a 3 oldalba („?v=…”),
+"""A közös foglaló program (weboldal/foglalas/zephyr-foglalo.js) ujjlenyomatának beírása a 2 oldalba („?v=…”),
 és a séta / játékoldal saját verziójelének frissítése (BV a lapban + verzio.json – ebből veszi észre a böngésző / a Quest,
 hogy van újabb változat: „Új változat” gomb).
 Futtatás a tároló gyökeréből, MINDEN olyan változtatás után, ami a foglaló programot, a sétát vagy a játékoldalt érinti:
@@ -7,7 +7,7 @@ import hashlib, re, os, json
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 W = os.path.join(R, 'weboldal')
 v = hashlib.md5(open(os.path.join(W, 'foglalas', 'zephyr-foglalo.js'), 'rb').read()).hexdigest()[:10]
-for p in ('uj', 'virtualis-seta', 'vr-zephyr-games'):
+for p in ('uj', 'virtualis-seta'):   # 2026-12-16: a VR játékoldal (vr-zephyr-games) lekerült a weboldalról
     f = os.path.join(W, p, 'index.html'); t = open(f, encoding='utf-8').read()
     t2, n = re.subn(r'(foglalas/zephyr-foglalo\.js\?v=)[0-9a-f]+', r'\g<1>' + v, t)
     assert n == 1, (p, n)

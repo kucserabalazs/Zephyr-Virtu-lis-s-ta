@@ -199,7 +199,7 @@ async def main():
             except Exception as e:  # a próba maga akadt el: ez is hiba
                 ell(False, f'{cimke}: a próba elakadt – {str(e)[:220]}')
         if not GYORS:
-            for oldal in ('virtualis-seta', 'vr-zephyr-games'):
+            for oldal in ('virtualis-seta',):
                 print(f'  {oldal}')
                 try:
                     await megnyilik(br, port, oldal)
