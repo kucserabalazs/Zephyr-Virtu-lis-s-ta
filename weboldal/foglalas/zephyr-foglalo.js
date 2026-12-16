@@ -1,5 +1,5 @@
 /* Zephyr Apartmanház – online foglalási felület (vendég oldal) – KÖZÖS FÁJL (2026-12-10, 33. pont)
-   Ezt az egy fájlt tölti be a kezdőoldal (uj/), a virtuális séta (virtualis-seta/) és a játékoldal (vr-zephyr-games/):
+   Ezt az egy fájlt tölti be a kezdőoldal (uj/) és a virtuális séta (virtualis-seta/):
      <script src="../foglalas/zephyr-foglalo.js?v=…"></script>
    A „?v=” a fájl ujjlenyomata – változtatás után frissíteni kell: python3 forras/tools/foglalo_verzio.py
    Használat: ZephyrBooking.open({ apt: "korvett" })
@@ -119,7 +119,7 @@
   /* ---------- bemutató adatok (ha nincs szerver) ---------- */
   function demoConfig() {
     const t = new Date(); const today = ymd(t);
-    return { demo: true, today, season_from: "05-15", season_to: "10-15", tax: 600, deposit_pct: 30, min_nights: 1, max_nights: 30, lead_days: 3, horizon_days: 400, checkin: "15:00", checkout: "10:00", phone: "+36 20 536 3120", email: "info@balatoni-udules.hu", address: "8621 Zamárdi, Gáspár András utca 58.", rules_url: "../Zephyr%20Apartman%20Kell%C3%A9kek/hazirend.pdf", privacy_url: "../Zephyr%20Apartman%20Kell%C3%A9kek/adatkezelesi-tajekoztato.pdf", ntak: "MA22033593 / MA22033128", szep: ["OTP", "MBH", "K&H"], intl: true,
+    return { demo: true, today, season_from: "05-15", season_to: "10-15", tax: 600, deposit_pct: 30, min_nights: 1, max_nights: 30, lead_days: 3, horizon_days: 400, checkin: "15:00", checkout: "10:00", phone: "+36 20 536 3120", email: "info@balatoni-udules.hu", address: "8621 Zamárdi, Gáspár András utca 58.", rules_url: "../Zephyr%20Apartman%20Kell%C3%A9kek/hazirend.pdf", privacy_url: "../Zephyr%20Apartman%20Kell%C3%A9kek/adatkezelesi-tajekoztato.pdf", ntak: "MA22033593 / MA22033128", szep: ["OTP", "MBH", "K&H"], card: true, intl: true,
       apartments: [{ id: "korvett", name: "Korvett", no: 1, cap: 4, price: 30000, color: "#e2483d" }, { id: "dingi", name: "Dingi", no: 2, cap: 2, price: 22000, color: "#3fb37f" }, { id: "fregatt", name: "Fregatt", no: 3, cap: 4, price: 30000, color: "#3d8fe2" }, { id: "kaloz", name: "Kalóz", no: 4, cap: 2, price: 22000, color: "#9b6be2" }, { id: "schooner", name: "Schooner", no: 5, cap: 4, price: 32000, color: "#2bb3c0" }] };
   }
   function demoDays(cfg, apt) {
@@ -277,7 +277,7 @@
       const r = await api("/book", { method: "POST", body });
       if (g && window.ZephyrGame.used) window.ZephyrGame.used();
       qMaps = null;
-      return { ok: true, ref: r && r.ref, demo: false };
+      return { ok: true, ref: r && r.ref, demo: false, instant: !!(r && r.instant) };
     } catch (e) { return { err: e.message || "Hiba történt a küldéskor.", field: null }; }
   }
   async function vrQuote(q) {
@@ -630,7 +630,7 @@
       <div class="zfb-row"><span>Idegenforgalmi adó<small>${st.adults} fő (18+) × ${q.n} éj × ${money(cfg.tax)}</small></span><b>${money(q.tax)}</b></div>
       ${st.children ? `<div class="zfb-row muted"><span>${st.children} gyermek (18 év alatt) – adómentes</span><b>0 Ft</b></div>` : ""}
       <div class="zfb-row total"><span>Végösszeg</span><b>${money(q.total)}</b></div>
-      <div class="zfb-row dep"><span>Előleg (${cfg.deposit_pct}%) – ${cfg.card ? "bankkártyával vagy átutalással" : "átutalással"}, visszaigazolás után</span><b>${money(q.dep)}</b></div>
+      <div class="zfb-row dep"><span>Előleg (${cfg.deposit_pct}%) – ${cfg.card ? "bankkártyával vagy átutalással" : "átutalással"}, ${INST() ? "a foglalás után azonnal" : "visszaigazolás után"}</span><b>${money(q.dep)}</b></div>
       <div class="zfb-row muted"><span>Fennmaradó összeg érkezéskor</span><b>${money(q.rest)}</b></div>
     </div>`;
   }
@@ -759,6 +759,7 @@
         ${[0, 1, 2, 3].map((k) => `<ellipse cx="${[22, 28.5, 35, 31][k]}" cy="${[84, 91, 98, 76][k]}" rx=".75" ry="1.25" fill="#fff" opacity=".8"><animate attributeName="cy" values="${[84, 91, 98, 76][k]};${[114, 118, 122, 112][k]}" dur="${2 + k * .45}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;.9;0" dur="${2 + k * .45}s" repeatCount="indefinite"/></ellipse>`).join("")}
       </g>
     </g></svg><b class="zfl-collar"></b></span><span class="zfl-splash"><i></i><i></i><i></i></span>`;
+  const ZBL_SUNK = new Map(), ZBL_RISE = new Map();
   function lakeHtml() {
     const dated = !!(st.ci && st.co), n = dated ? diff(st.ci, st.co) : 0, sel = selApts(), err = dated ? (selError() || aptError()) : "";
     {
@@ -767,12 +768,18 @@
       const cards = order.map((a) => { const s2 = aptState(a), on = st.apts.includes(a.id), ph = BK_PHOTO[a.id];
         const price = dated && !s2.down ? `<b>${money(aptTotal(a.id))}</b><small>${n} éjszaka</small>` : `<b>${money(a.price)}-tól</b><small>/ éj</small>`;
         /* 3D-s üveggömb a szoba valódi 360°-os képével (mint a VR-foglalásban): lassan forog, rákattintva a sétában körülnézhetsz */
-        const orb = ph ? `<button type="button" class="zbl-orb" data-pano="${ph}" aria-label="${esc(a.name)} – megnézem 360°-ban" title="Megnézem 360°-ban"><span class="zbl-orb-in" style="background-image:url('${bkImg()}${ph}-g.jpg')"></span><span class="zbl-orb-gl"></span><em>360°</em></button>` : "";
-        return `<div class="zbl-c${on ? " sel" : ""}${s2.down && dated ? " down" : ""}" style="--ac:${a.color}">${orb}
+        const orb = ph ? `<button type="button" class="zbl-orb" data-pano="${ph}" aria-label="${esc(a.name)} – megnézem 360°-ban" title="Megnézem 360°-ban"><span class="zbl-orb-in" style="background-image:url('${bkImg()}${ph}-g.jpg')"></span><span class="zbl-orb-gl"></span><span class="zbl-orb-crk"></span><em>360°</em></button>` : "";
+        const dn = s2.down && dated, el0 = dn && ZBL_SUNK.has(a.id) ? Date.now() - ZBL_SUNK.get(a.id) : -1, fin = el0 > 12500;
+        /* újra szabad: ami el volt süllyedve, az a víz alól emelkedik fel (előtte a kéz lemerül) */
+        if (!dn && ZBL_SUNK.has(a.id)) { ZBL_SUNK.delete(a.id); ZBL_RISE.set(a.id, Date.now()); }
+        let elR = !dn && ZBL_RISE.has(a.id) ? Date.now() - ZBL_RISE.get(a.id) : -1;
+        if (elR > 10500) { ZBL_RISE.delete(a.id); elR = -1; }
+        const rising = elR >= 0, zo = el0 > 0 && !fin ? el0 : elR > 60 ? elR : 0;
+        return `<div class="zbl-c${on ? " sel" : ""}${fin ? " down sunk" : ""}${rising ? " rise" : ""}"${dn ? ` data-zdn="${a.id}"` : ""} style="--ac:${a.color}${zo ? `;--zo:-${(zo / 1000).toFixed(2)}s` : ""}">${orb}
           <button type="button" class="zbl-main" data-float="${a.id}" data-down="${s2.down ? 1 : ""}" aria-label="${esc(a.name)} – naptár és részletek">
-            <span class="zbl-ph"${bkPic(a.id) ? ` style="background-image:url('${bkPic(a.id)}')"` : ""}><i class="zbl-no">${a.no}</i><span class="zbl-boat${s2.down && dated ? " down" : ""}" aria-hidden="true">${shipArt(a.id, a.color, "")}</span>${s2.down && dated ? HAND : ""}${s2.down && dated ? `<em class="zbl-tag">${esc(s2.why)}</em>` : on ? `<em class="zbl-tag ok">✓ Kiválasztva</em>` : ""}</span>
+            <span class="zbl-ph"${bkPic(a.id) ? ` style="background-image:url('${bkPic(a.id)}')"` : ""}><i class="zbl-no">${a.no}</i>${s2.down && dated ? `<em class="zbl-tag">${esc(s2.why)}</em>` : on ? `<em class="zbl-tag ok">✓ Kiválasztva</em>` : ""}</span>
             <span class="zbl-t"><b class="zbl-nm">${esc(a.name)}</b><span class="zbl-cap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.2 5 2.4 5 5.8"/></svg>legfeljebb ${a.cap} fő</span><span class="zbl-pr">${price}</span></span></button>
-          <div class="zbl-act">${ph ? `<button type="button" class="zbl-360" data-pano="${ph}">Megnézem 360°-ban</button>` : ""}${!s2.down && dated ? `<button type="button" class="zbl-pick" data-float="${a.id}" data-pick="1" aria-pressed="${on}">${on ? "✓ Kiválasztva" : "Kiválasztom"}</button><button type="button" class="zbl-more" data-goapt="${a.id}">Naptár és részletek ›</button>` : `<button type="button" class="zbl-pick ghost" data-float="${a.id}">${dated ? "Mikor szabad? ›" : "Szabad napok ›"}</button>`}<button type="button" class="zbl-more zbl-inv" data-jegyzek="${a.id}">Mi van az apartmanban? ›</button></div></div>`; }).join("");
+          <div class="zbl-act">${ph ? `<button type="button" class="zbl-360" data-pano="${ph}">Megnézem 360°-ban</button>` : ""}${!s2.down && dated ? `<button type="button" class="zbl-pick" data-float="${a.id}" data-pick="1" aria-pressed="${on}"><span class="zbl-sea" aria-hidden="true"><span class="zbl-boat">${shipArt(a.id, a.color, "")}</span>${dn || rising ? HAND : ""}<i class="zbl-wv"></i><b class="zbl-bub"><i></i><i></i><i></i><i></i></b></span>${on ? "✓ Kiválasztva" : "Kiválasztom"}</button><button type="button" class="zbl-more" data-goapt="${a.id}">Naptár és részletek ›</button>` : `<button type="button" class="zbl-pick ghost" data-float="${a.id}"><span class="zbl-sea" aria-hidden="true"><span class="zbl-boat">${shipArt(a.id, a.color, "")}</span>${dn || rising ? HAND : ""}<i class="zbl-wv"></i><b class="zbl-bub"><i></i><i></i><i></i><i></i></b></span>${dated ? "Mikor szabad? ›" : "Szabad napok ›"}</button>`}<button type="button" class="zbl-more zbl-inv" data-jegyzek="${a.id}">Mi van az apartmanban? ›</button></div></div>`; }).join("");
       return `<section class="zbl"><div class="zbl-hd"><div><h3 class="zfl-h">Apartmanjaink</h3><p class="zbl-tip">${dated ? "Felül azok, amelyek erre az időszakra szabadok. Koppintson egy kártyára a kiválasztáshoz – nagyobb társaság több apartmant is kijelölhet." : "Adja meg az időpontot – utána a teljes árat látja. Egy kártyára koppintva az apartman saját naptára nyílik."}</p></div></div>
         <div class="zbl-grid">${cards}${cfg.apartments.some((a) => a.id === "kadett") ? "" : `<div class="zbl-c priv" style="--ac:#f08a24" aria-disabled="true" title="A Kadett saját használatú – nem foglalható, nem látogatható">
           <span class="zbl-ph zbl-ph-priv"><i class="zbl-no">6</i><svg class="zbl-lock" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 22v-6a9 9 0 0 1 18 0v6"/><rect x="11" y="22" width="26" height="19" rx="4"/><circle cx="24" cy="31" r="2.6"/></svg><em class="zbl-tag">Privát</em></span>
@@ -781,7 +788,21 @@
     }
   }
   /* süllyedés/emelkedés: az előző állapotból indul, két képkocka múlva vált */
+  /* 2026-12-15 (Balázs): foglalt apartman – a hajó 8 mp alatt elsüllyed, a helyén 3 mp alatt kiemelkedik a kéz és lengeti a zászlót,
+     a fotó fekete-fehérre vált, a 360°-os gömb betört tükör lesz. Amelyik már elsüllyedt, újrarajzoláskor nem süllyed el újra. */
+  function zblAnim() {
+    const now = new Set();
+    el.querySelectorAll(".zbl-c[data-zdn]").forEach((c) => now.add(c.dataset.zdn));
+    [...ZBL_SUNK.keys()].forEach((id) => { if (!now.has(id)) ZBL_SUNK.delete(id); });
+    /* ha közben újrarajzolódik a lista, a mozgás onnan folytatódik, ahol tartott (--zo: az eltelt idő) */
+    const fresh = [...el.querySelectorAll(".zbl-c[data-zdn]:not(.down)")];
+    fresh.forEach((c) => { if (!ZBL_SUNK.has(c.dataset.zdn)) ZBL_SUNK.set(c.dataset.zdn, Date.now()); });
+    if (fresh.length) requestAnimationFrame(() => requestAnimationFrame(() => fresh.forEach((c) => c.classList.add("down"))));
+    const up = [...el.querySelectorAll(".zbl-c.rise:not(.go)")];
+    if (up.length) requestAnimationFrame(() => requestAnimationFrame(() => up.forEach((c) => c.classList.add("go"))));
+  }
   function lakeAnim() {
+    zblAnim();
     st.prevDown = {};
     el.querySelectorAll(".zfl[data-float]").forEach((b) => { st.prevDown[b.dataset.float] = !!b.dataset.down; });
     requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll(".zfl[data-float]").forEach((b) => b.classList.toggle("down", !!b.dataset.down))));
@@ -831,7 +852,7 @@
     const near = err && st.ci && st.co && /nincs|foglalt|helyünk/.test(err) ? nearest() : null;
     return demoNote() + `<div class="zfb-cal-wrap">
       <div class="zfb-cal">
-        <p class="zfb-trust"><span>A foglalás a szállásadó visszaigazolásával válik érvényessé.</span><span>24 órán belül válaszolunk.</span></p>
+        <p class="zfb-trust">${INST() ? `<span>Azonnali foglalás – a foglalás rögtön érvényes.</span><span>Utána azonnal fizethet: ${cfg.card ? "bankkártya, Apple Pay, Google Pay vagy átutalás" : "átutalás"}.</span>` : `<span>A foglalás a szállásadó visszaigazolásával válik érvényessé.</span><span>24 órán belül válaszolunk.</span>`}</p>
         <h2 class="zfb-h">Mikor érkeznének, és hányan?</h2>
         <ul class="zfb-rules" aria-label="Fontos tudnivalók"><li><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18"/></svg>Érkezés 15:00-tól</li><li><svg viewBox="0 0 24 24"><path d="M10 17l-5-5 5-5M5 12h11M14 4h5v16h-5"/></svg>Távozás 10:00-ig</li><li><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>SZÉP-kártya</li><li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Minden kérést a szállásadó hagy jóvá</li></ul>
         <p class="zfb-multi-tip">${pa ? `A(z) <b>${esc(pa.name)}</b> apartman szabad napjait látja. <button type="button" class="zfb-link" data-allapt="1">összes apartman naptára</button>` : "Adja meg az érkezés és a távozás napját, valamint a létszámot – lent rögtön látja, melyik apartman szabad, elférnek-e benne, és mennyibe kerül."}</p>
@@ -880,19 +901,45 @@
       </div>
       <label class="zfb-acc"><input type="checkbox" name="accept" ${st.form.accept ? "checked" : ""}> <span>Elolvastam és elfogadom a ${rules} és az ${priv}. Tudomásul veszem, hogy érkezéskor minden vendégnek (gyermekeknek is) fényképes igazolvány szükséges.</span></label>
       ${st.err && !FFIELDS.includes(st.errField) ? `<p class="zfb-err">${esc(st.err)}</p>` : ""}
-      <div class="zfb-actions"><button type="button" class="zfb-btn ghost" data-go="${st.back || 1}">‹ Vissza</button><button type="submit" class="zfb-btn" ${st.loading ? "disabled" : ""}>${st.loading ? "Küldés…" : "Foglalási kérés elküldése"}</button></div>
-      <p class="zfb-fine">A foglalás elküldésével a napokat ideiglenesen lefoglaljuk. A foglalás a szállásadó visszaigazolásával válik érvényessé – 24 órán belül válaszolunk. Jóváhagyás után e-mailben küldjük az előleg (${cfg.deposit_pct}%) fizetéséhez szükséges adatokat.</p>
+      <div class="zfb-actions"><button type="button" class="zfb-btn ghost" data-go="${st.back || 1}">‹ Vissza</button><button type="submit" class="zfb-btn" ${st.loading ? "disabled" : ""}>${st.loading ? (INST() ? "Szabad napok ellenőrzése…" : "Küldés…") : (INST() ? "Foglalás" : "Foglalási kérés elküldése")}</button></div>
+      <p class="zfb-fine">${INST() ? `A „Foglalás” gomb megnyomásakor néhány másodperc alatt még egyszer ellenőrizzük, hogy a napok szabadok-e. Ha igen, a foglalás azonnal érvényes, és a következő oldalon rögtön fizetheti az előleget (${cfg.deposit_pct}%) vagy a teljes összeget – az adatokat e-mailben is elküldjük.` : `A foglalás elküldésével a napokat ideiglenesen lefoglaljuk. A foglalás a szállásadó visszaigazolásával válik érvényessé – 24 órán belül válaszolunk. Jóváhagyás után e-mailben küldjük az előleg (${cfg.deposit_pct}%) fizetéséhez szükséges adatokat.`}</p>
     </form>
     <aside class="zfb-side">${st.apts.length > 1 ? chips("", false, true) : `<div class="zfb-apt-chip" style="--ac:${a.color}"><span class="zfb-no">${a.no}</span><b>${esc(a.name)}</b><small>${st.adults} felnőtt${st.children ? ", " + st.children + " gyermek" : ""}</small></div>`}
       <div class="zfb-dates"><div><small>Érkezés</small><b>${huDate(st.ci, true)}</b><em>${esc(cfg.checkin)}-tól</em></div><div><small>Távozás</small><b>${huDate(st.co, true)}</b><em>${esc(cfg.checkout)}-ig</em></div></div>
       ${breakdown(q)}</aside></div>`;
   }
+  /* 2026-12-15 (Balázs): azonnali foglalás (jóváhagyás nélkül) – a szerver config-ja mondja meg; régi szervernél / bemutatóban az alapérték az azonnali */
+  function INST() { return cfg.instant !== false; }
+  /* fizetés rögtön a foglalás után: online (Barion: bankkártya, Apple Pay, Google Pay) + átutalás + SZÉP-kártya */
+  function payBox(r, q) {
+    const tr = (r && r.transfer) || {}, dep = q ? q.dep : (r && r.deposit) || 0, tot = q ? q.total : (r && r.total) || 0;
+    const online = cfg.demo ? true : !!(r && r.pay);
+    const row = (k, v, cp) => v ? `<div class="zfb-pay-r"><span>${k}</span><b${cp ? ' data-noi18n' : ""}>${esc(v)}</b></div>` : "";
+    const szep = (cfg.szep || []).length ? `<p class="zfb-pay-szep">SZÉP-kártya (${esc(cfg.szep.join(", "))}): az előleget a kártyakibocsátó online felületén is elutalhatja nekünk, vagy érkezéskor a helyszínen fizethet vele.</p>` : "";
+    return `<div class="zfb-pay">
+      <h3>Fizetés most</h3>
+      ${online ? `<div class="zfb-pay-online">${cfg.demo ? `<button type="button" class="zfb-btn" disabled>Fizetés online ›</button>` : `<a class="zfb-btn" href="${esc(r.pay)}" target="_blank" rel="noopener">Fizetés online ›</a>`}
+        <small>Bankkártya, Apple Pay, Google Pay – biztonságos fizetés a Barion oldalán. Választható: előleg (${money(dep)}) vagy a teljes összeg (${money(tot)}).</small></div>
+      <p class="zfb-pay-or"><span>vagy átutalással</span></p>` : ""}
+      <div class="zfb-pay-tr">
+        ${row("Összeg (előleg)", money(dep))}
+        ${row("Közlemény", (r && (tr.ref || r.ref)) || "", true)}
+        ${row("Kedvezményezett", tr.holder || (cfg.demo ? "Kucsera Balázs" : ""))}
+        ${row("Bank", tr.bank || "")}
+        ${row("Számlaszám", tr.account || (cfg.demo ? "(bemutató)" : ""), true)}
+        ${tr.iban ? row("IBAN", tr.iban, true) + row("SWIFT/BIC", tr.swift || "", true) : ""}
+        ${row("Határidő", tr.deadline ? huDate(tr.deadline) : (cfg.pay_days ? cfg.pay_days + " napon belül" : ""))}
+      </div>
+      ${szep}
+    </div>`;
+  }
   function viewDone() {
     const r = st.result, q = quote(), a = apt();
     /* a szerver által számolt végösszeg és előleg a mérvadó – ezt mutatjuk (több apartmannál a kerekítés miatt eltérhetett) */
     if (q && r && r.total > 0) { q.total = r.total; q.dep = r.deposit; q.rest = r.total - r.deposit; if (r.tax != null) q.tax = r.tax; }
-    const how = cfg.card ? "bankkártyával online vagy átutalással" : "átutalással";
-    const steps = [["Jóváhagyás", "A kérést 24 órán belül átnézzük, és e-mailben válaszolunk."], ["Előleg", `A jóváhagyó levélben küldjük az előleg (${cfg.deposit_pct}%) adatait – ${how} fizethető.`],
+    const how = cfg.card ? "bankkártyával online vagy átutalással" : "átutalással", inst = r && r.instant != null ? !!r.instant : INST();
+    const steps = inst ? [["Fizetés", `Előleg (${cfg.deposit_pct}%) vagy a teljes összeg – ${how}. A befizetés után visszaigazoló levelet küldünk.`],
+      ["Vendégbejelentő lap", "E-mailben küldünk egy linket. A most megadott adatai már szerepelnek rajta, csak a hiányzókat kell kitöltenie."], ["Érkezés", `${esc(cfg.checkin)}-tól várjuk. Távozás: ${esc(cfg.checkout)}-ig.`]] : [["Jóváhagyás", "A kérést 24 órán belül átnézzük, és e-mailben válaszolunk."], ["Előleg", `A jóváhagyó levélben küldjük az előleg (${cfg.deposit_pct}%) adatait – ${how} fizethető.`],
       ["Vendégbejelentő lap", "E-mailben küldünk egy linket. A most megadott adatai már szerepelnek rajta, csak a hiányzókat kell kitöltenie."], ["Érkezés", `${esc(cfg.checkin)}-tól várjuk. Távozás: ${esc(cfg.checkout)}-ig.`]];
     /* 37. pont: „Foglalásom” – egy link: állapot, fizetés, vendégbejelentő lap, felszerelési jegyzék (a szerver adja: r.my); alatta a lefoglalt apartman(ok) jegyzéke */
     const myUrl = r && /^https?:\/\//.test(r.my || "") ? r.my : "", many = st.apts.length > 1;
@@ -901,10 +948,14 @@
         <div class="zfb-my-inv">${st.apts.map((id) => { const x = cfg.apartments.find((z) => z.id === id) || {}; return `<button type="button" data-jegyzek="${id}" data-done="1">${many ? `<b data-noi18n>${esc(x.name || id)}</b>` : ""}<span>Mi van az apartmanban? ›</span></button>`; }).join("")}</div></div>`;
     return `<div class="zfb-done">
       <div class="zfb-anchor" aria-hidden="true"><svg viewBox="0 0 220 120"><circle cx="180" cy="26" r="12" fill="#fff3c0"/><circle cx="180" cy="26" r="20" fill="#ffd978" opacity=".35"/><g class="dw" fill="none" stroke="#fff" stroke-width="1.6" opacity=".5"><path d="M-20 80 q 5 -3 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0"/><path d="M-20 96 q 5 -3 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0"/></g><g class="ds"><path d="M24 30v42" stroke="#e8edf2" stroke-width="1.6"/><path d="M25.5 32q14 14 15 38h-15z" fill="#fff"/><path d="M22.5 36q-11 12-12 34h12z" fill="#e5262f"/><path d="M4 72h42l-5 7H10z" fill="#fff"/><path d="M8 75h34" stroke="#e5262f" stroke-width="1.4"/><path d="M24 30l7 2-7 2z" fill="#e5262f"/></g><g class="dp"><path d="M20 0 l4 2 l-4 2 z" fill="#e5262f"/><path d="M37 0 l4 2 l-4 2 z" fill="#f2b233"/><path d="M54 0 l4 2 l-4 2 z" fill="#1f5fa8"/><path d="M71 0 l4 2 l-4 2 z" fill="#3fb37f"/><path d="M88 0 l4 2 l-4 2 z" fill="#e5262f"/><path d="M105 0 l4 2 l-4 2 z" fill="#f2b233"/><path d="M122 0 l4 2 l-4 2 z" fill="#1f5fa8"/><path d="M139 0 l4 2 l-4 2 z" fill="#3fb37f"/><path d="M156 0 l4 2 l-4 2 z" fill="#e5262f"/><path d="M173 0 l4 2 l-4 2 z" fill="#f2b233"/><path d="M190 0 l4 2 l-4 2 z" fill="#1f5fa8"/><path d="M207 0 l4 2 l-4 2 z" fill="#3fb37f"/></g></svg></div>
-      <h2>${cfg.demo ? "Így nézne ki az elküldött kérelem" : "Foglalási kérelmét megkaptuk!"}</h2>
+      ${inst ? `<h2>${cfg.demo ? "Így nézne ki a visszaigazolt foglalás" : "Foglalását visszaigazoltuk!"}</h2>
+      <p class="zfb-status ok"><i></i><span>Állapot: <b>lefoglalva</b> – az előleg befizetésével minden rendben lesz.</span></p>
+      ${cfg.demo ? `<p class="zfb-demo">Bemutató mód – a foglalás nem lett elküldve.</p>` : `<p>Foglalási azonosító: <b>${esc(r.ref)}</b></p>`}
+      ${payBox(r, q)}
+      <p>A fizetési adatokat és a visszaigazolást e-mailben is elküldtük ide: <b>${esc(st.form.email)}</b>.</p>` : `<h2>${cfg.demo ? "Így nézne ki az elküldött kérelem" : "Foglalási kérelmét megkaptuk!"}</h2>
       <p class="zfb-status"><i></i><span>Állapot: <b>jóváhagyásra vár</b> – a szállásadó ellenőrzi, és e-mailben értesíti a döntésről.</span></p>
       ${cfg.demo ? `<p class="zfb-demo">Bemutató mód – a kérés nem lett elküldve.</p>` : `<p>Foglalási azonosító: <b>${esc(r.ref)}</b></p>`}
-      <p>A kiválasztott napokat addig ideiglenesen fenntartjuk. A visszaigazolást (az előleg átutalásához szükséges adatokkal) ide küldjük: <b>${esc(st.form.email)}</b>.</p>
+      <p>A kiválasztott napokat addig ideiglenesen fenntartjuk. A visszaigazolást (az előleg átutalásához szükséges adatokkal) ide küldjük: <b>${esc(st.form.email)}</b>.</p>`}
       <h3 class="zfb-next-h">Mi következik?</h3>
       <ol class="zfb-next">${steps.map((s, i) => `<li${i === 0 ? ' class="now"' : ""}><i>${i + 1}</i><span><b>${s[0]}</b><small>${s[1]}</small></span></li>`).join("")}</ol>
       ${my}

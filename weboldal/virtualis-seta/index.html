@@ -1278,16 +1278,77 @@ html.zfb-lock, html.zfb-lock body { overflow: hidden; }
 .zbl-ph { overflow: hidden; }
 .zbl-boat { position: absolute; left: 10px; bottom: 2px; z-index: 1; width: 96px; height: 76px; pointer-events: none; filter: drop-shadow(0 3px 5px rgba(0,0,0,.4)); transform-origin: 50% 90%; animation: zblBob 3.6s ease-in-out infinite; transition: opacity 1.6s ease, transform 2.2s ease; }
 .zbl-boat svg { width: 100%; height: 100%; display: block; }
+/* 2026-12-15 (Balázs): a ringó hajó a „Szabad napok” gomb fölött, a gomb közepéhez igazítva, 8 px távolsággal.
+   Foglalt apartman: a hajó 8 mp alatt elsüllyed, a helyén 3 mp alatt kiemelkedik a kéz és lengeti a zászlót,
+   a fotó 8 mp alatt fekete-fehér lesz, a 360°-os gömb betört tükörré válik. */
+.zbl-act .zbl-pick { position: relative; overflow: visible; }
+.zbl-sea { position: absolute; left: calc(50% - 60px); bottom: calc(100% + 4px); width: 120px; height: 118px; overflow: visible; clip-path: inset(-60px -90px 0 -90px); pointer-events: none; }
+.zbl-sea .zbl-boat { left: 16px; bottom: 4px; top: auto; right: auto; width: 88px; height: 70px; z-index: 1; filter: drop-shadow(0 4px 4px rgba(11,47,94,.22)); }
+.zbl-wv { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 13px; opacity: 0; transition: opacity 1s ease;
+  background: radial-gradient(14px 6px at 50% 0, rgba(255,255,255,.95) 45%, rgba(255,255,255,0) 52%) 0 0 / 22px 6px repeat-x,
+    linear-gradient(180deg, rgba(120,190,225,.55), rgba(22,96,150,.85));
+  -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  animation: zblWv 2.6s linear infinite; }
+@keyframes zblWv { to { background-position: 22px 0, 0 0; } }
+.zbl-bub { position: absolute; z-index: 2; left: 50%; bottom: 6px; width: 1px; height: 1px; }
+.zbl-bub i { position: absolute; left: 0; bottom: 0; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.95); background: rgba(160,215,240,.35); box-shadow: 0 0 0 1px rgba(22,96,150,.35); opacity: 0; }
+.zbl-c.down .zbl-wv { opacity: 1; }
+.zbl-c.down .zbl-sea .zbl-boat { animation: zblSink 8s cubic-bezier(.4,.05,.6,1) forwards; animation-delay: var(--zo, 0s); }
+@keyframes zblSink { 0% { transform: translateY(0) rotate(0); } 10% { transform: translateY(2px) rotate(-5deg); } 30% { transform: translateY(10px) rotate(-9deg); }
+  60% { transform: translateY(34px) rotate(-14deg); opacity: 1; } 92% { transform: translateY(74px) rotate(-20deg); opacity: 1; } 100% { transform: translateY(84px) rotate(-22deg); opacity: 0; } }
+.zbl-c.down .zbl-bub i { animation: zblBub 2.4s ease-out calc(1.2s + var(--zo, 0s)) 3; }
+.zbl-c.down .zbl-bub i:nth-child(2) { left: -16px; width: 5px; height: 5px; animation-delay: calc(2.4s + var(--zo, 0s)); }
+.zbl-c.down .zbl-bub i:nth-child(3) { left: 12px; width: 6px; height: 6px; animation-delay: calc(3.6s + var(--zo, 0s)); }
+.zbl-c.down .zbl-bub i:nth-child(4) { left: -6px; width: 4px; height: 4px; animation-delay: calc(5s + var(--zo, 0s)); }
+@keyframes zblBub { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(4px, -26px); } }
+.zbl-sea .zfl-hand { left: 10px; top: auto; bottom: 8px; width: 100px; height: 110px; margin-left: 0; z-index: 2; overflow: visible; clip-path: inset(-60px -90px 0 -90px); }
+.zbl-sea .zfl-hand svg { left: 22px; bottom: -27px; width: 66px; height: 124px; transform: translateY(132px); transition: none; overflow: visible; }
+.zbl-sea .zfl-collar { opacity: 0; }
+.zbl-c.down .zbl-sea .zfl-hand svg { transform: translateY(0); transition: transform 3s cubic-bezier(.25,.75,.35,1) calc(8s + var(--zo, 0s)); }
+.zbl-c.down .zbl-sea .zfl-hand .zh-arm { transform-box: view-box; transform-origin: 27px 112px; animation: zhWave 2.4s ease-in-out calc(11s + var(--zo, 0s)) infinite; }
+.zbl-c.down .zbl-sea .zfl-collar { opacity: 1; transform: scale(1); transition: opacity 1s calc(8.4s + var(--zo, 0s)), transform 1s calc(8.4s + var(--zo, 0s)); }
+@media (max-width: 700px) { .zbl-sea .zfl-hand { left: 14px; height: 96px; } .zbl-sea .zfl-hand svg { left: 22px; bottom: -23px; width: 56px; height: 106px; transform: translateY(114px); } }
+.zbl-ph::before { content: ""; position: absolute; inset: 0; z-index: 0; background: inherit; background-color: #7f868e; background-blend-mode: luminosity; opacity: 0; transition: opacity 8s ease; }
+.zbl-c.down .zbl-ph::before { opacity: 1; transition-delay: var(--zo, 0s); }
+.zbl-orb-crk { position: absolute; inset: 0; z-index: 2; border-radius: 50%; pointer-events: none; background: url('img/gomb-tores.png') center / cover no-repeat; opacity: 0; transform: scale(1.04); }
+.zbl-c.down .zbl-orb-crk { opacity: 1; transform: scale(1); transition: opacity .25s ease calc(8s + var(--zo, 0s)), transform .25s ease calc(8s + var(--zo, 0s)); }
+.zbl-c.down .zbl-orb-in { filter: grayscale(.85) brightness(.82) contrast(1.08); transition: filter 1.2s ease calc(8s + var(--zo, 0s)); animation-play-state: paused; }
+.zbl-c.down .zbl-orb { animation: zblCrack .45s ease calc(8s + var(--zo, 0s)) 1 both; }
+@keyframes zblCrack { 0%, 100% { translate: 0 0; } 20% { translate: -3px 1px; } 40% { translate: 3px -1px; } 60% { translate: -2px 0; } 80% { translate: 1px 1px; } }
+/* 2026-12-15 (Balázs): újra szabad – a kéz 2,5 mp alatt lemerül, utána a hajó 6 mp alatt felemelkedik a víz alól, a fotó színe és a 360°-os gömb visszaáll */
+.zbl-c.rise .zbl-wv { opacity: 1; }
+.zbl-c.rise .zbl-sea .zbl-boat { animation: none; transform: translateY(84px) rotate(-22deg); opacity: 0; }
+.zbl-c.rise.go .zbl-sea .zbl-boat { animation: zblRise 6s cubic-bezier(.25,.6,.35,1) calc(2.5s + var(--zo, 0s)) both, zblBob 3.6s ease-in-out calc(8.5s + var(--zo, 0s)) infinite; }
+@keyframes zblRise { 0% { transform: translateY(84px) rotate(-22deg); opacity: 0; } 8% { opacity: 1; } 45% { transform: translateY(30px) rotate(-12deg); } 75% { transform: translateY(-4px) rotate(4deg); } 88% { transform: translateY(2px) rotate(-4deg); } 100% { transform: translateY(0) rotate(-2deg); opacity: 1; } }
+.zbl-c.rise .zbl-sea .zfl-hand svg { transform: translateY(0); transition: none; }
+.zbl-c.rise.go .zbl-sea .zfl-hand svg { transform: translateY(132px); transition: transform 2.5s cubic-bezier(.55,0,.75,.35) var(--zo, 0s); }
+.zbl-c.rise .zbl-sea .zfl-hand .zh-arm { transform-box: view-box; transform-origin: 27px 112px; animation: zhWave 2.4s ease-in-out infinite; }
+.zbl-c.rise .zbl-sea .zfl-collar { opacity: 1; transform: scale(1); }
+.zbl-c.rise.go .zbl-sea .zfl-collar { opacity: 0; transition: opacity .8s ease calc(2s + var(--zo, 0s)); }
+.zbl-c.rise.go .zbl-bub i { animation: zblBub 2.4s ease-out calc(2.2s + var(--zo, 0s)) 2; }
+.zbl-c.rise.go .zbl-bub i:nth-child(2) { animation-delay: calc(3.2s + var(--zo, 0s)); }
+.zbl-c.rise.go .zbl-bub i:nth-child(3) { animation-delay: calc(4.4s + var(--zo, 0s)); }
+.zbl-c.rise.go .zbl-bub i:nth-child(4) { animation-delay: calc(5.4s + var(--zo, 0s)); }
+.zbl-c.rise.go .zbl-wv { opacity: 0; transition: opacity 1.2s ease calc(8.6s + var(--zo, 0s)); }
+.zbl-c.rise .zbl-ph::before { opacity: 1; transition: none; }
+.zbl-c.rise.go .zbl-ph::before { opacity: 0; transition: opacity 6s ease calc(2.5s + var(--zo, 0s)); }
+.zbl-c.rise .zbl-orb-crk { opacity: 1; transform: scale(1); }
+.zbl-c.rise.go .zbl-orb-crk { opacity: 0; transition: opacity 1.2s ease calc(2.5s + var(--zo, 0s)); }
+.zbl-c.rise .zbl-orb-in { filter: grayscale(.85) brightness(.82) contrast(1.08); }
+.zbl-c.rise.go .zbl-orb-in { filter: none; transition: filter 1.5s ease calc(2.5s + var(--zo, 0s)); }
+@media (max-width: 700px) { .zbl-c.rise.go .zbl-sea .zfl-hand svg { transform: translateY(114px); } }
+@media (prefers-reduced-motion: reduce) { .zbl-c.rise.go .zbl-sea .zbl-boat { animation: none; transform: none; opacity: 1; } .zbl-c.rise.go * , .zbl-c.rise.go .zbl-ph::before { transition: none !important; } }
+/* újrarajzoláskor (már elsüllyedt) azonnal a végállapot */
+.zbl-c.sunk .zbl-sea .zbl-boat { animation: none; opacity: 0; }
+.zbl-c.sunk .zbl-bub i, .zbl-c.sunk .zbl-orb { animation: none; }
+.zbl-c.sunk .zbl-sea .zfl-hand svg, .zbl-c.sunk .zbl-ph::before, .zbl-c.sunk .zbl-orb-crk, .zbl-c.sunk .zbl-orb-in, .zbl-c.sunk .zbl-wv, .zbl-c.sunk .zbl-sea .zfl-collar { transition: none; }
+.zbl-c.sunk .zbl-sea .zfl-hand .zh-arm { animation-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { .zbl-c.down .zbl-sea .zbl-boat { animation: none; opacity: 0; } .zbl-c.down .zbl-sea .zfl-hand svg, .zbl-c.down .zbl-ph::before, .zbl-c.down .zbl-orb-crk, .zbl-c.down .zbl-orb-in { transition: none; } .zbl-c.down .zbl-bub i, .zbl-c.down .zbl-orb, .zbl-wv { animation: none; } }
 .zbl-boat.down { opacity: 0; transform: translateY(44px) rotate(-16deg); animation: none; }
 @keyframes zblBob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-3px) rotate(2deg); } }
 .zbl-c.down { opacity: 1; filter: none; }
-.zbl-c.down .zbl-ph { background-color: #7f868e; background-blend-mode: luminosity; }
 .zbl-c.down .zbl-t { opacity: .72; }
 .zbl-c.down .zbl-tag { right: auto; left: 10px; }
-.zbl-ph .zfl-hand { left: auto; right: 6px; top: auto; bottom: 0; margin-left: 0; z-index: 2; transform: scale(1.3); transform-origin: 100% 100%; }
-.zbl-c.down .zfl-hand svg { transform: translateY(0); transition: transform 2.2s cubic-bezier(.25,.75,.35,1) .3s; }
-.zbl-c.down .zfl-hand .zh-arm { transform-box: view-box; transform-origin: 27px 112px; animation: zhWave 2.4s ease-in-out 2.6s infinite; }
-.zbl-ph .zfl-hand { transform: scale(1.55); }
 .zbl-act { flex-wrap: wrap; }
 .zbl-more { flex: 1 0 100%; width: 100%; }
 @media (prefers-reduced-motion: reduce) { .zbl-boat { animation: none; } }
@@ -1298,6 +1359,23 @@ html.zfb-lock, html.zfb-lock body { overflow: hidden; }
 .zbl-act .zbl-inv { flex: 1 0 100%; min-height: 32px; padding: 2px 8px 0; }
 .zfa-inv { margin: -2px 0 12px; }
 .zfa-inv .zfb-link { font: 700 14.5px/1.3 Manrope, sans-serif; color: var(--navy); text-underline-offset: 3px; padding: 4px 2px; }
+/* 2026-12-15 (Balázs): azonnali foglalás – fizetés rögtön a foglalás után (online: Barion; átutalás; SZÉP-kártya) */
+.zfb-status.ok { background: #E8F7EF; border-color: #8FD3AE; color: #155c36; }
+.zfb-status.ok i { background: #2E9E5B; box-shadow: 0 0 0 4px rgba(46,158,91,.22); animation: none; }
+.zfb-pay { margin: 16px 0 6px; padding: 18px 16px; border-radius: 16px; background: #F2F6FB; border: 2px solid #0B2F5E; text-align: left; }
+.zfb-pay h3 { margin: 0 0 12px; font: 800 20px/1.2 Manrope, Inter, sans-serif; color: #0B2F5E; text-align: center; }
+.zfb-pay-online { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.zfb-pay-online .zfb-btn { min-width: 240px; font-size: 18px; text-decoration: none; }
+.zfb-pay-online small { font-size: 14px; line-height: 1.4; color: #3b4a5a; max-width: 460px; }
+.zfb-pay-or { display: flex; align-items: center; gap: 10px; margin: 14px 0 10px; color: #5B6B7C; font-size: 14px; font-weight: 650; }
+.zfb-pay-or::before, .zfb-pay-or::after { content: ""; flex: 1; height: 1px; background: #C9D6E4; }
+.zfb-pay-tr { display: grid; gap: 2px; padding: 10px 14px; border-radius: 12px; background: #fff; border: 1px solid #E1E8F0; }
+.zfb-pay-r { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed #E1E8F0; font-size: 15px; }
+.zfb-pay-r:last-child { border-bottom: 0; }
+.zfb-pay-r span { color: #5B6B7C; }
+.zfb-pay-r b { color: #0B2F5E; text-align: right; word-break: break-word; user-select: all; }
+.zfb-pay-szep { margin: 10px 0 0; font-size: 14px; line-height: 1.45; color: #3b4a5a; }
+@media (max-width: 700px) { .zfb-pay { padding: 16px 12px; } .zfb-pay-r { font-size: 16px; flex-direction: column; gap: 2px; } .zfb-pay-r b { text-align: left; } .zfb-pay-online .zfb-btn { min-width: 0; width: 100%; } }
 .zfb-my { margin: 16px 0 0; padding: 16px; border-radius: 16px; background: #F7F9FC; border: 2px solid var(--line); text-align: center; }
 .zfb-my .zfb-btn { display: inline-flex; align-items: center; justify-content: center; margin-top: 0; text-decoration: none; }
 .zfb-my small { display: block; margin-top: 10px; font: 500 14px/1.45 Manrope, sans-serif; color: #33414d; }
@@ -2214,7 +2292,7 @@ body.in-vr #tools, body.world-on #tools { display: none !important; }
   </div>
 </div>
 
-<script src="../foglalas/zephyr-foglalo.js?v=fbc2561346"></script>
+<script src="../foglalas/zephyr-foglalo.js?v=e35678fd3a"></script>
 <script>
 /* ==========================================================================
    TÚRA ADATOK
@@ -9396,10 +9474,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
   function pWorld(g) {
     /* 2026. nov. 6.: a tulajdonos kérésére VR-ben csak két világ marad – a vitorlásverseny a kormánynál és a makett */
     /* 2026-11-11 este: „VR játékok” – a hullámvasút és a terepasztal is ide került (a tulajdonos kérése) */
-    const items = window.ZEPHYR_GAMES ? [["race", "⛵  Balaton Sailing VR", "5 hajóosztály, 10 pálya, futam vagy sorozat · vitorlásiskola."],
-                   ["coaster", "🎢  Balatoni hullámvasút", "A Zephyr fedélzetén a tó 14 látnivalója között – vagy a vad menet."],
-                   ["chess", "♞  Vitorlás sakk", "A tábla a Balaton naplementében, a bábuk életnagyságú hajók."]]
-                 : [["maquette", "🏠  A ház makettje", "Egy regatta-bóján a tó közepén; széthúzva életnagyságú lesz."]];   /* 2026-11-15: a sétában csak a makett (a játékok a VR Zephyr Games oldalon) */
+    const items = [["maquette", "🏠  A ház makettje", "Egy regatta-bóján a tó közepén; széthúzva életnagyságú lesz."]];   /* 2026-11-15: a sétában csak a makett; 2026-12-16: a VR játékok törölve */
     items.forEach(([k, t, d], i) => {
       const y = 132 + i * 142;
       btn(g, 40, y, VW - 80, 130, "", () => { vrClose(); openWorld(k); });
@@ -9936,13 +10011,13 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     const cx = x0 + W * .7; g.save(); g.setLineDash([10, 10]); g.strokeStyle = "rgba(11,47,94,.35)"; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, y0 + 24); g.lineTo(cx, y0 + H - 24); g.stroke(); g.restore();
     [[cx, y0], [cx, y0 + H]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 22, 0, Math.PI * 2); g.fillStyle = "rgba(16,42,68,.97)"; g.fill(); });
     zIcon(g, "sail", x0 + 56, y0 + 58, 56, ZT.navy, 2.4); txt(g, "ZEPHYR · HAJÓJEGY", x0 + 100, y0 + 50, { fs: 26, w: 800, c: "#9a7424" });
-    txt(g, r.demo ? "Így nézne ki a foglalási kérés" : "Foglalási kérésed úton van!", x0 + 40, y0 + 120, { fs: 44, w: 800, c: ZT.navy });
+    txt(g, r.demo ? "Így nézne ki a foglalás" : r.instant ? "Foglalásod visszaigazolva!" : "Foglalási kérésed úton van!", x0 + 40, y0 + 120, { fs: 44, w: 800, c: ZT.navy });
     const row = (k, v, y) => { txt(g, k, x0 + 40, y, { fs: 22, w: 700, c: "#7a6a4a" }); txt(g, v, x0 + 40, y + 34, { fs: 32, w: 750, c: "#0B2F5E" }); };
     row("ÉRKEZÉS", vHu(B.ci) + "  ·  15:00-tól", y0 + 180); row("TÁVOZÁS", vHu(B.co) + "  ·  10:00-ig", y0 + 262);
     row("APARTMAN", apts || "–", y0 + 344); txt(g, `${vDiff(B.ci, B.co)} éj · ${B.adults} felnőtt${B.children ? " + " + B.children + " gyermek" : ""}`, x0 + 420, y0 + 214, { fs: 26, w: 650, c: "#40617A" });
     txt(g, "AZONOSÍTÓ", cx + 40, y0 + 180, { fs: 22, w: 700, c: "#7a6a4a" }); txt(g, r.demo ? "BEMUTATÓ" : (r.ref || "–"), cx + 40, y0 + 216, { fs: 32, w: 800, c: ZT.navy });
     zMotif(g, "tulipan", cx + (x0 + W - cx) / 2, y0 + 330, 120, "#B58A2E", .9);
-    txt(g, r.demo ? "Bemutató mód – a kérés nem lett elküldve." : vT("A tulajdonos hamarosan visszaigazolja e-mailben ({E}) – addig a napokat fenntartjuk.").split("{E}").join(B.form.email || ""), VW / 2, y0 + H + 46, { a: "center", fs: 24, w: 600, c: ZT.text });
+    txt(g, r.demo ? "Bemutató mód – a kérés nem lett elküldve." : r.instant ? vT("A fizetési lehetőségeket e-mailben küldtük ({E}): bankkártya, Apple Pay, Google Pay vagy átutalás.").split("{E}").join(B.form.email || "") : vT("A tulajdonos hamarosan visszaigazolja e-mailben ({E}) – addig a napokat fenntartjuk.").split("{E}").join(B.form.email || ""), VW / 2, y0 + H + 46, { a: "center", fs: 24, w: 600, c: ZT.text });
     if (c.phone) txt(g, "Kérdés esetén: " + c.phone + " · " + (c.email || ""), VW / 2, y0 + H + 84, { a: "center", fs: 22, w: 500, c: ZT.sub });
     btn(g, VW / 2 - 260, VH - 96, 520, 76, "Vissza a sétához", () => { VRS.book = null; vrClose(); }, { on: 1, fs: 32 });
   }
@@ -11069,9 +11144,8 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     let it = null;
     if (world && ZephyrWorld.spec && ZephyrWorld.spec.wrist) { try { it = ZephyrWorld.spec.wrist(); } catch (e) {} }
     if (!it && world) it = [["☰", "Panel", () => ZephyrWorld.togglePanel()], ["🧭", "Forgás", [["↺", "Balra 45°", () => vrTurn(TURN)], ["↻", "Jobbra 45°", () => vrTurn(-TURN)], ["⤾", "Megfordulok", () => vrTurn(Math.PI)]]],
-      (window.ZEPHYR_GAMES ? ["🎮", "VR játékok", [["⛵", "Balaton Sailing VR", () => openWorld("race")], ["🎢", "Hullámvasút", () => openWorld("coaster")], ["♞", "Vitorlás sakk", () => openWorld("chess")]]] : ["🏠", "A ház makettje", () => openWorld("maquette")]),
+      ["🏠", "A ház makettje", () => openWorld("maquette")],
       ["‹", "A sétához", () => ZephyrWorld.close()], ["❔", "Súgó", () => { ZephyrWorld.close(() => vrOpen("help")); }], ["✕", "Kilépés", () => vrEndSession()]];
-    if (!it && window.ZEPHYR_GAMES) it = [["⛵", "Balaton Sailing VR", () => openWorld("race")], ["🎢", "Hullámvasút", () => openWorld("coaster")], ["♞", "Vitorlás sakk", () => openWorld("chess")], ["✕", "Kilépés a VR-ből", () => vrEndSession()]];
     if (!it) {
       const pg = (p, f) => () => { if (f) f(); vrOpen(p); VRS.page = p; vrDraw(); vrPlace(); };
       const apts = GROUPS.map((g) => [g.no ? String(g.no) : g.id === "strand" ? "🏖" : "🏡", g.name, () => go(g.entry), sceneGroup() === g.id]);
@@ -11084,7 +11158,6 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
         ["↺", "Balra", () => vrTurn(TURN)], ["↻", "Jobbra", () => vrTurn(-TURN)], ["☰", "Nagy menü", () => vrToggle()],
         ["❔", "Súgó", pg("help")], ["✕", "Kilépés", () => vrEndSession()]];
     }
-    if (window.ZEPHYR_GAMES) it = it.map((q) => q[1] === "A sétához" ? [q[0], "Játékok főmenü", q[2]] : q);
     if (!it.some((q) => q[1] === "Óra beállítás")) it = it.concat([watchSettings()]);
     if (fotoDev()) it = [["📷", fotoKey() ? (FOTO.err ? "Fotó (küldés hiba!)" : "Fotó → Claude") : FOTO.n ? `Fotó a hibáról (${FOTO.n})` : "Fotó a hibáról", () => fotoSnap()]].concat(it);   /* 2026-11-15: a fényképező mindig az első */
     return it.slice(0, 12);
@@ -11950,12 +12023,14 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       let way = ""; if (bk) { try { way = sessionStorage.getItem("zephyr-bk-ut") || ""; const u = way ? new URL(way, location.href) : null; if (!u || u.origin !== location.origin || u.protocol !== location.protocol || !/^(https?|file):$/.test(u.protocol)) way = ""; } catch (e) { way = ""; } }
       const bkFn = () => { if (way) location.href = way; else if (typeof goHome === "function") goHome(); else location.href = "../uj/"; };
       const tryOpen = (n) => { try { openBinder(GROUPS.some((q) => q.id === m[1]) ? m[1] : "korvett", bk ? bkFn : undefined, bk ? "‹ Vissza a foglaláshoz" : ""); } catch (e) { if (n < 40) setTimeout(() => tryOpen(n + 1), 400); } }; setTimeout(() => tryOpen(0), 2500); } }
+  /* 2026-12-16: a fejléc „Stégjátékok” gombja ezt hívja (a fejléc kódja külön blokkban van, ezért kell a közös belépő) */
+  window.zStegJatek = () => { try { if (walking) { stopWalk(); return; } if (busy) return; } catch (e) {} gmOpen(); setTimeout(() => gmMenu(true), 60); };
   /* a kezdőlap „Stégjátékok” gombja: #jatekok – a séta betöltése után rögtön a stégjátékok választója nyílik (2026-12-09) */
   if (/#jatekok\b/.test(location.hash)) { const tryG = (n) => { try { gmOpen(); setTimeout(() => gmMenu(true), 60); } catch (e) { if (n < 40) setTimeout(() => tryG(n + 1), 400); } }; setTimeout(() => tryG(0), 2500); }
   /* ---- „ÚJ VÁLTOZAT” GOMB (2026-11-11, tulajdonos a szemüvegből: „nagyon nehezen tudom az új oldalt megnyitni” – a Quest böngészője a régit mutatja) ----
      Az oldal betöltés után (és 3 percenként, valamint visszatéréskor) megnézi a verzio.json-t; ha a szerveren újabb változat van, nagy arany gomb jelenik meg:
      egy koppintás, és a legfrissebb oldal töltődik be – címet gépelni nem kell. */
-  { const BV = "77f6847306"; let shown = false; window.ZEPHYR_BV = BV;
+  { const BV = "c762e41bc1"; let shown = false; window.ZEPHYR_BV = BV;
     /* 2026-11-12 01:04: a tulajdonos a szemüvegben órákig a RÉGI változatot látta (VR-ben a gomb nem jelenik meg, és az oldalt nem töltötte újra).
        A TESZTOLDALON (github.io) ezért az oldal MAGÁTÓL frissül, ha a szerveren újabb változat van – VR-en kívül, betöltéskor, visszatéréskor és VR-ből kilépve.
        Az éles oldalon marad a gomb (ott egy vendég foglalás közben lehet). A VR játékok panelje kiírja a futó változat jelét. */
@@ -11993,207 +12068,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     worldLoading.then(run).catch(() => { worldLoading = null; });
   }
 
-  /* ================= 2026-11-15 15:49 – VR ZEPHYR GAMES (tulajdonos: „válasszuk le a Zephyr apartman sétáról a VR játékokat, legyen teljesen külön szekció,
-     VR Zephyr Games néven, saját kezdőképernyővel”; 15:55: „semmi ne kösse össze őket”, a kezdőképernyőből válogatni akar) =================
-     Csak a játékoldalon fut (window.ZEPHYR_GAMES, a weboldal/vr-zephyr-games/ oldal fejlécéből), vagy a régi „?jatek” címmel. A sétából NINCS ide link.
-     Három kinézet közül lehet választani (jobb felső sarok „Kinézet 1 · 2 · 3”), a választás megmarad. */
-  (function gameHub() {
-    if (!window.ZEPHYR_GAMES && !/[?&#]jatek/.test(location.search + location.hash)) return;
-    window.ZEPHYR_GAMES = 1; document.documentElement.classList.add("games-on");
-    const css = document.createElement("style"); css.textContent = `
-      html.games-on body > *:not(#stage):not(#gameHub):not(#worldHud):not(.zfb):not(.zx-board):not(#zfoto):not(#zfotoGal):not(#toast):not(script):not(style):not(.zv-ujver):not(a-scene){visibility:hidden!important}
-      html.games-on #stage{visibility:visible!important}
-      #gameHub{position:fixed;inset:0;z-index:99990;overflow:auto;color:#fff;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-      #gameHub.gh-hide{display:none}
-      #gameHub .gh-bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
-      #gameHub canvas.gh-fx{position:absolute;inset:0;width:100%;height:100%}
-      #gameHub .gh-wrap{position:relative;max-width:1240px;margin:0 auto;padding:clamp(16px,3.6vw,44px)}
-      #gameHub .gh-bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-      #gameHub .gh-brand{display:flex;align-items:center;gap:16px;flex:1 1 420px}
-      #gameHub .gh-logo{width:clamp(66px,8vw,96px);height:clamp(66px,8vw,96px);border-radius:24px;display:grid;place-items:center;flex:none}
-      #gameHub h1{margin:0;font-size:clamp(36px,6.4vw,76px);font-weight:900;letter-spacing:-.025em;line-height:.95}
-      #gameHub .gh-tag{margin:10px 0 0;font-size:clamp(16px,2vw,22px);max-width:62ch;line-height:1.4}
-      #gameHub .gh-sty{display:flex;gap:6px;align-items:center;font-size:15px;font-weight:700;padding:6px 8px 6px 14px;border-radius:999px}
-      /* 2026-11-15 18:56 (tulajdonos: „A játékot nem tudom VR szemüveg módba rakni!”): nagy, mindig látható VR-gomb a játékoldal fejlécében */
-      #gameHub .gh-vr{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:14px;padding:16px 28px 16px 22px;border-radius:999px;font:900 clamp(19px,2.3vw,26px)/1 Inter,system-ui,sans-serif;color:#0b2f5e;background:linear-gradient(180deg,#ffe49a,#e4bb63);box-shadow:0 12px 32px rgba(0,0,0,.38),inset 0 0 0 3px rgba(255,255,255,.4);transition:transform .2s}
-      #gameHub .gh-vr:hover,#gameHub .gh-vr:focus-visible{transform:translateY(-3px) scale(1.03)}
-      #gameHub .gh-vr[hidden]{display:none}
-      #gameHub .gh-vr svg{width:44px;height:28px;flex:none}
-      #gameHub .gh-sty button{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:850;font-size:16px}
-      #gameHub .gh-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(14px,2vw,24px);margin-top:clamp(22px,3.6vw,40px)}
-      #gameHub .gh-card{all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;display:flex;flex-direction:column;grid-column:span 6;min-height:360px;border-radius:28px;padding:0;transition:transform .25s,box-shadow .25s}
-      #gameHub .gh-card.big{grid-column:span 12;min-height:400px;flex-direction:row}
-      #gameHub .gh-card:hover,#gameHub .gh-card:focus-visible{transform:translateY(-6px)}
-      #gameHub .gh-art{position:relative;height:190px;flex:none}
-      #gameHub .gh-card.big .gh-art{height:auto;flex:1 1 52%;min-height:300px}
-      #gameHub .gh-art svg{position:absolute;inset:0;width:100%;height:100%}
-      #gameHub .gh-txt{display:flex;flex-direction:column;flex:1;padding:22px 24px 24px}
-      #gameHub .gh-card.big .gh-txt{flex:1 1 48%;padding:34px 36px}
-      #gameHub .gh-kick{font-size:14px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
-      #gameHub .gh-card b{display:block;font-size:clamp(26px,2.8vw,34px);font-weight:900;margin-top:6px;line-height:1.05}
-      #gameHub .gh-card.big b{font-size:clamp(32px,4.2vw,52px)}
-      #gameHub .gh-card p{margin:12px 0 0;font-size:18px;line-height:1.5;flex:1}
-      #gameHub .gh-feat{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-      #gameHub .gh-feat span{font-size:14px;font-weight:750;padding:6px 11px;border-radius:999px}
-      #gameHub .gh-rec{margin-top:14px;font-size:16px;font-weight:700;min-height:20px}
-      #gameHub .gh-go{margin-top:16px;align-self:flex-start;font-weight:900;font-size:20px;padding:14px 26px;border-radius:999px}
-      #gameHub .gh-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:26px}
-      #gameHub .gh-pill{all:unset;cursor:pointer;font-size:18px;font-weight:750;padding:12px 20px;border-radius:999px}
-      #gameHub .gh-recs{margin-top:28px;padding:22px 26px;border-radius:22px}
-      #gameHub .gh-recs h2{margin:0 0 12px;font-size:24px}
-      #gameHub .gh-recs table{border-collapse:collapse;font-size:19px;width:100%;max-width:640px}
-      #gameHub .gh-recs td{padding:7px 14px 7px 0;border-bottom:1px solid rgba(127,127,127,.25)}
-      #gameHub .gh-foot{margin-top:26px;font-size:15px;line-height:1.55;opacity:.8}
-      @media (max-width:900px){#gameHub .gh-card{grid-column:span 12}#gameHub .gh-card.big{flex-direction:column}#gameHub .gh-card.big .gh-art{min-height:220px}}
-      /* --- 1: Balatoni nyár – napfényes, a valódi balatoni fotóval, sodródó vitorlákkal --- */
-      #gameHub[data-s="1"]{color:#0c2440}
-      #gameHub[data-s="1"] .gh-bg{background:url(img/kapitanyi-hatter.jpg) center/cover}
-      #gameHub[data-s="1"] .gh-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.08) 0%,rgba(240,248,255,.55) 52%,rgba(240,248,255,.92) 100%)}
-      #gameHub[data-s="1"] h1{color:#fff;text-shadow:0 4px 24px rgba(4,30,60,.55)} #gameHub[data-s="1"] h1 em{font-style:normal;color:#ffd166}
-      #gameHub[data-s="1"] .gh-tag{color:#fff;text-shadow:0 2px 12px rgba(4,30,60,.6)}
-      #gameHub[data-s="1"] .gh-logo{background:#fff;box-shadow:0 12px 30px rgba(0,40,80,.3)}
-      #gameHub[data-s="1"] .gh-sty{background:rgba(255,255,255,.85);color:#0c2440} #gameHub[data-s="1"] .gh-sty button{background:#e6eef6} #gameHub[data-s="1"] .gh-sty button.on{background:#d61f26;color:#fff}
-      #gameHub[data-s="1"] .gh-card{background:#fff;box-shadow:0 18px 50px rgba(8,40,80,.22)} #gameHub[data-s="1"] .gh-card:hover{box-shadow:0 26px 60px rgba(8,40,80,.32)}
-      #gameHub[data-s="1"] .gh-kick{color:#d61f26} #gameHub[data-s="1"] .gh-card p{color:#31506e}
-      #gameHub[data-s="1"] .gh-feat span{background:#eaf3fb;color:#14507f} #gameHub[data-s="1"] .gh-rec{color:#b5801c}
-      #gameHub[data-s="1"] .gh-go{background:#d61f26;color:#fff;box-shadow:0 8px 20px rgba(214,31,38,.35)}
-      #gameHub[data-s="1"] .gh-pill{background:rgba(255,255,255,.9);color:#0c2440;box-shadow:0 4px 14px rgba(8,40,80,.15)}
-      #gameHub[data-s="1"] .gh-recs{background:rgba(255,255,255,.9);color:#0c2440} #gameHub[data-s="1"] .gh-recs h2{color:#d61f26}
-      /* --- 2: Éjszakai regatta – csillagos ég, hold és világítótorony-fény, arany izzás --- */
-      #gameHub[data-s="2"] .gh-bg{background:radial-gradient(1200px 600px at 78% 8%,#1b3f6e 0%,rgba(27,63,110,0) 60%),linear-gradient(180deg,#040c1c 0%,#071a33 55%,#0a2442 100%)}
-      #gameHub[data-s="2"] h1 em{font-style:normal;background:linear-gradient(90deg,#ffe29a,#E4BB63 40%,#ff9f43);-webkit-background-clip:text;background-clip:text;color:transparent}
-      #gameHub[data-s="2"] .gh-tag{color:#a9c6e4} #gameHub[data-s="2"] .gh-logo{background:linear-gradient(160deg,#16335a,#0a1c34);border:2px solid #E4BB63;box-shadow:0 0 40px rgba(228,187,99,.35)}
-      #gameHub[data-s="2"] .gh-sty{background:rgba(255,255,255,.08);border:1px solid rgba(228,187,99,.4)} #gameHub[data-s="2"] .gh-sty button{background:rgba(255,255,255,.1);color:#fff} #gameHub[data-s="2"] .gh-sty button.on{background:#E4BB63;color:#0a1c34}
-      #gameHub[data-s="2"] .gh-card{background:linear-gradient(170deg,rgba(26,58,98,.75),rgba(8,22,42,.92));border:1.5px solid rgba(228,187,99,.38);box-shadow:0 20px 60px rgba(0,0,0,.45)}
-      #gameHub[data-s="2"] .gh-card:hover{border-color:#E4BB63;box-shadow:0 0 0 1px #E4BB63,0 26px 70px rgba(228,187,99,.18)}
-      #gameHub[data-s="2"] .gh-kick{color:#E4BB63} #gameHub[data-s="2"] .gh-card p{color:#c3d8ee}
-      #gameHub[data-s="2"] .gh-feat span{background:rgba(228,187,99,.12);color:#f3d48b;border:1px solid rgba(228,187,99,.3)} #gameHub[data-s="2"] .gh-rec{color:#E4BB63}
-      #gameHub[data-s="2"] .gh-go{background:linear-gradient(180deg,#ffe29a,#E4BB63);color:#0a1c34;box-shadow:0 0 30px rgba(228,187,99,.35)}
-      #gameHub[data-s="2"] .gh-pill{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.2)} #gameHub[data-s="2"] .gh-pill:hover{border-color:#E4BB63}
-      #gameHub[data-s="2"] .gh-recs{background:rgba(255,255,255,.05);border:1px solid rgba(228,187,99,.25)} #gameHub[data-s="2"] .gh-recs h2{color:#E4BB63}
-      /* --- 3: Vitorlavászon plakát – retró hajós plakát, jelzőzászló-színek, merész vitorlaformák --- */
-      #gameHub[data-s="3"]{color:#1c1a33}
-      #gameHub[data-s="3"] .gh-bg{background:#f3e9d2}
-      #gameHub[data-s="3"] h1{color:#141d4d} #gameHub[data-s="3"] h1 em{font-style:normal;color:#d61f26}
-      #gameHub[data-s="3"] .gh-tag{color:#3e3a5c} #gameHub[data-s="3"] .gh-logo{background:#141d4d;box-shadow:8px 8px 0 #d61f26}
-      #gameHub[data-s="3"] .gh-sty{background:#141d4d;color:#f3e9d2} #gameHub[data-s="3"] .gh-sty button{background:#f3e9d2;color:#141d4d} #gameHub[data-s="3"] .gh-sty button.on{background:#ffb703}
-      #gameHub[data-s="3"] .gh-card{background:#fffaf0;border:3px solid #141d4d;border-radius:18px;box-shadow:10px 10px 0 #141d4d} #gameHub[data-s="3"] .gh-card:hover{box-shadow:14px 16px 0 #d61f26}
-      #gameHub[data-s="3"] .gh-kick{color:#d61f26} #gameHub[data-s="3"] .gh-card p{color:#3e3a5c}
-      #gameHub[data-s="3"] .gh-feat span{background:#141d4d;color:#f3e9d2} #gameHub[data-s="3"] .gh-rec{color:#c1121f}
-      #gameHub[data-s="3"] .gh-go{background:#ffb703;color:#141d4d;border:3px solid #141d4d;box-shadow:4px 4px 0 #141d4d}
-      #gameHub[data-s="3"] .gh-pill{background:#fffaf0;color:#141d4d;border:2.5px solid #141d4d}
-      #gameHub[data-s="3"] .gh-foot{background:#fffaf0;color:#141d4d;padding:10px 14px;border-radius:12px;border:2px solid #141d4d;opacity:1}
-      #gameHub[data-s="3"] .gh-recs{background:#fffaf0;border:3px solid #141d4d;color:#141d4d} #gameHub[data-s="3"] .gh-recs h2{color:#d61f26}`;
-    document.head.appendChild(css);
-    { const lk = document.createElement("link"); lk.rel = "manifest"; lk.href = "jatek.webmanifest"; document.head.appendChild(lk); document.title = "VR Zephyr Games"; }
-    const hub = document.createElement("div"); hub.id = "gameHub"; hub.setAttribute("role", "dialog"); hub.setAttribute("aria-label", "VR Zephyr Games");
-    const DIFF = { kezdo: "Kezdő", halado: "Haladó", verseny: "Versenyző" }, ls = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
-    let STY = ls("zephyr-games-stilus", "2");
-    const mmss = (t) => { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
-    const recs = () => { let best = {}, ch = null; try { best = JSON.parse(ls("zephyr-vr-verseny", "{}")); ch = JSON.parse(ls("zephyr-vr-bajnoksag", "null")); } catch (e) {}
-      const ts = Object.keys(best).map((k) => best[k]).filter((v) => v > 0), parts = [];
-      if (ts.length) parts.push(`${ts.length} pályán van időd · legjobb: ${mmss(Math.min.apply(null, ts))}`); if (ch && ch.won) parts.push(`🏆 megnyert bajnokság: ${ch.won}`); if (ch && ch.n && ch.n < 5) parts.push(`bajnokság: ${ch.n}/5 futam`);
-      if (!ls("zephyr-vr-oktato", "")) parts.unshift("Először vagy itt? Kezdd az oktató futammal!"); return parts.join(" · "); };
-    const CN = ["Felszél–hátszél", "Háromszög", "Szlalom", "Tihanyi kör", "Nagy ív", "Trapéz", "Hosszú cirkáló", "Balatoni átkelés", "Cikkcakk", "Kékszalag-kör"];
-    const recTable = () => { let best = {}, ch = null; try { best = JSON.parse(ls("zephyr-vr-verseny", "{}")); ch = JSON.parse(ls("zephyr-vr-bajnoksag", "null")); } catch (e) {}
-      const ks = Object.keys(best).map(Number).filter((k) => k > 0 && best[k] > 0).sort((a, b) => a - b); if (!ks.length && !(ch && ch.n)) return "";
-      const rows = ks.map((k) => `<tr><td>${k}. futam</td><td>${CN[(k - 1) % CN.length]}</td><td><b>${mmss(best[k])}</b></td></tr>`).join("");
-      const tb = ch && ch.pts ? Object.keys(ch.pts).map((n) => [n, ch.pts[n]]).sort((a, b) => a[1] - b[1]).map((q, i) => `${i + 1}. ${q[0]} – ${q[1]} pont`).join(" · ") : "";
-      return `<div class="gh-recs"><h2>Rekordjaid</h2>${rows ? `<table>${rows}</table>` : ""}${tb ? `<p>${ch.n >= 5 ? "🏆 Bajnokság végeredménye" : "Bajnokság " + ch.n + "/5 futam után"}: ${tb}</p>` : ""}</div>`; };
-    /* --- illusztrációk (saját rajz, SVG) – minden kinézethez saját színekkel --- */
-    const PAL = { 1: { sky1: "#7cc4f0", sky2: "#d8eefb", sea1: "#3d9cc7", sea2: "#1d6f9c", sun: "#ffd166", red: "#d61f26", navy: "#141d4d", sail: "#ffffff", gold: "#E4BB63" },
-                  2: { sky1: "#081a33", sky2: "#173f6c", sea1: "#0d2a4d", sea2: "#06162b", sun: "#f6e7b0", red: "#e3262a", navy: "#0a1c34", sail: "#f4efe2", gold: "#E4BB63" },
-                  3: { sky1: "#ffb703", sky2: "#fb8500", sea1: "#219ebc", sea2: "#023047", sun: "#fff3d6", red: "#d61f26", navy: "#141d4d", sail: "#fffaf0", gold: "#ffb703" } };
-    const waves = (P, y, n) => { let d = ""; for (let i = 0; i < n; i++) { const yy = y + i * 14; d += `<path d="M0 ${yy} q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="rgba(255,255,255,${.35 - i * .07})" stroke-width="2.4"/>`; } return d; };
-    const skySea = (P, id, hz) => `<defs><linearGradient id="s${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.sky1}"/><stop offset="1" stop-color="${P.sky2}"/></linearGradient><linearGradient id="w${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.sea1}"/><stop offset="1" stop-color="${P.sea2}"/></linearGradient></defs>
-      <rect width="600" height="400" fill="url(#s${id})"/><circle cx="470" cy="${hz - 70}" r="46" fill="${P.sun}" opacity=".95"/><path d="M0 ${hz} Q120 ${hz - 18} 240 ${hz - 6} T600 ${hz - 4} V${hz} Z" fill="${P.navy}" opacity=".35"/><rect y="${hz}" width="600" height="${400 - hz}" fill="url(#w${id})"/>${waves(P, hz + 22, 5)}`;
-    const boat = (P, x, y, s, main, jib, num) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-70 0 H78 L62 22 Q0 30 -58 22 Z" fill="${P.sail}" stroke="${P.navy}" stroke-width="3"/><path d="M-66 8 H74" stroke="${P.navy}" stroke-width="5"/>
-      <path d="M2 -168 V0" stroke="${P.navy}" stroke-width="4"/><path d="M6 -164 Q62 -96 70 -10 H6 Z" fill="${main}" stroke="${P.navy}" stroke-width="2.5"/><path d="M-2 -158 Q-46 -90 -62 -8 H-2 Z" fill="${jib}" stroke="${P.navy}" stroke-width="2.5"/>
-      ${num ? `<text x="38" y="-70" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="900" font-size="22" fill="${P.sail}">${num}</text>` : ""}</g>`;
-    const artRace = (P, id) => `<svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">${skySea(P, id, 250)}
-      ${boat(P, 120, 300, .55, P.sail, P.gold, "")}${boat(P, 500, 286, .42, P.navy, P.sail, "")}
-      <circle cx="220" cy="292" r="10" fill="#ff8a1e" stroke="${P.navy}" stroke-width="3"/>
-      ${boat(P, 320, 345, 1.05, P.red, P.sail, "Z")}
-      <path d="M250 372 q40 10 80 0 t80 0" stroke="#fff" stroke-width="5" fill="none" opacity=".7"/></svg>`;
-    const artChess = (P, id) => { let sq = ""; for (let r = 0; r < 4; r++) for (let c = 0; c < 9; c++) { const x0 = 300 + (c - 4.5) * (70 + r * 22), w = 70 + r * 22, y0 = 250 + r * (22 + r * 6), h = 22 + r * 6; if ((r + c) % 2) sq += `<path d="M${x0} ${y0} h${w} l${(c - 4) * 4} ${h} h${-w - (c - 4) * 0} Z" fill="rgba(255,255,255,.18)"/>`; }
-      return `<svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">${skySea(P, id, 250)}${sq}
-      <g transform="translate(300 360)"><ellipse cx="0" cy="8" rx="80" ry="14" fill="rgba(0,0,0,.25)"/><path d="M-60 0 h120 l-10 -26 h-100 Z" fill="${P.gold}" stroke="${P.navy}" stroke-width="4"/>
-      <path d="M-46 -26 C-52 -70 -44 -112 -22 -146 C-14 -160 -6 -170 4 -176 L8 -196 L22 -178 C44 -172 62 -150 74 -122 C82 -104 90 -90 86 -80 C82 -70 68 -68 58 -76 C50 -82 40 -86 30 -84 C20 -82 14 -72 18 -60 C24 -44 38 -38 44 -26 Z" fill="${P.sail}" stroke="${P.navy}" stroke-width="5" stroke-linejoin="round"/><path d="M-30 -60 C-34 -96 -24 -130 -6 -156" fill="none" stroke="${P.navy}" stroke-width="4" stroke-linecap="round" opacity=".55"/><circle cx="40" cy="-140" r="6" fill="${P.navy}"/><path d="M76 -96 l6 4" stroke="${P.navy}" stroke-width="4" stroke-linecap="round"/>
-      <path d="M-12 -190 v-40 M-12 -228 q30 12 0 28" stroke="${P.red}" stroke-width="5" fill="${P.red}"/></g>
-      <g transform="translate(110 300) scale(.5)"><path d="M-40 0 h80 l-8 -20 h-64 Z" fill="${P.navy}"/><path d="M-20 -20 v-90 h40 v90" fill="${P.sail}" stroke="${P.navy}" stroke-width="5"/><path d="M-30 -110 h60 v-24 h-60 Z" fill="${P.red}" stroke="${P.navy}" stroke-width="5"/></g>
-      <g transform="translate(500 296) scale(.45)"><path d="M-40 0 h80 l-8 -20 h-64 Z" fill="${P.navy}"/><circle cx="0" cy="-70" r="40" fill="${P.sail}" stroke="${P.navy}" stroke-width="6"/><path d="M0 -110 v-34 M-14 -130 h28" stroke="${P.navy}" stroke-width="7"/></g></svg>`; };
-    const artCoaster = (P, id) => `<svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">${skySea(P, id, 270)}
-      <path d="M-10 330 C80 330 110 120 200 120 C300 120 260 300 330 300 C390 300 370 150 430 150 C520 150 470 330 610 330" fill="none" stroke="${P.navy}" stroke-width="16" stroke-linecap="round"/>
-      <path d="M-10 330 C80 330 110 120 200 120 C300 120 260 300 330 300 C390 300 370 150 430 150 C520 150 470 330 610 330" fill="none" stroke="${P.red}" stroke-width="7" stroke-dasharray="14 10" stroke-linecap="round"/>
-      ${[60, 130, 200, 270, 330, 400, 470, 540].map((x) => `<path d="M${x} 400 V${x === 200 ? 130 : x === 430 ? 160 : 240}" stroke="${P.navy}" stroke-width="5" opacity=".55"/>`).join("")}
-      <circle cx="430" cy="215" r="52" fill="none" stroke="${P.gold}" stroke-width="10"/><g transform="translate(196 104) rotate(-4)"><rect x="-34" y="-20" width="68" height="26" rx="8" fill="${P.red}" stroke="${P.navy}" stroke-width="4"/><circle cx="-18" cy="-24" r="8" fill="${P.sun}"/><circle cx="6" cy="-24" r="8" fill="${P.sun}"/></g></svg>`;
-    const logoSvg = (P) => `<svg viewBox="0 0 64 64" width="72%" height="72%" aria-hidden="true"><path d="M31 6v42H9z" fill="${P.red}"/><path d="M35 12v36h21z" fill="${STY === "1" ? P.navy : P.sail}"/><path d="M5 52h54l-7 7H12z" fill="${STY === "1" ? P.navy : P.gold}"/></svg>`;
-    const GAMES = [
-      { g: "race", big: 1, kick: "A fő játék · kikötővel és vitorlásiskolával", t: "Balaton Sailing VR", p: "Állj a Zephyr kormányához: rajt a két bója között, cirkálás, bójakerülés, spinakker, befutó – a valódi versenyszabályokkal, „Starboard!” kiáltással. Előtte sétálj a kikötőben, ülj be a vitorlásiskolába és a nyolc oktatóházba.", f: ["5 hajóosztály", "10 pálya", "nappal / éjjel", "online is", "kormány vagy botkormány"], go: "Indulás a kikötőbe ▸", art: artRace, rec: 1 },
-      { g: "chess", kick: "Életnagyságban", t: "Vitorlás sakk", p: "A tábla maga a Balaton naplementében, a bábuk igazi hajók. Parancsnoki hídról, stégről vagy hőlégballonból vezényelsz.", f: ["gép ellen", "minden ütés más jelenet"], go: "Játszom ▸", art: artChess },
-      { g: "coaster", kick: "A Zephyr fedélzetén", t: "Balatoni hullámvasút", p: "Körbe a Balaton partján 14 látnivalóval és a vitorláskikötőkkel – nyugodt idegenvezetés vagy vad menet hurokkal.", f: ["14 látnivaló", "360° hurok"], go: "Beszállok ▸", art: artCoaster }];
-    let fxStop = null;
-    const draw = () => { const P = PAL[STY] || PAL[2]; hub.setAttribute("data-s", STY);
-      hub.innerHTML = `<div class="gh-bg">${STY === "2" ? '<canvas class="gh-fx"></canvas>' : STY === "1" ? '<canvas class="gh-fx"></canvas>' : `<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%"><path d="M1600 0 L980 0 L1600 760 Z" fill="#d61f26" opacity=".9"/><path d="M1600 120 L1260 980 L1600 980 Z" fill="#141d4d"/><path d="M0 1000 L0 640 L520 1000 Z" fill="#219ebc"/><circle cx="1380" cy="300" r="120" fill="#ffb703"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<rect x="${40 + i * 46}" y="930" width="40" height="40" fill="${["#d61f26", "#ffb703", "#141d4d", "#fffaf0", "#219ebc", "#d61f26", "#141d4d", "#ffb703"][i]}" stroke="#141d4d" stroke-width="3"/>`).join("")}</svg>`}</div>
-      <div class="gh-wrap">
-        <div class="gh-bar"><div class="gh-brand"><div class="gh-logo">${logoSvg(P)}</div><div><h1>VR Zephyr <em>Games</em></h1><p class="gh-tag">Vitorlázás, sakk és hullámvasút a Balatonon – VR-szemüvegben a legszebb, de telefonon és gépen is játszható.</p></div></div>
-          <button type="button" class="gh-vr" data-a="vr"${ghHs() ? "" : " hidden"} aria-label="Belépés VR szemüvegben"><svg viewBox="0 0 48 30" aria-hidden="true"><path d="M6 4h36a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H31l-4-6h-6l-4 6H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/><circle cx="14" cy="15" r="4" fill="currentColor"/><circle cx="34" cy="15" r="4" fill="currentColor"/></svg>Belépés VR-be</button>
-          <div class="gh-sty" aria-label="Kinézet">Kinézet ${["1", "2", "3"].map((k) => `<button type="button" data-sty="${k}" class="${STY === k ? "on" : ""}" aria-label="${k}. kinézet">${k}</button>`).join("")}</div></div>
-        <div class="gh-grid">${GAMES.map((q, i) => `<button type="button" class="gh-card${q.big ? " big" : ""}" data-g="${q.g}"><div class="gh-art">${q.art(P, "a" + i)}</div><div class="gh-txt"><span class="gh-kick">${q.kick}</span><b>${q.t}</b><p>${q.p}</p><div class="gh-feat">${q.f.map((x) => `<span>${x}</span>`).join("")}</div>${q.rec ? `<div class="gh-rec">${recs()}</div>` : ""}<span class="gh-go">${q.go}</span></div></button>`).join("")}</div>
-        <div class="gh-row"><button class="gh-pill" data-a="tut">🎓 Oktató futam</button><button class="gh-pill" data-a="diff">Nehézség: ${DIFF[ls("zephyr-vr-nehezseg", "halado")] || "Haladó"}</button><button class="gh-pill" data-a="steer">Kormány: ${ls("zephyr-kormany", "bot") === "kerek" ? "kerék" : "botkormány"}</button></div>
-        ${recTable()}
-        <p class="gh-foot">VR-szemüvegben: koppints egy játékra – a szemüveg magától VR-be lép. Kézkövetéssel és kontrollerrel is játszható; szemüveg nélkül egérrel, billentyűzettel vagy érintéssel.<br>VR Zephyr Games · ${String(window.ZEPHYR_BV || "").slice(0, 10)}</p>
-      </div>`;
-      if (fxStop) fxStop(); fxStop = null; const cv = hub.querySelector("canvas.gh-fx"); if (cv) fxStop = fx(cv, STY); };
-    /* háttéranimáció: 2 = csillagok, hold tükröződése, söprő világítótorony-fény; 1 = lassan sodródó vitorlák a fotó felett */
-    function fx(cv, s) { const g = cv.getContext("2d"); let raf = 0, t0 = performance.now(); const st = []; for (let i = 0; i < 220; i++) st.push([Math.random(), Math.random() * .62, Math.random() * 1.6 + .3, Math.random() * 6]);
-      const sails = [[.12, .55, 1, .00012], [.6, .6, .7, .00008], [.82, .57, .55, .0001], [.35, .62, .45, .00006]];
-      const loop = (now) => { const w = cv.width = cv.clientWidth * Math.min(2, devicePixelRatio || 1), h = cv.height = cv.clientHeight * Math.min(2, devicePixelRatio || 1), t = (now - t0) / 1000; g.clearRect(0, 0, w, h);
-        if (s === "2") { for (const q of st) { g.globalAlpha = .35 + .65 * Math.abs(Math.sin(t * .8 + q[3])); g.fillStyle = "#fff"; g.beginPath(); g.arc(q[0] * w, q[1] * h, q[2] * (w / 1600 + .5), 0, 7); g.fill(); }
-          g.globalAlpha = 1; const mx = w * .64, my = h * .24, mr = Math.max(26, w * .03); const mg = g.createRadialGradient(mx, my, 0, mx, my, mr * 4); mg.addColorStop(0, "rgba(255,240,200,.35)"); mg.addColorStop(1, "rgba(255,240,200,0)"); g.fillStyle = mg; g.fillRect(mx - mr * 4, my - mr * 4, mr * 8, mr * 8); g.fillStyle = "#fbf1d2"; g.beginPath(); g.arc(mx, my, mr, 0, 7); g.fill();
-          const hz = h * .7; g.fillStyle = "rgba(4,14,30,.92)"; g.fillRect(0, hz, w, h - hz); for (let i = 0; i < 40; i++) { const yy = hz + 6 + i * i * .5; if (yy > h) break; const ww = mr * (1.4 + i * .18) * (1 + .15 * Math.sin(t * 1.5 + i)); g.fillStyle = `rgba(255,236,190,${.5 - i * .012})`; g.fillRect(mx - ww / 2 + Math.sin(t + i) * 6, yy, ww, 2); }
-          const lx = w * .1, ly = hz - h * .14; g.fillStyle = "#0c1c33"; g.fillRect(lx - 9, ly, 18, hz - ly); g.fillStyle = "#e3262a"; for (let k = 0; k < 3; k++) g.fillRect(lx - 9, ly + 12 + k * 26, 18, 10); g.fillStyle = "#ffe9a8"; g.beginPath(); g.arc(lx, ly - 6, 7, 0, 7); g.fill();
-          const a = t * .5; g.save(); g.translate(lx, ly - 6); g.rotate(Math.sin(a) * .5 - .1); const bg = g.createLinearGradient(0, 0, w * .6, 0); bg.addColorStop(0, "rgba(255,233,168,.45)"); bg.addColorStop(1, "rgba(255,233,168,0)"); g.fillStyle = bg; g.beginPath(); g.moveTo(0, 0); g.lineTo(w * .6, -h * .06); g.lineTo(w * .6, h * .05); g.closePath(); g.fill(); g.restore();
-          const hx = w * (.25 + .5 * ((t * .01) % 1)); g.fillStyle = "#06101f"; g.beginPath(); g.moveTo(hx - 40, hz - 2); g.lineTo(hx + 44, hz - 2); g.lineTo(hx + 34, hz + 8); g.lineTo(hx - 32, hz + 8); g.fill(); g.beginPath(); g.moveTo(hx, hz - 4); g.lineTo(hx, hz - 70); g.lineTo(hx + 30, hz - 6); g.fill(); g.fillStyle = "#e3262a"; g.beginPath(); g.arc(hx - 40, hz - 4, 2.5, 0, 7); g.fill(); g.fillStyle = "#2fd47a"; g.beginPath(); g.arc(hx + 44, hz - 4, 2.5, 0, 7); g.fill(); }
-        else { for (const q of sails) { const x = ((q[0] + t * q[3] * 60) % 1.2 - .1) * w, y = q[1] * h, k = q[2] * h / 900; g.save(); g.translate(x, y); g.scale(k, k); g.globalAlpha = .9; g.fillStyle = "#fff"; g.beginPath(); g.moveTo(0, -150); g.quadraticCurveTo(50, -80, 56, 0); g.lineTo(0, 0); g.fill(); g.fillStyle = "#d61f26"; g.beginPath(); g.moveTo(-4, -140); g.quadraticCurveTo(-40, -70, -50, 0); g.lineTo(-4, 0); g.fill(); g.fillStyle = "#141d4d"; g.beginPath(); g.moveTo(-60, 4); g.lineTo(66, 4); g.lineTo(54, 18); g.lineTo(-48, 18); g.fill(); g.restore(); } }
-        raf = requestAnimationFrame(loop); };
-      raf = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf); }
-    const open = (kind, tut) => { hub.classList.add("gh-hide"); if (fxStop) { fxStop(); fxStop = null; } if (tut) window.__ghTut = 1;
-      if (ghHs()) ghEnterVR();   /* 18:56: a kártyára bökve rögtön VR – akkor is, ha a „támogatja-e” ellenőrzés még nem futott le */
-      openWorld(kind);
-      const iv = setInterval(() => { const Z = window.ZephyrWorld; if (!Z) return; if (!Z.__ghHook) { Z.__ghHook = 1; const c0 = Z.close; Z.close = function (after, silent) { const r = c0.apply(this, arguments);
-          /* 2026-11-15 19:07 – A VR-HIBA OKA (tulajdonos: „továbbra sem lép be a VR módba”): VR-be lépéskor a világ újraépül (vrChanged → csendes bezárás + újranyitás),
-             és ez a horog a CSENDES belső bezárásnál is kiléptetett a VR-ből – a szemüveg azonnal visszadobott a böngészőbe. Csendes bezárásnál (újraépítés,
-             világváltás) most nem lépünk ki, és a főmenü sem jön elő; csak a „Játékok főmenü” gomb hozza vissza. */
-          if (silent) return r;
-          try { if (sceneEl && sceneEl.is("vr-mode")) sceneEl.exitVR(); } catch (e) {} hub.classList.remove("gh-hide"); draw(); return r; }; }
-        if (window.__ghTut && Z.vrr && Z.vrSetup && Z.vrr.C) { window.__ghTut = 0; try { Z.vrSetup(0); } catch (e) {} } if (!window.__ghTut) clearInterval(iv); }, 400); setTimeout(() => clearInterval(iv), 60000); };
-    /* ===== 2026-11-15 18:56 VR-BELÉPÉS A JÁTÉKOLDALON (tulajdonos: „A játékot nem tudom VR szemüveg módba rakni! … miért nem indul a szemüvegben azonnal
-       VR módba?”). A hiba: a játékoldal minden gombot elrejtett, a VR-gombot is, és a kártyák csak akkor kapcsoltak VR-be, ha a „támogatja-e” ellenőrzés
-       (a jelenet betöltése után) már lefutott. Most:
-       • a szemüvegben az oldal betöltése után a Quest böngésző SAJÁT „Belépés VR-be” ajánlata azonnal megjelenik (WebXR offerSession) – egy mozdulat,
-         és VR-ben vagy; ha így lépsz be, rögtön a Balaton Sailing VR kikötője nyílik (a csuklómenüből a többi játék is elérhető);
-       • a fejlécben nagy „Belépés VR-be” gomb; a kártyára bökve is azonnal VR-be lép (akkor is, ha a jelenet még töltődik);
-       • a 3D világokban (2D nézetben) a bal felső sarokban „VR szemüveg” gomb – menet közben is át lehet lépni. */
-    function ghHs() { try { if (VRS.ok) return true; return !!(window.AFRAME && AFRAME.utils && AFRAME.utils.device && AFRAME.utils.device.checkHeadsetConnected()); } catch (e) { return !!VRS.ok; } }
-    function ghEnterVR() { if (!sceneEl) return; const go = () => { try { if (!sceneEl.is("vr-mode")) { const p = sceneEl.enterVR(); if (p && p.catch) p.catch(() => {}); } } catch (e) {} };
-      if (sceneEl.hasLoaded) go(); else sceneEl.addEventListener("loaded", go, { once: true }); }
-    function ghOffer() { try { if (!sceneEl || !sceneEl.hasLoaded || sceneEl.is("vr-mode") || !navigator.xr || !navigator.xr.offerSession || !ghHs()) return; const p = sceneEl.enterVR(false, true); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
-    { let tries = 0, hooked = false; const iv = setInterval(() => { tries++; if (tries > 120) clearInterval(iv);
-        if (!sceneEl || !sceneEl.hasLoaded) return;
-        if (!hooked) { hooked = true;
-          sceneEl.addEventListener("enter-vr", () => setTimeout(() => { if (!sceneEl.is("vr-mode")) return; if (!(window.ZephyrWorld && ZephyrWorld.active)) { try { open("race"); } catch (e) {} } }, 350));
-          sceneEl.addEventListener("exit-vr", () => setTimeout(ghOffer, 1500)); }
-        if (ghHs()) { clearInterval(iv); const b = hub.querySelector(".gh-vr"); if (b) b.hidden = false; setTimeout(ghOffer, 600); } }, 250); }
-    window.ZephyrGamesHub = { open, show: () => { hub.classList.remove("gh-hide"); draw(); } };
-    hub.addEventListener("click", (ev) => { const c = ev.target.closest("[data-g]"), a = ev.target.closest("[data-a]"), s = ev.target.closest("[data-sty]");
-      if (s) { STY = s.getAttribute("data-sty"); try { localStorage.setItem("zephyr-games-stilus", STY); } catch (e) {} draw(); return; }
-      if (c) open(c.getAttribute("data-g"));
-      else if (a) { const k = a.getAttribute("data-a"); if (k === "vr") open("race"); else if (k === "tut") open("race", true);
-        else if (k === "diff") { const o = ["kezdo", "halado", "verseny"], i = o.indexOf(ls("zephyr-vr-nehezseg", "halado")); try { localStorage.setItem("zephyr-vr-nehezseg", o[(i + 1) % 3]); } catch (e) {} draw(); }
-        else if (k === "steer") { try { localStorage.setItem("zephyr-kormany", ls("zephyr-kormany", "bot") === "kerek" ? "bot" : "kerek"); } catch (e) {} draw(); } } });
-    const mount = () => { draw(); document.body.appendChild(hub); }; if (document.body) mount(); else document.addEventListener("DOMContentLoaded", mount);
-  })();
+  /* 2026-12-16 (tulajdonos): a VR szemüveges játékok (VR Zephyr Games) lekerültek a weboldalról – a játékoldal kódja törölve. */
 
   /* ---------- Szerkesztő ---------- */
   const flatLabel = (t) => String(t).replace(/\n/g, " ");
@@ -17120,7 +16995,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]); } catch (e) {}
     try {
       await Promise.race([buildScene(), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 12000))]);
-      if (window.ZEPHYR_GAMES) { try { sky.setAttribute("color", "#0a1c34"); } catch (e) {} try { animateFade(0, 350); } catch (e) {} } else await go(firstId, true);   /* 2026-11-15 este: a játékoldalon nincs panoráma-betöltés, ezért a sötét áttűnő gömb (fade) eddig a kamerán maradt – a 3D-kép 2D-ben teljesen sötét volt */   /* VR Zephyr Games: nincs séta-panoráma */
+      await go(firstId, true);
       wireEdit3D();
       try { initCube3D(); } catch (e) {}
     } catch (e) { switchToFlat(firstId); try { initCube3D(); } catch (e2) {} return; }
@@ -17341,14 +17216,14 @@ html.zi-rtl body { text-align: start; }`;
     book.innerHTML = `<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Foglalás</span>`;
     book.addEventListener("click", () => { const b = $("btnBook"); if (b) b.click(); });
     $("zxRight").insertBefore(book, $("zxRight").firstChild);
-    /* 2026-11-14 22:48 (tulajdonos): a fejlécben VR szemüveg ábra „VR szemüveg” felirattal – a belső VR menübe visz
-       (Quest böngészőben azonnal VR módba lép, ahol a VR menü nyílik; máshol a VR játékok – köztük a Balaton Sailing VR – választója nyílik) */
+    /* 2026-12-16 (tulajdonos: „a felső menüben van neki saját gomb, csak eddig nem azt indította, amit kellett”): a fejléc gombja a STÉGJÁTÉKOK
+       választóját nyitja (nyerőautomata, kacsaetetés, mentőöv-dobás, regatta, mahjong, sakk). A séta VR-nézete a Menüben marad (VR szemüvegben). */
     const vrh = document.createElement("button"); vrh.type = "button"; vrh.id = "zxVR"; vrh.className = "zx-btn zx-vr";
-    vrh.innerHTML = `<svg viewBox="0 0 48 30" aria-hidden="true"><path d="M6 4h36a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H31l-4-6h-6l-4 6H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/><circle cx="14" cy="15" r="4.2" fill="currentColor"/><circle cx="34" cy="15" r="4.2" fill="currentColor"/></svg><span class="zx-t">VR szemüveg</span>`;
-    vrh.title = "VR szemüveg – a belső VR menü (Meta Quest)"; vrh.setAttribute("aria-label", "VR szemüveg – belső VR menü");
-    vrh.addEventListener("click", (ev) => { ev.stopPropagation(); const v = $("btnVR"), w = $("btnWorld"); if (v) v.click(); else if (w) w.click(); });
+    vrh.innerHTML = `<svg viewBox="0 0 48 30" aria-hidden="true"><path d="M24 2v22M24 3l13 19H24M24 7 12 22h12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M4 25c5 3 10 3 15 0s10-3 15 0 8 3 11 1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span class="zx-t">Stégjátékok</span>`;
+    vrh.title = "Stégjátékok: nyerőautomata, kacsaetetés, mentőöv-dobás, regatta, mahjong, sakk"; vrh.setAttribute("aria-label", "Stégjátékok");
+    vrh.addEventListener("click", (ev) => { ev.stopPropagation(); if (window.zStegJatek) window.zStegJatek(); });
     $("zxRight").insertBefore(vrh, book.nextSibling);
-    try { if (window.ZI18N && ZI18N.lang !== "hu") vrh.querySelector(".zx-t").textContent = ZI18N.t("VR szemüveg"); } catch (e) {}
+    try { if (window.ZI18N && ZI18N.lang !== "hu") vrh.querySelector(".zx-t").textContent = ZI18N.t("Stégjátékok"); } catch (e) {}
     const pb = $("zxPlacesBtn"); const setP = (on) => { document.body.classList.toggle("zx-places", on); pb.setAttribute("aria-expanded", on ? "true" : "false"); try { localStorage.setItem("zephyr-zx-places", on ? "1" : "0"); } catch (e) {} };
     pb.addEventListener("click", () => setP(!document.body.classList.contains("zx-places")));
     let pref = null; try { pref = localStorage.getItem("zephyr-zx-places"); } catch (e) {}
