@@ -33,6 +33,24 @@
 @font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:800;src:url(fonts/manrope-latin-800-normal.woff2) format('woff2');unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
 @font-face{font-family:'Saira Semi Condensed';font-style:normal;font-display:swap;font-weight:900;src:url(fonts/saira-semi-condensed-latin-ext-900-normal.woff2) format('woff2');unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
 @font-face{font-family:'Saira Semi Condensed';font-style:normal;font-display:swap;font-weight:900;src:url(fonts/saira-semi-condensed-latin-900-normal.woff2) format('woff2');unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+
+/* saját látnivaló-oldal */
+html.sgp-lock { overflow: hidden; }
+#sgp { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 18px; }
+#sgp[hidden] { display: none; }
+.sgp-back { position: absolute; inset: 0; background: rgba(7,29,56,.72); }
+.sgp-box { position: relative; width: min(860px, 100%); max-height: 100%; overflow: auto; background: #fff; border-radius: 6px 6px 22px 22px; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+.sgp-x { position: absolute; top: 10px; right: 12px; z-index: 2; width: 42px; height: 42px; border: 0; border-radius: 50%; background: rgba(7,29,56,.82); color: #fff; font: 400 28px/1 var(--body); cursor: pointer; }
+.sgp-img { position: relative; aspect-ratio: 407 / 230; max-height: 320px; background: #0b2f5e; overflow: hidden; }
+.sgp-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sgp-txt { padding: 22px 26px 26px; display: grid; gap: 12px; }
+.sgp-txt h2 { margin: 0; font: 900 34px/1 var(--display); text-transform: uppercase; color: var(--sea); }
+.sgp-txt p { margin: 0; font-size: 17px; line-height: 1.55; color: var(--ink-2); }
+.sgp-map { width: 100%; height: 280px; border: 0; border-radius: 10px; background: #e8eef2; margin-top: 4px; }
+.sgp-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.sgp-b { display: inline-block; padding: 13px 18px; border-radius: 10px; background: var(--red); color: #fff; font: 800 15px/1 var(--body); text-decoration: none; }
+.sgp-b2 { background: var(--sea); }
+@media (max-width: 640px) { #sgp { padding: 0; } .sgp-box { border-radius: 0; height: 100%; } .sgp-txt h2 { font-size: 28px; } .sgp-map { height: 240px; } }
 </style>
 <style>
 /* Layout: hajónapló-szerű, egymás alatti „fedélzetek” – sötét tengerkék és vitorlavászon sávok váltják egymást, köztük hajókötél-elválasztók.
@@ -438,6 +456,7 @@ html.intro-on body { overflow: hidden; }
 @keyframes lkIce { 50% { border-color: #e2483d; box-shadow: 0 0 0 4px rgba(226,72,61,.15); } }
 .lk-ice > * { grid-column: 2; }
 @media (prefers-reduced-motion: reduce) { .sos .s112, .storm.sl2, .storm-rate i, .lk h3::before, .lk-ice { animation: none !important; } }
+.fc > h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .fc { border-radius: 18px; background: #fff; box-shadow: 0 2px 0 var(--line), 0 10px 26px rgba(20,32,42,.07); padding: 18px 20px; display: grid; gap: 12px; min-width: 0; }
 .fc h3 { font: 900 24px/1 var(--display); text-transform: uppercase; color: var(--sea); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
 .fc h3 small { font: 600 12.5px/1 var(--body); color: var(--ink-2); text-transform: none; }
@@ -785,7 +804,8 @@ body { background-image: var(--grain); }
 .storm { background-image: radial-gradient(400px 200px at 100% 0%, rgba(42,134,173,.25), transparent 70%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
 .hc { transition: transform .25s, box-shadow .25s; } .hc:hover { transform: translateY(-3px); box-shadow: 0 2px 0 var(--line), 0 16px 32px rgba(20,32,42,.1); }
 .vest svg { animation: icoRock 4.5s ease-in-out infinite; }
-.rules, .fc { background-image: linear-gradient(180deg, #fff, #fffdf8); }
+.rules { background-image: linear-gradient(180deg, #fff, #fffdf8); }
+.fc { background: transparent !important; box-shadow: none !important; padding: 0 !important; }
 
 /* lábléc: hullámos felső perem, rézszegélyű SZÉP-jelvények */
 .foot { position: relative; background-image: radial-gradient(800px 300px at 10% 0%, rgba(42,134,173,.18), transparent 70%); }
@@ -1403,11 +1423,12 @@ html.logo-anim.la-sink .hero-cta .btn .buoy-wet { animation: none; opacity: 0; }
 .sbg-bizt .sbg-buoys > i:nth-child(5) { --x: 74%; --ar: 270 / 338; --img: url("img/hatter/bizt-boja-5.webp"); --dl: -1.7s; }
 /* 2026-12-10 (Balázs): a csónak a kőmóló ELŐTT, a nyílt vízen halad (vízvonala a móló alja alatt, közelebb → kicsit nagyobb) */
 .sbg-bizt .sbg-rescue { top: calc(var(--fh) * .612); height: calc(var(--fh) * .078); }
-.sbg-bizt .sbg-rescue > i { right: auto; width: calc(var(--fh) * .078 * 3.208); background: url("img/hatter/bizt-mentocsonak.webp") center / 100% 100% no-repeat; animation: sbgRescue 64s linear infinite; animation-delay: -20s; }
+.sbg-bizt .sbg-rescue > i { right: auto; width: calc(var(--fh) * .078 * 3.208); background: url("img/hatter/bizt-mentocsonak.webp") center / 100% 100% no-repeat; animation: sbgRescue 56s linear infinite; animation-delay: -14s; transform-origin: 50% 100%; }
 .sbg-bizt .sbg-rescue > i::after { content: ""; position: absolute; left: 66.1%; top: 20.3%; width: 26%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(120,170,255,.95) 0 10%, rgba(60,120,255,.35) 30%, transparent 65%); animation: sbgBeacon .9s steps(1, end) infinite; }
 /* 2026-12-10 (Balázs, 2. szólás): a mentőcsónak csak a nyílt kék vízen jár – a kőmóló (a kép 71%-ától) előtt elhalványul és újraindul */
-@keyframes sbgRescueM { 0% { transform: translateX(-45vw); opacity: 0; } 8% { opacity: 1; } 84% { opacity: 1; } 100% { transform: translateX(14vw); opacity: 0; } }
-@keyframes sbgRescue { 0% { transform: translateX(-30vw); opacity: 0; } 7% { opacity: 1; } 86% { opacity: 1; } 100% { transform: translateX(46vw); opacity: 0; } }
+@keyframes sbgRescueM { 0% { transform: translateX(62vw) scale(-1, 1); opacity: 0; } 8% { opacity: 1; } 55% { opacity: 1; } 100% { transform: translateX(-4vw) translateY(calc(var(--fh) * -.052)) scale(-.1, .1); opacity: 0; } }
+@keyframes sbgRescue { 0% { transform: translateX(68vw) scale(-1, 1); opacity: 0; } 8% { opacity: 1; } 55% { opacity: 1; } 100% { transform: translateX(6vw) translateY(calc(var(--fh) * -.052)) scale(-.1, .1); opacity: 0; } }
+/* 2026-12-16 (Balázs, 3. szólás): a mentőcsónak jobbról, az öbölből indul, balra, a messzi távolba halad: kisebb lesz, felfelé tart a látóhatár felé és eltűnik */
 /* a szekció teljes hossza: ChatGPT-akvarell víz alatti nézet (felszín → világos víz → homokos meder horgonnyal), úszó halak, felszálló buborékok */
 .sbg-deep { position: absolute; left: 0; right: 0; top: calc(var(--fh) * .66); bottom: 0; container-type: size; }
 .sbg-deep > i { position: absolute; left: 0; right: 0; }
@@ -2137,6 +2158,231 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
 :root[data-vwide][data-device="phone"] .zfb .zfb-card { zoom: var(--vk, 1); width: calc(100vw / var(--vk, 1)); max-height: calc(100dvh / var(--vk, 1)); border-radius: 0; }
 
 </style>
+<style>
+/* ===== Haltetem bejelentese szakasz (Zamardi Felsoert Egyesulet) ===== */
+.zfc, .zfj, .zfh { --zg: #3d8b37; --zg2: #1e5a32; --zb: #1b6fb5; --zt: #1a9a95; --zy: #f2b41b; --zc: #fbf8ef; --zink: #1d2b24; --zink2: #4a5a52; }
+.zfc .wrap, .zfj .wrap, .zfh .wrap, .zfh .zfh-in { position: relative; z-index: 1; }
+.zfc-cimke { display: inline-flex; align-items: center; gap: 10px; font: 800 13px/1 "Segoe UI", system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--zg2); }
+.zfc-cimke::before { content: ""; width: 34px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--zg), var(--zy)); }
+.zfc-cim { font: 800 clamp(34px, 4.6vw, 62px)/1.04 Georgia, "Times New Roman", serif; color: var(--zg2); margin: 14px 0 18px; letter-spacing: -.01em; text-transform: none; }
+.zfc-cim em { font-style: italic; color: var(--zb); background: linear-gradient(transparent 68%, rgba(242,180,27,.45) 68%, rgba(242,180,27,.45) 92%, transparent 92%); padding: 0 .08em; }
+.zfc-btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 26px; border-radius: 999px; font: 800 16px/1 "Segoe UI", system-ui, sans-serif; text-decoration: none; transition: transform .2s, box-shadow .2s, background .2s; }
+.zfc-btn span { transition: transform .2s; }
+.zfc-btn:hover span { transform: translateX(4px); }
+.zfc-btn-fo { background: linear-gradient(135deg, var(--zg) 0%, var(--zg2) 100%); color: #fff; box-shadow: 0 12px 28px rgba(30,90,50,.32), inset 0 -3px 0 rgba(0,0,0,.12); }
+.zfc-btn-fo:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(30,90,50,.4); }
+.zfc-btn-ki { background: #fff; color: var(--zb); border: 2px solid rgba(27,111,181,.28); }
+.zfc-btn-ki:hover { border-color: var(--zb); transform: translateY(-2px); }
+.zfc-btn-nagy { padding: 19px 34px; font-size: 18px; }
+.zfc-alcim { font: 800 clamp(26px, 2.6vw, 36px)/1.15 Georgia, serif; color: var(--zg2); margin: 0 0 16px; text-transform: none; letter-spacing: 0; }
+.zfc-fokusz > .zfc-alcim { text-align: center; }
+.zfc-zaro .zfc-btn-fo { background: var(--zy); color: var(--zg2); box-shadow: 0 14px 30px rgba(0,0,0,.25); }
+@media (max-width: 560px){.zfc-btn { width: 100%; justify-content: center; }}
+.zfh { background: linear-gradient(180deg, #eaf4f3 0%, #f6faf2 100%); position: relative; overflow: hidden; }
+.zfh::before { content: ""; position: absolute; width: 700px; height: 700px; left: -300px; top: 30%; border-radius: 50%; background: radial-gradient(closest-side, rgba(27,111,181,.10), transparent 70%); pointer-events: none; }
+.zfh-nyito { position: relative; border-radius: 30px; overflow: hidden; min-height: clamp(420px, 42vw, 560px); display: grid; align-items: end; box-shadow: 0 26px 56px rgba(20,60,60,.24); isolation: isolate; }
+.zfh-nyito > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; z-index: -2; }
+.zfh-nyito::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(12,48,40,.88) 0%, rgba(12,48,40,.62) 38%, rgba(12,48,40,0) 64%), linear-gradient(0deg, rgba(12,48,40,.35), transparent 40%); }
+.zfh-nyito-szoveg { padding: clamp(26px, 4vw, 56px); max-width: 560px; color: #fff; }
+.zfh-nyito-szoveg .zfc-cim { color: #fff; margin: 12px 0 14px; }
+.zfh-nyito-szoveg .zfc-cim em { color: #fff; background: linear-gradient(transparent 68%, rgba(242,180,27,.75) 68%, rgba(242,180,27,.75) 92%, transparent 92%); }
+.zfh-nyito-szoveg p { font-size: clamp(16.5px, 1.3vw, 18.5px); line-height: 1.65; margin: 0 0 22px; color: rgba(255,255,255,.94); }
+.zfh-cimke-vil { color: #fff; }
+.zfh-cimke-vil::before { background: var(--zy); }
+.zfh-nyito .zfc-btn-fo { background: var(--zy); color: var(--zg2); }
+.zfh-kozep { text-align: center; margin: clamp(48px, 6vw, 76px) 0 26px; }
+.zfh-lepesek { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.zfh-l { background: #fff; border-radius: 22px; overflow: hidden; box-shadow: 0 14px 30px rgba(20,60,60,.10); display: flex; flex-direction: column; transition: transform .25s; }
+.zfh-l:hover { transform: translateY(-4px); }
+.zfh-l figure { position: relative; margin: 0; aspect-ratio: 4/3; }
+.zfh-l figure img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.zfh-l figure i { z-index: 2; position: absolute; left: 14px; bottom: -22px; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font: italic 800 22px/1 Georgia, serif; color: #fff; background: linear-gradient(135deg, var(--zt), var(--zb)); border: 4px solid #fff; box-shadow: 0 6px 14px rgba(27,111,181,.3); }
+.zfh-l:nth-child(4) figure i { background: linear-gradient(135deg, var(--zg), var(--zg2)); }
+.zfh-l h4 { margin: 32px 20px 8px; font: 800 18.5px/1.25 "Segoe UI", system-ui, sans-serif; color: var(--zink); }
+.zfh-l p { margin: 0 20px 22px; color: var(--zink2); font-size: 15.5px; line-height: 1.6; }
+.zfh-kartyak { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 18px; margin-top: clamp(36px, 4vw, 54px); }
+.zfh-k { position: relative; display: grid; gap: 6px; align-content: start; background: #fff; border-radius: 22px; padding: 24px 24px 22px; border: 2px solid rgba(27,111,181,.14); box-shadow: 0 10px 24px rgba(20,60,60,.06); }
+.zfh-ik { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: rgba(26,154,149,.12); margin-bottom: 8px; }
+.zfh-ik svg { width: 24px; height: 24px; fill: var(--zt); }
+.zfh-k-cim { font: 800 12.5px/1.35 "Segoe UI", system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--zt); }
+.zfh-k-nev { font-size: 16px; color: var(--zink); }
+.zfh-tel { font: 800 clamp(26px, 2.4vw, 34px)/1.1 "Segoe UI", system-ui, sans-serif; color: var(--zb); text-decoration: none; white-space: nowrap; margin-top: 4px; }
+.zfh-mail { font-weight: 700; color: var(--zg2); word-break: break-all; }
+.zfh-k small { color: var(--zink2); font-size: 14px; line-height: 1.5; }
+.zfh-k-fo { background: linear-gradient(135deg, var(--zb), var(--zt)); border: 0; box-shadow: 0 18px 36px rgba(27,111,181,.28); }
+.zfh-k-fo, .zfh-k-fo .zfh-k-nev, .zfh-k-fo small, .zfh-k-fo .zfh-tel, .zfh-k-fo .zfh-mail { color: #fff; }
+.zfh-k-fo .zfh-k-cim { color: var(--zy); }
+.zfh-k-fo .zfh-ik { background: rgba(255,255,255,.18); }
+.zfh-k-fo .zfh-ik svg { fill: #fff; }
+.zfh-k-veszely { border-color: rgba(192,57,43,.30); }
+.zfh-k-veszely .zfh-k-cim, .zfh-k-veszely .zfh-tel { color: #c0392b; }
+.zfh-k-veszely .zfh-ik { background: rgba(192,57,43,.10); }
+.zfh-k-veszely .zfh-ik svg { fill: #c0392b; }
+.zfh-tudni { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; margin-top: 18px; }
+.zfh-tudni > div { background: rgba(255,255,255,.75); border-radius: 22px; padding: 26px 28px; border-left: 6px solid var(--zg); }
+.zfh-tudni > div:last-child { border-left-color: var(--zy); }
+.zfh-tudni .zfc-alcim { font-size: 22px; margin-bottom: 8px; }
+.zfh-tudni p { margin: 0; color: var(--zink); font-size: 16px; line-height: 1.65; }
+@media (max-width: 1000px){.zfh-lepesek { grid-template-columns: repeat(2, 1fr); }
+.zfh-kartyak { grid-template-columns: 1fr; }
+.zfh-tudni { grid-template-columns: 1fr; }}
+@media (max-width: 700px){.zfh-nyito { min-height: 560px; }
+.zfh-nyito::after { background: linear-gradient(0deg, rgba(12,48,40,.92) 0%, rgba(12,48,40,.7) 48%, rgba(12,48,40,0) 75%); }
+.zfh-nyito > img { object-position: 30% 30%; }}
+@media (max-width: 520px){.zfh-lepesek { grid-template-columns: 1fr; }}
+@media (max-width: 560px){.zfc-cimke { font-size: 11.5px; }}
+.zfp-cta .zfc-btn-fo { background: var(--zy); color: #1e5a32; }
+.zfp-cta .zfc-btn-ki { background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.55); }
+.zfp-cta .zfc-btn { padding: 13px 20px; font-size: 15px; }
+@media (max-width: 640px){.zfp-cta .zfc-btn { flex: 1 1 100%; justify-content: center; }}
+.zff-nyito-sz .zfc-cim { color: #fff; margin: 12px 0 14px; }
+.zff-nyito-sz .zfc-cim em { color: #fff; background: linear-gradient(transparent 68%, rgba(242,180,27,.8) 68%, rgba(242,180,27,.8) 92%, transparent 92%); }
+.zff-nyito .zfc-btn-fo { background: var(--zy); color: var(--zg2); }
+.zff-nyitott-fej .zfc-alcim { color: #fff; margin: 0; }
+.zff-k .zfc-btn { padding: 12px 18px; font-size: 15px; }
+.zff-ures .zfc-btn-ki { background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.6); padding: 11px 18px; font-size: 15px; }
+.zf-ikon { display: block; width: 64px; height: 64px; border-radius: 18px; flex: none; filter: drop-shadow(0 6px 12px rgba(20,60,45,.14)); }
+.zfh-ik-kep { background: none !important; width: 56px !important; height: 56px !important; }
+.zfh-ik-kep .zf-ikon { width: 56px; height: 56px; }
+.zfh-k-fo .zfh-ik-kep .zf-ikon { filter: drop-shadow(0 6px 12px rgba(0,0,0,.25)); }
+.lk-uj .zf-ikon { width: 56px; height: 56px; grid-row: span 2; }
+.zfj-banner .zfc-cimke { color: #ffe08a; }
+.zfj-banner .zfc-cim { color: #fff; margin: 12px 0 20px; }
+.zfj-banner .zfc-cim em { color: #fff; background: linear-gradient(transparent 68%, rgba(242,180,27,.8) 68%, rgba(242,180,27,.8) 92%, transparent 92%); }
+/* vendegoldal: a szakasz a Balaton-szekcio belsejeben van */
+#vizpart.zfh { padding-block: 60px; margin-block: 28px; }
+#vizpart .zfh-in { padding-inline: 24px; }
+
+/* ===== Időjárás Zamárdiban 3.0 – letisztult, iPhone-időjárás jellegű kártya (2026-12-16) ===== */
+.wz { position: relative; border-radius: 28px; overflow: hidden; color: #fff; isolation: isolate; box-shadow: 0 14px 38px rgba(10,30,60,.28); font-family: var(--body); }
+.wz-scene { position: absolute; inset: 0; z-index: 0; overflow: hidden; container-type: size; pointer-events: none; }
+.wz-scene > * { position: absolute; display: block; }
+.wz-sky { inset: 0; }
+.wz-sky.k-clear { background: linear-gradient(180deg, #2c83e6 0%, #5fb0f3 48%, #b4def9 100%); }
+.wz-sky.k-partly { background: linear-gradient(180deg, #3a8de0 0%, #74b8ee 52%, #bfe1f7 100%); }
+.wz-sky.k-cloud { background: linear-gradient(180deg, #5f7b97 0%, #8ea6bd 52%, #bccbd8 100%); }
+.wz-sky.k-fog { background: linear-gradient(180deg, #8d9eab 0%, #b5c2cb 55%, #dbe3e8 100%); }
+.wz-sky.k-drizzle, .wz-sky.k-rain { background: linear-gradient(180deg, #34475c 0%, #536b82 52%, #7f96a8 100%); }
+.wz-sky.k-snow { background: linear-gradient(180deg, #62809c 0%, #97b0c6 52%, #d3e0eb 100%); }
+.wz-sky.k-storm { background: linear-gradient(180deg, #171f2f 0%, #36445a 52%, #5b6b80 100%); }
+.wz-dusk .wz-sky { filter: saturate(.85) brightness(.82); }
+.wz-dusk .wz-scene::after { content: ""; inset: 0; z-index: 2; background: radial-gradient(120% 70% at 18% 108%, rgba(255,128,48,.75), rgba(255,92,120,.35) 45%, transparent 70%), linear-gradient(180deg, rgba(70,40,120,.38), transparent 55%); }
+.wz-night .wz-sky { filter: brightness(.3) saturate(.8) hue-rotate(8deg); }
+.wz-night .wz-sky.k-clear, .wz-night .wz-sky.k-partly { filter: none; background: linear-gradient(180deg, #040a22 0%, #0c1c47 55%, #1d3d76 100%); }
+.wz-night .wz-scene::after { content: ""; inset: 0; z-index: 2; background: rgba(4,8,30,.18); }
+.wz-win .wz-sky { filter: saturate(.8) brightness(1.03); }
+.wz-aut .wz-sky { filter: saturate(.95) hue-rotate(-6deg); }
+/* nap, hold, csillagok */
+.wz-sun { right: 8%; top: 7%; width: 150px; height: 150px; border-radius: 50%; z-index: 1; background: radial-gradient(circle at 40% 38%, #ffffff 0 14%, #fff3a8 34%, #ffd23f 66%, #ffab12 100%); box-shadow: 0 0 0 18px rgba(255,240,170,.20), 0 0 0 44px rgba(255,236,150,.11), 0 0 0 84px rgba(255,230,140,.06), 0 0 140px 70px rgba(255,214,90,.55); animation: wzGlow 7s ease-in-out infinite; }
+.wz-sun::before { content: ""; position: absolute; inset: -150px; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(255,247,190,.32) 0 2deg, transparent 2deg 15deg); -webkit-mask: radial-gradient(circle, transparent 0 22%, #000 30%, transparent 68%); mask: radial-gradient(circle, transparent 0 22%, #000 30%, transparent 68%); animation: wzSpin 140s linear infinite; }
+@keyframes wzSpin { to { transform: rotate(360deg); } }
+.wz-dusk .wz-sun { top: auto; bottom: 14%; background: radial-gradient(circle at 42% 40%, #fff6d0 0 15%, #ffbe5a 50%, #ff7a2d 100%); box-shadow: 0 0 0 26px rgba(255,170,90,.18), 0 0 120px 60px rgba(255,120,50,.55); }
+.wz-moon { z-index: 3; right: 10%; top: 9%; width: 108px; height: 108px; border-radius: 50%; background: radial-gradient(circle at 35% 32%, #fffef2, #ece7cc 58%, #c3bd9a); box-shadow: 0 0 0 20px rgba(220,230,255,.07), 0 0 90px 24px rgba(200,215,255,.4); }
+.wz-moon::before { content: ""; position: absolute; width: 24px; height: 24px; left: 56%; top: 56%; border-radius: 50%; background: rgba(160,155,125,.35); box-shadow: -30px -26px 0 -6px rgba(160,155,125,.3), 6px -34px 0 -8px rgba(160,155,125,.25); }
+.wz-st { z-index: 3; width: 3px; height: 3px; border-radius: 50%; background: #fff; left: var(--x); top: var(--y); box-shadow: 0 0 6px 1px rgba(255,255,255,.8); animation: wzTw var(--d) ease-in-out infinite; animation-delay: var(--dl); }
+/* felhők: puha, elmosott, egymásra rétegzett */
+.wz-cl { z-index: 1; left: 0; top: var(--t); width: calc(330px * var(--s)); height: auto; aspect-ratio: 320 / 130; opacity: var(--o); filter: drop-shadow(0 16px 16px rgba(20,40,70,.2)); transform: translateX(-130%); animation: wzDrift var(--d) linear infinite; animation-delay: var(--dl); overflow: visible; }
+.wz-dr { z-index: 1; top: 0; left: var(--x); width: 2px; height: var(--h); border-radius: 2px; background: linear-gradient(rgba(220,236,255,0), rgba(225,240,255,.85)); transform: translate(0, -30cqh) rotate(14deg); animation: wzRain var(--d) linear infinite; animation-delay: var(--dl); }
+.wz-fl { z-index: 1; top: 0; left: var(--x); width: var(--z); height: var(--z); border-radius: 50%; background: radial-gradient(circle, #fff 0 55%, rgba(255,255,255,.4) 100%); opacity: var(--op); filter: blur(var(--bl)); transform: translateY(-12cqh); animation: wzSnow var(--d) linear infinite, wzSway var(--sw) ease-in-out infinite alternate; animation-delay: var(--dl), var(--dl); }
+.wz-fg { z-index: 1; left: -25%; width: 150%; height: 36%; top: var(--t); background: radial-gradient(ellipse at center, rgba(255,255,255,.75), transparent 70%); filter: blur(18px); animation: wzFog var(--d) ease-in-out infinite alternate; animation-delay: var(--dl); }
+.wz-flash { inset: 0; z-index: 2; background: #fff; opacity: 0; animation: wzFlash 7s linear infinite; }
+.wz-bolt { z-index: 2; right: 24%; top: 4%; width: 70px; height: 150px; opacity: 0; background: #fff8bf; clip-path: polygon(58% 0, 12% 56%, 44% 56%, 26% 100%, 90% 36%, 56% 36%, 78% 0); filter: drop-shadow(0 0 18px #fff5a0); animation: wzFlash 7s linear infinite; }
+@keyframes wzGlow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes wzTw { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+@keyframes wzDrift { from { transform: translateX(-130%); } to { transform: translateX(100cqw); } }
+@keyframes wzRain { to { transform: translate(-34cqh, 135cqh) rotate(14deg); } }
+@keyframes wzSnow { to { transform: translateY(112cqh); } }
+@keyframes wzSway { from { translate: -20px 0; } to { translate: 20px 0; } }
+@keyframes wzFog { from { transform: translateX(-8%); } to { transform: translateX(8%); } }
+@keyframes wzFlash { 0%, 90%, 100% { opacity: 0; } 91% { opacity: .85; } 92.5% { opacity: .1; } 94% { opacity: .7; } 96.5% { opacity: 0; } }
+/* tartalom */
+.wz-in { position: relative; z-index: 4; padding: 26px 26px 22px; display: grid; gap: 22px; }
+.wz-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; text-shadow: 0 2px 10px rgba(0,20,50,.4); }
+.wz-place { font: 900 26px/1 var(--display); letter-spacing: .05em; text-transform: uppercase; }
+.wz-upd { font: 600 15px/1 var(--body); color: rgba(255,255,255,.88); }
+.wz-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; justify-items: center; gap: 10px; text-align: center; text-shadow: 0 2px 14px rgba(0,20,50,.35); }
+.wz-mid { display: grid; gap: 4px; justify-items: center; }
+.wz-feel { font: 600 19px/1 var(--body); color: rgba(255,255,255,.92); }
+.wz-feel b { font-weight: 800; font-size: 22px; }
+.wz-g { display: grid; justify-items: center; gap: 4px; filter: drop-shadow(0 12px 18px rgba(0,10,30,.4)); }
+.wz-g .lk-tq, .wz-g.fc-air .lk-tq { width: 220px; max-width: 100%; }
+.wz-g svg.lk-wd { width: 220px !important; height: 220px !important; max-width: 100% !important; } .wz-g .lk-wd-x { width: 220px; max-width: 100%; aspect-ratio: 1; display: block; }
+.wz-gl { display: grid; gap: 2px; justify-items: center; text-shadow: 0 2px 10px rgba(0,20,50,.55); }
+.wz-gl b { font: 800 22px/1.1 var(--body); font-variant-numeric: tabular-nums; }
+.wz-gl small { font: 600 15px/1.1 var(--body); color: rgba(255,255,255,.88); }
+.wz-d small { display: block; margin-top: 5px; font: 600 15px/1.1 var(--body); color: rgba(255,255,255,.82); text-transform: none; }
+.wz-w .wz-w1 { font-weight: 800; }
+.wz-w .w1 { color: #ffd54a; } .wz-w .w2 { color: #ff9d8e; }
+.wz-place { font: 700 20px/1 var(--body); letter-spacing: .04em; }
+.wz-temp { font: 200 clamp(92px, 12vw, 138px)/.95 var(--body); letter-spacing: -.03em; font-variant-numeric: tabular-nums; margin-left: .12em; }
+.wz-cond { font: 600 clamp(24px, 3vw, 30px)/1.15 var(--body); text-transform: capitalize; }
+.wz-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; margin-top: 16px; text-shadow: none; }
+.wz-chip { background: rgba(10,25,50,.30); border: 1px solid rgba(255,255,255,.22); border-radius: 20px; padding: 12px 10px 13px; backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); display: grid; gap: 4px; }
+.wz-chip small { font: 700 14px/1 var(--body); letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.82); }
+.wz-chip b { font: 800 clamp(22px, 2.6vw, 28px)/1.05 var(--body); font-variant-numeric: tabular-nums; }
+.wz-chip span { font: 600 16px/1.1 var(--body); color: rgba(255,255,255,.88); }
+.wz-chip.w1 b { color: #ffd54a; }
+.wz-chip.w2 b { color: #ff9d8e; }
+.wz-list { background: rgba(10,25,50,.30); border: 1px solid rgba(255,255,255,.22); border-radius: 24px; backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); overflow: hidden; }
+.wz-list h4 { margin: 0; padding: 14px 20px 10px; font: 700 14px/1 var(--body); letter-spacing: .07em; text-transform: uppercase; color: rgba(255,255,255,.82); }
+.wz-row { display: grid; grid-template-columns: 124px 56px minmax(130px, 1fr) minmax(200px, auto); align-items: center; gap: 8px 16px; padding: 13px 20px; border-top: 1px solid rgba(255,255,255,.16); }
+.wz-d { font: 800 22px/1 var(--body); text-transform: capitalize; }
+.wz-ic { width: 52px; height: 52px; display: block; filter: drop-shadow(0 3px 5px rgba(0,20,50,.3)); }
+.wz-rng { display: grid; grid-template-columns: 42px 1fr 42px; align-items: center; gap: 10px; font: 700 22px/1 var(--body); font-variant-numeric: tabular-nums; }
+.wz-rng i { height: 8px; border-radius: 8px; background: rgba(255,255,255,.25); position: relative; }
+.wz-rng i b { position: absolute; top: 0; bottom: 0; left: var(--a); right: var(--b); border-radius: 8px; background: linear-gradient(90deg, #7fd6ff, #ffe27a 60%, #ff9f5a); }
+.wz-rng span:first-child { color: rgba(255,255,255,.78); text-align: right; }
+.wz-w { display: grid; gap: 4px; font: 700 18px/1.15 var(--body); font-variant-numeric: tabular-nums; }
+.wz-w small { font: 600 16px/1.1 var(--body); color: rgba(255,255,255,.86); }
+.wz-w .w1 { color: #ffd54a; }
+.wz-w .w2 { color: #ff9d8e; }
+.wz-note { padding: 0 4px; font-size: 14px; line-height: 1.5; color: rgba(255,255,255,.9); text-shadow: 0 1px 6px rgba(0,20,50,.5); }
+.wz-demo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; padding: 10px 12px; border-radius: 14px; background: #fff4d6; border: 1px dashed #d9a21b; font-size: 14.5px; font-weight: 700; color: #6b4a00; }
+.wz-demo button { font: 800 15px/1 var(--body); padding: 9px 13px; border-radius: 999px; border: 0; background: #fff; color: #14202a; box-shadow: 0 1px 0 rgba(0,0,0,.18); cursor: pointer; }
+.wz-demo button.on { background: #14202a; color: #fff; }
+@media (max-width: 640px) {
+  .wz-g .lk-tq, .wz-g.fc-air .lk-tq { width: 150px; max-width: 100%; } .wz-g svg.lk-wd { width: 150px !important; height: 150px !important; }
+  .wz-moon { width: 66px; height: 66px; right: 5%; top: 7%; } .wz-sun { width: 84px; height: 84px; right: 6%; top: 6%; }
+  .wz-temp { font-size: 96px; }
+  .wz-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .wz-g { width: 100%; min-width: 0; } .wz-mid { grid-column: 1 / -1; order: -1; }
+  .wz-in { padding: 20px 14px 16px; }
+  .wz-chips { gap: 8px; }
+  .wz-chip { padding: 10px 6px 11px; }
+  .wz-chip small { font-size: 12.5px; }
+  .wz-row { grid-template-columns: 52px minmax(0, 1fr); grid-template-areas: "ic d" "ic r" "w w"; padding: 12px 14px; }
+  .wz-d { grid-area: d; font-size: 21px; }
+  .wz-ic { grid-area: ic; width: 48px; height: 48px; }
+  .wz-rng { grid-area: r; grid-template-columns: 34px 1fr 34px; font-size: 20px; }
+  .wz-w { grid-area: w; text-align: left; grid-template-columns: 1fr; padding-top: 4px; }
+  .wz-sun { width: 110px; height: 110px; }
+}
+@media (prefers-reduced-motion: reduce) { .wz-scene * { animation: none !important; } .wz-cl { transform: translateX(calc(var(--p, 30) * 1cqw)); } .wz-dr, .wz-fl { top: calc(var(--p, 30) * 1%); transform: none; } }
+
+/* A Viharjelzés kártyában: szél-csempék és siófoki mért adatok ugyanabban a stílusban (2026-12-16) */
+.storm-wind { display: grid !important; justify-items: stretch !important; gap: 10px !important; border-top: 1px dashed rgba(255,255,255,.2) !important; }
+.storm-wind[hidden] { display: none !important; }
+.storm .fc-obs { background: none !important; border: 0 !important; border-top: 1px dashed rgba(255,255,255,.2) !important; border-radius: 0 !important; box-shadow: none !important; padding: 14px 0 0 !important; margin-top: 4px; }
+.storm .ob-grid { grid-template-columns: 1fr !important; }
+.storm .fc-obs .fc-obs-h, .storm .storm-wh { font: 900 20px/1 var(--display); letter-spacing: .06em; color: #fff; text-transform: uppercase; }
+.ob-wind svg path { stroke-linecap: round; }
+.ob-w1 b { color: #ffd54a !important; } .ob-w2 b { color: #ff9d8e !important; }
+.storm .ob-t b { font-size: 30px; }
+
+/* Siófoki mért adatok – önálló, díszes doboz */
+.fc-obs { border: 1px solid rgba(255,255,255,.2) !important; border-radius: 26px !important; background: radial-gradient(120% 140% at 0% 0%, #1d4f86 0%, #123a66 45%, #0a2444 100%) !important; padding: 18px 18px 14px !important; box-shadow: 0 14px 34px rgba(8,24,52,.32), inset 0 1px 0 rgba(255,255,255,.18) !important; color: #fff; gap: 14px !important; }
+.ob-head { display: flex; align-items: center; gap: 10px; }
+.ob-pin { width: 12px; height: 12px; border-radius: 50%; background: #35e08b; box-shadow: 0 0 0 5px rgba(53,224,139,.2), 0 0 14px #35e08b; }
+.fc-obs .fc-obs-h { font: 900 22px/1 var(--display); letter-spacing: .06em; color: #fff; text-transform: uppercase; }
+.ob-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.ob-t { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; padding: 14px 14px; border-radius: 20px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(6px); }
+.ob-t svg { width: 52px; height: 52px; filter: drop-shadow(0 3px 6px rgba(0,0,0,.35)); }
+.ob-t small { display: block; font: 600 15px/1.2 var(--body); color: rgba(255,255,255,.85); }
+.ob-t b { display: block; margin-top: 4px; font: 800 32px/1 var(--body); font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.35); }
+.ob-hot b { color: #ffd0a8; } .ob-cold b { color: #bfe8ff; }
+.fc-obs .lk-src, .fc-obs .lk-src * { color: rgba(255,255,255,.88) !important; font-size: 14px; }
+.fc-obs .lk-src a { text-decoration: underline; font-weight: 700; }
+
+</style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -2354,7 +2600,7 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow"><svg><use href="#i-cross"/></svg>Biztonság és segélykérés</span>
-      <h2>Biztonság <em>a vízen és a parton</em></h2>
+      <h2>Balaton: <em>biztonság és előrejelzés</em></h2>
       <p class="lead">Mentsd el a telefonodba ezeket a számokat. Indulás előtt ellenőrizd a viharjelzést és az időjárás-előrejelzést.</p>
     </div>
     <div class="sos">
@@ -2385,11 +2631,11 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
         <p id="stormTxt">A parti viharjelző lámpák sárga fénnyel villognak: percenként 45-öt első fokon, 90-et másodfokon.</p>
         <small>Hivatalos forrás: <a href="https://www.met.hu/idojaras/veszelyjelzes/tavi_viharjelzes/" target="_blank" rel="noopener">HungaroMet – tavi viharjelzés</a> · a szolgálat április 1. és október 31. között működik.</small>
         <div class="storm-wind" id="stormWind" hidden></div>
+        <div class="fc-obs" id="fcObs" hidden></div>
       </div>
       <div class="fc" id="fc">
         <h3>Időjárás Zamárdiban <small id="fcUpd"></small></h3>
         <div id="fcBody"><p style="margin:0;color:var(--ink-2)">Előrejelzés betöltése…</p></div>
-        <div class="fc-obs" id="fcObs" hidden></div>
       </div>
       <div class="lk" id="lk">
         <h3>A Balaton most</h3>
@@ -2422,6 +2668,64 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
       <small style="color:var(--ink-2)">Összefoglaló a hajózási szabályzat és a vízbiztonsági tájékoztatók alapján (Katasztrófavédelem, Vízirendészet). Kétség esetén mindig a helyszíni jelzéseket és a vízimentők utasításait kövesd.</small>
     </div>
     <div class="vest"><svg aria-hidden="true"><use href="#i-vest"/></svg><div><b>Mentőmellényt minden vendégünknek biztosítunk</b><p>A Zephyr Apartmanház vendégeinek vízi mentőmellényt biztosítunk. Kérésre a helyszínen segítünk a megfelelő méret kiválasztásában, és megmutatjuk a mentőmellény helyes használatát.</p></div></div>
+    <!-- ====== HALTETEM BEJELENTESE (atveve a Zamardi Felsoert Egyesulet oldalarol, valtoztatas nelkul) ====== -->
+<div class="zfh" id="vizpart">
+  <div class="zfh-in">
+    <div class="zfh-nyito">
+      <img src="img/vizpart/vizpart-nyito.jpg" alt="Kesztyűs férfi a stégen lefényképezi a nádas szélét, mellette egy nő telefonál" loading="lazy">
+      <div class="zfh-nyito-szoveg">
+        <span class="zfc-cimke zfh-cimke-vil">Tiszta vízpart · közös felelősség</span>
+        <h2 class="zfc-cim">Elpusztult halat <em>láttál a parton?</em></h2>
+        <p>A nádas szélén vagy a vízben előforduló haltetem kellemetlen látvány – de egy gyors bejelentéssel hamar eltűnik. Így teszünk együtt a tiszta, rendezett Balaton-partért.</p>
+        <a class="zfc-btn zfc-btn-fo" href="mailto:doghal@balatonihal.hu?subject=Haltetem%20bejelent%C3%A9se%20%E2%80%93%20Zam%C3%A1rdi">Bejelentem most <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <h3 class="zfc-alcim zfh-kozep">Mit tegyél? – négy egyszerű lépés</h3>
+    <div class="zfh-lepesek">
+      <article class="zfh-l"><figure><img src="img/vizpart/lepes-1.jpg" alt="" loading="lazy"><i>1</i></figure><h4>Óvatosan, kesztyűben</h4><p>Puszta kézzel ne nyúlj hozzá, a gyereket tartsd távol. Ne vidd haza, ne ásd el a parton, ne lökd vissza a vízbe.</p></article>
+      <article class="zfh-l"><figure><img src="img/vizpart/lepes-2.jpg" alt="" loading="lazy"><i>2</i></figure><h4>Fotó és pár adat</h4><p>Készíts képet, és jegyezd fel: pontos hely (utca, lejáró, stég), időpont, hány darab, nagyjából mekkora.</p></article>
+      <article class="zfh-l"><figure><img src="img/vizpart/lepes-3.jpg" alt="" loading="lazy"><i>3</i></figure><h4>Bejelentés</h4><p>Hívd vagy írd meg a Balatoni Halgazdálkodási Nonprofit Zrt.-nek – a fotót is küldd el e-mailben.</p></article>
+      <article class="zfh-l"><figure><img src="img/vizpart/lepes-4.jpg" alt="" loading="lazy"><i>4</i></figure><h4>Ők elszállítják</h4><p>A vízből a halgazdálkodó szakemberei gyűjtik be a tetemet. Ha a mi lejáróinknál láttad, szólj az egyesületnek is.</p></article>
+    </div>
+
+    <div class="zfh-kartyak">
+      <div class="zfh-k zfh-k-fo">
+        <span class="zfh-ik zfh-ik-kep" aria-hidden="true"><img class="zf-ikon" src="img/ikon/segelyhivo.webp" alt="" width="64" height="64" loading="lazy"><svg hidden viewBox="0 0 24 24"><path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.6a1 1 0 0 1-.25 1z"/></svg></span>
+        <span class="zfh-k-cim">Haltetem bejelentése</span>
+        <b class="zfh-k-nev">Balatoni Halgazdálkodási Nonprofit Zrt.</b>
+        <a class="zfh-tel" href="tel:+3684519640">+36 84 519 640</a>
+        <a class="zfh-mail" href="mailto:doghal@balatonihal.hu">doghal@balatonihal.hu</a>
+        <small>Telefon: hétköznap 8:00–15:30 (ebéd 12–13). E-mail bármikor, fotóval.</small>
+      </div>
+      <div class="zfh-k zfh-k-veszely">
+        <span class="zfh-ik zfh-ik-kep" aria-hidden="true"><img class="zf-ikon" src="img/ikon/biztonsag.webp" alt="" width="64" height="64" loading="lazy"><svg hidden viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2zm0 6 .9 7h-1.8L12 8zm0 9.2a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/></svg></span>
+        <span class="zfh-k-cim">Sok hal egyszerre, olajfolt, furcsa szín vagy szag?</span>
+        <b class="zfh-k-nev">Szennyezés gyanúja esetén azonnal:</b>
+        <a class="zfh-tel" href="tel:112">112</a>
+        <small>Utána jelezd a halgazdálkodónak is.</small>
+      </div>
+      <div class="zfh-k">
+        <span class="zfh-ik zfh-ik-kep" aria-hidden="true"><img class="zf-ikon" src="img/ikon/boritek.webp" alt="" width="64" height="64" loading="lazy"><svg hidden viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2z"/></svg></span>
+        <span class="zfh-k-cim">Orvhalászatot, szabálytalanságot látsz?</span>
+        <b class="zfh-k-nev">Halőri bejelentő SMS – névtelenül is</b>
+        <a class="zfh-tel" href="sms:+36303503333">06 30 350 3333</a>
+        <a class="zfh-mail" href="mailto:halorzes@balatonihal.hu">halorzes@balatonihal.hu</a>
+      </div>
+    </div>
+
+    <div class="zfh-tudni">
+      <div>
+        <h3 class="zfc-alcim">Mi történik a bejelentés után?</h3>
+        <p>A halőrök rendszeresen járják a partot, számolják és begyűjtik a tetemeket. Nagyobb elhullásnál a halgazdálkodó értesíti a vízügyet, a katasztrófavédelmet és az állategészségügyi hatóságot is. A társaság szerint a haltetemektől nem kell félni – a lakossági jelzéseket kifejezetten várják.</p>
+      </div>
+      <div>
+        <h3 class="zfc-alcim">Ha mégis hozzáértél</h3>
+        <p>Moss alaposan kezet szappannal.</p>
+      </div>
+    </div>
+  </div>
+</div>
     <div class="help" id="help"></div>
   </div>
 </section>
@@ -2545,25 +2849,34 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
 
   /* a képek a tulajdonos saját, ChatGPT-vel készült képei (2026-12-09) – szerzői felirat nem kell */
   const SIGHTS = [
-    { t: "Emlékhelyek és emlékművek", tag: "Történelem", img: "img/latnivalo/emlekhely.jpg", url: OLDSITE + "emlekhelyek-emlekmuvek/",
-      p: "A Szabadság téren kopjafa és emléktábla őrzi az 1848-as hősök emlékét. Mindkettőt 1998-ban, a szabadságharc 150. évfordulóján állították." },
-    { t: "Tájház", tag: "Néprajz", img: "img/latnivalo/tajhaz.jpg", url: OLDSITE + "tajhaz/",
-      p: "A Fő utca 83. szám alatt álló régi parasztház. Már az 1960-as évek elején felmerült, hogy a községi tanács megvásárolja, és megőrzi az utókornak." },
-    { t: "Kőhegyi kilátó", tag: "Kirándulás", img: "img/latnivalo/kohegyi-kilato.jpg", url: OLDSITE + "kohegyi-kilato/",
-      p: "Sétálj fel a Kőhegy tetejére, és nézd meg a panorámát! A Zamárditól délnyugatra emelkedő magaslat környéke szőlőtermő terület." },
-    { t: "Templom és kápolnák", tag: "Templomok", img: "img/latnivalo/templom-orgona.jpg", url: OLDSITE + "templom-es-kapolnak/",
-      p: "A ma is álló római katolikus plébániatemplom Vajda Sámuel apát nevéhez kötődik. Építése 1771-ben kezdődött." },
-    { t: "Balaton Szíve tér", tag: "Közösség", img: "img/latnivalo/balaton-szive-ter.jpg", url: OLDSITE + "balaton-szive-ter/",
-      p: "A tér neve a Balatoni Játszadalomra utal. A rendezvényen évente több száz ember alkot szívet a vízben, kézen fogva." },
-    { t: "Világháborúk Múzeuma", tag: "Múzeum", img: "img/latnivalo/vilaghaboruk-muzeuma.jpg", url: "https://www.tarrkamilitaria.hu", ext: 1,
+    { t: "Emlékhelyek és emlékművek", tag: "Történelem", img: "img/latnivalo/emlekhely.jpg", q: "Szabadság tér, Zamárdi",
+      p: "A Szabadság téren kopjafa és emléktábla őrzi az 1848-as hősök emlékét. Mindkettőt 1998-ban, a szabadságharc 150. évfordulóján állították.",
+      l: ["Zamárdi több emlékművel idézi meg a múltját. A Szabadság téren 1998-ban állítottak kopjafát az 1848-as nemzetőrök tiszteletére.", "A Fő utca és a Szélescsapás utca találkozásánál áll Szervátiusz Tibor honfoglalási emlékműve (1996). Nyári alkonyatkor a lenyugvó nap kiemeli a turul sziluettjét, mintha életre kelne.", "Az erdőben, a Tatárcsapás nevű nyiladék végén 1896 óta áll a Vaskereszt, a templomtól kb. 2 km-re."] },
+    { t: "Tájház", tag: "Néprajz", img: "img/latnivalo/tajhaz.jpg", q: "Tájház, Fő utca 83, Zamárdi",
+      p: "A Fő utca 83. szám alatt álló régi parasztház. Már az 1960-as évek elején felmerült, hogy a községi tanács megvásárolja, és megőrzi az utókornak.",
+      l: ["A Fő utca 83. szám alatti ház 1847-ben épült. Jellegzetes balatoni oszloptornácos parasztház, 80–100 centiméter vastag falakkal; minden helyisége a tornácról nyílik.", "Belül berendezett szobák, konyha és kemence mutatják, hogyan éltek itt a zamárdiak. 1977 óta látogatható."] },
+    { t: "Kőhegyi kilátó", tag: "Kirándulás", img: "img/latnivalo/kohegyi-kilato.jpg", q: "Kőhegyi kilátó, Zamárdi",
+      p: "Sétálj fel a Kőhegy tetejére, és nézd meg a panorámát! A Zamárditól délnyugatra emelkedő magaslat környéke szőlőtermő terület.",
+      l: ["A Kőhegy (219,8 m) szőlőkkel és romantikus pincékkel borított domb. A tetejéről Kenesétől Tihanyon át Badacsonyig belátni a Balatont.", "A kilátót 2000. szeptember 10-én, a millennium napján avatták a régi présház helyén. A hegyen már a kelták és a rómaiak is éltek."] },
+    { t: "Templom és kápolnák", tag: "Templomok", img: "img/latnivalo/templom-orgona.jpg", q: "Kisboldogasszony templom, Zamárdi",
+      p: "A ma is álló római katolikus plébániatemplom Vajda Sámuel apát nevéhez kötődik. Építése 1771-ben kezdődött.",
+      l: ["A barokk Kisboldogasszony plébániatemplom építése 1771-ben kezdődött, 1774-ben szentelték fel. 2010 óta francia barokk orgona szól benne, Közép-Európában ez az első ilyen.", "Az Üdülőhelyi kápolna 1929-ben, a Hősök kápolnája a Kálvária-dombon 1934-ben épült."] },
+    { t: "Balaton Szíve tér", tag: "Közösség", img: "img/latnivalo/balaton-szive-ter.jpg", q: "Balaton Szíve tér, Zamárdi",
+      p: "A tér neve a Balatoni Játszadalomra utal. A rendezvényen évente több száz ember alkot szívet a vízben, kézen fogva.",
+      l: ["A tér neve a Balatoni Játszadalomra utal: a rendezvényen évente több száz ember alkot szívet a vízben, kézen fogva.", "A vöröses kőből faragott szívszobron át nézik a naplementét, és szívesen fényképezkednek vele. Esküvő is volt már a téren."] },
+    { t: "Világháborúk Múzeuma", tag: "Múzeum", img: "img/latnivalo/vilaghaboruk-muzeuma.jpg", q: "Világháborúk Múzeuma, Siófoki út, Zamárdi", site: "https://www.tarrkamilitaria.hu",
       p: "Hadtörténeti gyűjtemény Zamárdi-felsőn, a Siófoki úton.",
-      info: ["Nyári nyitvatartás: 10:00–18:00, hétvégén is.", "Más időpontban telefonos egyeztetés szükséges.", "Tarr Péter: 06 30 425 8115 · info@tarrkamilitaria.hu"] },
-    { t: "Zamárdi Kalandpark", tag: "Kaland", img: "img/latnivalo/kalandpark.jpg", url: OLDSITE + "hotel-zante-in-pictures/",
-      p: "A kalandpark az autópályától és a Zamárdi-felső vasútállomástól is mintegy száz méterre található." },
-    { t: "Avarkori temető", tag: "Régészet", img: "img/latnivalo/avarkori-temeto.jpg", url: OLDSITE + "avarkori-temeto/",
-      p: "Az egykori Pannónia keleti részén, a VI. század végén és a VII. század elején kialakult avar kori temető emlékei." },
-    { t: "Szamárkő", tag: "Természet", img: "img/latnivalo/szamarko.jpg", url: OLDSITE + "szamarko/",
-      p: "A Szamárkövet Zamárdi nyugati végén, a Kiserdő dombjai között találod." }
+      info: ["Nyári nyitvatartás: 10:00–18:00, hétvégén is.", "Más időpontban telefonos egyeztetés szükséges.", "Tarr Péter: 06 30 425 8115 · info@tarrkamilitaria.hu"],
+      l: ["Hadtörténeti gyűjtemény Zamárdi-felsőn, a Siófoki úton."] },
+    { t: "Zamárdi Kalandpark", tag: "Kaland", img: "img/latnivalo/kalandpark.jpg", q: "Zamárdi Kalandpark",
+      p: "A kalandpark az autópályától és a Zamárdi-felső vasútállomástól is mintegy száz méterre található.",
+      l: ["A kalandpark az autópályától és a Zamárdi-felső vasútállomástól is mintegy száz méterre, egy 35 000 négyzetméteres ligetben található.", "Jelmondata: „Mindenki beleváló!” – szinte végtelen lehetőség az aktív szabadidő eltöltésére."] },
+    { t: "Avarkori temető", tag: "Régészet", img: "img/latnivalo/avarkori-temeto.jpg", q: "Avarkori temető, Zamárdi",
+      p: "Az egykori Pannónia keleti részén, a VI. század végén és a VII. század elején kialakult avar kori temető emlékei.",
+      l: ["A VII. századi avar temetőből eddig 2365 sírt tártak fel, a Balaton déli partján, Tihannyal átellenben.", "A sírokat kifosztották, a leletek mégis gazdagok: bizánci és nyugati hatás, színes gyöngyök, tausírozott vasszékek. Közel száz harcost temettek el a lovával együtt."] },
+    { t: "Szamárkő", tag: "Természet", img: "img/latnivalo/szamarko.jpg", q: "Szamárkő, Zamárdi",
+      p: "A Szamárkövet Zamárdi nyugati végén, a Kiserdő dombjai között találod.",
+      l: ["A legenda szerint a gyermek Jézus szamárháton járt erre, és a kövön két nyom maradt utána: az övé és a szamár patájáé.", "A valóságban a kő vulkáni utóműködés során keletkezett homokkő, megkövült csigákkal. Ma rendezett, pihenőpadokkal ellátott kedvelt kirándulóhely."] }
   ];
 
   const HELP = [
@@ -2806,12 +3119,37 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       ${S[i] || land}</svg>`;
   }
   $("sights").innerHTML = SIGHTS.map((s, si) => `
-    <a class="sight" href="${esc(s.url)}" target="_blank" rel="noopener">
+    <a class="sight" href="#latnivalo-${si}" data-sg="${si}">
       <div class="sight-img"><span class="ph scn">${scene(si)}</span><img src="${esc(s.img)}" alt="${esc(s.t)}" loading="lazy" onerror="this.remove()"><span class="sight-tag">${esc(s.tag)}</span></div>
       <div class="sight-body"><h3>${esc(s.t)}</h3><p>${esc(s.p)}</p>
-        ${s.info ? `<div class="sight-info">${s.info.map((i) => `<span>${esc(i)}</span>`).join("")}</div>` : ""}
-        <span class="sight-more">${s.ext ? "A múzeum oldala" : "Bővebben"}<svg><use href="#i-arrow"/></svg></span></div>
+        <span class="sight-more">Bővebben<svg><use href="#i-arrow"/></svg></span></div>
     </a>`).join("");
+
+  /* saját látnivaló-oldal: ugyanezen az oldalon nyílik, külső hivatkozás nélkül */
+  const sgp = document.createElement("div");
+  sgp.id = "sgp"; sgp.hidden = true; sgp.setAttribute("role", "dialog"); sgp.setAttribute("aria-modal", "true");
+  document.body.appendChild(sgp);
+  const sgMapUrl = (q) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+  function sgOpen(i, fromPop) {
+    const s = SIGHTS[i]; if (!s) return;
+    sgp.innerHTML = `<div class="sgp-back" data-x="1"></div><article class="sgp-box">
+      <button class="sgp-x" data-x="1" aria-label="Bezár">×</button>
+      <div class="sgp-img"><img src="${esc(s.img)}" alt="${esc(s.t)}"><span class="sight-tag">${esc(s.tag)}</span></div>
+      <div class="sgp-txt"><h2>${esc(s.t)}</h2>${s.l.map((x) => `<p>${esc(x)}</p>`).join("")}
+        ${s.info ? `<div class="sight-info">${s.info.map((x) => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
+        <iframe class="sgp-map" title="Térkép: ${esc(s.t)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${encodeURIComponent(s.q)}&hl=hu&z=15&output=embed"></iframe>
+        <div class="sgp-btns"><a class="sgp-b" href="${esc(sgMapUrl(s.q))}" target="_blank" rel="noopener">Megnyitás a Google Térképen ↗</a>${s.site ? `<a class="sgp-b sgp-b2" href="${esc(s.site)}" target="_blank" rel="noopener">A múzeum saját oldala ↗</a>` : ""}</div>
+      </div></article>`;
+    sgp.hidden = false; document.documentElement.classList.add("sgp-lock");
+    sgp.querySelector(".sgp-box").scrollTop = 0;
+    if (!fromPop && location.hash !== "#latnivalo-" + i) history.pushState({ sg: i }, "", "#latnivalo-" + i);
+  }
+  function sgClose(fromPop) { if (sgp.hidden) return; sgp.hidden = true; sgp.innerHTML = ""; document.documentElement.classList.remove("sgp-lock"); if (!fromPop && /^#latnivalo-/.test(location.hash)) history.back(); }
+  $("sights").addEventListener("click", (e) => { const a = e.target.closest("[data-sg]"); if (!a) return; e.preventDefault(); sgOpen(+a.dataset.sg); });
+  sgp.addEventListener("click", (e) => { if (e.target.closest("[data-x]")) sgClose(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") sgClose(); });
+  addEventListener("popstate", () => { const m = location.hash.match(/^#latnivalo-(\d+)$/); if (m) sgOpen(+m[1], true); else sgClose(true); });
+  { const m = location.hash.match(/^#latnivalo-(\d+)$/); if (m) sgOpen(+m[1], true); }
 
   /* ---------------------------------------------------------------- segítség */
   const telL = (arr) => (arr || []).map(([n, t]) => `<a class="tel" href="tel:${t}"><svg><use href="#i-phone"/></svg>${esc(n)}</a>`).join("");
@@ -2891,22 +3229,81 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       $("stormLv").className = "storm-lv"; $("stormTxt").textContent = mon >= 3 && mon <= 9 ? "Az élő jelzés a weboldalon jelenik meg. Addig is a HungaroMet oldalán ellenőrizheti a három medence aktuális jelzését." : "A balatoni viharjelző szolgálat április 1. és október 31. között működik.";
     }
   }
+
+  /* ---- IDŐJÁRÁS ZAMÁRDIBAN 3.0 – iPhone-időjárás jellegű jelenet (2026-12-16) ---- */
+  const wzKind = (c) => c === 0 ? "clear" : c <= 2 ? "partly" : c === 3 ? "cloud" : c <= 48 ? "fog" : c <= 57 ? "drizzle" : c <= 67 ? "rain" : c <= 77 ? "snow" : c <= 82 ? "rain" : c <= 86 ? "snow" : "storm";
+  const wzR = (n) => { let s = 1234 + n * 7919; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
+  const WZ_TXT = { clear: "derült", partly: "kissé felhős", cloud: "borult", fog: "köd", drizzle: "szitálás", rain: "eső", snow: "havazás", storm: "zivatar" };
+  function wzScene(kind, phase, season) {
+    const r = wzR(3), f = (a, b) => (a + (b - a) * r()).toFixed(2), night = phase === "night";
+    let h = `<i class="wz-sky k-${kind}"></i>`;
+    if (night) { for (let i = 0; i < 46; i++) h += `<i class="wz-st" style="--x:${f(2, 98)}%;--y:${f(2, 74)}%;--d:${f(1.8, 4.6)}s;--dl:-${f(0, 4)}s"></i>`; if (kind === "clear" || kind === "partly") h += '<i class="wz-moon"></i>'; }
+    else if (kind === "clear" || kind === "partly") h += '<i class="wz-sun"></i>';
+    const nc = { clear: 0, partly: 3, cloud: 6, fog: 3, drizzle: 6, rain: 7, snow: 6, storm: 7 }[kind];
+    const cg = { clear: "wzgK1", partly: "wzgK1", cloud: "wzgK2", fog: "wzgK2", snow: "wzgK2", drizzle: "wzgK3", rain: "wzgK3", storm: "wzgK4" }[kind];
+    for (let i = 0; i < nc; i++) { const v = i % 3; h += `<svg class="wz-cl" viewBox="0 0 320 130" style="--t:${f(-4, 50)}%;--s:${f(.9, 1.7)};--o:${kind === "partly" ? f(.88, .98) : f(.9, 1)};--d:${f(70, 120)}s;--dl:-${f(0, 110)}s;--p:${f(5, 70)}" aria-hidden="true"><use href="#wzcl${v}" fill="url(#${cg})"/></svg>`; }
+    if (kind === "fog") for (let i = 0; i < 4; i++) h += `<i class="wz-fg" style="--t:${f(15, 80)}%;--d:${f(8, 14)}s;--dl:-${f(0, 8)}s"></i>`;
+    if (kind === "rain" || kind === "drizzle" || kind === "storm") { const n = kind === "drizzle" ? 40 : kind === "storm" ? 110 : 80; for (let i = 0; i < n; i++) h += `<i class="wz-dr" style="--x:${f(-6, 110)}%;--h:${kind === "drizzle" ? f(14, 22) : f(24, 46)}px;--d:${kind === "storm" ? f(.5, .75) : kind === "drizzle" ? f(1, 1.5) : f(.6, .95)}s;--dl:-${f(0, 1.5)}s;--p:${f(5, 90)}"></i>`; }
+    if (kind === "snow") for (let i = 0; i < 90; i++) { const z = +f(3, 11); h += `<i class="wz-fl" style="--x:${f(0, 98)}%;--z:${z}px;--op:${f(.6, 1)};--bl:${z > 8 ? 1.2 : z < 5 ? .3 : .6}px;--d:${f(5, 11)}s;--sw:${f(1.8, 3.8)}s;--dl:-${f(0, 11)}s;--p:${f(5, 90)}"></i>`; }
+    if (kind === "storm") h += '<i class="wz-flash"></i><i class="wz-bolt"></i>';
+    return h;
+  }
+  const WZ_DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="wzgS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3a0"/><stop offset="1" stop-color="#ffa91f"/></linearGradient><linearGradient id="wzgC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cdd9e6"/></linearGradient><linearGradient id="wzgD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa8ba"/><stop offset="1" stop-color="#5f6f86"/></linearGradient><linearGradient id="wzgK1" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="125"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f4f8fc"/><stop offset="1" stop-color="#b9cce0"/></linearGradient><linearGradient id="wzgK2" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="125"><stop offset="0" stop-color="#f1f5f9"/><stop offset=".55" stop-color="#cfd8e1"/><stop offset="1" stop-color="#8d9cae"/></linearGradient><linearGradient id="wzgK3" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="125"><stop offset="0" stop-color="#a7b5c4"/><stop offset=".55" stop-color="#7d8ea1"/><stop offset="1" stop-color="#55657a"/></linearGradient><linearGradient id="wzgK4" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="0" y2="125"><stop offset="0" stop-color="#76849a"/><stop offset=".55" stop-color="#4b576c"/><stop offset="1" stop-color="#2b3445"/></linearGradient><filter id="wzSoft" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter><g id="wzcl0" filter="url(#wzSoft)"><circle cx="70" cy="88" r="30"/><circle cx="110" cy="62" r="42"/><circle cx="165" cy="52" r="46"/><circle cx="220" cy="70" r="38"/><circle cx="262" cy="92" r="26"/><circle cx="130" cy="96" r="30"/><circle cx="200" cy="98" r="28"/><rect x="40" y="90" width="248" height="30" rx="15"/></g><g id="wzcl1" filter="url(#wzSoft)"><circle cx="60" cy="92" r="26"/><circle cx="100" cy="70" r="36"/><circle cx="150" cy="60" r="40"/><circle cx="196" cy="48" r="32"/><circle cx="238" cy="78" r="34"/><circle cx="272" cy="98" r="22"/><rect x="36" y="94" width="256" height="26" rx="13"/></g><g id="wzcl2" filter="url(#wzSoft)"><circle cx="82" cy="90" r="28"/><circle cx="128" cy="66" r="38"/><circle cx="178" cy="60" r="36"/><circle cx="224" cy="82" r="30"/><circle cx="154" cy="94" r="30"/><rect x="52" y="94" width="214" height="26" rx="13"/></g><linearGradient id="wzgM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset="1" stop-color="#d6cfa6"/></linearGradient></defs></svg>';
+  const WZ_CLOUD = (g) => `<path d="M17 47h28a10 10 0 0 0 2-19.8A14 14 0 0 0 20.5 24 11.5 11.5 0 0 0 17 47z" fill="url(#${g})"/>`;
+  function wzIcon(kind, night) {
+    const sun = '<circle cx="32" cy="32" r="12" fill="url(#wzgS)"/><g stroke="#ffc83d" stroke-width="3" stroke-linecap="round"><path d="M32 8v6M32 50v6M8 32h6M50 32h6M15 15l4.2 4.2M44.8 44.8L49 49M15 49l4.2-4.2M44.8 19.2L49 15"/></g>';
+    const moon = '<path d="M40 10a22 22 0 1 0 14 38A18 18 0 0 1 40 10z" fill="url(#wzgM)"/>';
+    const body = {
+      clear: night ? moon : sun,
+      partly: (night ? '<g transform="translate(-6 -6) scale(.78)">' + moon + "</g>" : '<g transform="translate(-9 -9) scale(.75)">' + sun + "</g>") + `<g transform="translate(3 4)">${WZ_CLOUD("wzgC")}</g>`,
+      cloud: `<g transform="translate(0 -2)">${WZ_CLOUD("wzgC")}</g>`,
+      fog: `${WZ_CLOUD("wzgC")}<g stroke="#e8eef4" stroke-width="3.4" stroke-linecap="round"><path d="M12 53h30M20 59h30"/></g>`,
+      drizzle: `<g transform="translate(0 -6)">${WZ_CLOUD("wzgD")}</g><g stroke="#8fd0ff" stroke-width="3.4" stroke-linecap="round"><path d="M22 47l-2 6M32 47l-2 6M42 47l-2 6"/></g>`,
+      rain: `<g transform="translate(0 -6)">${WZ_CLOUD("wzgD")}</g><g stroke="#6cc0ff" stroke-width="3.8" stroke-linecap="round"><path d="M21 46l-3 9M31 46l-3 9M41 46l-3 9"/></g>`,
+      snow: `<g transform="translate(0 -6)">${WZ_CLOUD("wzgC")}</g><g fill="#fff"><circle cx="21" cy="52" r="2.8"/><circle cx="32" cy="55" r="2.8"/><circle cx="43" cy="52" r="2.8"/><circle cx="26" cy="60" r="2.2"/><circle cx="38" cy="60" r="2.2"/></g>`,
+      storm: `<g transform="translate(0 -6)">${WZ_CLOUD("wzgD")}</g><path d="M34 40l-9 12h7l-3 10 12-15h-7z" fill="#ffd84a" stroke="#ffb300" stroke-width="1"/>`
+    }[kind];
+    return `<svg class="wz-ic" viewBox="0 0 64 64" aria-hidden="true">${body}</svg>`;
+  }
   const WMO = (c) => c === 0 ? ["☀️", "derült"] : c <= 2 ? ["🌤️", "kissé felhős"] : c === 3 ? ["☁️", "borult"] : c <= 48 ? ["🌫️", "köd"] : c <= 57 ? ["🌦️", "szitálás"] : c <= 67 ? ["🌧️", "eső"] : c <= 77 ? ["🌨️", "havazás"] : c <= 82 ? ["🌦️", "zápor"] : ["⛈️", "zivatar"];
   const DIRS = ["É", "ÉK", "K", "DK", "D", "DNy", "Ny", "ÉNy"];
   const BF = (k) => [1, 6, 12, 20, 29, 39, 50, 62, 75, 89, 103, 118].filter((x) => k >= x).length;   /* km/h → Beaufort-fok */
   async function weather() {
     try {
-      const u = "https://api.open-meteo.com/v1/forecast?latitude=46.886&longitude=17.951&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max,precipitation_probability_max&timezone=Europe%2FBudapest&forecast_days=4";
+      const u = "https://api.open-meteo.com/v1/forecast?latitude=46.886&longitude=17.951&current=temperature_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m&daily=weather_code,sunrise,sunset,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,precipitation_probability_max&timezone=Europe%2FBudapest&forecast_days=4";
       let j, smp = false;
       /* az előnézetben (claude.ai) a böngésző nem érheti el az Open-Meteót: ott példaadatok, „Előnézet” jelöléssel – az élő oldalon mindig a friss adat */
       try { j = await (await fetch(u)).json(); if (!j || !j.current) throw new Error("no data"); } catch (e) { if (!PREVIEW) throw e; smp = true; const td = new Date(); const ds = [0, 1, 2, 3].map((n) => { const x = new Date(td); x.setDate(x.getDate() + n); return ymd(x); });
-        j = { current: { temperature_2m: 4.2, apparent_temperature: 0.8, weather_code: 3, wind_speed_10m: 24, wind_gusts_10m: 43, wind_direction_10m: 315 }, daily: { time: ds, weather_code: [3, 61, 2, 0], temperature_2m_max: [5, 6, 4, 3], temperature_2m_min: [1, 2, -1, -3], wind_gusts_10m_max: [43, 38, 62, 20], precipitation_probability_max: [20, 75, 10, 0] } }; }
+        j = { current: { time: ds[0] + "T12:00", temperature_2m: 4.2, apparent_temperature: 0.8, is_day: 1, weather_code: 3, wind_speed_10m: 24, wind_gusts_10m: 43, wind_direction_10m: 315 }, daily: { time: ds, sunrise: ds.map((x) => x + "T07:15"), sunset: ds.map((x) => x + "T15:55"), weather_code: [3, 61, 2, 0], temperature_2m_max: [5, 6, 4, 3], temperature_2m_min: [1, 2, -1, -3], wind_speed_10m_max: [24, 22, 35, 11], wind_gusts_10m_max: [43, 38, 62, 20], wind_direction_10m_dominant: [315, 290, 270, 45], precipitation_probability_max: [20, 75, 10, 0] } }; }
       const c = j.current, d = j.daily;
       const gw = (g) => g >= 60 ? "w2" : g >= 40 ? "w1" : "";
-      { const sw = $("stormWind"); if (sw) { sw.innerHTML = `<span class="storm-wh">Szél most – Zamárdi</span><div class="fc-wind">${lkWind(c.wind_speed_10m, c.wind_gusts_10m)}<span class="fc-wl"><b data-noi18n>${Math.round(c.wind_speed_10m)} km/h · ${BF(c.wind_speed_10m)} Bf</b><small><span>lökés</span> <span data-noi18n>${Math.round(c.wind_gusts_10m)} km/h</span></small></span></div>`; sw.hidden = false; } }
-      $("fcBody").innerHTML = `<div class="fc-now"><div class="fc-air">${lkTemp("a", c.temperature_2m)}<span class="fc-wl"><b data-noi18n>${lkNum(c.temperature_2m, 1)} °C</b><small class="fc-al">levegő most</small></span></div><div><b style="font-size:18px">${WMO(c.weather_code)[0]} ${WMO(c.weather_code)[1]}</b><dl><dt>Hőérzet</dt><dd>${Math.round(c.apparent_temperature)}°</dd><dt>Szél</dt><dd>${Math.round(c.wind_speed_10m)} km/h, ${DIRS[Math.round(c.wind_direction_10m / 45) % 8]} <span class="fc-bf" data-noi18n>(${BF(c.wind_speed_10m)} Bf)</span></dd><dt>Széllökés</dt><dd class="${gw(c.wind_gusts_10m)}">${Math.round(c.wind_gusts_10m)} km/h <span class="fc-bf" data-noi18n>(${BF(c.wind_gusts_10m)} Bf)</span></dd></dl></div></div>
-        <div class="fc-days">${d.time.map((t, i) => { const dt = pd(t); return `<div><b>${i === 0 ? "Ma" : HU_WD[dt.getDay()]}</b><span class="ic">${WMO(d.weather_code[i])[0]}</span><span>${Math.round(d.temperature_2m_min[i])}° / <b>${Math.round(d.temperature_2m_max[i])}°</b></span><span class="g ${gw(d.wind_gusts_10m_max[i])}">lökés ${Math.round(d.wind_gusts_10m_max[i])} km/h</span><span>eső ${d.precipitation_probability_max[i] ?? 0}%</span></div>`; }).join("")}</div>
-        <small style="color:var(--ink-2)">40 km/h feletti lökéseknél első, 60 km/h felett másodfokú viharjelzés várható. Forrás: Open-Meteo.</small>${smp ? `<small style="color:#b07800;font-weight:800">Előnézet – példaadatok. Az élő oldalon az Open-Meteo friss előrejelzése látszik.</small>` : ""}`;
+      { const sw = $("stormWind"); if (sw) { sw.innerHTML = `<div class="ob-head"><span class="ob-pin" aria-hidden="true"></span><span class="storm-wh">Szél most – Zamárdi</span></div>
+        <div class="ob-grid"><div class="ob-t ob-wind"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#9fe0ff" stroke-width="3.2" stroke-linecap="round"><path d="M6 18h24a6 6 0 1 0-6-6"/><path d="M6 27h33a6 6 0 1 1-6 6"/><path d="M6 36h16"/></g></svg><div><small>Szél ereje</small><b data-noi18n>${Math.round(c.wind_speed_10m)} km/h · ${BF(c.wind_speed_10m)} Bf</b></div></div>
+        <div class="ob-t ob-wind ob-${gw(c.wind_gusts_10m) || "w0"}"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#ffd0a0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14h26a6 6 0 1 0-6-6"/><path d="M6 24h36a6 6 0 1 1-6 6"/><path d="M6 34h20"/><path d="M34 40l6-6-6-6"/></g></svg><div><small>Széllökés</small><b data-noi18n>${Math.round(c.wind_gusts_10m)} km/h · ${BF(c.wind_gusts_10m)} Bf</b></div></div></div>`; sw.hidden = false; } }
+      const draw = (cc, dd, ov) => {
+        const tm = (s) => { const m = /T(\d\d):(\d\d)/.exec(s || ""); return m ? +m[1] * 60 + +m[2] : null; };
+        const now = tm(cc.time), sr = tm(dd.sunrise && dd.sunrise[0]), ss = tm(dd.sunset && dd.sunset[0]);
+        let phase = cc.is_day === 0 ? "night" : "day";
+        if (now != null && sr != null && ss != null) { if (now < sr - 45 || now > ss + 45) phase = "night"; else if (Math.abs(now - sr) <= 45 || Math.abs(now - ss) <= 45) phase = "dusk"; else phase = "day"; }
+        const kind = ov ? ov.kind : wzKind(cc.weather_code); if (ov && ov.phase) phase = ov.phase;
+        const mo = cc.time ? +cc.time.slice(5, 7) : new Date().getMonth() + 1, ses = (mo === 12 || mo <= 2) ? "wz-win" : (mo >= 9 && mo <= 11) ? "wz-aut" : "";
+        const night = phase === "night", gmin = Math.min(...dd.temperature_2m_min), gmax = Math.max(...dd.temperature_2m_max), sp = Math.max(1, gmax - gmin);
+        const DEMO = [["", "Mostani"], ["clear", "☀️ Napos"], ["partly", "⛅ Kissé felhős"], ["cloud", "☁️ Borult"], ["rain", "🌧️ Eső"], ["snow", "❄️ Havazás"], ["storm", "⛈️ Zivatar"], ["fog", "🌫️ Köd"], ["dusk", "🌇 Naplemente"], ["night", "🌙 Éjszaka"]];
+        $("fcBody").innerHTML = `${smp ? `<div class="wz-demo" id="wzDemo"><span>Előnézet – válassz időjárást:</span>${DEMO.map(([k, l]) => `<button type="button" data-k="${k}" class="${(ov ? (ov.k || "") : "") === k ? "on" : ""}">${l}</button>`).join("")}</div>` : ""}
+        <div class="wz wz-${kind} wz-${phase} ${ses}">${WZ_DEFS}<div class="wz-scene">${wzScene(kind, phase, ses)}</div>
+        <div class="wz-in"><div class="wz-top"><span class="wz-place">Időjárás Zamárdiban</span><span class="wz-upd" data-noi18n>frissítve ${new Date().toTimeString().slice(0, 5)}</span></div>
+        <div class="wz-hero"><div class="wz-g wz-g1 fc-air">${lkTemp("a", cc.temperature_2m)}<span class="wz-gl"><b data-noi18n>${lkNum(cc.temperature_2m, 1)} °C</b><small>levegő most</small></span></div>
+          <div class="wz-mid"><div class="wz-temp" data-noi18n>${Math.round(cc.temperature_2m)}°</div><div class="wz-cond">${WZ_TXT[kind]}</div><div class="wz-feel">Hőérzet <b data-noi18n>${Math.round(cc.apparent_temperature)}°</b></div></div>
+          <div class="wz-g wz-g2 fc-wind">${lkWind(cc.wind_speed_10m, cc.wind_gusts_10m)}<span class="wz-gl"><b data-noi18n>${Math.round(cc.wind_speed_10m)} km/h · ${BF(cc.wind_speed_10m)} Bf</b><small>szél most, ${DIRS[Math.round(cc.wind_direction_10m / 45) % 8]}</small></span></div></div>
+        <div class="wz-chips"><div class="wz-chip"><small>Hőérzet</small><b data-noi18n>${Math.round(cc.apparent_temperature)}°</b><span>levegő: <span data-noi18n>${lkNum(cc.temperature_2m, 1)} °C</span></span></div>
+          <div class="wz-chip"><small>Szél</small><b data-noi18n>${Math.round(cc.wind_speed_10m)} km/h</b><span data-noi18n>${DIRS[Math.round(cc.wind_direction_10m / 45) % 8]} · ${BF(cc.wind_speed_10m)} Bf</span></div>
+          <div class="wz-chip ${gw(cc.wind_gusts_10m)}"><small>Széllökés</small><b data-noi18n>${Math.round(cc.wind_gusts_10m)} km/h</b><span data-noi18n>${BF(cc.wind_gusts_10m)} Bf</span></div></div>
+        <div class="wz-list"><h4>Előrejelzés – 4 nap</h4>${dd.time.map((t, i) => { const dt = pd(t), k2 = wzKind(dd.weather_code[i]), lo = dd.temperature_2m_min[i], hi = dd.temperature_2m_max[i], dr = dd.wind_direction_10m_dominant ? DIRS[Math.round(dd.wind_direction_10m_dominant[i] / 45) % 8] : ""; return `<div class="wz-row"><div class="wz-d">${i === 0 ? "Ma" : HU_WD[dt.getDay()]}<small>${WZ_TXT[k2]}</small></div>${wzIcon(k2, false)}<div class="wz-rng" data-noi18n><span>${Math.round(lo)}°</span><i><b style="--a:${((lo - gmin) / sp * 100).toFixed(1)}%;--b:${((gmax - hi) / sp * 100).toFixed(1)}%"></b></i><span>${Math.round(hi)}°</span></div><div class="wz-w" data-noi18n><span class="wz-w1">szél ${Math.round(dd.wind_speed_10m_max[i])} km/h · ${BF(dd.wind_speed_10m_max[i])} Bf ${dr}</span><span class="${gw(dd.wind_gusts_10m_max[i])}">lökés ${Math.round(dd.wind_gusts_10m_max[i])} km/h · ${BF(dd.wind_gusts_10m_max[i])} Bf</span><span class="wz-w3">eső ${dd.precipitation_probability_max[i] ?? 0}%</span></div></div>`; }).join("")}</div>
+        <div class="wz-note">40 km/h feletti lökéseknél első, 60 km/h felett másodfokú viharjelzés várható. Forrás: Open-Meteo.${smp ? ` <b style="color:#ffd54a">Előnézet – példaadatok. Az élő oldalon az Open-Meteo friss előrejelzése látszik.</b>` : ""}</div></div></div>`;
+        const dm = $("wzDemo"); if (dm) dm.onclick = (e) => { const bt = e.target.closest("button"); if (!bt) return; const k = bt.dataset.k;
+          draw(cc, dd, k === "" ? null : k === "night" ? { k, kind: "clear", phase: "night" } : k === "dusk" ? { k, kind: "clear", phase: "dusk" } : { k, kind: k, phase: "day" }); };
+      };
+      draw(c, d, null);
       $("fcUpd").textContent = "frissítve " + new Date().toTimeString().slice(0, 5);
     } catch (e) { { const sw = $("stormWind"); if (sw) { sw.hidden = true; sw.innerHTML = ""; } } $("fcBody").innerHTML = `<p style="margin:0;color:var(--ink-2)">Az előrejelzés most nem érhető el. <a href="https://www.met.hu/idojaras/tavaink/balaton/" target="_blank" rel="noopener">Balatoni előrejelzés a HungaroMet oldalán ↗</a></p>`; }
   }
@@ -3013,30 +3410,47 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   /* ===== HŐMÉRŐ-MŰSZEREK (2026-12-10) – Balázs mintája alapján a ChatGPT-vel rajzolt alapképek (img/muszer/levego.webp: −20…+55 °C, vizho.webp: 0…35 °C;
      átlátszó háttér, mutató és szám nélkül). Élőben kerül rá: a mutató, a mért érték a kék kijelzőtáblán; a számlap Balatonja hullámzik
      (a kép saját vize mozgó torzítással, a nád és a part kimaszkolva: *-viz.png). A skála szögei és sugarai a képeken lemérve (érték, fok, sugár). */
-  const LT_CFG = { a: {src:"img/muszer/levego.webp",mask:"img/muszer/levego-viz.png",cx:500.1,cy:514.0,lo:-20,hi:55,t:[[-20,-106.6,354.9],[-10,-83.5,342.9],[0,-58.1,321.4],[10,-30.2,292.7],[20,-0.2,285.5],[30,29.0,288.7],[40,58.1,315.0],[50,83.1,339.7],[55,104.8,350.9]]}, w: {src:"img/muszer/vizho.webp",mask:"img/muszer/vizho-viz.png",cx:500.7,cy:513.9,lo:0,hi:35,t:[[0,-112.0,350.9],[5,-94.6,342.1],[10,-64.2,315.0],[15,-32.7,291.9],[20,0.3,281.5],[25,32.4,291.1],[30,63.7,317.4],[35,94.5,343.7]]} };
+  const LT_CFG = { a: {src:"img/muszer/levego2.webp",mask:"img/muszer/levego-viz2.png",cx:496.4,cy:504.8,ox:500.1,oy:514.0,s:1.0335,lo:-20,hi:55,major:10,mid:5,minor:1,ends:[55]}, w: {src:"img/muszer/vizho2.webp",mask:"img/muszer/vizho-viz2.png",hub:true,cx:496.4,cy:504.8,ox:500.7,oy:513.9,s:1.0335,lo:0,hi:35,major:5,mid:5,minor:1,ends:[]} };
+  const LT_A0 = -105, LT_A1 = 105, LT_RO = 398, LT_RI = 366, LT_TIP = 362;
   function lkTemp(kind, v) {
     const C = LT_CFG[kind], p = "lq" + (++lkUid) + "-", cx = C.cx, cy = C.cy;
-    const at = (x) => { const T = C.t; x = Math.max(T[0][0], Math.min(T[T.length - 1][0], x)); for (let i = 1; i < T.length; i++) if (x <= T[i][0]) { const a = T[i - 1], b = T[i], k = (x - a[0]) / (b[0] - a[0]); return [a[1] + k * (b[1] - a[1]), a[2] + k * (b[2] - a[2])]; } return T[T.length - 1].slice(1); };
-    const [ang, rad] = v == null ? [C.t[0][1], C.t[0][2]] : at(v), nl = rad - 14, nw = 9, tl = 40;
-    const val = v == null ? "–" : lkNum(v, 1) + " °C", fs = val.length > 7 ? 48 : 52;
+    const angOf = (x) => LT_A0 + (LT_A1 - LT_A0) * (Math.max(C.lo, Math.min(C.hi, x)) - C.lo) / (C.hi - C.lo);
+    const pol = (a, r) => { const q = a * Math.PI / 180; return [cx + r * Math.sin(q), cy - r * Math.cos(q)]; };
+    const mixc = (c1, c2, k) => { const h = (c) => [1, 3, 5].map((m) => parseInt(c.slice(m, m + 2), 16)); const A = h(c1), B = h(c2); return "rgb(" + A.map((x, m) => Math.round(x + (B[m] - x) * k)).join(",") + ")"; };
+    const ST = [[0, "#1f5fe0"], [.2, "#2f9be8"], [.4, "#35c4a0"], [.55, "#4bd05a"], [.7, "#ffd02e"], [.85, "#ff8a2a"], [1, "#e5261c"]];
+    const colAt = (k) => { for (let m = 1; m < ST.length; m++) if (k <= ST[m][0]) return mixc(ST[m - 1][1], ST[m][1], (k - ST[m - 1][0]) / (ST[m][0] - ST[m - 1][0])); return ST[ST.length - 1][1]; };
+    let scl = ""; const NS = 70, rm = (LT_RO + LT_RI) / 2;
+    for (let m = 0; m < NS; m++) { const a0 = LT_A0 + (LT_A1 - LT_A0) * m / NS, a1 = LT_A0 + (LT_A1 - LT_A0) * (m + 1) / NS + .25, s0 = pol(a0, rm), e0 = pol(a1, rm); scl += `<path d="M${f1(s0[0])} ${f1(s0[1])} A${rm} ${rm} 0 0 1 ${f1(e0[0])} ${f1(e0[1])}" fill="none" stroke="${colAt((m + .5) / NS)}" stroke-width="${LT_RO - LT_RI}"/>`; }
+    { const s0 = pol(LT_A0, LT_RO), e0 = pol(LT_A1, LT_RO), s1 = pol(LT_A0, LT_RI), e1 = pol(LT_A1, LT_RI); scl += `<path d="M${f1(s0[0])} ${f1(s0[1])} A${LT_RO} ${LT_RO} 0 1 1 ${f1(e0[0])} ${f1(e0[1])}" fill="none" stroke="#3a2a14" stroke-opacity=".55" stroke-width="2"/><path d="M${f1(s1[0])} ${f1(s1[1])} A${LT_RI} ${LT_RI} 0 1 1 ${f1(e1[0])} ${f1(e1[1])}" fill="none" stroke="#3a2a14" stroke-opacity=".55" stroke-width="2"/>`; }
+    for (let x = C.lo; x <= C.hi + 1e-6; x += C.minor) { const a = angOf(x), big = Math.abs(x % C.major) < 1e-6, mid = Math.abs(x % C.mid) < 1e-6, p0 = pol(a, LT_RI - 6), p1 = pol(a, LT_RI - (big ? 42 : mid ? 30 : 17)); scl += `<line x1="${f1(p0[0])}" y1="${f1(p0[1])}" x2="${f1(p1[0])}" y2="${f1(p1[1])}" stroke="#1d1a14" stroke-width="${big ? 6.5 : mid ? 4.5 : 2.6}" stroke-linecap="round"/>`; }
+    const labs = []; for (let x = C.lo; x <= C.hi + 1e-6; x += C.major) labs.push(x); C.ends.forEach((x) => labs.push(x));
+    labs.forEach((x) => { const pp = pol(angOf(x), LT_RI - 78); scl += `<text x="${f1(pp[0])}" y="${f1(pp[1])}" text-anchor="middle" dominant-baseline="central" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-size="${C.ends.length ? 52 : 58}" fill="#14110c" stroke="#14110c" stroke-width="2.2" paint-order="stroke">${x}</text>`; });
+    const S = C.s || 1, ang = v == null ? LT_A0 : angOf(v), rad = LT_TIP, nl = rad, nw = 9, tl = 40;
+    const num = v == null ? "–" : lkNum(v, 1), fs = num.length > 4 ? LG.pf * .82 : LG.pf, bx = LG.band[0], bwd = LG.band[2];
+    const st = v == null ? null : kind === "a"
+      ? (v < 0 ? ["#6fb7ff", "Fagypont alatt"] : v < 10 ? ["#3f9cf0", "Hideg"] : v < 20 ? ["#3fd1c4", "Hűvös"] : v < 27 ? ["#3fd17a", "Kellemes"] : v < 33 ? ["#ffc23a", "Meleg"] : ["#ff4b3e", "Hőség"])
+      : (v < 5 ? ["#6fb7ff", "Jéghideg víz"] : v < 15 ? ["#3f9cf0", "Hideg víz"] : v < 20 ? ["#3fd1c4", "Hűvös víz"] : v < 24 ? ["#3fd17a", "Kellemes fürdővíz"] : ["#ffc23a", "Meleg víz"]);
     return `<div class="lk-tq"><img src="${C.src}" alt="" width="1000" height="1000" decoding="async">
-      <svg viewBox="0 0 1000 1000" aria-hidden="true" data-noi18n>
+      <svg viewBox="0 0 1000 1000" aria-hidden="true">
         <defs>
           <mask id="${p}m" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><image href="${C.mask}" width="1000" height="1000"/></mask>
           <filter id="${p}wv" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.06" numOctaves="2" seed="3" result="n"><animate attributeName="baseFrequency" dur="7s" values="0.012 0.06;0.016 0.075;0.012 0.06" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G"/></filter>
           <linearGradient id="${p}nd" x1="0" x2="1"><stop offset="0" stop-color="#7a0e12"/><stop offset=".45" stop-color="#ff5a4e"/><stop offset=".55" stop-color="#d8261f"/><stop offset="1" stop-color="#5e0a0d"/></linearGradient>
           <filter id="${p}sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="4" dy="7" stdDeviation="5" flood-color="#000" flood-opacity=".5"/></filter>
-          <clipPath id="${p}hb"><circle cx="${f1(cx)}" cy="${f1(cy)}" r="34"/></clipPath>
-          <mask id="${p}bm" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><image href="${C.mask}" width="1000" height="1000"/><rect x="150" y="380" width="700" height="283" fill="#fff"/></mask>
+          <radialGradient id="${p}hg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#e3b13a"/><stop offset="1" stop-color="#7a4d0c"/></radialGradient>
+          <clipPath id="${p}hb"><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(34 * S)}"/></clipPath>
+          <mask id="${p}bm" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><image href="${C.mask}" width="1000" height="1000"/><rect x="${f1(cx + S * (150 - C.ox))}" y="${f1(cy + S * (380 - C.oy))}" width="${f1(700 * S)}" height="${f1(283 * S)}" fill="#fff"/></mask>
         </defs>
         <g mask="url(#${p}m)"><image href="${C.src}" width="1000" height="1000" filter="url(#${p}wv)"/></g>
-        <g mask="url(#${p}bm)"><g class="lk-boat" style="animation-delay:${kind === "a" ? -9 : -31}s"><g class="lk-boat-b"><image href="img/muszer/vitorlas.webp" x="-42" y="-90" width="84" height="92"/></g></g></g>
-        <g class="lk-tn" style="--a:${f1(ang)}deg;--a0:${f1(C.t[0][1])}deg;transform-origin:${f1(cx)}px ${f1(cy)}px">
+        <g mask="url(#${p}bm)"><g transform="translate(${f1(cx)} ${f1(cy)}) scale(${S}) translate(${-C.ox} ${-C.oy})"><g class="lk-boat" style="animation-delay:${kind === "a" ? -9 : -31}s"><g class="lk-boat-b"><image href="img/muszer/vitorlas.webp" x="-42" y="-90" width="84" height="92"/></g></g></g></g>
+        <g data-noi18n>${scl}</g>
+        <g class="lk-tn" style="--a:${f1(ang)}deg;--a0:${LT_A0}deg;transform-origin:${f1(cx)}px ${f1(cy)}px">
           <path d="M${f1(cx - nw)} ${f1(cy)} L${f1(cx - 1.6)} ${f1(cy - nl)} L${f1(cx + 1.6)} ${f1(cy - nl)} L${f1(cx + nw)} ${f1(cy)} L${f1(cx + 6)} ${f1(cy + tl)} L${f1(cx - 6)} ${f1(cy + tl)} Z" fill="url(#${p}nd)" stroke="#3d0608" stroke-width="2" filter="url(#${p}sh)"/>
           <path d="M${f1(cx - 1)} ${f1(cy - nl + 8)} L${f1(cx + 1)} ${f1(cy - nl + 8)} L${f1(cx + 2.2)} ${f1(cy - 12)} L${f1(cx - 2.2)} ${f1(cy - 12)} Z" fill="#fff" opacity=".5"/>
         </g>
-        <image href="${C.src}" width="1000" height="1000" clip-path="url(#${p}hb)" filter="url(#${p}sh)"/>
-        <text x="500" y="837" text-anchor="middle" dominant-baseline="central" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="${fs}" fill="#ffe7a3" stroke="#000" stroke-opacity=".35" stroke-width="1.5" paint-order="stroke">${val}</text>
+        ${C.hub ? `<g filter="url(#${p}sh)"><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(34 * S)}" fill="#5a3a08"/><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(31 * S)}" fill="url(#${p}hg)"/><circle cx="${f1(cx - 9)}" cy="${f1(cy - 10)}" r="${f1(9 * S)}" fill="#fff" opacity=".45"/></g>` : `<image href="${C.src}" width="1000" height="1000" clip-path="url(#${p}hb)" filter="url(#${p}sh)"/>`}
+        <text data-noi18n x="${LG.px}" y="${LG.py}" text-anchor="middle" dominant-baseline="central" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="${f1(fs)}" fill="#0b2342">${num}<tspan font-size="${f1(fs * .55)}" dx="10">°C</tspan></text>
+        ${st ? `<circle cx="${f1(bx + 52)}" cy="${LG.sy}" r="16" fill="${st[0]}" stroke="#fff" stroke-width="3"/><text class="lg-fit" data-max="${f1(bwd - 110)}" x="${f1(LG.sx + 18)}" y="${LG.sy}" text-anchor="middle" dominant-baseline="central" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="${LG.sf}" fill="#fff">${st[1]}</text>` : ""}
       </svg></div>`;
   }
   /* ===== VÍZÁLLÁS-MŰSZER (2026-12-10) – Balázs mintája alapján a ChatGPT-vel rajzolt alapkép (img/muszer/vizallas.webp: átlátszó háttér, mutató és szám nélkül).
@@ -3094,9 +3508,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     const sc = (deg) => { const r = deg * Math.PI / 180; return lkScrew(p, cx + 113.5 * Math.sin(r), cy - 113.5 * Math.cos(r)); };
     return `<svg class="lk-wd" viewBox="0 0 260 260" aria-hidden="true" data-noi18n>${lkDefs(p)}
       <radialGradient id="${p}gl" cx=".3" cy=".2" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-      <circle cx="${cx}" cy="${cy}" r="128" fill="url(#${p}cr)" filter="url(#${p}sh)"/>${kn}
-      <circle cx="${cx}" cy="${cy}" r="119" fill="url(#${p}cr2)"/><circle cx="${cx}" cy="${cy}" r="110" fill="url(#${p}cr)"/>
-      ${sc(45)}${sc(135)}${sc(225)}${sc(315)}
+      <circle cx="${cx}" cy="${cy}" r="108" fill="#020a14"/>
       <circle cx="${cx}" cy="${cy}" r="104" fill="#03080e"/><circle cx="${cx}" cy="${cy}" r="101" fill="url(#${p}face)"/>${br}
       ${arc(0, 100, "#fff", 96.5, .8)}${arc(0, 40, "#3fd17a", 92, 7)}${arc(40, 60, "#ffc23a", 92, 7)}${arc(60, 100, "#ff4b3e", 92, 7)}${arc(0, 100, "#fff", 87.5, .6)}
       ${tk}${bf}${g}
@@ -3110,6 +3522,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       <path d="${ndl}" fill="#ffb02e" stroke="#7a4100" stroke-width=".8"/><path d="M${P(86, 0)} L${P(0, 1.2)} L${P(0, -1.2)} Z" fill="#fff" opacity=".55"/>
       <circle cx="${f1(cx - d[0] * 18)}" cy="${f1(cy - d[1] * 18)}" r="5.5" fill="#c77a00" stroke="#7a4100" stroke-width=".8"/></g>
       <circle cx="${cx}" cy="${cy}" r="12.5" fill="url(#${p}cr)" stroke="#3d4955" stroke-width="1"/><circle cx="${cx}" cy="${cy}" r="7" fill="url(#${p}cr2)"/><circle cx="${cx - 3}" cy="${cy - 3}" r="2.4" fill="#fff" opacity=".8"/>
+      <image href="img/muszer/keret.webp" x="2.9" y="0.8" width="256" height="256" decoding="async"/>
       <path d="M${cx - 96} ${cy - 10} A101 101 0 0 1 ${cx + 70} ${cy - 76} Q${cx - 10} ${cy - 62} ${cx - 96} ${cy - 10} Z" fill="url(#${p}glass)"/>
       <ellipse cx="${cx - 52}" cy="${cy - 60}" rx="16" ry="7" transform="rotate(-38 ${cx - 52} ${cy - 60})" fill="url(#${p}gl)"/></svg>`;
   }
@@ -3141,8 +3554,10 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     if (!ob) return;
     if (!M) { ob.hidden = true; ob.innerHTML = ""; return; }
     const c = (v) => v == null ? "–" : lkNum(v, 1) + " °C";
-    ob.innerHTML = `<span class="fc-obs-h">Mért adatok – Siófok</span>
-      <dl><div><dt>Tegnapi legmagasabb hőmérséklet</dt><dd data-noi18n>${c(M.tmax)}</dd></div><div><dt>Éjszakai legalacsonyabb hőmérséklet</dt><dd data-noi18n>${c(M.tmin)}</dd></div><div><dt>Csapadék az elmúlt 24 órában</dt><dd data-noi18n>${M.psum == null ? "–" : lkNum(M.psum, 1) + " mm"}</dd></div>${M.snow > 0 ? `<div><dt>Hóvastagság</dt><dd data-noi18n>${lkNum(M.snow, 0)} cm</dd></div>` : ""}</dl>
+    ob.innerHTML = `<div class="ob-head"><span class="ob-pin" aria-hidden="true"></span><span class="fc-obs-h">Mért adatok – Siófok</span></div>
+      <div class="ob-grid"><div class="ob-t ob-hot"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 8a4 4 0 0 1 8 0v18.5a9 9 0 1 1-8 0z" fill="none" stroke="#ffb27a" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="36" r="5" fill="#ff7a45"/><path d="M24 14v22" stroke="#ff7a45" stroke-width="3" stroke-linecap="round"/></svg><div><small>Tegnapi legmagasabb hőmérséklet</small><b data-noi18n>${c(M.tmax)}</b></div></div>
+      <div class="ob-t ob-cold"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 8a4 4 0 0 1 8 0v18.5a9 9 0 1 1-8 0z" fill="none" stroke="#9fd8ff" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="36" r="5" fill="#5cc0ff"/><path d="M24 26v10" stroke="#5cc0ff" stroke-width="3" stroke-linecap="round"/></svg><div><small>Éjszakai legalacsonyabb hőmérséklet</small><b data-noi18n>${c(M.tmin)}</b></div></div>
+      <div class="ob-t ob-rain"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7c7 9 11 14 11 20a11 11 0 0 1-22 0c0-6 4-11 11-20z" fill="#5cc0ff" stroke="#bfe6ff" stroke-width="2.4" stroke-linejoin="round"/><path d="M18 29a6 6 0 0 0 5 5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".8"/></svg><div><small>Csapadék az elmúlt 24 órában</small><b data-noi18n>${M.psum == null ? "–" : lkNum(M.psum, 1) + " mm"}</b></div></div>${M.snow > 0 ? `<div class="ob-t ob-snow"><svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#e8f4ff" stroke-width="3" stroke-linecap="round"><path d="M24 6v36M8.4 15l31.2 18M8.4 33l31.2-18"/></g></svg><div><small>Hóvastagság</small><b data-noi18n>${lkNum(M.snow, 0)} cm</b></div></div>` : ""}</div>
       ${lkSrc(j.met.date, LK_SRC_MET, `<span>HungaroMet siófoki mérőállomás</span> · `)}`;
     ob.hidden = false;
   }

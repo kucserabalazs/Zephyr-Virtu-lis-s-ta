@@ -5256,6 +5256,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
         if (frame || inVR || sceneEl.is("vr-mode") || sceneEl.is("ar-mode")) return base(t, frame);
         const inWorld = document.body.classList.contains("world-on") || !!(window.ZephyrWorld && ZephyrWorld.active);
         const now = performance.now(), act = now < zvWakeT || busy || walking || autoRotate || EDIT || inWorld;
+        if (!inWorld && document.body.classList.contains("gm-on") && now - last < 1000) return;   /* 2026-12-16: stégjáték közben a séta képe takarva van – nem rajzoljuk feleslegesen */
         if (!act && now - last < 125) return;
         /* 2026-11-11: telefonon a 3D-világok (sakk, verseny, makett) 2D-ben másodpercenként legfeljebb ~30 képkockát rajzolnak, 1,5× felbontással –
            a mozgás idő szerint számol, így ugyanolyan gyors marad, csak a telefon dolgozik feleannyit (melegedés, akkumulátor) */
@@ -6586,9 +6587,11 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       if (wt > 1.2 && wt < 4.6) { const a = Math.min(1, (wt - 1.2) * 4) * Math.min(1, (4.6 - wt) * 4); zbBubble(x - b.dir * 54 * Z * .98, y - 40 * Z * .98, a, x - b.dir * 12 * Z * .98); }
     }
     function frame(t) {
+      /* 2026-12-16 (a tulajdonos kérése): amíg stégjáték, 3D-világ vagy VR fut, vagy a verseny nem látszik, a dekorációs verseny teljesen áll –
+         nem számol, nem rajzol, nem ad hangot; fél másodpercenként csak megnézi, folytathatja-e */
+      { const bc = document.body.classList; if (bc.contains("gm-on") || bc.contains("world-on") || bc.contains("in-vr") || document.hidden || (typeof REG_RS === "undefined" && device !== "pc")) { last = t; setTimeout(() => requestAnimationFrame(frame), 500); return; } }
       requestAnimationFrame(frame);
-      if (document.body.classList.contains("walk-on") || document.hidden) { last = t; return; }
-      if (typeof REG_RS === "undefined" && device !== "pc") { last = t; return; }   /* a sétában csak az asztali nézetben fut (telefonon, táblagépen rejtve van – ne fogyassza az akkut) */
+      if (document.body.classList.contains("walk-on")) { last = t; return; }   /* a sétában csak az asztali nézetben fut (telefonon, táblagépen rejtve van – ne fogyassza az akkut) */
       const rs = device === "phone" ? .52 : (typeof REG_RS !== "undefined" ? REG_RS : 1);  /* a kezdőoldalon gépen/táblagépen nagyobb */  /* telefonon kisebb regatta */
       if (c.width !== innerWidth * 2 || c._rs !== rs) { c.width = innerWidth * 2; c.height = Math.round(H * rs * 2); c._rs = rs; W = innerWidth / rs; }
       const dt = Math.min(.05, (t - last) / 1000); last = t; const ts = t / 1000;
@@ -17032,7 +17035,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       gmEl.addEventListener("keydown", (e) => { if (e.key === "Escape") return gmClose(); gmInput = performance.now(); if (gmGame && gmGame.key) { gmGame.key(e.key, true); if (e.key.startsWith("Arrow") || e.key === " ") e.preventDefault(); } e.stopPropagation(); });
       gmEl.addEventListener("keyup", (e) => { if (gmGame && gmGame.key) gmGame.key(e.key, false); e.stopPropagation(); });
     }
-    gmEl.hidden = false; requestAnimationFrame(() => gmEl.classList.add("on")); gmEl.focus();
+    gmEl.hidden = false; document.body.classList.add("gm-on"); requestAnimationFrame(() => gmEl.classList.add("on")); gmEl.focus();
     gmStart(id || "slot"); gmMenu(false); gmInput = performance.now(); gmLast = performance.now();
     cancelAnimationFrame(gmRaf); gmRaf = requestAnimationFrame(gmFrame);
   }
@@ -17070,7 +17073,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     if (gmMs >= GM_GOAL && !gmGiven() && !(window.ZephyrGame && window.ZephyrGame.discount()) && !gmEl.querySelector(".gm-reward")) { gmThanks(); return; }
     gmCloseNow();
   }
-  function gmCloseNow() { if (!gmEl) return; gmSave(gmMs); gmEl.classList.remove("on"); cancelAnimationFrame(gmRaf); setTimeout(() => { if (gmEl) gmEl.hidden = true; }, 280); }
+  function gmCloseNow() { if (!gmEl) return; gmSave(gmMs); gmEl.classList.remove("on"); document.body.classList.remove("gm-on"); try { window.zvWake && window.zvWake(1500); } catch (e) {} cancelAnimationFrame(gmRaf); setTimeout(() => { if (gmEl) gmEl.hidden = true; }, 280); }
   /* a stégen megjelenő játékválasztó (dokk) – benne a nyerőautomata kiemelve */
   function stegDock(on) {
     if (!gmDock) {
