@@ -278,6 +278,7 @@ namespace Zephyr.BR2.Three
         /// THREE.Matrix3 (elements oszlopfolytonos, mint a three.js).
         public sealed class Matrix3
         {
+            [ThreadStatic] static double[] _mm9;
             public readonly double[] elements = new double[9];
             public bool isMatrix3 => true;
             public Matrix3() { identity(); }
@@ -304,7 +305,7 @@ namespace Zephyr.BR2.Three
             public Matrix3 premultiply(Matrix3 m) { return multiplyMatrices(m, this); }
             public Matrix3 multiplyMatrices(Matrix3 a, Matrix3 b)
             {
-                var ae = a.elements; var be = b.elements; var r = new double[9];
+                var ae = a.elements; var be = b.elements; var r = _mm9 ?? (_mm9 = new double[9]);
                 for (int i = 0; i < 3; i++)
                     for (int j = 0; j < 3; j++)
                         r[j * 3 + i] = ae[i] * be[j * 3] + ae[3 + i] * be[j * 3 + 1] + ae[6 + i] * be[j * 3 + 2];
@@ -360,6 +361,7 @@ namespace Zephyr.BR2.Three
         /// THREE.Matrix4 (elements oszlopfolytonos, three.js-koordinátákban; Unity-be csak a Coord váltja át).
         public sealed class Matrix4
         {
+            [ThreadStatic] static double[] _mm16;
             public readonly double[] elements = new double[16];
             public bool isMatrix4 => true;
             static readonly Vector3 _v1 = new Vector3();
@@ -446,7 +448,7 @@ namespace Zephyr.BR2.Three
             public Matrix4 premultiply(Matrix4 m) { return multiplyMatrices(m, this); }
             public Matrix4 multiplyMatrices(Matrix4 a, Matrix4 b)
             {
-                var ae = a.elements; var be = b.elements; var r = new double[16];
+                var ae = a.elements; var be = b.elements; var r = _mm16 ?? (_mm16 = new double[16]);   /* 2026-12-16: újrahasznosított átmeneti tömb (nincs képkockánkénti szemét) */
                 for (int i = 0; i < 4; i++)
                     for (int j = 0; j < 4; j++)
                         r[j * 4 + i] = ae[i] * be[j * 4] + ae[4 + i] * be[j * 4 + 1] + ae[8 + i] * be[j * 4 + 2] + ae[12 + i] * be[j * 4 + 3];

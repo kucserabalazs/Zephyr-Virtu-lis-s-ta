@@ -41,7 +41,7 @@ namespace Zephyr.BR2.Game
         /* a sétány középvonala */
         public static readonly Func<double, double> landPromZ = (x) => landShore(x) + 7.6 + .5 * JsMath.sin(x * .05);
 
-        public sealed class LandItem { public double x, z, r; public bool camp; public int c; }
+        public sealed class LandItem : JsObj { public double x, z, r; public bool camp; public int c; }
 
         public static void harborLand(THREE.Object3D env)
         {
@@ -72,7 +72,7 @@ namespace Zephyr.BR2.Game
                 var fg = new THREE.BufferGeometry(); fg.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); fg.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); fg.setIndex(ii); fg.computeVertexNormals();
                 var ft = canvasTex(512, 64, (g, w, h) =>
                 {
-                    g.clearRect(0, 0, w, h); for (int k = 0; k < 60; k++) { double x = rand() * w, y = 20 + rand() * 30; g.fillStyle = $"rgba(255,255,255,{str(.25 + rand() * .45)})"; g.beginPath(); g.ellipse(x, y, 10 + rand() * 40, 2 + rand() * 5, 0, 0, TAU); g.fill(); }
+                    g.clearRect(0, 0, w, h); for (int k = 0; k < 60; k++) { double x = rand() * w, y = 20 + rand() * 30; g.fillStyle = $"rgba(255,255,255,{Js.str(.25 + rand() * .45)})"; g.beginPath(); g.ellipse(x, y, 10 + rand() * 40, 2 + rand() * 5, 0, 0, TAU); g.fill(); }
                     var gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(.6, "rgba(255,255,255,.35)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
                 }, JsObj.of("repeat", new List<object> { 1.0, 1.0 }));
                 ft.wrapS = THREE.RepeatWrapping; var fm = basic(new THREE.MatParams { map = ft, transparent = true, depthWrite = false }); var foam = mesh(fg, fm, G); foam.renderOrder = 2; LAND["foam"] = ft;
@@ -260,12 +260,12 @@ namespace Zephyr.BR2.Game
                 for (int j = 0; j < PNZ; j++) for (int i = 0; i < PNX; i++) { double x = PX0 + i * 4, z = PZ0 + j * 2.6, d = z - landShore(x); P.push(x, JsMath.max(.62, landY(x, z)) + .05, z); ok.push(d > .6); }
                 for (int j = 0; j < PNZ - 1; j++) for (int i = 0; i < PNX - 1; i++) { int a = j * PNX + i, b = a + 1, cc = a + PNX, d = cc + 1; if (ok[a] && ok[b] && ok[cc] && ok[d]) ii.push(a, cc, b, b, cc, d); }
                 var tg = new THREE.BufferGeometry(); tg.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); tg.setIndex(ii); var tm = new THREE.Mesh(tg, new THREE.MeshBasicMaterial(new THREE.MatParams { visible = false, side = THREE.DoubleSide })); env.add(tm); W.disposables.push(tg, tm.material);
-                tm.userData["tp"] = (Func<bool>)(() => truthy(HB.walk)); tm.userData["noMerge"] = true;
+                tm.userData["tp"] = (Func<bool>)(() => Js.truthy(HB.walk)); tm.userData["noMerge"] = true;
                 tm.userData["xr"] = new XrHandler
                 {
                     click = (h, S0, key) =>
                     {
-                        if (!truthy(HB.walk) || h == null || h.point == null) return; var p = W.root.worldToLocal(h.point.clone()); if (p.z - landShore(p.x) < .6) return;
+                        if (!Js.truthy(HB.walk) || h == null || h.point == null) return; var p = W.root.worldToLocal(h.point.clone()); if (p.z - landShore(p.x) < .6) return;
                         locJump(clamp(p.x, -98, 98), clamp(p.z, PZ0, PZ0 + (PNZ - 1) * 2.6)); try { beep(); } catch (Exception) { }
                     }
                 };

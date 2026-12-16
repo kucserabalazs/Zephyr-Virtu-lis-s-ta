@@ -26,9 +26,9 @@ namespace Zephyr.BR2.Game
 
         public static string netId()
         {
-            if (truthy(NET.id)) return NET.id; string id = null;
+            if (Js.truthy(NET.id)) return NET.id; string id = null;
             try { id = _netSession.get("zephyr-net-id"); } catch (Exception) { }
-            if (!truthy(id)) { id = "p" + JsMath.random().toString(36).slice(2, 10); try { _netSession.set("zephyr-net-id", id); } catch (Exception) { } }
+            if (!Js.truthy(id)) { id = "p" + JsMath.random().toString(36).slice(2, 10); try { _netSession.set("zephyr-net-id", id); } catch (Exception) { } }
             return (NET.id = id);
         }
 
@@ -90,14 +90,14 @@ namespace Zephyr.BR2.Game
         public static void netRecv(JsObj m)
         {
             if (m == null || m.str("f") == NET.id || !NET.on) return;
-            if (truthy(m["to"]) && m.Get<List<string>>("to").indexOf(NET.id) < 0) return;
+            if (Js.truthy(m["to"]) && m.Get<List<string>>("to").indexOf(NET.id) < 0) return;
             var f = m.str("f");
             var p = NET.peers.get(f) ?? (NET.peers[f] = new NetPeer { id = f, name = "?", seen = 0 }); p.seen = Date.now();
             var kk = m.str("k");
             if (kk == "hi") { p.name = or_(m.str("name"), "Névtelen"); p.cls = m.str("cls"); p.st = m.str("st"); p.gid = m.str("gid"); if (p.name != "Névtelen") netKnownSave(p); if (HB.B != null && HB.page == "net") HB.B.dirty = 1; }
-            else if (kk == "q") { p.q = truthy(m["on"]) ? or_(p.q, m.num("ts")) : 0; p.cls = m.str("cls"); }
+            else if (kk == "q") { p.q = Js.truthy(m["on"]) ? or_(p.q, m.num("ts")) : 0; p.cls = m.str("cls"); }
             else if (kk == "inv") { NET.inv = new NetInv { from = f, name = p.name, gid = m.str("gid"), cls = m.str("cls"), t = Date.now() }; netInvShow(); }
-            else if (kk == "acc") { if (NET.myInv != null && NET.myInv.gid == m.str("gid")) { NET.acc[f] = truthy(m["ok"]) ? 1 : -1; if (HB.B != null) HB.B.dirty = 1; } }
+            else if (kk == "acc") { if (NET.myInv != null && NET.myInv.gid == m.str("gid")) { NET.acc[f] = Js.truthy(m["ok"]) ? 1 : -1; if (HB.B != null) HB.B.dirty = 1; } }
             else if (kk == "grp") netGroupStart(m, false);
             else if (kk == "st") netState(m);
         }
@@ -117,9 +117,9 @@ namespace Zephyr.BR2.Game
             /* automatikus csoport: a sorban állók közül a legkisebb azonosítójú alkotja a csoportot */
             if (NET.queue != null && W.kind == "harbor")
             {
-                var q = netActive().filter((p) => truthy(p.q)).map((p) => new NetMember { id = p.id, name = p.name, t = p.q });
+                var q = netActive().filter((p) => Js.truthy(p.q)).map((p) => new NetMember { id = p.id, name = p.name, t = p.q });
                 q.push(new NetMember { id = NET.id, name = or_(vrProfile().name, "Névtelen"), t = NET.queue.t });
-                q.sort((a, b) => { var d = a.t - b.t; return truthy(d) ? d : (string.CompareOrdinal(a.id, b.id) < 0 ? -1 : 1); });
+                q.sort((a, b) => { var d = a.t - b.t; return Js.truthy(d) ? d : (string.CompareOrdinal(a.id, b.id) < 0 ? -1 : 1); });
                 var master = q.slice().sort((a, b) => (string.CompareOrdinal(a.id, b.id) < 0 ? -1 : 1))[0];
                 if (now - NET.queue.ann > 1500) { NET.queue.ann = now; netPost(JsObj.of("k", "q", "on", 1.0, "cls", HB.sel)); }
                 if (master.id == NET.id && (now - NET.queue.t > 8000 || q.Count >= 4))
@@ -134,26 +134,26 @@ namespace Zephyr.BR2.Game
             if (now - or_(N.sendT, 0) > 100)
             {
                 N.sendT = now;
-                var boats = new List<JsObj> { JsObj.of("key", NET.id, "o", NET.id, "x", S.x, "z", S.z, "b", S.b, "v", S.v, "heel", or_(S.heel, 0), "next", S.next, "fin", or_(S.fin, 0), "pen", or_(S.pen, 0), "dnf", truthy(S.dnf)) };
-                S.riv.forEach((r) => { if (!r.remote && !truthy(r["out"]) && truthy(r.key)) boats.push(JsObj.of("key", r.key, "o", NET.id, "x", r.x, "z", r.z, "b", r.b, "v", r.v, "heel", or_(r.heel, 0), "next", r.next, "fin", or_(r.fin, 0), "pen", or_(r.pen, 0), "ai", truthy(r.aiTook))); });
+                var boats = new List<JsObj> { JsObj.of("key", NET.id, "o", NET.id, "x", S.x, "z", S.z, "b", S.b, "v", S.v, "heel", or_(S.heel, 0), "next", S.next, "fin", or_(S.fin, 0), "pen", or_(S.pen, 0), "dnf", Js.truthy(S.dnf)) };
+                S.riv.forEach((r) => { if (!r.remote && !Js.truthy(r["out"]) && Js.truthy(r.key)) boats.push(JsObj.of("key", r.key, "o", NET.id, "x", r.x, "z", r.z, "b", r.b, "v", r.v, "heel", or_(r.heel, 0), "next", r.next, "fin", or_(r.fin, 0), "pen", or_(r.pen, 0), "ai", Js.truthy(r.aiTook))); });
                 netPost(JsObj.of("k", "st", "gid", N.gid, "boats", boats));
             }
             /* kiesés-figyelés: aki 4 mp-ig hallgat, annak a hajóját a (mostani) házigazda veszi át */
-            Func<string, bool> alive = (id) => id == NET.id || (N.seen.has(id) && truthy(N.seen[id]) && now - N.seen[id] < 4000);
+            Func<string, bool> alive = (id) => id == NET.id || (N.seen.has(id) && Js.truthy(N.seen[id]) && now - N.seen[id] < 4000);
             var hl = N.members.map((m) => m.id).filter((id) => alive(id)).sort();
             var host = hl.Count > 0 ? hl[0] : null;
-            S.riv.forEach((r) => { if (!truthy(r.key) || truthy(r["out"])) return; var owner = r.owner; if (r.remote && !alive(owner) && host == NET.id) { r.remote = false; r.owner = NET.id; if (r.human) r.aiTook = true; r.errNext = 0; } });
+            S.riv.forEach((r) => { if (!Js.truthy(r.key) || Js.truthy(r["out"])) return; var owner = r.owner; if (r.remote && !alive(owner) && host == NET.id) { r.remote = false; r.owner = NET.id; if (r.human) r.aiTook = true; r.errNext = 0; } });
         }
 
         /* ---------------------------------------------------------------- csoport indítása (automatikus vagy saját futam) */
         public static void netGroupSend(List<NetMember> mem, bool priv)
         {
             var gid = "g" + JsMath.random().toString(36).slice(2, 9);
-            double lvl = (truthy(VRR.lvl) && VRR.st == "done") ? VRR.lvl + 1 : 1;
+            double lvl = (Js.truthy(VRR.lvl) && VRR.st == "done") ? VRR.lvl + 1 : 1;
             var m = JsObj.of("k", "grp", "gid", gid, "priv", priv, "host", NET.id,
                 "members", mem.map((q) => new NetMember { id = q.id, name = q.name }),
                 "cls", or_(HB.sel, vrClsId()), "lvl", lvl, "seed", (double)(int)(JsMath.random() * 1e9), "startAt", Date.now() + 4000);
-            m["night"] = truthy(VRR.nightForce) || vrIsNight(m.num("lvl"));
+            m["night"] = Js.truthy(VRR.nightForce) || vrIsNight(m.num("lvl"));
             netPost(m); netGroupStart(m, true);
         }
 
@@ -173,7 +173,7 @@ namespace Zephyr.BR2.Game
                     return ((uint)(t ^ (int)((uint)t >> 14))) / 4294967296.0;
                 }
             };
-            VRR.net = new NetGroup { gid = m.str("gid"), host = m.str("host"), members = members, priv = truthy(m["priv"]), startAt = m.num("startAt"), night = truthy(m["night"]), seen = new Dictionary<string, double>(), me = members.findIndex((q) => q.id == NET.id) };
+            VRR.net = new NetGroup { gid = m.str("gid"), host = m.str("host"), members = members, priv = Js.truthy(m["priv"]), startAt = m.num("startAt"), night = Js.truthy(m["night"]), seen = new Dictionary<string, double>(), me = members.findIndex((q) => q.id == NET.id) };
             VRR.netRnd = rnd; VRR.forceCls = m.str("cls"); VRR.lvl = m.num("lvl");
             members.forEach((q) => { VRR.net.seen[q.id] = Date.now(); });
             setTimeout(() => { W._raceGo = true; W.open("race"); }, 30);
@@ -190,7 +190,7 @@ namespace Zephyr.BR2.Game
         {
             var S = VRR; var N = S.net; if (N == null) return ST;
             int hi = 0;
-            S.riv.forEach((r, i) => { r.human = false; r.remote = false; r.aiTook = false; r["out"] = false; r.key = "ai" + str(i); r.owner = N.host; r.netS = null; });
+            S.riv.forEach((r, i) => { r.human = false; r.remote = false; r.aiTook = false; r["out"] = false; r.key = "ai" + Js.str(i); r.owner = N.host; r.netS = null; });
             N.members.forEach((mm, i) =>
             {
                 if (i == N.me) return; var r = hi < S.riv.Count ? S.riv[hi] : null; hi++; if (r == null) return;
@@ -198,7 +198,7 @@ namespace Zephyr.BR2.Game
                 // BR2-TODO: r.o itt THREE.Object3D – a JS { ...r.o, name, num } másolata: új objektum, name → .name, num → userData["num"].
                 var no = new THREE.Object3D(); if (r.o != null) { no.name = r.o.name; no.userData = r.o.userData != null ? r.o.userData.clone() : null; }
                 if (no.userData == null) no.userData = new JsObj();
-                no.name = or_(mm.name, "Játékos"); no.userData["num"] = "HUN " + str(11 + i); r.o = no;
+                no.name = or_(mm.name, "Játékos"); no.userData["num"] = "HUN " + Js.str(11 + i); r.o = no;
                 if (r.lbl != null) r.lbl.userData.Get<Action<List<string>>>("set")(new List<string> { r.o.name, "" });
             });
             for (int i = hi; i < S.riv.Count; i++)
@@ -208,7 +208,7 @@ namespace Zephyr.BR2.Game
                 else if (N.host != NET.id) r.remote = true;
             }
             S.t = (Date.now() - N.startAt) / 1000 - 45; S.t0 = -45;
-            S.msg = N.priv ? "SAJÁT FUTAM – a meghívott játékosokkal" : $"ONLINE FUTAM – {str(N.members.Count)} játékos + gépi ellenfelek"; S.msgT = 6;
+            S.msg = N.priv ? "SAJÁT FUTAM – a meghívott játékosokkal" : $"ONLINE FUTAM – {Js.str(N.members.Count)} játékos + gépi ellenfelek"; S.msgT = 6;
             return ST;
         }
 
@@ -217,13 +217,13 @@ namespace Zephyr.BR2.Game
             var S = VRR; var N = S.net; if (N == null || m.str("gid") != N.gid || W.kind != "race") return; N.seen[m.str("f")] = Date.now();
             (m.Get<List<JsObj>>("boats") ?? new List<JsObj>()).forEach((q) =>
             {
-                if (q.str("key") == NET.id) return; var r = S.riv.find((o) => o.key == q.str("key")); if (r == null || truthy(r["out"])) return;
+                if (q.str("key") == NET.id) return; var r = S.riv.find((o) => o.key == q.str("key")); if (r == null || Js.truthy(r["out"])) return;
                 var qo = q.str("o");
                 if (!r.remote && qo != NET.id) { if (r.owner == NET.id && string.CompareOrdinal(qo, NET.id) < 0) { r.remote = true; r.owner = qo; } else if (r.owner != NET.id) r.remote = true; }
                 if (!r.remote) return; r.owner = qo;
                 r.netS = new NetS { x = q.num("x"), z = q.num("z"), b = q.num("b"), v = q.num("v"), heel = q.num("heel", 0), t = performance.now() };
                 r.next = (int)q.num("next"); r.pen = q.num("pen"); if (q.truthy("ai")) r.aiTook = true;
-                if (q.truthy("fin") && !truthy(r.fin)) { r.fin = q.num("fin"); S.res.push(JsObj.of("n", r.o.name, "t", q.num("fin"), "human", r.human, "ai", truthy(r.aiTook), "dnf", q.truthy("dnf"))); horn(.4, .06); }
+                if (q.truthy("fin") && !Js.truthy(r.fin)) { r.fin = q.num("fin"); S.res.push(JsObj.of("n", r.o.name, "t", q.num("fin"), "human", r.human, "ai", Js.truthy(r.aiTook), "dnf", q.truthy("dnf"))); horn(.4, .06); }
             });
         }
 
@@ -248,8 +248,8 @@ namespace Zephyr.BR2.Game
             var d2 = JsMath.hypot(r.x - S.x, r.z - S.z); r.lbl.visible = d2 > 12 * S.kz && d2 < 220;
             if (r.lbl.visible)
             {
-                r.lbl.position.set(r.x, (truthy(S.pb) ? 8 : 22) + JsMath.sin(W.t + r.i) * .3, r.z); var k = clamp(d2 * .03, 2.5, 7); r.lbl.scale.set(k, k * .32, 1);
-                r.lbl.userData.Get<Action<List<string>>>("set")(new List<string> { r.o.name + (r.human ? " 👤" : ""), truthy(r.fin) ? "befutott" : $"{str(JsMath.round(d2))} m" });
+                r.lbl.position.set(r.x, (Js.truthy(S.pb) ? 8 : 22) + JsMath.sin(W.t + r.i) * .3, r.z); var k = clamp(d2 * .03, 2.5, 7); r.lbl.scale.set(k, k * .32, 1);
+                r.lbl.userData.Get<Action<List<string>>>("set")(new List<string> { r.o.name + (r.human ? " 👤" : ""), Js.truthy(r.fin) ? "befutott" : $"{Js.str(JsMath.round(d2))} m" });
             }
             r.prevSide = lineSide(r);
             /* ütközés a saját hajóddal (a büntetést mindkét gépen a saját hajójára ítélik meg) */
@@ -257,10 +257,10 @@ namespace Zephyr.BR2.Game
             if (hg.d < HT)
             {
                 var k = (HT - hg.d); S.x -= hg.nx * k; S.z -= hg.nz * k;
-                if (!truthy(r.bumpT) || W.t - r.bumpT > 3)
+                if (!Js.truthy(r.bumpT) || W.t - r.bumpT > 3)
                 {
                     r.bumpT = W.t; S.v *= .6;
-                    if (S.st == "race" && !truthy(S.fin)) { var rule = vrRule(S, r); if (rule.keep == (object)S) { vrFoulMe(r, rule.n); vrHail("Protest!"); } }
+                    if (S.st == "race" && !Js.truthy(S.fin)) { var rule = vrRule(S, r); if (rule.keep == (object)S) { vrFoulMe(r, rule.n); vrHail("Protest!"); } }
                 }
             }
         }
@@ -311,9 +311,9 @@ namespace Zephyr.BR2.Game
             var selIds = NET.sel.keys().filter((id) => NET.sel[id] && act.some((p) => p.id == id));
             var accIds = NET.acc.keys().filter((id) => NET.acc[id] == 1 && act.some((p) => p.id == id));
             B.btn(40, 730, 700, 100, "👥 Online futam (automatikus négyes csoport)", () => { NET.queue = new NetQueue { t = Date.now(), ann = 0 }; netPost(JsObj.of("k", "q", "on", 1.0, "cls", HB.sel)); B.dirty = 1; }, NET.on ? (NET.queue != null ? JsObj.of("green", true, "fs", 28.0) : JsObj.of("fs", 28.0)) : JsObj.of("off", true));
-            B.btn(760, 730, 700, 100, selIds.Count > 0 ? $"✉ Meghívás saját futamra ({str(selIds.Count)})" : "✉ Jelölj ki játékost a meghíváshoz", () => { var gid = "g" + JsMath.random().toString(36).slice(2, 9); NET.myInv = new NetMyInv { gid = gid, to = selIds }; NET.acc = new Dictionary<string, int>(); netPost(JsObj.of("k", "inv", "gid", gid, "cls", HB.sel, "to", selIds)); }, selIds.Count > 0 ? JsObj.of("fs", 28.0) : JsObj.of("off", true, "fs", 26.0));
-            if (NET.queue != null) { g.fillStyle = "#7CFC9A"; g.font = $"800 26px {UIF}"; g.fillText($"Indulók keresése… {str(JsMath.max(0, 8 - JsMath.floor((Date.now() - NET.queue.t) / 1000)))} mp (ha senki nem jön, gépi ellenfelekkel indul)", 40, 860); }
-            if (NET.myInv != null && accIds.Count > 0) B.btn(40, 870, 900, 100, $"▶ Saját futam indítása ({str(accIds.Count + 1)} játékos)", () => netGroupSend(new List<NetMember> { new NetMember { id = NET.id, name = or_(vrProfile().name, "Névtelen"), t = 0 } }.concat(accIds.map((id, i) => new NetMember { id = id, name = NET.peers[id].name, t = i + 1 })), true), JsObj.of("gold", true));
+            B.btn(760, 730, 700, 100, selIds.Count > 0 ? $"✉ Meghívás saját futamra ({Js.str(selIds.Count)})" : "✉ Jelölj ki játékost a meghíváshoz", () => { var gid = "g" + JsMath.random().toString(36).slice(2, 9); NET.myInv = new NetMyInv { gid = gid, to = selIds }; NET.acc = new Dictionary<string, int>(); netPost(JsObj.of("k", "inv", "gid", gid, "cls", HB.sel, "to", selIds)); }, selIds.Count > 0 ? JsObj.of("fs", 28.0) : JsObj.of("off", true, "fs", 26.0));
+            if (NET.queue != null) { g.fillStyle = "#7CFC9A"; g.font = $"800 26px {UIF}"; g.fillText($"Indulók keresése… {Js.str(JsMath.max(0, 8 - JsMath.floor((Date.now() - NET.queue.t) / 1000)))} mp (ha senki nem jön, gépi ellenfelekkel indul)", 40, 860); }
+            if (NET.myInv != null && accIds.Count > 0) B.btn(40, 870, 900, 100, $"▶ Saját futam indítása ({Js.str(accIds.Count + 1)} játékos)", () => netGroupSend(new List<NetMember> { new NetMember { id = NET.id, name = or_(vrProfile().name, "Névtelen"), t = 0 } }.concat(accIds.map((id, i) => new NetMember { id = id, name = NET.peers[id].name, t = i + 1 })), true), JsObj.of("gold", true));
             bool two = NET.myInv != null && accIds.Count > 0;
             B.btn(two ? 960 : 40, 870, two ? 500 : 1420, 100, "‹ Kikötői menü", () => { NET.queue = null; netPost(JsObj.of("k", "q", "on", 0.0)); hbMenu(); }, null);
         }
@@ -324,18 +324,18 @@ namespace Zephyr.BR2.Game
         }
 
         // ------------------------------------------------------------------ típusok
-        public sealed class NetPeer { public string id, name, cls, st, gid; public double seen, q; }
-        public sealed class NetMember { public string id, name; public double t; }
-        public sealed class NetInv { public string from, name, gid, cls; public double t; }
-        public sealed class NetMyInv { public string gid; public List<string> to; }
-        public sealed class NetQueue { public double t, ann; }
-        public sealed class NetS { public double x, z, b, v, heel, t; }
-        public sealed class NetGroup
+        public sealed class NetPeer : JsObj { public string id, name, cls, st, gid; public double seen, q; }
+        public sealed class NetMember : JsObj { public string id, name; public double t; }
+        public sealed class NetInv : JsObj { public string from, name, gid, cls; public double t; }
+        public sealed class NetMyInv : JsObj { public string gid; public List<string> to; }
+        public sealed class NetQueue : JsObj { public double t, ann; }
+        public sealed class NetS : JsObj { public double x, z, b, v, heel, t; }
+        public sealed class NetGroup : JsObj
         {
             public string gid, host; public List<NetMember> members; public bool priv, night; public double startAt, sendT;
             public Dictionary<string, double> seen; public int me;
         }
-        public sealed class NetState
+        public sealed class NetState : JsObj
         {
             public bool on; public string id; public Dictionary<string, NetPeer> peers = new Dictionary<string, NetPeer>();
             public NetChannel bc; public NetRoom room; public Action<JsObj> send; public string st = "off"; public double sendT, hiT;
@@ -343,19 +343,19 @@ namespace Zephyr.BR2.Game
             public Dictionary<string, int> acc = new Dictionary<string, int>(); public NetQueue queue;
         }
         /// BR2-TODO: BroadcastChannel-csonk (helyi, üzenetet nem továbbít).
-        public sealed class NetChannel
+        public sealed class NetChannel : JsObj
         {
             public Action<JsObj> onmessage; public NetChannel(string name) { }
             public void postMessage(JsObj m) { } public void close() { }
         }
         /// BR2-TODO: a Trystero-szoba (p2p.js) csonkja – Unity-ben saját WebRTC/nostr megvalósítás kell.
-        public sealed class NetRoom
+        public sealed class NetRoom : JsObj
         {
             public Tuple<Action<JsObj>, Action<Action<JsObj>>> makeAction(string name) { return Tuple.Create<Action<JsObj>, Action<Action<JsObj>>>((m) => { }, (cb) => { }); }
             public void onPeerJoin(Action f) { } public void leave() { }
         }
         /// BR2-TODO: window.ZephyrP2P megfelelője – amíg nincs megvalósítás, null.
-        public sealed class NetP2P
+        public sealed class NetP2P : JsObj
         {
             public static NetP2P ZephyrP2P;
             public NetRoom joinRoom(JsObj cfg, string room) { return new NetRoom(); }

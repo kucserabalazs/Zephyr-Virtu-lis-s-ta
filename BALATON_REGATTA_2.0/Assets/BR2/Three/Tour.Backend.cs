@@ -23,11 +23,14 @@ namespace Zephyr.BR2.Three
         internal static bool Presenting => display != null && display.running;
 
         /// Képkockánként egyszer (BR2Main.Update elején).
+        static UXR.XRDisplaySubsystem _fovSet;
         internal static void Refresh()
         {
             display = null;
             U.SubsystemManager.GetSubsystems(_disp);
             foreach (var d in _disp) if (d != null && d.running) { display = d; break; }
+            // foveáció: egyszer, a megjelenítő indulásakor, állandó szintre (menet közbeni váltás → jobb szemes csempehiba, 2026-12-16)
+            if (display != null && display != _fovSet) { _fovSet = display; try { display.foveatedRenderingLevel = BR2Kapcsolok.foveacioSzint; } catch (Exception) { } }
             hands = null;
             U.SubsystemManager.GetSubsystems(_hands);
             foreach (var h in _hands) if (h != null && h.running) { hands = h; break; }

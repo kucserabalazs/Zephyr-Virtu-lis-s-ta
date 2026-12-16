@@ -31,7 +31,7 @@ namespace Zephyr.BR2.Game
         }
 
         /// BAL_M alakja: { lon0, lat0, dl, dp, nx, ny } – a domborzati rács kezdőpontja (fok), lépésköze (fok) és mérete.
-        public sealed class BalMGrid
+        public sealed class BalMGrid : JsObj
         {
             public double lon0;
             public double lat0;

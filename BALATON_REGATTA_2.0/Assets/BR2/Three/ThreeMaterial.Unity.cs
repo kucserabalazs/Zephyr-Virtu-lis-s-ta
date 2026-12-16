@@ -45,6 +45,7 @@ namespace Zephyr.BR2.Three
             internal UKind unityKind => _kind;
 
             /// A Unity-oldali anyag felépítése/frissítése (képkockánként egyszer).
+            int _stable;
             internal U.Material SyncUnity()
             {
                 int frame = U.Time.frameCount;
@@ -73,12 +74,18 @@ namespace Zephyr.BR2.Three
                     force = true;
                 }
 
-                ulong h = StateHash();
-                if (force || !_haveHash || h != _stateHash)
+                // a régóta változatlan anyag állapotát csak minden 4. képkockában ellenőrizzük (2026-12-16, szemüveges sebesség)
+                if (force || _stable <= 30 || ((frame + id) & 3) == 0)
                 {
-                    PushStandard(unityMaterial);
-                    _stateHash = h;
-                    _haveHash = true;
+                    ulong h = StateHash();
+                    if (force || !_haveHash || h != _stateHash)
+                    {
+                        PushStandard(unityMaterial);
+                        _stateHash = h;
+                        _haveHash = true;
+                        _stable = 0;
+                    }
+                    else if (_stable < 1000) _stable++;
                 }
 
                 if (uniforms != null && uniforms.Count > 0) PushUniforms(unityMaterial, uniforms);
@@ -170,6 +177,8 @@ namespace Zephyr.BR2.Three
                 }
 
                 // URP-tartalék (vertexColors → a Particles-változatok szorozzák a csúcsszínnel)
+                // 2026-12-16: BR2Kapcsolok.egyszeru – a Questen az egyszerűbb (Blinn-Phong) fényszámítás a teljes PBR helyett
+                if (isMeshStandardMaterial && BR2Kapcsolok.egyszeru && !(metalness >= .5)) names.Add(vertexColors ? URP_PSLIT : URP_SLIT);
                 if (isMeshStandardMaterial) names.Add(vertexColors ? URP_PLIT : URP_LIT);
                 else if (isMeshLambertMaterial || isMeshPhongMaterial) names.Add(vertexColors ? URP_PSLIT : URP_SLIT);
                 else names.Add(vertexColors ? URP_PUNLIT : URP_UNLIT);
@@ -213,7 +222,7 @@ namespace Zephyr.BR2.Three
                     if (t == null) { A(0x7777UL); return; }
                     A(t.id); A(t.version);
                     var u = t.EnsureUnity();
-                    A(u != null ? u.GetInstanceID() : 0);
+                    A(u != null ? System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(u) : 0);
                     A(t.offset.x); A(t.offset.y); A(t.repeat.x); A(t.repeat.y);
                     A(t.center.x); A(t.center.y); A(t.rotation); A(t.matrixAutoUpdate);
                     if (!t.matrixAutoUpdate) { var e = t.matrix.elements; for (int i = 0; i < 9; i++) A(e[i]); }
@@ -260,10 +269,14 @@ namespace Zephyr.BR2.Three
             }
 
             /// Textúra + _ST (skála/eltolás) + a teljes UV-mátrix két sora a BR2 shadereknek (_UvR0/_UvR1).
+            public static int dbgBaseNull, dbgBaseVan, dbgBaseUresTex;
             void SetTex(U.Material um, string prop, Texture t)
             {
+                if (prop == "_BaseMap") { if (t == null) dbgBaseNull++; else dbgBaseVan++; }
                 if (t == null) { um.SetTexture(prop, (U.Texture)null); return; }
-                um.SetTexture(prop, t.EnsureUnity() ?? ThreeUtil.EmptyTex());
+                var ut0 = t.EnsureUnity();
+                if (prop == "_BaseMap" && ut0 == null) dbgBaseUresTex++;
+                um.SetTexture(prop, ut0 ?? ThreeUtil.EmptyTex());
                 U.Vector4 st, r0, r1;
                 bool rotated = t.UnityUv(out st, out r0, out r1);
                 um.SetVector(prop + "_ST", st);

@@ -44,7 +44,7 @@ namespace Zephyr.BR2.Game
 
         public static void dBottle(Canvas2D g, double x, double y, string col, string lab, double h = 0)
         {
-            h = or_(h, 70.0); g.fillStyle = col; uiRR(g, x - 11, y - h * .62, 22, h * .62, 5); g.fill(); g.fillRect(x - 4, y - h, 8, h * .4); g.fillStyle = "#f6f0dc"; g.fillRect(x - 9, y - h * .45, 18, 14); if (truthy(lab)) kT(g, lab, x, y - h * .45 + 7, 5, "#3a2a1a");
+            h = or_(h, 70.0); g.fillStyle = col; uiRR(g, x - 11, y - h * .62, 22, h * .62, 5); g.fill(); g.fillRect(x - 4, y - h, 8, h * .4); g.fillStyle = "#f6f0dc"; g.fillRect(x - 9, y - h * .45, 18, 14); if (Js.truthy(lab)) kT(g, lab, x, y - h * .45 + 7, 5, "#3a2a1a");
         }
 
         /* Zephyr mellény a táblán: középen színes V-panel cipzárral, oldalt fekete, a bal mellen ZEPHYR felirat, derékheveder csattal (a narancs életmentőnél nyakpárna) */
@@ -106,9 +106,9 @@ namespace Zephyr.BR2.Game
                     new LxLesson { s = "A szél", t = "A vihar előtt elcsendesedik – aztán lecsap", say = "A Balatonon a viharok általában nyugat, északnyugat felől érkeznek. Gyakran előtte elcsendesedik a szél, a víz tükörsima lesz – ez a vihar előtti csend. Aztán a felhő felől hirtelen erős, hideg széllökés csap le, és pillanatok alatt nagy hullámok lesznek. Ha a nyugati égbolt sötétedik, már indulj!",
                         d = (g, t) => { var c = t % 10; dBg(g, c < 5 ? "#c9dce6" : "#6d7b88", "#9fb6c6"); sWater(g, t * (c < 5 ? .2 : 2)); dCloud(g, 40 + (c > 5 ? (c - 5) * 30 : 0), 40, 1.5, "#4a5560"); if (c < 5) kT(g, "csend…", 150, 100, 18, SN, "center", 900); else { for (int k = 0; k < 6; k++) kL(g, new List<double[]> { _p05r(60 + (c - 5) * 40 + k * 20, 70 + k * 15), _p05r(100 + (c - 5) * 40 + k * 20, 70 + k * 15) }, "#fff", 3); kT(g, "LÖKÉS!", 210, 100, 22, SR, "center", 900); } kT(g, "NY / ÉNY →", 50, 176, 10, SN); } },
                     new LxLesson { s = "A szél ereje", t = "Beaufort-skála: mennyi szél az elég?", say = "A szél erejét a Beaufort-skálán mérjük. Nulla: szélcsend. Kettő–három: gyenge szél, kezdőknek ideális. Négy: mérsékelt szél, ez a vitorlázók kedvence, a víz tele van bárányfelhőszerű fodrokkal. Öt–hat: erős szél, kis hajóval egyedül ne menj ki. Hét fölött: viharos szél – ilyenkor a kikötőben a helyed.",
-                        d = (g, t) => { dBg(g); var L = new (double, string, string)[] { (0, "szélcsend", "#9fd3a8"), (3, "gyenge – kezdőknek", "#7cc6ff"), (4, "mérsékelt – ideális", "#2f9e57"), (6, "erős – vigyázz!", "#f2c200"), (8, "viharos – partra!", SR) }; var k = JsMath.floor((t % 15) / 3); for (int i = 0; i < L.Length; i++) { var (n, s, c) = L[i]; bool on = i == k; g.fillStyle = on ? c : "rgba(0,0,0,.08)"; uiRR(g, 20, 20 + i * 32, 260, 28, 8); g.fill(); kT(g, $"{str(n)}", 40, 34 + i * 32, 13, on ? "#fff" : SN, "center", 900); kT(g, s, 160, 34 + i * 32, 11, on ? "#fff" : SN, "center", 800); } } },
+                        d = (g, t) => { dBg(g); var L = new (double, string, string)[] { (0, "szélcsend", "#9fd3a8"), (3, "gyenge – kezdőknek", "#7cc6ff"), (4, "mérsékelt – ideális", "#2f9e57"), (6, "erős – vigyázz!", "#f2c200"), (8, "viharos – partra!", SR) }; var k = JsMath.floor((t % 15) / 3); for (int i = 0; i < L.Length; i++) { var (n, s, c) = L[i]; bool on = i == k; g.fillStyle = on ? c : "rgba(0,0,0,.08)"; uiRR(g, 20, 20 + i * 32, 260, 28, 8); g.fill(); kT(g, $"{Js.str(n)}", 40, 34 + i * 32, 13, on ? "#fff" : SN, "center", 900); kT(g, s, 160, 34 + i * 32, 11, on ? "#fff" : SN, "center", 800); } } },
                     new LxLesson { s = "Villám", t = "Ha dörög: irány a part!", say = "Ha villámlik, a vitorlás árboca a legmagasabb pont a vízen – ez nagyon veszélyes! Számold a másodperceket a villanás és a dörgés között, és oszd el hárommal: megkapod, hány kilométerre van a vihar. Ha tíz másodpercnél kevesebb, a zivatar már egészen közel van. Azonnal menj partra, és keress fedett helyet!",
-                        d = (g, t) => { var c = t % 8; bool fl = c < .25; dBg(g, fl ? "#fffbe0" : "#4a5560", "#6d7b88"); dCloud(g, 80, 40, 1.6, "#3a434c"); if (fl) kL(g, new List<double[]> { _p05r(90, 60), _p05r(76, 100), _p05r(94, 100), _p05r(74, 150) }, "#ffe066", 4); var n = JsMath.min(9, JsMath.floor(c)); kT(g, $"{str(n)} mp", 220, 70, 30, "#fff", "center", 900); kT(g, $"≈ {(n / 3).toFixed(1).replace(".", ",")} km", 220, 110, 16, "#ffd166", "center", 900); if (c > 3 && c < 3.6) kT(g, "BUMM!", 220, 150, 18, "#fff", "center", 900); } },
+                        d = (g, t) => { var c = t % 8; bool fl = c < .25; dBg(g, fl ? "#fffbe0" : "#4a5560", "#6d7b88"); dCloud(g, 80, 40, 1.6, "#3a434c"); if (fl) kL(g, new List<double[]> { _p05r(90, 60), _p05r(76, 100), _p05r(94, 100), _p05r(74, 150) }, "#ffe066", 4); var n = JsMath.min(9, JsMath.floor(c)); kT(g, $"{Js.str(n)} mp", 220, 70, 30, "#fff", "center", 900); kT(g, $"≈ {(n / 3).toFixed(1).replace(".", ",")} km", 220, 110, 16, "#ffd166", "center", 900); if (c > 3 && c < 3.6) kT(g, "BUMM!", 220, 150, 18, "#fff", "center", 900); } },
                     new LxLesson { s = "Búcsú", t = "Nézz fel az égre!", say = "Mielőtt kifutsz, mindig nézz fel az égre, és nézz körül a part felé: villog-e a sárga lámpa? A legjobb vitorlázó nem az, aki a viharban is kint marad, hanem az, aki időben hazaér. " + SAY_FIN("Viharjelző torony"),
                         d = (g, t) => { dBg(g, "#bfe0f0", "#eef7fa"); dSun(g, 150, 80, 24, t); kT(g, "IDŐBEN HAZA!", 150, 160, 18, SGR, "center", 900); } }
                 },
@@ -297,7 +297,7 @@ namespace Zephyr.BR2.Game
         }
 
         /// Egy lecke: szakasz (s), cím (t), a tanár szövege (say), a táblán futó mozgó ábra (d: (g, t)).
-        public sealed class LxLesson
+        public sealed class LxLesson : JsObj
         {
             public string s;
             public string t;

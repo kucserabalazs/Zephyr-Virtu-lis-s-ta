@@ -21,7 +21,7 @@ namespace Zephyr.BR2.Three
         int _w = 300, _h = 150;
         Canvas2D _ctx;
         GCHandle _pin;
-        byte[] _upload;
+        byte[] _upload, _rowTmp;
         /// A Skia-felület (null, ha a vászon 0 méretű).
         internal SKSurface surface;
         /// A Skia-felület rajzolója.
@@ -150,14 +150,41 @@ namespace Zephyr.BR2.Three
             }
             else
             {
+                // 2026-12-16 (szemüveges sebesség): az előszorzott → egyenes alfa átváltást a Skia végzi natívan (gyors),
+                // utána csak a sorokat fordítjuk meg blokkmásolással (a képpontonkénti C#-ciklus egy 2200×1520-as táblán ~100 ms volt a Questen).
                 int row = w * 4;
-                for (int y = 0; y < h; y++)
+                bool ok = false;
+                if (surface != null)
                 {
-                    int si = y * row;
-                    int di = (flipY ? (h - 1 - y) : y) * row;
-                    for (int x = 0; x < row; x += 4)
+                    var uh = GCHandle.Alloc(_upload, GCHandleType.Pinned);
+                    try { ok = surface.ReadPixels(new SKImageInfo(w, h, SKColorType.Rgba8888, SKAlphaType.Unpremul), uh.AddrOfPinnedObject(), row, 0, 0); }
+                    catch (Exception) { ok = false; }
+                    finally { uh.Free(); }
+                }
+                if (ok)
+                {
+                    if (flipY)
                     {
-                        Canvas2D.Unpremul(src, si + x, _upload, di + x);
+                        if (_rowTmp == null || _rowTmp.Length != row) _rowTmp = new byte[row];
+                        for (int y = 0; y < h / 2; y++)
+                        {
+                            int a = y * row, b = (h - 1 - y) * row;
+                            Buffer.BlockCopy(_upload, a, _rowTmp, 0, row);
+                            Buffer.BlockCopy(_upload, b, _upload, a, row);
+                            Buffer.BlockCopy(_rowTmp, 0, _upload, b, row);
+                        }
+                    }
+                }
+                else
+                {
+                    for (int y = 0; y < h; y++)
+                    {
+                        int si = y * row;
+                        int di = (flipY ? (h - 1 - y) : y) * row;
+                        for (int x = 0; x < row; x += 4)
+                        {
+                            Canvas2D.Unpremul(src, si + x, _upload, di + x);
+                        }
                     }
                 }
             }
@@ -881,7 +908,10 @@ namespace Zephyr.BR2.Three
 
         /// A közös rajzolási lépés: árnyék, szűrő (blur) és a „korlátlan” keverési módok (source-in, copy …) rétegen át,
         /// a többi közvetlenül. Az árnyék eltolása és elmosása eszköztérben értendő (a transzformáció nem hat rá), mint a böngészőben.
-        void Render(SKPaint p, Mx m, Action<SKCanvas, SKPaint> draw)
+        void Render(SKPaint p, Mx m, Action<SKCanvas, SKPaint> draw) { Render(p, m, draw, null); }
+        /// devBounds: a rajzolt alakzat eszköztérbeli befoglalója – ha megvan, az árnyék/elmosás rétege csak akkora (2026-12-16:
+        /// a teljes vásznas réteg + elmosás a Questen egy 1024×1180-as kijelzőn ~15 ms volt egyetlen kis jelért).
+        void Render(SKPaint p, Mx m, Action<SKCanvas, SKPaint> draw, SKRect? devBounds)
         {
             var c = cv;
             if (c == null) return;
@@ -902,7 +932,13 @@ namespace Zephyr.BR2.Three
                     lp.BlendMode = S.blend;
                     lp.ImageFilter = f;
                     c.ResetMatrix();
-                    c.SaveLayer(lp);
+                    if (devBounds.HasValue && !S.unbounded)
+                    {
+                        var r = devBounds.Value; float grow = (float)(S.shadowBlur * 1.6 + S.blurPx * 3 + Math.Abs(S.shX) + Math.Abs(S.shY) + S.lineWidth * Math.Max(1, Math.Abs(m.Sk.ScaleX)) + 4);
+                        r.Inflate(grow, grow);
+                        c.SaveLayer(r, lp);
+                    }
+                    else c.SaveLayer(lp);
                     c.SetMatrix(m.Sk);
                     p.BlendMode = SKBlendMode.SrcOver;
                     draw(c, p);
@@ -930,7 +966,7 @@ namespace Zephyr.BR2.Three
                 up.Transform(inv.Sk);
                 up.FillType = ft;
                 var p = MakePaint(src, stroke);
-                try { Render(p, S.m, (k, pp) => k.DrawPath(up, pp)); }
+                try { Render(p, S.m, (k, pp) => k.DrawPath(up, pp), dev.Bounds); }
                 finally { FreePaint(p); }
             }
         }
@@ -953,7 +989,7 @@ namespace Zephyr.BR2.Three
             using (var up = RectPath(x, y, w, h))
             {
                 var p = MakePaint(S.fill, false);
-                try { Render(p, S.m, (k, pp) => k.DrawPath(up, pp)); }
+                try { Render(p, S.m, (k, pp) => k.DrawPath(up, pp), S.m.Sk.MapRect(up.Bounds)); }
                 finally { FreePaint(p); }
             }
         }
@@ -973,7 +1009,7 @@ namespace Zephyr.BR2.Three
             using (up)
             {
                 var p = MakePaint(S.stroke, true);
-                try { Render(p, S.m, (k, pp) => k.DrawPath(up, pp)); }
+                try { Render(p, S.m, (k, pp) => k.DrawPath(up, pp), S.m.Sk.MapRect(up.Bounds)); }
                 finally { FreePaint(p); }
             }
         }

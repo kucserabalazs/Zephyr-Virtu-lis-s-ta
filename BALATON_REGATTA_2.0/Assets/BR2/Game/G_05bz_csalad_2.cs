@@ -25,7 +25,7 @@ namespace Zephyr.BR2.Game
         public static partial class FACEM
         {
             /// {x, y} pont (JS objektum-literál).
-            public sealed class XY
+            public sealed class XY : JsObj
             {
                 public double x, y;
                 public XY() { }
@@ -133,7 +133,7 @@ namespace Zephyr.BR2.Game
             }
 
             /// A Face beállításai (JS: o = { skin, lip, brow, iris, lashes, age, child, eyeR, wrinkles, … }).
-            public sealed class FaceOpts
+            public sealed class FaceOpts : JsObj
             {
                 public THREE.Object3D surface;
                 public THREE.Material skin;
@@ -143,24 +143,24 @@ namespace Zephyr.BR2.Game
                 public THREE.Material earrings;
             }
 
-            public sealed class FaceMats
+            public sealed class FaceMats : JsObj
             {
                 public THREE.Material white, cornea, dark, lip, mouth, teeth, tongue, brow, crease, blush, tear;
             }
 
-            public sealed class EyeRec
+            public sealed class EyeRec : JsObj
             {
                 public THREE.Group socket, ball, lidU, lidD;
                 public double s, er;
                 public THREE.Mesh fold;
                 public List<THREE.Mesh> crow;
             }
-            public sealed class BrowRec { public double s; public THREE.Mesh mesh; public string key; }
-            public sealed class BrowBase { public double y, x0, x1; }
-            public sealed class CheekRec { public THREE.Mesh m; public double s, y0, z0; }
-            public sealed class TearRec { public THREE.Mesh m; public double s, ph; }
+            public sealed class BrowRec : JsObj { public double s; public THREE.Mesh mesh; public string key; }
+            public sealed class BrowBase : JsObj { public double y, x0, x1; }
+            public sealed class CheekRec : JsObj { public THREE.Mesh m; public double s, y0, z0; }
+            public sealed class TearRec : JsObj { public THREE.Mesh m; public double s, ph; }
 
-            public sealed class Face
+            public sealed class Face : JsObj
             {
                 static THREE.Vector3 V(double x, double y, double z) => new THREE.Vector3(x, y, z);
 
@@ -362,7 +362,7 @@ namespace Zephyr.BR2.Game
                 void _brow(BrowRec b, Dictionary<string, double> E)
                 {
                     double H = this.H; var BB = this.browBase; double s = b.s, er = this.er;
-                    double asy = truthy(E.get("asym")) ? (s < 0 ? .4 : -.15) : 0;
+                    double asy = Js.truthy(E.get("asym")) ? (s < 0 ? .4 : -.15) : 0;
                     double ib = (E.get("bi") + asy * .6 + this.browIdle) * er * .9, ob = (E.get("bo") + asy * .5 + this.browIdle * .6) * er * .7;
                     double sq = E.get("bs") * er * .35;
                     var pts = new List<THREE.Vector3> {
@@ -435,7 +435,7 @@ namespace Zephyr.BR2.Game
                     {
                         e.ball.rotation.set(THREE.MathUtils.clamp(ly, -.4, .4), THREE.MathUtils.clamp(lx, -.5, .5), 0);
                         Func<object, object> a = E => E;
-                        e.lidU.rotation.x = THREE.MathUtils.lerp(-.72, 1.45, JsMath.max(0, lu)) + JsMath.min(0, lu) * .9 + ly * .25 - (truthy(C.get("asym")) && e.s > 0 ? .18 : 0);
+                        e.lidU.rotation.x = THREE.MathUtils.lerp(-.72, 1.45, JsMath.max(0, lu)) + JsMath.min(0, lu) * .9 + ly * .25 - (Js.truthy(C.get("asym")) && e.s > 0 ? .18 : 0);
                         e.lidD.rotation.x = THREE.MathUtils.lerp(1.0, .4, ld) + ly * .15;
                         e.fold.material.opacity = .25 + C.get("ch") * .2; e.fold.position.y = C.get("bi") * this.er * .1;
                         e.crow.forEach(c => c.material.opacity = JsMath.max(this.o.age ? .35 : 0, C.get("ch") * .55));
@@ -502,7 +502,7 @@ namespace Zephyr.BR2.Game
             {
                 return new THREE.MeshPhysicalMaterial(new THREE.MatParams { color = hex, roughness = .52, metalness = 0, sheen = .25, sheenRoughness = .7, sheenColor = new THREE.Color("#ff9e86"), clearcoat = .08, clearcoatRoughness = .6, emissive = new THREE.Color("#b8502e"), emissiveIntensity = .045 });
             }
-            public sealed class ClothOpts { public double? rough, sheen, metal, cc; public int? side; }
+            public sealed class ClothOpts : JsObj { public double? rough, sheen, metal, cc; public int? side; }
             static THREE.Material clothMat(string hex, ClothOpts o = null) { o = o ?? new ClothOpts(); var c = new THREE.Color(hex); return new THREE.MeshPhysicalMaterial(new THREE.MatParams { color = c, roughness = o.rough ?? .82, sheen = o.sheen ?? .7, sheenRoughness = .8, sheenColor = c.clone().lerp(new THREE.Color("#ffffff"), .35), side = o.side ?? THREE.FrontSide, metalness = o.metal ?? 0, clearcoat = o.cc ?? 0 }); }
             static readonly Func<THREE.Material> GOLD = () => new THREE.MeshPhysicalMaterial(new THREE.MatParams { color = "#D9B56A", metalness = .95, roughness = .26, clearcoat = .4 });
             static readonly THREE.SphereGeometry SPH = new THREE.SphereGeometry(1, 32, 24);
@@ -517,8 +517,8 @@ namespace Zephyr.BR2.Game
             static THREE.Mesh capsule(double r, double len, THREE.Material mat, THREE.Object3D parent, THREE.Vector3 pos = null, double[] rot = null, bool sh = true) => mesh(new THREE.CapsuleGeometry(r, JsMath.max(.001, len), 8, 20), mat, parent, pos, rot, null, sh);
             static THREE.Mesh tube(List<THREE.Vector3> pts, double r, THREE.Material mat, THREE.Object3D parent, bool closed = false, int segs = 40, int radial = 10) { var c = new THREE.CatmullRomCurve3(pts.map(p => p), closed); return mesh(new THREE.TubeGeometry(c, segs, r, radial, closed), mat, parent); }
 
-            public sealed class Folds { public int n; public Func<double, double> amp; public double? ph; }
-            public sealed class LatheOpts
+            public sealed class Folds : JsObj { public int n; public Func<double, double> amp; public double? ph; }
+            public sealed class LatheOpts : JsObj
             {
                 public int? segs; public double? phi0, phiLen; public Folds folds; public double? depth; public bool flatBack;
                 public double[] sway; public double? amp; public THREE.Vector3 pos;
@@ -574,8 +574,8 @@ namespace Zephyr.BR2.Game
             }
 
             /* ---------- Szereplők leírása ---------- */
-            public sealed class Body { public double sh, hip, torso, leg, arm, belly; }
-            public sealed class CastP
+            public sealed class Body : JsObj { public double sh, hip, torso, leg, arm, belly; }
+            public sealed class CastP : JsObj
             {
                 public string name; public object age; public string kind; public double height, H; public double[] sc;
                 public string skin, lip, hairC, hair, iris, brow, top, bottom, shoes, sole; public Body b;
@@ -605,16 +605,16 @@ namespace Zephyr.BR2.Game
                 ["merlegel"] = "Mérlegel", ["kalapacs"] = "Kalapácsot üt"
             };
 
-            public sealed class ArmOpts { public THREE.Object3D parent; public THREE.Material shoulderMat, cuff, bracelet; public string sleeve; }
-            public sealed class ArmRec { public THREE.Group sh, elbow, wrist; public HANDM.Hand hand; public double s, ua, fa; }
-            public sealed class LegOpts { public bool sandal, noThigh, laces; public THREE.Material skin, socks, shinMat; }
-            public sealed class LegRec { public THREE.Group hip, knee, foot; public double s; }
+            public sealed class ArmOpts : JsObj { public THREE.Object3D parent; public THREE.Material shoulderMat, cuff, bracelet; public string sleeve; }
+            public sealed class ArmRec : JsObj { public THREE.Group sh, elbow, wrist; public HANDM.Hand hand; public double s, ua, fa; }
+            public sealed class LegOpts : JsObj { public bool sandal, noThigh, laces; public THREE.Material skin, socks, shinMat; }
+            public sealed class LegRec : JsObj { public THREE.Group hip, knee, foot; public double s; }
 
             /* ==========================================================================
                Szereplő
                ========================================================================== */
             // BR2-TODO: a Character osztály a 3. darabban folytatódik (partial).
-            public partial class Character
+            public partial class Character : JsObj
             {
             // --- gépi tag-egyeztetés (2026-12-11) ---
             public bool _frozen;
@@ -790,7 +790,7 @@ namespace Zephyr.BR2.Game
                     capsule(H * .25, .05, skin, this.neck, V(0, .025, 0));
                     // ---- karok ----
                     double ar = w * .3 * (P.child ? 1.12 : 1);
-                    string sleeve = truthy(P.sleeve) ? P.sleeve : P.dress ? "rovid" : P.child ? "rovid" : P.shirt ? "feltur" : P.goddess ? "nincs" : P.vest ? "hosszu" : "hosszu";
+                    string sleeve = Js.truthy(P.sleeve) ? P.sleeve : P.dress ? "rovid" : P.child ? "rovid" : P.shirt ? "feltur" : P.goddess ? "nincs" : P.vest ? "hosszu" : "hosszu";
                     var sleeveMat = P.cardigan ? clothMat("#7a2e3c") : (P.vest ? clothMat("#E9E4D6") : top);
                     this.arms = new List<double> { -1, 1 }.map(s => this._arm(s, V(s * w * .98, T * .38, 0), B.arm * .48, B.arm * .42, ar, sleeveMat, skin, new ArmOpts { sleeve = sleeve, cuff = (sleeve == "hosszu") ? sleeveMat : null, bracelet = P.goddess ? GOLD() : null, shoulderMat = P.goddess ? skin : sleeveMat }));
                     // ---- fej ----
@@ -798,11 +798,11 @@ namespace Zephyr.BR2.Game
                     var head = new THREE.Group(); this.headG.add(head); this.head = head;
                     var headMesh = mesh(FACEM.headGeometry(H, P.sc, P.child), skin, head); headMesh.updateMatrixWorld(true);
                     if (P.stubble) { var st = mesh(FACEM.headGeometry(H * 1.004, P.sc, false), new THREE.MeshStandardMaterial(new THREE.MatParams { color = "#4d3a2e", transparent = true, opacity = .16, depthWrite = false }), head); st.castShadow = false; st.material.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <dithering_fragment>", "#include <dithering_fragment>\n"); }; st.renderOrder = 1; this._stubble = st; st.geometry = FACEM.headGeometry(H * 1.004, P.sc, false); var g = st.geometry; var p = g.attributes.position; /* csak az állra/arcra */ var keep = new List<int>(); for (int i = 0; i < p.count; i++) { double y = p.getY(i) / H, z = p.getZ(i) / H; keep.push(y < -.12 && z > -.2 ? 1 : 0); } var idx = g.index.array; var ni = new List<int>(); for (int i = 0; i < idx.Length; i += 3) if (keep[(int)idx[i]] != 0 && keep[(int)idx[i + 1]] != 0 && keep[(int)idx[i + 2]] != 0) ni.push((int)idx[i], (int)idx[i + 1], (int)idx[i + 2]); g.setIndex(ni); }
-                    this.face = new FACEM.Face(head, H, P.sc, new FACEM.FaceOpts { surface = headMesh, skin = skin, skinColor = P.skin, lip = P.lip, brow = P.brow, iris = P.iris, lashes = P.lashes, age = truthy(P.age), wrinkles = P.wrinkles, child = P.child, eyeR = H * .16 * (P.eyeR ?? 1), earrings = P.earrings ? GOLD() : null, browW = P.browW });
+                    this.face = new FACEM.Face(head, H, P.sc, new FACEM.FaceOpts { surface = headMesh, skin = skin, skinColor = P.skin, lip = P.lip, brow = P.brow, iris = P.iris, lashes = P.lashes, age = Js.truthy(P.age), wrinkles = P.wrinkles, child = P.child, eyeR = H * .16 * (P.eyeR ?? 1), earrings = P.earrings ? GOLD() : null, browW = P.browW });
                     this.hair = HAIRM.buildHair(P.hair, H, P.hairC, new HAIRM.HairOpts { sc = P.sc, seed = new List<char>(this.key).reduce((double a, char c) => a + (int)c, 0.0), amp = P.hairAmp ?? (P.hair == "rovid-kocos" ? .7 : 1), count = P.hairCount });
                     head.add(this.hair);
                     if (P.mustache) this._mustache(head, H, P);
-                    if (truthy(P.glasses)) this._glasses(head, H, P.glasses);
+                    if (Js.truthy(P.glasses)) this._glasses(head, H, P.glasses);
                     if (P.goddess) this._goddessHead(head, H);
                     // ---- kellékek ----
                     if (P.prop == "maci") this._teddy();

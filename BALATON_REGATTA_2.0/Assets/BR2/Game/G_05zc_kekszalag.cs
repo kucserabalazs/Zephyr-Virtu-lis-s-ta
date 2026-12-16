@@ -222,11 +222,11 @@ namespace Zephyr.BR2.Game
                     g.beginPath(); for (int i = 0; i < P.Count; i++) { var q = Q(P[i][0], P[i][1]); if (i != 0) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); } g.closePath(); g.fillStyle = "#1c6f8c"; g.fill(); g.lineWidth = 2; g.strokeStyle = "#9fd6ea"; g.stroke();
                     var pts = new List<double[]>(); KEK_ST.forEach((s) => { pts.push(balXY(s.a[0], s.a[1])); if (s.mk != null) pts.push(balXY(s.mk[0], s.mk[1])); pts.push(balXY(s.b[0], s.b[1])); });
                     g.setLineDash(10, 8); g.lineWidth = 4; g.strokeStyle = "rgba(255,209,102,.85)"; g.beginPath(); for (int i = 0; i < pts.Count; i++) { var q = Q(pts[i][0], pts[i][1]); if (i != 0) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); } g.stroke(); g.setLineDash();
-                    for (int i = 0; i < KEK_ST.Count; i++) { var s = KEK_ST[i]; var xy = balXY(s.a[0], s.a[1]); var q = Q(xy[0], xy[1]); bool done = i <= b.si; g.fillStyle = done ? "#3ddc84" : "#ffd166"; g.beginPath(); g.arc(q[0], q[1], done ? 11 : 8, 0, TAU); g.fill(); g.fillStyle = "#04121f"; g.font = $"900 14px {UIF}"; g.textAlign = "center"; g.fillText(str(i + 1), q[0], q[1] + 5); g.textAlign = "left"; }
+                    for (int i = 0; i < KEK_ST.Count; i++) { var s = KEK_ST[i]; var xy = balXY(s.a[0], s.a[1]); var q = Q(xy[0], xy[1]); bool done = i <= b.si; g.fillStyle = done ? "#3ddc84" : "#ffd166"; g.beginPath(); g.arc(q[0], q[1], done ? 11 : 8, 0, TAU); g.fill(); g.fillStyle = "#04121f"; g.font = $"900 14px {UIF}"; g.textAlign = "center"; g.fillText(Js.str(i + 1), q[0], q[1] + 5); g.textAlign = "left"; }
                     /* jobb oldal: az összetett első 10 + te */
                     double y = 270; g.fillStyle = "#ffd166"; g.font = $"800 28px {UIF}"; g.fillText("ÖSSZETETT", 960, y); y += 14;
                     var top = rk.slice(0, 10); if (me > 10) top.push(rk[me - 1]);
-                    top.forEach((q) => { int pos = rk.indexOf(q) + 1; y += 40; g.fillStyle = q.me ? "#ffd166" : "#fff"; g.font = $"{(q.me ? 900 : 700)} 26px {UIF}"; g.fillText($"{pos}.", 960, y); string nm = str(q.n).slice(0, 18); g.fillText(nm, 1020, y); g.textAlign = "right"; g.fillText(kekHms(q.T), 1430, y); g.textAlign = "left"; });
+                    top.forEach((q) => { int pos = rk.indexOf(q) + 1; y += 40; g.fillStyle = q.me ? "#ffd166" : "#fff"; g.font = $"{(q.me ? 900 : 700)} 26px {UIF}"; g.fillText($"{pos}.", 960, y); string nm = Js.str(q.n).slice(0, 18); g.fillText(nm, 1020, y); g.textAlign = "right"; g.fillText(kekHms(q.T), 1430, y); g.textAlign = "left"; });
                     /* következő szakasz */
                     if (!b.last)
                     {
@@ -239,7 +239,7 @@ namespace Zephyr.BR2.Game
                 }) });
             KEK.B.show(true);
         }
-        public static readonly Func<double, string> kekHms = (t) => { double s = Math.max(0, Math.round(t)); return $"{Math.floor(s / 3600)}:{str(Math.floor(s / 60) % 60).padStart(2, "0")}:{str(s % 60).padStart(2, "0")}"; };
+        public static readonly Func<double, string> kekHms = (t) => { double s = Math.max(0, Math.round(t)); return $"{Math.floor(s / 3600)}:{Js.str(Math.floor(s / 60) % 60).padStart(2, "0")}:{Js.str(s % 60).padStart(2, "0")}"; };
 
         /* ---------------------------------------------------------------- MEZŐNY: 200 könnyített hajó (példányosítva), egyszerű kormányossal */
         public static readonly List<string> KEK_HULL = new List<string> { "#f4f4f0", "#f4f4f0", "#1f3a6a", "#ffffff", "#c62828", "#1f4d2b", "#2b2f36", "#d9dde1", "#0e5a8a", "#f2f2ea" };
@@ -559,7 +559,7 @@ namespace Zephyr.BR2.Game
             g.beginPath(); for (int i = 0; i < P.Count; i++) { var q = Q(P[i][0], P[i][1]); if (i != 0) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); } g.closePath(); g.fillStyle = "#1c6f8c"; g.fill(); g.lineWidth = 1.5; g.strokeStyle = "#9fd6ea"; g.stroke();
             var pts = new List<double[]>(); KEK_ST.forEach((s) => { pts.push(balXY(s.a[0], s.a[1])); if (s.mk != null) pts.push(balXY(s.mk[0], s.mk[1])); pts.push(balXY(s.b[0], s.b[1])); });
             g.setLineDash(8, 6); g.lineWidth = 3; g.strokeStyle = "rgba(255,209,102,.9)"; g.beginPath(); for (int i = 0; i < pts.Count; i++) { var q = Q(pts[i][0], pts[i][1]); if (i != 0) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); } g.stroke(); g.setLineDash();
-            for (int i = 0; i < KEK_ST.Count; i++) { var s = KEK_ST[i]; var xy = balXY(s.a[0], s.a[1]); var q = Q(xy[0], xy[1]); g.fillStyle = i == 0 ? "#3ddc84" : "#ffd166"; g.beginPath(); g.arc(q[0], q[1], 9, 0, TAU); g.fill(); g.fillStyle = "#04121f"; g.font = $"900 12px {UIF}"; g.textAlign = "center"; g.fillText(str(i + 1), q[0], q[1] + 4); g.textAlign = "left"; }
+            for (int i = 0; i < KEK_ST.Count; i++) { var s = KEK_ST[i]; var xy = balXY(s.a[0], s.a[1]); var q = Q(xy[0], xy[1]); g.fillStyle = i == 0 ? "#3ddc84" : "#ffd166"; g.beginPath(); g.arc(q[0], q[1], 9, 0, TAU); g.fill(); g.fillStyle = "#04121f"; g.font = $"900 12px {UIF}"; g.textAlign = "center"; g.fillText(Js.str(i + 1), q[0], q[1] + 4); g.textAlign = "left"; }
             /* a kis hajó körbejár */
             var segs = new List<(double[] a, double[] b, double l)>(); for (int i = 0; i + 1 < pts.Count; i++) segs.push((pts[i], pts[i + 1], Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1])));
             double tot = segs.reduce((a, s2) => a + s2.l, 0.0); double u = ((t * .04) % 1) * tot; int si = 0; while (si < segs.Count - 1 && u > segs[si].l) { u -= segs[si].l; si++; }
@@ -587,19 +587,19 @@ namespace Zephyr.BR2.Game
         }
 
         // ================================================================== a fájl saját típusai
-        public sealed class KekSt { public string n; public double[] a, mk, b; public string tod, ven, d; }
-        public sealed class KekP { public double x, z; }
-        public sealed class KekRes { public int si; public double t; }
-        public sealed class KekBoardInfo { public int si; public double tp; public bool last; }
-        public sealed class KekRankRow { public bool me; public string n; public double T; }
-        public sealed class KekWind { public double wf, kn; public string side; public double amp, ideal; }
-        public sealed class KekGrad { public double ox, oz, cx, cz, hw, mode, amp; }
-        public sealed class KekC { public int si; public KekWind w; public string tod; public double[] o; public KekGrad grad; }
-        public sealed class KekSun { public double az, el, k; }
-        public sealed class KekSkyV { public double[] skyH, skyZ, haze, deep, sh, sunC, sun, hemi, hemiG, tint; public double light, spec, sunI, hemiI, amb; }
-        public sealed class KekW0 { public double skyOn; public THREE.Color skyH, skyZ, deep, sh, haze, sunC; public object sun; public double light, spec; }
-        public sealed class KekL0 { public double h, s, a; public THREE.Color hc, hg, sc; public THREE.Vector3 sp; }
-        public sealed class KekFleet
+        public sealed class KekSt : JsObj { public string n; public double[] a, mk, b; public string tod, ven, d; }
+        public sealed class KekP : JsObj { public double x, z; }
+        public sealed class KekRes : JsObj { public int si; public double t; }
+        public sealed class KekBoardInfo : JsObj { public int si; public double tp; public bool last; }
+        public sealed class KekRankRow : JsObj { public bool me; public string n; public double T; }
+        public sealed class KekWind : JsObj { public double wf, kn; public string side; public double amp, ideal; }
+        public sealed class KekGrad : JsObj { public double ox, oz, cx, cz, hw, mode, amp; }
+        public sealed class KekC : JsObj { public int si; public KekWind w; public string tod; public double[] o; public KekGrad grad; }
+        public sealed class KekSun : JsObj { public double az, el, k; }
+        public sealed class KekSkyV : JsObj { public double[] skyH, skyZ, haze, deep, sh, sunC, sun, hemi, hemiG, tint; public double light, spec, sunI, hemiI, amb; }
+        public sealed class KekW0 : JsObj { public double skyOn; public THREE.Color skyH, skyZ, deep, sh, haze, sunC; public object sun; public double light, spec; }
+        public sealed class KekL0 : JsObj { public double h, s, a; public THREE.Color hc, hg, sc; public THREE.Vector3 sp; }
+        public sealed class KekFleet : JsObj
         {
             public bool fun; public int n;
             public float[] x, z, b, v, tk, lane, sk, T, st, off, lt, sc, hy, hp;
@@ -609,12 +609,12 @@ namespace Zephyr.BR2.Game
             public THREE.Points lights;
             public double sepT; public double? lt0; public int hyOk;
         }
-        public sealed class KekState
+        public sealed class KekState : JsObj
         {
             // --- gépi tag-egyeztetés (2026-12-11) ---
             public readonly JsObj _dyn = new JsObj();
-            public double num(string key, double def = double.NaN) { var f = GetType().GetField(key); if (f != null) { var v = f.GetValue(this); return v == null ? def : Js.num(v); } return _dyn.num(key, def); }
-            public bool truthy(string key) { var f = GetType().GetField(key); return Js.truthy(f != null ? f.GetValue(this) : _dyn[key]); }
+            // (a saját str/num/truthy helyett a JsObj típusos hídja szolgál)
+            // (a saját str/num/truthy helyett a JsObj típusos hídja szolgál)
 
             public bool on; public int lvl; public bool fun; public int si; public double T; public double seed;
             public List<KekRes> res; public object fleet; public Dictionary<int, double> riv = new Dictionary<int, double>();

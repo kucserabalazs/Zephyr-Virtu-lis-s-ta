@@ -31,8 +31,8 @@ namespace Zephyr.BR2.Game
         public delegate void SCircFn(Canvas2D g, double x, double y, double r, string fill = null, string stroke = null, double w = 0);
 
         public static readonly KLFn kL = (g, pts, col, w, dash, off) => { g.save(); g.strokeStyle = col; g.lineWidth = or_(w, 2); g.lineCap = "round"; g.lineJoin = "round"; if (dash != null) { g.setLineDash(dash); g.lineDashOffset = or_(off, 0); } g.beginPath(); pts.forEach((p, i) => { if (i != 0) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.stroke(); g.restore(); };
-        public static readonly KTFn kT = (g, s, x, y, sz, col, al, wt) => { g.save(); g.fillStyle = or_(col, SN); g.font = $"{str(or_(wt, 800))} {str(or_(sz, 9))}px {UIF}"; g.textAlign = or_(al, "center"); g.textBaseline = "middle"; g.fillText(s, x, y); g.restore(); };
-        public static readonly SCircFn sCirc = (g, x, y, r, fill, stroke, w) => { g.beginPath(); g.arc(x, y, r, 0, TAU); if (truthy(fill)) { g.fillStyle = fill; g.fill(); } if (truthy(stroke)) { g.strokeStyle = stroke; g.lineWidth = or_(w, 1.5); g.stroke(); } };
+        public static readonly KTFn kT = (g, s, x, y, sz, col, al, wt) => { g.save(); g.fillStyle = or_(col, SN); g.font = $"{Js.str(or_(wt, 800))} {Js.str(or_(sz, 9))}px {UIF}"; g.textAlign = or_(al, "center"); g.textBaseline = "middle"; g.fillText(s, x, y); g.restore(); };
+        public static readonly SCircFn sCirc = (g, x, y, r, fill, stroke, w) => { g.beginPath(); g.arc(x, y, r, 0, TAU); if (Js.truthy(fill)) { g.fillStyle = fill; g.fill(); } if (Js.truthy(stroke)) { g.strokeStyle = stroke; g.lineWidth = or_(w, 1.5); g.stroke(); } };
         public static readonly Func<double, double> kEase = (u) => u < .5 ? 2 * u * u : 1 - JsMath.pow(-2 * u + 2, 2) / 2;
         public static readonly Func<double, double> cl01 = (u) => clamp(u, 0, 1);
         public static readonly Func<double, double, double, double> kSeg = (t, a, b) => cl01((t - a) / (b - a));
@@ -65,13 +65,13 @@ namespace Zephyr.BR2.Game
             kT(g, or_(lab, "SZÉL"), x + 14, y - 8, 8, SW, "left", 900);
         }
 
-        public static void sBuoy(Canvas2D g, double x, double y, double n, double t) { var b = JsMath.sin(or_(t, 0) * 2.4 + x) * 1.2; sCirc(g, x, y + b, 9, "#ff8a1e", SN, 2); if (n != 0) kT(g, str(n), x, y + b + .5, 9, SN); }
+        public static void sBuoy(Canvas2D g, double x, double y, double n, double t) { var b = JsMath.sin(or_(t, 0) * 2.4 + x) * 1.2; sCirc(g, x, y + b, 9, "#ff8a1e", SN, 2); if (n != 0) kT(g, Js.str(n), x, y + b + .5, 9, SN); }
 
         /* pont egy töröttvonalon (u: 0..1) iránnyal */
         public static SAlongPt sAlong(List<double[]> P, double u)
         {
             var L = new List<double>(); double tot = 0; for (int i = 1; i < P.Count; i++) { var d = JsMath.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); L.push(d); tot += d; }
-            var s = cl01(u) * tot; for (int i = 0; i < L.Count; i++) { if (s <= L[i] || i == L.Count - 1) { double k = truthy(L[i]) ? s / L[i] : 0, x0 = P[i][0], y0 = P[i][1], x1 = P[i + 1][0], y1 = P[i + 1][1]; return new SAlongPt { x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k, a = JsMath.atan2(x1 - x0, -(y1 - y0)) * 180 / JsMath.PI }; } s -= L[i]; }
+            var s = cl01(u) * tot; for (int i = 0; i < L.Count; i++) { if (s <= L[i] || i == L.Count - 1) { double k = Js.truthy(L[i]) ? s / L[i] : 0, x0 = P[i][0], y0 = P[i][1], x1 = P[i + 1][0], y1 = P[i + 1][1]; return new SAlongPt { x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k, a = JsMath.atan2(x1 - x0, -(y1 - y0)) * 180 / JsMath.PI }; } s -= L[i]; }
             return new SAlongPt { x = P[0][0], y = P[0][1], a = 0 };
         }
 
@@ -121,12 +121,12 @@ namespace Zephyr.BR2.Game
               d = (g, t) => { sWater(g, t); sWind(g, 40, 50, 180, t); var u = (t % 10) / 10; sBoat(g, -30 + u * 360, 120 + JsMath.sin(u * 6) * 8, 90, SS, -1, 1.3); sBuoy(g, 220, 70, 1, t); kT(g, "Zephyr vitorlásiskola", 150, 24, 13, SN, "center", 900); } },
             /* 1. A VERSENY SZABÁLYAI (a 2D-s anyagból, változatlan szöveggel) */
             new Lesson { s = "A verseny szabályai", t = "1. A szél a motorunk", say = "A vitorlás nem tud pontosan a széllel szembe menni. Ott, ahonnan a szél fúj, van egy „tiltott zóna” – oda csak cikk-cakkban (kreuzolva) lehet eljutni.",
-              d = (g, t) => { sWater(g, t); sWind(g, 150, 30, 180, t); var pul = .18 + .08 * JsMath.sin(t * 3); g.fillStyle = $"rgba(214,31,38,{str(pul)})"; g.beginPath(); g.moveTo(150, 150); g.lineTo(96, 60); g.arc(150, 150, 104, -JsMath.PI * .66, -JsMath.PI * .34); g.closePath(); g.fill(); g.strokeStyle = SR; g.setLineDash(6, 5); g.stroke(); g.setLineDash();
+              d = (g, t) => { sWater(g, t); sWind(g, 150, 30, 180, t); var pul = .18 + .08 * JsMath.sin(t * 3); g.fillStyle = $"rgba(214,31,38,{Js.str(pul)})"; g.beginPath(); g.moveTo(150, 150); g.lineTo(96, 60); g.arc(150, 150, 104, -JsMath.PI * .66, -JsMath.PI * .34); g.closePath(); g.fill(); g.strokeStyle = SR; g.setLineDash(6, 5); g.stroke(); g.setLineDash();
                 kT(g, "tiltott zóna", 150, 92, 10, SR); var Z = new List<double[]> { new[] { 150.0, 182 }, new[] { 110.0, 150 }, new[] { 176.0, 112 }, new[] { 118.0, 74 }, new[] { 168.0, 40 } }; var u = (t % 12) / 12; var p = sAlong(Z, u); kL(g, sPart(JsArray.range(Z.Count).flatMap((i) => i != 0 ? new List<double[]> { new[] { (Z[i - 1][0] + Z[i][0]) / 2, (Z[i - 1][1] + Z[i][1]) / 2 }, Z[i] } : new List<double[]> { Z[i] }), u), SG, 2.4, new double[] { 5, 4 });
                 var leg = JsMath.min(3, JsMath.floor(u * 4)); sBoat(g, p.x, p.y, p.a, SS, leg % 2 != 0 ? -1 : 1, .8); } },
             new Lesson { s = "A verseny szabályai", t = "2. Rajt: a vonal mögül", say = "A rajtvonal két bója (vagy egy bója és a rendezőhajó) között van. A dudaszó ELŐTT senki sem lépheti át! Aki túl korán megy, annak vissza kell fordulnia, és újra át kell mennie a vonalon.",
               d = (g, t) => { sWater(g, t); sWind(g, 150, 26, 180, t); sBuoy(g, 50, 90, 0, t); sBuoy(g, 250, 90, 0, t); kL(g, new List<double[]> { new[] { 50.0, 90 }, new[] { 250.0, 90 } }, SN, 2, new double[] { 4, 4 }); kT(g, "RAJTVONAL", 150, 80, 9);
-                double c = t % 10, cd = JsMath.ceil(6 - c); kT(g, c < 6 ? $"{str(cd)}…" : "DUDA! ▶ RAJT", 150, 178, c < 6 ? 14 : 12, c < 6 ? SN : SGR, "center", 900);
+                double c = t % 10, cd = JsMath.ceil(6 - c); kT(g, c < 6 ? $"{Js.str(cd)}…" : "DUDA! ▶ RAJT", 150, 178, c < 6 ? 14 : 12, c < 6 ? SN : SGR, "center", 900);
                 var ya = c < 4 ? 150 - c * 18 : c < 6 ? 78 + (c - 4) * 30 : c < 8 ? 138 - (c - 6) * 50 : 38 - (c - 8) * 10; var early = c > 3.4 && c < 6.4; sBoat(g, 110, ya, c >= 4 && c < 6 ? 180 : 0, early ? "#f6d5d5" : SS, 1, .8); if (early) sBubble(g, 110, ya - 26, "KORÁN! vissza");
                 var yb = c < 6 ? 150 - JsMath.min(c, 4.5) * 9 : 110 - (c - 6) * 40; sBoat(g, 190, yb, 0, "#cfe3f3", -1, .8); } },
             new Lesson { s = "A verseny szabályai", t = "3. A bójákat bal kéz felől kerüljük", say = "A pályán a bóják sorban jönnek: 1., 2., 3. … Mindegyiket úgy kell megkerülni, hogy a BAL kezed felé essen (óramutatóval ellentétesen). Aki kihagy egyet vagy rossz oldalról kerüli, annak vissza kell mennie.",
@@ -187,22 +187,22 @@ namespace Zephyr.BR2.Game
                 var u = (t % 6) / 6; sBoat(g, two ? 260 - u * 120 : 200 + JsMath.sin(t) * 10, 150, two ? -90 : 90, SS, two ? 1 : -1, .8); g.fillStyle = "#b98a55"; g.fillRect(100, 168, 200, 22); } },
             new Lesson { s = "Mentés", t = "Segélyhívás: 112", say = "Ha baj van, hívd a 112-t – ingyenes, és térerő nélkül is próbálkozik. Mondd el nyugodtan: HOL vagy – például Zamárdi, a kikötőtől balra, a bójánál; MI történt; HÁNY ember van bajban. Ne tedd le, amíg a diszpécser nem mondja!",
               d = (g, t) => { g.fillStyle = "#e9f3f7"; g.fillRect(0, 0, 300, 190); var s = 1 + JsMath.sin(t * 5) * .04; g.save(); g.translate(78, 98); g.scale(s, s); g.fillStyle = "#14161b"; uiRR(g, -30, -58, 60, 116, 10); g.fill(); g.fillStyle = "#cfe8ff"; uiRR(g, -24, -46, 48, 84, 4); g.fill(); kT(g, "112", 0, -10, 20, SR, "center", 900); sCirc(g, 0, 26, 9, SGR); g.restore();
-                for (int k = 0; k < 3; k++) { var r = 40 + ((t * 30 + k * 18) % 54); g.strokeStyle = $"rgba(214,31,38,{str(1 - (r - 40) / 54)})"; g.lineWidth = 2; g.beginPath(); g.arc(78, 98, r, -.6, .6); g.stroke(); }
+                for (int k = 0; k < 3; k++) { var r = 40 + ((t * 30 + k * 18) % 54); g.strokeStyle = $"rgba(214,31,38,{Js.str(1 - (r - 40) / 54)})"; g.lineWidth = 2; g.beginPath(); g.arc(78, 98, r, -.6, .6); g.stroke(); }
                 new List<string[]> { new[] { "HOL?", "Zamárdi, kikötő, bója…" }, new[] { "MI TÖRTÉNT?", "felborult, vízbe esett…" }, new[] { "HÁNYAN?", "1 ember, 2 gyerek…" } }.forEach((ab, i) => { string a = ab[0], b = ab[1]; var vis = (t % 9) > i * 2; g.globalAlpha = vis ? 1 : .2; kT(g, a, 150, 50 + i * 44, 13, SR, "left", 900); kT(g, b, 150, 66 + i * 44, 9, SN, "left", 600); g.globalAlpha = 1; }); } },
             /* 3. ELSŐSEGÉLY */
             new Lesson { s = "Elsősegély", t = "Először a biztonság, aztán: szólítsd meg!", say = "Ha kihúztuk a vízből: először nézd meg, biztonságos-e a hely – ne legyen még egy áldozat. Aztán térdelj le mellé, rázd meg finoman a vállát, és szólítsd meg hangosan: „Hall engem?” Ha nem válaszol: kiálts segítségért, és nézd meg, lélegzik-e: hajtsd hátra a fejét, emeld meg az állát, és 10 másodpercig figyeld: emelkedik-e a mellkasa, hallod-e, érzed-e a levegőt.",
               d = (g, t) => { g.fillStyle = "#e9f3f7"; g.fillRect(0, 0, 300, 190); g.fillStyle = "#c9b48a"; g.fillRect(0, 154, 300, 36); sMan(g, LIE, "#2f6db0"); var c = t % 10;
                 var sh = c < 4 ? JsMath.sin(t * 14) * 2 : 0; sMan(g, new Dictionary<string, double[]> { ["head"] = new[] { 104.0, 92 }, ["sh"] = new[] { 110.0, 104 }, ["hip"] = new[] { 128.0, 138 }, ["elb"] = new[] { 100.0, 122 }, ["hand"] = new[] { 88 + sh, 138 }, ["knee"] = new[] { 150.0, 150 }, ["foot"] = new[] { 176.0, 152 } }, "#c8102e");
-                if (c < 4) sBubble(g, 124, 76, "HALL ENGEM?", SN); else { sBubble(g, 124, 76, "nézd · hallgasd · érezd", SW); var k = JsMath.min(10, JsMath.floor(c - 4) * 2 + 1); kT(g, $"{str(k)} mp", 240, 40, 16, SW, "center", 900); g.strokeStyle = SW; g.lineWidth = 2; g.setLineDash(3, 3); g.beginPath(); g.moveTo(80, 132); g.lineTo(104, 100); g.stroke(); g.setLineDash(); } } },
+                if (c < 4) sBubble(g, 124, 76, "HALL ENGEM?", SN); else { sBubble(g, 124, 76, "nézd · hallgasd · érezd", SW); var k = JsMath.min(10, JsMath.floor(c - 4) * 2 + 1); kT(g, $"{Js.str(k)} mp", 240, 40, 16, SW, "center", 900); g.strokeStyle = SW; g.lineWidth = 2; g.setLineDash(3, 3); g.beginPath(); g.moveTo(80, 132); g.lineTo(104, 100); g.stroke(); g.setLineDash(); } } },
             new Lesson { s = "Elsősegély", t = "Ha nem lélegzik: 112, és újraélesztés", say = "Ha nem lélegzik normálisan: hívd vagy hívasd a 112-t, és kérj defibrillátort, ha van a közelben. Vízből mentettnél – fulladásnál – az új európai ajánlás, az ERC 2025 szerint mindenki öt befúvással kezd: hajtsd hátra a fejét, fogd be az orrát, és lassan fújj a szájába, amíg a mellkasa megemelkedik. Fulladásnál a légzés áll le először, ezért a befúvás itt különösen fontos. Utána jön a mellkasnyomás.",
               d = (g, t) => { g.fillStyle = "#e9f3f7"; g.fillRect(0, 0, 300, 190); g.fillStyle = "#c9b48a"; g.fillRect(0, 154, 300, 36); double c = t % 10, n = JsMath.min(5, JsMath.floor(c / 1.6) + 1); var inB = (c % 1.6) < 1;
                 var L2 = lerpP(LIE, LIE, 0); L2["sh"] = new[] { 86.0, 142 - (inB ? 3 : 0) }; sMan(g, L2, "#2f6db0"); sMan(g, new Dictionary<string, double[]> { ["head"] = new[] { 72.0, 120 }, ["sh"] = new[] { 92.0, 116 }, ["hip"] = new[] { 124.0, 134 }, ["elb"] = new[] { 80.0, 132 }, ["hand"] = new[] { 72.0, 140 }, ["knee"] = new[] { 146.0, 150 }, ["foot"] = new[] { 172.0, 152 } }, "#c8102e");
-                if (inB) for (int i = 0; i < 3; i++) sCirc(g, 72 - i * 3, 128 - i * 4 + (c % 1) * -6, 1.6, "rgba(45,111,158,.7)"); kT(g, $"befúvás: {str(n)} / 5", 220, 50, 15, SW, "center", 900); kT(g, "vízből mentettnél előbb 5 befúvás", 220, 72, 9, SN);
+                if (inB) for (int i = 0; i < 3; i++) sCirc(g, 72 - i * 3, 128 - i * 4 + (c % 1) * -6, 1.6, "rgba(45,111,158,.7)"); kT(g, $"befúvás: {Js.str(n)} / 5", 220, 50, 15, SW, "center", 900); kT(g, "vízből mentettnél előbb 5 befúvás", 220, 72, 9, SN);
                 kT(g, "📞 112 · kérj defibrillátort!", 220, 100, 10, SR, "center", 900); } },
             new Lesson { s = "Elsősegély", t = "Mellkasnyomás: 30 nyomás, 2 befúvás", say = "Térdelj mellé, a két tenyered tedd egymásra a mellkasa közepén. Nyújtott karral nyomd le 5–6 centi mélyen, percenként 100–120-szor – olyan ütemben, mint a Stayin' Alive című dal. Harminc nyomás után két befúvás, és így tovább, amíg meg nem jön a mentő, vagy meg nem mozdul. Ne tartsd vissza magad attól, hogy árthatsz: a legtöbbet azzal segítesz, ha elkezded.",
               d = (g, t) => { g.fillStyle = "#e9f3f7"; g.fillRect(0, 0, 300, 190); g.fillStyle = "#c9b48a"; g.fillRect(0, 154, 300, 36); double per = 60.0 / 110, ph = (t % per) / per, push = JsMath.pow(JsMath.sin(ph * JsMath.PI), 2); var cnt = (int)(JsMath.floor(t / per) % 32 + 1);
                 var L2 = new Dictionary<string, double[]>(LIE); L2["sh"] = new[] { 86.0, 142 + push * 2 }; sMan(g, L2, "#2f6db0"); var hy = 112 + push * 8; sMan(g, new Dictionary<string, double[]> { ["head"] = new[] { 100.0, hy - 30 }, ["sh"] = new[] { 102.0, hy - 18 }, ["hip"] = new[] { 128.0, 140 }, ["elb"] = new[] { 101.0, hy - 6 }, ["hand"] = new[] { 100.0, hy + 22 }, ["knee"] = new[] { 150.0, 150 }, ["foot"] = new[] { 176.0, 152 } }, "#c8102e");
-                kT(g, cnt <= 30 ? str(cnt) : "befúvás", 228, 60, cnt <= 30 ? 34 : 16, cnt <= 30 ? SR : SW, "center", 900); kT(g, "100–120 / perc · 5–6 cm mélyen", 228, 96, 9, SN); kT(g, "30 nyomás : 2 befúvás", 228, 112, 10, SN, "center", 900);
+                kT(g, cnt <= 30 ? Js.str(cnt) : "befúvás", 228, 60, cnt <= 30 ? 34 : 16, cnt <= 30 ? SR : SW, "center", 900); kT(g, "100–120 / perc · 5–6 cm mélyen", 228, 96, 9, SN); kT(g, "30 nyomás : 2 befúvás", 228, 112, 10, SN, "center", 900);
                 g.fillStyle = SR; g.globalAlpha = .3 + push * .7; g.beginPath(); g.arc(228, 140, 6 + push * 4, 0, TAU); g.fill(); g.globalAlpha = 1; } },
             new Lesson { s = "Elsősegély", t = "Ha lélegzik: stabil oldalfekvés", say = "Ha lélegzik, de nem ébred fel: fordítsd az oldalára, stabil oldalfekvésbe. A felső lábát hajlítsd be, a kezét tedd az arca alá, a fejét kicsit hajtsd hátra, hogy a víz és a hányás ki tudjon folyni. Takard be, maradj mellette, és figyeld folyamatosan a légzését, amíg a mentők meg nem érkeznek.",
               d = (g, t) => { g.fillStyle = "#e9f3f7"; g.fillRect(0, 0, 300, 190); g.fillStyle = "#c9b48a"; g.fillRect(0, 154, 300, 36); double c = t % 9, k = kEase(kSeg(c, 1, 4)); sMan(g, lerpP(LIE, SIDE, k), "#2f6db0");
@@ -240,10 +240,10 @@ namespace Zephyr.BR2.Game
                polc hajómodellel és serlegekkel, régi mentőövek, két függő viharlámpa meleg fénnyel. Kívül: tornác lámpással, felborított régi csónak, fahasábok. ===== */
             var B = SCH_BOX; double Hh = 3, th = .3, LR = .15, dz0 = 1.6, dz1 = 2.8, wx0 = 5.3, wx1 = 7.7, wy0 = .9, wy1 = 2.3, ex0 = .3, ex1 = 2.2;   /* ajtó (nyugat), ablak (dél), ablak (kelet) */
             var logT = canvasTex(512, 128, (g, w, h) => { var gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#5a3f26"); gr.addColorStop(.5, "#8a6440"); gr.addColorStop(1, "#4a3220"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-                for (int k = 0; k < 140; k++) { g.strokeStyle = $"rgba({(int)rr(30, 60)},{(int)rr(18, 35)},{(int)rr(8, 18)},{str(rr(.25, .6))})"; g.lineWidth = rr(1, 3); var y = rr(0, h); g.beginPath(); g.moveTo(rr(-20, w), y); g.lineTo(rr(0, w + 20), y + rr(-4, 4)); g.stroke(); }
+                for (int k = 0; k < 140; k++) { g.strokeStyle = $"rgba({(int)rr(30, 60)},{(int)rr(18, 35)},{(int)rr(8, 18)},{Js.str(rr(.25, .6))})"; g.lineWidth = rr(1, 3); var y = rr(0, h); g.beginPath(); g.moveTo(rr(-20, w), y); g.lineTo(rr(0, w + 20), y + rr(-4, 4)); g.stroke(); }
                 for (int k = 0; k < 14; k++) { g.fillStyle = "rgba(40,24,10,.6)"; g.beginPath(); g.ellipse(rr(0, w), rr(10, h - 10), rr(5, 10), rr(3, 6), 0, 0, TAU); g.fill(); g.strokeStyle = "rgba(170,130,90,.4)"; g.lineWidth = 1.5; g.stroke(); }   /* göcsök */
-                for (int k = 0; k < 30; k++) { g.fillStyle = $"rgba(190,150,100,{str(rr(.1, .25))})"; g.fillRect(rr(0, w), rr(0, h), rr(20, 80), rr(2, 6)); } }, JsObj.of("repeat", new List<double> { 3, 1 }));
-            var endT = canvasTex(128, 128, (g, w, h) => { g.fillStyle = "#c9a06a"; g.fillRect(0, 0, 128, 128); for (int r = 4; r < 64; r += 5) { g.strokeStyle = $"rgba(110,72,36,{str(rr(.3, .6))})"; g.lineWidth = 1.6; g.beginPath(); g.arc(64 + rr(-2, 2), 64 + rr(-2, 2), r, 0, TAU); g.stroke(); }
+                for (int k = 0; k < 30; k++) { g.fillStyle = $"rgba(190,150,100,{Js.str(rr(.1, .25))})"; g.fillRect(rr(0, w), rr(0, h), rr(20, 80), rr(2, 6)); } }, JsObj.of("repeat", new List<double> { 3, 1 }));
+            var endT = canvasTex(128, 128, (g, w, h) => { g.fillStyle = "#c9a06a"; g.fillRect(0, 0, 128, 128); for (int r = 4; r < 64; r += 5) { g.strokeStyle = $"rgba(110,72,36,{Js.str(rr(.3, .6))})"; g.lineWidth = 1.6; g.beginPath(); g.arc(64 + rr(-2, 2), 64 + rr(-2, 2), r, 0, TAU); g.stroke(); }
                 g.strokeStyle = "rgba(60,36,16,.7)"; g.lineWidth = 2; g.beginPath(); g.moveTo(64, 64); g.lineTo(120, 40); g.stroke(); g.strokeStyle = "#4a3220"; g.lineWidth = 10; g.beginPath(); g.arc(64, 64, 60, 0, TAU); g.stroke(); });
             var logM = std(new THREE.MatParams { map = logT, roughness = .95 }); var endM = std(new THREE.MatParams { map = endT, roughness = .9 }); var logParts = new List<(THREE.BufferGeometry, THREE.Matrix4)>(); var endParts = new List<(THREE.BufferGeometry, THREE.Matrix4)>(); var M0 = new THREE.Matrix4();
             /* egy rönk (vagy darabja) a két végpont között; ax: "x" vagy "z" */
@@ -317,7 +317,7 @@ namespace Zephyr.BR2.Game
             /* régi vitorlák: kifakult vászon, foltok, vitorlaszám, öltések, sarokszem – a falakon és a mennyezet alatt */
             THREE.Texture oldSail(string num, string col) => canvasTex(512, 640, (g, w, h) => { g.clearRect(0, 0, w, h);
                 g.save(); g.beginPath(); g.moveTo(6, 4); g.quadraticCurveTo(w * .55, h * .45, w - 6, h - 6); g.lineTo(6, h - 6); g.closePath(); g.clip(); g.fillStyle = "#e9dfc6"; g.fillRect(0, 0, w, h); for (double y = 30; y < h; y += 70) { g.strokeStyle = "rgba(120,100,70,.35)"; g.lineWidth = 2; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + 40); g.stroke(); }
-                for (int k = 0; k < 40; k++) { g.fillStyle = $"rgba({(int)rr(100, 140)},{(int)rr(90, 120)},{(int)rr(60, 80)},{str(rr(.05, .18))})"; g.beginPath(); g.ellipse(rr(0, w), rr(0, h), rr(10, 50), rr(6, 30), rr(0, 3), 0, TAU); g.fill(); }
+                for (int k = 0; k < 40; k++) { g.fillStyle = $"rgba({(int)rr(100, 140)},{(int)rr(90, 120)},{(int)rr(60, 80)},{Js.str(rr(.05, .18))})"; g.beginPath(); g.ellipse(rr(0, w), rr(0, h), rr(10, 50), rr(6, 30), rr(0, 3), 0, TAU); g.fill(); }
                 g.fillStyle = col; g.font = $"900 64px {UIF}"; g.globalAlpha = .7; g.fillText(num, 30, h * .72); g.globalAlpha = 1; g.fillStyle = "rgba(200,190,160,.9)"; g.fillRect(40, h * .4, 90, 70); g.strokeStyle = "rgba(90,70,40,.6)"; g.setLineDash(5, 4); g.strokeRect(44, h * .4 + 4, 82, 62); g.setLineDash();
                 g.strokeStyle = "rgba(110,90,60,.8)"; g.lineWidth = 8; g.beginPath(); g.moveTo(4, 0); g.lineTo(4, h - 4); g.lineTo(w, h - 4); g.stroke(); g.restore(); g.fillStyle = "#9a9a90"; new List<double[]> { new double[] { 14.0, h - 14 }, new double[] { 14.0, 14 }, new double[] { w - 20, h - 14 } }.forEach((q) => { g.beginPath(); g.arc(q[0], q[1], 9, 0, TAU); g.fill(); }); });
             THREE.Object3D sailMesh(THREE.Texture tex, double w, double h, double x, double y, double z, double ry, double wave)
@@ -380,12 +380,12 @@ namespace Zephyr.BR2.Game
         static void Load_05o() { Load_05o_1(); Load_05o_2(); }
 
         /// SCH_BOX alakja ({ x0, x1, z0, z1 }).
-        public sealed class SchBoxT { public double x0, x1, z0, z1; }
+        public sealed class SchBoxT : JsObj { public double x0, x1, z0, z1; }
 
         /// sAlong eredménye ({ x, y, a }).
-        public sealed class SAlongPt { public double x, y, a; }
+        public sealed class SAlongPt : JsObj { public double x, y, a; }
 
         /// LESSONS eleme ({ s: szakasz, t: cím, say: szöveg, d: rajzoló (g, t) }).
-        public sealed class Lesson { public string s, t, say; public Action<Canvas2D, double> d; }
+        public sealed class Lesson : JsObj { public string s, t, say; public Action<Canvas2D, double> d; }
     }
 }

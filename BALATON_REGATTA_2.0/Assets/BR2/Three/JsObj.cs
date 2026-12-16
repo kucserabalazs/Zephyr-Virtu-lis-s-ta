@@ -19,6 +19,36 @@ namespace Zephyr.BR2.Three
 
         public JsObj() { }
 
+        // ---- típusos tagok hídja (2026-12-11): ha egy játékosztály a JsObj-ból származik, a JS-szerű o["x"] hozzáférés
+        //      a valódi C#-mezőt/-tulajdonságot éri el (ugyanaz az objektum, mint a JS-ben), a többi kulcs a szótárba kerül.
+        sealed class Acc { public Type t; public Func<object, object> get; public Action<object, object> set; }
+        static readonly Dictionary<Type, Dictionary<string, Acc>> s_acc = new Dictionary<Type, Dictionary<string, Acc>>();
+        static readonly Dictionary<Type, List<string>> s_names = new Dictionary<Type, List<string>>();
+        Dictionary<string, Acc> Members()
+        {
+            var ty = GetType();
+            if (ty == typeof(JsObj)) return null;
+            lock (s_acc)
+            {
+                if (s_acc.TryGetValue(ty, out var d)) return d;
+                d = new Dictionary<string, Acc>(); var names = new List<string>();
+                const System.Reflection.BindingFlags BF = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance;
+                foreach (var f in ty.GetFields(BF))
+                {
+                    if (f.DeclaringType == typeof(JsObj) || d.ContainsKey(f.Name)) continue;
+                    var ff = f; d[f.Name] = new Acc { t = f.FieldType, get = o => ff.GetValue(o), set = f.IsInitOnly ? null : (Action<object, object>)((o, v) => ff.SetValue(o, v)) };
+                    names.Add(f.Name);
+                }
+                foreach (var pr in ty.GetProperties(BF))
+                {
+                    if (pr.DeclaringType == typeof(JsObj) || pr.GetIndexParameters().Length > 0 || d.ContainsKey(pr.Name) || !pr.CanRead) continue;
+                    var pp = pr; d[pr.Name] = new Acc { t = pr.PropertyType, get = o => pp.GetValue(o), set = pr.CanWrite ? (Action<object, object>)((o, v) => pp.SetValue(o, v)) : null };
+                    names.Add(pr.Name);
+                }
+                s_acc[ty] = d; s_names[ty] = names; return d;
+            }
+        }
+
         private static bool IsIndex(string k)
         {
             int n = k.Length;
@@ -40,12 +70,19 @@ namespace Zephyr.BR2.Three
             get
             {
                 if (key == null) key = "undefined";
+                var mm = Members();
+                if (mm != null && mm.TryGetValue(key, out var a)) { try { return JsNum.Normalize(a.get(this)); } catch (Exception) { return null; } }
                 object v;
                 return _map.TryGetValue(key, out v) ? v : null;
             }
             set
             {
                 if (key == null) key = "undefined";
+                var mm = Members();
+                if (mm != null && mm.TryGetValue(key, out var a) && a.set != null)
+                {
+                    try { bool ok; var cv = JsConv.To(a.t, value, out ok); if (ok || value == null) { a.set(this, cv); return; } } catch (Exception) { }
+                }
                 object v = JsNum.Normalize(value);
                 if (!_map.ContainsKey(key))
                 {
@@ -90,7 +127,7 @@ namespace Zephyr.BR2.Three
         public bool truthy(string key) { return Js.truthy(this[key]); }
 
         /// "kulcs" in o.
-        public bool has(string key) { return _map.ContainsKey(key ?? "undefined"); }
+        public bool has(string key) { var mm = Members(); return (mm != null && key != null && mm.ContainsKey(key)) || _map.ContainsKey(key ?? "undefined"); }
 
         /// delete o.kulcs.
         public bool delete(string key)
@@ -107,6 +144,13 @@ namespace Zephyr.BR2.Three
         /// Kulcsok beszúrási sorrendben (Object.keys).
         public List<string> keys()
         {
+            var mm = Members();
+            if (mm != null)
+            {
+                var r = new List<string>(s_names[GetType()]);
+                foreach (var k in _order) if (!mm.ContainsKey(k)) r.Add(k);
+                return r;
+            }
             if (_indexKeys == 0) return new List<string>(_order);
             var idx = new List<string>();
             var rest = new List<string>();
@@ -123,11 +167,11 @@ namespace Zephyr.BR2.Three
         public List<object> values()
         {
             var r = new List<object>();
-            foreach (var k in keys()) r.Add(_map[k]);
+            foreach (var k in keys()) r.Add(this[k]);
             return r;
         }
 
-        public int Count => _map.Count;
+        public int Count => Members() != null ? keys().Count : _map.Count;
 
         /// Sekély másolat ({ ...o }).
         public JsObj clone()
@@ -149,11 +193,7 @@ namespace Zephyr.BR2.Three
 
         public IEnumerator<KeyValuePair<string, object>> GetEnumerator()
         {
-            foreach (var k in keys())
-            {
-                object v;
-                if (_map.TryGetValue(k, out v)) yield return new KeyValuePair<string, object>(k, v);
-            }
+            foreach (var k in keys()) yield return new KeyValuePair<string, object>(k, this[k]);
         }
 
         IEnumerator IEnumerable.GetEnumerator() { return GetEnumerator(); }

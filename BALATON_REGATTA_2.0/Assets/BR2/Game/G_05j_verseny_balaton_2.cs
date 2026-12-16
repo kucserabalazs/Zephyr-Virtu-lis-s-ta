@@ -39,10 +39,10 @@ namespace Zephyr.BR2.Game
             new List<IList<double[]>> { STM_L1, STM_L2 }.forEach((IList<double[]> L) => { var a = L[0]; var b = L[1]; var p0 = P(a[0] + (a[0] - b[0]) * .25, a[1] + (a[1] - b[1]) * .25); var p1 = P(b[0] - (a[0] - b[0]) * .25, b[1] - (a[1] - b[1]) * .25); g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.stroke(); }); g.setLineDash();
             /* tó-felirat */
             {
-                double fs = JsMath.max(13, dw * .028); g.font = $"italic 700 {str(fs)}px Georgia, serif"; g.fillStyle = "rgba(25,70,110,.7)"; g.textAlign = "center"; var a = P(46.83, 17.70); g.save(); g.translate(a[0], a[1]); g.rotate(-.33); g.fillText("B  A  L  A  T  O  N", 0, 0); g.restore();
+                double fs = JsMath.max(13, dw * .028); g.font = $"italic 700 {Js.str(fs)}px Georgia, serif"; g.fillStyle = "rgba(25,70,110,.7)"; g.textAlign = "center"; var a = P(46.83, 17.70); g.save(); g.translate(a[0], a[1]); g.rotate(-.33); g.fillText("B  A  L  A  T  O  N", 0, 0); g.restore();
                 if (many)
                 {
-                    g.font = $"italic 600 {str(fs * .55)}px Georgia, serif";
+                    g.font = $"italic 600 {Js.str(fs * .55)}px Georgia, serif";
                     new List<(string n, double la, double lo)> { ("Nyugati medence", 46.755, 17.37), ("Középső medence", 46.82, 17.72), ("Keleti medence", 46.955, 18.04) }.forEach(((string n, double la, double lo) e) => { var q = P(e.la, e.lo); g.fillText(e.n, q[0], q[1]); });
                 }
             }
@@ -59,16 +59,16 @@ namespace Zephyr.BR2.Game
             {
                 var tw = tw0;
                 string n = tw.n; double la = tw.la, lo = tw.lo; var q = P(la, lo); bool sm = !big.Contains(n); if (sm && !many) continue; if (!many && !few.Contains(n)) continue; g.fillStyle = "#7a2e22"; g.beginPath(); g.arc(q[0], q[1], sm ? 2.2 : 3.4, 0, TAU); g.fill();
-                double fs = sm ? JsMath.max(9, dw * .0115) : JsMath.max(11, dw * .0145); g.font = $"{(sm ? 500 : 700)} {str(fs)}px {UIF}"; bool north = la > 46.86 || lo < 17.3; g.textAlign = "center"; g.lineWidth = 3; g.strokeStyle = "rgba(255,250,235,.9)"; g.strokeText(n, q[0], q[1] + (north ? -6 : fs + 3)); g.fillStyle = "#2b2116"; g.fillText(n, q[0], q[1] + (north ? -6 : fs + 3));
+                double fs = sm ? JsMath.max(9, dw * .0115) : JsMath.max(11, dw * .0145); g.font = $"{(sm ? 500 : 700)} {Js.str(fs)}px {UIF}"; bool north = la > 46.86 || lo < 17.3; g.textAlign = "center"; g.lineWidth = 3; g.strokeStyle = "rgba(255,250,235,.9)"; g.strokeText(n, q[0], q[1] + (north ? -6 : fs + 3)); g.fillStyle = "#2b2116"; g.fillText(n, q[0], q[1] + (north ? -6 : fs + 3));
             }
             /* nevezetességek (kis jelek) */
-            if (many) new List<(string s, double la, double lo)> { ("⛪", 46.91389, 17.88944), ("▲", 46.80351, 17.49584), ("♜", 46.8042, 17.4343), ("⚑", 46.90541, 18.0522), ("♛", 46.7703, 17.2445), ("◉", 46.779, 17.652) }.forEach(((string s, double la, double lo) e) => { var q = P(e.la, e.lo); g.font = $"700 {str(JsMath.max(12, dw * .016))}px {UIF}"; g.fillStyle = "#1d2a38"; g.textAlign = "center"; g.fillText(e.s, q[0] + 9, q[1] + 4); });
+            if (many) new List<(string s, double la, double lo)> { ("⛪", 46.91389, 17.88944), ("▲", 46.80351, 17.49584), ("♜", 46.8042, 17.4343), ("⚑", 46.90541, 18.0522), ("♛", 46.7703, 17.2445), ("◉", 46.779, 17.652) }.forEach(((string s, double la, double lo) e) => { var q = P(e.la, e.lo); g.font = $"700 {Js.str(JsMath.max(12, dw * .016))}px {UIF}"; g.fillStyle = "#1d2a38"; g.textAlign = "center"; g.fillText(e.s, q[0] + 9, q[1] + 4); });
             /* a Zephyr-ház */
             { var q = P(46.88936, 17.96297); g.fillStyle = "#d61f26"; g.beginPath(); g.moveTo(q[0], q[1] - 7); g.lineTo(q[0] + 5, q[1]); g.lineTo(q[0] - 5, q[1]); g.fill(); }
             /* a futam helye */
             if (o.venue != null && o.venue.truthy("lat"))
             {
-                var q = P(o.venue.num("lat"), o.venue.num("lon")); double pr = (t * .8) % 1; g.strokeStyle = $"rgba(214,31,38,{str(1 - pr)})"; g.lineWidth = 3; g.beginPath(); g.arc(q[0], q[1], 8 + pr * 22, 0, TAU); g.stroke();
+                var q = P(o.venue.num("lat"), o.venue.num("lon")); double pr = (t * .8) % 1; g.strokeStyle = $"rgba(214,31,38,{Js.str(1 - pr)})"; g.lineWidth = 3; g.beginPath(); g.arc(q[0], q[1], 8 + pr * 22, 0, TAU); g.stroke();
                 g.fillStyle = "#d61f26"; g.beginPath(); g.arc(q[0], q[1], 7, 0, TAU); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 2.5; g.stroke();
                 if (o.wf != null)
                 {

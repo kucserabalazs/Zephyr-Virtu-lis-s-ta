@@ -167,7 +167,7 @@ namespace Zephyr.BR2.Game
             /* az éjszakai fénypontok iránya a horizont-derengéshez: a legtöbb fény felé */
             double sx = 0, sz = 0; foreach (var q in NL) { double d = or_(JsMath.hypot(q[0], q[2]), 1.0); sx += q[0] / d; sz += q[2] / d; }
             S.nightShore = new BalNightShore { NL = NL, NS = NS, D = 2500, ax = JsMath.atan2(sx, -sz) }; S.venue = venue; S.balC = new double[] { cx, cz };
-            if (truthy(W.debug)) console.log("Balaton-táj", venue.id, JsMath.round(performance.now() - t0), "ms");
+            if (Js.truthy(W.debug)) console.log("Balaton-táj", venue.id, JsMath.round(performance.now() - t0), "ms");
         }
 
         /* 2026-11-14 19:05 (tulajdonos: „a hátsó házak ne lógjanak a semmibe, a táj hegyein illeszkedjenek”): a házak, fák, fények és nevezetességek
@@ -528,7 +528,7 @@ namespace Zephyr.BR2.Game
         public static double stmLevels(VrCourse C, Venue venue)
         {
             stmFetch(); string vb = (venue != null ? venue.basin : null) ?? "keleti";
-            if (STM.live != null) { var nb = new Dictionary<string, double>(); foreach (var kv in STM.live.Get<JsObj>("basins")) nb[kv.Key] = num(kv.Value); STM.lv = nb; STM.src = "élő adat: HungaroMet (met.hu)"; }
+            if (STM.live != null) { var nb = new Dictionary<string, double>(); foreach (var kv in STM.live.Get<JsObj>("basins")) nb[kv.Key] = Js.num(kv.Value); STM.lv = nb; STM.src = "élő adat: HungaroMet (met.hu)"; }
             else
             {
                 int L = stmFromWind(C.tws); var R = vrRng(or_(C.lvl, 0) * 53 + 5); STM.lv = new Dictionary<string, double> { { "nyugati", 0 }, { "kozepso", 0 }, { "keleti", 0 } }; foreach (var b in JsObject.keys(STM.lv)) { STM.lv[b] = b == vb ? L : JsMath.max(0, JsMath.min(2, L + (R() < .35 ? 1 : R() < .5 ? -1 : 0) * ((L != 0 || R() < .3) ? 1 : 0))); }
@@ -593,7 +593,7 @@ namespace Zephyr.BR2.Game
             /* vízmélység-árnyalat a part mentén + partvonal */
             Func<double, double, double[]> P = (lo, la) => new double[] { (lo - BMAP.lon0) / (BMAP.lon1 - BMAP.lon0) * w, (BMAP.lat1 - la) / (BMAP.lat1 - BMAP.lat0) * h };
             g.save(); g.beginPath(); for (int i = 0; i < HV_SHORE.Count; i++) { var q = P(HV_SHORE[i][0], HV_SHORE[i][1]); if (i != 0) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); } g.closePath(); g.clip();
-            for (int k = 6; k >= 1; k--) { g.strokeStyle = $"rgba(255,255,255,{str(.05 + k * .015)})"; g.lineWidth = k * 5; g.stroke(); } g.restore();
+            for (int k = 6; k >= 1; k--) { g.strokeStyle = $"rgba(255,255,255,{Js.str(.05 + k * .015)})"; g.lineWidth = k * 5; g.stroke(); } g.restore();
             g.beginPath(); for (int i = 0; i < HV_SHORE.Count; i++) { var q = P(HV_SHORE[i][0], HV_SHORE[i][1]); if (i != 0) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); } g.closePath(); g.strokeStyle = "#3b7290"; g.lineWidth = 2.2; g.stroke();
             BAL.mapImg = cv; BAL.mapP = P; return cv;
         }
@@ -618,7 +618,7 @@ namespace Zephyr.BR2.Game
 
         // ------------------------------------------------------------------ típusok
         /// A BAL objektum (adatok és gyorsítótárak).
-        public sealed class BalState
+        public sealed class BalState : JsObj
         {
             public byte[] H, C;
             public List<double[]> P;
@@ -632,39 +632,39 @@ namespace Zephyr.BR2.Game
             public HtmlElement mapImg;
             public Func<double, double, double[]> mapP;
         }
-        public sealed class BalTerr { public double cx, cz, r0, r1; public int NR, NA; }
-        public sealed class BalPeak { public string n; public double x, z, hr, R; public string sh; public bool vol; }
-        public sealed class ShorePt { public double x, z, nx, nz, tx, tz; }
-        public sealed class BalPlaceR { public double x, y, z, k, d; }
-        public sealed class BalPart { public THREE.BufferGeometry geo; public string col; public THREE.Matrix4 m4; }
+        public sealed class BalTerr : JsObj { public double cx, cz, r0, r1; public int NR, NA; }
+        public sealed class BalPeak : JsObj { public string n; public double x, z, hr, R; public string sh; public bool vol; }
+        public sealed class ShorePt : JsObj { public double x, z, nx, nz, tx, tz; }
+        public sealed class BalPlaceR : JsObj { public double x, y, z, k, d; }
+        public sealed class BalPart : JsObj { public THREE.BufferGeometry geo; public string col; public THREE.Matrix4 m4; }
         public delegate void BalPutFn(THREE.BufferGeometry geo, string col, double lx = 0, double ly = 0, double lz = 0, double ry = 0, double rot = 0);
         public delegate void BalLmP(THREE.BufferGeometry geo, string col, double lx = 0, double ly = 0, double lz = 0);
         public delegate THREE.Matrix4 BM4Fn(double x, double y, double z, double ry = 0, double s = 0);
         /// Díszfény: [x, y, z, szín, erő].
-        public sealed class BalLight { public double x, y, z, s; public string c; public BalLight(double x, double y, double z, string c, double s) { this.x = x; this.y = y; this.z = z; this.c = c; this.s = s; } }
+        public sealed class BalLight : JsObj { public double x, y, z, s; public string c; public BalLight(double x, double y, double z, string c, double s) { this.x = x; this.y = y; this.z = z; this.c = c; this.s = s; } }
         /// Nevezetesség (BAL_LM eleme; a 05zb új mezői: seg, hoff, align, ry0).
-        public sealed class BalLm
+        public sealed class BalLm : JsObj
         {
             public string n; public double sc, lat, lon, ry, ry0; public bool harbour, seg, align; public double? hoff;
             public List<BalLight> lights; public List<double[]> fp;
             public Action<BalLmP, BalLm> b; public Func<THREE.Group, Action<bool, double>> live;
         }
-        public sealed class BalLabel { public string n; public BalPlaceR p; public double d; }
-        public sealed class BalNightShore { public List<double[]> NL, NS; public double D, ax; }
+        public sealed class BalLabel : JsObj { public string n; public BalPlaceR p; public double d; }
+        public sealed class BalNightShore : JsObj { public List<double[]> NL, NS; public double D, ax; }
         /// Versenyhelyszín.
         public class Venue : JsObj
         {
             // --- gépi tag-egyeztetés (2026-12-11) ---
-            public string str(string key) { var f = GetType().GetField(key); if (f == null) return null; var v = f.GetValue(this); return v == null ? null : Js.str(v); }
+            // (a saját str/num/truthy helyett a JsObj típusos hídja szolgál)
  public string id, n, basin, d; public double lat, lon; public bool harbor; 
             // EGYESÍTÉS: azonos nevű tag már van (a metódus marad): public string n;
         }
-        public sealed class StmStation { public string n; public double x, z; public string b; public bool mid; }
-        public sealed class StmState
+        public sealed class StmStation : JsObj { public string n; public double x, z; public string b; public bool mid; }
+        public sealed class StmState : JsObj
         {
             public Dictionary<string, double> lv; public string src; public JsObj live; public bool fetched;
             public List<StmStation> st; public THREE.Points pts; public THREE.Material mat;
         }
-        public sealed class BmapDef { public double lon0, lon1, lat0, lat1; }
+        public sealed class BmapDef : JsObj { public double lon0, lon1, lat0, lat1; }
     }
 }

@@ -79,9 +79,9 @@ namespace Zephyr.BR2.Game
             var logT = HZ.logT ?? (HZ.logT = canvasTex(512, 128, (g, w, hh) =>
             {
                 var gr = g.createLinearGradient(0, 0, 0, hh); gr.addColorStop(0, "#5a3f26"); gr.addColorStop(.5, "#8a6440"); gr.addColorStop(1, "#4a3220"); g.fillStyle = gr; g.fillRect(0, 0, w, hh);
-                for (int k = 0; k < 140; k++) { g.strokeStyle = $"rgba({(int)rr(30, 60)},{(int)rr(18, 35)},{(int)rr(8, 18)},{str(rr(.25, .6))})"; g.lineWidth = rr(1, 3); var y = rr(0, hh); g.beginPath(); g.moveTo(rr(-20, w), y); g.lineTo(rr(0, w + 20), y + rr(-4, 4)); g.stroke(); }
+                for (int k = 0; k < 140; k++) { g.strokeStyle = $"rgba({(int)rr(30, 60)},{(int)rr(18, 35)},{(int)rr(8, 18)},{Js.str(rr(.25, .6))})"; g.lineWidth = rr(1, 3); var y = rr(0, hh); g.beginPath(); g.moveTo(rr(-20, w), y); g.lineTo(rr(0, w + 20), y + rr(-4, 4)); g.stroke(); }
                 for (int k = 0; k < 14; k++) { g.fillStyle = "rgba(40,24,10,.6)"; g.beginPath(); g.ellipse(rr(0, w), rr(10, hh - 10), rr(5, 10), rr(3, 6), 0, 0, TAU); g.fill(); }
-                for (int k = 0; k < 30; k++) { g.fillStyle = $"rgba(190,150,100,{str(rr(.1, .25))})"; g.fillRect(rr(0, w), rr(0, hh), rr(20, 80), rr(2, 6)); }
+                for (int k = 0; k < 30; k++) { g.fillStyle = $"rgba(190,150,100,{Js.str(rr(.1, .25))})"; g.fillRect(rr(0, w), rr(0, hh), rr(20, 80), rr(2, 6)); }
             }, new JsObj { ["repeat"] = new List<double> { 3, 1 } }));
             var endT = HZ.endT ?? (HZ.endT = canvasTex(128, 128, (g, w, hh) => { var gr = g.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, "#9a7448"); gr.addColorStop(.85, "#7d5a36"); gr.addColorStop(1, "#4a3220"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); for (int r = 14; r < 60; r += 14) { g.strokeStyle = "rgba(70,46,24,.22)"; g.lineWidth = 3; g.beginPath(); g.arc(64, 64, r, 0, TAU); g.stroke(); } }));
             var shT = HZ.shT ?? (HZ.shT = canvasTex(512, 512, (g, w, hh) =>
@@ -425,7 +425,7 @@ namespace Zephyr.BR2.Game
         public static void csardaBuild(THREE.Object3D G, House h)
         {
             var B = h.box; double F = h.F, Hh = 2.9, xc = xMid(B), zc = zMid(B);
-            var white = std(new THREE.MatParams { map = canvasTex(256, 256, (g, w, hh) => { g.fillStyle = "#f3efe4"; g.fillRect(0, 0, w, hh); for (int k = 0; k < 500; k++) { g.fillStyle = $"rgba({(int)(150 + rand() * 60)},{(int)(140 + rand() * 50)},{(int)(120 + rand() * 40)},{str(rand() * .08)})"; g.fillRect(rand() * w, rand() * hh, 2 + rand() * 20, 2 + rand() * 12); } }, new JsObj { ["repeat"] = new List<double> { 2, 1 } }), roughness = .95 });
+            var white = std(new THREE.MatParams { map = canvasTex(256, 256, (g, w, hh) => { g.fillStyle = "#f3efe4"; g.fillRect(0, 0, w, hh); for (int k = 0; k < 500; k++) { g.fillStyle = $"rgba({(int)(150 + rand() * 60)},{(int)(140 + rand() * 50)},{(int)(120 + rand() * 40)},{Js.str(rand() * .08)})"; g.fillRect(rand() * w, rand() * hh, 2 + rand() * 20, 2 + rand() * 12); } }, new JsObj { ["repeat"] = new List<double> { 2, 1 } }), roughness = .95 });
             double t = .3, dw = 1.3, dc = xc; var wins = new List<double> { xc - 2.6, xc + 2.6 }; h.dr = new HouseDoor { wall = "n", c = dc, w = dw };
             /* falak darabokban (ajtó és ablakok kihagyva) */
             Func<double, double, double, double, double, double, THREE.Mesh> wall = (x0, x1, z0, z1, y0, y1) => mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, F + (y0 + y1) / 2, (z0 + z1) / 2), white, G);
@@ -499,7 +499,7 @@ namespace Zephyr.BR2.Game
             var C = cabinBuild(G, new CabinOpts { box = B, F = F, door = "s", dc = xc - .7, win = new List<(string, double, double)> { ("w", zc, 1.1), ("n", xc + .9, 1.2) }, h = h, flagX = B.x0 - .15 });
             /* a torony: zárt, kúposan szűkülő, sávos */
             double tx = B.x1 + 2.3, tz = zc - .2, R = 1.9, H = 12.5;
-            var lt = canvasTex(512, 1024, (g, w, hh) => { for (int k = 0; k < 6; k++) { g.fillStyle = k % 2 != 0 ? "#c8202a" : "#f6f4ee"; g.fillRect(0, k * hh / 6, w, hh / 6); } for (int k = 0; k < 900; k++) { g.fillStyle = $"rgba(0,0,0,{str(rand() * .04)})"; g.fillRect(rand() * w, rand() * hh, 2 + rand() * 30, 1 + rand() * 4); } });
+            var lt = canvasTex(512, 1024, (g, w, hh) => { for (int k = 0; k < 6; k++) { g.fillStyle = k % 2 != 0 ? "#c8202a" : "#f6f4ee"; g.fillRect(0, k * hh / 6, w, hh / 6); } for (int k = 0; k < 900; k++) { g.fillStyle = $"rgba(0,0,0,{Js.str(rand() * .04)})"; g.fillRect(rand() * w, rand() * hh, 2 + rand() * 30, 1 + rand() * 4); } });
             mesh(new THREE.CylinderGeometry(R * .72, R, H, 32, 1, false).translate(tx, F + H / 2, tz), std(new THREE.MatParams { map = lt, roughness = .6 }), G);
             mesh(new THREE.CylinderGeometry(R + .2, R + .3, .4, 32).translate(tx, F + .1, tz), std(new THREE.MatParams { color = "#9a958a", roughness = .9 }), G);
             /* ajtó a torony tövében (zárt, a ház színével) és két kis ablak */
@@ -543,15 +543,15 @@ namespace Zephyr.BR2.Game
         }
 
         // ------------------------------------------------------------------ típusok
-        public sealed class HouseBox { public double x0, x1, z0, z1; }
-        public sealed class HouseInner { public double F; }
-        public sealed class HouseOut { public double x, z, lx, lz; }
-        public sealed class HouseBoard { public double x, y, z, ry, w; }
-        public sealed class HouseSeat { public double x, z; }
+        public sealed class HouseBox : JsObj { public double x0, x1, z0, z1; }
+        public sealed class HouseInner : JsObj { public double F; }
+        public sealed class HouseOut : JsObj { public double x, z, lx, lz; }
+        public sealed class HouseBoard : JsObj { public double x, y, z, ry, w; }
+        public sealed class HouseSeat : JsObj { public double x, z; }
         /// tpos – a világítótoronynál nincs ry (JS: undefined → NaN).
-        public sealed class HouseTPos { public double x, z, ry = double.NaN; }
-        public sealed class HouseStud { public string k; public double x, z, bench; }
-        public sealed class HouseDoor { public string wall; public double c, w; }
+        public sealed class HouseTPos : JsObj { public double x, z, ry = double.NaN; }
+        public sealed class HouseStud : JsObj { public string k; public double x, z, bench; }
+        public sealed class HouseDoor : JsObj { public string wall; public double c, w; }
 
         public sealed class House
          : JsObj{
@@ -575,9 +575,9 @@ namespace Zephyr.BR2.Game
             public List<HouseStud> studs;
         }
 
-        public sealed class HzLamp { public THREE.Mesh lamp; public THREE.Object3D glow; }
+        public sealed class HzLamp : JsObj { public THREE.Mesh lamp; public THREE.Object3D glow; }
 
-        public sealed class HzState
+        public sealed class HzState : JsObj
         {
             // --- gépi tag-egyeztetés (2026-12-11) ---
             public bool inVih;
@@ -594,7 +594,7 @@ namespace Zephyr.BR2.Game
             public Dictionary<string, THREE.Texture> zvt;
         }
 
-        public sealed class CabinOpts
+        public sealed class CabinOpts : JsObj
         {
             public HouseBox box;
             public double F;
@@ -605,7 +605,7 @@ namespace Zephyr.BR2.Game
             public House h;
         }
 
-        public sealed class CabinRes
+        public sealed class CabinRes : JsObj
         {
             public THREE.Material frameM, plankM;
             public THREE.Texture logT, endT;

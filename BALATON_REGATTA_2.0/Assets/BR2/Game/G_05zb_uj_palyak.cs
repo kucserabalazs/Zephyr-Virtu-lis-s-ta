@@ -50,9 +50,9 @@ namespace Zephyr.BR2.Game
             var vxz = balXY(ven.lat, ven.lon); double vx = vxz[0], vz = vxz[1];
             Func<VrNewMark, VrPt> pos = (q) => { if (q.ll != null) { var xz = balXY(q.ll[0], q.ll[1]); double x = xz[0], z = xz[1]; double px = x - vx, pz = z - vz;
                     /* a nevezetesség elé, a víz felé (a part normálisa mentén) – a bója a vízen álljon */
-                    if (truthy(q.off)) { try { var s = balShorePt2(q.ll[0], q.ll[1]); px = s.x + s.nx * q.off - vx; pz = s.z + s.nz * q.off - vz; } catch (Exception) { } } return new VrPt { x = px, z = pz }; }
+                    if (Js.truthy(q.off)) { try { var s = balShorePt2(q.ll[0], q.ll[1]); px = s.x + s.nx * q.off - vx; pz = s.z + s.nz * q.off - vz; } catch (Exception) { } } return new VrPt { x = px, z = pz }; }
                 return new VrPt { x = u[0] * Dm * q.u + c[0] * A * q.c, z = u[1] * Dm * q.u + c[1] * A * q.c }; };
-            var marks = D.m.map((q) => { var p = pos(q); var m = new VrPt { x = p.x, z = p.z }; if (q.nm != null) m.nm = q.nm; if (truthy(q.lm)) m.lm = 1; if (q.gate) { double w = or_(q.w, 55.0) * JsMath.max(.7, cs); m.gate = new JsObj { ["w"] = w }; } else if (q.sd is double sdv && sdv == -1) m.sd = -1.0; else if (q.sd is string sds && sds == "auto") m["sd"] = "auto"; return m; });   // BR2-TODO: az „auto” jelölés a JsObj["sd"] kulcsban (a típusos sd double?)
+            var marks = D.m.map((q) => { var p = pos(q); var m = new VrPt { x = p.x, z = p.z }; if (q.nm != null) m.nm = q.nm; if (Js.truthy(q.lm)) m.lm = 1; if (q.gate) { double w = or_(q.w, 55.0) * JsMath.max(.7, cs); m.gate = new JsObj { ["w"] = w }; } else if (q.sd is double sdv && sdv == -1) m.sd = -1.0; else if (q.sd is string sds && sds == "auto") m["sd"] = "auto"; return m; });   // BR2-TODO: az „auto” jelölés a JsObj["sd"] kulcsban (a típusos sd double?)
             double wk = D.kn[0] + R() * (D.kn[1] - D.kn[0]);
             var C = new VrCourse { name = D.n, wxn = wk < 9 ? "gyenge szél" : wk < 14 ? "közepes szél" : "friss szél", lvl = lvl, wf = wf, tws = wk * KN, marks = marks, u = u, c = c, line = new VrLine { a = new VrPt { x = -c[0] * L / 2, z = -c[1] * L / 2 }, b = new VrPt { x = c[0] * L / 2, z = c[1] * L / 2 } }, storm = D.storm != 0, isNew = true };
             C["night"] = D.night; C["stormLvl"] = D.storm;   // BR2-TODO: a JS storm szint (0/1/2) itt a „stormLvl” kulcsban, a típusos storm bool
@@ -80,13 +80,13 @@ namespace Zephyr.BR2.Game
         }
         /* a jel kerülésének módja szövegben (a műszer, az üzenetek és a tájékoztató közös forrása) */
         public static string vrMkHow(VrPt m) { return m == null ? "" : m.gate != null ? "a két bója KÖZÖTT haladj át" : (m.sd is double sdv && sdv == -1) ? "JOBB kéz felől kerüld" : "BAL kéz felől kerüld"; }
-        public static string vrMkName(VrPt m, int i) { return m != null && truthy(m.nm) ? m.nm : m != null && m.gate != null ? $"{i + 1}. kapu" : $"{i + 1}. bója"; }
+        public static string vrMkName(VrPt m, int i) { return m != null && Js.truthy(m.nm) ? m.nm : m != null && m.gate != null ? $"{i + 1}. kapu" : $"{i + 1}. bója"; }
         /* kapu áthaladás: a két bója közötti szakasz átlépése a pálya irányában (1), visszafelé (−1) */
         public static int vrGateCheck(VrBoat o, int i, VrPt m)
         {
             var G = m.gate; var Gdir = G.Get<double[]>("dir"); var Ga = G.Get<VrPt>("a"); var Gb = G.Get<VrPt>("b"); double Gw = G.num("w");
             double sx = (o.x - m.x) * Gdir[0] + (o.z - m.z) * Gdir[1], along = ((o.x - Ga.x) * (Gb.x - Ga.x) + (o.z - Ga.z) * (Gb.z - Ga.z)) / (Gw * Gw);
-            if (num(o._mi) != i) { o._mi = (double)i; o._ms = sx; return 0; } double prev = num(o._ms); o._ms = sx;
+            if (Js.num(o._mi) != i) { o._mi = (double)i; o._ms = sx; return 0; } double prev = Js.num(o._ms); o._ms = sx;
             if (along > -.04 && along < 1.04) { if (prev < 0 && sx >= 0) return 1; if (prev > 0 && sx <= 0 && JsMath.abs(sx) < 30) return -1; } return 0;
         }
 
@@ -241,7 +241,7 @@ namespace Zephyr.BR2.Game
         }
 
         /// VR_NEW egy eleme (pályaleírás).
-        public sealed class VrNewDef
+        public sealed class VrNewDef : JsObj
         {
             public string n, ven;
             public bool night;
@@ -251,7 +251,7 @@ namespace Zephyr.BR2.Game
         }
 
         /// VR_NEW pálya egy jele: {u, c} vagy {ll, off}; sd: −1 (double) vagy "auto"; gate + w; nm; lm.
-        public sealed class VrNewMark
+        public sealed class VrNewMark : JsObj
         {
             public double u, c;
             public double[] ll;
@@ -264,7 +264,7 @@ namespace Zephyr.BR2.Game
         }
 
         /// Kapu: szélesség, a két bója (a, b) és a pálya iránya (dir).
-        public sealed class VrGate
+        public sealed class VrGate : JsObj
         {
             public double w;
             public VrPt a, b;

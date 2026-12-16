@@ -78,13 +78,13 @@ namespace Zephyr.BR2.Game
                 g.strokeStyle = "#d6cbb3"; g.lineWidth = 12; g.beginPath(); for (double x = -32; x <= 34; x += 2) { if (x == -32) g.moveTo(X(x), Z(landPromZ(x))); else g.lineTo(X(x), Z(landPromZ(x))); } g.stroke();
                 g.fillStyle = "#a07a52"; g.fillRect(X(-1.5), Z(-44), X(1.5) - X(-1.5), Z(2) - Z(-44)); g.fillRect(X(-7), Z(-52), X(7) - X(-7), Z(-44) - Z(-52)); g.fillStyle = "#ffffff"; g.fillRect(X(-4.2), Z(-51.7), X(4.2) - X(-4.2), Z(-48.6) - Z(-51.7)); g.fillStyle = "#0b2f5e"; g.font = $"900 24px {UIF}"; g.textAlign = "left"; g.fillText("⛵ RAJT · VERSENYIRODA", X(7.6), Z(-47.2)); g.fillStyle = "#a07a52"; foreach (var z in new double[] { -8, -18, -31 }) { g.fillRect(X(-7), Z(z + 2.4), X(7) - X(-7), 6); } g.fillRect(X(1.5), Z(-2.5), X(17.5) - X(1.5), Z(4.9) - Z(-2.5)); g.fillStyle = "#b9b3a8"; g.fillRect(X(-6.6), Z(1.4), X(1.7) - X(-6.6), Z(6.8) - Z(1.4));
                 g.strokeStyle = "#8f897d"; g.lineWidth = 16; g.beginPath(); g.moveTo(X(24.5), Z(4)); g.lineTo(X(25.6), Z(-10)); g.lineTo(X(26.6), Z(-20)); g.lineTo(X(29.5), Z(-24.2)); g.stroke();
-                for (int i = 0; i < HOUSES.Count; i++) { var h = HOUSES[i]; var B = h.box; double x0 = X(B.x0), x1 = X(B.x1), z0 = Z(B.z0), z1 = Z(B.z1); g.fillStyle = h.col; uiRR(g, x0, z0, x1 - x0, z1 - z0, 6); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 3; g.stroke(); g.fillStyle = "#fff"; g.font = $"900 30px {UIF}"; g.textAlign = "center"; g.fillText(str(i + 1), (x0 + x1) / 2, (z0 + z1) / 2 + 11); }
+                for (int i = 0; i < HOUSES.Count; i++) { var h = HOUSES[i]; var B = h.box; double x0 = X(B.x0), x1 = X(B.x1), z0 = Z(B.z0), z1 = Z(B.z1); g.fillStyle = h.col; uiRR(g, x0, z0, x1 - x0, z1 - z0, 6); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 3; g.stroke(); g.fillStyle = "#fff"; g.font = $"900 30px {UIF}"; g.textAlign = "center"; g.fillText(Js.str(i + 1), (x0 + x1) / 2, (z0 + z1) / 2 + 11); }
                 g.fillStyle = "#d61f26"; g.beginPath(); g.arc(X(-1), Z(3.6), 13, 0, TAU); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 4; g.stroke(); g.fillStyle = "#14161b"; g.font = $"900 26px {UIF}"; g.textAlign = "left"; g.fillText("ITT VAGY", X(-1) + 18, Z(3.6) - 14); g.restore();
                 g.strokeStyle = "#0b2f5e"; g.lineWidth = 4; g.strokeRect(MX0, MY0, MX1 - MX0, MY1 - MY0);
                 /* jelmagyarázat: szám, szín, zászló, név */
                 for (int i = 0; i < HOUSES.Count; i++)
                 {
-                    var h = HOUSES[i]; double y = 150 + i * 88; g.fillStyle = h.col; uiRR(g, 930, y, 430, 76, 14); g.fill(); g.fillStyle = "rgba(255,255,255,.95)"; uiRR(g, 940, y + 10, 56, 56, 28); g.fill(); g.fillStyle = h.col; g.font = $"900 32px {UIF}"; g.textAlign = "center"; g.fillText(str(i + 1), 968, y + 50);
+                    var h = HOUSES[i]; double y = 150 + i * 88; g.fillStyle = h.col; uiRR(g, 930, y, 430, 76, 14); g.fill(); g.fillStyle = "rgba(255,255,255,.95)"; uiRR(g, 940, y + 10, 56, 56, 28); g.fill(); g.fillStyle = h.col; g.font = $"900 32px {UIF}"; g.textAlign = "center"; g.fillText(Js.str(i + 1), 968, y + 50);
                     g.save(); g.translate(1008, y + 20); icsFlag(g, h.flag, 54, 36); g.restore(); g.fillStyle = "#fff"; g.font = $"800 28px {UIF}"; g.textAlign = "left"; int fs = 28; while (g.measureText(h.name).width > 280 && fs > 16) { fs -= 2; g.font = $"800 {fs}px {UIF}"; } g.fillText(h.name, 1074, y + 36); g.font = $"600 20px {UIF}"; g.fillStyle = "rgba(255,255,255,.88)"; g.fillText(h.sub, 1074, y + 62);
                 }
                 g.fillStyle = "#0b2f5e"; g.fillRect(0, 0, w, 110); g.fillStyle = "#ffd166"; g.font = $"900 60px {UIF}"; g.textAlign = "center"; g.fillText("ZAMÁRDI KIKÖTŐ · OKTATÓHÁZAK", w / 2.0, 76); g.fillStyle = "#14161b"; g.font = $"700 22px {UIF}"; g.textAlign = "left"; g.fillText("A színes csíkok a mólótól a házakig vezetnek.", 930, 880); g.strokeStyle = "#0b2f5e"; g.lineWidth = 12; g.strokeRect(6, 6, w - 12, hh - 12);
@@ -139,9 +139,9 @@ namespace Zephyr.BR2.Game
                 for (int i = 0; i < pa.count; i++) { double x = b0[i * 3]; pa.array[i * 3 + 2] = (float)(JsMath.sin(x * 5 - t * 5.5 + ph) * .07 * x); pa.array[i * 3 + 1] = (float)(b0[i * 3 + 1] + JsMath.sin(x * 3 - t * 3) * .015 * x); }
                 pa.needsUpdate = true;
             });
-            bool night = (NGT != null && NGT.on) || truthy(HB.night); HZ.beams.forEach((b) => { b.rotation.y = t * .9; b.visible = night; });
+            bool night = (NGT != null && NGT.on) || Js.truthy(HB.night); HZ.beams.forEach((b) => { b.rotation.y = t * .9; b.visible = night; });
             /* 2026-11-15 (tulajdonos): a viharjelző tornyon „menjen a sárga villogó fény percenként 45” – alaphelyzetben elsőfok, valódi másodfoknál 90/perc */
-            double l = (STM != null && STM.lv != null) ? or_(STM.lv.get("keleti"), 0.0) : 0; double per = l == 2 ? 60.0 / 90 : 60.0 / 45; bool on = truthy(per) && (t % per) / per < .34;
+            double l = (STM != null && STM.lv != null) ? or_(STM.lv.get("keleti"), 0.0) : 0; double per = l == 2 ? 60.0 / 90 : 60.0 / 45; bool on = Js.truthy(per) && (t % per) / per < .34;
             HZ.lamps.forEach((q) => { q.glow.visible = on; q.lamp.material.color.set(on ? "#ffe066" : "#7a6420"); q.lamp.material.emissive.set(on ? "#ffaa00" : "#000000"); });
             try { cloudHouseTick(dt); } catch (Exception) { }
             try { knotHouseTick(dt); } catch (Exception) { }

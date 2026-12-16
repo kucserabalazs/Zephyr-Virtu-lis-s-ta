@@ -24,16 +24,30 @@ namespace Zephyr.BR2.Game
         public static readonly MsState MS = new MsState();
 
         // BR2-TODO: a W (01-mag.js) itt JsObj-ként érhető el (W._ms, W.noMerge, W.objs, W.disposables).
+        // 2026-12-16 (szemüveges sebesség): az aláírás ugyanazokból az értékekből, de szöveg-összefűzés helyett 64 bites
+        // ujjlenyomatként (az őrszem 1,5 mp-enként ~1900 tárgyat néz – a listás/szöveges változat a Questen ~10 ms kiugrás volt).
+        static ulong _msH(ulong h, double v) { unchecked { ulong x = (ulong)BitConverter.DoubleToInt64Bits(v); h ^= x + 0x9E3779B97F4A7C15UL + (h << 6) + (h >> 2); return h; } }
+        static ulong _msT(THREE.Object3D o)
+        {
+            ulong h = 1469598103934665603UL;
+            h = _msH(h, o.position.x); h = _msH(h, o.position.y); h = _msH(h, o.position.z);
+            h = _msH(h, o.quaternion.x); h = _msH(h, o.quaternion.y); h = _msH(h, o.quaternion.z); h = _msH(h, o.quaternion.w);
+            h = _msH(h, o.scale.x); h = _msH(h, o.scale.y); h = _msH(h, o.scale.z); h = _msH(h, o.visible ? 1.0 : 0.0);
+            return h;
+        }
         public static string msSig(THREE.Object3D o)
         {
             var m = o.material; double c = m != null && m.color != null ? m.color.getHex() : 0;
-            return new List<object> { o.position.x, o.position.y, o.position.z, o.quaternion.x, o.quaternion.y, o.quaternion.z, o.quaternion.w, o.scale.x, o.scale.y, o.scale.z, o.visible ? 1.0 : 0.0,
-                (o.geometry != null && o.geometry.attributes.position != null) ? (double)o.geometry.attributes.position.version : 0.0, c, m != null ? m.opacity : 1.0, m != null ? m.uuid : "" }.join("|");
+            ulong h = _msT(o);
+            h = _msH(h, (o.geometry != null && o.geometry.attributes.position != null) ? (double)o.geometry.attributes.position.version : 0.0);
+            h = _msH(h, c); h = _msH(h, m != null ? m.opacity : 1.0);
+            unchecked { h ^= (ulong)(m != null && m.uuid != null ? m.uuid.GetHashCode() : 0) * 0x100000001B3UL; }
+            return h.ToString("x16");
         }
 
         public static string msNSig(THREE.Object3D o)
         {
-            return new List<object> { o.position.x, o.position.y, o.position.z, o.quaternion.x, o.quaternion.y, o.quaternion.z, o.quaternion.w, o.scale.x, o.scale.y, o.scale.z, o.visible ? 1.0 : 0.0 }.join("|");
+            return _msT(o).ToString("x16");
         }
 
         public static bool msOk(THREE.Object3D o)
@@ -102,11 +116,11 @@ namespace Zephyr.BR2.Game
         {
             var m = o.material; var side = m.side;
             object nkv = m.userData != null ? m.userData["nightK"] : null;
-            string nk = truthy(nkv) && nkv is IEnumerable en ? en.Cast<object>().join(",") : "";
+            string nk = Js.truthy(nkv) && nkv is IEnumerable en ? en.Cast<object>().join(",") : "";
             if (m.map != null) return $"X|{m.uuid}";
-            if (m.isMeshBasicMaterial) return $"B|{side}|{str(m.fog)}|{str(m.depthTest)}|{str(m.depthWrite)}|{str(m.toneMapped)}|{nk}";
-            if (m.isMeshMatcapMaterial) return $"M|{side}|{m.matcap.uuid}|{str(m.flatShading)}|{nk}";
-            return $"S|{side}|{str(JsMath.round(m.roughness * 4))}|{str(JsMath.round(m.metalness * 2))}|{str(m.flatShading)}|{nk}";
+            if (m.isMeshBasicMaterial) return $"B|{side}|{Js.str(m.fog)}|{Js.str(m.depthTest)}|{Js.str(m.depthWrite)}|{Js.str(m.toneMapped)}|{nk}";
+            if (m.isMeshMatcapMaterial) return $"M|{side}|{m.matcap.uuid}|{Js.str(m.flatShading)}|{nk}";
+            return $"S|{side}|{Js.str(JsMath.round(m.roughness * 4))}|{Js.str(JsMath.round(m.metalness * 2))}|{Js.str(m.flatShading)}|{nk}";
         }
 
         public static void msMerge(List<THREE.Object3D> list, HashSet<THREE.Object3D> stat)
@@ -140,6 +154,9 @@ namespace Zephyr.BR2.Game
                     if (flip) for (int t = k0; t < k; t += 3) foreach (var A in new[] { pos, nor, col }) for (int q = 0; q < 3; q++) { var x = A[(t + 1) * 3 + q]; A[(t + 1) * 3 + q] = A[(t + 2) * 3 + q]; A[(t + 2) * 3 + q] = x; }   /* tükrözött elem: a háromszögek körüljárása megfordul */
                     if (g != o.geometry) g.dispose();
                 });
+                { bool bad = false; for (int z = 0; z < pos.Length; z++) if (float.IsNaN(pos[z]) || float.IsInfinity(pos[z])) { bad = true; break; }
+                  if (bad) { var nv = new List<string>(); foreach (var o in arr) { bool mb = false; foreach (var e in o.matrixWorld.elements) if (double.IsNaN(e)) mb = true; nv.Add((o.name ?? "?") + (mb ? "[mátrix NaN]" : "") + "<" + (o.parent != null ? o.parent.name : "-")); } { var lanc = new List<string>(); for (var q = arr[0]; q != null; q = q.parent) { bool pn = double.IsNaN(q.position.x + q.position.y + q.position.z), sn = double.IsNaN(q.scale.x + q.scale.y + q.scale.z), rn = double.IsNaN(q.quaternion.x + q.quaternion.y + q.quaternion.z + q.quaternion.w); lanc.Add((string.IsNullOrEmpty(q.name) ? q.GetType().Name : q.name) + "#" + q.id + (pn ? "[poz NaN]" : "") + (sn ? "[méret NaN]" : "") + (rn ? "[forg NaN]" : "") + (q.userData != null && q.userData.truthy("lbl") ? "[lbl]" : "")); } UnityEngine.Debug.LogWarning("BR2MS lánc: " + string.Join(" < ", lanc) + " geo=" + arr[0].geometry?.type + " anyag=" + arr[0].material?.type); }
+                  UnityEngine.Debug.LogWarning("BR2MS NaN-csoport kihagyva (" + arr.Count + "): " + string.Join(", ", nv.Take(8))); continue; } }
                 var geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("normal", new THREE.BufferAttribute(nor, 3)); if (m0.map == null) geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
                 if (m0.map != null)
                 {
@@ -167,16 +184,16 @@ namespace Zephyr.BR2.Game
         }
 
         // ------------------------------------------------------------------ típusok
-        public sealed class MsPend { public THREE.Object3D root; public double delay; }
-        public sealed class MsSrc { public THREE.Object3D o; public string sig; }
-        public sealed class MsGroup
+        public sealed class MsPend : JsObj { public THREE.Object3D root; public double delay; }
+        public sealed class MsSrc : JsObj { public THREE.Object3D o; public string sig; }
+        public sealed class MsGroup : JsObj
         {
             public THREE.Mesh mesh;
             public List<MsSrc> src;
             public List<KeyValuePair<THREE.Object3D, string>> chain;
             public bool gone;
         }
-        public sealed class MsState
+        public sealed class MsState : JsObj
         {
             public List<MsGroup> list = new List<MsGroup>();
             public Dictionary<THREE.Object3D, string> snap = null;

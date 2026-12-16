@@ -26,13 +26,13 @@ namespace Zephyr.BR2.Game
         public static void uiRR(Canvas2D g, double x, double y, double w, double h, double r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
         public static double uiFit(Canvas2D g, string txt, double max, double fs, double wt = 0)
         {
-            double f = fs; g.font = $"{str(or_(wt, 700))} {str(f)}px {UIF}";
-            while (g.measureText(txt).width > max && f > 12) { f -= 2; g.font = $"{str(or_(wt, 700))} {str(f)}px {UIF}"; }
+            double f = fs; g.font = $"{Js.str(or_(wt, 700))} {Js.str(f)}px {UIF}";
+            while (g.measureText(txt).width > max && f > 12) { f -= 2; g.font = $"{Js.str(or_(wt, 700))} {Js.str(f)}px {UIF}"; }
             return f;
         }
         public static int uiWrap(Canvas2D g, object txt, double x, double y, double max, double lh, int maxLines = 0)
         {
-            var words = str(txt).split(" "); string line = ""; int n = 0;
+            var words = Js.str(txt).split(" "); string line = ""; int n = 0;
             for (int i = 0; i < words.Count; i++)
             {
                 var t = line != "" ? line + " " + words[i] : words[i];
@@ -56,9 +56,9 @@ namespace Zephyr.BR2.Game
             B._btn = (x, y, w, h, label, fn, st) =>
             {
                 st = st ?? new BtnStyle(); int id = B.btns.Count; bool hv = B.hov == id && !st.off;
-                B.btns.push(new BoardBtn { x = x, y = y, w = w, h = h, fn = st.off ? null : fn, label = str(label ?? ""), off = st.off });
+                B.btns.push(new BoardBtn { x = x, y = y, w = w, h = h, fn = st.off ? null : fn, label = Js.str(label ?? ""), off = st.off });
                 /* 2026-11-14 (tulajdonos: „sokkal érthetőbb, kidolgozottabb, balatoni hangulatú”): domború, színátmenetes gomb rajzolt ikonnal és magyarázó alsorral */
-                string ic = st.ic, lab = str(label); if (ic == null) { var me = uiEmo(lab); if (me != null) { ic = me[0]; lab = me[1]; } }
+                string ic = st.ic, lab = Js.str(label); if (ic == null) { var me = uiEmo(lab); if (me != null) { ic = me[0]; lab = me[1]; } }
                 double r = st.r != null ? st.r.Value : JsMath.min(22, h / 3); bool pri = st.gold;
                 string kind = st.off ? "off" : pri ? "gold" : st.green ? "green" : st.red ? "red" : st.night || new RegExp("^rgba\\(20,24,70").test(st.bg ?? "") ? "night" : "blue";
                 var PAL = new Dictionary<string, string[]> { { "blue", new[] { "#1d5a8e", "#0d3560", "#e9c46a" } }, { "gold", new[] { "#ffe08a", "#d99a26", "#fff1c4" } }, { "green", new[] { "#2aa866", "#16703f", "#bff5d2" } }, { "red", new[] { "#d2433a", "#8f1f19", "#ffd1cc" } }, { "night", new[] { "#2b3a86", "#121a4a", "#c9b6ff" } }, { "off", new[] { "#3a4656", "#273140", "#6b7787" } } }[kind];
@@ -72,11 +72,11 @@ namespace Zephyr.BR2.Game
                 if (ic != null)
                 {
                     double bx = x + JsMath.min(h * .55, 58), by = y + h / 2, br = JsMath.min(h * .34, 34); g.fillStyle = pri ? "rgba(11,47,94,.16)" : "rgba(255,255,255,.12)"; g.beginPath(); g.arc(bx, by, br, 0, TAU); g.fill(); uiIcon(g, ic, bx, by, br * 1.15, pri ? "#0b2f5e" : st.off ? "#8794a3" : "#ffe08a");
-                    if (truthy(sub) || w > 300) { al = "left"; tx = bx + br + 18; tw = x + w - tx - 18; } else { tw = w - (bx - x) - br - 26; tx = bx + br + 10 + tw / 2; }
+                    if (Js.truthy(sub) || w > 300) { al = "left"; tx = bx + br + 18; tw = x + w - tx - 18; } else { tw = w - (bx - x) - br - 26; tx = bx + br + 10 + tw / 2; }
                 }
                 g.textAlign = al; g.textBaseline = "middle"; g.fillStyle = fg;
-                var fs = uiFit(g, lab, tw, or_(st.fs, JsMath.min(40, h * (truthy(sub) ? .34 : .44))), 800);
-                if (truthy(sub)) { g.fillText(lab, tx, y + h * .38); g.fillStyle = pri ? "rgba(11,47,94,.8)" : "rgba(214,232,255,.85)"; uiFit(g, sub, tw, JsMath.min(22, h * .2), 600); g.fillText(sub, tx, y + h * .7); } else g.fillText(lab, tx, y + h / 2 + 1);
+                var fs = uiFit(g, lab, tw, or_(st.fs, JsMath.min(40, h * (Js.truthy(sub) ? .34 : .44))), 800);
+                if (Js.truthy(sub)) { g.fillText(lab, tx, y + h * .38); g.fillStyle = pri ? "rgba(11,47,94,.8)" : "rgba(214,232,255,.85)"; uiFit(g, sub, tw, JsMath.min(22, h * .2), 600); g.fillText(sub, tx, y + h * .7); } else g.fillText(lab, tx, y + h / 2 + 1);
                 g.textAlign = "left"; g.textBaseline = "alphabetic"; _ = sz; return fs;
             };
             B._draw = () => { B.btns = new List<BoardBtn>(); g.clearRect(0, 0, o.w, o.h); o.draw(B, g); tex.needsUpdate = true; B.dirty = 0; if (B.dom != null) B.domDraw(); };
@@ -233,11 +233,11 @@ namespace Zephyr.BR2.Game
             uiRR(g, 4, 4, w - 8, h - 8, 31); g.lineWidth = 9; g.strokeStyle = "#a07a42"; g.stroke(); g.save(); uiRR(g, 4, 4, w - 8, h - 8, 31); g.lineWidth = 9; g.setLineDash(6, 6); g.strokeStyle = "#e3c48a"; g.stroke(); g.restore();
             uiRR(g, 12, 12, w - 24, h - 24, 25); g.lineWidth = 1.5; g.strokeStyle = "rgba(255,230,170,.45)"; g.stroke();
             g.fillStyle = "rgba(255,255,255,.4)"; uiRR(g, w / 2 - 70, 15, 140, 9, 5); g.fill();   /* fogó (VR-ben itt lehet megfogni) */
-            string t = str(title), ic = null; var em = uiEmo(t); if (em != null) { ic = em[0]; t = em[1]; }
-            g.font = "800 52px Georgia, \"Noto Serif\", serif"; var fs = uiFit(g, t, w - 640, 52, 800); g.font = $"800 {str(fs)}px Georgia, \"Noto Serif\", serif"; var tw = g.measureText(t).width;
+            string t = Js.str(title), ic = null; var em = uiEmo(t); if (em != null) { ic = em[0]; t = em[1]; }
+            g.font = "800 52px Georgia, \"Noto Serif\", serif"; var fs = uiFit(g, t, w - 640, 52, 800); g.font = $"800 {Js.str(fs)}px Georgia, \"Noto Serif\", serif"; var tw = g.measureText(t).width;
             g.textAlign = "center"; g.fillStyle = "rgba(0,0,0,.45)"; g.fillText(t, w / 2 + 2, 74); var tg = g.createLinearGradient(0, 30, 0, 80); tg.addColorStop(0, "#fff1c4"); tg.addColorStop(1, "#e2b04a"); g.fillStyle = tg; g.fillText(t, w / 2, 72);
             if (ic != null) uiIcon(g, ic, w / 2 - tw / 2 - 40, 55, 40, "#f2c14e");
-            if (truthy(sub)) { g.fillStyle = "#e8f2fb"; uiFit(g, sub, w - 560, 25, 600); g.fillText(sub, w / 2, 108); }
+            if (Js.truthy(sub)) { g.fillStyle = "#e8f2fb"; uiFit(g, sub, w - 560, 25, 600); g.fillText(sub, w / 2, 108); }
             g.textAlign = "left";
         }
         public static void uiCard(Canvas2D g, double x, double y, double w, double h, JsObj o = null)
@@ -289,7 +289,7 @@ namespace Zephyr.BR2.Game
             if (!S.series.mix)
             {
                 var me = rows.find((q) => q.me);
-                try { acctLogRace(JsObj.of("t", Date.now(), "lvl", S.lvl, "palya", S.C.name, "hely", S.venue != null ? S.venue.n : "", "hajo", S.cls.id, "helyezes", me != null ? me.place : 0, "pont", me != null ? me.pts : 0, "ido", me != null && truthy(me.t) ? JsMath.round(me.t) : 0)); } catch (Exception) { }
+                try { acctLogRace(JsObj.of("t", Date.now(), "lvl", S.lvl, "palya", S.C.name, "hely", S.venue != null ? S.venue.n : "", "hajo", S.cls.id, "helyezes", me != null ? me.place : 0, "pont", me != null ? me.pts : 0, "ido", me != null && Js.truthy(me.t) ? JsMath.round(me.t) : 0)); } catch (Exception) { }
             }
             if (S.series.races.Count >= or_(S.series.n, 5)) { S.series.done = true; S.series.final = vrSeriesTable(S.series); if (!S.series.mix && or_(S.series.n, 5) >= 3) vrTrophyAward(S.series.final); }   /* vegyes flottánál / egy futamnál nincs serleg */
             vrSeriesSave();
@@ -322,8 +322,8 @@ namespace Zephyr.BR2.Game
         }
         public static void vrTrophyAward(List<VrSeriesTotal> tab)
         {
-            var S = VRR; var list = vrTrophies(); var d = DateTime.Now; var ds = $"{d.Year}. {str(d.Month).padStart(2, "0")}. {str(d.Day).padStart(2, "0")}.";
-            tab.slice(0, 3).forEach((e, i) => { list.push(new VrTrophy { name = e.n.replace(" (te)", ""), me = e.me, place = i + 1, total = e.sum, date = ds, cls = S.cls.n, photo = e.me && S.prof != null && truthy(S.prof.photo) ? S.prof.photo : "" }); });
+            var S = VRR; var list = vrTrophies(); var d = DateTime.Now; var ds = $"{d.Year}. {Js.str(d.Month).padStart(2, "0")}. {Js.str(d.Day).padStart(2, "0")}.";
+            tab.slice(0, 3).forEach((e, i) => { list.push(new VrTrophy { name = e.n.replace(" (te)", ""), me = e.me, place = i + 1, total = e.sum, date = ds, cls = S.cls.n, photo = e.me && S.prof != null && Js.truthy(S.prof.photo) ? S.prof.photo : "" }); });
             try { localStorage.setItem("zephyr-trofeak", JSON.stringify(list.slice(-60))); }
             catch (Exception) { try { localStorage.setItem("zephyr-trofeak", JSON.stringify(list.slice(-60).map((q) => { var c = q.copy(); c.photo = ""; return c; }))); } catch (Exception) { } }
         }
@@ -334,7 +334,7 @@ namespace Zephyr.BR2.Game
             var gr = g.createLinearGradient(x - s * .5, 0, x + s * .5, 0); gr.addColorStop(0, c[2]); gr.addColorStop(.35, c[0]); gr.addColorStop(.6, c[1]); gr.addColorStop(1, c[2]); g.fillStyle = gr;
             g.beginPath(); g.moveTo(x - s * .42, y - s * .9); g.quadraticCurveTo(x - s * .42, y - s * .25, x - s * .08, y - s * .12); g.lineTo(x - s * .06, y + s * .15); g.lineTo(x - s * .26, y + s * .3); g.lineTo(x + s * .26, y + s * .3); g.lineTo(x + s * .06, y + s * .15); g.lineTo(x + s * .08, y - s * .12); g.quadraticCurveTo(x + s * .42, y - s * .25, x + s * .42, y - s * .9); g.closePath(); g.fill();
             g.lineWidth = s * .07; g.strokeStyle = c[1]; foreach (var sd in new[] { -1, 1 }) { g.beginPath(); g.arc(x + sd * s * .44, y - s * .62, s * .17, sd > 0 ? -JsMath.PI / 2 : JsMath.PI / 2, sd > 0 ? JsMath.PI / 2 : JsMath.PI * 1.5, sd < 0); g.stroke(); }
-            g.fillStyle = "#3a2a1a"; g.fillRect(x - s * .34, y + s * .3, s * .68, s * .2); g.fillStyle = c[0]; g.font = $"900 {str(s * .16)}px {UIF}"; g.textAlign = "center"; g.fillText(str(place), x, y + s * .46); g.textAlign = "left";
+            g.fillStyle = "#3a2a1a"; g.fillRect(x - s * .34, y + s * .3, s * .68, s * .2); g.fillStyle = c[0]; g.font = $"900 {Js.str(s * .16)}px {UIF}"; g.textAlign = "center"; g.fillText(Js.str(place), x, y + s * .46); g.textAlign = "left";
             g.fillStyle = "rgba(255,255,255,.55)"; g.beginPath(); g.ellipse(x - s * .2, y - s * .62, s * .05, s * .2, -.2, 0, TAU); g.fill();
         }
 
@@ -370,7 +370,7 @@ namespace Zephyr.BR2.Game
             legs.forEach((l, i) =>
             {
                 g.strokeStyle = "rgba(255,209,102,.9)"; g.lineWidth = 4; g.setLineDash(l.path.Count > 2 ? new double[] { 14, 10 } : new double[0]); g.beginPath(); l.path.forEach((p, j) => { var q = P(p); if (j != 0) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.stroke(); g.setLineDash(new double[0]);
-                var a = P(l.a); var b = P(l.b); double mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; g.fillStyle = "rgba(4,18,40,.85)"; uiRR(g, mx - 52, my - 17, 104, 34, 10); g.fill(); g.fillStyle = "#fff"; g.font = $"800 22px {UIF}"; g.textAlign = "center"; g.fillText($"{i + 1}. {str(JsMath.round(l.d))} m", mx, my + 8); g.textAlign = "left";
+                var a = P(l.a); var b = P(l.b); double mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; g.fillStyle = "rgba(4,18,40,.85)"; uiRR(g, mx - 52, my - 17, 104, 34, 10); g.fill(); g.fillStyle = "#fff"; g.font = $"800 22px {UIF}"; g.textAlign = "center"; g.fillText($"{i + 1}. {Js.str(JsMath.round(l.d))} m", mx, my + 8); g.textAlign = "left";
             });
             /* kis hajó végigfut a pályán (animáció) */
             {
@@ -398,7 +398,7 @@ namespace Zephyr.BR2.Game
                 }
                 bool stb = m.sd == -1; string ac = stb ? "#3ddc84" : "#ffe14d";
                 g.fillStyle = i == C.marks.Count - 1 && C.marks.Count > 2 ? "#ffd166" : "#ff7a00"; g.beginPath(); g.arc(q[0], q[1], 13, 0, TAU); g.fill(); g.lineWidth = stb ? 5 : 3; g.strokeStyle = stb ? "#3ddc84" : "#fff"; g.stroke();
-                g.fillStyle = "#14161b"; g.font = $"900 17px {UIF}"; g.textAlign = "center"; g.fillText(str(i + 1), q[0], q[1] + 6); if (truthy(m.nm)) { g.fillStyle = "#ffd166"; g.font = $"800 16px {UIF}"; g.fillText(m.nm, q[0], q[1] - 38); } g.textAlign = "left";
+                g.fillStyle = "#14161b"; g.font = $"900 17px {UIF}"; g.textAlign = "center"; g.fillText(Js.str(i + 1), q[0], q[1] + 6); if (Js.truthy(m.nm)) { g.fillStyle = "#ffd166"; g.font = $"800 16px {UIF}"; g.fillText(m.nm, q[0], q[1] - 38); } g.textAlign = "left";
                 g.strokeStyle = ac; g.lineWidth = 3.5; double r0 = 30, a0 = stb ? -t * 1.2 : t * 1.2, ae = a0 + (stb ? 1 : -1) * JsMath.PI * 1.4; g.beginPath(); g.arc(q[0], q[1], r0, a0, ae, !stb); g.stroke(); g.fillStyle = ac; g.beginPath();
                 double hx = q[0] + JsMath.cos(ae) * r0, hy = q[1] + JsMath.sin(ae) * r0, tx = (stb ? -1 : 1) * JsMath.sin(ae), ty = (stb ? 1 : -1) * JsMath.cos(ae); g.moveTo(hx + tx * 12, hy + ty * 12); g.lineTo(hx - ty * 8, hy + tx * 8); g.lineTo(hx + ty * 8, hy - tx * 8); g.fill();
             });
@@ -416,7 +416,7 @@ namespace Zephyr.BR2.Game
             double yaw = t * .25, cy = JsMath.cos(yaw), sy = JsMath.sin(yaw), el = .7, D = 2.15, f = w * 1.75;
             Func<VrPt, double, double[]> pr = (p, hgt) => { double X = (p.x * cy - p.z * sy) / R0, Z = -(p.x * sy + p.z * cy) / R0, Y = or_(hgt, 0) / R0, Yp = Y * JsMath.cos(el) + Z * JsMath.sin(el), Zp = -Y * JsMath.sin(el) + Z * JsMath.cos(el) + D; return new[] { x + w / 2 + X / Zp * f, y + h * .6 - Yp / Zp * f, Zp }; };
             /* a víz korongja és gyűrűi */
-            for (double r = 1; r >= .25; r -= .25) { g.strokeStyle = $"rgba(255,255,255,{str(.08 + (1 - r) * .05)})"; g.lineWidth = 1.5; g.beginPath(); for (int k = 0; k <= 48; k++) { double a = k / 48.0 * TAU; var q = pr(new VrPt { x = JsMath.cos(a) * R0 * r * 1.15, z = JsMath.sin(a) * R0 * r * 1.15 }, 0); if (k != 0) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); } g.stroke(); }
+            for (double r = 1; r >= .25; r -= .25) { g.strokeStyle = $"rgba(255,255,255,{Js.str(.08 + (1 - r) * .05)})"; g.lineWidth = 1.5; g.beginPath(); for (int k = 0; k <= 48; k++) { double a = k / 48.0 * TAU; var q = pr(new VrPt { x = JsMath.cos(a) * R0 * r * 1.15, z = JsMath.sin(a) * R0 * r * 1.15 }, 0); if (k != 0) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); } g.stroke(); }
             /* útvonal-szalag */
             g.strokeStyle = "rgba(255,209,102,.95)"; g.lineWidth = 4; legs.forEach((l) => { g.beginPath(); l.path.forEach((p, j) => { var q = pr(p, 0); if (j != 0) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.stroke(); });
             /* kapu */
@@ -428,7 +428,7 @@ namespace Zephyr.BR2.Game
             {
                 var m = it.m; int i = it.i; var b0 = pr(m, 0); var b1 = pr(m, R0 * .09); double r = JsMath.max(4, 10 / b0[2]);
                 g.fillStyle = i == -2 ? "#e9eef2" : i < 0 ? "#ff7a00" : i == C.marks.Count - 1 && C.marks.Count > 2 ? "#ffd166" : "#ff7a00"; g.fillRect(b1[0] - r, b1[1], r * 2, b0[1] - b1[1]); g.beginPath(); g.ellipse(b1[0], b1[1], r, r * .4, 0, 0, TAU); g.fill();
-                if (i >= 0) { g.fillStyle = "#fff"; g.font = $"900 {str(JsMath.round(r * 1.7))}px {UIF}"; g.textAlign = "center"; g.fillText(str(i + 1), b1[0], b1[1] - r); g.textAlign = "left"; }
+                if (i >= 0) { g.fillStyle = "#fff"; g.font = $"900 {Js.str(JsMath.round(r * 1.7))}px {UIF}"; g.textAlign = "center"; g.fillText(Js.str(i + 1), b1[0], b1[1] - r); g.textAlign = "left"; }
             });
             /* a kis hajó a szalagon */
             {
@@ -456,17 +456,17 @@ namespace Zephyr.BR2.Game
         {
             var S = VRR; var N = S.briefNext; var ser = S.series ?? new VrSeries { races = new List<VrSeriesRace>() }; var last = ser.races.Count > 0 ? ser.races[ser.races.Count - 1] : null; double W2 = B.o.w, H2 = B.o.h;
             bool fin = ser.done && ser.final != null;
-            uiFrame(B, g, fin ? "🏆 A SOROZAT VÉGEREDMÉNYE" : "KAPITÁNYI TÁJÉKOZTATÓ", fin ? $"{ser.races.Count} futam · alacsony pontszámú rendszer (RRS A4) · a legkevesebb pont nyer" : $"{ser.races.Count}. futam után · {(ser.mix ? "vegyes flotta – nem hivatalos, nincs pontverseny" : "sorozat: " + ser.races.Count + "/" + str(or_(ser.n, 5)) + " futam")} · {S.cls.n}");
+            uiFrame(B, g, fin ? "🏆 A SOROZAT VÉGEREDMÉNYE" : "KAPITÁNYI TÁJÉKOZTATÓ", fin ? $"{ser.races.Count} futam · alacsony pontszámú rendszer (RRS A4) · a legkevesebb pont nyer" : $"{ser.races.Count}. futam után · {(ser.mix ? "vegyes flotta – nem hivatalos, nincs pontverseny" : "sorozat: " + ser.races.Count + "/" + Js.str(or_(ser.n, 5)) + " futam")} · {S.cls.n}");
             if (B.page == 1 || fin) { drawSeries(B, g, ser, fin); return; }
             /* bal oszlop: eredmény + szabálytalanságok */
             uiCard(g, 34, 150, 700, 400); uiH(g, "AZ ELŐZŐ FUTAM", 60, 196, "cup"); g.fillStyle = "rgba(255,255,255,.8)"; g.font = $"600 20px {UIF}"; g.fillText($"{S.C.name} · {(S.venue != null ? S.venue.n : "")}", 60, 226);
             (last != null ? last.rows : new List<VrSeriesRow>()).forEach((q, i) =>
             {
                 double y = 270 + i * 64; g.fillStyle = q.me ? "rgba(212,161,58,.28)" : "rgba(255,255,255,.06)"; uiRR(g, 52, y - 34, 664, 54, 12); g.fill();
-                g.fillStyle = q.place == 1 ? "#ffd166" : "#fff"; g.font = $"900 30px {UIF}"; g.fillText(q.place != 0 ? str(q.place) + "." : "–", 66, y + 4);
+                g.fillStyle = q.place == 1 ? "#ffd166" : "#fff"; g.font = $"900 30px {UIF}"; g.fillText(q.place != 0 ? Js.str(q.place) + "." : "–", 66, y + 4);
                 g.font = $"800 26px {UIF}"; g.fillStyle = "#fff"; uiFit(g, q.n, 300, 26, 800); g.fillText(q.n, 120, y + 2);
-                g.font = $"600 20px {UIF}"; g.fillStyle = truthy(q.code) ? "#ff9a8a" : "rgba(255,255,255,.85)"; g.fillText(q.code == "TLE" ? "időlimit után (TLE)" : q.code == "DNC" ? "gépi vezetés – nem számít" : truthy(q.code) ? q.code : (q.est ? "becsült: " : "") + mmss(or_(q.t, 0)), 440, y + 2);
-                g.font = $"900 26px {UIF}"; g.fillStyle = "#ffd166"; g.textAlign = "right"; g.fillText(str(q.pts) + " p", 704, y + 4); g.textAlign = "left";
+                g.font = $"600 20px {UIF}"; g.fillStyle = Js.truthy(q.code) ? "#ff9a8a" : "rgba(255,255,255,.85)"; g.fillText(q.code == "TLE" ? "időlimit után (TLE)" : q.code == "DNC" ? "gépi vezetés – nem számít" : Js.truthy(q.code) ? q.code : (q.est ? "becsült: " : "") + mmss(or_(q.t, 0)), 440, y + 2);
+                g.font = $"900 26px {UIF}"; g.fillStyle = "#ffd166"; g.textAlign = "right"; g.fillText(Js.str(q.pts) + " p", 704, y + 4); g.textAlign = "left";
                 if (q.ai && q.human) { g.fillStyle = "#ff9a8a"; g.font = $"700 16px {UIF}"; g.fillText("⚠ a játékos kiesett – a gép vezette tovább", 120, y + 22); }
             });
             uiCard(g, 34, 566, 700, 300); uiH(g, "SZABÁLYTALANSÁGOK", 60, 610, "x");
@@ -477,15 +477,15 @@ namespace Zephyr.BR2.Game
                 double yy = 650;
                 F.slice(0, 4).forEach((f) =>
                 {
-                    var R = VR_RRS.get((int)f.num("n")) ?? VR_RRS.get(10); g.fillStyle = "#ffd166"; g.font = $"800 21px {UIF}"; uiWrap(g, $"{str(f["bad"])} ⟷ {str(f["other"])}: {str(f["bad"])} a hibás", 60, yy, 650, 26, 1); yy += 26; g.fillStyle = "#fff"; g.font = $"600 18px {UIF}"; yy += uiWrap(g, $"{R[0]}: {R[1]}", 60, yy, 650, 23, 3) * 23 + 10;
+                    var R = VR_RRS.get((int)f.num("n")) ?? VR_RRS.get(10); g.fillStyle = "#ffd166"; g.font = $"800 21px {UIF}"; uiWrap(g, $"{Js.str(f["bad"])} ⟷ {Js.str(f["other"])}: {Js.str(f["bad"])} a hibás", 60, yy, 650, 26, 1); yy += 26; g.fillStyle = "#fff"; g.font = $"600 18px {UIF}"; yy += uiWrap(g, $"{R[0]}: {R[1]}", 60, yy, 650, 23, 3) * 23 + 10;
                 });
             }
             /* jobb oldal: a következő futam */
-            uiCard(g, 754, 150, 812, 716); uiH(g, $"KÖVETKEZŐ: {(ser.plan != null ? str(ser.races.Count + 1) : str(N.lvl))}. FUTAM – {N.C.name.toUpperCase()}{(vrIsNight(N.lvl) ? " · ÉJSZAKAI" : "")}", 780, 196, vrIsNight(N.lvl) ? "moon" : "map");
+            uiCard(g, 754, 150, 812, 716); uiH(g, $"KÖVETKEZŐ: {(ser.plan != null ? Js.str(ser.races.Count + 1) : Js.str(N.lvl))}. FUTAM – {N.C.name.toUpperCase()}{(vrIsNight(N.lvl) ? " · ÉJSZAKAI" : "")}", 780, 196, vrIsNight(N.lvl) ? "moon" : "map");
             { var tx = $"{N.venue.n} · {or_(N.C.wxn, "szél")} {(N.C.tws / KN).toFixed(0)} csomó · időlimit {mmss(N.C.limit)} (a várható idő ~3×)"; g.fillStyle = "#fff"; uiFit(g, tx, 770, 21, 600); g.fillText(tx, 780, 228); }
             drawCoursePlan(g, N.C, 774, 244, 470, 430, B.t); drawCourse3D(g, N.C, 1256, 244, 296, 206, B.t); drawBalMap(g, 1256, 458, 296, 216, JsObj.of("venue", N.venue, "wf", N.C.wf, "t", B.t, "labels", "kevés"));
             var legs = vrCourseLegs(N.C); g.font = $"700 19px {UIF}";
-            legs.forEach((l, i) => { double y = 702 + i * 30; if (y > 812) return; g.fillStyle = "#ffd166"; g.fillText($"{i + 1}.", 780, y); g.fillStyle = "#fff"; g.fillText($"{(i != 0 ? i + ". bója" : "rajt")} → {(i + 1 < legs.Count ? (i + 1) + ". bója" : "cél (a két bója KÖZÖTT)")} · {str(JsMath.round(l.d))} m · {l.kind}", 812, y); });
+            legs.forEach((l, i) => { double y = 702 + i * 30; if (y > 812) return; g.fillStyle = "#ffd166"; g.fillText($"{i + 1}.", 780, y); g.fillStyle = "#fff"; g.fillText($"{(i != 0 ? i + ". bója" : "rajt")} → {(i + 1 < legs.Count ? (i + 1) + ". bója" : "cél (a két bója KÖZÖTT)")} · {Js.str(JsMath.round(l.d))} m · {l.kind}", 812, y); });
             {
                 // BR2-TODO: az eredeti itt a nem definiált „C”-re hivatkozik (JS-ben ReferenceError lenne); a legközelebbi értelmes megfelelő: N.C
                 var C = N.C;
@@ -494,7 +494,7 @@ namespace Zephyr.BR2.Game
             { var tx = $"⚠ Balatoni viharjelzés – {stmText(false)} · {STM.src}"; g.fillStyle = "#ffd166"; uiFit(g, tx, 770, 18, 700); g.fillText(tx, 780, 862); }
             /* gombok */
             double by = 890, bh = 84;
-            B.btn(34, by, 460, bh, $"▶  START: {(ser.plan != null ? str(ser.races.Count + 1) : str(N.lvl))}. futam", () => { vrBriefClose(); vrSetup(N.lvl); }, new BtnStyle { gold = true });
+            B.btn(34, by, 460, bh, $"▶  START: {(ser.plan != null ? Js.str(ser.races.Count + 1) : Js.str(N.lvl))}. futam", () => { vrBriefClose(); vrSetup(N.lvl); }, new BtnStyle { gold = true });
             B.btn(510, by, 300, bh, "↻ Előző újra", () => { vrBriefClose(); vrSetup(S.lvl); });
             B.btn(826, by, 300, bh, "🏆 Eredménylista", () => { B.page = 1; B.dirty = 1; });
             B.btn(1142, by, 424, bh, "⛵ Főmenü", () => { vrBriefClose(); vrToHarbor(); });
@@ -509,15 +509,15 @@ namespace Zephyr.BR2.Game
             {
                 double y = 250 + i * 70; g.fillStyle = e.me ? "rgba(212,161,58,.3)" : "rgba(255,255,255,.07)"; uiRR(g, 50, y - 40, 1500, 60, 14); g.fill();
                 g.fillStyle = i < 3 ? new[] { "#ffd166", "#e6edf2", "#e0a070" }[i] : "#fff"; g.font = $"900 34px {UIF}"; g.fillText($"{i + 1}.", 66, y + 2);
-                if (e.me && S.prof != null && truthy(S.prof.photo)) { var im = uiImg(S.prof.photo); if (im.complete && im.naturalWidth != 0) { g.save(); g.beginPath(); g.arc(186, y - 10, 24, 0, TAU); g.clip(); g.drawImage(im, 162, y - 34, 48, 48); g.restore(); } }
+                if (e.me && S.prof != null && Js.truthy(S.prof.photo)) { var im = uiImg(S.prof.photo); if (im.complete && im.naturalWidth != 0) { g.save(); g.beginPath(); g.arc(186, y - 10, 24, 0, TAU); g.clip(); g.drawImage(im, 162, y - 34, 48, 48); g.restore(); } }
                 g.fillStyle = "#fff"; uiFit(g, e.n, 440, 30, 800); g.fillText(e.n, 222, y + 2);
-                for (int k = 0; k < 5; k++) { g.font = $"700 28px {UIF}"; g.fillStyle = k < nR ? "#fff" : "rgba(255,255,255,.3)"; g.fillText(k < nR ? str(e.pts[k]) : "–", 716 + k * 120, y + 2); }
-                g.font = $"900 34px {UIF}"; g.fillStyle = "#ffd166"; g.fillText(str(e.sum) + " p", 1350, y + 2);
+                for (int k = 0; k < 5; k++) { g.font = $"700 28px {UIF}"; g.fillStyle = k < nR ? "#fff" : "rgba(255,255,255,.3)"; g.fillText(k < nR ? Js.str(e.pts[k]) : "–", 716 + k * 120, y + 2); }
+                g.font = $"900 34px {UIF}"; g.fillStyle = "#ffd166"; g.fillText(Js.str(e.sum) + " p", 1350, y + 2);
             });
             { var tx = "Pontozás: a Vitorlázás Versenyszabályai A4 – 1. hely 1 pont … nem ért be / időlimit / kizárás: a nevezők száma + 1 (5 pont). Holtversenynél a több jobb helyezés, majd az utolsó futam dönt (A8)."; g.fillStyle = "rgba(255,255,255,.75)"; uiFit(g, tx, 1480, 18, 600); g.fillText(tx, 60, fin ? 600 : 830); }
             if (fin)
             { /* díjátadó: az első három serlege */
-                tab.slice(0, 3).forEach((e, i) => { double x = new double[] { 800, 470, 1130 }[i], y = new double[] { 690, 712, 722 }[i], s = new double[] { 118, 98, 90 }[i]; uiCup(g, x, y, s, i + 1); g.fillStyle = "#fff"; g.textAlign = "center"; uiFit(g, e.n, 300, 26, 900); g.fillText(e.n, x, y + s * .72); g.font = $"700 20px {UIF}"; g.fillStyle = "#ffd166"; g.fillText($"{i + 1}. hely · {str(e.sum)} pont", x, y + s * .72 + 26); g.textAlign = "left"; });
+                tab.slice(0, 3).forEach((e, i) => { double x = new double[] { 800, 470, 1130 }[i], y = new double[] { 690, 712, 722 }[i], s = new double[] { 118, 98, 90 }[i]; uiCup(g, x, y, s, i + 1); g.fillStyle = "#fff"; g.textAlign = "center"; uiFit(g, e.n, 300, 26, 900); g.fillText(e.n, x, y + s * .72); g.font = $"700 20px {UIF}"; g.fillStyle = "#ffd166"; g.fillText($"{i + 1}. hely · {Js.str(e.sum)} pont", x, y + s * .72 + 26); g.textAlign = "left"; });
                 int me = tab.findIndex((e) => e.me); g.fillStyle = "#fff"; g.textAlign = "center"; uiFit(g, "Gratulálunk! A serleged a trófeateremben, a neved alatt vár (kikötő → Eredmények és trófeák).", 1400, 24, 800); g.fillText(me >= 0 && me < 3 ? "Gratulálunk! A serleged a trófeateremben, a neved alatt vár (kikötő → Eredmények és trófeák)." : "Az első hármas serlege a nevük alatt a trófeaterembe került.", 800, 650); g.textAlign = "left";
             }
             double by = 890, bh = 84;
@@ -545,7 +545,7 @@ namespace Zephyr.BR2.Game
         static VrPt gatePt(object o) => o as VrPt ?? (o is JsObj j ? new VrPt { x = j.num("x"), z = j.num("z") } : null);
 
         // ================================================================== a fájl saját típusai
-        public sealed class UIBState { public List<Board> list = new List<Board>(); }
+        public sealed class UIBState : JsObj { public List<Board> list = new List<Board>(); }
 
         /// uiBoard paraméterei: { w, h, mw, draw, fps, dist, side, y, bar, dock, outside }.
         public sealed class BoardOpts
@@ -571,9 +571,9 @@ namespace Zephyr.BR2.Game
             public static implicit operator BtnStyle(JsObj o) => JsObjConv.To<BtnStyle>(o);
         }
 
-        public sealed class BoardBtn { public double x, y, w, h; public Action fn; public string label; public bool off; }
+        public sealed class BoardBtn : JsObj { public double x, y, w, h; public Action fn; public string label; public bool off; }
 
-        public sealed class BoardDrag { public string key; public double dist; public THREE.Vector3 off; public double hd0, sc0, t0; }
+        public sealed class BoardDrag : JsObj { public string key; public double dist; public THREE.Vector3 off; public double hd0, sc0, t0; }
 
         /// A tábla (JS: B = { o, cv, g, tex, m, btns, hov, dirty, t, open, dom, kbd, … }).
         public class Board : JsObj
@@ -617,7 +617,7 @@ namespace Zephyr.BR2.Game
             public double x, z, x0, x1, z0, z1;
         }
 
-        public sealed class VrSeries
+        public sealed class VrSeries : JsObj
         {
             public List<VrSeriesRace> races;
             public bool done;
@@ -627,15 +627,15 @@ namespace Zephyr.BR2.Game
             public List<double> plan;
             public List<VrSeriesTotal> final;
         }
-        public sealed class VrSeriesRace { public double lvl; public string venue, course, cls; public List<VrSeriesRow> rows; public List<JsObj> fouls; }
-        public sealed class VrSeriesRow { public string n; public bool me; public double pts, place; public string code; public double t; public bool est, ai, human; }
-        public sealed class VrSeriesTotal { public string n; public bool me; public List<double> pts; public double sum; }
-        public sealed class VrTrophy
+        public sealed class VrSeriesRace : JsObj { public double lvl; public string venue, course, cls; public List<VrSeriesRow> rows; public List<JsObj> fouls; }
+        public sealed class VrSeriesRow : JsObj { public string n; public bool me; public double pts, place; public string code; public double t; public bool est, ai, human; }
+        public sealed class VrSeriesTotal : JsObj { public string n; public bool me; public List<double> pts; public double sum; }
+        public sealed class VrTrophy : JsObj
         {
             public string name; public bool me; public double place, total; public string date, cls, photo;
             public VrTrophy copy() => (VrTrophy)MemberwiseClone();
         }
-        public sealed class CourseLeg { public VrPt a, b; public double d, brg, twa; public string kind; public List<VrPt> path; }
-        public sealed class VrBriefNext { public double lvl; public VrCourse C; public Venue venue; }
+        public sealed class CourseLeg : JsObj { public VrPt a, b; public double d, brg, twa; public string kind; public List<VrPt> path; }
+        public sealed class VrBriefNext : JsObj { public double lvl; public VrCourse C; public Venue venue; }
     }
 }

@@ -212,7 +212,7 @@ namespace Zephyr.BR2.Game
             void puff(double a, double e, double r, double lit, double sq = 0)
             {
                 double x = X(a), y = Y(e), rx = r * kx, ry = r * ky * or_(sq, .86); if (rx < .8 || y < -ry || y > Hd + ry) return;
-                double L1 = clamp(lit, 0, 1); string c(double k) => str(JsMath.round(255 * clamp(L1 * k, 0, 1))); double ox = x + lx * rx * .3, oy = y - ry * .35; var gr = gL.createRadialGradient(ox, oy, rx * .04, x, y, rx);
+                double L1 = clamp(lit, 0, 1); string c(double k) => Js.str(JsMath.round(255 * clamp(L1 * k, 0, 1))); double ox = x + lx * rx * .3, oy = y - ry * .35; var gr = gL.createRadialGradient(ox, oy, rx * .04, x, y, rx);
                 gr.addColorStop(0, $"rgba({c(1.18)},{c(1.18)},{c(1.18)},1)"); gr.addColorStop(.62, $"rgba({c(.9)},{c(.9)},{c(.9)},.96)"); gr.addColorStop(.84, $"rgba({c(.78)},{c(.78)},{c(.78)},.6)"); gr.addColorStop(1, $"rgba({c(.72)},{c(.72)},{c(.72)},0)");
                 gL.save(); gL.translate(x, y); gL.scale(1, ry / rx); gL.translate(-x, -y); gL.fillStyle = gr; gL.beginPath(); gL.arc(x, y, rx, 0, TAU); gL.fill(); gL.restore();
                 if ((tk++ & 1) == 0) { var gt = gT.createRadialGradient(x, y, 0, x, y, rx * 1.4); gt.addColorStop(0, "rgba(255,255,255,.2)"); gt.addColorStop(1, "rgba(255,255,255,0)"); gT.save(); gT.translate(x, y); gT.scale(1, ry / rx); gT.translate(-x, -y); gT.fillStyle = gt; gT.beginPath(); gT.arc(x, y, rx * 1.4, 0, TAU); gT.fill(); gT.restore(); }
@@ -250,7 +250,7 @@ namespace Zephyr.BR2.Game
                 gR.save(); for (int k = 0; k < 260; k++)
                 {
                     double a = q.a + (rnd() * 2 - 1) * W0 * .75, x = X(a), y0 = Y(eb + .3 * D2R), y1 = Y(-1.6 * D2R), sl = (rnd() - .3) * 26, wv = 2 + rnd() * 9;
-                    var g2 = gR.createLinearGradient(x, y0, x + sl, y1); g2.addColorStop(0, $"rgba(0,0,255,{str(.12 + rnd() * .3)})"); g2.addColorStop(1, "rgba(0,0,255,0)"); gR.strokeStyle = g2; gR.lineWidth = wv; gR.beginPath(); gR.moveTo(x, y0); gR.lineTo(x + sl, y1); gR.stroke();
+                    var g2 = gR.createLinearGradient(x, y0, x + sl, y1); g2.addColorStop(0, $"rgba(0,0,255,{Js.str(.12 + rnd() * .3)})"); g2.addColorStop(1, "rgba(0,0,255,0)"); gR.strokeStyle = g2; gR.lineWidth = wv; gR.beginPath(); gR.moveTo(x, y0); gR.lineTo(x + sl, y1); gR.stroke();
                 }
                 gR.restore();
             });
@@ -378,7 +378,7 @@ namespace Zephyr.BR2.Game
                 if (n.kind != "big" && n.kind != "small" && n.kind != "anchor") continue; if (n.g.visible == false) continue;
                 foreach (var l in n.L)
                 {
-                    if (q >= MAX) break; if (!l.s.visible || !truthy(l.col)) continue;
+                    if (q >= MAX) break; if (!l.s.visible || !Js.truthy(l.col)) continue;
                     l.s.getWorldPosition(_nrP); S.env.worldToLocal(_nrP); double dx = _nrC.x - _nrP.x, dz = _nrC.z - _nrP.z, d = JsMath.hypot(dx, dz); if (d < 4 || d > 1800) continue;
                     double ux = dx / d, uz = dz / d, px = -uz, pz = ux, L = clamp(d * .22 + 3, 4, 70), w = clamp(.16 + d * .003, .18, 3.6), y = JsMath.max(rwHeight(_nrP.x, _nrP.z), rwHeight(_nrP.x + ux * L * .5, _nrP.z + uz * L * .5)) + .3, k = clamp(1.2 - d / 1600, .4, 1.1);
                     P.set(new double[] { _nrP.x + px * w, y, _nrP.z + pz * w, _nrP.x - px * w, y, _nrP.z - pz * w, _nrP.x - px * w * 1.8 + ux * L, y, _nrP.z - pz * w * 1.8 + uz * L, _nrP.x + px * w * 1.8 + ux * L, y, _nrP.z + pz * w * 1.8 + uz * L }, q * 12);
@@ -411,16 +411,16 @@ namespace Zephyr.BR2.Game
             STORM = new StormState { on = false, lvl = 0, bolts = new List<StormBolt>(), next = 3, sheetN = 1.5, cells = new List<StormCell>(), fl = 0, flDir = new THREE.Vector3(0, .05, -1) }; W._storm = STORM;   /* (tesztekhez) */
         }
 
-        public sealed class StormState
+        public sealed class StormState : JsObj
         {
             public bool on; public double lvl; public List<StormBolt> bolts; public double next, sheetN; public List<StormCell> cells; public double fl; public THREE.Vector3 flDir;
             public THREE.Texture nt; public THREE.Object3D G; public THREE.Mesh clouds, band; public THREE.Material cm, sm; public double az;
         }
-        public sealed class StormBolt
+        public sealed class StormBolt : JsObj
         {
             public THREE.Mesh m; public THREE.BufferGeometry g; public double t, life; public List<double[]> strokes; public double a, e; public int cell; public double eTop, dur;
         }
-        public sealed class StormCell
+        public sealed class StormCell : JsObj
         {
             public double a, w, top; public bool on; public double f, fT; public double[] fp;
         }

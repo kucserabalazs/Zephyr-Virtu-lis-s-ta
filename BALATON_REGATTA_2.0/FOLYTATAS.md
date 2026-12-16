@@ -127,3 +127,18 @@
 - BR2KEZ bővítve: busy, célok száma, hov (mit talál a sugár, tp-e), a kezek sugarának kezdőpontja/iránya, tenyér-fel/ököl, példányonként rajzolt tárgyak száma.
 - Csomag: Ver 2.0.3 – 2026-12-16, 82,8 MB, TELEPÍTVE. A szemüvegen még nem ellenőrzött (01:04-kor a játék háttérben állt, nem volt felvéve).
 - KÖVETKEZŐ: Balázs felveszi → AdbSor (logcat BR2KEZ + VrApi FPS + screencap) → ellenőrzés: tűnt-e el a jobb szem hibája, mit talál a sugár (hov … (tp)), ugrik-e; képkocka/s a példányonkénti rajzolás után.
+
+## Ver 2.0.4 – 2026-12-16 05:10 (Balázs 01:12: „rengeteg hiba … Nézd át teljesen és csináld meg. még egy rosszat nem akarok látni”)
+Talált és javított hibák (mind a szemüvegen, gépi próbával ellenőrizve – senki nem viselte):
+1. Kép: a jobb szem csempés szétesését a foveáció okozta → kikapcsolva (BR2Kapcsolok.foveacioSzint=0). Mindkét szem tiszta (kepek_proba/vegleges_kikoto.png).
+2. Fordulás: a hbTurn a hiányzó séta-motor vrPanel.turn-jét hívta (csak a panelt forgatta) → faceYaw. Csippentés+rántás most 30°-ot fordít.
+3. A játék időzítői (setTimeout / requestAnimationFrame / Promise) SOHA nem futottak: a JsScheduler.Tick() nem volt bekötve → Tour.Main.Update. Emiatt a menü START gombja nem indított futamot.
+4. Az oktató futam 0,6 mp alatt „kész” lett: VrBoat.fin double volt (JS null) → double?.
+5. Az ellenfelek NaN-ok voltak (láthatatlan/hibás hajók): a _jset a JS null-t NaN-ra írta → 0.
+6. A felosztott térkép-kijelző (vrChart 3 fázis) a háttérrel letörölte a korábbi fázist → háttér csak az 1. fázisban.
+7. msMerge: NaN-csoportot kihagyja és naplózza (BR2MS).
+Gépi kezelés-próba (G_SzimKez.cs, br2_kapcsolok.txt „szimkez=1”): talajra ugrás 1,78 m JÓ · fordulás 30° JÓ · versenyiroda → menü 4 oldal → START → futam JÓ · ököl-kormány 10 cm → −1,885 JÓ, elengedve ott marad JÓ.
+Mérés (Quest 2): kikötő 70–72 kép/mp (GPU 91%), futam ellenfelekkel 63–68 kép/mp (GPU 80–86%), oktató futam 68–70.
+Alapbeállítás beégetve: msaa 2, skála 0,9, egyszerű fény, foveáció 0; a próbafájl a szemüvegről törölve. Végleges (Master) csomag 96,2 MB, telepítve, Ver: 2.0.4 – 2026-12-16.
+Mentés: BR2_kezeles_menu_futam_javitva_Ver2.0.4_2026-12-16_0510.tgz (Mac).
+Nyitott: futamban 63–68 kép/mp (72 a cél) · hiányzó világok: hullámvasút, sakk, makett · regatta-világ üres · tenyérmenü nincs (a séta-motor része volt).

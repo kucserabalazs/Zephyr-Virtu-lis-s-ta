@@ -517,7 +517,8 @@ namespace Zephyr.BR2.Three
         public HtmlElement querySelector(string selector)
         {
             var l = DomQuery.All(this, selector, false, true);
-            return l.Count > 0 ? l[0] : null;
+            // a böngészős 2D-felület (innerHTML) itt nem épül fel: nem talált elem helyett üres csonkelem (a 2D-gombok hatástalanok, de nem dobnak hibát)
+            return l.Count > 0 ? l[0] : new HtmlElement("div");
         }
 
         public List<HtmlElement> querySelectorAll(string selector)

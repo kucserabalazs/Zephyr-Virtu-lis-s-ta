@@ -164,8 +164,8 @@ namespace Zephyr.BR2.Three
             _foveation = Math.Max(0, Math.Min(1, v));
             try
             {
-                var d = XrBackend.display;
-                if (d != null) d.foveatedRenderingLevel = (float)_foveation;
+                // 2026-12-16 PRÓBA: a menet közbeni foveáció-váltás gyanús a jobb szem csempehibáiért – kikapcsolva
+                if (BR2Kapcsolok.foveacio) { var d = XrBackend.display; if (d != null) d.foveatedRenderingLevel = (float)_foveation; }
             }
             catch (Exception) { }
         }

@@ -8,6 +8,16 @@ namespace Zephyr.BR2.Game
 {
     public static partial class G
     {
+        /// (geometria, mátrix) pár kiolvasása a JS-tömbből / tuple-ből (a böngészőben [g, m] tömb volt).
+        static (THREE.BufferGeometry g, THREE.Matrix4 m) GeomPar(object e)
+        {
+            if (e is System.ValueTuple<THREE.BufferGeometry, THREE.Matrix4> tp) return tp;
+            if (e is object[] a) return (a[0] as THREE.BufferGeometry, a.Length > 1 ? a[1] as THREE.Matrix4 ?? new THREE.Matrix4() : new THREE.Matrix4());
+            if (e is THREE.BufferGeometry bg) return (bg, new THREE.Matrix4());
+            UnityEngine.Debug.LogWarning("BR2 GeomPar: ismeretlen elem: " + (e == null ? "null" : e.GetType().FullName));
+            return (null, new THREE.Matrix4());
+        }
+
         /* =====================================================================================================
            2026-11-16 éjjel (tulajdonos: „a magyar ételek és ízek házánál … sokkal szebb megjelenést belül, és sokkal látványosabb és valós ételfotókat
            bemutató kép illusztrációkat”): A MAGYAR ÍZEK HÁZA BELSEJE – falusi csárda
@@ -24,7 +34,7 @@ namespace Zephyr.BR2.Game
             void put(string k, THREE.BufferGeometry geom, double x, double y, double z, double ry = 0, double rx = 0, double rz = 0, double sx = 1, double sy = 1, double sz = 1)
             {
                 if (!pts.ContainsKey(k) || pts[k] == null) pts[k] = new List<object>();
-                pts[k].push(new object[] { geom, M4(x, y, z, ry, rx, rz, sx, sy, sz) });
+                pts[k].push((object)new object[] { geom, M4(x, y, z, ry, rx, rz, sx, sy, sz) });
             }
             THREE.BufferGeometry quad(double w, double hh, double tu, double tv)
             {
@@ -49,14 +59,14 @@ namespace Zephyr.BR2.Game
                 g.fillStyle = "#c79a5e"; g.fillRect(0, 0, w, hh);
                 for (int i = 0; i < 8; i++)
                 {
-                    double x = i * 64; g.fillStyle = $"rgba({(int)(90 + rand() * 40)},{(int)(55 + rand() * 25)},20,{str(.08 + rand() * .12)})"; g.fillRect(x, 0, 64, hh); g.fillStyle = "rgba(60,36,14,.55)"; g.fillRect(x, 0, 2, hh);
-                    for (int k = 0; k < 26; k++) { g.strokeStyle = $"rgba(80,48,18,{str(.08 + rand() * .12)})"; g.lineWidth = 1; double gx = x + 6 + rand() * 52; g.beginPath(); g.moveTo(gx, 0); g.bezierCurveTo(gx + rand() * 8 - 4, hh * .3, gx + rand() * 8 - 4, hh * .6, gx + rand() * 6 - 3, hh); g.stroke(); }
+                    double x = i * 64; g.fillStyle = $"rgba({(int)(90 + rand() * 40)},{(int)(55 + rand() * 25)},20,{Js.str(.08 + rand() * .12)})"; g.fillRect(x, 0, 64, hh); g.fillStyle = "rgba(60,36,14,.55)"; g.fillRect(x, 0, 2, hh);
+                    for (int k = 0; k < 26; k++) { g.strokeStyle = $"rgba(80,48,18,{Js.str(.08 + rand() * .12)})"; g.lineWidth = 1; double gx = x + 6 + rand() * 52; g.beginPath(); g.moveTo(gx, 0); g.bezierCurveTo(gx + rand() * 8 - 4, hh * .3, gx + rand() * 8 - 4, hh * .6, gx + rand() * 6 - 3, hh); g.stroke(); }
                 }
             }, RP);
             TX["beam"] = canvasTex(256, 128, (g, w, hh) =>
             {
                 g.fillStyle = "#4b2f1a"; g.fillRect(0, 0, w, hh);
-                for (int k = 0; k < 40; k++) { g.strokeStyle = $"rgba({(int)(20 + rand() * 30)},10,4,{str(.2 + rand() * .3)})"; g.lineWidth = 1 + rand() * 2; double y = rand() * hh; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + rand() * 6 - 3); g.stroke(); }
+                for (int k = 0; k < 40; k++) { g.strokeStyle = $"rgba({(int)(20 + rand() * 30)},10,4,{Js.str(.2 + rand() * .3)})"; g.lineWidth = 1 + rand() * 2; double y = rand() * hh; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + rand() * 6 - 3); g.stroke(); }
                 g.fillStyle = "#7a1d24"; g.fillRect(0, 44, w, 40); g.fillStyle = "#e9d9b0";
                 for (int i = 0; i < 8; i++) { double cx = 16 + i * 32; g.beginPath(); g.moveTo(cx, 50); g.lineTo(cx + 10, 64); g.lineTo(cx, 78); g.lineTo(cx - 10, 64); g.closePath(); g.fill(); }
                 g.fillStyle = "#e9d9b0"; g.fillRect(0, 40, w, 3); g.fillRect(0, 85, w, 3);
@@ -75,8 +85,8 @@ namespace Zephyr.BR2.Game
                 g.fillStyle = "#7a4a28"; g.fillRect(0, 0, w, hh);
                 for (int i = 0; i < 4; i++)
                 {
-                    double x = i * 64; g.fillStyle = $"rgba({(int)(60 + rand() * 40)},{(int)(30 + rand() * 20)},10,{str(.12 + rand() * .15)})"; g.fillRect(x, 0, 64, hh); g.fillStyle = "rgba(30,16,6,.6)"; g.fillRect(x, 0, 3, hh);
-                    for (int k = 0; k < 14; k++) { g.strokeStyle = $"rgba(40,20,8,{str(.1 + rand() * .15)})"; g.lineWidth = 1; double gx = x + 6 + rand() * 52; g.beginPath(); g.moveTo(gx, 0); g.bezierCurveTo(gx + rand() * 6 - 3, hh * .3, gx + rand() * 6 - 3, hh * .7, gx + rand() * 4 - 2, hh); g.stroke(); }
+                    double x = i * 64; g.fillStyle = $"rgba({(int)(60 + rand() * 40)},{(int)(30 + rand() * 20)},10,{Js.str(.12 + rand() * .15)})"; g.fillRect(x, 0, 64, hh); g.fillStyle = "rgba(30,16,6,.6)"; g.fillRect(x, 0, 3, hh);
+                    for (int k = 0; k < 14; k++) { g.strokeStyle = $"rgba(40,20,8,{Js.str(.1 + rand() * .15)})"; g.lineWidth = 1; double gx = x + 6 + rand() * 52; g.beginPath(); g.moveTo(gx, 0); g.bezierCurveTo(gx + rand() * 6 - 3, hh * .3, gx + rand() * 6 - 3, hh * .7, gx + rand() * 4 - 2, hh); g.stroke(); }
                 }
             }, RP);
             TX["rug"] = canvasTex(384, 1024, (g, w, hh) =>
@@ -154,7 +164,7 @@ namespace Zephyr.BR2.Game
                     {
                         double z = 14.7 + k * .37 + (r != 0 ? .185 : 0), y = F + 1.99 + r * .24; int v = (k + r) % 3;
                         if (!pts.ContainsKey("pl" + v) || pts["pl" + v] == null) pts["pl" + v] = new List<object>();
-                        pts["pl" + v].push(new object[] { new THREE.CircleGeometry(.115, 20), M4(X0 + .018, y, z, JsMath.PI / 2, 0, 0, 1, 1, 1) });
+                        pts["pl" + v].push((object)new object[] { new THREE.CircleGeometry(.115, 20), M4(X0 + .018, y, z, JsMath.PI / 2, 0, 0, 1, 1, 1) });
                     }
                 new List<int> { 0, 1, 2 }.forEach(v => { MT["pl" + v] = dec(new THREE.MatParams { map = plates[v], roughness = .35 }); });
             }
@@ -251,7 +261,7 @@ namespace Zephyr.BR2.Game
             pts.keys().forEach(k =>
             {
                 if (pts[k].Count == 0) return; var m = MT.get(k); if (m == null) { console.warn("Ízek belső: nincs anyag", k); return; }
-                var lst = pts[k].map<object, (THREE.BufferGeometry g, THREE.Matrix4 m)>(e => e is object[] a ? ((THREE.BufferGeometry)a[0], (THREE.Matrix4)a[1]) : ((THREE.BufferGeometry)e, new THREE.Matrix4()));
+                var lst = pts[k].map<object, (THREE.BufferGeometry g, THREE.Matrix4 m)>(e => GeomPar(e));
                 var me = mesh(mergeGeoms(lst), m, G); me.castShadow = false;
             });
             /* ---------- valódi ételfotók keretben a falon + a „Képek forrása” tábla (a lecke-fotók azonosítói a 05r-ben) */

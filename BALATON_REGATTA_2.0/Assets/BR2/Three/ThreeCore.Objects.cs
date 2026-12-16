@@ -141,6 +141,10 @@ namespace Zephyr.BR2.Three
             public virtual bool isCamera => false;
 
             public UnityEngine.GameObject unityGO { get; internal set; }
+            /// a Unity-szinkron rekordja (szótárkeresés helyett, 2026-12-16)
+            internal object syncRec;
+            /// rejtett ágban kimaradt világmátrix-frissítés (láthatóvá váláskor pótoljuk)
+            internal bool worldStale;
 
             static readonly Matrix4 _m1 = new Matrix4();
             static readonly Quaternion _q1 = new Quaternion();
@@ -297,12 +301,23 @@ namespace Zephyr.BR2.Three
             {
                 if (parent != null) { f(parent); parent.traverseAncestors(f); }
             }
+            // 2026-12-16 (szemüveges sebesség): ha a helyzet/forgatás/méret nem változott az előző összeállítás óta, a mátrixot
+            // nem számoljuk újra, és a világmátrixot sem jelöljük frissítendőnek (a three.js minden képkockán újraszámolja – a Questen ez sok).
+            double _mpx = double.NaN, _mpy, _mpz, _mqx, _mqy, _mqz, _mqw, _msx, _msy, _msz;
             public void updateMatrix()
             {
                 SyncRot();
+                if (position.x == _mpx && position.y == _mpy && position.z == _mpz && quaternion.x == _mqx && quaternion.y == _mqy && quaternion.z == _mqz && quaternion.w == _mqw
+                    && scale.x == _msx && scale.y == _msy && scale.z == _msz) return;
                 matrix.compose(position, quaternion, scale);
+                matrixVer++;
+                _mpx = position.x; _mpy = position.y; _mpz = position.z; _mqx = quaternion.x; _mqy = quaternion.y; _mqz = quaternion.z; _mqw = quaternion.w; _msx = scale.x; _msy = scale.y; _msz = scale.z;
                 matrixWorldNeedsUpdate = true;
             }
+            /// A mátrix-gyorsítótár ürítése (ha valaki közvetlenül a matrix-ot írta át).
+            public void matrixDirty() { _mpx = double.NaN; }
+            /// Minden mátrix-összeállításnál nő (a Unity-szinkron ebből tudja, hogy nem kell átírnia a helyzetet).
+            public int matrixVer;
             public virtual void updateMatrixWorld(bool force = false)
             {
                 if (matrixAutoUpdate) updateMatrix();
@@ -320,7 +335,10 @@ namespace Zephyr.BR2.Three
                 for (int i = 0; i < ch.Count; i++)
                 {
                     var c = ch[i];
-                    if (c.matrixWorldAutoUpdate || force) c.updateMatrixWorld(force);
+                    // 2026-12-16 (szemüveges sebesség): a rejtett ágat nem számoljuk képkockánként; láthatóvá váláskor teljes frissítés
+                    if (!c.visible) { c.worldStale = true; continue; }
+                    bool f2 = force || c.worldStale; c.worldStale = false;
+                    if (c.matrixWorldAutoUpdate || f2) c.updateMatrixWorld(f2);
                 }
             }
             public virtual void updateWorldMatrix(bool updateParents, bool updateChildren)

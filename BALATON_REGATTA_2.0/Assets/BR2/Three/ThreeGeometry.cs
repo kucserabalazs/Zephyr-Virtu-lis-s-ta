@@ -806,6 +806,8 @@ namespace Zephyr.BR2.Three
 
             /// A Unity-oldali háló (Coord.ToUnityMesh tölti, verzióváltáskor újra).
             public UnityEngine.Mesh unityMesh { get; internal set; }
+            /// a Unity-szinkron gyorsítótára (képkocka, aláírás) – szótár helyett közvetlenül a geometrián (2026-12-16)
+            internal int syncFrame = -1; internal long syncSig = long.MinValue, syncDyn = long.MinValue; internal int syncStable; internal object syncCache;
 
             // ---- Unity-feltöltés állapota (a rajzoló réteg használja)
             internal long _uSig = long.MinValue;

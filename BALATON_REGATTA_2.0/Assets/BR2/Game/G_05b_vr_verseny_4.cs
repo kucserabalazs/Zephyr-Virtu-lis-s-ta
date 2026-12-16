@@ -16,34 +16,34 @@ namespace Zephyr.BR2.Game
         static string vrBV()
         {
             // BR2-TODO: window.ZEPHYR_BV – a Window csonkon nincs külön mező, a window.ZEPHYR["ZEPHYR_BV"] kulcsban tároljuk.
-            return str(or_<object>(window.ZEPHYR["ZEPHYR_BV"], "")).slice(0, 5);
+            return Js.str(or_<object>(window.ZEPHYR["ZEPHYR_BV"], "")).slice(0, 5);
         }
 
         public static void vrPanel(PanelApi P)
         {
             var S = VRR;
-            P.title($"Balaton Sailing VR · {(truthy(S.C.kek) ? "" : (truthy(S.lvl) ? str(S.lvl) + ". futam · " : "🎓 · "))}{S.C.name} · {vrDiff().n} · {vrBV()}",
-                $"{(truthy(S.nightInfo) ? S.nightInfo + " · " : "")}{(S.st == "pre" ? "Rajt: " + mmss(-S.t) : S.st == "done" ? "Vége" : "Idő: " + mmss(S.t))} · {(S.v / KN).toFixed(1)} csomó · {or_(S.C.wxn, "szél")} {(S.tws / KN).toFixed(0)} csomó");
+            P.title($"Balaton Sailing VR · {(Js.truthy(S.C.kek) ? "" : (Js.truthy(S.lvl) ? Js.str(S.lvl) + ". futam · " : "🎓 · "))}{S.C.name} · {vrDiff().n} · {vrBV()}",
+                $"{(Js.truthy(S.nightInfo) ? S.nightInfo + " · " : "")}{(S.st == "pre" ? "Rajt: " + mmss(-S.t) : S.st == "done" ? "Vége" : "Idő: " + mmss(S.t))} · {(S.v / KN).toFixed(1)} csomó · {or_(S.C.wxn, "szél")} {(S.tws / KN).toFixed(0)} csomó");
             P.row(0, S.msgT > 0 ? S.msg : "Kormány: zárd ökölbe a kezed magad előtt, és mozdítsd balra-jobbra (15–15 cm a teljes kitérés). Nyitott tenyérrel engeded el.", "#ffd166");
-            P.row(1, S.pen > 0 ? $"⚠ BÜNTETŐ: {str(S.pen)} × 360° forduló hátravan ({str(JsMath.round(JsMath.abs(or_(S.penAcc, 0.0)) * R2D))}° megvan) – enélkül a befutó érvénytelen"
-                : truthy(S.ocs) ? "KORAI RAJT – menj vissza a rajtvonal mögé, aztán lépd át újra"
+            P.row(1, S.pen > 0 ? $"⚠ BÜNTETŐ: {Js.str(S.pen)} × 360° forduló hátravan ({Js.str(JsMath.round(JsMath.abs(or_(S.penAcc, 0.0)) * R2D))}° megvan) – enélkül a befutó érvénytelen"
+                : Js.truthy(S.ocs) ? "KORAI RAJT – menj vissza a rajtvonal mögé, aztán lépd át újra"
                 : S.st == "pre" ? "Rajt előtt maradj a vonal mögött – a rajtjelre (hosszú kürt) lépd át"
-                : S.next < S.marks.Count ? $"Következő: {vrMkName(S.marks[S.next], S.next)} ({str(S.marks.Count)} jel van) – {vrMkHow(S.marks[S.next])}"
+                : S.next < S.marks.Count ? $"Következő: {vrMkName(S.marks[S.next], S.next)} ({Js.str(S.marks.Count)} jel van) – {vrMkHow(S.marks[S.next])}"
                 : "Utolsó szakasz: át a rajtvonalon!", "#ffffff");
             P.row(2, S.st == "done" ? S.res.map((q, i) => $"{i + 1}. {q.str("n")} {mmss(q.num("t"))}").join(" · ") : $"⚠ Balatoni viharjelzés – {stmText(false)} ({STM.src})", "#7fd3ff");
             {
                 // const ser = S.series || { races: [] }
                 var ser = S.series;
                 int nR = ser != null ? ser.races.Count : 0;
-                var tb = nR > 0 ? vrSeriesTable(ser).map((q, i) => $"{i + 1}. {q.n.replace(" (te)", "")} {str(q.sum)}p").join(" · ") : "";
+                var tb = nR > 0 ? vrSeriesTable(ser).map((q, i) => $"{i + 1}. {q.n.replace(" (te)", "")} {Js.str(q.sum)}p").join(" · ") : "";
                 P.row(3, $"Időlimit: {mmss(or_(S.C.limit, 0.0))} · {(S.venue != null ? S.venue.n : "")} · " + (nR > 0 ? $"Sorozat {nR}/5: {tb}" : "Sorozat: 5 futam, RRS A4 pontozás – a legkevesebb pont nyer"), "#c9a24a");
             }
-            if (S.st == "done") P.buttons(truthy(S.lvl)
+            if (S.st == "done") P.buttons(Js.truthy(S.lvl)
                 ? new List<(string lbl, Action fn, bool on)> { ("⚓ Kapitányi tájékoztató", (Action)vrBriefOpen, false), ("🎥 Visszajátszás (drón)", (Action)(() => vrReplay(true)), false), ("⛵ Főmenü", (Action)vrToHarbor, false) }
                 : new List<(string lbl, Action fn, bool on)> { ("▸ 1. futam", (Action)(() => vrSetup(1)), false), ("⛵ Főmenü", (Action)vrToHarbor, false) });
-            else if (truthy(S.fin) && S.st == "race") P.buttons(new List<(string lbl, Action fn, bool on)> { ("Tovább ▸ (nem várom meg a többieket)", (Action)vrSkip, false), ("⚓ Kikötő", (Action)vrToHarbor, false) });
+            else if (Js.truthy(S.fin) && S.st == "race") P.buttons(new List<(string lbl, Action fn, bool on)> { ("Tovább ▸ (nem várom meg a többieket)", (Action)vrSkip, false), ("⚓ Kikötő", (Action)vrToHarbor, false) });
             else P.buttons(new List<(string lbl, Action fn, bool on)> { ("☰ Menü", (Action)(() => vrRaceMenu(true)), false), (S.paused ? "▶ Folytatás" : "⏸ Szünet", (Action)(() => vrPause(!S.paused)), false), ("◎ Kalibrálás", (Action)vrCalibrate, false), ("↻ Újrakezdés", (Action)(() => vrSetup(S.lvl)), false) });
-            P.buttons(new List<(string lbl, Action fn, bool on)> { (S.tiller ? "☸ Kerékre váltok" : "⎯ Botra váltok", (Action)vrSteerMode, false), ("🎓 Oktató futam", (Action)(() => vrSetup(0)), !truthy(S.lvl)), ("Szint: " + vrDiff().n, (Action)vrDiffNext, false) }, 1);
+            P.buttons(new List<(string lbl, Action fn, bool on)> { (S.tiller ? "☸ Kerékre váltok" : "⎯ Botra váltok", (Action)vrSteerMode, false), ("🎓 Oktató futam", (Action)(() => vrSetup(0)), !Js.truthy(S.lvl)), ("Szint: " + vrDiff().n, (Action)vrDiffNext, false) }, 1);
         }
 
         /* kormánymód váltása: botkormány (alap) ↔ kormánykerék; megjegyzi (localStorage „zephyr-kormany”: bot / kerek) */
@@ -97,7 +97,7 @@ namespace Zephyr.BR2.Game
                 new object[] { "☸", S.tiller ? "Kormánykerékre váltok" : "Botkormányra váltok", (Action)(() => vrSteerMode()) },
                 new object[] { "🪧", S.noSigns ? "Táblák mutatása" : "Táblák elrejtése", (Action)vrSigns },
                 new object[] { "↻", "Futam újra", (Action)(() => vrSetup(S.lvl)) },
-                new object[] { "▸", truthy(S.fin) && S.st == "race" ? "Tovább (nem várok)" : "Kapitányi tájékoztató", (Action)(() => { if (truthy(S.fin) && S.st == "race") vrSkip(); else vrBriefOpen(); }) },
+                new object[] { "▸", Js.truthy(S.fin) && S.st == "race" ? "Tovább (nem várok)" : "Kapitányi tájékoztató", (Action)(() => { if (Js.truthy(S.fin) && S.st == "race") vrSkip(); else vrBriefOpen(); }) },
                 new object[] { "⛵", "Főmenü", (Action)vrToHarbor },
                 new object[] { "⏸", S.paused ? "Folytatás" : "Szünet", (Action)(() => vrPauseToggle()) },
                 new object[] { "◎", "Kalibrálás", (Action)vrCalibrate },
@@ -109,10 +109,10 @@ namespace Zephyr.BR2.Game
         public static void vrHud(HudApi H)
         {
             var S = VRR;
-            H.title($"Balaton Sailing VR · {(truthy(S.C.kek) ? "" : str(S.lvl) + ". futam · ")}{S.C.name}{(truthy(S.nightInfo) ? " · " + S.nightInfo : "")} · {vrBV()}",
-                $"{(S.msgT > 0 ? S.msg + " · " : "")}{(S.st == "pre" ? "rajt " + mmss(-S.t) : truthy(S.C.kek) ? "összidő " + kekHms(KEK.T + (S.st == "kek" || KEK.done ? 0 : S.t)) + (KEK.done ? " – vége" : " / időkeret 3:00:00") : "idő " + mmss(S.t) + " / limit " + mmss(or_(S.C.limit, 0.0)))} · {(S.v / KN).toFixed(1)} csomó · {(S.next < S.marks.Count ? vrMkName(S.marks[S.next], S.next) : "befutó")}");
+            H.title($"Balaton Sailing VR · {(Js.truthy(S.C.kek) ? "" : Js.str(S.lvl) + ". futam · ")}{S.C.name}{(Js.truthy(S.nightInfo) ? " · " + S.nightInfo : "")} · {vrBV()}",
+                $"{(S.msgT > 0 ? S.msg + " · " : "")}{(S.st == "pre" ? "rajt " + mmss(-S.t) : Js.truthy(S.C.kek) ? "összidő " + kekHms(KEK.T + (S.st == "kek" || KEK.done ? 0 : S.t)) + (KEK.done ? " – vége" : " / időkeret 3:00:00") : "idő " + mmss(S.t) + " / limit " + mmss(or_(S.C.limit, 0.0)))} · {(S.v / KN).toFixed(1)} csomó · {(S.next < S.marks.Count ? vrMkName(S.marks[S.next], S.next) : "befutó")}");
             if (S.st == "done") H.steer(new List<(string lbl, Action fn, bool on)> { ("⚓ Tájékoztató", (Action)vrBriefOpen, false), ("🎥 Visszajátszás", (Action)(() => vrReplay(true)), false), ("☰ Menü", (Action)(() => vrRaceMenu(true)), false) }, () => { S.wa = 0; });
-            else if (truthy(S.fin) && S.st == "race") H.steer(new List<(string lbl, Action fn, bool on)> { ("Tovább ▸", (Action)vrSkip, false), ("⚓ Kikötő", (Action)vrToHarbor, false) }, () => { S.wa = 0; });
+            else if (Js.truthy(S.fin) && S.st == "race") H.steer(new List<(string lbl, Action fn, bool on)> { ("Tovább ▸", (Action)vrSkip, false), ("⚓ Kikötő", (Action)vrToHarbor, false) }, () => { S.wa = 0; });
             else H.steer(new List<(string lbl, Action fn, bool on)> { ("☰ Menü", (Action)(() => vrRaceMenu(true)), false), (S.paused ? "▶ Folytatás" : "⏸ Szünet", (Action)(() => vrPauseToggle()), false), ("↻ Újrakezdés", (Action)(() => vrSetup(S.lvl)), false) }, () => { S.wa = 0; });
             H.hint($"Kormány: ◀ ▶ gomb vagy ← → (A / D) · a sárga fényoszlop a következő jel · {(S.next < S.marks.Count ? vrMkHow(S.marks[S.next]) : "befutó a két bója között")}");
         }

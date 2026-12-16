@@ -19,8 +19,8 @@ namespace Zephyr.BR2.Game
                 for (int i = 0; i < 12; i++)
                 {
                     double y = i * h / 12, c = 120 + rand() * 30;
-                    g.fillStyle = $"rgb({str(c + 40)},{str(c - 5)},{str(c - 50)})"; g.fillRect(0, y, w, h / 12);
-                    for (int k = 0; k < 40; k++) { g.strokeStyle = $"rgba(70,40,15,{str(.08 + rand() * .12)})"; g.lineWidth = .8 + rand(); g.beginPath(); double yy = y + rand() * h / 12; g.moveTo(0, yy); g.bezierCurveTo(w * .3, yy + rr(-3, 3), w * .6, yy + rr(-3, 3), w, yy + rr(-2, 2)); g.stroke(); }
+                    g.fillStyle = $"rgb({Js.str(c + 40)},{Js.str(c - 5)},{Js.str(c - 50)})"; g.fillRect(0, y, w, h / 12);
+                    for (int k = 0; k < 40; k++) { g.strokeStyle = $"rgba(70,40,15,{Js.str(.08 + rand() * .12)})"; g.lineWidth = .8 + rand(); g.beginPath(); double yy = y + rand() * h / 12; g.moveTo(0, yy); g.bezierCurveTo(w * .3, yy + rr(-3, 3), w * .6, yy + rr(-3, 3), w, yy + rr(-2, 2)); g.stroke(); }
                     g.fillStyle = "#1c140c"; g.fillRect(0, y + h / 12 - 4, w, 4);   /* fekete tömítőcsík a deszkák között */
                 }
             }, JsObj.of("repeat", new List<double> { 1, 1 })));
@@ -38,22 +38,22 @@ namespace Zephyr.BR2.Game
 
         public static THREE.Texture sailTex(JsObj o)
         {
-            string key = "s" + str(o["num"]) + str(o["main"]) + (truthy(o["win"]) ? "w" : "") + (truthy(o["sailName"]) ? str(o["sailName"]) : "");
+            string key = "s" + Js.str(o["num"]) + Js.str(o["main"]) + (Js.truthy(o["win"]) ? "w" : "") + (Js.truthy(o["sailName"]) ? Js.str(o["sailName"]) : "");
             return TEXC.get(key) ?? (TEXC[key] = canvasTex(1024, 1024, (g, w, h) =>
             {
                 g.fillStyle = o.str("main"); g.fillRect(0, 0, w, h);
                 /* vízszintes panelvarratok, finom szövet */
                 for (int k = 1; k < 14; k++) { g.strokeStyle = "rgba(0,0,0,.09)"; g.lineWidth = 2; g.beginPath(); g.moveTo(0, k * h / 14); g.lineTo(w, k * h / 14 + 6); g.stroke(); }
-                for (int k = 0; k < 2200; k++) { g.fillStyle = $"rgba(0,0,0,{str(rand() * .025)})"; g.fillRect(rand() * w, rand() * h, 2, 2); }
+                for (int k = 0; k < 2200; k++) { g.fillStyle = $"rgba(0,0,0,{Js.str(rand() * .025)})"; g.fillRect(rand() * w, rand() * h, 2, 2); }
                 /* lécek (battens) */
                 g.strokeStyle = "rgba(0,0,0,.18)"; g.lineWidth = 7; foreach (var v in new[] { .24, .46, .66, .84 }) { g.beginPath(); g.moveTo(w * .55, h * (1 - v)); g.lineTo(w, h * (1 - v) + 4); g.stroke(); }
                 /* vitorlaszám és osztályjel */
                 g.fillStyle = or_(o.str("numCol"), "#1b2c5e"); g.font = "900 120px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-                g.fillText(str(o["num"]), w * .48, h * .40);
-                if (truthy(o["logo"])) { g.font = "900 72px Georgia, serif"; g.fillStyle = new RegExp("^#(d|e|c)[0-9a-f]1|^#d61f26", "i").test(o.str("main")) ? "#ffffff" : "#c62828"; g.fillText(str(o["logo"]), w * .48, h * .58); }
-                g.font = "800 64px system-ui"; g.fillStyle = or_(o.str("numCol"), "#1b2c5e"); g.fillText(truthy(o["cls"]) ? str(o["cls"]) : "R27", w * .5, h * .2);
-                if (truthy(o["sailName"])) { string nm = str(o["sailName"]).toUpperCase().slice(0, 16); double fs = 130; g.font = $"900 {str(fs)}px system-ui, sans-serif"; while (g.measureText(nm).width > w * .62 && fs > 40) { fs -= 5; g.font = $"900 {str(fs)}px system-ui, sans-serif"; } g.lineWidth = 12; g.strokeStyle = "rgba(0,0,0,.35)"; g.strokeText(nm, w * .5, h * .74); g.fillStyle = "#ffffff"; g.fillText(nm, w * .5, h * .74); }   /* 2026-11-14: a játékos neve a grószon */
-                if (truthy(o["win"])) sailDetail(g, w, h, true);   /* 2026-11-12 09:37 (tulajdonos): a grósz elég magasan van, oda nem kell ablak */
+                g.fillText(Js.str(o["num"]), w * .48, h * .40);
+                if (Js.truthy(o["logo"])) { g.font = "900 72px Georgia, serif"; g.fillStyle = new RegExp("^#(d|e|c)[0-9a-f]1|^#d61f26", "i").test(o.str("main")) ? "#ffffff" : "#c62828"; g.fillText(Js.str(o["logo"]), w * .48, h * .58); }
+                g.font = "800 64px system-ui"; g.fillStyle = or_(o.str("numCol"), "#1b2c5e"); g.fillText(Js.truthy(o["cls"]) ? Js.str(o["cls"]) : "R27", w * .5, h * .2);
+                if (Js.truthy(o["sailName"])) { string nm = Js.str(o["sailName"]).toUpperCase().slice(0, 16); double fs = 130; g.font = $"900 {Js.str(fs)}px system-ui, sans-serif"; while (g.measureText(nm).width > w * .62 && fs > 40) { fs -= 5; g.font = $"900 {Js.str(fs)}px system-ui, sans-serif"; } g.lineWidth = 12; g.strokeStyle = "rgba(0,0,0,.35)"; g.strokeText(nm, w * .5, h * .74); g.fillStyle = "#ffffff"; g.fillText(nm, w * .5, h * .74); }   /* 2026-11-14: a játékos neve a grószon */
+                if (Js.truthy(o["win"])) sailDetail(g, w, h, true);   /* 2026-11-12 09:37 (tulajdonos): a grósz elég magasan van, oda nem kell ablak */
             }));
         }
 
@@ -97,7 +97,7 @@ namespace Zephyr.BR2.Game
                     foreach (var (x, yy) in new[] { (20 * k, y), (w - 26 * k, y) }) { g.fillStyle = "#c9ced4"; g.beginPath(); g.arc(x, yy, 13 * k, 0, TAU); g.fill(); g.fillStyle = "rgba(0,0,0,.6)"; g.beginPath(); g.arc(x, yy, 6 * k, 0, TAU); g.fill(); }
                 }
                 /* vitorlakészítő-címke a nyaknál */
-                g.fillStyle = "rgba(255,255,255,.85)"; g.fillRect(w * .05, h * .905, 120 * k, 40 * k); g.fillStyle = "#16306b"; g.font = $"800 {str(22 * k)}px system-ui"; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText("ZEPHYR", w * .05 + 10 * k, h * .905 + 21 * k);
+                g.fillStyle = "rgba(255,255,255,.85)"; g.fillRect(w * .05, h * .905, 120 * k, 40 * k); g.fillStyle = "#16306b"; g.font = $"800 {Js.str(22 * k)}px system-ui"; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText("ZEPHYR", w * .05 + 10 * k, h * .905 + 21 * k);
             }
             else
             {
@@ -128,14 +128,14 @@ namespace Zephyr.BR2.Game
 
         public static THREE.Texture jibTex(JsObj o)
         {
-            string key = "j" + str(o["jib"]) + (truthy(o["win"]) ? "w" : "");
+            string key = "j" + Js.str(o["jib"]) + (Js.truthy(o["win"]) ? "w" : "");
             return TEXC.get(key) ?? (TEXC[key] = canvasTex(512, 512, (g, w, h) =>
             {
                 g.fillStyle = o.str("jib"); g.fillRect(0, 0, w, h);
                 for (int k = 1; k < 9; k++) { g.strokeStyle = "rgba(0,0,0,.1)"; g.lineWidth = 2; g.beginPath(); g.moveTo(0, k * h / 9); g.lineTo(w, k * h / 9 - 10); g.stroke(); }
                 /* UV-védőcsík az achterliken és az alsó élen */
                 g.fillStyle = or_(o.str("uv"), "rgba(40,48,60,.85)"); g.fillRect(w - 26, 0, 26, h); g.fillRect(0, h - 22, w, 22);
-                if (truthy(o["win"])) { sailDetail(g, w, h, false); sailWindow(g, w, h, new List<double[]> { new[] { .035, .335 }, new[] { .345, .645 }, new[] { .655, .945 } }, .05, .185, 7); }   /* 2026-11-12 09:40 (tulajdonos): a fock TELJES alsó sávja átlátszó, három szegmensben, körben szegve */   /* 2026-11-12 09:37 (tulajdonos): az ablak a fock LEGALSÓ részén legyen, ott segíti a kilátást */
+                if (Js.truthy(o["win"])) { sailDetail(g, w, h, false); sailWindow(g, w, h, new List<double[]> { new[] { .035, .335 }, new[] { .345, .645 }, new[] { .655, .945 } }, .05, .185, 7); }   /* 2026-11-12 09:40 (tulajdonos): a fock TELJES alsó sávja átlátszó, három szegmensben, körben szegve */   /* 2026-11-12 09:37 (tulajdonos): az ablak a fock LEGALSÓ részén legyen, ott segíti a kilátást */
             }));
         }
 
@@ -171,7 +171,7 @@ namespace Zephyr.BR2.Game
                 tex.needsUpdate = true;
             }
             paint(null);
-            if (truthy(logo)) { var im = new Image(); im.onload = () => paint(im); im.src = logo; }
+            if (Js.truthy(logo)) { var im = new Image(); im.onload = () => paint(im); im.src = logo; }
             return tex;
         }
 
@@ -209,7 +209,7 @@ namespace Zephyr.BR2.Game
         /* a hajótest festése textúrából (éles csíkok): vízszintesen a magasság (vízvonal-sávok), függőlegesen a peremtől mért távolság (peremcsíkok) */
         public static THREE.Texture hullTex(JsObj o)
         {
-            string key = "h" + str(o["hull"]) + str(o["boot"]) + str(o["stripe"]);
+            string key = "h" + Js.str(o["hull"]) + Js.str(o["boot"]) + Js.str(o["stripe"]);
             return TEXC.get(key) ?? (TEXC[key] = canvasTex(512, 512, (g, w, h) =>
             {
                 double Y(double y) => (y + .7) / 1.8 * w; double D(double d) => d / 1.4 * h;   /* x: magasság −0.7…1.1 m; y: a peremtől lefelé 0…1.4 m */
@@ -264,7 +264,7 @@ namespace Zephyr.BR2.Game
                 for (int i = 0; i < NU; i++) for (int j = 0; j < NX; j++) { int a = b0 + i * (NX + 1) + j, b = a + 1, c = a + NX + 1, d = c + 1; idx.push(a, c, b, b, c, d); }   /* 2026-11-11: a körüljárás megfordítva – a fedélzet eddig lefelé nézett (felülről nem látszott) */
             }
             double hw = CK.w / 2;
-            if (truthy(detail))
+            if (Js.truthy(detail))
             {
                 strip(CK.u1, 1, (s) => -s.hb, (s) => s.hb);
                 strip(0, CK.u1, (s) => -s.hb, (s) => -hw);
@@ -329,8 +329,8 @@ namespace Zephyr.BR2.Game
                 foreach (var sd in new[] { -1, 1 }) { var I4 = new THREE.Matrix4(); tg.Add((new THREE.TubeGeometry(new THREE.CatmullRomCurve3(railPts(sd, -.035, .06)), 60, .022, 6, false), I4)); rg.Add((new THREE.TubeGeometry(new THREE.CatmullRomCurve3(railPts(sd, .012, -.035)), 60, .03, 6, false), I4)); }
                 mesh(mergeGeoms(tg), tm, body); mesh(mergeGeoms(rg), rb, body);
             }
-            var deckMat = truthy(o["teakDeck"]) ? std(new THREE.MatParams { map = teakTex(), roughness = .75 }) : std(new THREE.MatParams { color = "#d9dbdb", map = nonslipTex(), roughness = .9 });
-            if (!Equals(o["vis"], false)) mesh(buildDeck(truthy(o["detail"]) ? o["detail"] : 1.0, truthy(o["teakDeck"])), deckMat, body);   /* kokpitkivágással; a VR saját hajójának külön fedélzete van */
+            var deckMat = Js.truthy(o["teakDeck"]) ? std(new THREE.MatParams { map = teakTex(), roughness = .75 }) : std(new THREE.MatParams { color = "#d9dbdb", map = nonslipTex(), roughness = .9 });
+            if (!Equals(o["vis"], false)) mesh(buildDeck(Js.truthy(o["detail"]) ? o["detail"] : 1.0, Js.truthy(o["teakDeck"])), deckMat, body);   /* kokpitkivágással; a VR saját hajójának külön fedélzete van */
             var white = std(new THREE.MatParams { color = "#ecece7", roughness = .38 }); var dark = std(new THREE.MatParams { color = "#1d232b", roughness = .4, metalness = .2 });
             var alu = std(new THREE.MatParams { color = "#c9ced4", roughness = .3, metalness = .85 }); var chrome = std(new THREE.MatParams { color = "#e8ecef", roughness = .15, metalness = 1 });
             var wire = std(new THREE.MatParams { color = "#9aa2aa", roughness = .35, metalness = .9 }); var teak = std(new THREE.MatParams { map = teakTex(), roughness = .7 });
@@ -356,7 +356,7 @@ namespace Zephyr.BR2.Game
                 foreach (var sd in new[] { -1, 1 }) { var hh = mesh(new THREE.BoxGeometry(.04, .05, 1.8), teak, body); hh.position.set(sd * .55, hullShape(.42).sheer + .5, .1); }
                 /* csúszótető és lejáró */
                 var hatch = mesh(new THREE.BoxGeometry(.72, .06, .8), white, body); hatch.position.set(0, hullShape(.42).sheer + .49, -.85);
-                if (truthy(o["detail"])) { var comp = mesh(new THREE.PlaneGeometry(.62, .38), dark, body); comp.position.set(0, CK.sole + .52, cz0 - .002); comp.rotation.y = JsMath.PI; }
+                if (Js.truthy(o["detail"])) { var comp = mesh(new THREE.PlaneGeometry(.62, .38), dark, body); comp.position.set(0, CK.sole + .52, cz0 - .002); comp.rotation.y = JsMath.PI; }
                 /* elülső tetőablak */
                 var fh = mesh(new THREE.BoxGeometry(.5, .04, .5), glass, body); fh.position.set(0, hullShape(.42).sheer + .48, .9);
             }
@@ -379,7 +379,7 @@ namespace Zephyr.BR2.Game
                 }
                 var bulk = mesh(new THREE.BoxGeometry(CK.w, .1, .06), teak, ck); bulk.position.set(0, CK.seat + .02, ckz1 - .03);
                 /* műszerfal a lejáró mellett (élő adatokkal – a vitorlázásnál frissül) */
-                if (truthy(o["detail"]))
+                if (Js.truthy(o["detail"]))
                 {
                     var it = canvasTex(512, 256, (g, w2, h2) => { g.fillStyle = "#0b0f14"; g.fillRect(0, 0, 512, 256); });
                     var inst = mesh(new THREE.PlaneGeometry(.36, .18), basic(new THREE.MatParams { map = it }), ck); inst.position.set(-.48, CK.sole + .62, cz0 - .004); inst.rotation.y = JsMath.PI;
@@ -392,7 +392,7 @@ namespace Zephyr.BR2.Game
             }
             /* kormányrúd (a vitorlázásnál megfogható) + lapát tengelye */
             var tillerPivot = new THREE.Group(); tillerPivot.position.set(0, hullShape(0).sheer + .02, hullShape(0).z + .28); body.add(tillerPivot);
-            if (truthy(o["detail"]))
+            if (Js.truthy(o["detail"]))
             {
                 var stock = mesh(new THREE.CylinderGeometry(.04, .04, .3, 12), dark, tillerPivot); stock.position.y = -.1;
                 var tl = new THREE.Group(); tillerPivot.add(tl);
@@ -445,22 +445,22 @@ namespace Zephyr.BR2.Game
             var boomG = new THREE.Group(); boomG.position.set(0, mastBase + .92, mastZ); body.add(boomG);
             var bg = new THREE.CylinderGeometry(.045, .05, 3.45, 14); bg.rotateX(JsMath.PI / 2); bg.scale(1, 1.5, 1); bg.translate(0, 0, -3.45 / 2); mesh(bg, alu, boomG);   /* lekerekített, ovális keresztmetszetű bum */
             { var cap = new THREE.SphereGeometry(.05, 10, 8); cap.scale(1, 1.5, 1); cap.translate(0, 0, -3.45); mesh(cap, alu, boomG); }
-            if (truthy(o["detail"])) { var vang = rodBetween(new THREE.Vector3(0, -.85, -.05), new THREE.Vector3(0, -.05, -.85), .01, dark, boomG); }
+            if (Js.truthy(o["detail"])) { var vang = rodBetween(new THREE.Vector3(0, -.85, -.05), new THREE.Vector3(0, -.05, -.85), .01, dark, boomG); }
             /* vitorlák */
             var mainMat = std(new THREE.MatParams { map = sailTex(o), side = THREE.DoubleSide, roughness = .85 });
-            var jibMat = std(new THREE.MatParams { map = jibTex(o), side = THREE.DoubleSide, roughness = .85, transparent = truthy(o["win"]) });
-            bool FINE = truthy(o["fine"]);   /* a saját (VR) hajó: sűrűbb vászonháló, rugós bum, lécek „átpattanása”, kötelek, jelzőszálak, szélzászló */
+            var jibMat = std(new THREE.MatParams { map = jibTex(o), side = THREE.DoubleSide, roughness = .85, transparent = Js.truthy(o["win"]) });
+            bool FINE = Js.truthy(o["fine"]);   /* a saját (VR) hajó: sűrűbb vászonháló, rugós bum, lécek „átpattanása”, kötelek, jelzőszálak, szélzászló */
             var mainG = FINE ? sailGeom(20, 30) : sailGeom(10, 14); var jibG = FINE ? sailGeom(18, 26) : sailGeom(9, 12);
             var mainM = mesh(mainG, mainMat, body); var jibM = mesh(jibG, jibMat, body);
             mainM.frustumCulled = jibM.frustumCulled = false;
             THREE.Mesh spinM = null; THREE.BufferGeometry spinG = null;
-            if (truthy(o["spin"]) && !truthy(o["detail"]))
+            if (Js.truthy(o["spin"]) && !Js.truthy(o["detail"]))
             {
-                var spinList = new List<string>(); if (o["spin"] is System.Collections.IEnumerable en && !(o["spin"] is string)) foreach (var x in en) spinList.Add(str(x));
-                spinG = truthy(o["spinArt"]) ? sailGeom(24, 28) : sailGeom(10, 12); spinM = mesh(spinG, std(new THREE.MatParams { map = truthy(o["spinArt"]) ? spinArtTex(o.str("logoImg")) : spinTex(spinList), side = THREE.DoubleSide, roughness = .8 }), body); spinM.visible = false; spinM.frustumCulled = false;
+                var spinList = new List<string>(); if (o["spin"] is System.Collections.IEnumerable en && !(o["spin"] is string)) foreach (var x in en) spinList.Add(Js.str(x));
+                spinG = Js.truthy(o["spinArt"]) ? sailGeom(24, 28) : sailGeom(10, 12); spinM = mesh(spinG, std(new THREE.MatParams { map = Js.truthy(o["spinArt"]) ? spinArtTex(o.str("logoImg")) : spinTex(spinList), side = THREE.DoubleSide, roughness = .8 }), body); spinM.visible = false; spinM.frustumCulled = false;
             }
             /* hajónév a tat két oldalán */
-            if (truthy(o["name"]))
+            if (Js.truthy(o["name"]))
             {
                 var nt = nameTex(o.str("name"), o.str("nameCol"));
                 foreach (var sd in new[] { -1, 1 })
@@ -470,7 +470,7 @@ namespace Zephyr.BR2.Game
                 }
             }
             /* 2026-11-11: a valódi Zephyr – az ORRON kétoldalt a hivatalos logó („Apartman” felirat nélkül), a FARNÁL a lajstromszám */
-            if (truthy(o["logoImg"]))
+            if (Js.truthy(o["logoImg"]))
             {
                 var lt = new THREE.TextureLoader().load(o.str("logoImg")); lt.colorSpace = THREE.SRGBColorSpace; lt.anisotropy = 8; W.disposables.push(lt);
                 foreach (var sd in new[] { -1, 1 })
@@ -480,7 +480,7 @@ namespace Zephyr.BR2.Game
                     p.position.set(sd * (s.hb + .02), s.sheer - .42, s.z); p.rotation.y = sd * (JsMath.PI / 2 + ang * (s2.z > s.z ? 1 : -1));
                 }
             }
-            if (truthy(o["reg"]))
+            if (Js.truthy(o["reg"]))
             {
                 var rt = nameTex(o.str("reg"), "#111111");
                 foreach (var sd in new[] { -1, 1 }) { var s = hullShape(.14); var p = mesh(new THREE.PlaneGeometry(1.0, .19), basic(new THREE.MatParams { map = rt, transparent = true, depthWrite = false }), body); p.position.set(sd * (s.hb + .012), s.sheer - .3, s.z); p.rotation.y = sd * JsMath.PI / 2; }
@@ -504,7 +504,7 @@ namespace Zephyr.BR2.Game
                     dk.Add(bx(.05, .06, .05, 0, mastBase + mastH * .58, mastZ + .1));
                 }
                 /* lazy bag a bumon (a nagyvitorla zsákja) + lazy jack kötelek */
-                if (truthy(o["lazyBag"]))
+                if (Js.truthy(o["lazyBag"]))
                 {
                     var lb = std(new THREE.MatParams { color = o.str("lazyBag"), roughness = .95 }); var parts2 = new List<(THREE.BufferGeometry, THREE.Matrix4)>();
                     foreach (var sd in new[] { -1, 1 }) { THREE.BufferGeometry g = new THREE.BoxGeometry(.018, .15, 3.05); var P = g.attributes.position; for (int i = 0; i < P.count; i++) { if (P.getY(i) > 0) P.setX(i, P.getX(i) + sd * .05); } g.translate(sd * .055, .12, -1.72); g.computeVertexNormals(); parts2.Add((g, I4)); }
@@ -539,7 +539,7 @@ namespace Zephyr.BR2.Game
                             dk.Add(bx(.3, .012, .012, sd * .38, ct + .012, cz0 + .9));
                         }
                         /* csúszásgátló betétek a tetőn és az előfedélzeten (a Zephyren kék) */
-                        if (truthy(o["nsCol"]))
+                        if (Js.truthy(o["nsCol"]))
                         {
                             var nm = std(new THREE.MatParams { color = o.str("nsCol"), roughness = .95 }); var ns = new List<(THREE.BufferGeometry, THREE.Matrix4)>();
                             foreach (var sd in new[] { -1, 1 }) { THREE.BufferGeometry g = new THREE.BoxGeometry(.5, .008, 1.5); g.translate(sd * .38, ct + .004, .55); ns.Add((g, I4)); }
@@ -548,7 +548,7 @@ namespace Zephyr.BR2.Game
                         }
                     }
                     /* farmotor a tükrön (a valódi Zephyren külmotor van) */
-                    if (truthy(o["outboard"]))
+                    if (Js.truthy(o["outboard"]))
                     {
                         var ob = new List<(THREE.BufferGeometry, THREE.Matrix4)>(); double x = .5, z = sS.z - .2, y = sS.sheer;
                         ob.Add(bx(.22, .3, .3, x, y + .12, z)); ob.Add(bx(.1, .75, .12, x, y - .38, z - .02)); ob.Add(bx(.03, .08, .26, x, y - .72, z - .1)); ob.Add(bx(.16, .05, .2, x, y - .05, z + .16));
@@ -575,11 +575,11 @@ namespace Zephyr.BR2.Game
                két láb térddel és cipővel. A részek anyagonként össze vannak vonva (hajónként kevés rajzolási hívás – a Quest miatt). */
             var zephyrBack = TEXC.get("zb") ?? (TEXC["zb"] = canvasTex(256, 80, (g, w, h) => { g.clearRect(0, 0, 256, 80); g.fillStyle = "#ffffff"; g.font = "italic 900 54px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("ZEPHYR", 128, 44); }));
             var SKINS = new[] { "#e0b08f", "#c98f6b", "#ecc3a3", "#d6a37e" }; var HAIRS = new[] { "#3a2414", "#15110e", "#c9a55a", "#6b4a2a" };
-            double crewN = truthy(o["crew"]) ? num(o["crew"]) : 0;
+            double crewN = Js.truthy(o["crew"]) ? Js.num(o["crew"]) : 0;
             for (int k = 0; k < crewN; k++)
             {
-                var c = new THREE.Group(); var I = new THREE.Matrix4(); int seed = (int)(k * 7 + (truthy(o["num"]) ? str(o["num"]).Length : 0) + (truthy(o["i"]) ? num(o["i"]) : 0));
-                string vcol = truthy(o["crewCol"]) ? o.str("crewCol") : new[] { "#e3262a", "#f2b01e" }[(k + seed) % 2]; var byM = new Dictionary<string, List<(THREE.BufferGeometry, THREE.Matrix4)>>();
+                var c = new THREE.Group(); var I = new THREE.Matrix4(); int seed = (int)(k * 7 + (Js.truthy(o["num"]) ? Js.str(o["num"]).Length : 0) + (Js.truthy(o["i"]) ? Js.num(o["i"]) : 0));
+                string vcol = Js.truthy(o["crewCol"]) ? o.str("crewCol") : new[] { "#e3262a", "#f2b01e" }[(k + seed) % 2]; var byM = new Dictionary<string, List<(THREE.BufferGeometry, THREE.Matrix4)>>();
                 void put(THREE.BufferGeometry geo, string col) { if (!byM.ContainsKey(col)) byM[col] = new List<(THREE.BufferGeometry, THREE.Matrix4)>(); byM[col].Add((geo, I)); }
                 string sk = SKINS[(k + seed) % 4], hr = HAIRS[(k * 3 + seed) % 4], JK = "#20252c", FO = "#17181b";
                 {
@@ -715,7 +715,7 @@ namespace Zephyr.BR2.Game
                         pa[k + 2] = (float)(mastZ - .07 + dz * u * chord + JsMath.sin(tw) * depth * sdj + bend * (1 - u));
                     }
                 }
-                mainG.attributes.position.needsUpdate = true; mainG.computeVertexNormals(); if (truthy(G.userData["sailBaked"])) sailShade(mainG);
+                mainG.attributes.position.needsUpdate = true; mainG.computeVertexNormals(); if (Js.truthy(G.userData["sailBaked"])) sailShade(mainG);
                 boomG.rotation.y = -a; if (FINE) { boomG.rotation.order = "YXZ"; boomG.rotation.x = S.lift; }
             }
             var _cw = new THREE.Vector3();
@@ -737,7 +737,7 @@ namespace Zephyr.BR2.Game
                     /* átvitel közben a szkótapont a hajó előtt ível át */
                     double mid = JsMath.sin(JsMath.PI * wg); clew.lerp(_cw, wg); clew.z += mid * .9; clew.y += mid * .4;
                 }
-                double jsd = wg > .5 ? -side : (FINE && S.sj.HasValue && truthy(S.sj.Value) ? JsMath.sign(S.sj.Value) : side);
+                double jsd = wg > .5 ? -side : (FINE && S.sj.HasValue && Js.truthy(S.sj.Value) ? JsMath.sign(S.sj.Value) : side);
                 _n.subVectors(head, tack).cross(_p.subVectors(clew, tack)).normalize(); if (_n.x * jsd < 0) _n.negate();
                 double lf = JsMath.max(auto ? S.lfJ * (1 - wg) : S.luff, midT), cross = auto ? JsMath.abs(1 - 2 * wg) : 1;   /* átvitel közben ernyedt */
                 double sag = FINE ? .075 * clamp(U / 9, .3, 1.3) * (1 - midT) : 0;   /* az előstag a szél alá hasasodik */
@@ -761,7 +761,7 @@ namespace Zephyr.BR2.Game
                         pa[k] = (float)(lx + (ex - lx) * u + _n.x * depth); pa[k + 1] = (float)(ly + (ey - ly) * u + _n.y * depth); pa[k + 2] = (float)(lz + (ez - lz) * u + _n.z * depth);
                     }
                 }
-                jibG.attributes.position.needsUpdate = true; jibG.computeVertexNormals(); if (truthy(G.userData["sailBaked"])) sailShade(jibG);
+                jibG.attributes.position.needsUpdate = true; jibG.computeVertexNormals(); if (Js.truthy(G.userData["sailBaked"])) sailShade(jibG);
                 if (wg > .55 && jibM.visible) { poleM.visible = true; setPole(poleBase, clew); } else if (!(spinM != null && spinM.visible)) poleM.visible = false;
             }
             var _sn = new THREE.Vector3(); var _sc = new THREE.Vector3();
@@ -812,7 +812,7 @@ namespace Zephyr.BR2.Game
                         pa[k] = (float)(lx + (ex - lx) * u + _sn.x * (bulge + lee) + _sc.x * sh); pa[k + 1] = (float)(ly + (ey - ly) * u + bulge * .16 - roach - lim * v * .2 * (1 - k0)); pa[k + 2] = (float)(lz + (ez - lz) * u + _sn.z * (bulge + lee) + _sc.z * sh);
                     }
                 }
-                spinG.attributes.position.needsUpdate = true; spinG.computeVertexNormals(); if (truthy(G.userData["sailBaked"])) sailShade(spinG);
+                spinG.attributes.position.needsUpdate = true; spinG.computeVertexNormals(); if (Js.truthy(G.userData["sailBaked"])) sailShade(spinG);
                 if (k0 > .25) { poleM.visible = true; setPole(poleBase, tack); }
             }
             void updCrew(double dt)
@@ -859,7 +859,7 @@ namespace Zephyr.BR2.Game
                     var lines = new List<(THREE.BufferGeometry, THREE.Matrix4)> { rodGeom(V(0, .09, -3.1), V(0, .07, -3.44), .007, 5), rodGeom(V(.06, -.02, -.5), V(.05, .1, -3.0), .006, 5), rodGeom(V(-.06, -.02, -1.2), V(-.05, .1, -3.2), .006, 5) };
                     mesh(mergeGeoms(lines.slice(0, 1)), rK, boomG).userData["noBake"] = true;   /* (a bumon végigfutó piros/zöld reffkötelek lekerültek – 2026-11-12 14:09) */
                     /* bumlehúzó (kicker): csigasoros kötél az árboctőtől a bum aljáig + két csiga */
-                    if (!truthy(o["detail"]))
+                    if (!Js.truthy(o["detail"]))
                     {
                         var k0 = V(0, -.8, -.06); var k1 = V(0, -.09, -.9); var kk = new List<double> { -.02, 0, .02 }.map((x) => rodGeom(V(x, k0.y, k0.z), V(x, k1.y, k1.z), .006, 5)); mesh(mergeGeoms(kk), rB, boomG).userData["noBake"] = true;
                         mesh(mergeGeoms(new List<(THREE.BufferGeometry, THREE.Matrix4)> { bxg(.06, .08, .05, 0, -.76, -.1), bxg(.06, .08, .05, 0, -.14, -.86) }), dark, boomG);
@@ -907,7 +907,7 @@ namespace Zephyr.BR2.Game
                     }
                 }
                 /* --- főszkóta: négyszeres áttétel a bum és az utazósín kocsija között */
-                var sp = truthy(o["sheetPt"]) ? o.Get<List<double>>("sheetPt") : new List<double> { 0, hullShape(.2).sheer + .14, hullShape(.2).z }; double trW = o["travHalf"] != null ? o.num("travHalf") : .55;
+                var sp = Js.truthy(o["sheetPt"]) ? o.Get<List<double>>("sheetPt") : new List<double> { 0, hullShape(.2).sheer + .14, hullShape(.2).z }; double trW = o["travHalf"] != null ? o.num("travHalf") : .55;
                 var ms = new List<double> { -.03, -.01, .01, .03 }.map((_) => rodM(.0075, rW)); var blkT = mesh(new THREE.BoxGeometry(.07, .1, .06), dark, body); var blkB = mesh(new THREE.BoxGeometry(.08, .1, .07), dark, body); blkT.userData["noBake"] = true; blkB.userData["noBake"] = true;
                 /* --- fockszkóták: 2 szakasz a húzott oldalon (sarok → kocsi → csörlő), 3 a lazán (sarok → árboc előtt → kocsi → csörlő) */
                 var jsW = new List<THREE.Mesh> { rodM(.008, rR), rodM(.008, rR) }; var jsL = new List<THREE.Mesh> { rodM(.008, rB), rodM(.008, rB), rodM(.008, rB) };
@@ -959,7 +959,7 @@ namespace Zephyr.BR2.Game
             }
             G.userData["bakeSails"] = (Action)(() =>
             {
-                if (truthy(G.userData["sailBaked"])) return; G.userData["sailBaked"] = true;
+                if (Js.truthy(G.userData["sailBaked"])) return; G.userData["sailBaked"] = true;
                 foreach (var m in new THREE.Mesh[] { mainM, jibM, spinM })
                 {
                     if (m == null) continue; var om0 = m.material; var n = new THREE.MeshBasicMaterial(new THREE.MatParams { map = om0.map ?? null, side = THREE.DoubleSide, vertexColors = true, transparent = om0.transparent, opacity = om0.opacity }); W.disposables.push(n);
@@ -995,19 +995,19 @@ namespace Zephyr.BR2.Game
 
         // ------------------------------------------------------------------ típusok (03-hajo.js, 1. darab)
         /// HULL ({ L, B }).
-        public sealed class HullDims { public double L, B; }
+        public sealed class HullDims : JsObj { public double L, B; }
         /// hullShape eredménye ({ hb, sheer, depth, z }).
-        public sealed class HullSec { public double hb, sheer, depth, z; }
+        public sealed class HullSec : JsObj { public double hb, sheer, depth, z; }
         /// CK ({ u0, u1, w, sole, seat }).
-        public sealed class CockpitDims { public double u0, u1, w, sole, seat; }
+        public sealed class CockpitDims : JsObj { public double u0, u1, w, sole, seat; }
         /// lodInit eleme ({ o, r, hid }).
-        public sealed class LodItem { public THREE.Object3D o; public double r; public bool hid; }
+        public sealed class LodItem : JsObj { public THREE.Object3D o; public double r; public bool hid; }
         /// makeBoat legénységtagja ({ g, z, legs, tail, ph }).
-        public sealed class CrewMember { public THREE.Group g; public double z; public THREE.Group legs; public THREE.Group tail; public double ph; }
+        public sealed class CrewMember : JsObj { public THREE.Group g; public double z; public THREE.Group legs; public THREE.Group tail; public double ph; }
         /// FINE jelzőszál ({ m, jib, u, v, sd, L, ph }).
-        public sealed class TellTale { public THREE.Mesh m; public bool jib; public double u, v; public int sd; public double L, ph; }
+        public sealed class TellTale : JsObj { public THREE.Mesh m; public bool jib; public double u, v; public int sd; public double L, ph; }
         /// A hajó vitorla-állapota (G.userData.S). A JS null-értékű mezői double?.
-        public sealed class BoatS
+        public sealed class BoatS : JsObj
         {
             public double boom = .15, jib = .2, side = 1, luff = 0, heel = 0, pitch = 0, spin = 0, t = 0, crewSide = 1;
             public double? awa = null;

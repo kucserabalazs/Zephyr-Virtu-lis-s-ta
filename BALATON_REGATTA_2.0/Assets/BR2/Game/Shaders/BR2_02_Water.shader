@@ -41,7 +41,7 @@ Shader "BR2/02/Water"
                 return o;
             }
 
-            float h21(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+            float h21(float2 p) { float3 p3 = frac(float3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return frac((p3.x + p3.y) * p3.z); }   /* 2026-12-16: szinusz nélküli hash (Quest) */
             float vn(float2 p) { float2 i = floor(p), f = frac(p); f = f*f*f*(f*(f*6.-15.)+10.); return lerp(lerp(h21(i), h21(i+float2(1,0)), f.x), lerp(h21(i+float2(0,1)), h21(i+float2(1,1)), f.x), f.y); }
 
             half4 frag(V IN) : SV_Target

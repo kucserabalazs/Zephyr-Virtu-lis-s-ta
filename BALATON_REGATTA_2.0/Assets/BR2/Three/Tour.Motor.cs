@@ -370,8 +370,8 @@ namespace Zephyr.BR2.Three
             if (!xr.src.TryGetValue(key, out var S0) || S0 == null) return;
             if (down)
             {
-                if (busy) return;
                 xr.hov.TryGetValue(key, out var t);
+                if (busy && t == null) return;   // 2026-12-16: világ közben a célzott tárgyak (tábla, gomb, palló) működnek; üres helyre csippentés nem forgat
                 if (t == null)
                 {
                     // Üres helyre csippentés: forgatás kezdete.
@@ -505,7 +505,9 @@ namespace Zephyr.BR2.Three
         {
             var list = new List<THREE.Object3D>();
             foreach (var o in xr.extra) if (o != null) list.Add(o);
-            if (spots != null && spots.object3D != null) list.Add(spots.object3D);
+            // 2026-12-16: a világ (kikötő, futam) T.setBusy(true) alatt fut – a böngészős motorban a „foglalt” jelző csak a séta saját
+            // pontjait tiltotta, a világ céljait (xr.extra) nem. Ezért a pontok csak szabad állapotban, a világ céljai mindig.
+            if (!busy && spots != null && spots.object3D != null) list.Add(spots.object3D);
             return list;
         }
 
@@ -538,6 +540,7 @@ namespace Zephyr.BR2.Three
         // ------------------------------------------------------------------ belső segédek
         void tickKey(string key, THREE.Object3D rigO)
         {
+            if (simOn && key == "right") { tickSimKey(key); return; }
             var s = pickSource(key);
             setSource(key, s);
             if (s == null) { dropKey(key); return; }
@@ -593,7 +596,7 @@ namespace Zephyr.BR2.Three
             if (!xr.ray.TryGetValue(key, out var R) || R == null) { R = xrRayMesh(key); xr.ray[key] = R; }
             THREE.Intersection hit = null;
             XrTarget tgt = null;
-            if (!busy)
+            if (S0.o != null && S0.d != null)
             {
                 _rc.set(S0.o, S0.d);
                 _rc.near = 0;
@@ -631,6 +634,29 @@ namespace Zephyr.BR2.Three
             if (xr.drag.TryGetValue(key, out var dg) && dg != null && dg.kind == "obj" && dg.h != null && dg.h.drag != null)
                 safe(() => dg.h.drag(S0, key));
 
+            rayShow(R, S0, hit, tgt);
+        }
+
+        // ------------------------------------------------------------------ gépi kezelés-próba (BR2Kapcsolok.szimkez)
+        public static bool simOn, simPinch, simPalm; public static readonly THREE.Vector3 simO = new THREE.Vector3(), simD = new THREE.Vector3(0, 0, -1);
+        XRInputSource _simSrc;
+        void tickSimKey(string key)
+        {
+            if (_simSrc == null) _simSrc = new XRInputSource { handedness = key, targetRayMode = "tracked-pointer", hand = null, gamepad = Gamepad.make(false, default(UnityEngine.XR.InputDevice)), profiles = new List<string> { "br2-szim" } };
+            setSource(key, _simSrc);
+            if (!xr.src.TryGetValue(key, out var S0) || S0 == null) { S0 = new XrSource { o = new THREE.Vector3(), d = new THREE.Vector3(0, 0, -1) }; xr.src[key] = S0; }
+            S0.src = _simSrc; S0.hand = true; S0.o.copy(simO); S0.d.copy(simD).normalize(); S0.lo = null; S0.grip = null;
+            S0.palmUp = false; S0.palmScore = 0; S0.faceScore = 0; S0.faceSide = 0; S0.fist = false;
+            S0.jp = null; S0.palmC = simPalm ? simO.clone() : null; S0.palmN = null; S0.wristJ = null; S0.handDir = null; S0.tip = null;
+            var b = _simSrc.gamepad.buttons; setBtn(b[0], simPinch, simPinch ? 1 : 0, simPinch);
+            if (!xr.ray.TryGetValue(key, out var R) || R == null) { R = xrRayMesh(key); xr.ray[key] = R; }
+            THREE.Intersection hit = null; XrTarget tgt = null;
+            _rc.set(S0.o, S0.d); _rc.near = 0; _rc.far = rayFar(); _rc.camera = sceneEl.renderer.xr.getCamera();
+            foreach (var h in _rc.intersectObjects(xrTargets(), true)) { if (h == null || !shown(h.@object)) continue; hit = h; tgt = xrResolve(h); break; }
+            if (!xr.drag.ContainsKey(key)) xrSetHover(key, tgt, tgt != null ? hit : null);
+            else if (tgt != null && xr.hov.TryGetValue(key, out var hv) && hv != null && xrSameTarget(hv, tgt)) hv.hit = hit;
+            edges(key, _simSrc);
+            if (xr.drag.TryGetValue(key, out var dg) && dg != null && dg.kind == "obj" && dg.h != null && dg.h.drag != null) safe(() => dg.h.drag(S0, key));
             rayShow(R, S0, hit, tgt);
         }
 
@@ -763,8 +789,10 @@ namespace Zephyr.BR2.Three
             xr.pinch[key] = n0;
         }
 
+        public static int dbgFired, dbgFiredNoSession; public static string dbgLast = "";
         void fire(string type, XRInputSource s)
         {
+            if (type != "inputsourceschange") { if (xr.session == null) dbgFiredNoSession++; else dbgFired++; dbgLast = type + ":" + (s != null ? s.handedness : "?"); }
             if (xr.session == null) return;
             xr.session.dispatch(new XRInputSourceEvent { type = type, inputSource = s, frame = frame });
         }

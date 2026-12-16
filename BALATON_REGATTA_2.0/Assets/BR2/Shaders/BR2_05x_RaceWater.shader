@@ -27,7 +27,8 @@ Shader "BR2/05x/RaceWater"
             struct Varyings { float4 positionCS : SV_POSITION; float3 vP : TEXCOORD0; float vDist : TEXCOORD1; float2 vW : TEXCOORD2; float2 vWP : TEXCOORD3; UNITY_VERTEX_OUTPUT_STEREO };
 
             float mod_(float x, float y) { return x - y * floor(x / y); }
-            float h21(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+            // 2026-12-16 (Quest): szinusz nélküli hash (Dave Hoskins hash12) – ugyanolyan egyenletes zaj, töredék költséggel
+            float h21(float2 p) { float3 p3 = frac(float3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return frac((p3.x + p3.y) * p3.z); }
             float vn(float2 p) { float2 i = floor(p), f = frac(p); f = f * f * (3. - 2. * f); return lerp(lerp(h21(i), h21(i + float2(1., 0.)), f.x), lerp(h21(i + float2(0., 1.)), h21(i + float2(1., 1.)), f.x), f.y); }
 
             Varyings vert(Attributes v)
@@ -74,7 +75,7 @@ Shader "BR2/05x/RaceWater"
                 float2 sw = (r1 * .6 + s2 * .4) * rip, gr = sw.x * wd + sw.y * wq;
                 n = float3(n.x - gr.x, n.y, n.z - gr.y);
                 float bf = 0.;
-                for (int b4 = 0; b4 < 4; b4++) { float4 B = uBs[b4]; if (B.w > 0.) { float2 d = vW - uBt[b4].xy; if (dot(d, d) < 6400.) {
+                if (vDist < 160.) for (int b4 = 0; b4 < 4; b4++) { float4 B = uBs[b4]; if (B.w > 0.) {   /* hajónyom/hab: 160 m-en túl nem látszik */ float2 d = vW - uBt[b4].xy; if (dot(d, d) < 6400.) {
                     float2 Fw = uBt[b4].zw, Pp = float2(-Fw.y, Fw.x); float a = dot(d, Fw), l = dot(d, Pp), al = abs(l), Lh = B.x, Bh = B.y, v = B.z, kv = clamp(v / 4.5, 0., 1.4);
                     float u = clamp(a / Lh, -1., 1.), hw = Bh * sqrt(max(0., 1. - pow(abs(u), 2.4))), e = al - hw;
                     float bowR = smoothstep(.05, .8, a / Lh) * (1. - smoothstep(Lh * 1.02, Lh * 1.18, a));

@@ -319,7 +319,7 @@ namespace Zephyr.BR2.Game
             /* a legközelebbi 4 hajó (a saját mindig) – orrhullám, Kelvin-ék */
             var L = new List<double[]>(); var me = S.cls ?? BOATCLS.get("zephyr"); bool zep = me == null || me.id == "zephyr";
             if (S.pb == null) L.push(new double[] { S.x, S.z, S.b, S.v, zep ? HULL.L / 2 * VR_SC * .97 : me.half, zep ? HULL.B / 2 * VR_SC * .8 : me.rad * .8, 0 });
-            if (S.riv != null) S.riv.forEach((r) => { if (r == null || truthy(r["out"]) || r.g == null || !r.g.visible) return; double d = JsMath.hypot(r.x - S.x, r.z - S.z); if (d > 260) return; var rc = (truthy(r["mcls"]) ? BOATCLS.get(r.str("mcls")) : null) ?? me; bool z2 = rc == null || rc.id == "zephyr"; L.push(new double[] { r.x, r.z, r.b, or_(r.v, 0.0), z2 ? HULL.L / 2 * VR_SC * .97 : rc.half, z2 ? HULL.B / 2 * VR_SC * .8 : rc.rad * .8, d }); });
+            if (S.riv != null) S.riv.forEach((r) => { if (r == null || Js.truthy(r["out"]) || r.g == null || !r.g.visible) return; double d = JsMath.hypot(r.x - S.x, r.z - S.z); if (d > 260) return; var rc = (Js.truthy(r["mcls"]) ? BOATCLS.get(r.str("mcls")) : null) ?? me; bool z2 = rc == null || rc.id == "zephyr"; L.push(new double[] { r.x, r.z, r.b, or_(r.v, 0.0), z2 ? HULL.L / 2 * VR_SC * .97 : rc.half, z2 ? HULL.B / 2 * VR_SC * .8 : rc.rad * .8, d }); });
             L.sort((a, b) => a[6] - b[6]);
             var uBs = U["uBs"].Get<List<THREE.Vector4>>(); var uBt = U["uBt"].Get<List<THREE.Vector4>>();
             for (int i = 0; i < 4; i++) { var q = i < L.Count ? L[i] : null; if (q == null) { uBs[i].set(0, 0, 0, 0); continue; } var f = vfwd(q[2]); uBt[i].set(q[0], q[1], f[0], f[1]); uBs[i].set(q[4], q[5], JsMath.max(0, q[3]), 1); }
@@ -459,7 +459,7 @@ namespace Zephyr.BR2.Game
                 P.acc -= 1; double sd = JsMath.random() < .62 ? wSide : -wSide, zz = -Lh * (.86 + JsMath.random() * .08), xx = sd * (Bh * .32 + JsMath.random() * Bh * .35);
                 rwSprayEmit(P, xx, .25 + JsMath.random() * .25, zz, sd * (1.2 + JsMath.random() * 1.8) * sc, (1.3 + JsMath.random() * 1.6 * (.5 + k)) * sc, -(.6 + JsMath.random() * 1.2), (.32 + JsMath.random() * .3) * sc, .9, 0, .55 + .3 * JsMath.random(), .9 + JsMath.random() * .7, hx, hz, hb, hv);
             }
-            if (truthy(burst))
+            if (Js.truthy(burst))
             {   /* hullámra csapódás: a szél felőli orrnál magasra csapó cseppfal, amit a látszólagos szél hátrafelé, a fedélzet fölé sodor */
                 double nB = JsMath.round(70 * sc + 30);
                 for (int j = 0; j < nB; j++)
@@ -470,7 +470,7 @@ namespace Zephyr.BR2.Game
                 for (int j = 0; j < 26; j++) rwSprayEmit(P, wSide * Bh * (.3 + JsMath.random() * .6), .6 + JsMath.random() * .6, -Lh * (.6 + JsMath.random() * .3), wSide * (1 + JsMath.random() * 2), 1.5 + JsMath.random() * 2, -(1 + JsMath.random() * 2), .9 * sc, 2.4, 1, .5, 1.6 + JsMath.random() * 1.2, hx, hz, hb, hv);
             }
             /* tatpermet: amikor a tat lecsap a hullámba (a tulajdonos 2026-11-12-i kérése szerint megmarad, élethűbben) */
-            if (truthy(S.sternSlap))
+            if (Js.truthy(S.sternSlap))
             {
                 double s0 = S.sternSlap; S.sternSlap = 0; for (int j = 0; j < JsMath.round(22 * s0); j++)
                 {
@@ -490,8 +490,8 @@ namespace Zephyr.BR2.Game
             /* a közeli ellenfelek orrpermete (olcsón) */
             if (S.riv != null) S.riv.forEach((r) =>
             {
-                if (r == null || truthy(r["out"]) || r.g == null || !r.g.visible) return; double d = JsMath.hypot(r.x - S.x, r.z - S.z); if (d > 140) return; double kr = clamp((or_(r.v, 0.0) - 2.6) / 4.5, 0, 1.3); r["spAcc"] = or_(r.num("spAcc", 0), 0.0) + dt * kr * 16;
-                var rc = (truthy(r["mcls"]) ? BOATCLS.get(r.str("mcls")) : null) ?? S.cls; bool z2 = rc == null || rc.id == "zephyr"; double rL = z2 ? HULL.L / 2 * VR_SC : rc.half, rB = z2 ? HULL.B / 2 * VR_SC * .8 : rc.rad * .8, sc2 = z2 ? 1 : .55;
+                if (r == null || Js.truthy(r["out"]) || r.g == null || !r.g.visible) return; double d = JsMath.hypot(r.x - S.x, r.z - S.z); if (d > 140) return; double kr = clamp((or_(r.v, 0.0) - 2.6) / 4.5, 0, 1.3); r["spAcc"] = or_(r.num("spAcc", 0), 0.0) + dt * kr * 16;
+                var rc = (Js.truthy(r["mcls"]) ? BOATCLS.get(r.str("mcls")) : null) ?? S.cls; bool z2 = rc == null || rc.id == "zephyr"; double rL = z2 ? HULL.L / 2 * VR_SC : rc.half, rB = z2 ? HULL.B / 2 * VR_SC * .8 : rc.rad * .8, sc2 = z2 ? 1 : .55;
                 while (r.num("spAcc", 0) > 1) { r["spAcc"] = r.num("spAcc", 0) - 1; double sd = JsMath.random() < .5 ? -1 : 1; rwSprayEmit(P, sd * rB * (.35 + JsMath.random() * .3), .25, -rL * .88, sd * (1.2 + JsMath.random() * 1.6) * sc2, (1.4 + JsMath.random() * 1.6) * sc2, -.8, .34 * sc2, .9, 0, .5, 1 + JsMath.random() * .5, r.x, r.z, r.b, or_(r.v, 0.0)); }
             });
             rwSprayFlush(P);
@@ -503,10 +503,10 @@ namespace Zephyr.BR2.Game
         }
 
         // ------------------------------------------------------------------ típusok
-        public sealed class RwWave { public double a, k, A, Q, om, ph; }
-        public sealed class RwPatch { public bool lull; public double per, ph; public int s; public double? fx, fz; }
-        public sealed class RwWind { public double k, dir, g, l; }
-        public sealed class RwState
+        public sealed class RwWave : JsObj { public double a, k, A, Q, om, ph; }
+        public sealed class RwPatch : JsObj { public bool lull; public double per, ph; public int s; public double? fx, fz; }
+        public sealed class RwWind : JsObj { public double k, dir, g, l; }
+        public sealed class RwState : JsObj
         {
             public double t = 0; public List<RwWave> waves = null; public double wdir = 0, Hs = .3, lp = 6; public THREE.Texture rip = null; public THREE.DataTexture ft = null;
             public byte[] fd = null; public float[] ff = null; public int fN = 128; public double fL = 1536; public double[] fOff = { 0, 0 }; public double fT = -99; public double[] fDir = { 1, 0 };
@@ -515,10 +515,10 @@ namespace Zephyr.BR2.Game
             /// 05zc (Kékszalag) állítja.
             public bool kekGrad;
         }
-        public sealed class RwWaterOpt { public double? rings, seg, rmax; public THREE.Vector3 sun; }
-        public sealed class RwWakePt { public double x, z, hd, age, v; }
-        public sealed class RwWakeObj { public THREE.Mesh mesh; public Action<double, double, double, double, double> push; }
-        public sealed class RwSpray
+        public sealed class RwWaterOpt : JsObj { public double? rings, seg, rmax; public THREE.Vector3 sun; }
+        public sealed class RwWakePt : JsObj { public double x, z, hd, age, v; }
+        public sealed class RwWakeObj : JsObj { public THREE.Mesh mesh; public Action<double, double, double, double, double> push; }
+        public sealed class RwSpray : JsObj
         {
             public THREE.Mesh m; public THREE.Material mat; public THREE.InstancedBufferAttribute aP, aV, aS;
             public int N, i; public double acc, accS; public bool dirty; public double lo, hi;

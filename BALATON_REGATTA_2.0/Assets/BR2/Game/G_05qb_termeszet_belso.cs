@@ -20,10 +20,10 @@ namespace Zephyr.BR2.Game
            ===================================================================================================== */
 
         /// Akvárium-buborék ({ x, y, r, v, ph }).
-        public sealed class TbBubble { public double x, y, r, v, ph; }
+        public sealed class TbBubble : JsObj { public double x, y, r, v, ph; }
 
         /// Függő pillangó/szitakötő ({ g, ws, ph, y0, bf }).
-        public sealed class TbMob
+        public sealed class TbMob : JsObj
         {
             public THREE.Group g;
             public List<(THREE.Object3D w, double sg)> ws;
@@ -44,7 +44,7 @@ namespace Zephyr.BR2.Game
                     var gr = g.createLinearGradient(0, 0, 0, h2); gr.addColorStop(0, "#7a5532"); gr.addColorStop(1, "#4f3820"); g.fillStyle = gr; g.fillRect(0, 0, ww, h2);
                     for (int k = 0; k < 26; k++) { g.strokeStyle = "rgba(40,24,10,.3)"; g.lineWidth = 1 + rand() * 2; double yy = rand() * h2; g.beginPath(); g.moveTo(0, yy); g.lineTo(ww, yy + rand() * 8 - 4); g.stroke(); }
                     g.strokeStyle = "#3d9a4b"; g.lineWidth = 10; g.strokeRect(6, 6, ww - 12, h2 - 12); g.strokeStyle = "#c9a23a"; g.lineWidth = 3; g.strokeRect(18, 18, ww - 36, h2 - 36);
-                    g.textAlign = "center"; double fs = JsMath.round(h2 * .52); g.font = $"900 {str(fs)}px {UIF}"; while (g.measureText(txt).width > ww - 90 && fs > 20) { fs -= 2; g.font = $"900 {str(fs)}px {UIF}"; }
+                    g.textAlign = "center"; double fs = JsMath.round(h2 * .52); g.font = $"900 {Js.str(fs)}px {UIF}"; while (g.measureText(txt).width > ww - 90 && fs > 20) { fs -= 2; g.font = $"900 {Js.str(fs)}px {UIF}"; }
                     g.fillStyle = "rgba(20,10,0,.7)"; g.fillText(txt, ww / 2 + 3, h2 / 2 + fs * .34 + 3); g.fillStyle = "#ffe9a8"; g.fillText(txt, ww / 2, h2 / 2 + fs * .34);
                 });
                 var m = mesh(new THREE.PlaneGeometry(w, hh), basic(new THREE.MatParams { map = tx }), G); m.position.set(x, y, z); m.rotation.y = ry; m.userData["noMerge"] = true; return m;
@@ -108,7 +108,7 @@ namespace Zephyr.BR2.Game
                     var nmTab = new Dictionary<string, string> { ["fogas"] = "Fogassüllő", ["harcsa"] = "Harcsa", ["csuka"] = "Csuka", ["balin"] = "Balin", ["compo"] = "Compó", ["kecsege"] = "Kecsege", ["angolna"] = "Angolna" };
                     string nm = nmTab.get(mx > .5 ? b : a) ?? "", idc = mx > .5 ? b : a;
                     cg.font = $"800 26px {UIF}"; cg.textAlign = "left"; double tw = cg.measureText(nm).width + 30; cg.fillStyle = "rgba(10,25,35,.58)"; uiRR(cg, 12, 242, tw, 32, 16); cg.fill(); cg.fillStyle = "#e9fbff"; cg.fillText(nm, 27, 266);
-                    string cr = FOTO.credit(idc); if (truthy(cr)) { cg.font = $"600 14px {UIF}"; cg.textAlign = "right"; cg.fillStyle = "rgba(0,0,0,.6)"; cg.fillText(cr, 503, 273); cg.fillStyle = "rgba(255,255,255,.92)"; cg.fillText(cr, 502, 272); }
+                    string cr = FOTO.credit(idc); if (Js.truthy(cr)) { cg.font = $"600 14px {UIF}"; cg.textAlign = "right"; cg.fillStyle = "rgba(0,0,0,.6)"; cg.fillText(cr, 503, 273); cg.fillStyle = "rgba(255,255,255,.92)"; cg.fillText(cr, 502, 272); }
                     ov.visible = true; tex.needsUpdate = true;
                 }));
             }
@@ -231,7 +231,7 @@ namespace Zephyr.BR2.Game
                     mobs.forEach((m) =>
                     {
                         m.g.rotation.y = t * .22 + m.ph; m.g.position.y = m.y0 + JsMath.sin(t * .8 + m.ph) * .03;
-                        double a = truthy(m.bf) ? .3 + .62 * JsMath.sin(t * 7 + m.ph) : .1 * JsMath.sin(t * 28 + m.ph); m.ws.forEach((ws) => { ws.w.rotation.z = ws.sg * a; });
+                        double a = Js.truthy(m.bf) ? .3 + .62 * JsMath.sin(t * 7 + m.ph) : .1 * JsMath.sin(t * 28 + m.ph); m.ws.forEach((ws) => { ws.w.rotation.z = ws.sg * a; });
                     });
                 }));
             }

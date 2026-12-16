@@ -106,6 +106,7 @@ namespace Zephyr.BR2.Three
             /// dispose – a Unity-textúra felszabadítása (újrahasználatkor újra feltöltődik, mint a three.js-ben).
             public void dispose()
             {
+                if (_stage != null) { ThreeUtil.Destroy(_stage); _stage = null; }
                 ReleaseOwned();
                 unityTexture = null;
                 _upVersion = -1;
@@ -116,14 +117,16 @@ namespace Zephyr.BR2.Three
 
             // ------------------------------------------------------------------ belső: feltöltés
             /// A Unity-textúra (feltöltés, ha a verzió változott). version == 0 vagy még be nem töltött kép → null / a régi.
+            static readonly System.Diagnostics.Stopwatch _upSw = System.Diagnostics.Stopwatch.StartNew(); public static double dbgUpT, dbgUpMax; public static int dbgUpN;
             internal U.Texture EnsureUnity()
             {
                 if (version == 0) return null;
                 if (_upVersion == version) return unityTexture;
-                bool done;
+                bool done; double u0 = _upSw.Elapsed.TotalMilliseconds;
                 try { done = UploadNow(); }
                 catch (Exception e) { U.Debug.LogException(e); done = true; }
                 if (done) _upVersion = version;
+                { double d = _upSw.Elapsed.TotalMilliseconds - u0; dbgUpT += d; dbgUpN++; if (d > dbgUpMax) dbgUpMax = d; }
                 return unityTexture;
             }
 
@@ -148,6 +151,7 @@ namespace Zephyr.BR2.Three
                 t.anisoLevel = (int)Math.Max(1, Math.Round(anisotropy));
             }
 
+            U.Texture2D _stage; bool _stageSrgb; static bool cvGpuMips = true;
             void ReleaseOwned()
             {
                 if (_owns && unityTexture != null) ThreeUtil.Destroy(unityTexture);
@@ -226,11 +230,41 @@ namespace Zephyr.BR2.Three
             {
                 int w = cv.width, h = cv.height;
                 if (w <= 0 || h <= 0) return false;
+                // 2026-12-16 (szemüveges sebesség): kicsinyített változatokkal (mipmap) kért vászon → feltöltés mipmap nélkül egy
+                // átmeneti textúrába, onnan GPU-másolás egy mipmapes RenderTexture-be, és a mipmapeket a videókártya számolja
+                // (a processzoros mipmap-számítás egy 1024×1180-as kijelzőn ~10 ms kiugrás volt a Questen, 0,3 mp-enként).
+                if (mips && U.SystemInfo.copyTextureSupport != U.Rendering.CopyTextureSupport.None && cvGpuMips)
+                {
+                    try
+                    {
+                        if (_stage == null || _stage.width != w || _stage.height != h || _stageSrgb != srgb)
+                        {
+                            if (_stage != null) ThreeUtil.Destroy(_stage);
+                            _stage = new U.Texture2D(w, h, U.TextureFormat.RGBA32, false, !srgb) { name = "BR2 vászon-átmeneti #" + id };
+                            _stageSrgb = srgb;
+                        }
+                        cv.UploadTo(_stage, srgb, flipY);
+                        var rt = unityTexture as U.RenderTexture;
+                        if (rt == null || !_owns || rt.width != w || rt.height != h || rt.graphicsFormat != _stage.graphicsFormat)
+                        {
+                            ReleaseOwned();
+                            var d = new U.RenderTextureDescriptor(w, h, _stage.graphicsFormat, 0) { useMipMap = true, autoGenerateMips = false, msaaSamples = 1 };
+                            rt = new U.RenderTexture(d) { name = "BR2 vászon #" + id + (string.IsNullOrEmpty(name) ? "" : " " + name) };
+                            rt.Create();
+                            unityTexture = rt; _owns = true; _uW = -1;
+                        }
+                        ApplySampler(rt);
+                        U.Graphics.CopyTexture(_stage, 0, 0, rt, 0, 0);
+                        rt.GenerateMips();
+                        if (premultiplyAlpha) ThreeUtil.WarnOnce("cvpm:" + id, "BR2-TODO: premultiplyAlpha vászon-textúránál nem támogatott.");
+                        return true;
+                    }
+                    catch (Exception e) { cvGpuMips = false; U.Debug.LogWarning("BR2: GPU-mipmap vászonút kikapcsolva: " + e.Message); }
+                }
                 var t = Alloc(w, h, false, mips, !srgb);
-                cv.uploadTo(t, srgb);
-                if (!flipY) FlipRows(t);
+                // egyetlen feltöltés (eddig: feltöltés + külön fordítás + második Apply)
+                cv.UploadTo(t, srgb, flipY);
                 if (premultiplyAlpha) ThreeUtil.WarnOnce("cvpm:" + id, "BR2-TODO: premultiplyAlpha vászon-textúránál nem támogatott.");
-                t.Apply(mips, false);
                 return true;
             }
 

@@ -80,7 +80,7 @@ namespace Zephyr.BR2.Game
            keménytetővel és radarívvel, körbefutó rozsdamentes korlát, orrkorlát, tíkfa fürdőplató létrával, ütközőpuffer-sor, antennák, helyzetfények, farzászló, emberek. */
         public static THREE.Group makeMotorYacht(JsObj o)
         {
-            o = JsObject.assign(JsObj.of("hull", "#f4f4f0", "stripe", "#1f3a6a", "people", 3.0, "num", " "), o ?? new JsObj()); o["boot"] = truthy(o["boot"]) ? o["boot"] : o["stripe"];
+            o = JsObject.assign(JsObj.of("hull", "#f4f4f0", "stripe", "#1f3a6a", "people", 3.0, "num", " "), o ?? new JsObj()); o["boot"] = Js.truthy(o["boot"]) ? o["boot"] : o["stripe"];
             var g = new THREE.Group(); double SX = 1.3, SY = 1.35, SZ = 1.3; var I = new THREE.Matrix4();
             var hb = new THREE.Group(); hb.scale.set(SX, SY, SZ); g.add(hb);
             var hm = new THREE.MeshPhysicalMaterial(new THREE.MatParams { map = hullTex(o), roughness = .3, metalness = 0, clearcoat = 1, clearcoatRoughness = .08, side = THREE.DoubleSide }); W.disposables.push<object>(hm); hm.map.colorSpace = THREE.SRGBColorSpace;
@@ -188,10 +188,10 @@ namespace Zephyr.BR2.Game
         }
 
         /// makeWake pontja ({ x, z, hd, age, v }).
-        public sealed class WakePt { public double x, z, hd, age, v; }
+        public sealed class WakePt : JsObj { public double x, z, hd, age, v; }
 
         /// makeWake eredménye ({ mesh, push(x, z, hd, v, dt, wy) }).
-        public sealed class Wake
+        public sealed class Wake : JsObj
         {
             public THREE.Mesh mesh;
             internal Action<double, double, double, double, double, double> _push;
