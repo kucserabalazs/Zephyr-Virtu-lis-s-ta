@@ -370,8 +370,8 @@ namespace Zephyr.BR2.Three
             if (!xr.src.TryGetValue(key, out var S0) || S0 == null) return;
             if (down)
             {
-                if (busy) return;
                 xr.hov.TryGetValue(key, out var t);
+                if (busy && t == null) return;   // 2026-12-16: világ közben a célzott tárgyak (tábla, gomb, palló) működnek; üres helyre csippentés nem forgat
                 if (t == null)
                 {
                     // Üres helyre csippentés: forgatás kezdete.
@@ -505,7 +505,9 @@ namespace Zephyr.BR2.Three
         {
             var list = new List<THREE.Object3D>();
             foreach (var o in xr.extra) if (o != null) list.Add(o);
-            if (spots != null && spots.object3D != null) list.Add(spots.object3D);
+            // 2026-12-16: a világ (kikötő, futam) T.setBusy(true) alatt fut – a böngészős motorban a „foglalt” jelző csak a séta saját
+            // pontjait tiltotta, a világ céljait (xr.extra) nem. Ezért a pontok csak szabad állapotban, a világ céljai mindig.
+            if (!busy && spots != null && spots.object3D != null) list.Add(spots.object3D);
             return list;
         }
 
@@ -593,7 +595,7 @@ namespace Zephyr.BR2.Three
             if (!xr.ray.TryGetValue(key, out var R) || R == null) { R = xrRayMesh(key); xr.ray[key] = R; }
             THREE.Intersection hit = null;
             XrTarget tgt = null;
-            if (!busy)
+            if (S0.o != null && S0.d != null)
             {
                 _rc.set(S0.o, S0.d);
                 _rc.near = 0;

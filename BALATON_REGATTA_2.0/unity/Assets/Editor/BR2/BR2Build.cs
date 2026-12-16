@@ -53,8 +53,8 @@ public static class BR2Build
         {
             Directory.CreateDirectory(BuildsDir);
             string apk = Path.Combine(BuildsDir, ApkName);
-            PlayerSettings.bundleVersion = "2.0.2";
-            PlayerSettings.Android.bundleVersionCode = System.Math.Max(PlayerSettings.Android.bundleVersionCode, 3);
+            PlayerSettings.bundleVersion = "2.0.3";
+            PlayerSettings.Android.bundleVersionCode = System.Math.Max(PlayerSettings.Android.bundleVersionCode, 4);
             if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
                 EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
             var opts = new BuildPlayerOptions { scenes = new[] { ScenePath }, locationPathName = apk, target = BuildTarget.Android, targetGroup = BuildTargetGroup.Android, options = BuildOptions.None };

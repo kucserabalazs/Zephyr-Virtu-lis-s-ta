@@ -118,3 +118,12 @@
 - Mérés a szemüvegen: BR2Main 3 mp-enként „BR2KEZ …” sort ír a naplóba (VR, kézkövetés, bemeneti források, csippentés, események) – BR2Build.AdbSor + logcat; Balázsnak fel kell vennie a szemüveget.
 - Csomag: Builds/balaton_regatta_2.apk 82,8 MB, Ver: 2.0.2 – 2026-12-16, TELEPÍTVE.
 - A szemüvegen a régi „Zephyr: Balaton Regatta” is fent van (com.kucserabalazs.zephyrbalatonregatta) – Balázs először azt indította.
+
+## Ver 2.0.3 – 2026-12-16 01:03 (Balázs: „szétesett pixelek vannak előttem, és az irányítás most sem megoldott”)
+- Kép a szemüvegből (adb screencap → kepek_proba/szemuveg1.png): a bal szem jó, a jobb szemben elcsúszott négyszögek (járdadarabok, kézforma).
+  OK: SceneSync.DrawInstanced – a Graphics.RenderMeshInstanced példányai egymenetes sztereóban felváltva a két szemre kerültek. JAVÍTVA: szemüvegben (XrBackend.Presenting) példányonként Graphics.RenderMesh.
+- Napló (BR2KEZ): vr=True, kézkövetés=True, mindkét kéz forrásként látszik, 123 csippentés-esemény → a bemenet eljut. OK: T.busy a világ megnyitása után végig igaz maradt (W.open → T.setBusy(true)), és a Tour.Motor a sugár-találatot és a select-et is tiltotta foglalt állapotban.
+  JAVÍTVA: a világ céljai (xr.extra) mindig célozhatók, a séta saját pontjai (spots) csak szabad állapotban; xrSelect: foglalt állapotban csak az üres helyre csippentés (forgatás) tiltott.
+- BR2KEZ bővítve: busy, célok száma, hov (mit talál a sugár, tp-e), a kezek sugarának kezdőpontja/iránya, tenyér-fel/ököl, példányonként rajzolt tárgyak száma.
+- Csomag: Ver 2.0.3 – 2026-12-16, 82,8 MB, TELEPÍTVE. A szemüvegen még nem ellenőrzött (01:04-kor a játék háttérben állt, nem volt felvéve).
+- KÖVETKEZŐ: Balázs felveszi → AdbSor (logcat BR2KEZ + VrApi FPS + screencap) → ellenőrzés: tűnt-e el a jobb szem hibája, mit talál a sugár (hov … (tp)), ugrik-e; képkocka/s a példányonkénti rajzolás után.

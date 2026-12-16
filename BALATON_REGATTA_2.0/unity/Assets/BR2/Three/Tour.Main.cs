@@ -87,6 +87,10 @@ namespace Zephyr.BR2.Three
                     if (ses != null) foreach (var src in ses.inputSources) sb.Append(" [").Append(src.handedness).Append(src.hand != null ? " kéz" : " kontroller").Append("]");
                     foreach (var kv in T.xr.pinch) sb.Append(" pinch-").Append(kv.Key).Append('=').Append(kv.Value);
                     try { sb.Append(" világ=").Append(Zephyr.BR2.Game.G.W.kind); } catch (Exception) { }
+                    try { sb.Append(" busy=").Append(T.busy).Append(" célok=").Append(T.xr.extra.Count); } catch (Exception) { }
+                    foreach (var kv in T.xr.hov) { var h = kv.Value; sb.Append(" hov-").Append(kv.Key).Append('=').Append(h == null ? "-" : h.kind + ":" + (h.o != null ? h.o.name + (h.o.userData != null && h.o.userData.truthy("tp") ? "(tp)" : "") : "?")); }
+                    foreach (var kv in T.xr.src) { var s0 = kv.Value; if (s0 == null) continue; sb.Append(" src-").Append(kv.Key).Append(" o=").Append(s0.o != null ? s0.o.x.ToString("0.00") + "," + s0.o.y.ToString("0.00") + "," + s0.o.z.ToString("0.00") : "-").Append(" d=").Append(s0.d != null ? s0.d.x.ToString("0.00") + "," + s0.d.y.ToString("0.00") + "," + s0.d.z.ToString("0.00") : "-").Append(s0.palmUp ? " tenyér-fel" : "").Append(s0.fist ? " ököl" : ""); }
+                    sb.Append(" példány-rajz=").Append(SceneSync.dbgInstDraws);
                     U.Debug.Log(sb.ToString());
                 }
                 catch (Exception e) { U.Debug.Log("BR2KEZ hiba: " + e.Message); }

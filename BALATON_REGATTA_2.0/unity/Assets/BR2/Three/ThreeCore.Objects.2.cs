@@ -351,6 +351,7 @@ namespace Zephyr.BR2.Three
             else rec.mr.enabled = mat == null || mat.visible;
         }
 
+        public static int dbgInstDraws;
         static void DrawInstanced(THREE.InstancedMesh im, Rec rec, U.Material um)
         {
             // BR2-TODO: instanceColor még nincs átadva a shadernek.
@@ -366,6 +367,20 @@ namespace Zephyr.BR2.Three
                 layer = rec.go.layer
             };
             var mesh = rec.mf.sharedMesh;
+            // 2026-12-16: a szemüvegen (egymenetes, „single pass instanced” sztereó) a RenderMeshInstanced példányait a Unity
+            // felváltva a bal/jobb szemre osztja – a jobb szemben elcsúszott négyszögek lettek. Szemüvegben példányonként rajzolunk
+            // (RenderMesh: minden példány mindkét szembe kerül; az SRP-kötegelő az azonos anyagúakat olcsón viszi).
+            if (XrBackend.Presenting)
+            {
+                for (int i = 0; i < cnt; i++)
+                {
+                    _im.fromArray(arr, i * 16);
+                    var mx = pm * Coord.ToUnityMatrix(_im);
+                    for (int sm = 0; sm < mesh.subMeshCount; sm++) U.Graphics.RenderMesh(rp, mesh, sm, mx);
+                }
+                dbgInstDraws += cnt;
+                return;
+            }
             int k = 0;
             for (int i = 0; i < cnt; i++)
             {
