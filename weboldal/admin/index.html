@@ -2413,7 +2413,7 @@ button.uzus { cursor: pointer; } .uzus > span { flex: 1; min-width: 0; } .uzus b
       <label class="f"><span>A levél tárgya</span><input id="le_s" value="${esc(v.subject)}" placeholder="pl. Kellemes karácsonyi ünnepeket a Zephyr Apartmanházból"></label>
       <div class="grid2"><label class="f"><span>Megszólítás</span><input id="le_g" value="${esc(v.greeting)}"></label><label class="f"><span>Ha nincs név (cégnél)</span><input id="le_gp" value="${esc(v.greeting_plain)}"></label></div>
       <div class="mut xs" style="margin:-4px 0 8px">A {nev} helyére a vendég neve kerül, például: „Kedves Kovács János!”</div>
-      <label class="f"><span>Szöveg</span><textarea id="le_x" rows="7" placeholder="Az üres sor új bekezdést kezd.">${esc(v.text)}</textarea></label>
+      <label class="f"><span>Szöveg (nem kötelező – ha a képen már rajta van, hagyd üresen)</span><textarea id="le_x" rows="7" placeholder="Az üres sor új bekezdést kezd.">${esc(v.text)}</textarea></label>
       <label class="f"><span>Aláírás</span><textarea id="le_sg" rows="3">${esc(v.signature)}</textarea></label>
       <div class="f"><span>Kép (a lap képe – a ChatGPT-vel készített képet töltsd fel)</span><div id="le_pv" class="lev-pv">${v.img ? "Betöltés…" : "Nincs kép."}</div>
         <div class="mt-acts"><label class="btn line sm">Kép kiválasztása<input type="file" accept="image/*" id="le_f" hidden></label>${v.img ? `<button type="button" class="btn line sm" id="le_del">Kép törlése</button>` : ""}</div></div>

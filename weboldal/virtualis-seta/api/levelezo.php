@@ -82,23 +82,74 @@ function lev_compose($d, $card, $c) {
     $greet = lev_greet($card, $c);
     $unsub = lev_unsub_url($d, $c['email']);
     $sig = trim((string) $card['signature']) !== '' ? (string) $card['signature'] : "Üdvözlettel:\nKucsera Balázs\nZephyr Apartmanház, Zamárdi";
-    $txt = $greet . "\n\n" . trim((string) $card['text']) . "\n\n" . $sig . "\n\n—\nEzt a levelet azért kapja, mert korábban a vendégünk volt.\nLeiratkozás: " . $unsub . "\n";
+    $body = trim((string) $card['text']);
+    $txt = $greet . "\n\n" . ($body !== '' ? $body . "\n\n" : '') . $sig . "\n\n—\nEzt a levelet azért kapja, mert korábban a vendégünk volt.\nLeiratkozás: " . $unsub . "\n";
     $e = function ($x) { return htmlspecialchars((string) $x, ENT_QUOTES, 'UTF-8'); };
-    $para = implode('', array_map(function ($p) use ($e) { return '<p style="margin:0 0 14px;font-size:17px;line-height:1.6;color:#1d2b3a;">' . nl2br($e($p)) . '</p>'; }, preg_split('/\n\s*\n/', trim((string) $card['text']))));
+    /* A megszólítás és az aláírás ünnepi kézírásos betűvel (Great Vibes, ingyenes OFL-licenc), a szerveren képpé rajzolva –
+       így minden levelezőben (Gmail, Outlook, telefon) ugyanúgy néz ki. Ha a tárhelyen nincs képrajzoló, Georgia dőlt betű marad. */
+    $parts = array();
+    $gp = lev_script_png($greet, 88, array(139, 26, 43), true);
+    $sp = lev_script_png($sig, 64, array(11, 47, 94), false);
+    $tag = function ($cid, $png, $alt) use ($e) { return '<img src="cid:' . $cid . '@zephyr" width="572" alt="' . $e($alt) . '" style="display:block;width:100%;max-width:572px;height:auto;border:0;margin:0 auto;">'; };
+    $fb = function ($t, $px, $col) use ($e) { return '<p style="margin:0;font-family:Georgia,\'Times New Roman\',serif;font-style:italic;font-size:' . $px . 'px;line-height:1.35;color:' . $col . ';text-align:center;">' . nl2br($e($t)) . '</p>'; };
+    if ($gp) { $parts[] = array('nev', 'image/png', $gp); }
+    if ($sp) { $parts[] = array('alair', 'image/png', $sp); }
+    $gh = $gp ? $tag('nev', $gp, $greet) : $fb($greet, 28, '#8B1A2B') . '<p style="margin:8px 0 12px;font-size:15px;line-height:1;color:#B8912F;text-align:center;">&#8212;&#8212;&#8212; &#10022; &#8212;&#8212;&#8212;</p>';
+    $sh = $sp ? $tag('alair', $sp, $sig) : $fb($sig, 22, '#0B2F5E');
+    $para = $body === '' ? '' : implode('', array_map(function ($p) use ($e) { return '<p style="margin:0 0 14px;font-family:Georgia,\'Times New Roman\',serif;font-size:18px;line-height:1.6;color:#2A3442;text-align:center;">' . nl2br($e($p)) . '</p>'; }, preg_split('/\n\s*\n/', $body)));
     $img = !empty($card['img']) && is_file(LEV_IMG_DIR . '/' . $card['img']);
     $html = '<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . $e($card['subject']) . '</title></head>'
-        . '<body style="margin:0;padding:0;background:#F3F6FA;"><div style="display:none;max-height:0;overflow:hidden;">' . $e(mb_substr(trim((string) $card['text']), 0, 110)) . '</div>'
-        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3F6FA;"><tr><td align="center" style="padding:18px 10px;">'
-        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;background:#FFFFFF;border-radius:16px;overflow:hidden;border:1px solid #E1E8F0;">'
+        . '<body style="margin:0;padding:0;background:#F3EEE3;"><div style="display:none;max-height:0;overflow:hidden;">' . $e(mb_substr($body !== '' ? $body : $greet, 0, 110)) . '</div>'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3EEE3;"><tr><td align="center" style="padding:18px 10px;">'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;background:#FFFDF8;border-radius:16px;overflow:hidden;border:1px solid #E3D3AE;">'
         . ($img ? '<tr><td><img src="cid:lap@zephyr" width="620" alt="' . $e($card['title']) . '" style="display:block;width:100%;height:auto;border:0;"></td></tr>' : '')
-        . '<tr><td style="padding:24px 24px 8px;font-family:Georgia,\'Times New Roman\',serif;"><p style="margin:0 0 14px;font-size:20px;font-weight:bold;color:#0B2F5E;">' . $e($greet) . '</p>' . $para
-        . '<p style="margin:18px 0 0;font-size:16px;line-height:1.5;color:#0B2F5E;">' . nl2br($e($sig)) . '</p></td></tr>'
-        . '<tr><td style="padding:18px 24px 22px;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#7A8896;">Ezt a levelet azért kapja, mert korábban a vendégünk volt. '
-        . 'Ha nem szeretne több levelet: <a href="' . $e($unsub) . '" style="color:#7A8896;">leiratkozás</a>.</td></tr></table></td></tr></table></body></html>';
-    return array($txt, $html, $img ? LEV_IMG_DIR . '/' . $card['img'] : '', $unsub);
+        . '<tr><td style="padding:22px 24px 4px;text-align:center;">' . $gh . $para . $sh . '</td></tr>'
+        . '<tr><td style="padding:14px 24px 22px;font-family:Georgia,\'Times New Roman\',serif;font-style:italic;font-size:12px;line-height:1.5;color:#8A8270;text-align:center;">Ezt a levelet azért kapja, mert korábban a vendégünk volt. '
+        . 'Ha nem szeretne több levelet: <a href="' . $e($unsub) . '" style="color:#8A8270;">leiratkozás</a>.</td></tr></table></td></tr></table></body></html>';
+    return array($txt, $html, $img ? LEV_IMG_DIR . '/' . $card['img'] : '', $unsub, $parts);
+}
+
+/* kézírásos szöveg képként (PNG, 1144 px széles = 572 px kétszeres élességgel); $orn: arany díszvonal alá */
+function lev_script_png($text, $size, $rgb, $orn) {
+    $font = __DIR__ . '/betu/great-vibes.ttf';
+    if (!function_exists('imagettftext') || !function_exists('imagettfbbox') || !is_file($font)) { return ''; }
+    $W = 1144; $maxw = $W - 60;
+    $lines = array();
+    foreach (preg_split('/\r?\n/', trim((string) $text)) as $para) {
+        $cur = '';
+        foreach (preg_split('/\s+/u', trim($para)) as $w) {
+            $try = $cur === '' ? $w : $cur . '  ' . $w;   /* dupla szóköz: a kézírásos betű szavai különben összeérnek */
+            $b = imagettfbbox($size, 0, $font, $try);
+            if ($cur !== '' && ($b[2] - $b[0]) > $maxw) { $lines[] = $cur; $cur = $w; } else { $cur = $try; }
+        }
+        $lines[] = $cur;
+    }
+    $lh = (int) round($size * 1.42); $top = (int) round($size * 0.35);
+    $H = $top + $lh * count($lines) + (int) round($size * 0.25) + ($orn ? 54 : 0);
+    $im = imagecreatetruecolor($W, $H);
+    imagealphablending($im, true);
+    imagefill($im, 0, 0, imagecolorallocate($im, 255, 253, 248));
+    $col = imagecolorallocate($im, $rgb[0], $rgb[1], $rgb[2]);
+    $y = $top;
+    foreach ($lines as $ln) {
+        $b = imagettfbbox($size, 0, $font, $ln);
+        $x = (int) round(($W - ($b[2] - $b[0])) / 2 - $b[0]);
+        imagettftext($im, $size, 0, $x, $y + (int) round($size * 1.05), $col, $font, $ln);
+        $y += $lh;
+    }
+    if ($orn) {   /* arany díszvonal: két vonal, közepén csillag */
+        $g = imagecolorallocate($im, 184, 145, 47); $cy = $H - 34; $cx = (int) ($W / 2);
+        imageantialias($im, true);
+        imagesetthickness($im, 2);
+        imageline($im, $cx - 190, $cy, $cx - 36, $cy, $g); imageline($im, $cx + 36, $cy, $cx + 190, $cy, $g);
+        $pts = array(); for ($k = 0; $k < 8; $k++) { $r = $k % 2 ? 6 : 20; $a = M_PI / 4 * $k - M_PI / 2; $pts[] = (int) round($cx + $r * cos($a)); $pts[] = (int) round($cy + $r * sin($a)); }
+        if (PHP_VERSION_ID >= 80000) { imagefilledpolygon($im, $pts, $g); } else { imagefilledpolygon($im, $pts, 8, $g); }
+    }
+    ob_start(); imagepng($im, null, 9); $png = ob_get_clean(); imagedestroy($im);
+    return $png;
 }
 function lev_mime($d, $card, $c) {
-    list($txt, $html, $imgf, $unsub) = lev_compose($d, $card, $c);
+    list($txt, $html, $imgf, $unsub, $parts) = lev_compose($d, $card, $c);
     $from = lev_from($d); $dom = substr(strrchr($from, '@'), 1);
     $enc = function ($x) { return '=?UTF-8?B?' . base64_encode($x) . '?='; };
     $b1 = 'zl' . bin2hex(random_bytes(8)); $b2 = 'za' . bin2hex(random_bytes(8));
@@ -113,11 +164,13 @@ function lev_mime($d, $card, $c) {
         . "MIME-Version: 1.0\r\n";
     $alt = "--{$b2}\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($txt))
         . "--{$b2}\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html)) . "--{$b2}--\r\n";
-    if ($imgf) {
+    if ($imgf || $parts) {
         $mime = preg_match('/\.png$/i', $imgf) ? 'image/png' : 'image/jpeg';
-        $body = "--{$b1}\r\nContent-Type: multipart/alternative; boundary=\"{$b2}\"\r\n\r\n" . $alt
-            . "--{$b1}\r\nContent-Type: {$mime}; name=\"lap" . ($mime === 'image/png' ? '.png' : '.jpg') . "\"\r\nContent-Transfer-Encoding: base64\r\nContent-ID: <lap@zephyr>\r\nContent-Disposition: inline; filename=\"lap" . ($mime === 'image/png' ? '.png' : '.jpg') . "\"\r\n\r\n"
-            . chunk_split(base64_encode((string) file_get_contents($imgf))) . "--{$b1}--\r\n";
+        $inl = '';
+        foreach ($parts as $pt) { $inl .= "--{$b1}\r\nContent-Type: {$pt[1]}; name=\"{$pt[0]}.png\"\r\nContent-Transfer-Encoding: base64\r\nContent-ID: <{$pt[0]}@zephyr>\r\nContent-Disposition: inline; filename=\"{$pt[0]}.png\"\r\n\r\n" . chunk_split(base64_encode($pt[2])); }
+        $body = "--{$b1}\r\nContent-Type: multipart/alternative; boundary=\"{$b2}\"\r\n\r\n" . $alt . $inl
+            . ($imgf ? "--{$b1}\r\nContent-Type: {$mime}; name=\"lap" . ($mime === 'image/png' ? '.png' : '.jpg') . "\"\r\nContent-Transfer-Encoding: base64\r\nContent-ID: <lap@zephyr>\r\nContent-Disposition: inline; filename=\"lap" . ($mime === 'image/png' ? '.png' : '.jpg') . "\"\r\n\r\n"
+                . chunk_split(base64_encode((string) file_get_contents($imgf))) : '') . "--{$b1}--\r\n";
         $h .= "Content-Type: multipart/related; boundary=\"{$b1}\"\r\n";
     } else {
         $body = $alt; $h .= "Content-Type: multipart/alternative; boundary=\"{$b2}\"\r\n";
@@ -350,12 +403,13 @@ function lev_route($r, $method, $P) {
     case 'lev_preview':   /* a levél HTML-je az admin előnézetéhez (a kép a lapé) */
         $i = lev_card_idx($d, isset($P['id']) ? (string) $P['id'] : ''); lev_unlock(); if ($i < 0) { fail('Nincs ilyen lap.', 404); }
         $first = null; foreach ($d['contacts'] as $e => $c) { if (empty($c['unsub']) && lev_name_for($c + array('email' => $e)) !== '') { $first = $c + array('email' => $e); break; } }
-        list($txt, $html) = lev_compose($d, $d['cards'][$i], $first ?: array('email' => 'vendeg@example.com', 'name' => 'Minta Vendég'));
+        list($txt, $html, $imgf, $unsub, $parts) = lev_compose($d, $d['cards'][$i], $first ?: array('email' => 'vendeg@example.com', 'name' => 'Minta Vendég'));
+        foreach ($parts as $pt) { $html = str_replace('cid:' . $pt[0] . '@zephyr', 'data:' . $pt[1] . ';base64,' . base64_encode($pt[2]), $html); }
         out(array('html' => $html, 'to' => $first ? $first['email'] : ''));
     case 'lev_start':   /* küldés indítása (most vagy időzítve) – a sor a pillanatnyi aktív címlistából épül */
         $i = lev_card_idx($d, isset($P['id']) ? (string) $P['id'] : ''); if ($i < 0) { lev_unlock(); fail('Nincs ilyen lap.', 404); }
         $c = &$d['cards'][$i];
-        if (trim($c['subject']) === '' || trim($c['text']) === '') { unset($c); lev_unlock(); fail('A laphoz tárgy és szöveg is kell.'); }
+        if (trim($c['subject']) === '' || (trim($c['text']) === '' && empty($c['img']))) { unset($c); lev_unlock(); fail('A laphoz tárgy és kép vagy szöveg kell.'); }
         if ($c['status'] === 'draft' || $c['status'] === 'done') {
             $q = array(); foreach ($d['contacts'] as $e => $x) { if (empty($x['unsub']) && !isset($c['sent'][$e])) { $q[] = $e; } }
             if (!$q) { unset($c); lev_unlock(); fail('Nincs kinek küldeni (üres a címlista, vagy már mindenki megkapta).'); }
