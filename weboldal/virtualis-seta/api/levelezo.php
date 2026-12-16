@@ -94,9 +94,11 @@ function lev_compose($d, $card, $c) {
     $fb = function ($t, $px, $col) use ($e) { return '<p style="margin:0;font-family:Georgia,\'Times New Roman\',serif;font-style:italic;font-size:' . $px . 'px;line-height:1.35;color:' . $col . ';text-align:center;">' . nl2br($e($t)) . '</p>'; };
     if ($gp) { $parts[] = array('nev', 'image/png', $gp); }
     if ($sp) { $parts[] = array('alair', 'image/png', $sp); }
+    $bp = $body !== '' ? lev_script_png($body, 58, array(42, 52, 66), false) : '';
+    if ($bp) { $parts[] = array('szoveg', 'image/png', $bp); }
     $gh = $gp ? $tag('nev', $gp, $greet) : $fb($greet, 28, '#8B1A2B') . '<p style="margin:8px 0 12px;font-size:15px;line-height:1;color:#B8912F;text-align:center;">&#8212;&#8212;&#8212; &#10022; &#8212;&#8212;&#8212;</p>';
     $sh = $sp ? $tag('alair', $sp, $sig) : $fb($sig, 22, '#0B2F5E');
-    $para = $body === '' ? '' : implode('', array_map(function ($p) use ($e) { return '<p style="margin:0 0 14px;font-family:Georgia,\'Times New Roman\',serif;font-size:18px;line-height:1.6;color:#2A3442;text-align:center;">' . nl2br($e($p)) . '</p>'; }, preg_split('/\n\s*\n/', $body)));
+    $para = $body === '' ? '' : ($bp ? '<div style="margin:0 0 10px;">' . $tag('szoveg', $bp, $body) . '</div>' : implode('', array_map(function ($p) use ($e) { return '<p style="margin:0 0 14px;font-family:Georgia,\'Times New Roman\',serif;font-size:18px;line-height:1.6;color:#2A3442;text-align:center;">' . nl2br($e($p)) . '</p>'; }, preg_split('/\n\s*\n/', $body))));
     $img = !empty($card['img']) && is_file(LEV_IMG_DIR . '/' . $card['img']);
     $html = '<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . $e($card['subject']) . '</title></head>'
         . '<body style="margin:0;padding:0;background:#F3EEE3;"><div style="display:none;max-height:0;overflow:hidden;">' . $e(mb_substr($body !== '' ? $body : $greet, 0, 110)) . '</div>'
