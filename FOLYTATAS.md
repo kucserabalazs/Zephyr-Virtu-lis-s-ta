@@ -1788,3 +1788,9 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 - `agy.js`: testrész + baj = azonnal segély (nincs visszakérdezés); idegen tárgy a sebben, eltűnt gyerek, szikrázó konnektor, olajtűz, mérgezés, áramütés külön szöveggel; dupla betűs elgépelések; bizonytalan válasznál mindig ott a 112 gomb.
 - Ellentmondás, Balázs döntésére vár: a házirend szerint textília nem vihető ki a szobából, a jegyzék szerint a törölköző strandra is jó (a kapitány egyiket sem mondja).
 - Hiányzó adatok (a kapitány a telefont adja): csomagmegőrzés, kulcsok száma, buli/rendezvény, füstjelző, okostévé, e-bike töltés, horgászat a stégről, négyzetméter.
+
+## 2026-12-17 12:50 – Kapitány: teljes elsősegélycsomag + riasztás (vendegkezeles ág, előnézetben; ÉLESBEN MÉG NINCS)
+- `forras/kaloz-szekcio/elsosegely.js`: sürgős válaszok számozott lépésekben (hu/en/de), a felszerelési jegyzékre hivatkozva (elsősegélycsomag és porral oltó: konyhaszekrény teteje). Próba: `proba-seg.js`.
+- Vízelzáró főcsap: konyhaszekrény alsó része, a szemetes mögött, 2 db, bármelyik elzárja (Balázs adata).
+- `api/kerdesek.php` új végpontja: `kerdes_riaszt` – kritikus esetben azonnali e-mail a tulajdonosnak a vendég mondatával; csak az éles oldalon működik. Öngyilkossági jelzésről nem megy levél.
+- Élesítés „mehet” után: kerdesek.php is kell.
