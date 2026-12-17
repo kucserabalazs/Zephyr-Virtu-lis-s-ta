@@ -1804,6 +1804,6 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 - Próba: 162 hétköznapi mondatból 161 jó (egy francia autóhibás mondat csak a szállásadó telefonját adja); nyelvfelismerés letöltés előtt 286/287. Magyar/angol/német próbák: 0 hamis.
 - Előnézet építése: beepit.py → elonezet.py → elonezet_kaloz.py (512 fájlos korlát miatt a csomag ott a nyelv/xx.json-ban van).
 - Élesítéskor együtt: uj/index.html, index.php, virtualis-seta/api/kerdesek.php, admin/index.html, nyelv/*.json (a kaloz-*.json is).
-- Nyitott: OTP VPOS-nyilatkozat (van-e SimplePay? portál vagy saját oldal?), elsősegély-szövegek orvosi átnézése.
+- Nyitott: OTP: Balázs a portálos fizetést választotta (2026-12-17 16:48) → VPOS-nyilatkozat NEM kell, válaszlevél-tervezet kész, ő küldi; OTP-válaszra vár, elsősegély-szövegek orvosi átnézése.
 - 16:50: Balázs döntése: a törölköző NEM vihető a strandra → átvezetve (kapitány + felszerelési jegyzék, 24 nyelv).
 - 16:55: e-bike töltés JELENLEG INGYENES (24 nyelven átvezetve); később Balázs fizetős töltőt alakít ki → akkor átírni (tudas.js ebike, szoveg.json).
