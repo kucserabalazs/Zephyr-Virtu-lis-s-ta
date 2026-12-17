@@ -1782,3 +1782,9 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 - Javítva: „nincs külön költség” helyett az idegenforgalmi adó (600 Ft/fő/éj, 18+) is elhangzik, mert a foglaló hozzáadja.
 - A tulajdonos döntése: gyári útmutatók és típusszámok NEM kellenek.
 - Próbák: proba 647 / 0 fals, idegen 65 / 0, proba-nyelv 329 / 0, proba-elo 44/44. Élesre semmi nem ment („mehet” kell).
+
+## 2026-12-17 12:30 – Kapitány: szállodai/utazási kérdések + vészhelyzetek (itt folytasd)
+- `tudas.js` bővítve nagy szállodák nyilvános kérdéslistái (Kempinski Corvinus, B&B Hotels, Accent Hotels Kenese és Yacht, Hyatt, Marriott Apartments, Höflehner) és utazási források (BAHART, MÁV, horgászat, strandok, országos tudnivalók) alapján. A KÉRDÉSEK onnan, a VÁLASZOK a saját weboldal / házirend / jegyzék adataiból.
+- `agy.js`: testrész + baj = azonnal segély (nincs visszakérdezés); idegen tárgy a sebben, eltűnt gyerek, szikrázó konnektor, olajtűz, mérgezés, áramütés külön szöveggel; dupla betűs elgépelések; bizonytalan válasznál mindig ott a 112 gomb.
+- Ellentmondás, Balázs döntésére vár: a házirend szerint textília nem vihető ki a szobából, a jegyzék szerint a törölköző strandra is jó (a kapitány egyiket sem mondja).
+- Hiányzó adatok (a kapitány a telefont adja): csomagmegőrzés, kulcsok száma, buli/rendezvény, füstjelző, okostévé, e-bike töltés, horgászat a stégről, négyzetméter.
