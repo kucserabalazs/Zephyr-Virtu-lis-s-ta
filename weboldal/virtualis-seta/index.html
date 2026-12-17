@@ -14110,299 +14110,510 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     if (sub) { g.font = "700 14px Manrope, Arial, sans-serif"; g.fillStyle = "rgba(255,255,255,.95)"; g.shadowColor = "rgba(0,0,0,.5)"; g.shadowBlur = 4; g.fillText(sub, W / 2, y2); g.shadowBlur = 0; }
   }
 
-  /* ---------------- 2. Pizza a kacsáknak – szintekkel, úszó és repülő vízimadarakkal ---------------- */
-  const BIRDS = {
-    swan:  { n: "Bütykös hattyú", pts: 5, L: 1.45, sp: .32, w: 1 },
-    drake: { n: "Tőkés réce", pts: 10, L: .6, sp: .6, w: 2.6 },
-    hen:   { n: "Tőkés réce tojó", pts: 10, L: .56, sp: .6, w: 2 },
-    coot:  { n: "Szárcsa", pts: 15, L: .4, sp: .75, w: 2.2 },
-    gull:  { n: "Dankasirály", pts: 20, L: .42, sp: .8, w: 1.4 },
-    grebe: { n: "Búbos vöcsök", pts: 25, L: .5, sp: .9, w: 1 },
-    fgull: { n: "Sirály a levegőben", pts: 40, L: .42, sp: 4.2, w: 0, fly: 1 },
-    tern:  { n: "Küszvágó csér a levegőben", pts: 60, L: .36, sp: 5.2, w: 0, fly: 1 }
-  };
-  const BSC = 2.1, BIRD_ZMIN = 10;   /* nagyítás a jobb láthatóságért; ennél közelebb nem jönnek a madarak */
-  function pizzaDraw(g, x, y, r, squash, rot) {
-    g.save(); g.translate(x, y); g.scale(1, squash); g.rotate(rot);
-    g.fillStyle = "rgba(0,0,0,.18)"; g.beginPath(); g.arc(r * .08, r * .12, r, 0, 7); g.fill();
-    const cr = g.createRadialGradient(-r * .3, -r * .3, r * .1, 0, 0, r); cr.addColorStop(0, "#f2c27a"); cr.addColorStop(1, "#b9762f"); g.fillStyle = cr; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
-    g.fillStyle = "#d8402a"; g.beginPath(); g.arc(0, 0, r * .8, 0, 7); g.fill();
-    g.fillStyle = "#ffe18a"; for (let k = 0; k < 7; k++) { const a = k * 2.4, d = r * (.15 + (k % 3) * .2); g.beginPath(); g.ellipse(Math.cos(a) * d, Math.sin(a) * d, r * .26, r * .18, a, 0, 7); g.fill(); }
-    g.fillStyle = "#9e1f14"; for (let k = 0; k < 5; k++) { const a = k * 1.26 + .4, d = r * .5; g.beginPath(); g.arc(Math.cos(a) * d, Math.sin(a) * d, r * .14, 0, 7); g.fill(); }
-    g.fillStyle = "#3f8f3a"; for (let k = 0; k < 3; k++) { const a = k * 2.1 + 1; g.beginPath(); g.ellipse(Math.cos(a) * r * .3, Math.sin(a) * r * .3, r * .1, r * .05, a, 0, 7); g.fill(); }
-    g.restore();
+  /* ---------------- 2. Pizza a kacsáknak – 2026-12-18: teljesen új, ChatGPT-vel tervezett képekkel ----------------
+     Nyitóképernyő, 17 balatoni vízimadár (úszók + gázlók), pizzadobás ívben, tolvaj dankasirály (elhessegethető),
+     szintek, sorozatszorzó, madárgyűjtemény kártyákkal, rekordlista érmekkel, aranyérmesnek letölthető oklevél.
+     Képek: img/pizza/ (a Mac-en: BALATONI_UDULES.hu/PIZZA_A_KACSAKNAK_kepek_2026-12-18). */
+  const PZ_DIR = "img/pizza/";
+  const PZ_IMG = {};
+  function pzImg(n) {
+    let o = PZ_IMG[n];
+    if (!o) { o = PZ_IMG[n] = new Image(); o.decoding = "async"; o.src = PZ_DIR + n + (n === "nyitokep" ? ".webp" : n === "oklevel" ? ".jpg" : ".webp"); }
+    return o.complete && o.naturalWidth ? o : null;
   }
-  /* ---- madárrajzolás: oldalnézet, egység = testhossz (u), talpvonal = vízfelszín ---- */
-  const lgr = (g, x0, y0, x1, y1, stops) => { const gr = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, c]) => gr.addColorStop(o, c)); return gr; };
-  function pathOf(g, u, pts) { g.beginPath(); g.moveTo(pts[0][0] * u, pts[0][1] * u); for (let i = 1; i < pts.length; i++) { const p = pts[i]; if (p.length === 4) g.quadraticCurveTo(p[0] * u, p[1] * u, p[2] * u, p[3] * u); else if (p.length === 6) g.bezierCurveTo(p[0] * u, p[1] * u, p[2] * u, p[3] * u, p[4] * u, p[5] * u); else g.lineTo(p[0] * u, p[1] * u); } g.closePath(); }
-  function swimBird(g, sp, u, t, eat, happy, seed) {
-    const dip = eat ? Math.max(0, Math.sin(Math.min(1, eat) * Math.PI)) : 0, open = eat ? Math.abs(Math.sin(t * 16)) : 0, lw = Math.max(.6, u * .012);
-    g.lineJoin = "round"; g.lineCap = "round";
-    const eye = (x, y, r, red) => { g.fillStyle = red ? "#b71c1c" : "#120c08"; g.beginPath(); g.arc(x * u, y * u, Math.max(.8, r * u), 0, 7); g.fill(); if (happy) { g.strokeStyle = "#120c08"; g.lineWidth = Math.max(.8, r * u * .6); g.beginPath(); g.arc(x * u, (y + r * .3) * u, r * u * 1.2, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); return; } g.fillStyle = "rgba(255,255,255,.9)"; g.beginPath(); g.arc((x + r * .35) * u, (y - r * .35) * u, Math.max(.4, r * .35 * u), 0, 7); g.fill(); };
-    if (sp === "swan") {
-      /* test: vízen ülő, felemelt („vitorlázó”) szárnyakkal */
-      pathOf(g, u, [[-.5, -.02], [-.62, -.2, -.5, -.24], [-.2, -.3, .12, -.22], [.32, -.16, .34, -.04], [.3, .01], [-.3, .02]]);
-      g.fillStyle = lgr(g, 0, -.3 * u, 0, 0, [[0, "#ffffff"], [.7, "#eef2f4"], [1, "#c9d3da"]]); g.fill(); g.strokeStyle = "rgba(90,110,125,.35)"; g.lineWidth = lw; g.stroke();
-      const wing = happy ? Math.sin(t * 9) * .05 : 0;
-      pathOf(g, u, [[-.42, -.2], [-.5, -.42 - wing, -.18, -.47 - wing], [.05, -.48 - wing, .12, -.3], [.05, -.22], [-.2, -.22]]);
-      g.fillStyle = lgr(g, 0, -.48 * u, 0, -.2 * u, [[0, "#ffffff"], [1, "#e3e9ed"]]); g.fill(); g.strokeStyle = "rgba(90,110,125,.4)"; g.lineWidth = lw; g.stroke();
-      g.strokeStyle = "rgba(120,140,155,.35)"; g.lineWidth = lw * .9; for (let k = 0; k < 6; k++) { const x = -.4 + k * .08; g.beginPath(); g.moveTo(x * u, -.25 * u); g.quadraticCurveTo((x + .03) * u, -.36 * u, (x + .07) * u, -.44 * u); g.stroke(); }
-      /* nyak: elvékonyodó, S-ívű kitöltött forma */
-      const hx = .26 + dip * .16, hy = -.78 + dip * .7;
-      pathOf(g, u, [[.16, -.18], [.3, -.45, .14, -.62], [.08, -.74, hx - .02, hy - .03], [hx + .04, hy + .03], [.2, -.66, .24, -.48], [.36, -.28, .3, -.12]]);
-      g.fillStyle = lgr(g, .1 * u, 0, .32 * u, 0, [[0, "#e6ecef"], [.5, "#ffffff"], [1, "#f2f5f7"]]); g.fill(); g.strokeStyle = "rgba(90,110,125,.3)"; g.lineWidth = lw; g.stroke();
-      g.save(); g.translate(hx * u, hy * u); g.rotate(.25 + dip * .9);
-      pathOf(g, u, [[-.07, -.02], [-.05, -.07, .02, -.065], [.06, -.06, .07, -.02], [.06, .03, -.02, .035], [-.08, .02, -.07, -.02]]); g.fillStyle = "#fbfcfd"; g.fill();
-      pathOf(g, u, [[.05, -.045], [.11, -.04], [.17, -.015, .19, .0], [.12, .025, .05, .02]]); g.fillStyle = lgr(g, .05 * u, 0, .19 * u, 0, [[0, "#d9531c"], [1, "#f08a3c"]]); g.fill();
-      g.fillStyle = "#1a1412"; g.beginPath(); g.ellipse(.055 * u, -.045 * u, .028 * u, .022 * u, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(.05 * u, -.03 * u); g.lineTo(.08 * u, -.01 * u); g.lineTo(.04 * u, .015 * u); g.fill();
-      g.fillStyle = "#1a1412"; g.beginPath(); g.moveTo(.17 * u, -.004 * u); g.lineTo(.19 * u, .0); g.lineTo(.17 * u, .01 * u); g.fill();
-      if (open > .3) { g.strokeStyle = "#7a2a10"; g.lineWidth = lw; g.beginPath(); g.moveTo(.08 * u, .012 * u); g.lineTo(.17 * u, (.012 + open * .03) * u); g.stroke(); }
-      eye(.0, -.035, .012); g.restore();
-      return;
-    }
-    if (sp === "drake" || sp === "hen") {
-      const dr = sp === "drake";
-      pathOf(g, u, [[-.5, -.14], [-.42, -.24, -.18, -.25], [.08, -.26, .2, -.22], [.34, -.16, .32, -.04], [.28, .01], [-.34, .01], [-.44, -.04, -.5, -.14]]);
-      g.fillStyle = dr ? lgr(g, 0, -.26 * u, 0, 0, [[0, "#b8b1a4"], [.5, "#cfc9bd"], [1, "#a8a195"]]) : lgr(g, 0, -.26 * u, 0, 0, [[0, "#8a6a47"], [1, "#a8845a"]]); g.fill();
-      if (dr) { g.strokeStyle = "rgba(60,55,50,.18)"; g.lineWidth = lw * .7; for (let k = 0; k < 9; k++) { g.beginPath(); g.moveTo((-.3 + k * .06) * u, -.18 * u); g.lineTo((-.28 + k * .06) * u, -.03 * u); g.stroke(); }
-        pathOf(g, u, [[.12, -.24], [.3, -.22, .33, -.1], [.32, -.03, .26, .0], [.18, -.06, .12, -.24]]); g.fillStyle = lgr(g, 0, -.24 * u, 0, 0, [[0, "#7a3d22"], [1, "#5a2a17"]]); g.fill();
-        pathOf(g, u, [[-.5, -.14], [-.44, -.2, -.34, -.18], [-.36, -.08], [-.48, -.08]]); g.fillStyle = "#1c1c1c"; g.fill();
-        g.strokeStyle = "#1c1c1c"; g.lineWidth = lw * 1.4; g.beginPath(); g.arc(-.44 * u, -.22 * u, .025 * u, Math.PI * .2, Math.PI * 1.7); g.stroke();
-        g.fillStyle = "#f4f4f2"; g.beginPath(); g.moveTo(-.52 * u, -.13 * u); g.lineTo(-.6 * u, -.12 * u); g.lineTo(-.52 * u, -.09 * u); g.fill(); }
-      else { g.fillStyle = "rgba(60,38,20,.55)"; let sd = seed * 9301 + 49297; for (let k = 0; k < 26; k++) { sd = (sd * 9301 + 49297) % 233280; const r1 = sd / 233280; sd = (sd * 9301 + 49297) % 233280; const r2 = sd / 233280; const x = -.42 + r1 * .7, y = -.22 + r2 * .2; g.beginPath(); g.moveTo(x * u, y * u); g.lineTo((x + .03) * u, (y + .012) * u); g.lineTo(x * u, (y + .024) * u); g.fill(); } }
-      /* szárny a tükörrel */
-      const fl = happy ? Math.sin(t * 20) * .12 : 0;
-      g.save(); g.translate(.05 * u, -.2 * u); g.rotate(-fl);
-      pathOf(g, u, [[.1, 0], [.0, -.05, -.32, -.03], [-.5, .0, -.46, .05], [-.2, .06, .1, 0]]); g.fillStyle = dr ? lgr(g, 0, -.05 * u, 0, .06 * u, [[0, "#8d8478"], [1, "#6e665c"]]) : lgr(g, 0, -.05 * u, 0, .06 * u, [[0, "#7a5a3a"], [1, "#5e4228"]]); g.fill();
-      g.fillStyle = "#ffffff"; g.fillRect(-.3 * u, .012 * u, .16 * u, .012 * u); g.fillStyle = "#2a4fd1"; g.fillRect(-.3 * u, .022 * u, .16 * u, .02 * u); g.fillStyle = "#ffffff"; g.fillRect(-.3 * u, .04 * u, .16 * u, .008 * u);
-      g.restore();
-      /* nyak, fej */
-      const hx = .3 + dip * .12, hy = -.4 + dip * .38;
-      pathOf(g, u, [[.16, -.2], [.2, -.32, hx - .06, hy + .02], [hx + .02, hy + .06], [.3, -.26, .3, -.18]]); g.fillStyle = dr ? "#1d6b3c" : "#8a6a47"; g.fill();
-      if (dr) { g.strokeStyle = "#ffffff"; g.lineWidth = Math.max(1, .022 * u); g.beginPath(); g.moveTo(.2 * u, -.27 * u); g.quadraticCurveTo(.26 * u, -.25 * u, .31 * u, -.27 * u); g.stroke(); }
-      g.save(); g.translate(hx * u, hy * u); g.rotate(dip * .8);
-      pathOf(g, u, [[-.08, .02], [-.09, -.06, -.01, -.075], [.08, -.08, .1, -.01], [.08, .05, -.02, .05], [-.08, .04, -.08, .02]]);
-      g.fillStyle = dr ? lgr(g, -.08 * u, -.08 * u, .08 * u, .05 * u, [[0, "#3fb36a"], [.45, "#14592f"], [.8, "#3a2a5a"], [1, "#0e3d22"]]) : lgr(g, 0, -.08 * u, 0, .05 * u, [[0, "#6e4f33"], [1, "#9a7a55"]]); g.fill();
-      if (!dr) { g.strokeStyle = "#3a2614"; g.lineWidth = Math.max(.8, .014 * u); g.beginPath(); g.moveTo(-.06 * u, -.02 * u); g.lineTo(.09 * u, -.03 * u); g.stroke(); }
-      pathOf(g, u, [[.08, -.04], [.19, -.035, .22, -.0], [.2, .02], [.13, .015, .08, .015]]); g.fillStyle = dr ? "#e9c33a" : "#e28a2c"; g.fill();
-      if (!dr) { g.fillStyle = "rgba(60,40,20,.7)"; g.beginPath(); g.ellipse(.15 * u, -.02 * u, .03 * u, .01 * u, 0, 0, 7); g.fill(); }
-      g.fillStyle = "#222"; g.beginPath(); g.arc(.205 * u, -.012 * u, Math.max(.5, .009 * u), 0, 7); g.fill();
-      if (open > .3) { g.fillStyle = "#c46a1c"; g.beginPath(); g.moveTo(.09 * u, .015 * u); g.lineTo(.19 * u, (.02 + open * .035) * u); g.lineTo(.09 * u, .03 * u); g.fill(); }
-      eye(.02, -.03, .015); g.restore();
-      return;
-    }
-    if (sp === "coot") {
-      pathOf(g, u, [[-.5, -.12], [-.46, -.3, -.12, -.32], [.18, -.33, .3, -.14], [.32, -.02, .24, .01], [-.36, .01], [-.48, -.04, -.5, -.12]]);
-      g.fillStyle = lgr(g, 0, -.33 * u, 0, 0, [[0, "#3a3e44"], [.5, "#24272b"], [1, "#16181b"]]); g.fill();
-      g.strokeStyle = "rgba(255,255,255,.12)"; g.lineWidth = lw; g.beginPath(); g.moveTo(-.3 * u, -.26 * u); g.quadraticCurveTo(0, -.32 * u, .18 * u, -.28 * u); g.stroke();
-      const hx = .3 + dip * .1, hy = -.42 + dip * .36;
-      pathOf(g, u, [[.14, -.26], [.2, -.38, hx - .05, hy], [hx + .05, hy + .06], [.3, -.26, .28, -.18]]); g.fillStyle = "#1b1d20"; g.fill();
-      g.save(); g.translate(hx * u, hy * u); g.rotate(dip * .8);
-      g.fillStyle = "#1b1d20"; g.beginPath(); g.ellipse(0, 0, .095 * u, .085 * u, 0, 0, 7); g.fill();
-      pathOf(g, u, [[.04, -.075], [.08, -.09, .1, -.06], [.11, -.02], [.2, .01], [.11, .03], [.05, .0]]); g.fillStyle = "#f6f4ee"; g.fill(); g.strokeStyle = "rgba(0,0,0,.2)"; g.lineWidth = lw * .7; g.stroke();
-      if (open > .3) { g.strokeStyle = "#555"; g.lineWidth = lw; g.beginPath(); g.moveTo(.11 * u, .01 * u); g.lineTo(.19 * u, (.015 + open * .03) * u); g.stroke(); }
-      eye(.02, -.02, .018, true); g.restore();
-      return;
-    }
-    if (sp === "grebe") {
-      pathOf(g, u, [[-.5, -.06], [-.4, -.16, -.1, -.17], [.2, -.17, .3, -.08], [.31, .0], [-.4, .01]]);
-      g.fillStyle = lgr(g, 0, -.17 * u, 0, 0, [[0, "#6d6258"], [.6, "#8a7d70"], [1, "#a39684"]]); g.fill();
-      g.fillStyle = "#a8562a"; g.beginPath(); g.ellipse(0, -.06 * u, .26 * u, .035 * u, 0, 0, 7); g.fill();
-      const hx = .34 + dip * .14, hy = -.52 + dip * .5;
-      pathOf(g, u, [[.18, -.15], [.32, -.3, hx - .04, hy + .04], [hx + .03, hy + .06], [.36, -.28, .32, -.1]]); g.fillStyle = lgr(g, .2 * u, 0, .36 * u, 0, [[0, "#5a4a3c"], [.5, "#f3eee6"], [1, "#ffffff"]]); g.fill();
-      g.save(); g.translate(hx * u, hy * u); g.rotate(dip * .8);
-      pathOf(g, u, [[-.1, .02], [-.16, .1, -.06, .12], [.04, .1, .05, .03]]); g.fillStyle = lgr(g, 0, 0, 0, .12 * u, [[0, "#d8742c"], [1, "#7a2f12"]]); g.fill();
-      g.fillStyle = "#f6f1ea"; g.beginPath(); g.ellipse(0, 0, .07 * u, .055 * u, 0, 0, 7); g.fill();
-      pathOf(g, u, [[-.06, -.03], [-.12, -.13], [-.03, -.06], [.02, -.13], [.05, -.04]]); g.fillStyle = "#1a1410"; g.fill();
-      g.fillStyle = "#1a1410"; g.beginPath(); g.ellipse(0, -.035 * u, .065 * u, .025 * u, 0, Math.PI, 0); g.fill();
-      pathOf(g, u, [[.05, -.01], [.2, .01], [.05, .02]]); g.fillStyle = "#d48a86"; g.fill();
-      eye(.02, -.01, .013, true); g.restore();
-      return;
-    }
-    if (sp === "gull") {
-      pathOf(g, u, [[-.36, -.1], [-.26, -.22, .0, -.24], [.22, -.24, .3, -.12], [.28, -.02], [-.3, .0]]);
-      g.fillStyle = lgr(g, 0, -.24 * u, 0, 0, [[0, "#ffffff"], [1, "#e4eaee"]]); g.fill();
-      pathOf(g, u, [[.16, -.2], [-.1, -.27, -.44, -.2], [-.66, -.16], [-.6, -.11], [-.2, -.12, .14, -.13]]); g.fillStyle = lgr(g, 0, -.27 * u, 0, -.11 * u, [[0, "#c3ccd3"], [1, "#a3aeb7"]]); g.fill();
-      g.fillStyle = "#151515"; pathOf(g, u, [[-.46, -.19], [-.66, -.16], [-.6, -.11], [-.46, -.13]]); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(-.6 * u, -.145 * u, .01 * u, 0, 7); g.fill();
-      const hx = .28 + dip * .12, hy = -.34 + dip * .3;
-      g.fillStyle = "#ffffff"; pathOf(g, u, [[.14, -.2], [.2, -.3, hx - .05, hy], [hx + .04, hy + .07], [.3, -.2, .28, -.12]]); g.fill();
-      g.save(); g.translate(hx * u, hy * u); g.rotate(dip * .8);
-      g.fillStyle = lgr(g, 0, -.08 * u, 0, .06 * u, [[0, "#4a3226"], [1, "#2e1f17"]]); g.beginPath(); g.ellipse(.01 * u, 0, .085 * u, .07 * u, 0, 0, 7); g.fill();
-      pathOf(g, u, [[.07, -.02], [.17, -.01], [.19, .005], [.07, .02]]); g.fillStyle = "#b8242a"; g.fill();
-      g.strokeStyle = "#fff"; g.lineWidth = Math.max(.6, .01 * u); g.beginPath(); g.arc(.025 * u, -.025 * u, .02 * u, 0, 7); g.stroke();
-      eye(.025, -.025, .012); g.restore();
-    }
+  /* k: képnév-előtag; L: testhossz (m); pts: pont; lv: ettől a szinttől jelenik meg; sp: úszási sebesség (m/s);
+     wade: gázló (sekély vízben áll, nem úszik a pizzáért); d: két mondat a kártyára */
+  const PZ_BIRDS = [
+    { id: "hattyu", n: "Bütykös hattyú", L: 1.5, pts: 5, lv: 1, sp: .35, d: "Hazánk legnagyobb vízimadara, a hím csőrtövén fekete bütyök ül. Hosszú nyakával a víz alatti növényeket is eléri, a Balatonon egész évben látható." },
+    { id: "gacser", n: "Tőkés réce (gácsér)", L: .62, pts: 10, lv: 1, sp: .6, d: "A hím fényes zöld fejéről és keskeny fehér nyakgyűrűjéről ismerhető fel. A Balaton leggyakoribb récéje." },
+    { id: "tojo", n: "Tőkés réce (tojó)", L: .58, pts: 10, lv: 1, sp: .6, d: "Barna, pettyes tollruhája elrejti a fészken a nádasban. A kiskacsákat egyedül neveli." },
+    { id: "kiskacsa", n: "Kiskacsák", L: .26, pts: 15, lv: 1, sp: .6, d: "A tőkés réce fiókái a kikelés után néhány órával már úsznak. Az anyjuk nyomában maradnak, és maguk csipegetik az élelmet." },
+    { id: "szarcsa", n: "Szárcsa", L: .4, pts: 15, lv: 1, sp: .7, d: "Fekete madár fehér csőrrel és fehér homlokpajzzsal. Lebenyes ujjaival jól úszik és bukik, a nádas szélén gyakori." },
+    { id: "danka", n: "Dankasirály", L: .4, pts: 20, lv: 2, sp: .8, d: "Nyáron csokoládébarna „csuklyát” visel, télen ez eltűnik. Ügyes és szemtelen: a levegőből is elkapja az élelmet." },
+    { id: "sargalabu", n: "Sárgalábú sirály", L: .6, pts: 20, lv: 2, sp: .7, d: "A Balaton legnagyobb sirálya, sárga csőrén piros folt van. A kikötőkben és a strandokon gyakran várja a maradékot." },
+    { id: "lud", n: "Nyári lúd", L: .85, pts: 15, lv: 2, sp: .45, d: "A házi lúd vadon élő őse. Nagy csapatokban legel a parti réteken, és hangos gágogással repül." },
+    { id: "vocsok", n: "Búbos vöcsök", L: .5, pts: 25, lv: 3, sp: .85, d: "Tavasszal díszes bóbitát és gallért visel, a párok látványos násztáncot járnak. A fiókáit a hátán hordozza." },
+    { id: "kisvocsok", n: "Kis vöcsök", L: .27, pts: 30, lv: 3, sp: .8, d: "A legkisebb hazai vöcsök, alig nagyobb egy feketerigónál. Ha megijed, villámgyorsan lebukik a víz alá." },
+    { id: "kormoran", n: "Nagy kárókatona", L: .85, pts: 25, lv: 3, sp: .7, d: "Kiváló búvár, a víz alatt üldözi a halakat. Úszás után kitárt szárnnyal szárítkozik a napon." },
+    { id: "ustokos", n: "Üstökösréce", L: .55, pts: 35, lv: 4, sp: .6, d: "A hím feje narancsvörös, a csőre korallpiros. Bukóréce: a víz alá bukva szedi a hínárt." },
+    { id: "cigany", n: "Cigányréce", L: .42, pts: 40, lv: 4, sp: .6, d: "Gesztenyebarna kis réce, a hímnek fehér a szeme. Ritka, védett faj, a nádas rejtekét kedveli." },
+    { id: "kocsag", n: "Nagy kócsag", L: .95, pts: 30, lv: 5, wade: 1, d: "Hófehér gázlómadár. Egykor díszes tollaiért majdnem kipusztult, ma a védelemnek köszönhetően újra gyakori." },
+    { id: "gem", n: "Szürke gém", L: .95, pts: 30, lv: 5, wade: 1, d: "Türelmes halász: mozdulatlanul les a sekély vízben, aztán villámgyorsan lecsap. Repülés közben S alakba húzza a nyakát." },
+    { id: "kiskocsag", n: "Kis kócsag", L: .6, pts: 40, lv: 5, wade: 1, d: "Fekete csőrű, fekete lábú, de sárga lábujjú kis gázló. A sekély vízben a lábával zavarja fel a zsákmányt." },
+    { id: "vorosgem", n: "Vörös gém", L: .85, pts: 50, lv: 6, wade: 1, d: "Rejtőzködő madár, a sűrű nádasban él. Vöröses, csíkos nyaka miatt a nád között szinte láthatatlan." }
+  ];
+  const PZ_BY = Object.fromEntries(PZ_BIRDS.map((b) => [b.id, b]));
+  const PZ_SC = 2.1;                      /* a madarak nagyítása a jobb láthatóságért (mint eddig) */
+  const PZ_ZMIN = 8, PZ_ZMAX = 21;        /* ennyi méterre úsznak a stégtől */
+  const PZ_KEY = "zephyr-pizza-v2";       /* mentés: rekordok, gyűjtemény, utolsó név */
+  const PZ_MEDAL = [[1200, "arany", "Aranyérem"], [700, "ezust", "Ezüstérem"], [300, "bronz", "Bronzérem"]];
+  function pzLoad() { try { return Object.assign({ rec: [], album: {}, name: "" }, JSON.parse(localStorage.getItem(PZ_KEY) || "{}")); } catch (e) { return { rec: [], album: {}, name: "" }; } }
+  function pzStore(d) { try { localStorage.setItem(PZ_KEY, JSON.stringify(d)); } catch (e) {} }
+  function pzMedal(s) { return PZ_MEDAL.find((m) => s >= m[0]) || null; }
+  function pzWeek(ts) { const d = new Date(ts); const day = (d.getDay() + 6) % 7; d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - day); return d.getTime(); }
+  /* kép kirajzolása: (x, y) = a kép alsó közepe (a vízvonal), w = szélesség px */
+  function pzDraw(g, n, x, y, w, flip, alpha, anchor) {
+    const im = pzImg(n); if (!im) return 0;
+    const h = w * im.naturalHeight / im.naturalWidth;
+    g.save(); if (alpha != null) g.globalAlpha *= alpha; g.translate(x, y); if (flip) g.scale(-1, 1);
+    g.drawImage(im, -w / 2, anchor === "c" ? -h / 2 : -h, w, h); g.restore(); return h;
   }
-  function flyBird(g, sp, u, t, dir) {   /* repülő sirály / csér: test és csapkodó szárnyak, kissé felülről */
-    const tern = sp === "tern", fl = Math.sin(t * (tern ? 15 : 11));
-    g.lineJoin = "round";
-    const wing = (side) => { const y = -fl * .32 * side, tip = tern ? .62 : .55;
-      g.beginPath(); g.moveTo(.02 * u, -.02 * u); g.quadraticCurveTo(-.05 * u, (y * .6 - .05) * u, -.18 * u, (y - .06) * u); g.lineTo(-.3 * u, (y * 1.1 - .03 * side) * u); g.quadraticCurveTo(-.12 * u, .02 * u, -.12 * u, .02 * u); g.closePath();
-      g.fillStyle = tern ? "#e9eef2" : "#bcc6ce"; g.fill(); g.fillStyle = "#151515"; g.beginPath(); g.moveTo(-.23 * u, (y - .05) * u); g.lineTo(-.3 * u, (y * 1.1 - .03 * side) * u); g.lineTo(-.2 * u, (y - .02) * u); g.fill(); };
-    g.save(); g.scale(dir, 1);
-    g.save(); g.scale(1, .55); wing(-1); g.restore();
-    pathOf(g, u, [[-.3, 0], [-.1, -.06, .12, -.04], [.2, 0], [.1, .04, -.3, .02]]); g.fillStyle = "#ffffff"; g.fill(); g.strokeStyle = "rgba(0,0,0,.15)"; g.lineWidth = .8; g.stroke();
-    if (tern) { g.fillStyle = "#111"; g.beginPath(); g.ellipse(.15 * u, -.03 * u, .07 * u, .035 * u, 0, Math.PI, 0); g.fill(); g.fillStyle = "#d6312a"; g.beginPath(); g.moveTo(.2 * u, -.01 * u); g.lineTo(.32 * u, .0); g.lineTo(.2 * u, .01 * u); g.fill();
-      g.fillStyle = "#fff"; g.beginPath(); g.moveTo(-.3 * u, 0); g.lineTo(-.45 * u, -.06 * u); g.lineTo(-.36 * u, .01 * u); g.lineTo(-.46 * u, .06 * u); g.closePath(); g.fill(); }
-    else { g.fillStyle = "#3a2a20"; g.beginPath(); g.arc(.15 * u, -.02 * u, .045 * u, 0, 7); g.fill(); g.fillStyle = "#b8242a"; g.beginPath(); g.moveTo(.19 * u, -.01 * u); g.lineTo(.27 * u, 0); g.lineTo(.19 * u, .01 * u); g.fill(); }
-    wing(1);
-    g.restore();
+  function pzRound(g, x, y, w, h, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); }
+  function pzText(g, s, x, y, px, col, align, weight, stroke) {
+    g.font = `${weight || 900} ${px}px Manrope, Arial, sans-serif`; g.textAlign = align || "center"; g.textBaseline = "middle";
+    if (stroke) { g.lineJoin = "round"; g.lineWidth = Math.max(3, px / 5); g.strokeStyle = stroke; g.strokeText(s, x, y); }
+    g.fillStyle = col || "#fff"; g.fillText(s, x, y);
   }
-  function birdOnWater(g, sp, x, y, s, dir, t, eat, happy, seed) {
-    const B = BIRDS[sp], u = B.L * s * BSC; if (u < 4) return;
-    const bob = Math.sin(t * 2 + seed) * u * .012;
-    g.save(); g.translate(x, y + bob);
-    /* nyomhullám és gyűrűk */
-    g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = Math.max(.8, u * .012);
-    for (let k = 1; k <= 3; k++) { const q = (t * .7 + k / 3) % 1; g.globalAlpha = (1 - q) * .8; g.beginPath(); g.moveTo(-dir * u * (.42 + q * .9), u * (.02 + q * .08)); g.quadraticCurveTo(-dir * u * (.2 + q * .4), u * .015, dir * u * .2, u * .005); g.stroke(); }
-    g.globalAlpha = 1;
-    /* tükörkép a vízen (hullámzó, halvány) */
-    g.save(); g.scale(dir, -.55); g.globalAlpha = .2; swimBird(g, sp, u, t, eat, happy, seed); g.restore();
-    g.fillStyle = "rgba(20,50,80,.18)"; g.beginPath(); g.ellipse(0, u * .02, u * .5, u * .045, 0, 0, 7); g.fill();
-    g.save(); g.scale(dir, 1); swimBird(g, sp, u, t, eat, happy, seed); g.restore();
-    g.restore();
-  }
+  function pzFit(g, s, maxW, px, weight) { g.font = `${weight || 900} ${px}px Manrope, Arial, sans-serif`; while (px > 10 && g.measureText(s).width > maxW) { px -= 1; g.font = `${weight || 900} ${px}px Manrope, Arial, sans-serif`; } return px; }
+  function pzWrap(g, s, maxW) { const w = s.split(" "), out = []; let c = ""; w.forEach((x) => { const t = c ? c + " " + x : x; if (g.measureText(t).width > maxW && c) { out.push(c); c = x; } else c = t; }); if (c) out.push(c); return out; }
+  function pzSnd(k) { try {
+    if (k === "throw") fxBurst(900, .18, .025, "bandpass", 3);
+    else if (k === "splash") sndSplash && sndSplash(.35);
+    else if (k === "eat") { fxTone(1300, 900, .14, .025, "sine"); setTimeout(() => fxTone(1200, 850, .12, .02, "sine"), 140); }
+    else if (k === "hit") { fxTone(880, 1320, .16, .03, "sine"); setTimeout(() => fxTone(1175, 1568, .22, .025, "sine"), 120); }
+    else if (k === "new") { [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => fxTone(f, f * 1.01, .2, .025, "sine"), i * 110)); }
+    else if (k === "gull") { fxTone(2300, 1900, .08, .018, "sine"); setTimeout(() => fxTone(2200, 1700, .12, .018, "sine"), 110); }
+    else if (k === "shoo") fxTone(420, 300, .09, .035, "triangle");
+    else if (k === "btn") fxTone(1500, 1400, .05, .025, "square");
+    else if (k === "end") fxTone(300, 240, .28, .035, "triangle");
+  } catch (e) {} }
+
   function gameDuck() {
-    let C = null;
-    const LV = (n) => ({ time: 60, pizzas: 16 + Math.min(6, n), target: 90 + (n - 1) * 70, speed: 1 + (n - 1) * .22, fly: n >= 2, swim: 5 + Math.min(3, n) });
-    const S = { lv: 1, birds: [], flyers: [], pz: [], fl: [], fx: [], score: 0, fed: 0, combo: 0, best: 0, cool: 0, st: "intro", left: 60, pizzas: 16, msg: "" };
-    const pickSp = () => { const ks = Object.keys(BIRDS).filter((k) => !BIRDS[k].fly), tot = ks.reduce((n, k) => n + BIRDS[k].w, 0); let r = Math.random() * tot; for (const k of ks) { r -= BIRDS[k].w; if (r <= 0) return k; } return "drake"; };
-    const cfg = () => LV(S.lv);
-    function startLevel() { const c = cfg(); S.birds.forEach((b) => { b.v = BIRDS[b.sp].sp * gmRnd(.75, 1.25) * c.speed; b.st = "swim"; b.seek = null; }); Object.assign(S, { flyers: [], pz: [], fl: [], fx: [], score: 0, fed: 0, combo: 0, st: "play", left: c.time, pizzas: c.pizzas, msg: `${S.lv}. szint – gyűjts ${c.target} pontot ${c.time} mp alatt!` }); setTimeout(() => { if (S.msg.startsWith(S.lv + ".")) S.msg = ""; }, 2600); }
-    function spawn(first) {
-      const sp = pickSp(), B = BIRDS[sp], Z = gmRnd(sp === "swan" ? 12 : BIRD_ZMIN, sp === "swan" ? 19 : 17), dir = Math.random() < .5 ? -1 : 1, hv = viewHalf(C, Z);
-      return { sp, Z, dir, X: first ? gmRnd(-hv * .85, hv * .85) : -dir * (hv + B.L * BSC + 1.5), v: B.sp * gmRnd(.75, 1.25) * cfg().speed, st: "swim", et: 0, dive: 0, nextDive: gmRnd(4, 9), seek: null, seed: Math.random() * 100, turn: gmRnd(6, 14) };
+    const D = pzLoad();
+    ["nyitokep", "logo", "pizza", "pz_repulo", "pz_uszo", "pz_harapott", "pz_morzsa", "fx_sziv", "fx_szivek", "fx_csillag", "fx_csobbanas", "fx_gyuru", "fx_toll", "fx_serleg",
+      "ui_gomb_nagy", "ui_gomb_kerek", "ui_tabla", "ui_pont_tabla", "ui_ido_tabla", "ui_ik_szunet", "ui_ik_play", "ui_ik_ujra", "ui_ik_vissza", "ui_ik_x", "ui_erem_arany", "ui_erem_ezust", "ui_erem_bronz",
+      "kartya_elo", "kartya_hat", "repsiraly1", "repsiraly2", "repsiraly3", "repsiraly4", "oklevel"].forEach(pzImg);
+    PZ_BIRDS.forEach((b) => { if (b.id === "kiskacsa") [1, 2, 3].forEach((i) => { pzImg("kiskacsa" + i + "_usz"); pzImg("kiskacsa" + i + "_eszik"); }); else { pzImg(b.id + "_usz"); pzImg(b.id + "_eszik"); } });
+    const S = {
+      scr: "menu",            /* menu | play | lvl (szint vége) | over | rec | album | card */
+      t: 0, lv: 1, score: 0, total: 0, time: 60, left: 30, streak: 0, best: 0,
+      birds: [], pz: [], fx: [], gulls: [], msgs: [], btns: [], card: null, newCard: null, pause: false,
+      ok: false, rank: -1, cert: false, from: "menu"
+    };
+    if (/[?&]pzteszt=1/.test(location.search)) window.__pz = { S, D: () => D, start: (W, H) => startLevel(W, H), end: () => endLevel() };   /* fejlesztői próba */
+    const LV = (n) => ({ time: 60, pizzas: 26 + Math.min(10, n * 2), goal: 120 + (n - 1) * 90, gull: n >= 2 ? Math.min(.75, .3 + (n - 2) * .12) : 0, speed: 1 + (n - 1) * .1, count: Math.min(11, 6 + n) });
+    const cam = (W, H) => camOf(W, H);
+    function hasCard(id) { return !!D.album[id]; }
+    function spriteOf(b, eat) { return b.id === "kiskacsa" ? "kiskacsa" + b.v + (eat ? "_eszik" : "_usz") : b.id + (eat ? "_eszik" : "_usz"); }
+    function spawn(sp, first, C) {
+      const hv = viewHalf(C, 20), b = { id: sp.id, sp, Z: sp.wade ? gmRnd(PZ_ZMIN + 1, 14) : PZ_ZMIN + 1 + Math.pow(Math.random(), 1.4) * (PZ_ZMAX - PZ_ZMIN - 1), dir: Math.random() < .5 ? -1 : 1, eat: 0, happy: 0, ph: Math.random() * 7, tgt: null, v: 1 + Math.floor(Math.random() * 3), bob: Math.random() * 7 };
+      if (sp.wade) { b.X = (Math.random() < .5 ? -1 : 1) * gmRnd(viewHalf(C, b.Z) * .62, viewHalf(C, b.Z) * .86); b.dir = b.X > 0 ? 1 : -1; b.vx = 0; b.walk = gmRnd(4, 9); }
+      else { b.X = first ? gmRnd(-hv * .8, hv * .8) : -b.dir * (viewHalf(C, b.Z) + sp.L * PZ_SC + 1); b.vx = b.dir * sp.sp * gmRnd(.8, 1.2) * LV(S.lv).speed; }
+      return b;
     }
-    function spawnFly() {
-      const sp = Math.random() < .6 ? "fgull" : "tern", B = BIRDS[sp], Z = gmRnd(13, 24), dir = Math.random() < .5 ? -1 : 1, hv = viewHalf(C, Z);
-      return { sp, Z, Y: gmRnd(2.2, 4.2), dir, X: -dir * (hv + 2), v: B.sp * gmRnd(.85, 1.15) * (1 + (S.lv - 2) * .1), ph: Math.random() * 6, caught: 0 };
+    function family(C) {   /* tojó + 3 kiskacsa egymás mögött */
+      const hen = spawn(PZ_BY.tojo, true, C); hen.fam = []; S.birds.push(hen);
+      for (let i = 0; i < 3; i++) { const k = spawn(PZ_BY.kiskacsa, true, C); k.v = i + 1; k.mom = hen; k.k = i; k.Z = hen.Z + .05 * i; k.X = hen.X - hen.dir * (.75 + i * .45); k.dir = hen.dir; S.birds.push(k); }
     }
-    function quack(sp) {
-      if (sp === "swan") fxTone(300, 240, .28, .035, "triangle");
-      else if (sp === "gull" || sp === "fgull") { fxTone(1300, 900, .14, .025, "sine"); setTimeout(() => fxTone(1200, 850, .12, .02, "sine"), 160); }
-      else if (sp === "tern") { fxTone(2200, 1800, .1, .02, "sine"); setTimeout(() => fxTone(2300, 1900, .08, .018, "sine"), 120); }
-      else if (sp === "coot") fxTone(1500, 1400, .05, .025, "square");
-      else if (sp === "grebe") fxBurst(900, .18, .025, "bandpass", 3);
-      else { fxTone(420, 300, .09, .035, "triangle"); setTimeout(() => fxTone(400, 290, .09, .03, "triangle"), 130); }
+    function pickSpecies() {
+      const pool = PZ_BIRDS.filter((b) => b.lv <= S.lv && b.id !== "kiskacsa" && b.id !== "tojo");
+      /* a még be nem gyűjtött fajok kicsit gyakrabban jönnek, hogy legyen esély rájuk */
+      const w = pool.map((b) => (hasCard(b.id) ? 1 : 1.8) * (b.wade ? .45 : 1) * (b.id === "gacser" ? 1.4 : 1));
+      let r = Math.random() * w.reduce((a, c) => a + c, 0); for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) return pool[i]; } return pool[0];
     }
-    function score(X, Y, Z, base, name, kind) {
-      S.combo++; const mult = Math.min(4, 1 + Math.floor((S.combo - 1) / 3)), pts = base * mult;
-      S.score += pts; S.fed++;
-      S.fx.push({ X, Y, Z, t: 0, txt: "+" + pts + (mult > 1 ? ` ×${mult}` : ""), sub: name + (kind ? " – " + kind : " – nyamm!") });
-      for (let k = 0; k < 6; k++) S.fx.push({ X: X + gmRnd(-.3, .3), Y, Z, t: -k * .1, heart: 1, dx: gmRnd(-.3, .3) });
+    function startLevel(W, H) {
+      const C = cam(W, H), L = LV(S.lv); S.scr = "play"; S.time = L.time; S.left = L.pizzas; S.score = 0; S.streak = 0; S.birds = []; S.pz = []; S.gulls = []; S.fx = []; S.msgs = []; S.pause = false;
+      family(C);
+      const waders = S.birds.length; let n = 0;
+      while (S.birds.length - waders < L.count && n++ < 40) { const sp = pickSpecies(); if (sp.wade && S.birds.filter((b) => b.sp.wade).length >= 2) continue; S.birds.push(spawn(sp, true, C)); }
+      say(`${S.lv}. szint – gyűjts ${L.goal} pontot!`, 2.6, "#ffd978");
     }
-    function feed(b, half) {
-      const B = BIRDS[b.sp]; b.st = "eat"; b.et = 0; if (half) S.combo = 0;
-      score(b.X, .6, b.Z, half ? Math.ceil(B.pts / 2) : B.pts, B.n, half ? "kihalászta" : "");
-      setTimeout(() => quack(b.sp), 150); setTimeout(() => fxTone(1175, 1568, .22, .025, "sine"), 500);
+    function newGame(W, H) { S.lv = 1; S.total = 0; S.rank = -1; S.cert = false; startLevel(W, H); }
+    function say(s, dur, col) { S.msgs.push({ s, t: dur || 1.6, d: dur || 1.6, col: col || "#fff" }); if (S.msgs.length > 3) S.msgs.shift(); }
+    function fxAt(n, X, Z, y0, life, size) { S.fx.push({ n, X, Z, y0: y0 || 0, t: 0, life: life || 1, size: size || 1 }); }
+    function score(b, full) {
+      const L = PZ_BY[b.id];
+      if (full) S.streak++; else S.streak = 0;
+      const mul = full ? Math.min(4, 1 + Math.floor((S.streak - 1) / 3)) : 1, p = (full ? L.pts : Math.ceil(L.pts / 2)) * mul;
+      S.score += p; S.total += p;
+      S.fx.push({ n: "pts", X: b.X, Z: b.Z, t: 0, life: 1.3, s: "+" + p + (mul > 1 ? "  ×" + mul : ""), col: full ? "#ffe066" : "#fff" });
+      fxAt(full ? "fx_szivek" : "fx_sziv", b.X, b.Z, .6, 1.4, full ? 1 : .7);
+      pzSnd(full ? "hit" : "eat");
+      if (!hasCard(b.id)) { D.album[b.id] = Date.now(); pzStore(D); S.newCard = { id: b.id, t: 0 }; pzSnd("new"); }
     }
-    const endCheck = () => { if (S.st !== "play") return; const c = cfg(); if (S.score >= c.target) { S.st = "win"; S.best = Math.max(S.best, S.lv); gmSnd.win(); } else if (S.left <= 0 || (S.pizzas <= 0 && !S.pz.length && !S.fl.length && !S.birds.some((b) => b.seek))) { S.st = "lose"; fxTone(400, 260, .4, .03, "triangle"); } };
-    let L = {};
+    function throwAt(X, Z, tx, ty) {
+      if (S.left <= 0) { say("Elfogyott a pizza ebben a szintben!", 1.6); return; }
+      /* ha a koppintás egy madár képére esett, a pizza őt célozza (gyerekeknek így egyértelmű) */
+      let tb = null, tz = 1e9;
+      S.birds.forEach((b) => { if (b.sx == null || b.eat > 0 || b.gone) return; const hw = b.sw * .5 * 1.12, hh = b.sh * .5 * 1.2;
+        if (Math.abs(tx - b.sx) < hw && Math.abs(ty - b.sy) < hh && b.Z < tz) { tz = b.Z; tb = b; } });
+      S.left--; pzSnd("throw");
+      if (tb) { X = tb.X; Z = tb.Z; }
+      const fl = .42 + Math.min(.45, (Z - 4) / 45);
+      S.pz.push({ X, Z, tb, sx: gmRnd(-.4, .4), t: 0, fl, st: "fly", life: 0, rot: Math.random() * 6, claim: null, gull: null });
+    }
+    function land(p, C) {
+      p.st = "float"; p.life = 0; pzSnd("splash"); fxAt("fx_csobbanas", p.X, p.Z, 0, .6, 1); fxAt("fx_gyuru", p.X, p.Z, 0, 1.4, 1);
+      /* telitalálat: a madár képének területe (a nagyítással együtt) */
+      if (p.tb && !p.tb.gone && p.tb.eat <= 0) { const b = p.tb; p.st = "gone"; b.eat = 1.4; b.happy = 1.4; b.tgt = null; score(b, true); return; }
+      let hit = null, hd = 1e9;
+      S.birds.forEach((b) => { if (b.eat > 0 || b.gone) return; const L = b.sp.L * PZ_SC, dx = Math.abs(p.X - b.X), dz = Math.abs(p.Z - b.Z);
+        if (dx < L * .55 && dz < Math.max(1.1, L * .5)) { const d = dx + dz; if (d < hd) { hd = d; hit = b; } } });
+      if (hit) { p.st = "gone"; hit.eat = 1.4; hit.happy = 1.4; hit.tgt = null; score(hit, true); return; }
+      S.streak = 0;
+      /* mellédobás: a legközelebbi úszó madár odaúszik érte */
+      let nb = null, nd = 1e9;
+      S.birds.forEach((b) => { if (b.sp.wade || b.eat > 0 || b.tgt || b.gone || b.mom) return; const d = Math.hypot(p.X - b.X, (p.Z - b.Z) * 1.4); if (d < 9 && d < nd) { nd = d; nb = b; } });
+      if (nb) { nb.tgt = p; p.claim = nb; }
+      /* gázló: ha a pizza a csőre ügyébe esik, lecsap rá */
+      S.birds.forEach((b) => { if (!b.sp.wade || b.eat > 0 || p.st !== "float") return; if (Math.abs(p.X - (b.X - b.dir * b.sp.L * PZ_SC * .45)) < 1.6 && Math.abs(p.Z - b.Z) < 1.6) { p.st = "gone"; b.eat = 1.3; b.happy = 1.3; score(b, false); } });
+      if (p.st !== "float") return;
+      /* tolvaj sirály (2. szinttől): ha senki nem viszi el elég gyorsan */
+      const eta = nb ? nd / (nb.sp.sp * 2.2) : 99;
+      if (Math.random() < LV(S.lv).gull && eta > 1.4 && !S.gulls.some((q) => q.p === p)) {
+        const dir = p.X > 0 ? -1 : 1, hv = viewHalf(C, p.Z);
+        S.gulls.push({ p, dir, X: -dir * (hv + 3), Y: 4.5, Z: p.Z, t: 0, st: "in", spd: gmRnd(7, 9) });
+        p.gull = true; pzSnd("gull");
+      }
+    }
+    function saveRecord() {
+      const e = { n: D.name || "Játékos", s: S.total, lv: S.lv, d: Date.now() };
+      D.rec.push(e); D.rec.sort((a, b) => b.s - a.s || a.d - b.d); D.rec = D.rec.slice(0, 50); pzStore(D);
+      S.rank = D.rec.slice(0, 10).indexOf(e);
+    }
+    function askName(cb) {   /* kis beviteli mező a játék fölött (gyerekeknek is egyszerű) */
+      if (document.querySelector(".pz-name")) return;
+      const host = document.body, box = document.createElement("div");
+      box.className = "pz-name"; box.style.cssText = "position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(4,20,40,.55)";
+      box.innerHTML = `<form style="background:#0d2a52;border:3px solid #d8a93b;border-radius:22px;padding:22px 20px;width:min(92vw,380px);box-shadow:0 12px 40px rgba(0,0,0,.5);text-align:center;font-family:Manrope,Arial,sans-serif">
+        <div style="color:#ffd978;font-weight:900;font-size:22px;margin-bottom:6px">Új rekord!</div>
+        <div style="color:#fff;font-weight:700;font-size:16px;margin-bottom:14px">Írd be a neved a rekordlistához:</div>
+        <input maxlength="16" autocomplete="off" style="background:#fffaf0;color:#0d2a52;width:100%;box-sizing:border-box;font-size:22px;font-weight:800;padding:12px 14px;border-radius:14px;border:2px solid #d8a93b;text-align:center">
+        <button style="margin-top:16px;width:100%;font-size:21px;font-weight:900;padding:13px;border-radius:999px;border:3px solid #d8a93b;background:#123a73;color:#fff">Mentés</button></form>`;
+      host.appendChild(box); const inp = box.querySelector("input"); inp.value = D.name || ""; setTimeout(() => { try { inp.focus(); } catch (e) {} }, 50);
+      ["pointerdown", "keydown", "keyup", "touchstart"].forEach((n) => box.addEventListener(n, (e) => e.stopPropagation()));
+      box.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); const v = inp.value.trim().slice(0, 16); D.name = v || "Játékos"; pzStore(D); box.remove(); cb(); });
+    }
+    function certificate() {   /* aranyérmes oklevél PNG-ben */
+      const bg = pzImg("oklevel"); if (!bg) return;
+      const c = document.createElement("canvas"); c.width = bg.naturalWidth; c.height = bg.naturalHeight; const g = c.getContext("2d"), W = c.width, H = c.height;
+      g.drawImage(bg, 0, 0); g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillStyle = "#123a73"; g.font = "800 46px Georgia, 'Times New Roman', serif"; g.fillText("Zephyr Apartmanház · Zamárdi, Balaton", W / 2, H * .2);
+      g.fillStyle = "#a87412"; g.font = "900 104px Georgia, 'Times New Roman', serif"; g.fillText("Madárbarát oklevél", W / 2, H * .33);
+      g.fillStyle = "#0d2a52"; g.font = "italic 700 88px Georgia, 'Times New Roman', serif"; g.fillText(D.name || "Játékos", W / 2, H * .48);
+      g.strokeStyle = "#c9a24a"; g.lineWidth = 3; g.beginPath(); g.moveTo(W * .3, H * .54); g.lineTo(W * .7, H * .54); g.stroke();
+      g.fillStyle = "#23344f"; g.font = "600 40px Georgia, 'Times New Roman', serif";
+      g.fillText("a „Pizza a kacsáknak” játékban aranyérmet szerzett:", W / 2, H * .61);
+      g.font = "800 44px Georgia, 'Times New Roman', serif"; g.fillText(`${S.total} pont · ${S.lv}. szint · ${Object.keys(D.album).length} / ${PZ_BIRDS.length} madár a gyűjteményében`, W / 2, H * .68);
+      g.font = "600 34px Georgia, 'Times New Roman', serif"; g.fillText(new Date().toLocaleDateString("hu-HU"), W / 2, H * .76);
+      const m = pzImg("ui_erem_arany"); if (m) g.drawImage(m, W * .5 - 70, H * .79, 140, 140 * m.naturalHeight / m.naturalWidth);
+      c.toBlob((b) => { if (!b) return; const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "Madarbarat-oklevel.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, "image/png");
+    }
+    function endLevel() {
+      const L = LV(S.lv); S.pz.forEach((p) => { p.st = "gone"; }); S.gulls = [];
+      if (S.score >= L.goal) { S.scr = "lvl"; pzSnd("new"); }
+      else { S.scr = "over"; pzSnd("end"); saveRecord(); if (S.rank >= 0 && S.rank < 10) askName(() => { const e = D.rec[S.rank]; if (e) { e.n = D.name; pzStore(D); } }); }
+    }
+    /* gombok: minden rajzolásnál újra felvesszük, a koppintás ezek közül keres */
+    function btn(x, y, w, h, id) { S.btns.push({ x, y, w, h, id }); }
+    function bigBtn(g, cx, cy, w, label, id, gold) {
+      const im = pzImg("ui_gomb_nagy"), h = im ? w * im.naturalHeight / im.naturalWidth : w * .3;
+      if (im) g.drawImage(im, cx - w / 2, cy - h / 2, w, h); else { g.fillStyle = "#123a73"; pzRound(g, cx - w / 2, cy - h / 2, w, h, h / 2); g.fill(); }
+      const px = pzFit(g, label, w * .74, Math.round(h * .4));
+      pzText(g, label, cx, cy + 1, px, gold ? "#ffd978" : "#fff8e6", "center", 900, "rgba(0,0,0,.35)");
+      btn(cx - w / 2, cy - h / 2, w, h, id); return h;
+    }
+    function iconBtn(g, cx, cy, d, icon, id, inner) {
+      const im = pzImg(icon); if (im) g.drawImage(im, cx - d / 2, cy - d / 2, d, d);
+      if (inner) { const k = pzImg("ui_gomb_kerek"); if (!im && k) g.drawImage(k, cx - d / 2, cy - d / 2, d, d); pzDraw(g, inner, cx, cy, d * .52, false, 1, "c"); }
+      btn(cx - d / 2, cy - d / 2, d, d, id);
+    }
+    function cover(g, im, W, H, fy) {   /* a kép kitölti a vásznat (levágással) */
+      const s = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s;
+      g.drawImage(im, (W - w) / 2, (H - h) * (fy == null ? .5 : fy), w, h);
+    }
+    function dim(g, W, H, a) { g.fillStyle = `rgba(4,18,38,${a})`; g.fillRect(0, 0, W, H); }
+
+    /* ---------- képernyők ---------- */
+    function drawMenu(g, W, H, t) {
+      const bg = pzImg("nyitokep");
+      if (bg) cover(g, bg, W, H, .55); else panoBg(g, W, H, t);
+      const grd = g.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, "rgba(255,255,255,0)"); grd.addColorStop(.62, "rgba(4,18,38,0)"); grd.addColorStop(1, "rgba(4,18,38,.55)"); g.fillStyle = grd; g.fillRect(0, 0, W, H);
+      const top = GM_TOP + 4, lw = W > H ? Math.min(W * .4, 560) : Math.min(W * .9, 620), lim = pzImg("logo");
+      let ly = top;
+      if (lim) { const lh = lw * lim.naturalHeight / lim.naturalWidth, bob = Math.sin(t * 1.6) * 4; g.drawImage(lim, W / 2 - lw / 2, ly + bob, lw, lh); ly += lh; }
+      const bw = Math.min(W * .78, 430), by = H - Math.min(250, H * .3);
+      const bh = bigBtn(g, W / 2, by, bw, "Játék indítása", "play", true);
+      const d = Math.min(86, W * .2), ry = by + bh / 2 + d / 2 + 14;
+      iconBtn(g, W / 2 - d * .85, ry, d, null, "rec", "fx_serleg");
+      iconBtn(g, W / 2 + d * .85, ry, d, null, "album", "kartya_hat");
+      pzText(g, "Rekordok", W / 2 - d * .85, ry + d / 2 + 14, 15, "#fff", "center", 900, "rgba(0,0,0,.55)");
+      pzText(g, "Madaraim", W / 2 + d * .85, ry + d / 2 + 14, 15, "#fff", "center", 900, "rgba(0,0,0,.55)");
+      const best = D.rec.length ? D.rec[0].s : 0, nAlb = Object.keys(D.album).length;
+      if (best || nAlb) pzText(g, (best ? `Legjobb: ${best} pont` : "") + (best && nAlb ? "   ·   " : "") + (nAlb ? `${nAlb} / ${PZ_BIRDS.length} madár` : ""), W / 2, by - bh / 2 - 22, 16, "#fff", "center", 800, "rgba(0,0,0,.6)");
+    }
+    function bird2screen(C, b) { return proj(C, b.X, 0, b.Z); }
+    function drawBird(g, C, b, t) {
+      const p = bird2screen(C, b); if (!p) return;
+      const w = b.sp.L * PZ_SC * p.s * (b.sp.wade ? 1.6 : 1.45), eat = b.eat > 0, bob = b.sp.wade ? 0 : Math.sin(t * 2 + b.bob) * Math.max(.6, w * .012);
+      const flip = b.dir > 0;   /* a képek balra néznek */
+      if (!b.sp.wade) {   /* finom vízgyűrű és tükörkép-sáv a vízvonalon */
+        g.save(); g.globalAlpha = .28; g.fillStyle = "#e8f4ff"; g.beginPath(); g.ellipse(p.x, p.y + 1, w * .46, Math.max(1.5, w * .045), 0, 0, 7); g.fill(); g.restore();
+      } else { g.save(); g.globalAlpha = .35; g.strokeStyle = "#e8f4ff"; g.lineWidth = Math.max(1, w * .01); g.beginPath(); g.ellipse(p.x + (flip ? 1 : -1) * w * .02, p.y, w * .22, Math.max(1.5, w * .03), 0, 0, 7); g.stroke(); g.restore(); }
+      const h = pzDraw(g, spriteOf(b, eat), p.x, p.y + bob, w, flip);
+      /* tükörkép a vízen (halvány, összenyomott) */
+      const im = pzImg(spriteOf(b, eat));
+      if (im && w > 26) { g.save(); g.globalAlpha = .16; g.translate(p.x, p.y + bob); g.scale(flip ? -1 : 1, -.42); g.drawImage(im, -w / 2, -h, w, h); g.restore(); }
+      b.sx = p.x; b.sy = p.y - h * .5; b.sw = w; b.sh = h;
+    }
+    function drawPizzas(g, C, t) {
+      S.pz.forEach((p) => {
+        if (p.st === "fly") {
+          const k = Math.min(1, p.t / p.fl), X = p.sx + (p.X - p.sx) * k, Z = 2.2 + (p.Z - 2.2) * k, Y = 1.4 + Math.sin(k * Math.PI) * (1.2 + p.Z * .09) - 1.4 * k;
+          const q = proj(C, X, Y, Z); if (!q) return; const d = Math.max(16, .34 * PZ_SC * q.s);
+          g.save(); g.translate(q.x, q.y); g.rotate(p.rot + p.t * 9); pzDraw(g, "pz_repulo", 0, 0, d, false, 1, "c"); g.restore();
+        } else if (p.st === "float") {
+          const q = proj(C, p.X, 0, p.Z); if (!q) return; const d = Math.max(12, .34 * PZ_SC * q.s), bob = Math.sin(t * 3 + p.rot) * 1.2;
+          pzDraw(g, "pz_uszo", q.x, q.y + d * .12 + bob, d, false, Math.min(1, 3.2 - p.life));
+        }
+      });
+    }
+    function drawGulls(g, C, t) {
+      S.gulls.forEach((q) => {
+        const p = proj(C, q.X, q.Y, q.Z); if (!p) return; const w = Math.max(30, .42 * PZ_SC * 1.9 * p.s);
+        const fr = q.st === "dive" ? 4 : q.st === "out" ? 1 + Math.floor((t * 9) % 3) : 1 + Math.floor((t * 8) % 3);
+        pzDraw(g, "repsiraly" + fr, p.x, p.y, w, q.dir > 0, 1, "c");
+        if (q.carry) pzDraw(g, "pz_szelet", p.x - (q.dir > 0 ? -1 : 1) * w * .35, p.y + w * .12, w * .22, false, 1, "c");
+        q.sx = p.x; q.sy = p.y; q.sw = w;
+      });
+    }
+    function drawFx(g, C) {
+      S.fx.forEach((f) => {
+        const p = proj(C, f.X, 0, f.Z); if (!p) return; const k = f.t / f.life, a = Math.max(0, 1 - k);
+        if (f.n === "pts") { pzText(g, f.s, p.x, p.y - 40 - k * 50, Math.max(18, Math.min(30, p.s * .9)), f.col, "center", 900, "rgba(0,0,0,.6)"); return; }
+        const base = Math.max(22, .6 * PZ_SC * p.s) * f.size;
+        if (f.n === "fx_gyuru") pzDraw(g, f.n, p.x, p.y, base * (1 + k * 1.6), false, a * .8, "c");
+        else if (f.n === "fx_csobbanas") pzDraw(g, f.n, p.x, p.y + 2, base * (.6 + k * .7), false, a);
+        else pzDraw(g, f.n, p.x, p.y - base * (.9 + k * 1.2), base * .8, false, a, "c");
+      });
+    }
+    function hud(g, W, H) {
+      const top = GM_TOP + 2, pw = Math.min(W * .44, 220), im = pzImg("ui_pont_tabla"), ph = im ? pw * im.naturalHeight / im.naturalWidth : 50;
+      if (im) g.drawImage(im, 10, top, pw, ph);
+      pzText(g, String(S.score), 10 + pw * .62, top + ph / 2 + 1, Math.round(ph * .42), "#fff8e6", "center", 900);
+      const it = pzImg("ui_ido_tabla"); if (it) g.drawImage(it, W - 10 - pw, top, pw, ph);
+      const sec = Math.max(0, Math.ceil(S.time));
+      pzText(g, `0:${String(sec).padStart(2, "0")}`, W - 10 - pw * .38, top + ph / 2 + 1, Math.round(ph * .42), sec <= 10 ? "#ffb4a8" : "#fff8e6", "center", 900);
+      const L = LV(S.lv), y2 = top + ph + 16;
+      pzText(g, `${S.lv}. szint · cél: ${L.goal}`, 14, y2, 15, "#fff", "left", 900, "rgba(0,0,0,.6)");
+      /* pizzakészlet */
+      const pi = pzImg("pizza"), r = 13; if (pi) g.drawImage(pi, W - 14 - r * 2 - 46, y2 - r, r * 2, r * 2);
+      pzText(g, "× " + S.left, W - 14, y2, 17, S.left <= 5 ? "#ffb4a8" : "#fff", "right", 900, "rgba(0,0,0,.6)");
+      /* pontcél csík */
+      const bw = Math.min(W - 28, 340), bx = W / 2 - bw / 2, byy = y2 + 16, k = Math.min(1, S.score / L.goal);
+      g.fillStyle = "rgba(7,29,56,.55)"; pzRound(g, bx, byy, bw, 9, 5); g.fill();
+      g.fillStyle = k >= 1 ? "#7be07b" : "#f2b233"; pzRound(g, bx, byy, Math.max(9, bw * k), 9, 5); g.fill();
+      const mul = Math.min(4, 1 + Math.floor((S.streak - 1) / 3));
+      if (S.streak >= 3) pzText(g, `Sorozat: ${S.streak}  ×${mul}`, W / 2, byy + 26, 16, "#ffe066", "center", 900, "rgba(0,0,0,.6)");
+      /* szünet gomb lent jobbra (nem takarja a vizet) */
+      const d = Math.min(58, W * .13); iconBtn(g, W - 14 - d / 2, H - 14 - d / 2, d, S.pause ? "ui_ik_play" : "ui_ik_szunet", "pause");
+      iconBtn(g, 14 + d / 2, H - 14 - d / 2, d, "ui_ik_vissza", "menu");
+      /* üzenetek */
+      S.msgs.forEach((m, i) => { const a = Math.min(1, m.t / .4, (m.d - m.t + .3) / .3); g.save(); g.globalAlpha = Math.max(0, a); pzText(g, m.s, W / 2, H * .36 + i * 34, Math.min(24, W / 18), m.col, "center", 900, "rgba(4,18,38,.85)"); g.restore(); });
+    }
+    function panel(g, W, H, x, y, w, h) {
+      g.save(); g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 24; g.fillStyle = "#0d2a52"; pzRound(g, x, y, w, h, 22); g.fill(); g.restore();
+      g.lineWidth = 4; g.strokeStyle = "#d8a93b"; pzRound(g, x + 2, y + 2, w - 4, h - 4, 20); g.stroke();
+      g.lineWidth = 1.5; g.strokeStyle = "rgba(255,224,150,.45)"; pzRound(g, x + 9, y + 9, w - 18, h - 18, 15); g.stroke();
+    }
+    function drawLvl(g, W, H, over) {
+      dim(g, W, H, .5);
+      const w = Math.min(W - 30, 420), bw = Math.min(w - 60, 290), bh = bw * .313, x = W / 2 - w / 2;
+      if (!over) {
+        const h = 210 + bh + 30, y = Math.max(GM_TOP + 10, H / 2 - h / 2); panel(g, W, H, x, y, w, h);
+        pzDraw(g, "fx_csillag", W / 2, y + 60, 86, false, 1, "c");
+        pzText(g, `${S.lv}. szint teljesítve!`, W / 2, y + 124, pzFit(g, `${S.lv}. szint teljesítve!`, w - 40, 27), "#ffd978");
+        pzText(g, `${S.score} pont ebben a szintben`, W / 2, y + 160, 18, "#fff", "center", 800);
+        pzText(g, `Összesen: ${S.total} pont`, W / 2, y + 188, 18, "#fff", "center", 800);
+        bigBtn(g, W / 2, y + 210 + bh / 2 + 6, bw, `Tovább: ${S.lv + 1}. szint`, "next", true);
+        return;
+      }
+      const m = pzMedal(S.total), top10 = S.rank >= 0 && S.rank < 10, gold = m && m[1] === "arany";
+      const h = 100 + (m ? 150 : 46) + (top10 ? 32 : 0) + (gold ? bh + 12 : 0) + bh + 12 + 78, y = Math.max(GM_TOP + 6, H / 2 - h / 2);
+      panel(g, W, H, x, y, w, h);
+      pzText(g, "Vége a játéknak", W / 2, y + 40, 26, "#ffd978");
+      const l2 = `${S.total} pont · ${S.lv}. szintig jutottál`; pzText(g, l2, W / 2, y + 76, pzFit(g, l2, w - 40, 19, 800), "#fff", "center", 800);
+      let yy = y + 100;
+      if (m) { pzDraw(g, "ui_erem_" + m[1], W / 2, yy + 60, 90, false, 1, "c"); pzText(g, m[2] + "!", W / 2, yy + 126, 21, "#ffd978"); yy += 150; }
+      else { const l3 = `Bronzéremhez ${PZ_MEDAL[2][0]} pont kell – próbáld újra!`; pzText(g, l3, W / 2, yy + 20, pzFit(g, l3, w - 40, 16, 800), "#fff", "center", 800); yy += 46; }
+      if (top10) { pzText(g, `${S.rank + 1}. hely a rekordlistán!`, W / 2, yy + 8, 18, "#7be07b", "center", 900); yy += 32; }
+      if (gold) { bigBtn(g, W / 2, yy + bh / 2 + 4, bw, "Oklevél letöltése", "cert", true); yy += bh + 12; }
+      bigBtn(g, W / 2, yy + bh / 2 + 4, bw, "Új játék", "again", true); yy += bh + 12;
+      const d = 54, iy = yy + 34; iconBtn(g, W / 2 - 74, iy, d, null, "rec", "fx_serleg"); iconBtn(g, W / 2, iy, d, "ui_ik_vissza", "menu"); iconBtn(g, W / 2 + 74, iy, d, null, "album", "kartya_hat");
+    }
+    function drawRec(g, W, H, t) {
+      const bg = pzImg("nyitokep"); if (bg) cover(g, bg, W, H, .55); dim(g, W, H, .45);
+      const tb = pzImg("ui_tabla"), top = GM_TOP + 46, avail = H - top - 90;
+      let w = Math.min(W - 20, 470), h = tb ? w * tb.naturalHeight / tb.naturalWidth : avail; if (h > avail) { h = avail; w = tb ? h * tb.naturalWidth / tb.naturalHeight : w; }
+      const x = W / 2 - w / 2, y = top;
+      if (tb) g.drawImage(tb, x, y, w, h); else panel(g, W, H, x, y, w, h);
+      /* a tábla belső része (krémszínű sorok) a kép 12–88%-a */
+      const ix = x + w * .14, iw = w * .72, iy = y + h * .135, ih = h * .79, rh = ih / 10;
+      pzText(g, "Rekordlista", W / 2, GM_TOP + 22, 24, "#ffd978", "center", 900, "rgba(0,0,0,.6)");
+      const rec = D.rec.slice(0, 10), wk = pzWeek(Date.now()), wkBest = D.rec.filter((e) => pzWeek(e.d) === wk)[0];
+      if (!rec.length) pzText(g, "Még nincs eredmény – játssz egyet!", W / 2, iy + ih / 2, pzFit(g, "Még nincs eredmény – játssz egyet!", iw - 10, 17, 800), "#5a3b1a", "center", 800);
+      rec.forEach((e, i) => {
+        const cy = iy + rh * i + rh / 2, fs = Math.max(11, Math.min(17, rh * .42)), m = pzMedal(e.s);
+        pzText(g, (i + 1) + ".", ix + 6, cy, fs, "#5a3b1a", "left", 900);
+        if (m) pzDraw(g, "ui_erem_" + m[1], ix + fs * 2.6, cy, rh * .62, false, 1, "c");
+        const nm = e.n + (wkBest === e ? "  ★" : "");
+        pzText(g, nm, ix + fs * 3.6, cy, pzFit(g, nm, iw * .5, fs, 800), wkBest === e ? "#a8650c" : "#3b2a14", "left", 800);
+        pzText(g, String(e.s), ix + iw - 6, cy, fs, "#123a73", "right", 900);
+      });
+      const fy = y + h + 18;
+      if (wkBest) pzText(g, `★ A hét bajnoka: ${wkBest.n} – ${wkBest.s} pont`, W / 2, fy, pzFit(g, `★ A hét bajnoka: ${wkBest.n} – ${wkBest.s} pont`, W - 30, 16, 800), "#ffd978", "center", 800, "rgba(0,0,0,.6)");
+      pzText(g, "Bronz 300 · Ezüst 700 · Arany 1200 pont", W / 2, fy + 24, 13, "#fff", "center", 700, "rgba(0,0,0,.6)");
+      iconBtn(g, 14 + 29, H - 14 - 29, 58, "ui_ik_vissza", "back");
+    }
+    function albumLayout(W, H) {
+      const top = GM_TOP + 50, cols = W < 520 ? 4 : W < 900 ? 5 : 6, gap = 8, cw = Math.min(140, (W - 24 - gap * (cols - 1)) / cols), chh = cw * 1.42;
+      const rows = Math.ceil(PZ_BIRDS.length / cols), x0 = W / 2 - (cols * cw + (cols - 1) * gap) / 2;
+      return { top, cols, gap, cw, chh, rows, x0, contentH: rows * (chh + gap) };
+    }
+    function drawAlbum(g, W, H, t) {
+      const bg = pzImg("nyitokep"); if (bg) cover(g, bg, W, H, .55); dim(g, W, H, .6);
+      const n = Object.keys(D.album).length;
+      pzText(g, `Madaraim: ${n} / ${PZ_BIRDS.length}`, W / 2, GM_TOP + 22, 22, "#ffd978", "center", 900, "rgba(0,0,0,.6)");
+      const A = albumLayout(W, H), sc = S.albScroll || 0;
+      g.save(); g.beginPath(); g.rect(0, A.top - 4, W, H - A.top - 80); g.clip();
+      PZ_BIRDS.forEach((b, i) => {
+        const cx = A.x0 + (i % A.cols) * (A.cw + A.gap), cy = A.top + Math.floor(i / A.cols) * (A.chh + A.gap) - sc, has = hasCard(b.id);
+        const im = pzImg(has ? "kartya_elo" : "kartya_hat"); if (im) g.drawImage(im, cx, cy, A.cw, A.chh);
+        if (has) {
+          const sp = b.id === "kiskacsa" ? "kiskacsa1_usz" : b.id + "_usz", bi = pzImg(sp);
+          if (bi) { const bw = A.cw * .7, bh = bw * bi.naturalHeight / bi.naturalWidth, mh = A.chh * .36, k = Math.min(1, mh / bh); g.drawImage(bi, cx + A.cw / 2 - bw * k / 2, cy + A.chh * .1 + (mh - bh * k) / 2 + A.chh * .02, bw * k, bh * k); }
+          const fs = pzFit(g, b.n, A.cw * .74, Math.max(9, A.cw * .1), 900); pzText(g, b.n, cx + A.cw / 2, cy + A.chh * .63, fs, "#fff8e6", "center", 900);
+          pzText(g, b.pts + " pont", cx + A.cw / 2, cy + A.chh * .8, Math.max(9, A.cw * .1), "#3b2a14", "center", 900);
+        } else pzText(g, "?", cx + A.cw / 2, cy + A.chh * .82, Math.max(12, A.cw * .16), "#ffd978", "center", 900, "rgba(0,0,0,.4)");
+        btn(cx, cy, A.cw, A.chh, "card:" + b.id);
+      });
+      g.restore();
+      pzText(g, "Etess meg minden madarat, hogy mind a 17 kártyád meglegyen!", W / 2, H - 92, pzFit(g, "Etess meg minden madarat, hogy mind a 17 kártyád meglegyen!", W - 30, 14, 800), "#fff", "center", 800, "rgba(0,0,0,.6)");
+      iconBtn(g, 14 + 29, H - 14 - 29, 58, "ui_ik_vissza", "back");
+    }
+    function drawCard(g, W, H, id, k) {   /* nagy kártya: a madár képe, neve, pontja, két mondat */
+      const b = PZ_BY[id], has = hasCard(id); dim(g, W, H, .55 * k);
+      const ch = Math.min(H - GM_TOP - 40, (W - 40) * 1.42, 640), cw = ch / 1.42, x = W / 2 - cw / 2, y = GM_TOP + 14 + (H - GM_TOP - 14 - ch) / 2;
+      g.save(); const sc = .6 + .4 * k; g.translate(W / 2, y + ch / 2); g.scale(sc, sc); g.translate(-W / 2, -(y + ch / 2)); g.globalAlpha = k;
+      const im = pzImg(has ? "kartya_elo" : "kartya_hat"); if (im) g.drawImage(im, x, y, cw, ch);
+      if (has) {
+        const sp = id === "kiskacsa" ? "kiskacsa1_usz" : id + "_usz", bi = pzImg(sp);
+        if (bi) { const mw = cw * .7, mh = ch * .38, s2 = Math.min(mw / bi.naturalWidth, mh / bi.naturalHeight); g.drawImage(bi, W / 2 - bi.naturalWidth * s2 / 2, y + ch * .1 + (mh - bi.naturalHeight * s2) / 2 + ch * .03, bi.naturalWidth * s2, bi.naturalHeight * s2); }
+        pzText(g, b.n, W / 2, y + ch * .628, pzFit(g, b.n, cw * .7, Math.round(cw * .085)), "#fff8e6", "center", 900);
+        let fs = Math.round(cw * .05), lines; for (;;) { g.font = `700 ${fs}px Manrope, Arial, sans-serif`; lines = pzWrap(g, b.d, cw * .72); if (lines.length * fs * 1.22 <= ch * .17 || fs <= 10) break; fs--; }
+        const lh = fs * 1.22, y0 = y + ch * .7 + (ch * .17 - lines.length * lh) / 2 + lh / 2;
+        lines.forEach((l, i) => pzText(g, l, W / 2, y0 + i * lh, fs, "#3b2a14", "center", 700));
+        pzText(g, `${b.pts} pont · ${b.wade ? "gázló" : "úszó"} madár`, W / 2, y + ch * .9, Math.round(cw * .043), "#a8650c", "center", 900);
+      } else pzText(g, "Még nem etetted meg", W / 2, y + ch * .86, Math.round(cw * .06), "#ffd978", "center", 900);
+      g.restore();
+    }
+
     return {
       title: "Pizza a kacsáknak",
-      down(x, y) {
-        if (!C) return;
-        if (S.st !== "play") { if (L.b1 && x > L.b1.x && x < L.b1.x + L.b1.w && y > L.b1.y && y < L.b1.y + L.b1.h) { if (S.st === "win") S.lv++; startLevel(); } else if (L.b2 && x > L.b2.x && x < L.b2.x + L.b2.w && y > L.b2.y && y < L.b2.y + L.b2.h) startLevel(); else if (S.st === "intro") startLevel(); return; }
-        if (S.cool > 0 || S.pizzas <= 0) return;
-        const p = unproj(C, x, y); if (p.Z < 4) return;
-        S.pz.push({ tx: p.X, tz: p.Z, t: 0, T: .42 + p.Z * .026, h: 1 + p.Z * .1, rot: gmRnd(0, 6), X: 0, Y: 1.3, Z: 1.6 });
-        S.pizzas--; S.cool = .32; gmSnd.pop();
+      down(x, y, W, H) {
+        if (document.querySelector(".pz-name")) return;
+        const hitB = S.btns.slice().reverse().find((q) => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h);
+        if (S.card) { S.card = null; pzSnd("btn"); return; }
+        if (S.newCard && S.newCard.t > .5 && S.scr === "play") { S.newCard = null; return; }
+        if (hitB) {
+          const id = hitB.id; pzSnd("btn");
+          if (id === "play" || id === "again") newGame(W, H);
+          else if (id === "next") { S.lv++; startLevel(W, H); }
+          else if (id === "rec") { S.from = S.scr; S.scr = "rec"; }
+          else if (id === "album") { S.from = S.scr; S.scr = "album"; S.albScroll = 0; }
+          else if (id === "back") S.scr = S.from === "over" ? "over" : "menu";
+          else if (id === "menu") { if (S.scr === "play" && S.total > 0) saveRecord(); S.scr = "menu"; }
+          else if (id === "pause") S.pause = !S.pause;
+          else if (id === "cert") certificate();
+          else if (id.startsWith("card:")) { S.card = { id: id.slice(5), t: 0 }; }
+          return;
+        }
+        if (S.scr === "album") { S.drag = { y, s: S.albScroll || 0 }; return; }
+        if (S.scr !== "play" || S.pause) return;
+        const C = cam(W, H);
+        /* a tolvaj sirályt el lehet hessegetni */
+        const gl = S.gulls.find((q) => q.st !== "out" && q.sx != null && Math.hypot(x - q.sx, y - q.sy) < q.sw * .55);
+        if (gl) { gl.st = "out"; gl.p && (gl.p.gull = false); gl.p = null; S.score += 5; S.total += 5; say("Elhessegetted a sirályt! +5", 1.3, "#7be07b"); pzSnd("shoo"); fxAt("fx_toll", gl.X, gl.Z, gl.Y, 1.2, .7); return; }
+        const p = unproj(C, x, y); if (!p || p.Z < 4 || p.Z > 60) { if (S.birds.some((b) => b.sx != null && Math.abs(x - b.sx) < b.sw * .56 && Math.abs(y - b.sy) < b.sh * .6)) throwAt(0, 20, x, y); return; }
+        throwAt(p.X, p.Z, x, y);
       },
+      move(x, y) { if (S.drag && S.scr === "album") { S.albScroll = Math.max(0, S.drag.s - (y - S.drag.y)); } },
+      up() { S.drag = null; },
+      cancel() { S.drag = null; },
+      wheel(dy) { if (S.scr === "album") S.albScroll = Math.max(0, (S.albScroll || 0) + dy); },
+      key(k, dn) { if (!dn) return; if (k === " " && S.scr === "play") S.pause = !S.pause; },
       step(dt) {
-        if (!C) return;
-        const c = cfg();
-        if (S.st === "play") { S.left -= dt; S.cool -= dt; }
-        while (S.birds.length < (C.W < 600 ? Math.min(5, c.swim) : c.swim)) S.birds.push(spawn(!S.inited));
-        S.inited = true;
-        if (S.st === "play" && c.fly && S.flyers.length < 2 && Math.random() < dt * .25) S.flyers.push(spawnFly());
-        S.birds.forEach((b, i) => {
-          const B = BIRDS[b.sp];
-          if (b.st === "eat") { b.et += dt; if (b.et > 1.5) { b.st = "happy"; b.et = 0; } return; }
-          if (b.st === "happy") { b.et += dt; if (b.et > 1.3) { b.st = "swim"; b.v *= 1.15; } }
-          if (b.sp === "grebe" && b.st === "swim") { b.nextDive -= dt; if (b.nextDive <= 0 && !b.dive) { b.dive = 2 + Math.random() * 1.5; } if (b.dive) { b.dive -= dt; b.X += b.dir * dt * 1.4; if (b.dive <= 0) { b.dive = 0; b.nextDive = gmRnd(3.5, 8) / c.speed; } return; } }
-          if (b.seek && b.seek.gone) b.seek = null;
-          if (b.seek) { const dx = b.seek.X - b.X, dz = b.seek.Z - b.Z, d = Math.hypot(dx, dz); b.dir = dx >= 0 ? 1 : -1; const s2 = B.sp * 1.6; b.X += dx / (d || 1) * s2 * dt; b.Z = Math.max(BIRD_ZMIN, b.Z + dz / (d || 1) * s2 * dt);
-            if (d < Math.max(.4, B.L * BSC * .45)) { b.seek.gone = true; b.seek = null; feed(b, true); } return; }
-          b.turn -= dt; if (b.turn <= 0 && Math.abs(b.X) < viewHalf(C, b.Z) * .6) { b.dir = -b.dir; b.turn = gmRnd(7, 15); }
-          b.X += b.dir * b.v * dt; b.Z = Math.max(BIRD_ZMIN, b.Z + Math.sin(performance.now() / 2300 + i) * dt * .06);
-          if (Math.abs(b.X) > viewHalf(C, b.Z) + B.L * BSC + 2.5) S.birds[i] = spawn(false);
-        });
-        S.flyers.forEach((f) => { f.ph += dt; f.X += f.dir * f.v * dt; f.Y += Math.sin(f.ph * 1.3) * dt * .4; if (f.caught) { f.caught += dt; f.Y += dt * 2.2; } });
-        S.flyers = S.flyers.filter((f) => Math.abs(f.X) < viewHalf(C, f.Z) + 4 && f.caught < 3);
-        S.pz.forEach((p) => {
-          p.t += dt; const k = Math.min(1, p.t / p.T); p.X = p.tx * k; p.Z = 1.6 + (p.tz - 1.6) * k; p.Y = 1.3 * (1 - k) + Math.sin(k * Math.PI) * p.h;
-          /* röptében elkapó madarak */
-          S.flyers.forEach((f) => { if (!p.done && !f.caught && Math.hypot(f.X - p.X, f.Y - p.Y, (f.Z - p.Z) * .7) < .9) { p.done = true; f.caught = .01; f.dir = -f.dir; const B = BIRDS[f.sp]; score(f.X, f.Y, f.Z, B.pts, B.n, "elkapta röptében!"); setTimeout(() => quack(f.sp), 80); } });
-          if (p.t >= p.T && !p.done) {
-            p.done = true;
-            let best = null, bd = 1e9;
-            S.birds.forEach((b) => { if ((b.st !== "swim" && b.st !== "happy") || b.dive) return; const B = BIRDS[b.sp], dx = b.X - p.tx, dz = (b.Z - p.tz) * .55, d = Math.hypot(dx, dz); if (d < Math.max(.55, B.L * BSC * .5) + p.tz * .01 && d < bd) { bd = d; best = b; } });
-            if (best) feed(best, false);
-            else { S.combo = 0; gmSnd.splash(.06); S.fx.push({ X: p.tx, Y: 0, Z: p.tz, t: 0, ring: 1 });
-              if (p.tz >= BIRD_ZMIN - 1) { const f = { X: p.tx, Z: Math.max(BIRD_ZMIN, p.tz), t: 0 }; S.fl.push(f);
-                const near = S.birds.filter((b) => b.st === "swim" && !b.dive && !b.seek && Math.hypot(b.X - f.X, b.Z - f.Z) < 3.5)[0]; if (near && S.lv <= 3) near.seek = f; } }
+        dt = Math.min(dt, .05); S.t += dt;
+        if (S.card) S.card.t = Math.min(1, S.card.t + dt * 4);
+        if (S.newCard) { S.newCard.t += dt; if (S.newCard.t > 3.2) S.newCard = null; }
+        S.msgs.forEach((m) => { m.t -= dt; }); S.msgs = S.msgs.filter((m) => m.t > 0);
+        if (S.scr !== "play" || S.pause || !S.W) return;
+        const C = cam(S.W, S.H);
+        S.time -= dt; if (S.time <= 0 || (S.left <= 0 && !S.pz.some((p) => p.st !== "gone") && !S.gulls.length)) { S.time = Math.max(0, S.time); endLevel(); return; }
+        S.fx.forEach((f) => { f.t += dt; }); S.fx = S.fx.filter((f) => f.t < f.life);
+        S.pz.forEach((p) => { p.t += dt; if (p.st === "fly" && p.tb && !p.tb.gone) { p.X = p.tb.X; p.Z = p.tb.Z; } if (p.st === "fly" && p.t >= p.fl) land(p, C); else if (p.st === "float") { p.life += dt; if (p.life > 3.2) { p.st = "gone"; if (p.claim) p.claim.tgt = null; } } });
+        S.pz = S.pz.filter((p) => p.st !== "gone" || p.t < 0);
+        /* madarak */
+        const hvF = (Z) => viewHalf(C, Z);
+        S.birds.forEach((b) => {
+          if (b.eat > 0) { b.eat -= dt; b.happy -= dt; return; }
+          if (b.sp.wade) { b.walk -= dt; if (b.walk < 0) { b.walk = gmRnd(4, 10); b.X += -b.dir * gmRnd(.2, .6); } return; }
+          if (b.mom) {   /* kiskacsa: az anyja mögött */
+            const m = b.mom, tx = m.X - m.dir * (.75 + b.k * .45) * (m.sp.L * PZ_SC / 1.2), tz = m.Z + Math.sin(S.t * 1.3 + b.k) * .12;
+            b.X += (tx - b.X) * Math.min(1, dt * 2.4); b.Z += (tz - b.Z) * Math.min(1, dt * 2.4); b.dir = m.dir; if (m.gone) b.gone = true; return;
           }
+          if (b.tgt) {
+            const p = b.tgt; if (p.st !== "float") { b.tgt = null; return; }
+            const dx = p.X - b.X, dz = p.Z - b.Z, d = Math.hypot(dx, dz), v = b.sp.sp * 2.2 * LV(S.lv).speed;
+            b.dir = dx > 0 ? 1 : -1;
+            if (d < Math.max(.5, b.sp.L * .9)) { p.st = "gone"; b.tgt = null; b.eat = 1.3; b.happy = 1.3; score(b, false); S.gulls.forEach((q) => { if (q.p === p) { q.st = "out"; q.p = null; } }); }
+            else { b.X += dx / d * v * dt; b.Z += dz / d * v * dt; b.Z = Math.max(PZ_ZMIN, Math.min(PZ_ZMAX + 4, b.Z)); }
+            return;
+          }
+          b.X += b.vx * dt; b.Z += Math.sin(S.t * .3 + b.ph) * .05 * dt; b.dir = b.vx > 0 ? 1 : -1;
+          const hv = hvF(b.Z) + b.sp.L * PZ_SC + 2; if (Math.abs(b.X) > hv) b.gone = true;
         });
-        S.pz = S.pz.filter((p) => !p.done);
-        S.fl.forEach((f) => { f.t += dt; if (f.t > 5) f.gone = true; }); S.fl = S.fl.filter((f) => !f.gone);
-        S.fx.forEach((f) => (f.t += dt)); S.fx = S.fx.filter((f) => f.t < 1.8);
-        endCheck();
+        /* aki kiúszott a képből, helyette új jön */
+        const before = S.birds.length; S.birds = S.birds.filter((b) => !b.gone);
+        let need = before - S.birds.length;
+        while (need-- > 0) { if (!S.birds.some((b) => b.id === "tojo")) { family(C); need -= 3; continue; } const sp = pickSpecies(); if (sp.wade && S.birds.filter((b) => b.sp.wade).length >= 2) { S.birds.push(spawn(PZ_BY.gacser, false, C)); continue; } S.birds.push(spawn(sp, false, C)); }
+        /* tolvaj sirályok */
+        S.gulls.forEach((q) => {
+          q.t += dt;
+          if (q.st === "in") { const p = q.p; if (!p || p.st !== "float") { q.st = "out"; q.p = null; return; } const dx = p.X - q.X; q.dir = dx > 0 ? 1 : -1; q.X += q.dir * q.spd * dt; if (Math.abs(dx) < 3.2) q.st = "dive"; }
+          else if (q.st === "dive") { const p = q.p; if (!p || p.st !== "float") { q.st = "out"; q.p = null; return; } q.X += (p.X - q.X) * Math.min(1, dt * 5); q.Y -= dt * 9; if (q.Y <= .35) { p.st = "gone"; if (p.claim) p.claim.tgt = null; q.carry = true; q.st = "out"; q.p = null; S.streak = 0; say("Elvitte a sirály!", 1.3, "#ffb4a8"); pzSnd("gull"); fxAt("fx_csobbanas", p.X, p.Z, 0, .5, .7); } }
+          else { q.X += q.dir * q.spd * dt; q.Y += dt * 3.2; }
+        });
+        S.gulls = S.gulls.filter((q) => q.st !== "out" || (Math.abs(q.X) < viewHalf(C, q.Z) + 6 && q.Y < 14));
       },
       draw(g, W, H, t) {
-        panoBg(g, W, H, t); C = camOf(W, H);
-        const items = [];
-        S.birds.forEach((b) => items.push({ z: b.Z, d() { const p = proj(C, b.X, 0, b.Z); if (!p) return;
-          if (b.dive) { g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 1.2; g.beginPath(); g.ellipse(p.x, p.y, .45 * p.s, .09 * p.s, 0, 0, 7); g.stroke(); return; }
-          birdOnWater(g, b.sp, p.x, p.y, p.s, b.dir, t, b.st === "eat" ? b.et / 1.5 : 0, b.st === "happy", b.seed); } }));
-        S.fl.forEach((f) => items.push({ z: f.Z + .01, d() { const p = proj(C, f.X, 0, f.Z); if (!p) return; g.globalAlpha = Math.min(1, (5 - f.t) / 1.2); pizzaDraw(g, p.x, p.y + Math.sin(t * 3 + f.X) * .03 * p.s, .28 * p.s, .3, f.t * .3); g.globalAlpha = 1; } }));
-        S.flyers.forEach((f) => items.push({ z: f.Z - .5, d() { const p = proj(C, f.X, f.Y, f.Z), sh = proj(C, f.X, 0, f.Z); if (!p) return;
-          if (sh) { g.fillStyle = "rgba(10,40,70,.12)"; g.beginPath(); g.ellipse(sh.x, sh.y, .35 * sh.s, .05 * sh.s, 0, 0, 7); g.fill(); }
-          g.save(); g.translate(p.x, p.y); flyBird(g, f.sp, BIRDS[f.sp].L * p.s * BSC * 1.25, t + f.ph, f.dir); if (f.caught) pizzaDraw(g, f.dir * .14 * BIRDS[f.sp].L * p.s * BSC, 2, Math.max(3, .1 * p.s), .5, 0); g.restore(); } }));
-        items.sort((a, b) => b.z - a.z).forEach((it) => it.d());
-        S.pz.forEach((p) => { const q = proj(C, p.X, p.Y, p.Z), sh = proj(C, p.X, 0, p.Z); if (!q) return;
-          if (sh) { g.fillStyle = "rgba(0,20,40,.18)"; g.beginPath(); g.ellipse(sh.x, sh.y, .2 * sh.s, .05 * sh.s, 0, 0, 7); g.fill(); }
-          pizzaDraw(g, q.x, q.y, Math.min(40, .28 * q.s), .55 + .35 * Math.cos(p.t * 9), p.rot + p.t * 8); });
-        S.fx.forEach((f) => { if (f.t < 0) return; const a = Math.max(0, 1 - f.t / 1.8);
-          if (f.ring) { const w = proj(C, f.X, 0, f.Z); if (w) { g.strokeStyle = `rgba(255,255,255,${a})`; g.lineWidth = 1.5; g.beginPath(); g.ellipse(w.x, w.y, (.2 + f.t) * w.s, (.05 + f.t * .25) * w.s, 0, 0, 7); g.stroke(); } return; }
-          const p = proj(C, f.X, (f.Y || 0) + (f.heart ? .4 + f.t * 1.2 : .7 + f.t * .9), f.Z); if (!p) return;
-          if (f.heart) { const r = Math.max(5, .12 * p.s); g.save(); g.globalAlpha = a; g.translate(p.x + f.dx * p.s, p.y); g.fillStyle = "#ff4f7a"; g.beginPath(); g.moveTo(0, r * .35); g.bezierCurveTo(-r, -r * .3, -r * .5, -r, 0, -r * .45); g.bezierCurveTo(r * .5, -r, r, -r * .3, 0, r * .35); g.fill(); g.restore(); return; }
-          g.save(); g.globalAlpha = a; g.textAlign = "center"; g.font = `900 ${Math.max(16, Math.min(32, .45 * p.s))}px Manrope, Arial, sans-serif`; g.lineWidth = 4; g.strokeStyle = "rgba(7,29,56,.8)"; g.strokeText(f.txt, p.x, p.y); g.fillStyle = "#ffd978"; g.fillText(f.txt, p.x, p.y);
-          g.font = "800 12px Manrope, Arial, sans-serif"; g.strokeText(f.sub, p.x, p.y + 18); g.fillStyle = "#fff"; g.fillText(f.sub, p.x, p.y + 18); g.restore(); });
-        const c = cfg();
-        /* HUD: szint, idő-sáv, pont/cél, pizzák, kombó */
-        if (!GM_PANELS_OFF) {
-        const hy = GM_TOP + 2, bw = Math.min(W - 24, 460), bx = W / 2 - bw / 2;
-        g.fillStyle = "rgba(7,29,56,.66)"; g.beginPath(); g.roundRect ? g.roundRect(bx, hy, bw, 48, 16) : g.rect(bx, hy, bw, 48); g.fill();
-        g.textBaseline = "middle"; g.font = "900 15px Manrope, Arial, sans-serif"; g.textAlign = "left"; g.fillStyle = "#ffd978"; g.fillText(`${S.lv}. szint`, bx + 14, hy + 17);
-        g.fillStyle = "#fff"; g.textAlign = "right"; g.fillText(`${S.score} / ${c.target} pont`, bx + bw - 14, hy + 17);
-        const tk = Math.max(0, S.left / c.time); g.fillStyle = "rgba(255,255,255,.18)"; g.fillRect(bx + 14, hy + 32, bw - 28, 7); g.fillStyle = tk < .25 ? "#ff6b5a" : "#7fd8ff"; g.fillRect(bx + 14, hy + 32, (bw - 28) * tk, 7);
-        g.textAlign = "center"; g.font = "800 13px Manrope, Arial, sans-serif"; g.fillStyle = "#fff"; g.fillText(`⏱ ${Math.ceil(Math.max(0, S.left))} mp`, W / 2, hy + 17);
-        if (S.combo >= 3 && S.st === "play") { g.font = "900 18px Manrope, Arial, sans-serif"; g.fillStyle = "#ff9f43"; g.fillText(`Sorozat ×${Math.min(4, 1 + Math.floor((S.combo - 1) / 3))}`, W / 2, hy + 70); }
-        }
-        if (S.msg) gmText(g, W, S.msg, "");
-        /* pizzák a kosárban */
-        const n = S.pizzas, pr = W < 600 ? 9 : 11; for (let k = 0; k < Math.min(n, 22); k++) pizzaDraw(g, W - 24 - (k % 11) * pr * 2.1, H - (W < 600 ? 168 : 30) - Math.floor(k / 11) * pr * 2.2, pr, .6, k);
-        if (S.cool <= 0 && n > 0 && S.st === "play") pizzaDraw(g, W / 2, H - 46, Math.min(30, W * .06), .55, t * .5);
-        gmLegend(g, W, H, ["swan", "drake", "coot", "gull", "grebe"].map((k) => [BIRDS[k].n, BIRDS[k].pts + " p", (gg, x, y, r) => birdOnWater(gg, k, x, y + r * .4, r * 2.1 / BIRDS[k].L / BSC * (k === "swan" ? .62 : 1), 1, 0, 0, 0, 1)]).concat(c.fly ? [["Röptében: sirály / csér", "40/60", null]] : []));
-        /* szint eleje / vége panel */
-        L = {};
-        if (S.st !== "play") {
-          const pw = Math.min(W - 30, 400), ph = 210, px = W / 2 - pw / 2, py = H * .3;
-          g.fillStyle = "rgba(7,29,56,.86)"; g.beginPath(); g.roundRect ? g.roundRect(px, py, pw, ph, 20) : g.rect(px, py, pw, ph); g.fill();
-          g.textAlign = "center"; g.fillStyle = "#ffd978"; g.font = "900 24px Manrope, Arial, sans-serif";
-          const title = S.st === "intro" ? "Pizza a kacsáknak" : S.st === "win" ? `${S.lv}. szint teljesítve!` : "Most nem sikerült";
-          g.fillText(title, W / 2, py + 34);
-          g.fillStyle = "#e6eef6"; g.font = "600 14px Manrope, Arial, sans-serif";
-          const lines = S.st === "intro" ? [`Koppints a vízre – oda repül a pizza.`, `${c.time} mp alatt gyűjts ${c.target} pontot ${c.pizzas} pizzával!`, `Sorozatban eltalálva szorzó jár; a 2. szinttől`, `repülő madarakat is elkaphatsz röptében.`] : S.st === "win" ? [`${S.score} pont · ${S.fed} jóllakott madár`, `A következő szinten gyorsabbak a madarak,`, `és több pontot kell gyűjtened.`] : [`${S.score} / ${c.target} pont`, `Célozz a madarak elé, mert úsznak!`];
-          lines.forEach((l, i) => g.fillText(l, W / 2, py + 66 + i * 21));
-          const bwid = (pw - 50) / 2, by = py + ph - 58;
-          const btn = (x, label, gold) => { g.fillStyle = gold ? "#f2b233" : "rgba(255,255,255,.16)"; g.beginPath(); g.roundRect ? g.roundRect(x, by, bwid, 42, 21) : g.rect(x, by, bwid, 42); g.fill(); g.fillStyle = gold ? "#14202a" : "#fff"; g.font = "800 15px Manrope, Arial, sans-serif"; g.fillText(label, x + bwid / 2, by + 22); return { x, y: by, w: bwid, h: 42 }; };
-          if (S.st === "intro") L.b1 = btn(W / 2 - bwid / 2, "Kezdés", true);
-          else if (S.st === "win") { L.b1 = btn(px + 20, "Tovább ›", true); L.b2 = btn(px + 30 + bwid, "Újra", false); }
-          else L.b2 = btn(W / 2 - bwid / 2, "Újra", true);
-        }
+        S.W = W; S.H = H; S.btns = [];
+        if (S.scr === "menu") { drawMenu(g, W, H, t); if (S.card) drawCard(g, W, H, S.card.id, S.card.t); return; }
+        if (S.scr === "rec") { drawRec(g, W, H, t); return; }
+        if (S.scr === "album") { const A = albumLayout(W, H); S.albScroll = Math.min(S.albScroll || 0, Math.max(0, A.contentH - (H - A.top - 90))); drawAlbum(g, W, H, t); if (S.card) drawCard(g, W, H, S.card.id, S.card.t); return; }
+        panoBg(g, W, H, t);
+        const C = cam(W, H);
+        const items = [...S.birds.map((b) => ({ z: b.Z, f: () => drawBird(g, C, b, t) }))];
+        items.sort((a, b) => b.z - a.z).forEach((it) => it.f());
+        drawPizzas(g, C, t); drawFx(g, C); drawGulls(g, C, t);
+        if (S.scr === "play") {
+          hud(g, W, H);
+          if (S.pause) { dim(g, W, H, .45); pzText(g, "Szünet", W / 2, H * .42, 34, "#ffd978"); bigBtn(g, W / 2, H * .55, Math.min(W * .7, 320), "Folytatás", "pause", true); hud(g, W, H); }
+          if (S.newCard) {   /* új madár került a gyűjteménybe: kis kártya beúszik */
+            const k = Math.min(1, S.newCard.t * 3, (3.2 - S.newCard.t) * 3), b = PZ_BY[S.newCard.id], cw = Math.min(150, W * .32), ch = cw * 1.42, x = 14 - (1 - k) * (cw + 30), y = H * .4 - ch / 2;
+            g.save(); g.globalAlpha = Math.max(0, k);
+            const im = pzImg("kartya_elo"); if (im) g.drawImage(im, x, y, cw, ch);
+            const sp = b.id === "kiskacsa" ? "kiskacsa1_usz" : b.id + "_usz", bi = pzImg(sp);
+            if (bi) { const mw = cw * .7, mh = ch * .36, s2 = Math.min(mw / bi.naturalWidth, mh / bi.naturalHeight); g.drawImage(bi, x + cw / 2 - bi.naturalWidth * s2 / 2, y + ch * .12 + (mh - bi.naturalHeight * s2) / 2, bi.naturalWidth * s2, bi.naturalHeight * s2); }
+            pzText(g, b.n, x + cw / 2, y + ch * .63, pzFit(g, b.n, cw * .72, 14), "#fff8e6", "center", 900);
+            pzText(g, "Új kártya!", x + cw / 2, y + ch * .8, 14, "#a8650c", "center", 900);
+            g.restore();
+          }
+        } else if (S.scr === "lvl") drawLvl(g, W, H, false);
+        else if (S.scr === "over") drawLvl(g, W, H, true);
+        if (S.card) drawCard(g, W, H, S.card.id, S.card.t);
       },
-      help: "Koppints a vízre: oda dobod a pizzát. Célozz a madarak elé – úsznak! Szintenként gyorsabbak, és a 2. szinttől repülő sirályokat, cséreket is elkaphatsz."
+      help: "Koppints a vízre, és dobd a pizzát a madaraknak!"
     };
   }
 
