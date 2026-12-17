@@ -1948,6 +1948,8 @@ html.zfb-lock, html.zfb-lock body { overflow: hidden; }
 .zfb-pay-szep { margin: 10px 0 0; font-size: 14px; line-height: 1.45; color: #3b4a5a; }
 @media (max-width: 700px) { .zfb-pay { padding: 16px 12px; } .zfb-pay-r { font-size: 16px; flex-direction: column; gap: 2px; } .zfb-pay-r b { text-align: left; } .zfb-pay-online .zfb-btn { min-width: 0; width: 100%; } }
 /* 2026-12-17 (Balázs): SZÉP-kártyás fizetés gombbal (OTP) */
+html:not([lang^="hu"]) .zfb-rules .zfb-csak-hu { display: none; }   /* SZÉP-kártya: csak magyar nyelvnél */
+html.zi-rtl .zfb-pay-r b, html.zi-rtl .zfb-row b, html.zi-rtl .zfb-row small b { direction: ltr; unicode-bidi: isolate; }   /* arab, urdu: az összeg ne forduljon meg */
 .zfb-szep-lead { margin: 0 0 8px; font: 650 15px/1.4 Manrope, sans-serif; color: #17365f; }
 .zfb-szep-d { display: grid; padding: 4px 14px; border-radius: 12px; background: #fff; border: 1px solid #E1E8F0; }
 .zfb-szep-r { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px dashed #E1E8F0; font-size: 15px; }
@@ -5340,7 +5342,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
 })();
 
 </script>
-<script src="../foglalas/zephyr-foglalo.js?v=3e80080e86"></script>
+<script src="../foglalas/zephyr-foglalo.js?v=09487a80fc"></script>
 <script>
 /* Zephyr – vitorlásverseny a kezdőoldalon (a virtuális séta regatta-animációja, hang nélkül) */
 function zephyrRegatta(CID, MODE) {   /* egy program, három vászon: kezdőoldal ("home"), programajánló fejléce ("evp"), nagyító ("lb") – 2026-12-10: a 3 példány összevonva */
