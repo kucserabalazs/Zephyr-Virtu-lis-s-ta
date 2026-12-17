@@ -2807,106 +2807,102 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
     <div class="help" id="help"></div>
   </div>
 </section>
+</main>
 <!--KALOZ:stilus:ELEJE--><style>
-/* ===== KÉRDEZZE A KAPITÁNYT – kalóz-szekció (2026-12-17) ===== */
-html[lang]:not([lang="hu"]):not([lang="en"]):not([lang="de"]) #kapitany, html[lang]:not([lang="hu"]):not([lang="en"]):not([lang="de"]) .zk-rope { display: none; }   /* azokon a nyelveken látszik, amelyekhez van nyelvek/xx.js */
-.zk-grid { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 44px; align-items: stretch; }
-.zk-stage { position: relative; height: 560px; border-radius: 26px; overflow: hidden; isolation: isolate; background: #bfe0f3; box-shadow: 0 0 0 2px rgba(201,154,74,.55), 0 0 0 7px #fffaf0, 0 0 0 8.5px rgba(201,154,74,.45), 0 22px 48px rgba(20,32,42,.2); }
-.zk-sky { position: absolute; inset: 0 0 auto; height: 60%; background: linear-gradient(180deg, #7dbbe6 0%, #a9d5f1 45%, #d5ebf6 100%); }
-.zk-lake { position: absolute; left: 0; right: 0; top: 30%; height: 56%; background: url("img/hatter/mm-part.webp") 34% 0 / auto 100% no-repeat; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 13%); mask-image: linear-gradient(180deg, transparent 0, #000 13%); }
-.zk-deck { position: absolute; left: 0; right: 0; bottom: 0; height: 19%; border-top: 5px solid #d9a566; box-shadow: 0 -6px 14px rgba(40,20,5,.28);
-  background: linear-gradient(180deg, rgba(255,220,160,.28), transparent 30%, rgba(40,18,4,.45)), repeating-linear-gradient(94deg, rgba(60,28,8,.55) 0 2px, transparent 2px 74px), repeating-linear-gradient(91deg, rgba(255,220,170,.07) 0 1px, transparent 1px 7px), #9a6234; }
-.zk-pirate { --ph: 500px; position: absolute; left: 50%; bottom: 5.5%; height: var(--ph); aspect-ratio: 595 / 1002; margin-left: calc(var(--ph) * -.297); transform: translate3d(var(--x, 0px), var(--y, 0px), 0) rotate(var(--r, 0deg)); transform-origin: 44% 98%; will-change: transform; }
-.zk-pirate[hidden], .zk-human[hidden] { display: none; }
-.zk-pb { position: absolute; inset: 0; transform-origin: 50% 99%; animation: zkBreath 4.2s ease-in-out infinite; }
-.zk-pb img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* ===== A KAPITÁNY – az oldalon járó kalóz (2026-12-17): nincs doboz, nincs háttér; a képernyő alján jár, a sarokban hordón ül ===== */
+.zk { --ph: clamp(230px, 34vh, 310px); --jobb: 34px; position: fixed; inset: 0; z-index: 46; pointer-events: none; overflow: clip; font-family: var(--body); }
+.zk[hidden], .zk [hidden] { display: none !important; }
+.zk-pirate { position: absolute; left: 0; bottom: max(6px, env(safe-area-inset-bottom, 0px)); height: var(--ph); aspect-ratio: 595 / 1002; will-change: transform; filter: drop-shadow(0 5px 7px rgba(20,32,42,.28)); }
+.zk-hordo { position: absolute; left: 0; bottom: max(6px, env(safe-area-inset-bottom, 0px)); height: calc(var(--ph) * .3293); width: auto; will-change: transform; filter: drop-shadow(0 5px 7px rgba(20,32,42,.3)); }
+.zk-pb { position: absolute; inset: 0; transform-origin: 50% 99%; }
+.zk-pb img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.zk-pb [data-r="falab"] { transform-origin: 37.3% 75.8%; } .zk-pb [data-r="csizma"] { transform-origin: 63.9% 78.3%; } .zk-pb [data-r="alkar"] { transform-origin: 24.5% 44.1%; } .zk-pb [data-r="kampo"] { transform-origin: 76% 45.7%; }
+.zk-pb .zk-ulo { height: 91.417%; }   /* az ülő kép 916 képpont magas az 1002-es keretben */
+.zk-ulo, .zk-ul .zk-all, .zk-ul .zk-labak { visibility: hidden; } .zk-ul .zk-ulo { visibility: visible; }
 .zk-head { position: absolute; inset: 0; transform-origin: 50.8% 27%; animation: zkHead 7s ease-in-out infinite; }
 .zk-talk .zk-head { animation: zkTalk .62s ease-in-out infinite; }
 .zk-lid { opacity: 0; animation: zkBlink 5.3s linear infinite; }
-.zk-shadow { position: absolute; left: 18%; right: 14%; bottom: -1.2%; height: 4.5%; border-radius: 50%; background: radial-gradient(closest-side, rgba(25,10,0,.5), transparent); }
-@keyframes zkBreath { 50% { transform: scale(1.006, 1.012); } }
+.zk-shadow { position: absolute; left: 20%; right: 14%; bottom: -1%; height: 3.6%; border-radius: 50%; background: radial-gradient(closest-side, rgba(20,20,20,.42), transparent); }
+.zk-kat { all: unset; position: absolute; inset: 0 12% 0 12%; cursor: pointer; pointer-events: auto; border-radius: 40px; } .zk-kat:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
 @keyframes zkHead { 0%, 100% { transform: rotate(-1.4deg); } 35% { transform: rotate(1.8deg); } 70% { transform: rotate(-.2deg); } }
 @keyframes zkTalk { 0%, 100% { transform: rotate(-1.2deg) translateY(0); } 50% { transform: rotate(1.3deg) translateY(.5%); } }
 @keyframes zkBlink { 0%, 95.4% { opacity: 0; } 96%, 98.2% { opacity: 1; } 98.8%, 100% { opacity: 0; } }
-.zk-human { --hh: 448px; position: absolute; left: 50%; bottom: 3.5%; height: var(--hh); aspect-ratio: 264 / 440; margin-left: calc(var(--hh) * -.3); background: url("img/kaloz/ember.webp") 0 0 / 1000% 500% no-repeat; transform: translate3d(var(--x, 0px), 0, 0); will-change: transform; }
-.zk-human::before { content: ""; position: absolute; z-index: -1; left: 16%; right: 16%; bottom: 1.5%; height: 4.5%; border-radius: 50%; background: radial-gradient(closest-side, rgba(25,10,0,.5), transparent); }
-.zk-knock { position: absolute; left: 22px; bottom: 34%; font: 900 38px/1 var(--display); letter-spacing: .02em; color: #fff; text-shadow: 0 2px 8px rgba(5,30,60,.75); opacity: 0; transition: opacity .25s; }
-.zk-knock.on { opacity: 1; }
-.zk-again { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; right: 14px; top: 14px; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px; border-radius: 999px; font: 800 13.5px/1 var(--body); color: var(--sea); background: rgba(255,250,240,.92); box-shadow: 0 4px 14px rgba(11,47,94,.25), inset 0 0 0 1.5px rgba(201,154,74,.6); transition: opacity .3s; }
-.zk-again svg { width: 17px; height: 17px; } .zk-again:hover { background: #fff; } .zk-again:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
-.zk-playing .zk-again { opacity: 0; pointer-events: none; }
-.zk-panel { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-.zk-bub { position: relative; min-height: 196px; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 26px 30px; border-radius: 26px; color: var(--ink); background: linear-gradient(180deg, #fffdf7, #fbf2dd); border: 2px solid #c99a4a; box-shadow: inset 0 0 0 4px #fffaf0, inset 0 0 0 5px rgba(201,154,74,.35), 0 16px 36px rgba(20,32,42,.13); }
-.zk-bub::before { content: ""; position: absolute; left: -15px; top: 74px; width: 26px; height: 26px; background: #fdf7e8; border: 2px solid #c99a4a; border-top: 0; border-right: 0; transform: rotate(45deg) skew(14deg, 14deg); clip-path: polygon(0 0, 0 100%, 100% 100%); }
-.zk-you { align-self: flex-start; padding: 6px 13px; border-radius: 999px; font: 800 13.5px/1.35 var(--body); color: #fff; background: var(--sea); }
-.zk-you[hidden] { display: none; }
-.zk-bub p { margin: 0; font: 600 19px/1.55 var(--body); text-wrap: pretty; }
-.zk-bub.pop p, .zk-bub.pop .zk-act { animation: zkPop .42s cubic-bezier(.2,.9,.3,1.1); }
-@keyframes zkPop { from { opacity: 0; transform: translateY(9px); } }
-.zk-act { display: flex; flex-wrap: wrap; gap: 9px; } .zk-act:empty { display: none; }
-.zk-act a, .zk-act button { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; min-height: 42px; padding: 8px 17px; border-radius: 999px; font: 800 14.5px/1.25 var(--body); color: #fff; background: var(--sea); }
-.zk-act .alt { color: var(--sea); background: #fff; box-shadow: inset 0 0 0 1.5px rgba(11,47,94,.4); }
-.zk-act a:hover, .zk-act button:hover { filter: brightness(1.1); } .zk-act a:focus-visible, .zk-act button:focus-visible, .zk-cats button:focus-visible, .zk-qs button:focus-visible { outline: 3px solid var(--rope); outline-offset: 2px; }
-.zk-bub.zk-sos { border-color: var(--red); } .zk-bub.zk-sos::before { border-color: var(--red); } .zk-bub.zk-sos .zk-act a { color: #fff; background: var(--red); box-shadow: none; }
-.zk-ask { display: flex; gap: 10px; }
-.zk-ask input { flex: 1; min-width: 0; height: 54px; padding: 0 20px; border-radius: 999px; border: 2px solid rgba(11,47,94,.28); background: #fff; font: 600 17px/1 var(--body); color: var(--ink); } .zk-ask input:focus { outline: 0; border-color: var(--sea); box-shadow: 0 0 0 4px rgba(42,134,173,.2); } .zk-ask input::placeholder { color: #6a7784; }
-.zk-cats { display: flex; flex-wrap: wrap; gap: 8px; }
-.zk-cats button { all: unset; box-sizing: border-box; cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; font: 800 14.5px/1 var(--body); color: var(--sea); background: rgba(255,255,255,.8); box-shadow: inset 0 0 0 1.5px rgba(11,47,94,.22); white-space: nowrap; }
-.zk-cats button[aria-selected="true"] { color: #fff; background: var(--sea); box-shadow: none; }
-.zk-qs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; align-content: start; min-height: 172px; }
-.zk-qs button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; min-height: 50px; padding: 9px 16px; border-radius: 14px; font: 700 15.5px/1.3 var(--body); color: var(--ink); background: #fffdf8; box-shadow: 0 0 0 1.5px rgba(201,154,74,.42), 0 4px 12px rgba(20,32,42,.05); transition: transform .15s, box-shadow .15s; }
-.zk-qs button:hover { transform: translateY(-1px); box-shadow: 0 0 0 1.5px #c99a4a, 0 8px 18px rgba(20,32,42,.1); } .zk-qs button.on { background: #fdeec8; box-shadow: 0 0 0 2px #c99a4a; }
-@media (min-width: 701px) and (max-width: 1020px) { .zk-grid { grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 30px; } .zk-pirate { --ph: 440px; } .zk-human { --hh: 394px; } .zk-qs { grid-template-columns: minmax(0, 1fr); } }
-/* ===== TELEFON (≤700 px) – KÜLÖN SZABÁLYCSOPORT a kalóz-szekcióhoz (2026-12-17) ===== */
+/* elrejtés, visszahívás */
+.zk-el, .zk-x { all: unset; box-sizing: border-box; cursor: pointer; pointer-events: auto; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--sea); background: rgba(255,253,247,.94); box-shadow: 0 0 0 1.5px rgba(201,154,74,.7), 0 4px 12px rgba(20,32,42,.2); } .zk-el svg, .zk-x svg { width: 16px; height: 16px; }
+.zk-el { position: absolute; right: 10px; bottom: calc(var(--ph) * .86); opacity: 0; transition: opacity .2s; } .zk-kesz:hover .zk-el, .zk-el:focus-visible, .zk-nyitva .zk-el { opacity: 1; } .zk-el:focus-visible, .zk-x:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
+.zk-hivo { all: unset; position: absolute; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: 66px; height: 66px; border-radius: 50%; overflow: hidden; cursor: pointer; pointer-events: auto; background: linear-gradient(180deg, #fffdf7, #f6e9c8); box-shadow: 0 0 0 2px #c99a4a, 0 8px 20px rgba(20,32,42,.28); } .zk-hivo img { position: absolute; width: 112px; max-width: none; height: auto; left: -24px; top: 2px; } .zk-hivo:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
+/* rövid megszólalás a feje fölött */
+.zk-tip { all: unset; box-sizing: border-box; position: absolute; right: calc(var(--ph) * .5 + 74px); bottom: calc(var(--ph) * .66); max-width: 330px; padding: 14px 18px; cursor: pointer; pointer-events: auto; border-radius: 20px 20px 4px 20px; color: var(--ink); background: linear-gradient(180deg, #fffdf7, #fbf2dd); border: 2px solid #c99a4a; box-shadow: 0 12px 28px rgba(20,32,42,.2); font: 650 17px/1.45 var(--body); animation: zkPop .4s cubic-bezier(.2,.9,.3,1.1); }
+@keyframes zkPop { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+/* a buborék, amelyben kérdezni lehet */
+.zk-panel { position: absolute; right: calc(var(--ph) * .5 + 84px); bottom: 22px; width: min(470px, calc(100vw - var(--ph) * .6 - 110px)); max-height: min(640px, calc(100dvh - 110px)); display: flex; flex-direction: column; pointer-events: auto; border-radius: 26px; color: var(--ink); background: linear-gradient(180deg, #fffdf7, #fbf2dd); border: 2px solid #c99a4a; box-shadow: inset 0 0 0 4px #fffaf0, 0 20px 50px rgba(20,32,42,.3); animation: zkPop .32s ease; }
+.zk-panel::after { content: ""; position: absolute; right: -15px; bottom: calc(var(--ph) * .56); width: 24px; height: 24px; background: #fcf4e1; border: 2px solid #c99a4a; border-bottom: 0; border-left: 0; transform: rotate(45deg) skew(12deg, 12deg); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.zk-fej { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 8px 24px; } .zk-fej b { font: 900 23px/1.1 var(--display); letter-spacing: .01em; color: var(--sea); } .zk-fej em { font-style: normal; } .zk-x { flex: none; width: 40px; height: 40px; }
+.zk-gorg { overflow-y: auto; overscroll-behavior: contain; padding: 4px 24px 12px; display: flex; flex-direction: column; gap: 14px; scrollbar-width: thin; }
+.zk-bub { display: flex; flex-direction: column; gap: 10px; }
+.zk-you { align-self: flex-start; padding: 6px 13px; border-radius: 16px; font: 800 14px/1.35 var(--body); color: #fff; background: var(--sea); }
+.zk-bub p { margin: 0; font: 600 17.5px/1.5 var(--body); text-wrap: pretty; } .zk-bub.pop p, .zk-bub.pop .zk-act { animation: zkPop .42s cubic-bezier(.2,.9,.3,1.1); }
+.zk-act { display: flex; flex-wrap: wrap; gap: 8px; } .zk-act:empty { display: none; }
+.zk-act a, .zk-act button { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; min-height: 42px; padding: 8px 16px; border-radius: 21px; font: 800 14.5px/1.25 var(--body); color: #fff; background: var(--sea); }
+.zk-act .alt { color: var(--sea); background: #fff; box-shadow: inset 0 0 0 1.5px rgba(11,47,94,.4); } .zk-act a:hover, .zk-act button:hover { filter: brightness(1.1); }
+.zk-act a:focus-visible, .zk-act button:focus-visible, .zk-cats button:focus-visible, .zk-qs button:focus-visible { outline: 3px solid var(--rope); outline-offset: 2px; }
+.zk-bub.zk-sos { padding: 14px 16px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 2.5px var(--red); } .zk-bub.zk-sos .zk-act a { color: #fff; background: var(--red); box-shadow: none; }
+.zk-cats { display: flex; gap: 7px; overflow-x: auto; flex: none; margin-inline: -24px; padding: 3px 24px 8px; scrollbar-width: thin; }
+.zk-cats button { all: unset; box-sizing: border-box; cursor: pointer; flex: none; min-height: 38px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; font: 800 14px/1 var(--body); color: var(--sea); background: rgba(255,255,255,.85); box-shadow: inset 0 0 0 1.5px rgba(11,47,94,.22); white-space: nowrap; } .zk-cats button[aria-selected="true"] { color: #fff; background: var(--sea); box-shadow: none; }
+.zk-qs { display: grid; gap: 7px; }
+.zk-qs button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; min-height: 44px; padding: 8px 15px; border-radius: 13px; font: 700 15.5px/1.3 var(--body); color: var(--ink); background: #fffdf8; box-shadow: 0 0 0 1.5px rgba(201,154,74,.42); } .zk-qs button:hover { box-shadow: 0 0 0 2px #c99a4a; } .zk-qs button.on { background: #fdeec8; box-shadow: 0 0 0 2px #c99a4a; }
+.zk-ask { display: flex; gap: 9px; padding: 12px 20px 8px; border-top: 1.5px solid rgba(201,154,74,.35); }
+.zk-ask input { flex: 1; min-width: 0; height: 50px; padding: 0 18px; border-radius: 999px; border: 2px solid rgba(11,47,94,.28); background: #fff; font: 600 17px/1 var(--body); color: var(--ink); } .zk-ask input:focus { outline: 0; border-color: var(--sea); box-shadow: 0 0 0 4px rgba(42,134,173,.2); } .zk-ask input::placeholder { color: #6a7784; } .zk-ask .btn { padding-inline: 20px; }
+.zk-apro { margin: 0; padding: 0 24px 16px; font-size: 12.5px; line-height: 1.4; color: #55626e; }
+@media (min-width: 701px) and (max-width: 1100px) { .zk { --ph: 220px; --jobb: 14px; } }
+/* ===== TELEFON (≤700 px) – KÜLÖN SZABÁLYCSOPORT a kapitányhoz (2026-12-17) ===== */
 @media (max-width: 700px) {
-  .zk-grid { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-  .zk-stage { height: 360px; border-radius: 22px; }
-  .zk-pirate { --ph: 325px; } .zk-human { --hh: 291px; }
-  .zk-knock { font-size: 29px; left: 16px; }
-  .zk-again { right: 11px; top: 11px; min-height: 44px; font-size: 15px; }
-  .zk-panel { gap: 16px; }
-  .zk-bub { min-height: 190px; padding: 22px 20px; }
-  .zk-bub::before { left: calc(50% - 13px); top: -15px; border: 2px solid #c99a4a; border-bottom: 0; border-right: 0; transform: rotate(45deg) skew(10deg, 10deg); clip-path: polygon(0 0, 100% 0, 0 100%); }
-  .zk-bub p { font-size: 19.5px; line-height: 1.5; } .zk-you { font-size: 15.5px; } .zk-act a, .zk-act button { min-height: 48px; font-size: 16.5px; }
-  .zk-ask input { height: 58px; font-size: 18px; padding: 0 18px; } .zk-ask .btn { font-size: 16.5px; padding-inline: 20px; }
-  .zk-cats { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--gut) * -1); padding: 3px var(--gut); scrollbar-width: none; } .zk-cats::-webkit-scrollbar { display: none; } .zk-cats button { flex: none; min-height: 48px; font-size: 16.5px; }
-  .zk-qs { grid-template-columns: minmax(0, 1fr); min-height: 0; } .zk-qs button { min-height: 56px; font-size: 17.5px; }
+  .zk { --ph: 168px; --jobb: 4px; }
+  .zk-el { opacity: 1; right: 4px; bottom: calc(var(--ph) + 2px); width: 36px; height: 36px; } .zk-nyitva .zk-el { display: none; }
+  .zk-tip { right: 108px; bottom: calc(var(--ph) * .62); max-width: calc(100vw - 122px); font-size: 17px; padding: 12px 15px; }
+  .zk-panel { left: 8px; right: 8px; width: auto; bottom: calc(var(--ph) + 14px); max-height: calc(100dvh - var(--ph) - 92px); border-radius: 22px; }
+  .zk-panel::after { right: 46px; bottom: -14px; border: 2px solid #c99a4a; border-top: 0; border-left: 0; transform: rotate(45deg) skew(10deg, 10deg); clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+  .zk-fej { padding: 12px 12px 6px 18px; } .zk-fej b { font-size: 24px; } .zk-x { width: 46px; height: 46px; }
+  .zk-gorg { padding: 2px 18px 10px; gap: 13px; } .zk-cats { margin-inline: -18px; padding-inline: 18px; scrollbar-width: none; } .zk-cats button { min-height: 46px; font-size: 16.5px; }
+  .zk-bub p { font-size: 19px; line-height: 1.48; } .zk-you { font-size: 15.5px; } .zk-act a, .zk-act button { min-height: 48px; font-size: 16.5px; border-radius: 24px; } .zk-qs button { min-height: 52px; font-size: 17.5px; }
+  .zk-ask { padding: 10px 14px 8px; } .zk-ask input { height: 54px; font-size: 18px; } .zk-ask .btn { font-size: 16.5px; padding-inline: 18px; } .zk-apro { padding: 0 18px 12px; font-size: 13px; }
+  .zk-bill .zk-pirate, .zk-bill .zk-hordo, .zk-bill .zk-apro, .zk-bill .zk-cats, .zk-bill .zk-qs, .zk-bill .zk-panel::after { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .zk-pb, .zk-head, .zk-lid, .zk-bub.pop p, .zk-bub.pop .zk-act { animation: none !important; } }
-
-.zk-apro { margin: 8px 4px 0; font-size: 13.5px; line-height: 1.45; color: #55626e; }
+@media print { .zk { display: none; } }
+/* alacsony telefon: nyitott buboréknál a figura félreáll, hogy a válasz és a segélyhívó gombok görgetés nélkül látsszanak */
+@media (max-width: 700px) and (max-height: 760px) { .zk-nyitva .zk-pirate, .zk-nyitva .zk-hordo, .zk-nyitva .zk-panel::after { display: none; } .zk-nyitva .zk-panel { bottom: 10px; max-height: calc(100dvh - 84px); } }
 </style><!--KALOZ:stilus:VEGE-->
 <!--KALOZ:szekcio:ELEJE-->
-<div class="rope zk-rope" aria-hidden="true"></div>
-
-<!-- ============ KÉRDEZZE A KAPITÁNYT (kalóz) – 2026-12-17 – forrás: forras/kaloz-szekcio ============ -->
-<section class="sec zk" id="kapitany">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow"><svg><use href="#i-anchor"/></svg>Kérdések és válaszok</span>
-      <h2>Kérdezze <em>a kapitányt</em></h2>
-      <p class="lead">Foglalás, fizetés, érkezés, felszereltség, strand: a leggyakoribb kérdésekre a Zephyr kalózkapitánya válaszol.</p>
+<!-- ============ A KAPITÁNY – az oldalon járó kalóz, a bagoly mintájára (2026-12-17) – forrás: forras/kaloz-szekcio ============ -->
+<aside class="zk" id="kapitany" aria-label="Kérdezze a kapitányt" hidden>
+  <div class="zk-panel" id="zkPanel" role="dialog" aria-labelledby="zkCim" hidden>
+    <div class="zk-fej"><b id="zkCim">Kérdezze a kapitányt</b><button type="button" class="zk-x" id="zkZar" aria-label="Bezárás"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="zk-gorg" id="zkGorg">
+      <div class="zk-bub" id="zkBub" role="status" aria-live="polite"><span class="zk-you" id="zkYou" hidden></span><p id="zkTxt"></p><div class="zk-act" id="zkAct"></div></div>
+      <div class="zk-cats" id="zkCats" role="tablist" aria-label="Témák"></div>
+      <div class="zk-qs" id="zkQs"></div>
     </div>
-    <div class="zk-grid">
-      <div class="zk-stage" id="zkStage" aria-hidden="true">
-        <div class="zk-sky"></div><div class="zk-lake"></div><div class="zk-deck"></div>
-        <div class="zk-human" id="zkHuman" hidden></div>
-        <div class="zk-pirate" id="zkPirate"><i class="zk-shadow"></i><div class="zk-pb"><img class="zk-body" src="img/kaloz/kaloz-test.webp" alt="" width="595" height="1002" loading="lazy"><div class="zk-head"><img src="img/kaloz/kaloz-fej.webp" alt="" width="595" height="1002" loading="lazy"><img class="zk-lid" src="img/kaloz/kaloz-szemhej.webp" alt="" width="595" height="1002" loading="lazy"></div></div></div>
-        <div class="zk-knock" id="zkKnock"></div>
-        <button type="button" class="zk-again" id="zkAgain" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg>Jelenet újra</button>
-      </div>
-      <div class="zk-panel">
-        <div class="zk-bub" id="zkBub" role="status" aria-live="polite"><span class="zk-you" id="zkYou" hidden></span><p id="zkTxt"></p><div class="zk-act" id="zkAct"></div></div>
-        <form class="zk-ask" id="zkAsk" autocomplete="off"><input type="text" id="zkIn" maxlength="140" enterkeyhint="send" placeholder="Írja be a kérdését…" aria-label="Írja be a kérdését"><button type="submit" class="btn btn-red">Kérdezek</button></form>
-        <p class="zk-apro">Amire a kapitány nem tud válaszolni, azt név nélkül, 90 napig megőrizzük, hogy jobb válaszokat adhassunk. Kérjük, személyes adatot ne írjon be.</p>
-        <div class="zk-cats" id="zkCats" role="tablist" aria-label="Témák"></div>
-        <div class="zk-qs" id="zkQs"></div>
-      </div>
-    </div>
+    <form class="zk-ask" id="zkAsk" autocomplete="off"><input type="text" id="zkIn" maxlength="140" enterkeyhint="send" placeholder="Írja be a kérdését…" aria-label="Írja be a kérdését"><button type="submit" class="btn btn-red">Kérdezek</button></form>
+    <p class="zk-apro">Amire a kapitány nem tud válaszolni, azt név nélkül, 90 napig megőrizzük, hogy jobb válaszokat adhassunk. Kérjük, személyes adatot ne írjon be.</p>
   </div>
-</section>
+  <button type="button" class="zk-tip" id="zkTip" hidden></button>
+  <img class="zk-hordo" id="zkHordo" src="img/kaloz/hordo.webp" alt="" width="295" height="330">
+  <div class="zk-pirate" id="zkPirate"><i class="zk-shadow"></i>
+    <div class="zk-pb" id="zkTest">
+      <img class="zk-labak" data-r="falab" src="img/kaloz/falab.webp" alt=""><img class="zk-labak" data-r="csizma" src="img/kaloz/csizma.webp" alt="">
+      <img data-r="alkar" src="img/kaloz/alkar.webp" alt=""><img data-r="kampo" src="img/kaloz/kampo.webp" alt="">
+      <img class="zk-all" src="img/kaloz/torzs.webp" alt=""><img class="zk-ulo" src="img/kaloz/ulo.webp" alt="">
+      <div class="zk-head"><img src="img/kaloz/kaloz-fej.webp" alt=""><img class="zk-lid" src="img/kaloz/kaloz-szemhej.webp" alt=""></div>
+    </div>
+    <button type="button" class="zk-kat" id="zkKat" aria-label="Kérdezze a kapitányt"></button>
+  </div>
+  <button type="button" class="zk-el" id="zkEl" aria-label="A kapitány elrejtése" title="A kapitány elrejtése"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button type="button" class="zk-hivo" id="zkHivo" aria-label="Kérdezze a kapitányt" title="Kérdezze a kapitányt" hidden><img src="img/kaloz/kaloz-fej.webp" alt=""></button>
+</aside>
 <!--KALOZ:szekcio:VEGE-->
-</main>
+
+
+
 
 <div class="rope" aria-hidden="true"></div>
 
@@ -7477,7 +7473,7 @@ ZephyrKapitany.nyelv("de", {
     nope: ["Darauf steht noch keine Antwort in meinem Logbuch. Bitte rufen Sie den Gastgeber an, er weiß es bestimmt!", "Hier hilft Ihnen der Gastgeber am besten weiter, bitte rufen Sie ihn an.", "Diese Insel ist auf meiner Karte noch ein weißer Fleck! Bitte fragen Sie den Gastgeber telefonisch."],
     melyik: "Was genau meinten Sie?", biztos: "Ich bin nicht sicher, ob ich Sie richtig verstanden habe. Meinten Sie das?", tema: "Dazu weiß ich mehr. Was möchten Sie genau wissen?", lemond: "Wenn Sie stornieren oder umbuchen möchten, rufen Sie bitte direkt den Gastgeber an. Er kann es Ihnen genau sagen.", hala: "Gern geschehen! Guten Wind, wir freuen uns auf Sie in Zamárdi!", hiba: "Dabei kann Ihnen der Gastgeber sofort helfen. Bitte rufen Sie ihn jetzt an!", olto: "Feuerlöscher und Erste-Hilfe-Set gibt es in jedem Apartment, oben auf dem Küchenschrank. Bei Feuer rufen Sie sofort die 105 oder die 112 an!"
   },
-  sz: { kis: "Fragen und Antworten", cim: "Fragen Sie <em>den Kapitän</em>", lead: "Buchung, Bezahlung, Anreise, Ausstattung, Strand: Der Piratenkapitän der Zephyr beantwortet die häufigsten Fragen.", mezo: "Ihre Frage…", gomb: "Fragen", ujra: "Szene wiederholen", apro: "Fragen, die der Kapitän nicht beantworten kann, speichern wir ohne Namen 90 Tage lang, um unsere Antworten zu verbessern. Bitte geben Sie keine persönlichen Daten ein.", cats: { fogl: "Buchung", fiz: "Bezahlung", erk: "Anreise", apt: "Apartments", baba: "Mit Kindern", part: "Strand, Garten", korny: "Umgebung", jatek: "Rundgang, Spiele" }, jelenet: ["Du meine Güte! Ich habe meine Ausrüstung vergessen!", "Ich habe gestern wohl zu viel getrunken…", "Einen Moment bitte, ich bin gleich wieder da!", "Klopf…", "Klopf… klopf…", "So, schon besser! "] },
+  sz: { cim: "Fragen Sie den Kapitän", mezo: "Ihre Frage…", gomb: "Fragen", apro: "Fragen, die der Kapitän nicht beantworten kann, speichern wir ohne Namen 90 Tage lang, um unsere Antworten zu verbessern. Bitte geben Sie keine persönlichen Daten ein.", zar: "Schließen", el: "Kapitän ausblenden", cats: { fogl: "Buchung", fiz: "Bezahlung", erk: "Anreise", apt: "Apartments", baba: "Mit Kindern", part: "Strand, Garten", korny: "Umgebung", jatek: "Rundgang, Spiele" }, tip: { be: "Ahoi! Wenn Sie eine Frage haben, tippen Sie mich an!", apartmanok: "Fünf Apartments warten. Soll ich bei der Wahl helfen?", szolgaltatasok: "Fahrräder, SUPs, Grill: alles kostenlos!", rendezvenyek: "Hier sind die aktuellen Veranstaltungen! Wohin geht es?", latnivalok: "Nach Tihany kommen Sie sogar mit dem Rad. Soll ich sagen, wie?", biztonsag: "Erst die Weste, dann das Wasser!" } },
   gomb: { "Foglalás megnyitása": "Buchung öffnen", "Mi van az apartmanban?": "Was gibt es im Apartment?", "Virtuális séta": "Virtueller Rundgang", "Játékok": "Spiele", "Programajánló": "Veranstaltungen", "Látnivalók": "Sehenswertes", "Biztonság": "Sicherheit", "Apartmanok": "Apartments", "Útvonal a térképen": "Route auf der Karte", "Komp: menetrend": "Fahrplan der Fähre", "Út a komphoz": "Weg zur Fähre", "Hajómenetrend": "Schiffsfahrplan", "Menetrend": "Fahrplan", "Vasútállomás": "Bahnhof", "Boltok a térképen": "Geschäfte auf der Karte", "Éttermek a térképen": "Restaurants auf der Karte", "Piac a térképen": "Markt auf der Karte", "1830 – orvosi ügyelet": "1830 – Bereitschaftsarzt", "Térkép": "Karte", "Bankautomata": "Geldautomat", "Posta": "Post", "Benzinkút": "Tankstelle", "Taxi": "Taxi", "Autótöltő": "E-Ladestation", "Siófok iránya": "Richtung Siófok", "Szántód iránya": "Richtung Szántód", "BAHART honlapja": "BAHART-Webseite", "Tihany a térképen": "Tihany auf der Karte" },
   QA: {
     foglalas: ["Wie kann ich buchen?", "Wählen Sie An- und Abreisetag, Gästezahl und Apartment und geben Sie dann Ihre Daten ein. Ein freies Apartment können Sie sofort buchen und gleich bezahlen. Einfacher, als den Anker zu werfen!"], vegleges: ["Wann ist meine Buchung endgültig?", "Die Buchung wird sofort eingetragen und mit dem Eingang Ihrer Zahlung endgültig. Wir bestätigen das per E-Mail."], tobb: ["Kann ich mehrere Apartments buchen?", "Ja, Sie können mehrere Apartments auf einmal buchen, sogar alle. Pro Apartment ist mindestens ein Erwachsener nötig. Wir lassen gern eine ganze Flotte zu Wasser!"], adatok: ["Welche Daten brauchen Sie?", "Wir bitten um Name, Telefonnummer, E-Mail- und Rechnungsadresse, bei Firmen auch um Firmenname und Steuernummer. Alles Weitere kommt auf den Gästemeldebogen, den Sie vor der Anreise ausfüllen können."],
@@ -7554,7 +7550,7 @@ ZephyrKapitany.nyelv("en", {
     nope: ["There is no answer to this in my logbook yet. Please call the host, he will know for sure!", "The host can help you best with this one, please give him a call.", "This island is still a blank spot on my map! Please ask the host by phone."],
     melyik: "Which one did you mean exactly?", biztos: "I am not sure I understood you correctly. Did you mean this?", tema: "I know more about this. What exactly would you like to know?", lemond: "To cancel or change your booking, please call the host directly. He can tell you exactly.", hala: "You are welcome! Fair winds, and see you in Zamárdi!", hiba: "The host can help you with this right away. Please call him now!", olto: "There is a fire extinguisher and a first aid kit in every apartment, on top of the kitchen cabinet. In case of fire, call 105 or 112 immediately!"
   },
-  sz: { kis: "Questions and answers", cim: "Ask <em>the captain</em>", lead: "Booking, payment, arrival, amenities, beach: the Zephyr's pirate captain answers the most common questions.", mezo: "Type your question…", gomb: "Ask", ujra: "Play scene again", apro: "Questions the captain cannot answer are kept without your name for 90 days so that we can improve our answers. Please do not enter personal data.", cats: { fogl: "Booking", fiz: "Payment", erk: "Arrival", apt: "Apartments", baba: "With children", part: "Beach, garden", korny: "Nearby", jatek: "Tour, games" }, jelenet: ["Good heavens! I forgot my gear!", "I must have had too much to drink last night…", "One moment please, I'll be right back!", "Knock…", "Knock… knock…", "There, that's better! "] },
+  sz: { cim: "Ask the captain", mezo: "Type your question…", gomb: "Ask", apro: "Questions the captain cannot answer are kept without your name for 90 days so that we can improve our answers. Please do not enter personal data.", zar: "Close", el: "Hide the captain", cats: { fogl: "Booking", fiz: "Payment", erk: "Arrival", apt: "Apartments", baba: "With children", part: "Beach, garden", korny: "Nearby", jatek: "Tour, games" }, tip: { be: "Ahoy! If you have a question, just tap me!", apartmanok: "Five apartments are waiting. Shall I help you choose?", szolgaltatasok: "Bikes, SUPs, barbecue: all free to use!", rendezvenyek: "Here are the latest events! Where shall we go?", latnivalok: "You can even cycle to Tihany. Shall I tell you how?", biztonsag: "First the life jacket, then the splash!" } },
   gomb: { "Foglalás megnyitása": "Open booking", "Mi van az apartmanban?": "What is in the apartment?", "Virtuális séta": "Virtual tour", "Játékok": "Games", "Programajánló": "Events", "Látnivalók": "Sights", "Biztonság": "Safety", "Apartmanok": "Apartments", "Útvonal a térképen": "Route on the map", "Komp: menetrend": "Ferry timetable", "Út a komphoz": "Route to the ferry", "Hajómenetrend": "Boat timetable", "Menetrend": "Timetable", "Vasútállomás": "Railway station", "Boltok a térképen": "Shops on the map", "Éttermek a térképen": "Restaurants on the map", "Piac a térképen": "Market on the map", "1830 – orvosi ügyelet": "1830 – doctor on call", "Térkép": "Map", "Bankautomata": "ATM", "Posta": "Post office", "Benzinkút": "Petrol station", "Taxi": "Taxi", "Autótöltő": "EV charging", "Siófok iránya": "Towards Siófok", "Szántód iránya": "Towards Szántód", "BAHART honlapja": "BAHART website", "Tihany a térképen": "Tihany on the map" },
   QA: {
     foglalas: ["How can I book?", "Choose your arrival and departure dates, the number of guests and the apartment, then enter your details. You can book a free apartment instantly and pay right away. Easier than dropping anchor!"],
@@ -7698,13 +7694,14 @@ ZephyrKapitany.nyelv("en", {
   ];
   const AGY = window.ZephyrKapitany, IDX = {}; QA.forEach((q, i) => { IDX[q[3]] = i; });   /* a kérdést a bagoly programja érti meg (agy.js) */
   /* több nyelv: az oldal nyelvén szólnak a gombok; a beírt kérdésre azon a nyelven válaszol, amelyiken írták (nyelvek/*.js) */
-  const HUN = { sz: { kis: "Kérdések és válaszok", cim: "Kérdezze <em>a kapitányt</em>", lead: document.querySelector("#kapitany .lead").textContent, mezo: "Írja be a kérdését…", gomb: "Kérdezek", ujra: "Jelenet újra", apro: (document.querySelector("#kapitany .zk-apro") || {}).textContent, cats: Object.fromEntries(CATS), jelenet: ["Úristen! Elfelejtettem a felszerelésemet!", "Biztos sokat ittam tegnap…", "Egy pillanat türelmet kérek, mindjárt jövök!", "Kopp…", "Kopp… kopp…", "Na, így már más! "] } };
+  const HUN = { sz: { cim: "Kérdezze a kapitányt", mezo: "Írja be a kérdését…", gomb: "Kérdezek", apro: document.querySelector("#kapitany .zk-apro").textContent, zar: "Bezárás", el: "A kapitány elrejtése", cats: Object.fromEntries(CATS),
+    tip: { be: "Ahoj! Ha kérdése van, koppintson rám!", apartmanok: "Öt apartman várja. Segítsek választani?", szolgaltatasok: "Kerékpár, SUP, grillező: mind ingyen használható!", rendezvenyek: "Itt a friss programok! Merre induljunk?", latnivalok: "Tihanyba biciklivel is átjuthat. Elmondjam, hogyan?", biztonsag: "Előbb a mellény, aztán a csobbanás!" } } };
   let lap = "hu"; const NY = (k) => k !== "hu" && AGY.NYELV[k] || HUN, KER = (i, k) => (NY(k).QA && NY(k).QA[QA[i][3]]) || [QA[i][1], QA[i][2]], FEL = (l, k) => (NY(k).gomb && NY(k).gomb[l]) || l;
   const TELV = "A szállásadót telefonon éri el a legbiztosabban. Szívesen segít Önnek!";
   const HELLO = ["Ahoj, kedves Vendég! Kérdezzen bátran, a tollas kalapom alatt sok válasz lapul.", "Hajó, hó! Isten hozta a Zephyr fedélzetén. Miben lehetek a szolgálatára?", "Ahoj! Öt apartmanunk várja Önt. Válasszon egy kérdést, vagy írja be a sajátját!"];
   const NOPE = ["Erre most nincs válasz a hajónaplómban. Kérem, hívja a szállásadót, ő biztosan tudja! Egy jó kapitány tudja, mikor kell a révkalauzt hívni.", "Ebben a szállásadó segít Önnek a legbiztosabban, kérem, hívja telefonon. Én addig fényesítem a távcsövemet.", "A kapitány térképén ez a sziget még fehér folt! Kérem, kérdezze meg telefonon a szállásadót."];
   HUN.ui = { telv: TELV, hello: HELLO, nope: NOPE, melyik: "Melyikre gondolt pontosan?", biztos: "Nem vagyok benne biztos, hogy jól értettem. Erre gondolt?", tema: "Erről többet is tudok. Pontosan mi érdekli?", lemond: "A foglalás lemondásáról és módosításáról kérem, hívja közvetlenül a szállásadót. Ezt ő tudja Önnek pontosan elmondani.", hala: "Szívesen! Jó szelet kívánok, és várjuk Önt Zamárdiban!", hiba: "Ebben a szállásadó tud azonnal segíteni. Kérem, hívja most telefonon!", olto: "Porral oltó és elsősegélycsomag minden apartmanban van, a konyhaszekrény tetején. Tűz esetén azonnal hívja a 105-öt vagy a 112-t!" };
-  const bub = $("zkBub"), txt = $("zkTxt"), you = $("zkYou"), act = $("zkAct"), stage = $("zkStage"), pir = $("zkPirate"), hum = $("zkHuman"), knock = $("zkKnock"), qs = $("zkQs"), cats = $("zkCats");
+  const bub = $("zkBub"), txt = $("zkTxt"), you = $("zkYou"), act = $("zkAct"), pir = $("zkPirate"), qs = $("zkQs"), cats = $("zkCats");
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; let talkT = 0, nopeI = 0, cat = "fogl", cur = -1;
   function say(t, o) {
     o = o || {}; txt.textContent = t; you.hidden = !o.you; you.textContent = o.you || ""; act.textContent = "";
@@ -7712,8 +7709,8 @@ ZephyrKapitany.nyelv("en", {
     bub.classList.toggle("zk-sos", !!o.sos); bub.classList.remove("pop"); void bub.offsetWidth; bub.classList.add("pop");
     clearTimeout(talkT); if (!o.mute) { pir.classList.add("zk-talk"); talkT = setTimeout(() => pir.classList.remove("zk-talk"), Math.min(6500, 900 + t.length * 34)); }
   }
-  function bubView() { const r = bub.getBoundingClientRect(); if (innerWidth <= 700 && (r.top < 70 || r.bottom > innerHeight)) bub.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" }); }
-  function answer(i, typed, meg, ny) { ny = ny || lap; const K = KER(i, ny); endScene(); cur = i; const q = QA[i]; if (q[0] && q[0] !== cat) { cat = q[0]; paint(); } else mark(); say(K[1], { ny, you: typed || K[0], act: q[4].concat((meg || []).filter((k) => k in IDX && IDX[k] !== i).map((k) => [KER(IDX[k], ny)[0], IDX[k]])) }); bubView(); }
+  function bubView() { $("zkGorg").scrollTop = 0; nyit(); if (cur >= 0 || !calm) mutat(); }
+  function answer(i, typed, meg, ny) { ny = ny || lap; const K = KER(i, ny); cur = i; const q = QA[i]; if (q[0] && q[0] !== cat) { cat = q[0]; paint(); } else mark(); say(K[1], { ny, you: typed || K[0], act: q[4].concat((meg || []).filter((k) => k in IDX && IDX[k] !== i).map((k) => [KER(IDX[k], ny)[0], IDX[k]])) }); bubView(); }
   function mark() { qs.querySelectorAll("button").forEach((b) => b.classList.toggle("on", +b.dataset.i === cur)); }
   function paint() {
     cats.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", b.dataset.c === cat ? "true" : "false")); { const b = cats.querySelector('[aria-selected="true"]'); if (b && cats.scrollWidth > cats.clientWidth + 4) cats.scrollLeft = b.offsetLeft - cats.clientWidth / 2 + b.offsetWidth / 2; } qs.textContent = "";
@@ -7725,7 +7722,7 @@ ZephyrKapitany.nyelv("en", {
   $("zkAsk").addEventListener("submit", (e) => {
     e.preventDefault(); const inp = $("zkIn"), v = inp.value.trim(); if (!v) { inp.focus(); return; } inp.value = ""; if (innerWidth <= 700) inp.blur(); 
     const r = AGY.elemez(v, lap), ny = r.nyelv || "hu", ui = NY(ny).ui; if (r.tipus === "nincs" || r.bizonytalan) gyujt(v, ny);
-    const mond = (t, act, o) => { endScene(); cur = -1; mark(); say(t, Object.assign({ you: v, ny, act: act || [] }, o)); bubView(); }, gomb = (k) => [KER(IDX[k], ny)[0], IDX[k]];
+    const mond = (t, act, o) => { cur = -1; mark(); say(t, Object.assign({ you: v, ny, act: act || [] }, o)); bubView(); }, gomb = (k) => [KER(IDX[k], ny)[0], IDX[k]];
     if (r.tipus === "ures") { inp.focus(); return; }
     if (r.id === "olto") return mond(ui.olto, [[(NY(ny).tel || {})["105"] || "105 – tűzoltóság", "tel:105"], [(NY(ny).tel || {})["112"] || "112 – segélyhívó", "tel:112"]], { sos: true });
     if (r.tipus === "valasz") { if (r.id in IDX) answer(IDX[r.id], v, r.meg, ny); else mond(ui.telv, [TEL]); return; }
@@ -7741,49 +7738,85 @@ ZephyrKapitany.nyelv("en", {
     mond(ui.nope[nopeI++ % ui.nope.length], [TEL]);
   });
 
-  /* ---- a bemutatkozó jelenet: ép emberként besétál, rájön, hogy otthon maradt a felszerelése, kimegy, és kalózként tér vissza ---- */
-  let run = 0, raf = 0;
-  const frame = (f) => { hum.style.backgroundPosition = (f % 10) / 9 * 100 + "% " + Math.floor(f / 10) / 4 * 100 + "%"; };
-  function endScene() { if (!run) return; run = 0; cancelAnimationFrame(raf); stage.classList.remove("zk-playing"); hum.hidden = true; pir.hidden = false; knock.classList.remove("on"); ["--x", "--y", "--r"].forEach((p) => pir.style.removeProperty(p)); }
-  function scene() {
-    endScene(); const id = run = Date.now() + Math.random(); stage.classList.add("zk-playing");
-    const W = stage.clientWidth, hh = hum.offsetHeight || (innerWidth <= 700 ? 291 : 448), off = W / 2 + hh * .34, v = hh * .56, walkIn = off / v * 1000, walkOut = (off) / v * 1000, pIn = off / (hh * .42) * 1000;
-    pir.hidden = true; pir.classList.remove("zk-talk"); hum.hidden = false; hum.style.setProperty("--x", -off + "px"); frame(0); say("…", { mute: true });
-    const T = {}; let t = 250; T.in = t; t += walkIn; T.front = t; t += 420; T.up = t + 700; t = T.up + 420; T.a = t; t += 3000; T.b = t; t += 2900; T.c = t; t += 1900; T.turn = t; t += 360; T.out = t; t += walkOut; T.k = t + 500; T.p = T.k + 1500; T.end = T.p + pIn; let said = 0; const t0 = performance.now();
-    const line = (n, s) => { if (said < n) { said = n; say(s, { mute: true }); } };
-    (function step(now) {
-      if (run !== id) return; const e = now - t0, wf = (ms) => Math.floor(ms / 1350 * 20) % 20;
-      if (e < T.in) { /* vár */ }
-      else if (e < T.front) { hum.style.setProperty("--x", -off + (e - T.in) / 1000 * v + "px"); frame(wf(e - T.in)); }
-      else if (e < T.turn) {
-        hum.style.setProperty("--x", "0px"); const d = e - T.front;
-        if (d < 130) frame(40); else if (d < 260) frame(41); else if (e < T.up) frame(42); else if (e < T.up + 110) frame(43); else if (e < T.up + 220) frame(44); else if (e < T.b) frame(45);
-        else if (e < T.b + 120) frame(44); else if (e < T.b + 900) frame(46); else if (e < T.b + 1700) frame(47); else frame(42);
-        if (e > T.a) line(1, NY(lap).sz.jelenet[0]); if (e > T.b) line(2, NY(lap).sz.jelenet[1]); if (e > T.c) line(3, NY(lap).sz.jelenet[2]);
-      }
-      else if (e < T.out) { frame(e < T.turn + 180 ? 48 : 49); }
-      else if (e < T.k - 500) { hum.style.setProperty("--x", -(e - T.out) / 1000 * v + "px"); frame(20 + wf(e - T.out)); }
-      else if (e < T.p) { hum.hidden = true; if (e > T.k) { knock.textContent = NY(lap).sz.jelenet[3]; knock.classList.add("on"); } if (e > T.k + 620) knock.textContent = NY(lap).sz.jelenet[4]; }
-      else if (e < T.end) {
-        if (pir.hidden) { pir.hidden = false; } if (e > T.p + 900) knock.classList.remove("on"); const q = (e - T.p) / 620, ph = q % 1, peg = Math.floor(q) % 2;   /* faláb – csizma – faláb… */
-        pir.style.setProperty("--x", -off * (1 - (Math.floor(q) + (1 - Math.cos(Math.PI * ph)) / 2) * 620 / pIn) + "px"); pir.style.setProperty("--y", -Math.sin(Math.PI * ph) * hh * (peg ? .012 : .03) + "px"); pir.style.setProperty("--r", (peg ? -1 : 1) * Math.sin(Math.PI * ph) * 4.2 + "deg");
-      }
-      else { endScene(); say(NY(lap).sz.jelenet[5] + NY(lap).ui.hello[0]); return; }
-      raf = requestAnimationFrame(step);
-    })(performance.now());
+  /* ================= FIGURA – ezt a részt váltja majd az új, 3D-s kalóz. Amit tudnia kell: seta(x), leul(), felall(), mutat(), beszéd (zk-talk osztály) ================= */
+  const K = $("kapitany"), hordo = $("zkHordo"), test = $("zkTest"), R = {}; test.querySelectorAll("[data-r]").forEach((e) => { R[e.dataset.r] = e; });
+  const F = { x: 0, ul: false, jar: 0, dolog: 0 }; let ph = 0, haza = 0, talaj = 0;
+  const PIH = { x: 0, y: 0, dol: 0, fal: 0, falr: 0, csi: 0, csir: 0, al: 0, ka: 0 }, P = Object.assign({}, PIH);   /* póz: a hossz egysége a figura magassága, a szög fok */
+  function rajz() {
+    pir.style.transform = `translate3d(${P.x - ph * .2914}px,${P.y * ph}px,0)`; test.style.transform = `rotate(${P.dol}deg)`;
+    R.falab.style.transform = `translateY(${-P.fal * ph}px) rotate(${P.falr}deg)`; R.csizma.style.transform = `translateY(${-P.csi * ph}px) rotate(${P.csir}deg)`; R.alkar.style.transform = `rotate(${P.al}deg)`; R.kampo.style.transform = `rotate(${P.ka}deg)`;
   }
-  /* az oldal nyelvváltása: a szekció felirata, gombjai és a köszöntés is vált */
+  const sima = (t) => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
+  let nemzedek = 0;   /* új parancs a régit leállítja */
+  const keret = (ms, f, n) => new Promise((ok, no) => { const t0 = performance.now(); (function l(t) { if (n !== nemzedek) return no(0); const q = Math.min(1, Math.max(0, (t - t0) / ms)); f(q); rajz(); if (q < 1) requestAnimationFrame(l); else ok(); })(t0); });
+  const valt = (cel, ms, n) => { const tol = Object.assign({}, P); return keret(ms, (q) => { const e = sima(q); for (const k in cel) P[k] = tol[k] + (cel[k] - tol[k]) * e; }, n); };
+  const var_ = (ms, n) => keret(ms, () => {}, n);
+  /* séta: faláb – csizma – faláb; a lépő láb emelkedik és a haladás irányába lendül, a test a másik láb fölé dől */
+  async function seta(cel, n, toltat) {
+    const x0 = P.x, d = cel - x0, ir = Math.sign(d) || 1, seb = ph * .52, ms = Math.abs(d) / seb * 1000, lep = Math.max(2, Math.round(ms / 560)); if (Math.abs(d) < 4) return;
+    await keret(lep * 560, (q) => {
+      const c = q * lep, i = Math.min(lep - 1, Math.floor(c)), f = c - i, e = Math.sin(Math.PI * f), fal = i % 2 === 0, v = Math.sin(Math.PI * (f - .5));
+      P.x = x0 + d * (i + sima(f) * .82 + f * .18) / lep; P.fal = fal ? e * .03 : 0; P.csi = fal ? 0 : e * .036; P.falr = fal ? -ir * v * 7 * 1 : ir * v * 5; P.csir = fal ? ir * v * 5 : -ir * v * 8;
+      P.dol = (fal ? 1 : -1) * e * 2.6 + ir * 1.4; P.y = -e * (fal ? .006 : .014); P.al = Math.sin(Math.PI * c) * 9 - 6; P.ka = toltat ? 0 : Math.sin(Math.PI * c) * -8 + 6; if (toltat) { hordoX = Math.max(hordoX, P.x + ph * .36); hordoRajz(Math.sin(Math.PI * c * 2) * 1.6); }
+    }, n); await valt({ y: 0, dol: 0, fal: 0, csi: 0, falr: 0, csir: 0, al: 0, ka: 0 }, 160, n);
+  }
+  let hordoX = 0; const hordoRajz = (fok) => { hordo.style.transform = `translate3d(${hordoX - hordo.offsetWidth / 2}px,0,0) rotate(${fok || 0}deg)`; };
+  async function leul(n) {
+    if (F.ul) return; await valt({ y: -.035, al: -14, ka: 14 }, 170, n); pir.classList.add("zk-ul"); F.ul = true; P.y = .055; await valt({ y: .0858, al: -26, ka: 30, dol: 0 }, 230, n); await valt({ y: .081 }, 90, n); await valt({ y: .0858 }, 110, n); K.classList.add("zk-kesz");
+  }
+  async function felall(n) { if (!F.ul) return; K.classList.remove("zk-kesz"); await valt({ y: .05, dol: 2 }, 170, n); pir.classList.remove("zk-ul"); F.ul = false; P.y = -.03; await valt({ y: 0, dol: 0, al: 0, ka: 0 }, 200, n); }
+  const parancs = (fn) => { const n = ++nemzedek; F.dolog = 1; return fn(n).then(() => { F.dolog = 0; }, () => {}); };
+  /* magyaráz: felemeli a kezét, közben integet vele, a kampó is mozdul */
+  function mutat() { if (calm || !F.ul || F.dolog) return; parancs(async (n) => { await valt({ al: 112, dol: -1.5 }, 320, n); for (let i = 0; i < 3; i++) { await valt({ al: 92, ka: 18 }, 170, n); await valt({ al: 120, ka: 34 }, 170, n); } await valt({ al: -26, ka: 30, dol: 0 }, 380, n); }); }
+  /* ---- lélegzés ülve: folyamatos, alig látható ---- */
+  if (!calm) (function l(t) { if (F.ul && !F.dolog && !document.hidden) { P.dol = Math.sin(t / 1900) * .7; P.al = -26 + Math.sin(t / 1500) * 2; P.ka = 30 + Math.sin(t / 1700) * 2.4; rajz(); } requestAnimationFrame(l); })(0);
+  function meret() { ph = pir.offsetHeight; haza = innerWidth - parseFloat(getComputedStyle(K).getPropertyValue("--jobb")) - ph * .31; if (F.ul || calm) { hordoX = haza; P.x = haza; hordoRajz(); rajz(); } }
+
+  /* ================= VISELKEDÉS ================= */
+  const tar = { get: (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) { /* privát mód */ } } };
+  const panel = $("zkPanel"), tip = $("zkTip"), hivo = $("zkHivo"); let tipT = 0, utolso = 0, szakasz = "", lattam = new Set(), setak = 0, itt = false;
+  const nyitva = () => !panel.hidden;
+  function nyit(fokusz) { tipZar(); if (nyitva()) return; panel.hidden = false; K.classList.add("zk-nyitva"); if (itt && !F.ul && !calm) hazaMegy(); if (fokusz && innerWidth > 700) $("zkIn").focus({ preventScroll: true }); }
+  function csuk() { panel.hidden = true; K.classList.remove("zk-nyitva", "zk-bill"); }
+  function tipZar() { clearTimeout(tipT); tip.hidden = true; }
+  function szol(t, ms) { if (nyitva() || !itt) return; tip.hidden = true; void tip.offsetWidth; tip.textContent = t; tip.hidden = false; utolso = Date.now(); pir.classList.add("zk-talk"); setTimeout(() => pir.classList.remove("zk-talk"), Math.min(3200, 600 + t.length * 45)); clearTimeout(tipT); tipT = setTimeout(tipZar, ms || 7000); }
+  const hazaMegy = () => parancs(async (n) => { await valt({ y: 0, dol: 0, fal: 0, csi: 0, falr: 0, csir: 0 }, 120, n); await seta(haza, n); await leul(n); });
+  /* időnként feláll, sétál egyet az oldal alján, körülnéz, majd visszaül */
+  const korut = (mondat) => parancs(async (n) => { tipZar(); await felall(n); const bal = innerWidth * (innerWidth > 700 ? .46 : .34); await seta(bal, n); await valt({ al: 112 }, 300, n); for (let i = 0; i < 3; i++) { await valt({ al: 94 }, 170, n); await valt({ al: 118 }, 170, n); } await valt({ al: 0 }, 260, n); await var_(500, n); await seta(haza, n); await leul(n); if (mondat) szol(mondat); });
+  async function bejon() {
+    K.hidden = false; itt = true; meret(); if (calm) { F.ul = true; pir.classList.add("zk-ul"); Object.assign(P, { y: .0858, al: -26, ka: 30 }); meret(); K.classList.add("zk-kesz"); return; }
+    P.x = -ph * .5; hordoX = P.x + ph * .36; hordoRajz(); rajz();
+    await parancs(async (n) => { await var_(300, n); await seta(haza - ph * .36, n, true); hordoX = haza; hordoRajz(); await var_(250, n); await seta(haza, n); await leul(n); szol(NY(lap).sz.tip.be, 6500); });
+  }
+  function elbujik() { nemzedek++; F.dolog = 0; csuk(); tipZar(); itt = false; pir.hidden = hordo.hidden = $("zkEl").hidden = true; hivo.hidden = false; tar.set("zkEl", "1"); }
+  function elojon(nyisd) { hivo.hidden = true; pir.hidden = hordo.hidden = $("zkEl").hidden = false; tar.set("zkEl", ""); itt = true; K.hidden = false; F.ul = false; pir.classList.remove("zk-ul"); Object.assign(P, PIH); ph = 0; meret(); P.x = innerWidth + ph * .4; hordoX = haza; hordoRajz(); rajz(); if (calm) bejon(); else hazaMegy(); if (nyisd) nyit(true); }
+  $("zkKat").onclick = () => nyitva() ? csuk() : nyit(true); tip.onclick = () => nyit(true); $("zkZar").onclick = csuk; $("zkEl").onclick = elbujik; hivo.onclick = () => elojon(true);
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && nyitva()) csuk(); });
+  addEventListener("resize", () => { if (itt) meret(); });
+  /* telefonon a billentyűzet fölé ugrik a buborék, hogy a beírt szöveg látsszon */
+  if (window.visualViewport) { const vv = visualViewport, ig = () => { const b = nyitva() && innerWidth <= 700 && document.activeElement === $("zkIn") && innerHeight - vv.height > 120; K.classList.toggle("zk-bill", b); panel.style.bottom = b ? innerHeight - vv.height - vv.offsetTop + 8 + "px" : ""; panel.style.maxHeight = b ? vv.height - 20 + "px" : ""; }; vv.addEventListener("resize", ig); vv.addEventListener("scroll", ig); $("zkIn").addEventListener("blur", () => setTimeout(ig, 60)); }
+  /* kíséri a nézelődést: új résznél megszólal (részenként egyszer, legalább 9 mp szünettel), minden másodiknál előbb sétál egyet */
+  function figyel() {
+    if (!("IntersectionObserver" in window)) return; const o = new IntersectionObserver((l) => { l.forEach((x) => { if (x.isIntersecting) { szakasz = x.target.id; clearTimeout(figyel.t); figyel.t = setTimeout(szoljHa, 1300, x.target.id); } }); }, { rootMargin: "-45% 0px -45% 0px" });
+    Object.keys(HUN.sz.tip).forEach((k) => { const e = k !== "be" && document.getElementById(k); if (e) o.observe(e); });
+  }
+  function szoljHa(id) { if (id !== szakasz || lattam.has(id) || !itt || nyitva()) return; if (!F.ul || F.dolog || Date.now() - utolso < 9000) { figyel.t = setTimeout(szoljHa, 2500, id); return; } lattam.add(id); const m = NY(lap).sz.tip[id]; if (++setak % 2 === 0 && !calm) korut(m); else { szol(m); mutat(); } }
+
+  /* az oldal nyelvváltása: a buborék feliratai, gombjai és a köszöntés is vált; amelyik nyelvhez nincs szótár, ott angolul szól */
   function nyelvre(k) {
-    lap = k === "hu" || AGY.NYELV[k] ? k : "hu"; const z = NY(lap).sz, K = document.getElementById("kapitany"), eb = K.querySelector(".eyebrow");
-    eb.lastChild.nodeValue = z.kis; K.querySelector("h2").innerHTML = z.cim; K.querySelector(".lead").textContent = z.lead; $("zkIn").placeholder = z.mezo; $("zkIn").setAttribute("aria-label", z.mezo); $("zkAsk").querySelector("button").textContent = z.gomb; $("zkAgain").lastChild.nodeValue = z.ujra; const a = K.querySelector(".zk-apro"); if (a) a.textContent = z.apro;
-    cats.querySelectorAll("button").forEach((b) => { b.textContent = z.cats[b.dataset.c]; }); endScene(); cur = -1; paint(); say(NY(lap).ui.hello[0], { mute: true });
+    lap = k === "hu" || AGY.NYELV[k] ? k : AGY.NYELV.en ? "en" : "hu"; const z = NY(lap).sz, ir = (id, t) => { $(id).textContent = t; }; tipZar();
+    ir("zkCim", z.cim); $("zkIn").placeholder = z.mezo; $("zkIn").setAttribute("aria-label", z.mezo); $("zkAsk").querySelector("button").textContent = z.gomb; K.querySelector(".zk-apro").textContent = z.apro; K.setAttribute("aria-label", z.cim);
+    for (const [id, t] of [["zkKat", z.cim], ["zkHivo", z.cim], ["zkZar", z.zar], ["zkEl", z.el]]) { $(id).setAttribute("aria-label", t); if (id !== "zkKat") $(id).title = t; }
+    cats.querySelectorAll("button").forEach((b) => { b.textContent = z.cats[b.dataset.c]; }); cur = -1; paint(); say(NY(lap).ui.hello[0], { mute: true });
   }
   addEventListener("zephyr-lang", (e) => nyelvre(e.detail.lang));
-  paint(); if (document.documentElement.lang !== "hu") nyelvre(document.documentElement.lang); else say(HELLO[0], { mute: true }); $("zkAgain").onclick = scene;
-  if (calm || !("IntersectionObserver" in window)) return;
-  const img = new Image(); let ready = false, vis = false, done = false; const go = () => { if (ready && vis && !done && cur < 0) { done = true; scene(); } };
-  new IntersectionObserver((l, o) => { if (l.some((x) => x.isIntersecting)) { o.disconnect(); img.onload = () => { ready = true; go(); }; img.src = getComputedStyle(hum).backgroundImage.replace(/^url\(["']?|["']?\)$/g, ""); } }, { rootMargin: "900px" }).observe(stage);
-  new IntersectionObserver((l) => { vis = l[l.length - 1].intersectionRatio > .55; go(); if (!vis && run) endScene(), say(HELLO[0], { mute: true }); }, { threshold: [0, .56, .9] }).observe(stage);
+  paint(); if (document.documentElement.lang !== "hu") nyelvre(document.documentElement.lang); else say(HELLO[0], { mute: true });
+  /* indulás: a nyitóképernyő (intro) eltűnése után; a képeket előbb megvárja, hogy ne darabokban jelenjen meg */
+  (async () => {
+    await Promise.all([...K.querySelectorAll(".zk-pb img, .zk-hordo")].map((i) => i.decode ? i.decode().catch(() => {}) : 0)); const intro = () => { const e = document.getElementById("intro"); return e && !e.hidden && e.isConnected; };
+    while (intro() || document.hidden) await new Promise((ok) => setTimeout(ok, 400)); await new Promise((ok) => setTimeout(ok, 1500)); figyel();
+    if (tar.get("zkEl")) { K.hidden = false; elbujik(); } else bejon();
+  })();
 })();
 </script><!--KALOZ:program:VEGE-->
 <script>/* zászlós nyelvválasztó a menüsorban */ if (window.ZI18N) ZI18N.mountPicker(document.querySelector("#nav .wrap"), { before: document.getElementById("burger") });</script>

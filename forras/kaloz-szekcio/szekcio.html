@@ -1,28 +1,26 @@
-<div class="rope zk-rope" aria-hidden="true"></div>
-
-<!-- ============ KÉRDEZZE A KAPITÁNYT (kalóz) – 2026-12-17 – forrás: forras/kaloz-szekcio ============ -->
-<section class="sec zk" id="kapitany">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow"><svg><use href="#i-anchor"/></svg>Kérdések és válaszok</span>
-      <h2>Kérdezze <em>a kapitányt</em></h2>
-      <p class="lead">Foglalás, fizetés, érkezés, felszereltség, strand: a leggyakoribb kérdésekre a Zephyr kalózkapitánya válaszol.</p>
+<!-- ============ A KAPITÁNY – az oldalon járó kalóz, a bagoly mintájára (2026-12-17) – forrás: forras/kaloz-szekcio ============ -->
+<aside class="zk" id="kapitany" aria-label="Kérdezze a kapitányt" hidden>
+  <div class="zk-panel" id="zkPanel" role="dialog" aria-labelledby="zkCim" hidden>
+    <div class="zk-fej"><b id="zkCim">Kérdezze a kapitányt</b><button type="button" class="zk-x" id="zkZar" aria-label="Bezárás"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="zk-gorg" id="zkGorg">
+      <div class="zk-bub" id="zkBub" role="status" aria-live="polite"><span class="zk-you" id="zkYou" hidden></span><p id="zkTxt"></p><div class="zk-act" id="zkAct"></div></div>
+      <div class="zk-cats" id="zkCats" role="tablist" aria-label="Témák"></div>
+      <div class="zk-qs" id="zkQs"></div>
     </div>
-    <div class="zk-grid">
-      <div class="zk-stage" id="zkStage" aria-hidden="true">
-        <div class="zk-sky"></div><div class="zk-lake"></div><div class="zk-deck"></div>
-        <div class="zk-human" id="zkHuman" hidden></div>
-        <div class="zk-pirate" id="zkPirate"><i class="zk-shadow"></i><div class="zk-pb"><img class="zk-body" src="img/kaloz/kaloz-test.webp" alt="" width="595" height="1002" loading="lazy"><div class="zk-head"><img src="img/kaloz/kaloz-fej.webp" alt="" width="595" height="1002" loading="lazy"><img class="zk-lid" src="img/kaloz/kaloz-szemhej.webp" alt="" width="595" height="1002" loading="lazy"></div></div></div>
-        <div class="zk-knock" id="zkKnock"></div>
-        <button type="button" class="zk-again" id="zkAgain" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg>Jelenet újra</button>
-      </div>
-      <div class="zk-panel">
-        <div class="zk-bub" id="zkBub" role="status" aria-live="polite"><span class="zk-you" id="zkYou" hidden></span><p id="zkTxt"></p><div class="zk-act" id="zkAct"></div></div>
-        <form class="zk-ask" id="zkAsk" autocomplete="off"><input type="text" id="zkIn" maxlength="140" enterkeyhint="send" placeholder="Írja be a kérdését…" aria-label="Írja be a kérdését"><button type="submit" class="btn btn-red">Kérdezek</button></form>
-        <p class="zk-apro">Amire a kapitány nem tud válaszolni, azt név nélkül, 90 napig megőrizzük, hogy jobb válaszokat adhassunk. Kérjük, személyes adatot ne írjon be.</p>
-        <div class="zk-cats" id="zkCats" role="tablist" aria-label="Témák"></div>
-        <div class="zk-qs" id="zkQs"></div>
-      </div>
-    </div>
+    <form class="zk-ask" id="zkAsk" autocomplete="off"><input type="text" id="zkIn" maxlength="140" enterkeyhint="send" placeholder="Írja be a kérdését…" aria-label="Írja be a kérdését"><button type="submit" class="btn btn-red">Kérdezek</button></form>
+    <p class="zk-apro">Amire a kapitány nem tud válaszolni, azt név nélkül, 90 napig megőrizzük, hogy jobb válaszokat adhassunk. Kérjük, személyes adatot ne írjon be.</p>
   </div>
-</section>
+  <button type="button" class="zk-tip" id="zkTip" hidden></button>
+  <img class="zk-hordo" id="zkHordo" src="img/kaloz/hordo.webp" alt="" width="295" height="330">
+  <div class="zk-pirate" id="zkPirate"><i class="zk-shadow"></i>
+    <div class="zk-pb" id="zkTest">
+      <img class="zk-labak" data-r="falab" src="img/kaloz/falab.webp" alt=""><img class="zk-labak" data-r="csizma" src="img/kaloz/csizma.webp" alt="">
+      <img data-r="alkar" src="img/kaloz/alkar.webp" alt=""><img data-r="kampo" src="img/kaloz/kampo.webp" alt="">
+      <img class="zk-all" src="img/kaloz/torzs.webp" alt=""><img class="zk-ulo" src="img/kaloz/ulo.webp" alt="">
+      <div class="zk-head"><img src="img/kaloz/kaloz-fej.webp" alt=""><img class="zk-lid" src="img/kaloz/kaloz-szemhej.webp" alt=""></div>
+    </div>
+    <button type="button" class="zk-kat" id="zkKat" aria-label="Kérdezze a kapitányt"></button>
+  </div>
+  <button type="button" class="zk-el" id="zkEl" aria-label="A kapitány elrejtése" title="A kapitány elrejtése"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button type="button" class="zk-hivo" id="zkHivo" aria-label="Kérdezze a kapitányt" title="Kérdezze a kapitányt" hidden><img src="img/kaloz/kaloz-fej.webp" alt=""></button>
+</aside>
