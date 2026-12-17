@@ -467,7 +467,7 @@
     }
     return null;
   }
-  addEventListener("zephyr-lang", () => { try { if (el && !el.hidden && st && st.step === 3) render(); } catch (e) {} });
+  addEventListener("zephyr-lang", () => { try { if (el && !el.hidden && st && (st.step === 3 || st.step === 4)) render(); } catch (e) {} });
   /* a panel saját szövegei a kiválasztott nyelven állnak össze (sablon + napnév/dátum a nyelv szerint) */
   const zxLang = () => (window.ZI18N && ZI18N.lang) || "hu";
   const zxT = (hu, r) => { let x = (window.ZI18N && ZI18N.t(hu)) || hu; Object.keys(r || {}).forEach((k) => { x = x.split("{" + k + "}").join(r[k]); }); return x; };
@@ -915,6 +915,7 @@
   const SZEP_OTP_URL = "https://magan.szepkartya.otpportalok.hu/elfogadohelyek/adatlap/350122/Zephyr%20Apartman%201.%20%202.%20/";
   function szepBox(r, dep) {
     const list = cfg.szep || []; if (!list.length) return "";
+    if ((document.documentElement.lang || "hu").slice(0, 2) !== "hu") return "";   /* Balázs: SZÉP-kártyája csak magyar vendégnek van – idegen nyelven nem látszik, fordítani sem kell */
     const ref = (r && ((r.transfer && r.transfer.ref) || r.ref)) || "";
     const row = (k, v, raw) => v ? `<div class="zfb-szep-r"><span>${k}</span><b data-noi18n>${esc(v)}</b><button type="button" data-copy="${esc(raw || v)}">Másolás</button></div>` : "";
     const otp = list.includes("OTP"), rest = list.filter((x) => x !== "OTP");
