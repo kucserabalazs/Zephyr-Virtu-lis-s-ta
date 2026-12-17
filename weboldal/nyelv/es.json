@@ -2613,7 +2613,7 @@
  "{#} nap múlva": "en {#} días",
  "Fizetés most": "Paga ahora",
  "Fizetés online ›": "Pagar en línea ›",
- "Bankkártya, Apple Pay, Google Pay – biztonságos fizetés a Barion oldalán. Választható: előleg ({#} Ft) vagy a teljes összeg ({#} Ft).": "Tarjeta bancaria, Apple Pay, Google Pay: pago seguro en la página de Barion. Puedes elegir el anticipo ({#} Ft) o el importe total ({#} Ft).",
+ "Bankkártya, Apple Pay, Google Pay – biztonságos fizetés a Barion oldalán. Választható: előleg vagy a teljes összeg.": "Tarjeta bancaria, Apple Pay, Google Pay: pago seguro en la página de Barion. Puedes elegir el anticipo o el importe total.",
  "vagy átutalással": "o por transferencia bancaria",
  "Összeg (előleg)": "Importe (anticipo)",
  "Közlemény": "Concepto",
@@ -2635,5 +2635,10 @@
  "Utána azonnal fizethet: bankkártya, Apple Pay, Google Pay vagy átutalás.": "Después puedes pagar enseguida: tarjeta bancaria, Apple Pay, Google Pay o transferencia.",
  "Utána azonnal fizethet: átutalás.": "Después puedes pagar enseguida: transferencia bancaria.",
  "Előleg ({#}%) – bankkártyával vagy átutalással, a foglalás után azonnal": "Anticipo ({#}%): con tarjeta o por transferencia bancaria, justo después de la reserva",
- "Előleg ({#}%) – átutalással, a foglalás után azonnal": "Anticipo ({#}%): por transferencia bancaria, justo después de la reserva"
+ "Előleg ({#}%) – átutalással, a foglalás után azonnal": "Anticipo ({#}%): por transferencia bancaria, justo después de la reserva",
+ "Bankkártya": "Tarjeta bancaria",
+ "Átutalás": "Transferencia",
+ "a saját bankjából": "desde tu banco",
+ "Teljes összeg": "Importe total",
+ "Átutalási adatok": "Datos de la transferencia"
 }

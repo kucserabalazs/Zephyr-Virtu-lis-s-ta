@@ -910,47 +910,45 @@
   }
   /* 2026-12-15 (Balázs): azonnali foglalás (jóváhagyás nélkül) – a szerver config-ja mondja meg; régi szervernél / bemutatóban az alapérték az azonnali */
   function INST() { return cfg.instant !== false; }
-  /* 2026-12-17 (Balázs): SZÉP-kártyás fizetés gombbal – OTP: egyenesen a saját elfogadóhelyi oldalunk nyílik meg (ott „Előlegfizetés” gomb);
-     MBH és K&H: a bankoktól kért webes fizetés elkészültéig a helyszínen */
+  /* ---------- FIZETŐFELÜLET (2026-12-17, Balázs): fejléc a két összeggel, három választható mód, egyszerre csak a kiválasztott nyílik ki ----------
+     OTP SZÉP: egyenesen a saját elfogadóhelyi oldalunk nyílik meg; MBH és K&H: a bankoktól kért webes fizetés elkészültéig a helyszínen.
+     SZÉP-kártya csak magyar nyelvnél látszik (külföldinek nincs), fordítani sem kell. */
   const SZEP_OTP_URL = "https://magan.szepkartya.otpportalok.hu/elfogadohelyek/adatlap/350122/Zephyr%20Apartman%201.%20%202.%20/";
-  function szepBox(r, dep) {
-    const list = cfg.szep || []; if (!list.length) return "";
-    if ((document.documentElement.lang || "hu").slice(0, 2) !== "hu") return "";   /* Balázs: SZÉP-kártyája csak magyar vendégnek van – idegen nyelven nem látszik, fordítani sem kell */
-    const ref = (r && ((r.transfer && r.transfer.ref) || r.ref)) || "";
-    const row = (k, v, raw) => v ? `<div class="zfb-szep-r"><span>${k}</span><b data-noi18n>${esc(v)}</b><button type="button" data-copy="${esc(raw || v)}">Másolás</button></div>` : "";
-    const otp = list.includes("OTP"), rest = list.filter((x) => x !== "OTP");
-    return `<p class="zfb-pay-or"><span>vagy SZÉP-kártyával</span></p>
-      <div class="zfb-szep">
-        ${otp ? `<p class="zfb-szep-lead">Ezt a két adatot kell majd beírnia:</p>
-        <div class="zfb-szep-d">${row("Összeg (előleg)", money(dep), String(Math.round(dep)))}${row("Foglalási szám (megjegyzésbe)", ref)}</div>` : ""}
-        ${otp ? `<div class="zfb-szep-b"><a class="zfb-btn ghost" href="${SZEP_OTP_URL}" target="_blank" rel="noopener">Fizetés OTP SZÉP-kártyával ›</a>
-          <ol><li>Megnyílik az oldalunk az OTP-nél. Ott nyomja meg az <b>Előlegfizetés</b> gombot, és lépjen be.</li><li>Írja be az összeget és a kártyája hátulján lévő 3 számjegyű kódot.</li><li>A végén nyomja meg a <b>Visszaigazolás küldése</b> gombot, így mi is értesülünk a fizetésről.</li></ol></div>` : ""}
-        ${rest.length ? `<p class="zfb-pay-szep"><b data-noi18n>${esc(rest.join(", "))}</b> SZÉP-kártyával érkezéskor, a helyszínen fizethet.</p>` : ""}
-        ${otp ? `<p class="zfb-pay-szep">Az OTP SZÉP-kártyás befizetést kézzel ellenőrizzük, utána küldjük a visszaigazoló levelet.</p>` : ""}
-      </div>`;
-  }
-  /* fizetés rögtön a foglalás után: online (Barion: bankkártya, Apple Pay, Google Pay) + átutalás + SZÉP-kártya */
+  const FZ = ((document.currentScript && document.currentScript.src) || "").replace(/foglalas\/[^/]*$/, "") + "uj/img/fizetes/";
+  const fzCopy = (v) => `<button type="button" class="fz-copy" data-copy="${esc(v)}">Másolás</button>`;
+  const fzRow = (k, v, raw, cls) => v ? `<div class="fz-r${cls ? " " + cls : ""}"><span>${k}</span><b${raw ? " data-noi18n" : ""}>${esc(v)}</b>${raw ? fzCopy(raw) : ""}</div>` : "";
   function payBox(r, q) {
     const tr = (r && r.transfer) || {}, dep = q ? q.dep : (r && r.deposit) || 0, tot = q ? q.total : (r && r.total) || 0;
-    const online = cfg.demo ? true : !!(r && r.pay);
-    const row = (k, v, cp) => v ? `<div class="zfb-pay-r"><span>${k}</span><b${cp ? ' data-noi18n' : ""}>${esc(v)}</b></div>` : "";
-    const szep = szepBox(r, dep);
-    return `<div class="zfb-pay">
-      <h3>Fizetés most</h3>
-      ${online ? `<div class="zfb-pay-online">${cfg.demo ? `<button type="button" class="zfb-btn" disabled>Fizetés online ›</button>` : `<a class="zfb-btn" href="${esc(r.pay)}" target="_blank" rel="noopener">Fizetés online ›</a>`}
-        <small>Bankkártya, Apple Pay, Google Pay – biztonságos fizetés a Barion oldalán. Választható: előleg (${money(dep)}) vagy a teljes összeg (${money(tot)}).</small></div>
-      <p class="zfb-pay-or"><span>vagy átutalással</span></p>` : ""}
-      <div class="zfb-pay-tr">
-        ${row("Összeg (előleg)", money(dep))}
-        ${row("Közlemény", (r && (tr.ref || r.ref)) || "", true)}
-        ${row("Kedvezményezett", tr.holder || (cfg.demo ? "Kucsera Balázs" : ""))}
-        ${row("Bank", tr.bank || "")}
-        ${row("Számlaszám", tr.account || (cfg.demo ? "(bemutató)" : ""), true)}
-        ${tr.iban ? row("IBAN", tr.iban, true) + row("SWIFT/BIC", tr.swift || "", true) : ""}
-        ${row("Határidő", tr.deadline ? huDate(tr.deadline) : (cfg.pay_days ? cfg.pay_days + " napon belül" : ""))}
-      </div>
-      ${szep}
-    </div>`;
+    const ref = tr.ref || (r && r.ref) || "", demo = !!cfg.demo, hu = (document.documentElement.lang || "hu").slice(0, 2) === "hu";
+    const list = cfg.szep || [], otp = list.includes("OTP"), rest = list.filter((x) => x !== "OTP");
+    const ways = []; if (demo || (r && r.pay)) ways.push("kartya"); ways.push("utalas"); if (hu && list.length) ways.push("szep");
+    if (!ways.includes(st.fz)) st.fz = ways[0];
+    const T = { kartya: ["Bankkártya", `<span data-noi18n>Apple Pay · Google Pay</span>`], utalas: ["Átutalás", "a saját bankjából"], szep: ["SZÉP-kártya", `<span data-noi18n>${esc(list.join(" · "))}</span>`] };
+    const P = {
+      kartya: () => `<div class="fz-kartya"><img class="fz-big" src="${FZ}kartya.webp" alt="" width="220" height="220">
+        <div><p class="fz-txt">Bankkártya, Apple Pay, Google Pay – biztonságos fizetés a Barion oldalán. Választható: előleg vagy a teljes összeg.</p>
+        ${demo ? `<button type="button" class="zfb-btn fz-go" data-fzdemo="1">Fizetés online ›</button><p class="fz-demo" hidden>Bemutató módban ez a gomb nem működik.</p>` : `<a class="zfb-btn fz-go" href="${esc(r.pay)}" target="_blank" rel="noopener">Fizetés online ›</a>`}</div></div>`,
+      utalas: () => `<div class="fz-slip"><h4><span>Átutalási adatok</span></h4>
+        ${fzRow("Összeg (előleg)", money(dep), String(Math.round(dep)), "sum")}${fzRow("Közlemény", ref, ref)}
+        ${fzRow("Kedvezményezett", tr.holder || (demo ? "Kucsera Balázs" : ""), tr.holder || (demo ? "Kucsera Balázs" : ""))}
+        ${tr.account ? fzRow("Számlaszám", tr.account, tr.account) : demo ? fzRow("Számlaszám", "(bemutató)") : ""}${tr.bank ? `<div class="fz-r"><span>Bank</span><b data-noi18n>${esc(tr.bank)}</b></div>` : ""}
+        ${tr.iban ? fzRow("IBAN", tr.iban, tr.iban) + (tr.swift ? fzRow("SWIFT/BIC", tr.swift, tr.swift) : "") : ""}
+        ${fzRow("Határidő", tr.deadline ? huDate(tr.deadline) : (cfg.pay_days ? cfg.pay_days + " napon belül" : ""), "", "due")}</div>`,
+      szep: () => `${otp ? `<ol class="fz-way">
+          <li><img src="${FZ}lepes-1.webp" alt="" width="150" height="150"><b>Megnyílik az oldalunk az OTP-nél</b><small>Nyomja meg ott az „Előlegfizetés” gombot, és lépjen be.</small></li>
+          <li><img src="${FZ}lepes-2.webp" alt="" width="150" height="150"><b>Írja be az összeget</b><small>Utána a kártyája hátulján lévő 3 számjegyű kódot.</small></li>
+          <li><img src="${FZ}lepes-3.webp" alt="" width="150" height="150"><b>Küldje el a visszaigazolást</b><small>A „Visszaigazolás küldése” gombbal mi is értesülünk a fizetésről.</small></li></ol>
+        <div class="fz-slip kis"><h4><span>Ezt kell beírnia</span></h4>${fzRow("Összeg (előleg)", money(dep), String(Math.round(dep)), "sum")}${fzRow("Megjegyzésbe a foglalási szám", ref, ref)}</div>
+        <a class="zfb-btn fz-go" href="${SZEP_OTP_URL}" target="_blank" rel="noopener">Fizetés OTP SZÉP-kártyával ›</a>
+        <p class="fz-note">A befizetést személyesen ellenőrizzük, utána küldjük a visszaigazoló levelet.</p>` : ""}
+        ${rest.length ? `<p class="fz-more"><b>${esc(rest.join(" és "))} SZÉP-kártya:</b> érkezéskor, a helyszínen fizethet vele.</p>` : ""}`
+    };
+    return `<section class="zfb-pay fz" data-fz-on="${st.fz}" style="--fz-hatter:url('${FZ}fejlec.webp')">
+      <header class="fz-h"><h3>Fizetés most</h3>
+        <div class="fz-sums"><div class="fz-dep"><span>Előleg</span><b>${money(dep)}</b></div><div><span>Teljes összeg</span><b>${money(tot)}</b></div></div></header>
+      <div class="fz-ways n${ways.length}">${ways.map((w, i) => `<button type="button" class="fz-way-b" data-fz="${w}" aria-expanded="${w === st.fz}" aria-controls="fz-${w}" style="--i:${i + 1}"><img src="${FZ}${w}.webp" alt="" width="150" height="150"><span><b>${T[w][0]}</b><small>${T[w][1]}</small></span><i aria-hidden="true"></i></button>
+        <div class="fz-p" id="fz-${w}" data-p="${w}" ${w === st.fz ? "" : "hidden"}>${P[w]()}</div>`).join("")}</div>
+    </section>`;
   }
   function viewDone() {
     const r = st.result, q = quote(), a = apt();
@@ -1013,6 +1011,13 @@
     }
     if (e.target.closest("[data-closeback]")) { close(); return; }
     const b = e.target.closest("button, [data-apt]"); if (!b || b.disabled) return;
+    if (b.dataset.fz) {
+      st.fz = b.dataset.fz; const bx = b.closest(".fz"); bx.dataset.fzOn = st.fz;
+      bx.querySelectorAll("[data-fz]").forEach((x) => x.setAttribute("aria-expanded", x === b)); bx.querySelectorAll("[data-p]").forEach((x) => { x.hidden = x.dataset.p !== st.fz; });
+      const top = b.getBoundingClientRect().top; if (top < 70) b.scrollIntoView({ block: "start" });
+      return;
+    }
+    if (b.dataset.fzdemo) { b.nextElementSibling.hidden = false; return; }
     if (b.dataset.apt) return toggleApt(b.dataset.apt);
     if (b.dataset.jegyzek) return openInv(b.dataset.jegyzek, !!b.dataset.done);
     if (b.dataset.allapt) { st.pre = null; buildMap(); return render(); }

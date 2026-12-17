@@ -2613,7 +2613,7 @@
  "{#} nap múlva": "za {#} d.",
  "Fizetés most": "Zaplaťte nyní",
  "Fizetés online ›": "Zaplatit online ›",
- "Bankkártya, Apple Pay, Google Pay – biztonságos fizetés a Barion oldalán. Választható: előleg ({#} Ft) vagy a teljes összeg ({#} Ft).": "Platební karta, Apple Pay, Google Pay – bezpečná platba na stránce Barion. Můžete zvolit zálohu ({#} Ft) nebo celou částku ({#} Ft).",
+ "Bankkártya, Apple Pay, Google Pay – biztonságos fizetés a Barion oldalán. Választható: előleg vagy a teljes összeg.": "Platební karta, Apple Pay, Google Pay – bezpečná platba na stránce Barion. Můžete zvolit zálohu nebo celou částku.",
  "vagy átutalással": "nebo bankovním převodem",
  "Összeg (előleg)": "Částka (záloha)",
  "Közlemény": "Zpráva pro příjemce",
@@ -2635,5 +2635,10 @@
  "Utána azonnal fizethet: bankkártya, Apple Pay, Google Pay vagy átutalás.": "Poté můžete hned zaplatit: platební karta, Apple Pay, Google Pay nebo bankovní převod.",
  "Utána azonnal fizethet: átutalás.": "Poté můžete hned zaplatit: bankovní převod.",
  "Előleg ({#}%) – bankkártyával vagy átutalással, a foglalás után azonnal": "Záloha ({#} %) – platební kartou nebo bankovním převodem, ihned po rezervaci",
- "Előleg ({#}%) – átutalással, a foglalás után azonnal": "Záloha ({#} %) – bankovním převodem, ihned po rezervaci"
+ "Előleg ({#}%) – átutalással, a foglalás után azonnal": "Záloha ({#} %) – bankovním převodem, ihned po rezervaci",
+ "Bankkártya": "Platební karta",
+ "Átutalás": "Bankovní převod",
+ "a saját bankjából": "z Vaší banky",
+ "Teljes összeg": "Celá částka",
+ "Átutalási adatok": "Údaje k převodu"
 }

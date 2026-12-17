@@ -2613,7 +2613,7 @@
  "{#} nap múlva": "peste {#} zile",
  "Fizetés most": "Plătiți acum",
  "Fizetés online ›": "Plătiți online ›",
- "Bankkártya, Apple Pay, Google Pay – biztonságos fizetés a Barion oldalán. Választható: előleg ({#} Ft) vagy a teljes összeg ({#} Ft).": "Card bancar, Apple Pay, Google Pay – plată sigură pe pagina Barion. Puteți alege avansul ({#} Ft) sau suma totală ({#} Ft).",
+ "Bankkártya, Apple Pay, Google Pay – biztonságos fizetés a Barion oldalán. Választható: előleg vagy a teljes összeg.": "Card bancar, Apple Pay, Google Pay – plată sigură pe pagina Barion. Puteți alege avansul sau suma totală.",
  "vagy átutalással": "sau prin transfer bancar",
  "Összeg (előleg)": "Suma (avans)",
  "Közlemény": "Detaliile plății",
@@ -2635,5 +2635,10 @@
  "Utána azonnal fizethet: bankkártya, Apple Pay, Google Pay vagy átutalás.": "Apoi puteți plăti imediat: card bancar, Apple Pay, Google Pay sau transfer bancar.",
  "Utána azonnal fizethet: átutalás.": "Apoi puteți plăti imediat: transfer bancar.",
  "Előleg ({#}%) – bankkártyával vagy átutalással, a foglalás után azonnal": "Avans ({#}%) – cu cardul sau prin transfer bancar, imediat după rezervare",
- "Előleg ({#}%) – átutalással, a foglalás után azonnal": "Avans ({#}%) – prin transfer bancar, imediat după rezervare"
+ "Előleg ({#}%) – átutalással, a foglalás után azonnal": "Avans ({#}%) – prin transfer bancar, imediat după rezervare",
+ "Bankkártya": "Card bancar",
+ "Átutalás": "Transfer bancar",
+ "a saját bankjából": "din banca dvs.",
+ "Teljes összeg": "Suma totală",
+ "Átutalási adatok": "Date pentru transfer"
 }

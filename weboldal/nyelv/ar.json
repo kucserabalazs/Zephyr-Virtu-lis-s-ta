@@ -2611,7 +2611,7 @@
  "{#} nap múlva": "بعد {#} يوم",
  "Fizetés most": "الدفع الآن",
  "Fizetés online ›": "الدفع عبر الإنترنت ›",
- "Bankkártya, Apple Pay, Google Pay – biztonságos fizetés a Barion oldalán. Választható: előleg ({#} Ft) vagy a teljes összeg ({#} Ft).": "بطاقة مصرفية، Apple Pay، Google Pay – دفع آمن على صفحة Barion. يمكنكم اختيار: العربون (⁦{#} Ft⁩) أو المبلغ الكامل (⁦{#} Ft⁩).",
+ "Bankkártya, Apple Pay, Google Pay – biztonságos fizetés a Barion oldalán. Választható: előleg vagy a teljes összeg.": "بطاقة مصرفية، Apple Pay، Google Pay – دفع آمن على صفحة Barion. يمكنكم اختيار: العربون أو المبلغ الكامل.",
  "vagy átutalással": "أو بالتحويل المصرفي",
  "Összeg (előleg)": "المبلغ (العربون)",
  "Közlemény": "بيان التحويل",
@@ -2633,5 +2633,10 @@
  "Utána azonnal fizethet: bankkártya, Apple Pay, Google Pay vagy átutalás.": "ويمكنكم الدفع بعده مباشرة: بطاقة مصرفية أو Apple Pay أو Google Pay أو تحويل مصرفي.",
  "Utána azonnal fizethet: átutalás.": "ويمكنكم الدفع بعده مباشرة: تحويل مصرفي.",
  "Előleg ({#}%) – bankkártyával vagy átutalással, a foglalás után azonnal": "العربون ({#}%) – بالبطاقة المصرفية أو بالتحويل المصرفي، بعد الحجز مباشرة",
- "Előleg ({#}%) – átutalással, a foglalás után azonnal": "العربون ({#}%) – بالتحويل المصرفي، بعد الحجز مباشرة"
+ "Előleg ({#}%) – átutalással, a foglalás után azonnal": "العربون ({#}%) – بالتحويل المصرفي، بعد الحجز مباشرة",
+ "Bankkártya": "بطاقة مصرفية",
+ "Átutalás": "تحويل مصرفي",
+ "a saját bankjából": "من حسابكم المصرفي",
+ "Teljes összeg": "المبلغ الكامل",
+ "Átutalási adatok": "بيانات التحويل"
 }

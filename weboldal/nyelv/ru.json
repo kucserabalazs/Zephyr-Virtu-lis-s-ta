@@ -2613,7 +2613,7 @@
  "{#} nap múlva": "через {#} дн.",
  "Fizetés most": "Оплатите сейчас",
  "Fizetés online ›": "Оплатить онлайн ›",
- "Bankkártya, Apple Pay, Google Pay – biztonságos fizetés a Barion oldalán. Választható: előleg ({#} Ft) vagy a teljes összeg ({#} Ft).": "Банковская карта, Apple Pay, Google Pay – безопасная оплата на странице Barion. Можно выбрать предоплату ({#} Ft) или полную сумму ({#} Ft).",
+ "Bankkártya, Apple Pay, Google Pay – biztonságos fizetés a Barion oldalán. Választható: előleg vagy a teljes összeg.": "Банковская карта, Apple Pay, Google Pay – безопасная оплата на странице Barion. Можно выбрать предоплату или полную сумму.",
  "vagy átutalással": "или банковским переводом",
  "Összeg (előleg)": "Сумма (предоплата)",
  "Közlemény": "Назначение платежа",
@@ -2635,5 +2635,10 @@
  "Utána azonnal fizethet: bankkártya, Apple Pay, Google Pay vagy átutalás.": "После этого можно сразу оплатить: банковская карта, Apple Pay, Google Pay или перевод.",
  "Utána azonnal fizethet: átutalás.": "После этого можно сразу оплатить: банковский перевод.",
  "Előleg ({#}%) – bankkártyával vagy átutalással, a foglalás után azonnal": "Предоплата ({#}%) – банковской картой или переводом, сразу после бронирования",
- "Előleg ({#}%) – átutalással, a foglalás után azonnal": "Предоплата ({#}%) – банковским переводом, сразу после бронирования"
+ "Előleg ({#}%) – átutalással, a foglalás után azonnal": "Предоплата ({#}%) – банковским переводом, сразу после бронирования",
+ "Bankkártya": "Банковская карта",
+ "Átutalás": "Банковский перевод",
+ "a saját bankjából": "из Вашего банка",
+ "Teljes összeg": "Полная сумма",
+ "Átutalási adatok": "Реквизиты для перевода"
 }

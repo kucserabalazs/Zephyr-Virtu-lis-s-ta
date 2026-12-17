@@ -2613,7 +2613,7 @@
  "{#} nap múlva": "dans {#} j",
  "Fizetés most": "Payez maintenant",
  "Fizetés online ›": "Payer en ligne ›",
- "Bankkártya, Apple Pay, Google Pay – biztonságos fizetés a Barion oldalán. Választható: előleg ({#} Ft) vagy a teljes összeg ({#} Ft).": "Carte bancaire, Apple Pay, Google Pay – paiement sécurisé sur la page de Barion. Au choix : l'acompte ({#} Ft) ou le montant total ({#} Ft).",
+ "Bankkártya, Apple Pay, Google Pay – biztonságos fizetés a Barion oldalán. Választható: előleg vagy a teljes összeg.": "Carte bancaire, Apple Pay, Google Pay – paiement sécurisé sur la page de Barion. Au choix : l'acompte ou le montant total.",
  "vagy átutalással": "ou par virement bancaire",
  "Összeg (előleg)": "Montant (acompte)",
  "Közlemény": "Motif du virement",
@@ -2635,5 +2635,10 @@
  "Utána azonnal fizethet: bankkártya, Apple Pay, Google Pay vagy átutalás.": "Vous pouvez payer juste après : carte bancaire, Apple Pay, Google Pay ou virement.",
  "Utána azonnal fizethet: átutalás.": "Vous pouvez payer juste après : virement bancaire.",
  "Előleg ({#}%) – bankkártyával vagy átutalással, a foglalás után azonnal": "Acompte ({#}%) – par carte bancaire ou par virement, juste après la réservation",
- "Előleg ({#}%) – átutalással, a foglalás után azonnal": "Acompte ({#}%) – par virement, juste après la réservation"
+ "Előleg ({#}%) – átutalással, a foglalás után azonnal": "Acompte ({#}%) – par virement, juste après la réservation",
+ "Bankkártya": "Carte bancaire",
+ "Átutalás": "Virement",
+ "a saját bankjából": "depuis votre banque",
+ "Teljes összeg": "Montant total",
+ "Átutalási adatok": "Coordonnées de virement"
 }
