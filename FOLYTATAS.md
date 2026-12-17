@@ -4,6 +4,9 @@ Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelz
 
 
 ## ITT FOLYTASD – ÉLESÍTÉS (2026-12-17 22:45, kalóz + fizetés + elsősegély-javítás)
+**FRISSÍTÉS 2026-12-17 22:56:** az 1. és a 2. pont KÉSZ. `vendegkezeles` ág: 771f04d. Próbák: keret 556/563 (a javítás előttivel azonos), en 216/216, de 210/210, idegen FALS 0. Új kérés kész: a kapitány csak az apartmankínálathoz görgetve sétál be (`program.js` vége). Előnézet frissítve (1797544511-68e6). MOST a 3. pontnál tartunk: Balázs „Mehet” szavára várunk. A 4. pontban a csomag a ef767c7..771f04d közti változásokkal készüljön.
+**TILOS:** a nyitóképhez (szerkezet, háttérvideó, vezérlés) semmilyen módon nem szabad hozzányúlni (Balázs, 2026-12-17). A nyitókép kódja a b4f490b, ef767c7 és 771f04d változatban betűre azonos. A három kis hajó (`heroBoats`) akkor látszik, ha a videó nem tölt be; törlésére nincs engedély.
+
 **Állapot:** `vendegkezeles` ág, 863aed9. Az élő oldalra MÉG SEMMI nem került fel ebből. Élő cím: https://balatoni-udules.hu/uj/ (jelenleg b4f490b állapot; 9 fájl ellenőrizve egyezett).
 
 **Kész:** az összefésült változat (ef767c7) + 13 elsősegély-válasz javítva 24 nyelven, beépítve (`beepit.py` lefutott). Ellenőrizve: szerkezet 273/273 hiba nélkül; proba 647 kérdés FALS 0; proba-seg 165/165; proba-nyelv FALS 0; proba-elo 44/44.
