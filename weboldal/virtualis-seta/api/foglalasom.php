@@ -50,7 +50,31 @@ const FG_CSS = '.fgl{text-align:right;margin:-8px 0 4px;font-size:14px;color:#5B
     . '.fgb{background:#F7F9FC;border:1px solid #E1E8F0;border-radius:12px;padding:4px 14px;margin:10px 0}.fgb .row{flex-wrap:wrap}.fgb .row b{margin-inline-start:auto;overflow-wrap:break-word;max-width:100%}[dir=rtl] .row b{text-align:left}'
     . '.fgc .btn{margin:12px 0 6px}.fgq{white-space:pre-line;background:#FFF9EA;border:1px solid #E4BB63;border-radius:12px;padding:10px 14px;margin:6px 0}';
 
-function fg_card($db, $x, $l) {
+/* a fizetés adatai (összeg, határidő, gombok, átutalás); csoportnál egyszer, a közös összeggel és a csoport-azonosítóval (2026-12-18, 14. pont) */
+function fg_pay($db, $xs, $l) {
+    $s = $db['settings']; $T = function ($k) use ($l) { return eh(fg_t($l, $k)); }; $x = $xs[0];
+    $row = function ($k, $v, $m = false) { return '<div class="row"><span>' . $k . '</span><b' . ($m ? ' class="m"' : '') . '><bdi>' . $v . '</bdi></b></div>'; };
+    $ar = isset(VK_RTL[$l]) ? ' &larr;' : ' &rarr;';
+    $dep = 0; $paid = 0; $due = 0; foreach ($xs as $y) { $dep += (int) $y['deposit']; $p = paid_amt($y); $paid += $p; $due += max(0, (int) $y['total'] - $p); }
+    $ref = count($xs) > 1 && !empty($x['group']) ? $x['group'] : $x['ref'];
+    $h = '<div class="fgs"><h3>' . $T('h_pay') . '</h3>';
+    if ($due === 0) { return $h . '<p><span class="pill ok">' . $T('pay_full') . '</span></p></div>'; }
+    if ($paid > 0) { $h .= '<p><span class="pill ok">' . $T('pay_dep_ok') . '</span></p><p>' . $T('r_due') . ': <b><bdi>' . eh(money($due)) . '</bdi></b></p>'; }
+    else {
+        if (!empty($x['instant'])) { $dl = unpaid_deadline($x); $dt = vk_date(date('Y-m-d', $dl), $l) . ' ' . date('H:i', $dl); }
+        else { $at = 0; foreach ((array) $x['log'] as $lg) { if (isset($lg['s']) && $lg['s'] === 'approved') { $at = (int) $lg['t']; } } $dt = $at ? vk_date(date('Y-m-d', $at + max(1, (int) $s['pay_days']) * 86400), $l) : ''; }
+        $h .= '<p>' . $T('r_deposit') . ': <b><bdi>' . eh(money($dep)) . '</bdi></b>' . ($dt ? ' · ' . eh(sprintf(fg_t($l, 'pay_deadline'), $dt)) : '') . '</p>';
+    }
+    if (barion_ready($s)) { $h .= '<a class="btn" href="' . eh(pay_link($x)) . '">' . $T('pay_btn') . $ar . '</a><p class="mt">' . $T('pay_btn_note') . '</p>'; }
+    if ($paid === 0 && ($s['bank_account'] || $s['bank_iban'])) {
+        $h .= '<h4>' . $T('pay_bank') . '</h4><div class="fgb">' . ($s['bank_holder'] ? $row($T('bank_holder'), eh($s['bank_holder'])) : '') . ($s['bank_name'] ? $row($T('bank_name'), eh($s['bank_name'])) : '')
+            . ($s['bank_account'] ? $row($T('bank_acc'), eh($s['bank_account'])) : '') . ($s['bank_iban'] ? $row('IBAN', eh($s['bank_iban'])) . ($s['bank_swift'] ? $row('SWIFT/BIC', eh($s['bank_swift'])) : '') : '')
+            . $row($T('bank_amount'), eh(money($dep)), true) . $row($T('bank_ref'), eh($ref)) . '</div>';
+    }
+    if (szep_list($s)) { $h .= '<p class="mt">' . $T('pay_szep') . '</p>'; }
+    return $h . '</div>';
+}
+function fg_card($db, $x, $l, $grp = false) {
     $s = $db['settings']; $T = function ($k) use ($l) { return eh(fg_t($l, $k)); };
     $st = eff_status($s, $x); if (!in_array($st, array('pending', 'approved', 'paid', 'rejected', 'cancelled', 'expired', 'offer'), true)) { $st = 'pending'; }
     $ai = vk_apt_info($s, $x, $l); $paid = paid_amt($x); $due = max(0, (int) $x['total'] - $paid);
@@ -72,30 +96,14 @@ function fg_card($db, $x, $l) {
         . $row($T('r_nights'), (int) nights($x['checkin'], $x['checkout']))
         . $row($T('r_adults'), (int) $x['adults']) . ((int) $x['children'] ? $row($T('r_children'), (int) $x['children']) : '')
         . $row($T('r_total'), eh(money($x['total'])), true)
-        . ($live && (int) $x['deposit'] > 0 && $paid === 0 ? $row($T('r_deposit'), eh(money($x['deposit'])), true) : '')
+        . ($live && !$grp && (int) $x['deposit'] > 0 && $paid === 0 ? $row($T('r_deposit'), eh(money($x['deposit'])), true) : '')
         . ($paid > 0 ? $row($T('r_paid'), eh(money($paid)), true) . $row($T('r_due'), eh(money($due)), true) : '') . '</div>';
     $rq = isset($x['special']) && $x['special'] !== '' ? (string) $x['special'] : (isset($x['note']) ? (string) $x['note'] : '');
     if ($rq !== '') { $h .= '<div class="fgs"><h3>' . $T('r_req') . '</h3><div class="fgq">' . eh($rq) . '</div></div>'; }
     /* fizetés */
-    if ($live && $guest) {
-        $h .= '<div class="fgs"><h3>' . $T('h_pay') . '</h3>';
-        if (!$ok) { $h .= '<p class="mt">' . $T('pay_wait') . '</p>'; }
-        elseif ($due === 0) { $h .= '<p><span class="pill ok">' . $T('pay_full') . '</span></p>'; }
-        else {
-            if ($paid > 0) { $h .= '<p><span class="pill ok">' . $T('pay_dep_ok') . '</span></p><p>' . $T('r_due') . ': <b><bdi>' . eh(money($due)) . '</bdi></b></p>'; }
-            else {
-                $at = 0; foreach ((array) $x['log'] as $lg) { if (isset($lg['s']) && $lg['s'] === 'approved') { $at = (int) $lg['t']; } }
-                $h .= '<p>' . $T('r_deposit') . ': <b><bdi>' . eh(money($x['deposit'])) . '</bdi></b>' . ($at ? ' · ' . eh(sprintf(fg_t($l, 'pay_deadline'), vk_date(date('Y-m-d', $at + max(1, (int) $s['pay_days']) * 86400), $l))) : '') . '</p>';
-            }
-            if (barion_ready($s)) { $h .= '<a class="btn" href="' . eh(pay_link($x)) . '">' . $T('pay_btn') . $ar . '</a><p class="mt">' . $T('pay_btn_note') . '</p>'; }
-            if ($paid === 0 && ($s['bank_account'] || $s['bank_iban'])) {
-                $h .= '<h4>' . $T('pay_bank') . '</h4><div class="fgb">' . ($s['bank_holder'] ? $row($T('bank_holder'), eh($s['bank_holder'])) : '') . ($s['bank_name'] ? $row($T('bank_name'), eh($s['bank_name'])) : '')
-                    . ($s['bank_account'] ? $row($T('bank_acc'), eh($s['bank_account'])) : '') . ($s['bank_iban'] ? $row('IBAN', eh($s['bank_iban'])) . ($s['bank_swift'] ? $row('SWIFT/BIC', eh($s['bank_swift'])) : '') : '')
-                    . $row($T('bank_amount'), eh(money($x['deposit'])), true) . $row($T('bank_ref'), eh($x['ref'])) . '</div>';
-            }
-            if (szep_list($s)) { $h .= '<p class="mt">' . $T('pay_szep') . '</p>'; }
-        }
-        $h .= '</div>';
+    if ($live && $guest && !$grp) {
+        if (!$ok) { $h .= '<div class="fgs"><h3>' . $T('h_pay') . '</h3><p class="mt">' . $T('pay_wait') . '</p></div>'; }
+        else { $h .= fg_pay($db, array($x), $l); }
     }
     /* vendégbejelentő lap */
     if ($live && $guest && $x['checkout'] >= today()) {
@@ -118,8 +126,14 @@ function fg_page($db, $b, $l) {
     $h = '<div class="fgl"><label>' . $T('lang') . ': <select onchange="var u=new URL(location.href);u.searchParams.set(\'l\',this.value);location.href=u.toString()">' . $langs . '</select></label></div>'
         . '<h1>' . $T('title') . '</h1><p>' . eh(sprintf(fg_t($l, 'hello'), $b['name'])) . ' ' . $T('lead') . '</p>';
     if (!empty($b['test'])) { $h .= '<div class="test">PRÓBAFOGLALÁS – a tulajdonos próbája; nem foglal le napot.</div>'; }
-    if (count($list) > 1) { $h .= '<p><b>' . eh(sprintf(fg_t($l, 'group'), count($list))) . '</b></p>'; }
-    foreach ($list as $x) { $h .= fg_card($db, $x, $l); }
+    $grp = count($list) > 1;
+    if ($grp) {
+        $h .= '<p><b>' . eh(sprintf(fg_t($l, 'group'), count($list))) . '</b></p>';
+        /* csoport: egy közös fizetési rész (közös összeg, csoport-azonosító), ugyanaz, mint a visszaigazoló oldalon és a levélben */
+        $fiz = array_values(array_filter($list, function ($y) use ($db) { return in_array(eff_status($db['settings'], $y), array('approved', 'paid'), true) && empty($y['rokon']); }));
+        if ($fiz) { $h .= '<div class="fgc">' . fg_pay($db, $fiz, $l) . '</div>'; }
+    }
+    foreach ($list as $x) { $h .= fg_card($db, $x, $l, $grp); }
     $h .= '<div class="fgs"><h3>' . $T('h_contact') . '</h3><p>' . $T('contact') . ' <a href="tel:' . eh(preg_replace('/[^+0-9]/', '', $s['phone'])) . '" style="white-space:nowrap"><b><bdi>' . eh($s['phone']) . '</bdi></b></a>'
         . ($s['email'] ? ' · <a href="mailto:' . eh($s['email']) . '">' . eh($s['email']) . '</a>' : '') . '</p></div>';
     return pay_page_shell($s, fg_t($l, 'title'), $h, array('lang' => $l, 'rtl' => isset(VK_RTL[$l]), 'css' => FG_CSS, 'nopixel' => 1));

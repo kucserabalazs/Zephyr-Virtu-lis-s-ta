@@ -926,7 +926,7 @@
         ${fzRow("Kedvezményezett", tr.holder || (demo ? "Kucsera Balázs" : ""), tr.holder || (demo ? "Kucsera Balázs" : ""))}
         ${tr.account ? fzRow("Számlaszám", tr.account, tr.account) : demo ? fzRow("Számlaszám", "(bemutató)") : ""}${tr.bank ? `<div class="fz-r"><span>Bank</span><b data-noi18n>${esc(tr.bank)}</b></div>` : ""}
         ${tr.iban ? fzRow("IBAN", tr.iban, tr.iban) + (tr.swift ? fzRow("SWIFT/BIC", tr.swift, tr.swift) : "") : ""}
-        ${fzRow("Határidő", tr.deadline ? huDate(tr.deadline) : (cfg.pay_days ? cfg.pay_days + " napon belül" : ""), "", "due")}</div>`,
+        ${fzRow("Határidő", tr.deadline ? huDate(tr.deadline) + (tr.deadline_hm ? " " + tr.deadline_hm : "") : (cfg.pay_days ? cfg.pay_days + " napon belül" : ""), "", "due")}</div>`,
       szep: () => `${otp ? `<ol class="fz-way">
           <li><img src="${FZ}lepes-1.webp" alt="" width="150" height="150"><b>Megnyílik az oldalunk az OTP-nél</b><small>Nyomja meg ott az „Előlegfizetés” gombot, és lépjen be.</small></li>
           <li><img src="${FZ}lepes-2.webp" alt="" width="150" height="150"><b>Írja be az összeget</b><small>Utána a kártyája hátulján lévő 3 számjegyű kódot.</small></li>

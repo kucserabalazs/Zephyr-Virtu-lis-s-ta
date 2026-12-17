@@ -148,7 +148,7 @@ function barion_start(&$db, $b, $mode, $bill, $lang) {
     $db['payments'][$j['PaymentId']] = array('pid' => $j['PaymentId'], 'req' => $req_id, 'env' => $env, 'mode' => $mode, 'amount' => $sum, 'parts' => $parts,
         'order' => $order, 'main' => $b['id'], 'status' => 'Prepared', 'created' => time(), 'done' => 0, 'bill' => $bill, 'email' => $b['email'], 'name' => $b['name'],
         'invoice' => null, 'log' => array(array('t' => time(), 'x' => 'Fizetés indítva: ' . money($sum) . ' (' . pay_mode_name($mode) . ')')));
-    foreach (array_keys($parts) as $id) { $i = find_idx($db, $id); if ($i >= 0) { $db['bookings'][$i]['log'][] = array('t' => time(), 's' => $db['bookings'][$i]['status'], 'u' => 'vendég', 'x' => 'Kártyás fizetést indított: ' . money($parts[$id]) . ' (' . pay_mode_name($mode) . ')'); } }
+    foreach (array_keys($parts) as $id) { $i = find_idx($db, $id); if ($i >= 0) { $db['bookings'][$i]['card_t'] = time(); $db['bookings'][$i]['log'][] = array('t' => time(), 's' => $db['bookings'][$i]['status'], 'u' => 'vendég', 'x' => 'Kártyás fizetést indított: ' . money($parts[$id]) . ' (' . pay_mode_name($mode) . ')'); } }
     return array($j['GatewayUrl'], '');
 }
 
