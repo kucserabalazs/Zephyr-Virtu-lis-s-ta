@@ -1767,3 +1767,10 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 - A figura IDEIGLENES (a régi képekből kivágott részek, reszek.py); az új 3D-kalózt egy másik beszélgetésben modellezzük, a program.js „FIGURA” részébe kerül.
 - Balázs új belépő jelenete (rumosüveg, belenéz a kamerába, kisiet, csörömpölés, leeső falába, kampó): szó szerint a Mac-en a KALOZ-TERV.md végén – az új figurával készül el.
 - Elindítandó külön munka (Balázs, hanghívás 11:15): a felszerelési jegyzék komoly fejlesztése; kellenek hozzá az adattáblák fotói.
+
+## 2026-12-17 délután – Kapitány: élő adatok + készülékek azonosítása a 360-as mesterfotókból (itt folytasd)
+- ÉLŐ ADAT (ág: `vendegkezeles`, `forras/kaloz-szekcio/elo.js`): vízállás, vízhő, szél, viharjelzés, előrejelzés, programok – azonnali válasz az oldal adataiból. Heti vízállás-változás NINCS (csak 24 óra). Az előnézetben mintaadat látszik. Próbák: proba 647 / 0 fals, proba-elo 44/44.
+- „Kell mentőmellény a SUP-hoz?” tévesen mentőt hívatott – javítva (`=mento`).
+- KÉSZÜLÉKEK (15520×7760-as mesterfotók): bojler = Ariston, hengeres, 40–80 °C érintőpanel, ECO gomb – NEM Velis (a jegyzékben javítva); tévé = Orion (Dingi, Fregatt, Kalóz, Schooner; a Korvetté nem olvasható le); klíma Airfel; mikró Gorenje kéttekerős; mosógép Candy Aquamatic 4 kg (Korvett), Beko 5 kg / 800 (Fregatt, Schooner hasonló); főzőlap Evido; pirító Esperanza; hűtő Candy, Schooner: Beko.
+- PONTOS TÍPUSSZÁM egyik képen sem olvasható (a bojler adattáblája is elmosódott) → gyári útmutató csak a kávéfőzőnél van. Kell: közeli fotó az adattáblákról. Gorenje-jelöltek közös magyar füzete: pdf.onlinemarkaboltok.hu/MO17E1W.pdf, MO20E1W.pdf (típus nincs igazolva, nincs belinkelve).
+- Élesre semmi nem került („mehet” kell).
