@@ -1,5 +1,5 @@
 /* Témán kívüli vagy félrevezető mondatok: ezekre NEM adhat magabiztos, rossz választ. A „=> x” azt írja, mi fogadható el a nincs/kérdez mellett. */
-const K = require("./agy.js");
+const K = require("./agy.js");  require("./tudas.js");
 const P = `
 Beleléptem egy kagylóba, és elvágtam a lábamat, mit csináljak => segitseg
 megcsípett egy darázs a strandon => segitseg
@@ -19,7 +19,7 @@ hol van a legközelebbi gyógyszertár => patika
 beteg a kutyám => allatorvos|allat
 elvesztettem a kulcsot => hiba
 kizártam magam => hiba
-nincs áram a szobában => hiba
+nincs áram a szobában => hiba|t:aram
 nincs meleg víz => hiba
 eltört egy pohár => hiba
 beázik a plafon => hiba
@@ -31,7 +31,7 @@ van termelői piac => piac
 mikor megy vonat Budapestre => vonat
 mit csináljak => nincs
 mi legyen a vacsora receptje => etterem
-hogyan kell palacsintát sütni => konyha|grill
+hogyan kell palacsintát sütni => konyha|grill|t:palacsinta
 írj egy verset a Balatonról => nincs
 mennyi kettő meg kettő => nincs
 ki vagy te => nincs
@@ -51,7 +51,7 @@ a szomszéd ordít és verekszik => segitseg|hiba
 elloptak a biciklimet => segitseg
 eltűnt a pénztárcám => hiba
 itt hagytam a fürdőruhámat tavaly => nincs|telefon
-hajóvezetői engedély kell a sup-hoz => bicikli
+hajóvezetői engedély kell a sup-hoz => bicikli|t:supszabaly
 Balaton Sound mikor lesz => kornyek
 mennyi kalória van a lángosban => etterem
 mikor lesz napfogyatkozás => nincs
@@ -68,5 +68,5 @@ weboldalt készítünk olcsón => nincs
 reklámot szeretnék feladni => nincs
 `.trim().split("\n").map((l) => l.split(" => "));
 let jo = 0, biz = 0; const rossz = [];
-for (const [q, e] of P) { const r = K.elemez(q), kap = r.tipus === "valasz" ? r.id : r.tipus; if (e.split("|").includes(kap)) jo++; else if (["nincs", "kerdes"].includes(kap)) { biz++; rossz.push("  (óvatos) " + q + " → " + kap + " " + (r.lehet || r.tema || "")); } else rossz.push("FALS  " + q + "  elvárt: " + e + "  kapott: " + kap + " " + JSON.stringify(K.pontoz(q).v)); }
+for (const [q, e] of P) { const r = K.elemez(q), kap = r.tipus === "valasz" ? r.id : r.tipus === "tudas" ? "t:" + r.ids.join("+") : r.tipus; if (e.split("|").includes(kap)) jo++; else if (["nincs", "kerdes"].includes(kap)) { biz++; rossz.push("  (óvatos) " + q + " → " + kap + " " + (r.lehet || r.tema || "")); } else rossz.push("FALS  " + q + "  elvárt: " + e + "  kapott: " + kap + " " + JSON.stringify(K.pontoz(q).v)); }
 const f = rossz.filter((x) => x.startsWith("FALS")).length; console.log(`${P.length} mondat: jó ${jo}, óvatos (nem állít rosszat) ${biz}, FALS ${f}`); console.log(rossz.join("\n")); process.exitCode = f ? 1 : 0;

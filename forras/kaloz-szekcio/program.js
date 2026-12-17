@@ -20,7 +20,7 @@
     ["fiz", "Mikor kell fizetnem a maradékot?", "Amikor Önnek kényelmes: érkezés előtt bármikor, vagy legkésőbb érkezéskor a helyszínen. Átutalással, SZÉP-kártyával, bankkártyával vagy készpénzzel is rendezheti.", "maradek", []],
     ["fiz", "Elfogadják a SZÉP-kártyát?", "Igen, mindhárom kibocsátó SZÉP-kártyáját elfogadjuk: OTP, MBH és K&H. Ez a kártya a kapitánynak kedvesebb, mint egy kincses térkép!", "szep", [B]],
     ["fiz", "Mennyibe kerül a szállás?", "Az ár az időponttól, az apartmantól és a létszámtól függ. Adja meg ezeket a foglalóban, és azonnal látja a teljes összeget. A kapitány fejben nem számol, de a foglaló annál ügyesebb!", "ar", [B]],
-    ["fiz", "Van külön költség az áron felül?", "Nincs, az ár mindent tartalmaz. A kerékpárok, a SUP-ok, a grillező és a napozóstég használata is ingyenes. Igazi kalózkincs, és még ásni sem kell érte!", "koltseg", [B]],
+    ["fiz", "Van külön költség az áron felül?", "Csak az idegenforgalmi adó: 18 év felett 600 forint fejenként és éjszakánként. Ezt a foglaló külön sorban mutatja, és a végösszegben már benne van. A kerékpárok, a SUP-ok, a grillező és a napozóstég használata ingyenes, igazi kalózkincs!", "koltseg", [B]],
     ["fiz", "Kapok számlát?", "Igen, minden befizetésről számlát adunk. Ha cégnek kéri, a foglaláskor jelölje be, és adja meg a cégnevet és az adószámot.", "szamla", []],
 
     ["erk", "Mikor érkezhetek, és meddig maradhatok?", "Érkezni 15:00-tól lehet, távozni 10:00-ig kell. Addig a kapitány fényesre suvickolja Önnek a fedélzetet!", "ido", []],
@@ -63,7 +63,7 @@
     ["korny", "Hol lehet étkezni a közelben?", "Balra indulva, néhány lépésre éttermes strandot talál. A többi éttermet és büfét a térképen mutatom, az aktuális nyitvatartással. Éhes matrózzal nem jó vitázni!", "etterem", [TERK("Éttermek a térképen", "étterem Zamárdi")]],
     ["korny", "Van a közelben piac?", "Zamárdiban a szezonban vasárnap délelőttönként termelői piacot szoktak tartani. Indulás előtt, kérem, nézze meg, hogy aznap nyitva van-e.", "piac", [TERK("Piac a térképen", "termelői piac Zamárdi")]],
     ["korny", "Hol van orvos, ügyelet?", "Az orvosi ügyelet országos száma az 1830, ott megmondják, hová forduljon. Életveszélyben azonnal a 112-t hívja! Elsősegélycsomagot az apartman konyhaszekrényének tetején talál.", "orvos", [U1830, ["112", "tel:112"], BIZT]],
-    ["korny", "Hol van gyógyszertár?", "Zamárdiban a Kossuth utca 9. szám alatt van gyógyszertár. Nyitvatartásáról kérem, telefonon érdeklődjön. Elsősegélycsomagot az apartman konyhaszekrényének tetején talál.", "patika", [["+36 84 348-733", "tel:+3684348733"], TERK("Térkép", "Gyógyszertár Zamárdi Kossuth utca 9")]],
+    ["korny", "Hol van gyógyszertár?", "Zamárdiban a Kossuth utca 9. szám alatt van gyógyszertár. Június elejétől augusztus végéig hétköznap 8:00–12:30 és 13:00–18:00, szombaton 8:00–12:00, az év többi részében hétköznap 8:00–12:30 és 13:00–16:30 között tart nyitva. Indulás előtt érdemes telefonálni. Elsősegélycsomagot az apartman konyhaszekrényének tetején talál.", "patika", [["+36 84 348-733", "tel:+3684348733"], TERK("Térkép", "Gyógyszertár Zamárdi Kossuth utca 9")]],
     ["korny", "Hol van fogorvos?", "Zamárdiban a Honvéd utca 2. szám alatt van fogászat, kérem, előbb telefonáljon. Ha nem éri el őket, az 1830-as orvosi ügyelet megmondja, hová fordulhat.", "fogorvos", [["+36 84 348-936", "tel:+3684348936"], U1830]],
     ["korny", "Hol van állatorvos?", "A legközelebbi állatorvos Szántódon van. Kérem, telefonáljon, mielőtt elindul.", "allatorvos", [["+36 30 927-1500", "tel:+36309271500"], ["+36 84 348-998", "tel:+3684348998"]]],
     ["korny", "Hol van bankautomata, posta, benzinkút?", "Ezeket a térkép mutatja meg a legpontosabban, az aktuális nyitvatartással. Koppintson arra, amelyiket keresi!", "terkep", [TERK("Bankautomata", "bankautomata Zamárdi"), TERK("Posta", "posta Zamárdi"), TERK("Benzinkút", "benzinkút Zamárdi"), TERK("Taxi", "taxi Zamárdi"), TERK("Autótöltő", "elektromos autótöltő Zamárdi")]],
@@ -74,7 +74,7 @@
     ["", "Hogyan vehetek jegyet a kompra?", "Kompjegyet a kikötőben, a BAHART pénztárában válthat, és SZÉP-kártyával is fizethet. Az aktuális árakat a BAHART honlapján találja.", "kompjegy", [["BAHART honlapja", "https://bahart.hu"], ["BAHART: +36 84 310 050", "tel:+3684310050"]]],
     ["", "Van gyerekbicikli?", "Kerékpárokat ingyen adunk, de hogy gyermekméretű vagy gyerekülés is van-e, azt kérem, érkezés előtt kérdezze meg telefonon.", "gyerekbic", [TEL]],
     ["", "Mehet a gyerek SUP-ra?", "Gyermek csak felnőtt felügyeletével és mentőmellényben menjen vízre. Mentőmellényt ingyen adunk. Viharjelzésnél kérem, azonnal jöjjenek ki a partra!", "supgyerek", [BIZT]],
-    ["", "Mély a víz?", "A privát napozóstégünknél sekély a víz, besétálva érhető el. A Balaton déli partja általában lassan mélyül, de kisgyermeket a vízben soha ne hagyjon felügyelet nélkül!", "viz", [BIZT]],
+    ["", "Mély a víz?", "A privát napozóstégünknél sekély a víz, besétálva érhető el. Vigyázat: a parttól nagyjából 300–400 méterre egy 4–6 méter mély árok húzódik, ott hirtelen mélyül. Kisgyermeket a vízben soha ne hagyjon felügyelet nélkül!", "viz", [BIZT]],
     ["", "Van reggeli?", "Az apartmanokban felszerelt konyha várja, ott kényelmesen elkészítheti a reggelit, a közelben pedig étkezőhelyeket is talál. Ha a szállásadótól szeretne reggelit kérni, kérem, hívja telefonon.", "reggeli", [TERK("Éttermek a térképen", "reggeli Zamárdi"), TEL]],
     ["", "Van terasz vagy erkély?", "A Korvettnek, a Dinginek, a Kalóznak és a Schoonernek terasza van, a Fregattnak a hálószobából nyíló erkélye. Innen a kapitány is szívesen szemléli a világot!", "terasz", [APT, SETA]],
     ["", "Látszik a Balaton az apartmanból?", "A Balaton néhány lépésre van a háztól. Hogy melyik teraszról mi látszik, azt a virtuális sétában valódi fotókon megnézheti, vagy kérdezze meg telefonon.", "panorama", [SETA, TEL]],
@@ -124,6 +124,7 @@
     if (elo) { const sor = ++eloN; mond("…", []); ZephyrElo.felel(elo, v, ny).then((x) => { if (sor === eloN) mond(x.t, x.act); }, () => { if (sor === eloN) mond(ui.telv, [TEL]); }); return; } eloN++;
     if (r.id === "olto") return mond(ui.olto, [[(NY(ny).tel || {})["105"] || "105 – tűzoltóság", "tel:105"], [(NY(ny).tel || {})["112"] || "112 – segélyhívó", "tel:112"]], { sos: true });
     if (r.tipus === "valasz") { if (r.id in IDX) answer(IDX[r.id], v, r.meg, ny); else mond(ui.telv, [TEL]); return; }
+    if (r.tipus === "tudas") { const GB = { INV, SETA, BIZT, LAT, TEL, APT }; return mond(r.szoveg, r.gomb.map((g) => typeof g === "string" ? GB[g] : g[1][0] === "@" ? TERK(g[0], g[1].slice(1)) : g)); }
     if (r.tipus === "segitseg") return mond(r.szoveg, r.tel, { sos: true });
     if (r.tipus === "kerdes") {
       if (r.lehet) return mond(r.bizonytalan ? ui.biztos : ui.melyik, r.lehet.filter((k) => k in IDX).map(gomb).concat(r.bizonytalan || r.lehet.includes("telefon") ? [TEL] : []));
