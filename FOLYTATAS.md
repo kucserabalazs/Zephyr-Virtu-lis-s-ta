@@ -1796,3 +1796,12 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 - Élesítés „mehet” után: kerdesek.php is kell.
 - 12:55: riasztások az adminban is (Vendégkérdések → Riasztások, piros sáv minden oldalon, 30 nap megőrzés; `kerdes_latott`). Élesítéshez: kerdesek.php + admin/index.html + uj/index.html együtt.
 - Balázs adatai beírva: füstérzékelő van; stégről lehet horgászni; csomagmegőrzés kérésre, bizonyos esetekben; 1 kulcs, több kérésre; buli és hangos zene tilos, 22 órától teljes csendrendelet; a tévé egyelőre nem okostévé; saját e-bike töltése külön díjért; alapterület a PLAN_DIMS-ből (Schooner 34, Korvett 31, Fregatt 30, Dingi 23, Kalóz 22 m²). Nyitott: törölköző a strandra.
+
+## 2026-12-17 16:30 – Kapitány: lektorált magyar szöveg + 21 új nyelv (itt folytasd)
+- Ág: vendegkezeles. Előnézet: 1797521208-ee8d. NINCS élesítve („mehet” kell).
+- ChatGPT-lektorálás beépítve (258 javaslat, 245 átvéve). 21 nyelvi csomag: weboldal/nyelv/kaloz-xx.json, csak kérésre töltődik le. Az API-keret ($) elfogyott; az indonéz két utolsó részét a beszélgetésben Claude írta.
+- Forrás és próbák: forras/kaloz-szekcio/forditas/ (ki.tar.xz = nyers fordítások; ossze.py → metsz.js → proba2.js). Az útvonalak bennük /home/claude/ford.
+- Próba: 162 hétköznapi mondatból 161 jó (egy francia autóhibás mondat csak a szállásadó telefonját adja); nyelvfelismerés letöltés előtt 286/287. Magyar/angol/német próbák: 0 hamis.
+- Előnézet építése: beepit.py → elonezet.py → elonezet_kaloz.py (512 fájlos korlát miatt a csomag ott a nyelv/xx.json-ban van).
+- Élesítéskor együtt: uj/index.html, index.php, virtualis-seta/api/kerdesek.php, admin/index.html, nyelv/*.json (a kaloz-*.json is).
+- Nyitott: OTP VPOS-nyilatkozat (van-e SimplePay? portál vagy saját oldal?), törölköző a strandra, e-bike töltés díja, elsősegély-szövegek orvosi átnézése.
