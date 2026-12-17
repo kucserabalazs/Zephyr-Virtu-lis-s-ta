@@ -1743,3 +1743,9 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 - Előnézet: claude.ai/artifact/WehAkHNWGr8toMUp1vQyPJ. Az ELIN-re (/uj/) semmi nem ment fel, Balázs „mehet”-jére vár.
 - HÁTRA: 1) két automatikus levél (részletek: Mac BALATONI_UDULES.hu/VENDEGTAJEKOZTATO/TEENDO_automatikus_level.txt); 2) fordítás 23 nyelvre; 3) javított házirend (Mac: hazirend_javitott_2026-12-17.pdf) cseréje; 4) Dingi jegyzékéből hiányzik a terasz és a töltő (Balázs válaszára vár); 5) a 3D-s kalóz a mostani kép helyére.
 - Szabály: a kalóz nem hozza szóba, hogy az előleg nem jár vissza, és a kulcs helyét sem írja ki a nyilvános oldalra.
+
+## 2026-12-17 – A KALÓZ VÁLASZADÓJA: A BAGOLY PROGRAMJA (itt folytasd)
+- KÉSZ (vendegkezeles ág, 3a2d565): a régi kereső törölve; helyette az ugyvedhez.hu baglyának programja (p/utbaigazito.js) szállásos szótárral: forras/kaloz-szekcio/agy.js. Visszakérdez, ha bizonytalan; elírástűrő; balatoni segélyszámok; amire nincs adat, ott a telefonszámot adja.
+- Próba: node forras/kaloz-szekcio/proba.js (376 kérdés). Szótár bővítése után mindig le kell futtatni, aztán beepit.py.
+- A bagoly csak magyarul tud, más nyelv nincs benne.
+- KÖVETKEZŐ (Balázzsal megbeszélve): a Bekko nyelvi modell kipróbálása ugyanezekkel a kérdésekkel, csak ha mérhetően jobb, akkor kerül be; fordítás 23 nyelvre; két automatikus levél; ELIN-feltöltés „mehet” után.
