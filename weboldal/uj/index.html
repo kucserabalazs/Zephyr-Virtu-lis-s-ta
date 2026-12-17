@@ -2871,6 +2871,7 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
 @media print { .zk { display: none; } }
 /* alacsony telefon: nyitott buboréknál a figura félreáll, hogy a válasz és a segélyhívó gombok görgetés nélkül látsszanak */
 @media (max-width: 700px) and (max-height: 760px) { .zk-nyitva .zk-pirate, .zk-nyitva .zk-hordo, .zk-nyitva .zk-panel::after { display: none; } .zk-nyitva .zk-panel { bottom: 10px; max-height: calc(100dvh - 84px); } }
+.zk-bub.zk-sos .zk-act { order: 1; } .zk-bub.zk-sos p { order: 2; }   /* sürgős helyzetben a hívógombok a szöveg FÖLÖTT */
 </style><!--KALOZ:stilus:VEGE-->
 <!--KALOZ:szekcio:ELEJE-->
 <!-- ============ A KAPITÁNY – az oldalon járó kalóz, a bagoly mintájára (2026-12-17) – forrás: forras/kaloz-szekcio ============ -->
@@ -2900,6 +2901,7 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
   <button type="button" class="zk-hivo" id="zkHivo" aria-label="Kérdezze a kapitányt" title="Kérdezze a kapitányt" hidden><img src="img/kaloz/kaloz-fej.webp" alt=""></button>
 </aside>
 <!--KALOZ:szekcio:VEGE-->
+
 
 
 

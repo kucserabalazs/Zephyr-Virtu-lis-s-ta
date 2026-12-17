@@ -60,3 +60,4 @@
 @media print { .zk { display: none; } }
 /* alacsony telefon: nyitott buboréknál a figura félreáll, hogy a válasz és a segélyhívó gombok görgetés nélkül látsszanak */
 @media (max-width: 700px) and (max-height: 760px) { .zk-nyitva .zk-pirate, .zk-nyitva .zk-hordo, .zk-nyitva .zk-panel::after { display: none; } .zk-nyitva .zk-panel { bottom: 10px; max-height: calc(100dvh - 84px); } }
+.zk-bub.zk-sos .zk-act { order: 1; } .zk-bub.zk-sos p { order: 2; }   /* sürgős helyzetben a hívógombok a szöveg FÖLÖTT */
