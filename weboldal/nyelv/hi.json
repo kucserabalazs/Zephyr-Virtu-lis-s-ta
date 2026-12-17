@@ -2611,7 +2611,7 @@
  "{#} nap múlva": "{#} दिन बाद",
  "Fizetés most": "अभी भुगतान करें",
  "Fizetés online ›": "ऑनलाइन भुगतान ›",
- "Bankkártya, Apple Pay, Google Pay – biztonságos fizetés a Barion oldalán. Választható: előleg ({#} Ft) vagy a teljes összeg ({#} Ft).": "बैंक कार्ड, Apple Pay, Google Pay – Barion के पेज पर सुरक्षित भुगतान। आप चुन सकते हैं: अग्रिम राशि ({#} Ft) या पूरी राशि ({#} Ft)।",
+ "Bankkártya, Apple Pay, Google Pay – biztonságos fizetés a Barion oldalán. Választható: előleg vagy a teljes összeg.": "बैंक कार्ड, Apple Pay, Google Pay – Barion के पेज पर सुरक्षित भुगतान। आप चुन सकते हैं: अग्रिम राशि या पूरी राशि।",
  "vagy átutalással": "या बैंक ट्रांसफ़र द्वारा",
  "Összeg (előleg)": "राशि (अग्रिम)",
  "Közlemény": "भुगतान संदर्भ",
@@ -2633,5 +2633,10 @@
  "Utána azonnal fizethet: bankkártya, Apple Pay, Google Pay vagy átutalás.": "इसके बाद आप तुरंत भुगतान कर सकते हैं: बैंक कार्ड, Apple Pay, Google Pay या बैंक ट्रांसफ़र।",
  "Utána azonnal fizethet: átutalás.": "इसके बाद आप तुरंत भुगतान कर सकते हैं: बैंक ट्रांसफ़र।",
  "Előleg ({#}%) – bankkártyával vagy átutalással, a foglalás után azonnal": "अग्रिम राशि ({#}%) – बुकिंग के तुरंत बाद बैंक कार्ड या बैंक ट्रांसफ़र द्वारा",
- "Előleg ({#}%) – átutalással, a foglalás után azonnal": "अग्रिम राशि ({#}%) – बुकिंग के तुरंत बाद बैंक ट्रांसफ़र द्वारा"
+ "Előleg ({#}%) – átutalással, a foglalás után azonnal": "अग्रिम राशि ({#}%) – बुकिंग के तुरंत बाद बैंक ट्रांसफ़र द्वारा",
+ "Bankkártya": "बैंक कार्ड",
+ "Átutalás": "बैंक ट्रांसफ़र",
+ "a saját bankjából": "आपके अपने बैंक से",
+ "Teljes összeg": "पूरी राशि",
+ "Átutalási adatok": "ट्रांसफ़र की जानकारी"
 }

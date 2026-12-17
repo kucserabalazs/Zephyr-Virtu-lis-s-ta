@@ -2613,7 +2613,7 @@
  "{#} nap múlva": "tra {#} giorni",
  "Fizetés most": "Paga ora",
  "Fizetés online ›": "Paga online ›",
- "Bankkártya, Apple Pay, Google Pay – biztonságos fizetés a Barion oldalán. Választható: előleg ({#} Ft) vagy a teljes összeg ({#} Ft).": "Carta bancaria, Apple Pay, Google Pay – pagamento sicuro sulla pagina di Barion. Puoi scegliere l'acconto ({#} Ft) o l'importo totale ({#} Ft).",
+ "Bankkártya, Apple Pay, Google Pay – biztonságos fizetés a Barion oldalán. Választható: előleg vagy a teljes összeg.": "Carta bancaria, Apple Pay, Google Pay – pagamento sicuro sulla pagina di Barion. Puoi scegliere l'acconto o l'importo totale.",
  "vagy átutalással": "oppure con bonifico",
  "Összeg (előleg)": "Importo (acconto)",
  "Közlemény": "Causale",
@@ -2635,5 +2635,10 @@
  "Utána azonnal fizethet: bankkártya, Apple Pay, Google Pay vagy átutalás.": "Subito dopo puoi pagare: carta bancaria, Apple Pay, Google Pay o bonifico.",
  "Utána azonnal fizethet: átutalás.": "Subito dopo puoi pagare: bonifico.",
  "Előleg ({#}%) – bankkártyával vagy átutalással, a foglalás után azonnal": "Acconto ({#}%) – con carta o bonifico, subito dopo la prenotazione",
- "Előleg ({#}%) – átutalással, a foglalás után azonnal": "Acconto ({#}%) – con bonifico, subito dopo la prenotazione"
+ "Előleg ({#}%) – átutalással, a foglalás után azonnal": "Acconto ({#}%) – con bonifico, subito dopo la prenotazione",
+ "Bankkártya": "Carta bancaria",
+ "Átutalás": "Bonifico",
+ "a saját bankjából": "dalla tua banca",
+ "Teljes összeg": "Importo totale",
+ "Átutalási adatok": "Dati per il bonifico"
 }

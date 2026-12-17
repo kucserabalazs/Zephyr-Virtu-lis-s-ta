@@ -2611,7 +2611,7 @@
  "{#} nap múlva": "{#} gün sonra",
  "Fizetés most": "Şimdi ödeyin",
  "Fizetés online ›": "Çevrim içi öde ›",
- "Bankkártya, Apple Pay, Google Pay – biztonságos fizetés a Barion oldalán. Választható: előleg ({#} Ft) vagy a teljes összeg ({#} Ft).": "Banka kartı, Apple Pay, Google Pay – Barion sayfasında güvenli ödeme. Ön ödemeyi ({#} Ft) veya tutarın tamamını ({#} Ft) seçebilirsiniz.",
+ "Bankkártya, Apple Pay, Google Pay – biztonságos fizetés a Barion oldalán. Választható: előleg vagy a teljes összeg.": "Banka kartı, Apple Pay, Google Pay – Barion sayfasında güvenli ödeme. Ön ödemeyi veya tutarın tamamını seçebilirsiniz.",
  "vagy átutalással": "veya banka havalesiyle",
  "Összeg (előleg)": "Tutar (ön ödeme)",
  "Közlemény": "Havale açıklaması",
@@ -2633,5 +2633,10 @@
  "Utána azonnal fizethet: bankkártya, Apple Pay, Google Pay vagy átutalás.": "Ardından hemen ödeyebilirsiniz: banka kartı, Apple Pay, Google Pay veya havale.",
  "Utána azonnal fizethet: átutalás.": "Ardından hemen ödeyebilirsiniz: havale.",
  "Előleg ({#}%) – bankkártyával vagy átutalással, a foglalás után azonnal": "Ön ödeme (%{#}) – rezervasyondan hemen sonra kredi kartı veya havale ile",
- "Előleg ({#}%) – átutalással, a foglalás után azonnal": "Ön ödeme (%{#}) – rezervasyondan hemen sonra havale ile"
+ "Előleg ({#}%) – átutalással, a foglalás után azonnal": "Ön ödeme (%{#}) – rezervasyondan hemen sonra havale ile",
+ "Bankkártya": "Banka kartı",
+ "Átutalás": "Havale",
+ "a saját bankjából": "kendi bankanızdan",
+ "Teljes összeg": "Toplam tutar",
+ "Átutalási adatok": "Havale bilgileri"
 }
