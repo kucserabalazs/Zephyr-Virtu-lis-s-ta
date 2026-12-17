@@ -1861,3 +1861,33 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 5. A kapitány ne takarja el a fizetés és a „Foglalásom” gombjait telefonon.
 6. Időjárás-műszerek: keretek, mutatók, két egyforma óra. A közös előnézetbe az `uj/img/muszer/` és az `uj/img/fizetes/` képei is kellenek (az én előnézetemből a műszerképek kimaradtak, ettől látszott szétesve; az élő oldal ép volt).
 7. Feltöltés előtt az élő fájlok újbóli összevetése a `b4f490b`-vel, és visszaállító csomag készítése.
+
+## 2026-12-17 18:10 – 3D KALÓZFIGURA: állás Ver 1.5 (a „Kalóz-kapitány segéd: Blender telepítés” ablakból)
+- **Legújabb változat: Ver 1.5** (2026-12-17 18:05). A weboldal fájljaihoz és a `vendegkezeles` ághoz ez az ablak nem nyúlt, élesre semmi nem került. Összefésülni nem kell semmit: a figura még a weboldalon kívül van.
+- **Fájlok (Mac):** `BALATONI_UDULES.hu/kaloz-mesterlap/ujalap/`
+  - `kaloz-ujalap-Ver1.5_2026-12-17.glb` (7,7 MB) – a kész figura, minden mozdulattal (ez kerül majd a weboldalra)
+  - `kaloz-ujalap-Ver1.5-animaciok_2026-12-17.blend` (16,8 MB) – Blender-fájl
+  - `mentes-2026-12-17/kaloz-rig-Ver1.5-alapfajl_2026-12-17.blend` – alapfájl (csontváz, súlyozás, arc), ebből épül újra minden
+  - `szkriptek/kaloz-szkriptek-Ver1.5_2026-12-17.zip` + `mentes-2026-12-17/kaloz-munkamappa-szkriptek-kepek_2026-12-17.zip` – gyártó szkriptek (újraépítés: `teljes.sh`, ellenőrzés: `ellenor.py`)
+  - `mozdulat-mintak/` – ChatGPT mozdulatminta (integetés 4 nézetből) + összehasonlító kép
+  - korábbi változatok: Ver 1.1 … 1.4 ugyanitt
+- **Előnézet (csak Balázsnak):** claude.ai/artifact/2EiUvkAJqrHnMP6DGsWVQR
+- **Kész:**
+  - Mozdulatok a GLB-ben (14 gomb): Alap, Beszed, Szajformak, Nevetes, Kacsintas (nyelvvel), KacsintasMosoly, Meglepodes, NyelvKi, Ivas (üveg), Iranytu, Szek (kempingszéket hoz, leteszi, ráül – egyszer fut le, ülve marad), Integetes, Mutatas, Seta (helyben járás). Plusz szájformák szövegvezérelt szájmozgáshoz: Viz_A, Viz_E, Viz_I, Viz_O, Viz_U, Viz_M, Viz_F.
+  - Arc: pislogó szemhéj (bőrszínű), nyíló száj fogsorral és nyelvvel, szájzug-mozgás (mosoly, O/U kerekítés).
+  - Fehér bőrszín; fémes anyag kikapcsolva (ettől volt sötét a böngészőben); szájzug és szem körüli átlátszó rések lezárva.
+  - Anatómiai karmozgás: váll-lapocka együttmozgás, könyök csak hajlít (0–145°), alkarforgatás ±85°, csukló határokon belül; gépi ellenőrzés: 14 mozdulat minden képkockája, 0 határtúllépés.
+  - Járás: sarokra lép, letalpal, lábujjon gördül; térd emelkedik.
+  - Kellékek (Poly Haven, CC0 – szabadon eladható, gyártót nem kell feltüntetni): üveg, iránytű, kempingszék – a GLB-ben, a nem használt mozdulatokban rejtve (csont-méretezéssel).
+- **Hibás / hiányzik még:**
+  - Fej–test illesztés a gallérnál: éles vonal látszik (a test holnapi újragenerálásával kell megoldani).
+  - A test textúrája elmosódottabb, mint a fejé → test újragenerálása (TRELLIS, 0.9 / 2048) – holnap, mert a napi ingyenes keret elfogyott.
+  - A mellény vállrésze a kar emelésekor kissé megnyúlik.
+  - Nincs még kész: kalap, kampó (BAL kéz), faláb (JOBB láb), szemkötő – rajzok megvannak (`kaloz-mesterlap/korbe/kalap-*`, `ujalap/kaloz-kampo-4nezet-01.png`, `ujalap/kaloz-fallab-4nezet-01.png`), 3D-ben holnap.
+  - Hiányzó jelenetek (Balázs kérései): belépő jelenet (felszerelés nélkül jön, észreveszi, hogy nézik, kimegy, felszerelve visszajön, leesik a faláb), hordóra ülés, leeső kampó/kalap, lámpás.
+- **Ami kell a weboldalba építéshez (később, előnézet + „mehet” után):**
+  1. A figura befejezése (fenti hiányok) és Balázs jóváhagyása.
+  2. Méret: a GLB most 7,7 MB – weboldalra tömöríteni kell (textúrák kisebbre/WEBP, háló ritkítása; Draco helyett meshopt vagy tömörítés nélkül, mert a Draco-dekódolót külön kell kiszolgálni); cél: ~2–3 MB, késleltetett (lusta) betöltés.
+  3. Megjelenítő: three.js (GLTFLoader + AnimationMixer), átlátszó háttérrel, az oldal részeként (nem keretben); mozdulatváltás áttűnéssel (crossFade 0,3 s); a `Szek` mozdulat LoopOnce + clampWhenFinished.
+  4. Összekötés a meglévő kapitány-szövegbuborékkal (vendegkezeles ág): válasz közben `Beszed` (vagy a Viz_* szájformák a szöveg szerint), útbaigazításnál `Iranytu`/`Mutatas`, ital-kérdésnél `Ivas`, köszönésnél `Integetes`, várakozáskor `Alap` + időnként `Ivas`/`Szek`.
+  5. Telefonos teljesítmény próbája (iPhone), és a GLB feltöltése az ELIN-re az /uj/ alá – csak „mehet” után.
