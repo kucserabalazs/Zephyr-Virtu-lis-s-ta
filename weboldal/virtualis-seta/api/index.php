@@ -71,7 +71,7 @@ function defaults() {
         'address' => '8621 Zamárdi, Gáspár András utca 58.',
         'bank_holder' => '', 'bank_name' => '', 'bank_account' => '',
         'bank_iban' => '', 'bank_swift' => '', 'bank_address' => '',
-        'szep_otp' => 'SZK/2022/002754', 'szep_mbh' => 'S14598', 'szep_kh' => '84059114',
+        'szep_otp' => 'SZK/2022/002754', 'szep_mbh' => 'S14598', 'szep_kh' => '240004818',
         'ntak' => 'MA22033593 / MA22033128',
         'seasons' => array(), 'ext_ignored' => array(),
         'pending_days' => 3, 'pay_days' => 5, 'rules_url' => '', 'privacy_url' => '',

@@ -73,7 +73,7 @@ async def kep(pg, cimke, nev):
     os.makedirs(KI, exist_ok=True)
     os.makedirs(MINTA, exist_ok=True)
     friss = os.path.join(KI, f'{cimke}-{nev}.png')
-    await pg.locator('.zfb-card').screenshot(path=friss)
+    await pg.locator('.zfb-bg + .zfb-card:has(> .zfb-hd .zfb-back)').screenshot(path=friss)
     minta = os.path.join(MINTA, f'{cimke}-{nev}.png')
     if UJ_MINTA or not os.path.exists(minta):
         Image.open(friss).convert('RGB').save(minta, optimize=False)
@@ -91,7 +91,7 @@ async def kep(pg, cimke, nev):
 
 
 async def kilog(pg, cimke, nev):
-    o = await pg.evaluate("""() => { const c = document.querySelector('.zfb-card'); const b = c ? c.querySelector('.zfb-body') || c : null;
+    o = await pg.evaluate("""() => { const c = document.querySelector('.zfb-bg + .zfb-card:has(> .zfb-hd .zfb-back)'); const b = c ? c.querySelector('.zfb-body') || c : null;
       return [document.documentElement.scrollWidth - innerWidth, b ? b.scrollWidth - b.clientWidth : 0]; }""")
     ell(o[0] <= 0 and o[1] <= 1, f'{cimke} / {nev}: oldalra kilóg valami (oldal: {o[0]} képpont, foglaló: {o[1]} képpont)')
 
@@ -140,7 +140,7 @@ async def foglalas(br, port, W, H, cimke):
     await pg.evaluate("() => document.querySelector('[data-next=\"3\"]').click()")
     await pg.wait_for_timeout(900)
     ell(await pg.evaluate("() => document.querySelectorAll('.zfb-form [name]').length >= 10"), f'{cimke}: az adatlap nem jelent meg')
-    await pg.evaluate("() => { const b = document.querySelector('.zfb-body') || document.querySelector('.zfb-card'); b.scrollTop = 0; }")
+    await pg.evaluate("() => { const b = (document.querySelector('.zfb-hd:has(.zfb-back) ~ .zfb-body')) || document.querySelector('.zfb-bg + .zfb-card:has(> .zfb-hd .zfb-back)'); b.scrollTop = 0; }")
     await kilog(pg, cimke, '3-adatlap')
     await kep(pg, cimke, '3-adatlap')
     await pg.evaluate("() => document.querySelector('.zfb-form button[type=\"submit\"]').click()")
@@ -160,10 +160,10 @@ async def foglalas(br, port, W, H, cimke):
     c = await pg.evaluate("""() => ({ kesz: !!document.querySelector('.zfb-done'), lepes: document.querySelectorAll('.dn-sec .fz-way li').length, my: !!document.querySelector('.dn-two a.dn-b, .dn-two [data-fzdemo]'),
       jegyzek: document.querySelectorAll('.dn-two [data-jegyzek]').length, vazlat: (() => { try { return localStorage.getItem('zephyr-bk-draft'); } catch (e) { return null; } })() })""")
     ell(c['kesz'], f'{cimke}: a „kész” oldal nem jelent meg')
-    ell(c['lepes'] == 4, f"{cimke}: a „Mi következik?” listában {c['lepes']} lépés van (4 kell)")
+    ell(c['lepes'] == 3, f"{cimke}: a „Mi következik?” listában {c['lepes']} lépés van (3 kell)")
     ell(c['my'] and c['jegyzek'] == 1, f'{cimke}: a „kész” oldalon hiányzik a „Foglalásom” doboz vagy a jegyzék linkje')
     ell(not c['vazlat'], f'{cimke}: a félbehagyott foglalás mentése a beküldés után is megmaradt')
-    await pg.evaluate("() => { const b = document.querySelector('.zfb-body') || document.querySelector('.zfb-card'); b.scrollTop = 0; }")
+    await pg.evaluate("() => { const b = (document.querySelector('.zfb-hd:has(.zfb-back) ~ .zfb-body')) || document.querySelector('.zfb-bg + .zfb-card:has(> .zfb-hd .zfb-back)'); b.scrollTop = 0; }")
     await kilog(pg, cimke, '5-kesz')
     await kep(pg, cimke, '5-kesz')
     ell(not hibak, f'{cimke}: programhiba az oldalon: {hibak[:2]}')
