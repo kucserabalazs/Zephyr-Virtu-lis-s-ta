@@ -1794,3 +1794,5 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 - Vízelzáró főcsap: konyhaszekrény alsó része, a szemetes mögött, 2 db, bármelyik elzárja (Balázs adata).
 - `api/kerdesek.php` új végpontja: `kerdes_riaszt` – kritikus esetben azonnali e-mail a tulajdonosnak a vendég mondatával; csak az éles oldalon működik. Öngyilkossági jelzésről nem megy levél.
 - Élesítés „mehet” után: kerdesek.php is kell.
+- 12:55: riasztások az adminban is (Vendégkérdések → Riasztások, piros sáv minden oldalon, 30 nap megőrzés; `kerdes_latott`). Élesítéshez: kerdesek.php + admin/index.html + uj/index.html együtt.
+- Balázs adatai beírva: füstérzékelő van; stégről lehet horgászni; csomagmegőrzés kérésre, bizonyos esetekben; 1 kulcs, több kérésre; buli és hangos zene tilos, 22 órától teljes csendrendelet; a tévé egyelőre nem okostévé; saját e-bike töltése külön díjért; alapterület a PLAN_DIMS-ből (Schooner 34, Korvett 31, Fregatt 30, Dingi 23, Kalóz 22 m²). Nyitott: törölköző a strandra.
