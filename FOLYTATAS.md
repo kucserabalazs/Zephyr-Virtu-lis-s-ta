@@ -1736,3 +1736,10 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 - Próbakeret a felhőgépen: /home/claude/rg/harness.py (helyi kiszolgáló + A-Frame helyi fájlból, `openGame('race')`).
 - Kódmentés a Mac-en: Downloads/BALATONI_UDULES.hu/Zephyr_weboldal_mentes_2026-12-16.zip (kód, képek nélkül); a Mac repómappájába a 27 megváltozott fájl felírva.
 - **18:12 FRISSÍTÉS:** Balázs „csináld meg mind” – a b4f490b állapot 25 fájlja feltöltve az ELIN-re (/web/admin, /web/foglalas, /web/uj, /web/virtualis-seta; feltöltőmappa: BALATONI_UDULES.hu/elin_feltoltes_2026-12-16/web). Ellenőrizve: /uj/ és a séta az új kóddal jön, api config 200, lev_all 401 (belépés kell). A szerveren nem volt délutáni levelező-adatfájl (data/levelezo.php), ütközés nincs. A régi mentések (11-01_b, 12-09) áthelyezve: VIDEO 640GB/BALATONI_UDULES_regi_mentesek_2026-11-21/.
+
+## 2026-12-17 – KALÓZ-SZEKCIÓ + JEGYZÉK-JAVÍTÁS (itt folytasd)
+- KÉSZ (vendegkezeles ág, 10be490): „Kérdezze a kapitányt” szekció a weboldal/uj oldalon, a Biztonság után. 45 előre megírt válasz 7 témában, beírható kérdés (kulcsszavas kereső, nincs fizetős MI), jelenet: ép emberként bejön, elfelejtette a felszerelést, kimegy, kalózként visszajön. Forrás: forras/kaloz-szekcio (szekcio.html, stilus.css, program.js), beépítés: python3 -I forras/kaloz-szekcio/beepit.py. Csak magyar nyelven látszik, fordítás jóváhagyás után.
+- KÉSZ (bedca13): a felszerelési jegyzékben a Kalóz és a Fregatt cseréje javítva.
+- Előnézet: claude.ai/artifact/WehAkHNWGr8toMUp1vQyPJ. Az ELIN-re (/uj/) semmi nem ment fel, Balázs „mehet”-jére vár.
+- HÁTRA: 1) két automatikus levél (részletek: Mac BALATONI_UDULES.hu/VENDEGTAJEKOZTATO/TEENDO_automatikus_level.txt); 2) fordítás 23 nyelvre; 3) javított házirend (Mac: hazirend_javitott_2026-12-17.pdf) cseréje; 4) Dingi jegyzékéből hiányzik a terasz és a töltő (Balázs válaszára vár); 5) a 3D-s kalóz a mostani kép helyére.
+- Szabály: a kalóz nem hozza szóba, hogy az előleg nem jár vissza, és a kulcs helyét sem írja ki a nyilvános oldalra.
