@@ -238,14 +238,17 @@
   }
   addEventListener("zephyr-lang", (e) => nyelvre(e.detail.lang));
   paint(); if (document.documentElement.lang !== "hu") nyelvre(document.documentElement.lang); else say(HELLO[0], { mute: true });
+  /* 2026-12-17 (Balázs): a nyitóképnél nem zavar – csak akkor indul befelé, amikor a látogató az apartmankínálatig görgetett (a rész teteje a képernyő közepéig ért).
+     Sima visszagörgetéskor a helyén marad; ha a fenti Zephyr feliratra kattintva újraindul a nyitóműsor, eltűnik, és a következő legörgetéskor jön be újra. */
+  const apR = document.getElementById("apartmanok"), odaert = () => !apR || apR.getBoundingClientRect().top <= innerHeight / 2; let hivas = 0;
+  const amig = (f) => new Promise((ok) => { if (f()) return ok(); const nez = () => { if (!f()) return; removeEventListener("scroll", nez); removeEventListener("resize", nez); ok(); }; addEventListener("scroll", nez, { passive: true }); addEventListener("resize", nez); });
+  async function jojjon() { const n = ++hivas; await amig(odaert); if (n !== hivas) return; if (!figyel.be) { figyel.be = 1; figyel(); } if (tar.get("zkEl")) { K.hidden = false; elbujik(); } else bejon(); }
+  async function eltunik() { if (!figyel.kesz) return; const n = ++hivas; nemzedek++; F.dolog = 0; F.ul = false; itt = false; csuk(); tipZar(); K.hidden = true; pir.classList.remove("zk-ul"); K.classList.remove("zk-kesz"); Object.assign(P, PIH); await amig(() => !odaert()); if (n === hivas) jojjon(); }
+  { const zf = document.querySelector(".nav-logo"); if (zf) zf.addEventListener("click", (e) => { if (!(e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0)) eltunik(); }); }
   /* indulás: a nyitóképernyő (intro) eltűnése és az apartmankínálathoz görgetés után; a képeket előbb megvárja, hogy ne darabokban jelenjen meg */
   (async () => {
     await Promise.all([...K.querySelectorAll(".zk-pb img, .zk-hordo")].map((i) => i.decode ? i.decode().catch(() => {}) : 0)); const intro = () => { const e = document.getElementById("intro"); return e && !e.hidden && e.isConnected; };
     while (intro() || document.hidden) await new Promise((ok) => setTimeout(ok, 400)); await new Promise((ok) => setTimeout(ok, 1500));
-    /* 2026-12-17 (Balázs): a nyitóképnél nem zavar – csak akkor indul befelé, amikor a látogató az apartmankínálatig görgetett (a rész teteje a képernyő közepéig ért) */
-    const ap = document.getElementById("apartmanok"), odaert = () => !ap || ap.getBoundingClientRect().top <= innerHeight / 2;
-    if (!odaert()) await new Promise((ok) => { const nez = () => { if (!odaert()) return; removeEventListener("scroll", nez); removeEventListener("resize", nez); ok(); }; addEventListener("scroll", nez, { passive: true }); addEventListener("resize", nez); });
-    figyel();
-    if (tar.get("zkEl")) { K.hidden = false; elbujik(); } else bejon();
+    figyel.kesz = true; jojjon();
   })();
 })();
