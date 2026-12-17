@@ -4746,7 +4746,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       for (let k = 0; k < 5; k++) bL(g, [[-52, -14 + k * 7], [-44, -14 + k * 7]], "#4527a0", 2);
       if (A) { for (let k = 0; k < 9; k++) { const q = ((t * 1.8 + k / 9) % 1); g.strokeStyle = `rgba(255,${Math.round(160 + 60 * q)},120,${.9 * (1 - q)})`; g.lineWidth = 3; g.beginPath(); const y = -10 + (k - 4) * 6 * (1 + q); g.moveTo(60 + q * 70, y); g.quadraticCurveTo(70 + q * 80, y - 6, 80 + q * 80, y); g.stroke(); } }
     } };
-  IT.towel = { n: "Törölköző", q: "személyenként", d: "Puha frottír törölköző fürdéshez és strandoláshoz.", s: [[.3, "whoosh"]],
+  IT.towel = { n: "Törölköző", q: "személyenként", d: "Puha frottír törölköző a házban, fürdés után. A strandra hozz sajátot!", s: [[.3, "whoosh"]],
     f(g, t, A) {
       const unf = A ? k01(t, .2, 1) : 0;
       if (!A) { for (let k = 0; k < 3; k++) { bR(g, -54, 24 - k * 22, 108, 22, 6, ["#26a69a", "#fff", "#1e88e5"][k], BO, 2.5); bL(g, [[-54, 30 - k * 22], [54, 30 - k * 22]], "rgba(0,0,0,.15)", 2); } return; }

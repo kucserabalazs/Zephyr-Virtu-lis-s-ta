@@ -160,3 +160,24 @@ it|Vorrei prenotare due notti|foglalas
 fr|Quelle est la température de l'eau ?|elo:vizho
 pl|Jaka jest temperatura wody?|elo:vizho
 zh|今天湖水温度多少？|elo:vizho
+fr|Peut-on emporter la serviette à la plage ?|t:torolkozo
+it|Posso portare l'asciugamano in spiaggia?|t:torolkozo
+cs|Můžu si vzít ručník na pláž?|t:torolkozo
+sk|Môžem si vziať uterák na pláž?|t:torolkozo
+pl|Czy mogę zabrać ręcznik na plażę?|t:torolkozo
+nl|Mag ik de handdoek meenemen naar het strand?|t:torolkozo
+es|¿Puedo llevar la toalla a la playa?|t:torolkozo
+pt|Posso levar a toalha para a praia?|t:torolkozo
+ro|Pot lua prosopul la plajă?|t:torolkozo
+hr|Mogu li ponijeti ručnik na plažu?|t:torolkozo
+ru|Можно взять полотенце на пляж?|t:torolkozo
+tr|Havluyu plaja götürebilir miyim?|t:torolkozo
+zh|毛巾可以带去沙滩吗？|t:torolkozo
+ja|タオルをビーチに持って行ってもいいですか？|t:torolkozo
+ko|수건을 해변에 가져가도 되나요?|t:torolkozo
+ar|هل يمكنني أخذ المنشفة إلى الشاطئ؟|t:torolkozo
+vi|Tôi có thể mang khăn tắm ra biển không?|t:torolkozo
+id|Boleh bawa handuk ke pantai?|t:torolkozo
+hi|क्या मैं तौलिया समुद्र तट पर ले जा सकता हूँ?|t:torolkozo
+bn|তোয়ালে কি সৈকতে নেওয়া যাবে?|t:torolkozo
+ur|کیا میں تولیہ ساحل پر لے جا سکتا ہوں؟|t:torolkozo
