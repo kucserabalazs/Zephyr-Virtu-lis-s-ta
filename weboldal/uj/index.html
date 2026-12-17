@@ -2524,9 +2524,10 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
 .wz-mid { display: grid; gap: 4px; justify-items: center; }
 .wz-feel { font: 600 19px/1 var(--body); color: rgba(255,255,255,.92); }
 .wz-feel b { font-weight: 800; font-size: 22px; }
-.wz-g { display: grid; justify-items: center; gap: 4px; filter: drop-shadow(0 12px 18px rgba(0,10,30,.4)); }
-.wz-g .lk-tq, .wz-g.fc-air .lk-tq { width: 220px; max-width: 100%; }
-.wz-g svg.lk-wd { width: 220px !important; height: 220px !important; max-width: 100% !important; } .wz-g .lk-wd-x { width: 220px; max-width: 100%; aspect-ratio: 1; display: block; }
+.wz-g { display: grid; justify-items: center; gap: 4px; width: 100%; min-width: 0; align-self: start; filter: drop-shadow(0 12px 18px rgba(0,10,30,.4)); }
+/* 2026-12-17 (Balázs): a hőmérő és a szélmérő óra minden képernyőn pontosan egyforma nagy */
+.wz-g .lk-tq, .wz-g.fc-air .lk-tq, .wz-g svg.lk-wd { width: min(100%, 220px) !important; height: auto !important; aspect-ratio: 1; }
+.wz-g .lk-wd-x { width: 220px; max-width: 100%; aspect-ratio: 1; display: block; }
 .wz-gl { display: grid; gap: 2px; justify-items: center; text-shadow: 0 2px 10px rgba(0,20,50,.55); }
 .wz-gl b { font: 800 22px/1.1 var(--body); font-variant-numeric: tabular-nums; }
 .wz-gl small { font: 600 15px/1.1 var(--body); color: rgba(255,255,255,.88); }
@@ -2561,7 +2562,6 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
 .wz-demo button { font: 800 15px/1 var(--body); padding: 9px 13px; border-radius: 999px; border: 0; background: #fff; color: #14202a; box-shadow: 0 1px 0 rgba(0,0,0,.18); cursor: pointer; }
 .wz-demo button.on { background: #14202a; color: #fff; }
 @media (max-width: 640px) {
-  .wz-g .lk-tq, .wz-g.fc-air .lk-tq { width: 150px; max-width: 100%; } .wz-g svg.lk-wd { width: 150px !important; height: 150px !important; }
   .wz-moon { width: 66px; height: 66px; right: 5%; top: 7%; } .wz-sun { width: 84px; height: 84px; right: 6%; top: 6%; }
   .wz-temp { font-size: 96px; }
   .wz-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .wz-g { width: 100%; min-width: 0; } .wz-mid { grid-column: 1 / -1; order: -1; }
@@ -3726,7 +3726,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     const ndl = `M${P(86, 0)} L${P(0, 4.2)} L${P(-24, 2.6)} L${P(-24, -2.6)} L${P(0, -4.2)} Z`;
     const g = gu == null ? "" : (() => { const A = pt(gu, 96), B = pt(gu - 2.4, 106), C = pt(gu + 2.4, 106); return `<path class="lk-gu" d="M${f1(A[0])} ${f1(A[1])} L${f1(B[0])} ${f1(B[1])} L${f1(C[0])} ${f1(C[1])} Z" fill="#ff4b3e" stroke="#fff" stroke-width=".8"/>`; })();
     const sc = (deg) => { const r = deg * Math.PI / 180; return lkScrew(p, cx + 113.5 * Math.sin(r), cy - 113.5 * Math.cos(r)); };
-    return `<svg class="lk-wd" viewBox="0 0 260 260" aria-hidden="true" data-noi18n>${lkDefs(p)}
+    return `<svg class="lk-wd" viewBox="2.9 0.8 256 256" aria-hidden="true" data-noi18n>${lkDefs(p)}
       <radialGradient id="${p}gl" cx=".3" cy=".2" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
       <circle cx="${cx}" cy="${cy}" r="108" fill="#020a14"/>
       <circle cx="${cx}" cy="${cy}" r="104" fill="#03080e"/><circle cx="${cx}" cy="${cy}" r="101" fill="url(#${p}face)"/>${br}
