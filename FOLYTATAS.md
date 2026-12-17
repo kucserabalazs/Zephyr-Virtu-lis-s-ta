@@ -1761,3 +1761,9 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 - Több nyelv: `forras/kaloz-szekcio/nyelvek/en.js`, `de.js` (szótár + válaszok + feliratok); a program a kérdésből ismeri fel a nyelvet. Új nyelv: új xx.js + a stilus.css első sorában a nyelv engedélyezése. Próba: `proba-nyelv.js`.
 - A kalóz figuráját egy MÁSIK beszélgetésben készítjük újra (Balázs, 11:08) – itt ChatGPT-rajz nem kell.
 - Hátravan: 21 további nyelv, ELIN-feltöltés „mehet” után, két automatikus vendéglevél.
+
+## 2026-12-17 11:45 – Kapitány: a doboz megszűnt, az oldalon jár
+- A #kapitany már nem szekció, hanem az oldal alján járó figura (forras/kaloz-szekcio): hordót tolva bejön, leül a sarokban, görgetéskor részenként egyszer megszólal, minden másodiknál sétál egyet; rákattintva buborékban lehet kérdezni; elrejthető, visszahívható.
+- A figura IDEIGLENES (a régi képekből kivágott részek, reszek.py); az új 3D-kalózt egy másik beszélgetésben modellezzük, a program.js „FIGURA” részébe kerül.
+- Balázs új belépő jelenete (rumosüveg, belenéz a kamerába, kisiet, csörömpölés, leeső falába, kampó): szó szerint a Mac-en a KALOZ-TERV.md végén – az új figurával készül el.
+- Elindítandó külön munka (Balázs, hanghívás 11:15): a felszerelési jegyzék komoly fejlesztése; kellenek hozzá az adattáblák fotói.
