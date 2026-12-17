@@ -1,0 +1,552 @@
+@ar
+الدفع الآن
+الدفع عبر الإنترنت ›
+بطاقة مصرفية، Apple Pay، Google Pay – دفع آمن على صفحة Barion. يمكنكم اختيار: العربون ({#} Ft) أو المبلغ الكامل ({#} Ft).
+أو بالتحويل المصرفي
+المبلغ (العربون)
+بيان التحويل
+المستفيد
+البنك
+(عرض تجريبي)
+الموعد النهائي
+خلال {#} أيام
+تم تأكيد حجزكم!
+هكذا سيبدو الحجز المؤكد
+محجوز
+– بدفع العربون يصبح كل شيء جاهزًا.
+وضع العرض – لم يُرسل الحجز.
+أرسلنا أيضًا بيانات الدفع والتأكيد بالبريد الإلكتروني إلى:
+الدفع
+العربون ({#}%) أو المبلغ الكامل – بالبطاقة المصرفية عبر الإنترنت أو بالتحويل المصرفي. بعد الدفع نرسل لكم رسالة تأكيد.
+العربون ({#}%) أو المبلغ الكامل – بالتحويل المصرفي. بعد الدفع نرسل لكم رسالة تأكيد.
+حجز فوري – يصبح الحجز ساريًا على الفور.
+ويمكنكم الدفع بعده مباشرة: بطاقة مصرفية أو Apple Pay أو Google Pay أو تحويل مصرفي.
+ويمكنكم الدفع بعده مباشرة: تحويل مصرفي.
+@bn
+এখনই পেমেন্ট করুন
+অনলাইনে পেমেন্ট ›
+ব্যাংক কার্ড, Apple Pay, Google Pay – Barion-এর পেজে নিরাপদ পেমেন্ট। বেছে নিতে পারেন: অগ্রিম ({#} Ft) অথবা সম্পূর্ণ মূল্য ({#} Ft)।
+অথবা ব্যাংক ট্রান্সফারের মাধ্যমে
+পরিমাণ (অগ্রিম)
+পেমেন্ট রেফারেন্স
+প্রাপক
+ব্যাংক
+(ডেমো)
+শেষ তারিখ
+{#} দিনের মধ্যে
+আপনার বুকিং নিশ্চিত হয়েছে!
+নিশ্চিত হওয়া বুকিং দেখতে এমন হবে
+বুক করা হয়েছে
+– অগ্রিম পরিশোধ করলেই সব ঠিক হয়ে যাবে।
+ডেমো মোড – বুকিংটি পাঠানো হয়নি।
+পেমেন্টের তথ্য ও নিশ্চিতকরণ ইমেইলেও পাঠিয়েছি এই ঠিকানায়:
+পেমেন্ট
+অগ্রিম ({#}%) অথবা সম্পূর্ণ মূল্য – অনলাইনে ব্যাংক কার্ডে বা ব্যাংক ট্রান্সফারের মাধ্যমে। পেমেন্টের পর আমরা নিশ্চিতকরণ ইমেইল পাঠাব।
+অগ্রিম ({#}%) অথবা সম্পূর্ণ মূল্য – ব্যাংক ট্রান্সফারের মাধ্যমে। পেমেন্টের পর আমরা নিশ্চিতকরণ ইমেইল পাঠাব।
+তাৎক্ষণিক বুকিং – বুকিং সঙ্গে সঙ্গেই কার্যকর হয়।
+এরপর সঙ্গে সঙ্গে পেমেন্ট করতে পারেন: ব্যাংক কার্ড, Apple Pay, Google Pay বা ব্যাংক ট্রান্সফার।
+এরপর সঙ্গে সঙ্গে পেমেন্ট করতে পারেন: ব্যাংক ট্রান্সফার।
+@cs
+Zaplaťte nyní
+Zaplatit online ›
+Platební karta, Apple Pay, Google Pay – bezpečná platba na stránce Barion. Můžete zvolit zálohu ({#} Ft) nebo celou částku ({#} Ft).
+nebo bankovním převodem
+Částka (záloha)
+Zpráva pro příjemce
+Příjemce
+Banka
+(ukázka)
+Termín splatnosti
+do {#} dnů
+Vaši rezervaci jsme potvrdili!
+Takto by vypadala potvrzená rezervace
+rezervováno
+– po zaplacení zálohy bude vše v pořádku.
+Ukázkový režim – rezervace nebyla odeslána.
+Platební údaje a potvrzení jsme Vám zaslali také e-mailem na adresu:
+Platba
+Záloha ({#} %) nebo celá částka – online kartou nebo bankovním převodem. Po zaplacení Vám zašleme potvrzovací e-mail.
+Záloha ({#} %) nebo celá částka – bankovním převodem. Po zaplacení Vám zašleme potvrzovací e-mail.
+Okamžitá rezervace – rezervace platí ihned.
+Poté můžete hned zaplatit: platební karta, Apple Pay, Google Pay nebo bankovní převod.
+Poté můžete hned zaplatit: bankovní převod.
+@de
+Jetzt bezahlen
+Online bezahlen ›
+Bankkarte, Apple Pay, Google Pay – sichere Zahlung auf der Seite von Barion. Zur Auswahl: Anzahlung ({#} Ft) oder Gesamtbetrag ({#} Ft).
+oder per Überweisung
+Betrag (Anzahlung)
+Verwendungszweck
+Empfänger
+Bank
+(Demo)
+Zahlungsfrist
+innerhalb von {#} Tagen
+Ihre Buchung ist bestätigt!
+So würde die bestätigte Buchung aussehen
+gebucht
+– mit der Anzahlung ist alles geregelt.
+Demomodus – die Buchung wurde nicht gesendet.
+Die Zahlungsdaten und die Bestätigung haben wir auch per E-Mail gesendet an:
+Zahlung
+Anzahlung ({#}%) oder Gesamtbetrag – online per Karte oder per Überweisung. Nach der Zahlung senden wir Ihnen eine Bestätigungs-E-Mail.
+Anzahlung ({#}%) oder Gesamtbetrag – per Überweisung. Nach der Zahlung senden wir Ihnen eine Bestätigungs-E-Mail.
+Sofortbuchung – die Buchung ist sofort gültig.
+Danach können Sie direkt bezahlen: Bankkarte, Apple Pay, Google Pay oder Überweisung.
+Danach können Sie direkt bezahlen: Überweisung.
+@en
+Pay now
+Pay online ›
+Bank card, Apple Pay, Google Pay – secure payment on Barion's page. You can choose the deposit ({#} Ft) or the full amount ({#} Ft).
+or by bank transfer
+Amount (deposit)
+Payment reference
+Beneficiary
+Bank
+(demo)
+Payment deadline
+within {#} days
+Your booking is confirmed!
+This is what a confirmed booking would look like
+booked
+– once the deposit is paid, everything is set.
+Demo mode – the booking was not sent.
+We have also emailed the payment details and the confirmation to:
+Payment
+Deposit ({#}%) or the full amount – online by card or by bank transfer. After payment we will send you a confirmation email.
+Deposit ({#}%) or the full amount – by bank transfer. After payment we will send you a confirmation email.
+Instant booking – your booking is valid immediately.
+You can pay right afterwards: bank card, Apple Pay, Google Pay or bank transfer.
+You can pay right afterwards: bank transfer.
+@es
+Paga ahora
+Pagar en línea ›
+Tarjeta bancaria, Apple Pay, Google Pay: pago seguro en la página de Barion. Puedes elegir el anticipo ({#} Ft) o el importe total ({#} Ft).
+o por transferencia bancaria
+Importe (anticipo)
+Concepto
+Beneficiario
+Banco
+(demostración)
+Fecha límite
+en un plazo de {#} días
+¡Tu reserva está confirmada!
+Así se vería la reserva confirmada
+reservado
+– con el pago del anticipo, todo quedará listo.
+Modo demostración: la reserva no se ha enviado.
+También hemos enviado los datos de pago y la confirmación por correo electrónico a:
+Pago
+Anticipo ({#}%) o importe total: en línea con tarjeta o por transferencia bancaria. Tras el pago te enviaremos un correo de confirmación.
+Anticipo ({#}%) o importe total: por transferencia bancaria. Tras el pago te enviaremos un correo de confirmación.
+Reserva inmediata: la reserva es válida al instante.
+Después puedes pagar enseguida: tarjeta bancaria, Apple Pay, Google Pay o transferencia.
+Después puedes pagar enseguida: transferencia bancaria.
+@fr
+Payez maintenant
+Payer en ligne ›
+Carte bancaire, Apple Pay, Google Pay – paiement sécurisé sur la page de Barion. Au choix : l'acompte ({#} Ft) ou le montant total ({#} Ft).
+ou par virement bancaire
+Montant (acompte)
+Motif du virement
+Bénéficiaire
+Banque
+(démo)
+Date limite
+sous {#} jours
+Votre réservation est confirmée !
+Voici à quoi ressemblerait la réservation confirmée
+réservé
+– une fois l'acompte versé, tout sera en ordre.
+Mode démo – la réservation n'a pas été envoyée.
+Nous avons également envoyé les informations de paiement et la confirmation par e-mail à :
+Paiement
+Acompte ({#}%) ou montant total – en ligne par carte bancaire ou par virement. Après le paiement, nous vous enverrons un e-mail de confirmation.
+Acompte ({#}%) ou montant total – par virement bancaire. Après le paiement, nous vous enverrons un e-mail de confirmation.
+Réservation immédiate – la réservation est valable aussitôt.
+Vous pouvez payer juste après : carte bancaire, Apple Pay, Google Pay ou virement.
+Vous pouvez payer juste après : virement bancaire.
+@hi
+अभी भुगतान करें
+ऑनलाइन भुगतान ›
+बैंक कार्ड, Apple Pay, Google Pay – Barion के पेज पर सुरक्षित भुगतान। आप चुन सकते हैं: अग्रिम राशि ({#} Ft) या पूरी राशि ({#} Ft)।
+या बैंक ट्रांसफ़र द्वारा
+राशि (अग्रिम)
+भुगतान संदर्भ
+प्राप्तकर्ता
+बैंक
+(डेमो)
+अंतिम तिथि
+{#} दिनों के भीतर
+आपकी बुकिंग की पुष्टि हो गई है!
+पुष्टि की गई बुकिंग ऐसी दिखेगी
+बुक हो गया
+– अग्रिम राशि के भुगतान के साथ सब कुछ तय हो जाएगा।
+डेमो मोड – बुकिंग नहीं भेजी गई।
+हमने भुगतान की जानकारी और पुष्टि ईमेल से भी इस पते पर भेज दी है:
+भुगतान
+अग्रिम राशि ({#}%) या पूरी राशि – ऑनलाइन बैंक कार्ड या बैंक ट्रांसफ़र द्वारा। भुगतान के बाद हम पुष्टि ईमेल भेजेंगे।
+अग्रिम राशि ({#}%) या पूरी राशि – बैंक ट्रांसफ़र द्वारा। भुगतान के बाद हम पुष्टि ईमेल भेजेंगे।
+तुरंत बुकिंग – बुकिंग उसी समय मान्य हो जाती है।
+इसके बाद आप तुरंत भुगतान कर सकते हैं: बैंक कार्ड, Apple Pay, Google Pay या बैंक ट्रांसफ़र।
+इसके बाद आप तुरंत भुगतान कर सकते हैं: बैंक ट्रांसफ़र।
+@hr
+Platite sada
+Platite online ›
+Bankovna kartica, Apple Pay, Google Pay – sigurno plaćanje na stranici Barion. Možete odabrati predujam ({#} Ft) ili puni iznos ({#} Ft).
+ili bankovnim prijenosom
+Iznos (predujam)
+Opis plaćanja
+Primatelj
+Banka
+(demo)
+Rok plaćanja
+u roku od {#} dana
+Vaša je rezervacija potvrđena!
+Ovako bi izgledala potvrđena rezervacija
+rezervirano
+– uplatom predujma sve je riješeno.
+Demo način – rezervacija nije poslana.
+Podatke za plaćanje i potvrdu poslali smo i e-poštom na adresu:
+Plaćanje
+Predujam ({#}%) ili puni iznos – online karticom ili bankovnim prijenosom. Nakon uplate šaljemo vam e-poruku s potvrdom.
+Predujam ({#}%) ili puni iznos – bankovnim prijenosom. Nakon uplate šaljemo vam e-poruku s potvrdom.
+Trenutačna rezervacija – rezervacija odmah vrijedi.
+Nakon toga možete odmah platiti: bankovna kartica, Apple Pay, Google Pay ili bankovni prijenos.
+Nakon toga možete odmah platiti: bankovni prijenos.
+@id
+Bayar sekarang
+Bayar online ›
+Kartu bank, Apple Pay, Google Pay – pembayaran aman di halaman Barion. Anda dapat memilih uang muka ({#} Ft) atau jumlah penuh ({#} Ft).
+atau dengan transfer bank
+Jumlah (uang muka)
+Berita transfer
+Penerima
+Bank
+(demo)
+Batas waktu
+dalam {#} hari
+Pemesanan Anda telah dikonfirmasi!
+Beginilah tampilan pemesanan yang dikonfirmasi
+sudah dipesan
+– setelah uang muka dibayar, semuanya beres.
+Mode demo – pemesanan tidak dikirim.
+Detail pembayaran dan konfirmasi juga telah kami kirim lewat email ke:
+Pembayaran
+Uang muka ({#}%) atau jumlah penuh – online dengan kartu atau transfer bank. Setelah pembayaran, kami akan mengirim email konfirmasi.
+Uang muka ({#}%) atau jumlah penuh – dengan transfer bank. Setelah pembayaran, kami akan mengirim email konfirmasi.
+Pemesanan instan – pemesanan langsung berlaku.
+Setelah itu Anda bisa langsung membayar: kartu bank, Apple Pay, Google Pay, atau transfer bank.
+Setelah itu Anda bisa langsung membayar: transfer bank.
+@it
+Paga ora
+Paga online ›
+Carta bancaria, Apple Pay, Google Pay – pagamento sicuro sulla pagina di Barion. Puoi scegliere l'acconto ({#} Ft) o l'importo totale ({#} Ft).
+oppure con bonifico
+Importo (acconto)
+Causale
+Beneficiario
+Banca
+(demo)
+Scadenza
+entro {#} giorni
+La tua prenotazione è confermata!
+Ecco come apparirebbe la prenotazione confermata
+prenotato
+– con il versamento dell'acconto è tutto a posto.
+Modalità demo – la prenotazione non è stata inviata.
+Abbiamo inviato i dati di pagamento e la conferma anche via e-mail a:
+Pagamento
+Acconto ({#}%) o importo totale – online con carta o con bonifico. Dopo il pagamento ti invieremo un'e-mail di conferma.
+Acconto ({#}%) o importo totale – con bonifico. Dopo il pagamento ti invieremo un'e-mail di conferma.
+Prenotazione immediata – la prenotazione è subito valida.
+Subito dopo puoi pagare: carta bancaria, Apple Pay, Google Pay o bonifico.
+Subito dopo puoi pagare: bonifico.
+@ja
+今すぐお支払い
+オンラインで支払う ›
+カード、Apple Pay、Google Pay – Barionのページで安全にお支払いいただけます。前払い金（{#} Ft）または全額（{#} Ft）をお選びください。
+または銀行振込
+金額（前払い金）
+振込メッセージ
+受取人
+銀行
+（デモ）
+お支払い期限
+{#}日以内
+ご予約が確定しました！
+確定した予約はこのように表示されます
+予約済み
+– 前払い金のお支払いで手続きは完了です。
+デモモード – 予約は送信されていません。
+お支払い情報と予約確認をメールでもお送りしました：
+お支払い
+前払い金（{#}%）または全額 – オンラインのカード決済または銀行振込。お支払い後に確認メールをお送りします。
+前払い金（{#}%）または全額 – 銀行振込。お支払い後に確認メールをお送りします。
+即時予約 – ご予約はその場で確定します。
+その後すぐにお支払いいただけます：カード、Apple Pay、Google Pay、銀行振込。
+その後すぐにお支払いいただけます：銀行振込。
+@ko
+지금 결제하기
+온라인 결제 ›
+은행 카드, Apple Pay, Google Pay – Barion 페이지에서 안전하게 결제합니다. 선금({#} Ft) 또는 전액({#} Ft)을 선택할 수 있습니다.
+또는 계좌이체
+금액(선금)
+송금 메모
+받는 분
+은행
+(데모)
+결제 기한
+{#}일 이내
+예약이 확정되었습니다!
+확정된 예약은 이렇게 표시됩니다
+예약 완료
+– 선금을 결제하시면 모든 절차가 끝납니다.
+데모 모드 – 예약이 전송되지 않았습니다.
+결제 정보와 예약 확인서를 다음 이메일로도 보내 드렸습니다:
+결제
+선금({#}%) 또는 전액 – 온라인 카드 결제 또는 계좌이체. 결제 후 확인 이메일을 보내 드립니다.
+선금({#}%) 또는 전액 – 계좌이체. 결제 후 확인 이메일을 보내 드립니다.
+즉시 예약 – 예약이 바로 확정됩니다.
+예약 후 바로 결제할 수 있습니다: 은행 카드, Apple Pay, Google Pay 또는 계좌이체.
+예약 후 바로 결제할 수 있습니다: 계좌이체.
+@nl
+Betaal nu
+Online betalen ›
+Bankpas, Apple Pay, Google Pay – veilig betalen op de pagina van Barion. Je kunt kiezen voor de aanbetaling ({#} Ft) of het volledige bedrag ({#} Ft).
+of per overschrijving
+Bedrag (aanbetaling)
+Omschrijving
+Begunstigde
+Bank
+(demo)
+Uiterste betaaldatum
+binnen {#} dagen
+Je boeking is bevestigd!
+Zo zou de bevestigde boeking eruitzien
+geboekt
+– met de aanbetaling is alles geregeld.
+Demomodus – de boeking is niet verzonden.
+We hebben de betaalgegevens en de bevestiging ook per e-mail gestuurd naar:
+Betaling
+Aanbetaling ({#}%) of het volledige bedrag – online met bankpas of per overschrijving. Na de betaling sturen we je een bevestigingsmail.
+Aanbetaling ({#}%) of het volledige bedrag – per overschrijving. Na de betaling sturen we je een bevestigingsmail.
+Direct boeken – de boeking is meteen geldig.
+Daarna kun je direct betalen: bankpas, Apple Pay, Google Pay of overschrijving.
+Daarna kun je direct betalen: overschrijving.
+@pl
+Zapłać teraz
+Zapłać online ›
+Karta płatnicza, Apple Pay, Google Pay – bezpieczna płatność na stronie Barion. Możesz wybrać zaliczkę ({#} Ft) lub całą kwotę ({#} Ft).
+lub przelewem
+Kwota (zaliczka)
+Tytuł przelewu
+Odbiorca
+Bank
+(demo)
+Termin płatności
+w ciągu {#} dni
+Twoja rezerwacja jest potwierdzona!
+Tak wyglądałaby potwierdzona rezerwacja
+zarezerwowano
+– po wpłacie zaliczki wszystko będzie załatwione.
+Tryb demonstracyjny – rezerwacja nie została wysłana.
+Dane do płatności i potwierdzenie wysłaliśmy także e-mailem na adres:
+Płatność
+Zaliczka ({#}%) lub cała kwota – kartą online lub przelewem. Po wpłacie wyślemy e-mail z potwierdzeniem.
+Zaliczka ({#}%) lub cała kwota – przelewem. Po wpłacie wyślemy e-mail z potwierdzeniem.
+Natychmiastowa rezerwacja – rezerwacja jest ważna od razu.
+Potem możesz od razu zapłacić: karta płatnicza, Apple Pay, Google Pay lub przelew.
+Potem możesz od razu zapłacić: przelew.
+@pt
+Pague agora
+Pagar online ›
+Cartão bancário, Apple Pay, Google Pay – pagamento seguro na página da Barion. Pode escolher o sinal ({#} Ft) ou o valor total ({#} Ft).
+ou por transferência bancária
+Valor (sinal)
+Descritivo da transferência
+Beneficiário
+Banco
+(demonstração)
+Data-limite
+no prazo de {#} dias
+A sua reserva está confirmada!
+Este seria o aspeto da reserva confirmada
+reservado
+– com o pagamento do sinal, fica tudo tratado.
+Modo de demonstração – a reserva não foi enviada.
+Também enviámos os dados de pagamento e a confirmação por e-mail para:
+Pagamento
+Sinal ({#}%) ou valor total – online com cartão ou por transferência bancária. Após o pagamento, enviamos um e-mail de confirmação.
+Sinal ({#}%) ou valor total – por transferência bancária. Após o pagamento, enviamos um e-mail de confirmação.
+Reserva imediata – a reserva fica logo válida.
+Pode pagar logo a seguir: cartão bancário, Apple Pay, Google Pay ou transferência.
+Pode pagar logo a seguir: transferência bancária.
+@ro
+Plătiți acum
+Plătiți online ›
+Card bancar, Apple Pay, Google Pay – plată sigură pe pagina Barion. Puteți alege avansul ({#} Ft) sau suma totală ({#} Ft).
+sau prin transfer bancar
+Suma (avans)
+Detaliile plății
+Beneficiar
+Banca
+(demo)
+Termen de plată
+în {#} zile
+Rezervarea dvs. este confirmată!
+Așa ar arăta rezervarea confirmată
+rezervat
+– după plata avansului, totul este în regulă.
+Mod demonstrativ – rezervarea nu a fost trimisă.
+Am trimis datele de plată și confirmarea și prin e-mail la adresa:
+Plată
+Avans ({#}%) sau suma totală – online cu cardul sau prin transfer bancar. După plată vă trimitem un e-mail de confirmare.
+Avans ({#}%) sau suma totală – prin transfer bancar. După plată vă trimitem un e-mail de confirmare.
+Rezervare instantanee – rezervarea este valabilă imediat.
+Apoi puteți plăti imediat: card bancar, Apple Pay, Google Pay sau transfer bancar.
+Apoi puteți plăti imediat: transfer bancar.
+@ru
+Оплатите сейчас
+Оплатить онлайн ›
+Банковская карта, Apple Pay, Google Pay – безопасная оплата на странице Barion. Можно выбрать предоплату ({#} Ft) или полную сумму ({#} Ft).
+или банковским переводом
+Сумма (предоплата)
+Назначение платежа
+Получатель
+Банк
+(демо)
+Срок оплаты
+в течение {#} дн.
+Ваше бронирование подтверждено!
+Так выглядело бы подтверждённое бронирование
+забронировано
+– после внесения предоплаты всё будет готово.
+Демонстрационный режим – бронирование не было отправлено.
+Платёжные данные и подтверждение мы также отправили по электронной почте на адрес:
+Оплата
+Предоплата ({#}%) или полная сумма – онлайн банковской картой или переводом. После оплаты мы отправим Вам письмо с подтверждением.
+Предоплата ({#}%) или полная сумма – банковским переводом. После оплаты мы отправим Вам письмо с подтверждением.
+Мгновенное бронирование – бронь действительна сразу.
+После этого можно сразу оплатить: банковская карта, Apple Pay, Google Pay или перевод.
+После этого можно сразу оплатить: банковский перевод.
+@sk
+Zaplaťte teraz
+Zaplatiť online ›
+Platobná karta, Apple Pay, Google Pay – bezpečná platba na stránke Barion. Môžete si vybrať zálohu ({#} Ft) alebo celú sumu ({#} Ft).
+alebo bankovým prevodom
+Suma (záloha)
+Správa pre príjemcu
+Príjemca
+Banka
+(ukážka)
+Termín splatnosti
+do {#} dní
+Vašu rezerváciu sme potvrdili!
+Takto by vyzerala potvrdená rezervácia
+rezervované
+– po zaplatení zálohy bude všetko v poriadku.
+Ukážkový režim – rezervácia nebola odoslaná.
+Platobné údaje a potvrdenie sme Vám poslali aj e-mailom na adresu:
+Platba
+Záloha ({#}%) alebo celá suma – online kartou alebo bankovým prevodom. Po zaplatení Vám pošleme potvrdzovací e-mail.
+Záloha ({#}%) alebo celá suma – bankovým prevodom. Po zaplatení Vám pošleme potvrdzovací e-mail.
+Okamžitá rezervácia – rezervácia platí ihneď.
+Potom môžete hneď zaplatiť: platobná karta, Apple Pay, Google Pay alebo bankový prevod.
+Potom môžete hneď zaplatiť: bankový prevod.
+@tr
+Şimdi ödeyin
+Çevrim içi öde ›
+Banka kartı, Apple Pay, Google Pay – Barion sayfasında güvenli ödeme. Ön ödemeyi ({#} Ft) veya tutarın tamamını ({#} Ft) seçebilirsiniz.
+veya banka havalesiyle
+Tutar (ön ödeme)
+Havale açıklaması
+Alıcı
+Banka
+(demo)
+Son ödeme tarihi
+{#} gün içinde
+Rezervasyonunuz onaylandı!
+Onaylanmış rezervasyon böyle görünür
+rezerve edildi
+– ön ödeme yapıldığında her şey tamamdır.
+Demo modu – rezervasyon gönderilmedi.
+Ödeme bilgilerini ve onayı şu adrese e-posta ile de gönderdik:
+Ödeme
+Ön ödeme (%{#}) veya tutarın tamamı – çevrim içi kartla veya havale ile. Ödemeden sonra onay e-postası göndeririz.
+Ön ödeme (%{#}) veya tutarın tamamı – havale ile. Ödemeden sonra onay e-postası göndeririz.
+Anında rezervasyon – rezervasyon hemen geçerli olur.
+Ardından hemen ödeyebilirsiniz: banka kartı, Apple Pay, Google Pay veya havale.
+Ardından hemen ödeyebilirsiniz: havale.
+@ur
+ابھی ادائیگی کریں
+آن لائن ادائیگی ›
+بینک کارڈ، Apple Pay، Google Pay – Barion کے صفحے پر محفوظ ادائیگی۔ آپ منتخب کر سکتے ہیں: پیشگی رقم ({#} Ft) یا پوری رقم ({#} Ft)۔
+یا بینک ٹرانسفر کے ذریعے
+رقم (پیشگی)
+ادائیگی کا حوالہ
+وصول کنندہ
+بینک
+(ڈیمو)
+آخری تاریخ
+{#} دن کے اندر
+آپ کی بکنگ کی تصدیق ہو گئی ہے!
+تصدیق شدہ بکنگ ایسی نظر آئے گی
+بک ہو گیا
+– پیشگی رقم کی ادائیگی کے ساتھ سب کچھ طے ہو جائے گا۔
+ڈیمو موڈ – بکنگ نہیں بھیجی گئی۔
+ہم نے ادائیگی کی تفصیلات اور تصدیق ای میل سے بھی اس پتے پر بھیج دی ہے:
+ادائیگی
+پیشگی رقم ({#}%) یا پوری رقم – آن لائن بینک کارڈ یا بینک ٹرانسفر کے ذریعے۔ ادائیگی کے بعد ہم تصدیقی ای میل بھیجیں گے۔
+پیشگی رقم ({#}%) یا پوری رقم – بینک ٹرانسفر کے ذریعے۔ ادائیگی کے بعد ہم تصدیقی ای میل بھیجیں گے۔
+فوری بکنگ – بکنگ فوراً مؤثر ہو جاتی ہے۔
+اس کے بعد آپ فوراً ادائیگی کر سکتے ہیں: بینک کارڈ، Apple Pay، Google Pay یا بینک ٹرانسفر۔
+اس کے بعد آپ فوراً ادائیگی کر سکتے ہیں: بینک ٹرانسفر۔
+@vi
+Thanh toán ngay
+Thanh toán trực tuyến ›
+Thẻ ngân hàng, Apple Pay, Google Pay – thanh toán an toàn trên trang của Barion. Bạn có thể chọn tiền đặt cọc ({#} Ft) hoặc toàn bộ số tiền ({#} Ft).
+hoặc chuyển khoản ngân hàng
+Số tiền (đặt cọc)
+Nội dung chuyển khoản
+Người thụ hưởng
+Ngân hàng
+(bản demo)
+Hạn thanh toán
+trong vòng {#} ngày
+Đặt phòng của bạn đã được xác nhận!
+Đặt phòng đã xác nhận sẽ trông như thế này
+đã đặt
+– chỉ cần thanh toán tiền đặt cọc là mọi thứ hoàn tất.
+Chế độ demo – đặt phòng chưa được gửi.
+Chúng tôi cũng đã gửi thông tin thanh toán và xác nhận qua email tới:
+Thanh toán
+Tiền đặt cọc ({#}%) hoặc toàn bộ số tiền – trực tuyến bằng thẻ hoặc chuyển khoản. Sau khi thanh toán, chúng tôi sẽ gửi email xác nhận.
+Tiền đặt cọc ({#}%) hoặc toàn bộ số tiền – bằng chuyển khoản. Sau khi thanh toán, chúng tôi sẽ gửi email xác nhận.
+Đặt phòng tức thì – đặt phòng có hiệu lực ngay.
+Sau đó bạn có thể thanh toán ngay: thẻ ngân hàng, Apple Pay, Google Pay hoặc chuyển khoản.
+Sau đó bạn có thể thanh toán ngay: chuyển khoản.
+@zh
+立即付款
+在线支付 ›
+银行卡、Apple Pay、Google Pay——在 Barion 页面安全支付。可选择支付定金（{#} Ft）或全额（{#} Ft）。
+或通过银行转账
+金额（定金）
+转账附言
+收款人
+银行
+（演示）
+付款期限
+{#} 天内
+您的预订已确认！
+已确认的预订将如下所示
+已预订
+——支付定金后即一切就绪。
+演示模式——预订未发送。
+我们也已将付款信息和确认函通过电子邮件发送至：
+付款
+定金（{#}%）或全额——在线银行卡支付或银行转账。付款后我们会发送确认邮件。
+定金（{#}%）或全额——银行转账。付款后我们会发送确认邮件。
+即时预订——预订立即生效。
+随后即可付款：银行卡、Apple Pay、Google Pay 或银行转账。
+随后即可付款：银行转账。
