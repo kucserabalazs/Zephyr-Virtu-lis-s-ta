@@ -13872,14 +13872,14 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
   /* k: képnév-előtag; L: testhossz (m); pts: pont; lv: ettől a szinttől jelenik meg; sp: úszási sebesség (m/s);
      wade: gázló (sekély vízben áll, nem úszik a pizzáért); d: két mondat a kártyára */
   const PZ_BIRDS = [
-    { id: "hattyu", n: "Bütykös hattyú", L: 1.5, pts: 5, lv: 1, sp: .35, d: "Hazánk legnagyobb vízimadara, a hím csőrtövén fekete bütyök ül. Hosszú nyakával a víz alatti növényeket is eléri, a Balatonon egész évben látható." },
+    { id: "hattyu", n: "Bütykös hattyú", L: 1.12, pts: 5, lv: 1, sp: .35, d: "Hazánk legnagyobb vízimadara, a hím csőrtövén fekete bütyök ül. Hosszú nyakával a víz alatti növényeket is eléri, a Balatonon egész évben látható." },
     { id: "gacser", n: "Tőkés réce (gácsér)", L: .62, pts: 10, lv: 1, sp: .6, d: "A hím fényes zöld fejéről és keskeny fehér nyakgyűrűjéről ismerhető fel. A Balaton leggyakoribb récéje." },
     { id: "tojo", n: "Tőkés réce (tojó)", L: .58, pts: 10, lv: 1, sp: .6, d: "Barna, pettyes tollruhája elrejti a fészken a nádasban. A kiskacsákat egyedül neveli." },
     { id: "kiskacsa", n: "Kiskacsák", L: .26, pts: 15, lv: 1, sp: .6, d: "A tőkés réce fiókái a kikelés után néhány órával már úsznak. Az anyjuk nyomában maradnak, és maguk csipegetik az élelmet." },
     { id: "szarcsa", n: "Szárcsa", L: .4, pts: 15, lv: 1, sp: .7, d: "Fekete madár fehér csőrrel és fehér homlokpajzzsal. Lebenyes ujjaival jól úszik és bukik, a nádas szélén gyakori." },
     { id: "danka", n: "Dankasirály", L: .4, pts: 20, lv: 2, sp: .8, d: "Nyáron csokoládébarna „csuklyát” visel, télen ez eltűnik. Ügyes és szemtelen: a levegőből is elkapja az élelmet." },
     { id: "sargalabu", n: "Sárgalábú sirály", L: .6, pts: 20, lv: 2, sp: .7, d: "A Balaton legnagyobb sirálya, sárga csőrén piros folt van. A kikötőkben és a strandokon gyakran várja a maradékot." },
-    { id: "lud", n: "Nyári lúd", L: .85, pts: 15, lv: 2, sp: .45, d: "A házi lúd vadon élő őse. Nagy csapatokban legel a parti réteken, és hangos gágogással repül." },
+    { id: "lud", n: "Nyári lúd", L: .78, pts: 15, lv: 2, sp: .45, d: "A házi lúd vadon élő őse. Nagy csapatokban legel a parti réteken, és hangos gágogással repül." },
     { id: "vocsok", n: "Búbos vöcsök", L: .5, pts: 25, lv: 3, sp: .85, d: "Tavasszal díszes bóbitát és gallért visel, a párok látványos násztáncot járnak. A fiókáit a hátán hordozza." },
     { id: "kisvocsok", n: "Kis vöcsök", L: .27, pts: 30, lv: 3, sp: .8, d: "A legkisebb hazai vöcsök, alig nagyobb egy feketerigónál. Ha megijed, villámgyorsan lebukik a víz alá." },
     { id: "kormoran", n: "Nagy kárókatona", L: .85, pts: 25, lv: 3, sp: .7, d: "Kiváló búvár, a víz alatt üldözi a halakat. Úszás után kitárt szárnnyal szárítkozik a napon." },
@@ -13938,7 +13938,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       birds: [], pz: [], fx: [], gulls: [], msgs: [], btns: [], card: null, newCard: null, pause: false,
       ok: false, rank: -1, cert: false, from: "menu"
     };
-    if (/[?&]pzteszt=1/.test(location.search)) window.__pz = { S, D: () => D, start: (W, H) => startLevel(W, H), end: () => endLevel() };   /* fejlesztői próba */
+    if (/[?&]pzteszt=1/.test(location.search)) window.__pz = { S, B: PZ_BY, D: () => D, start: (W, H) => startLevel(W, H), end: () => endLevel() };   /* fejlesztői próba */
     const LV = (n) => ({ time: 60, pizzas: 26 + Math.min(10, n * 2), goal: 120 + (n - 1) * 90, gull: n >= 2 ? Math.min(.75, .3 + (n - 2) * .12) : 0, speed: 1 + (n - 1) * .1, count: Math.min(11, 6 + n) });
     const cam = (W, H) => camOf(W, H);
     function hasCard(id) { return !!D.album[id]; }
