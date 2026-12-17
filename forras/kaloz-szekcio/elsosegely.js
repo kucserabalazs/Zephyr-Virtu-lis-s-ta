@@ -204,6 +204,7 @@
       "schwindlig|schwindelig|schwindel", "Sofort die 112 nach Ohnmacht, bei Brustschmerz, Atemnot, Taubheit einer Seite, seltsamer Sprache oder plötzlichen sehr starken Kopfschmerzen!\n1. Hinlegen und die Beine hochlagern.\n2. An einen kühlen Ort gehen, Kleidung lockern.\n3. Schluckweise Wasser trinken und etwas essen, wenn die letzte Mahlzeit lange her ist.\n4. Langsam aufstehen, nicht Auto fahren, nicht ins Wasser.\nVergeht es nicht in einer halben Stunde oder kommt es wieder, die 1830."]
   ];
   const K = typeof window !== "undefined" ? window.ZephyrKapitany : require("./agy.js");
+  K.elso = E;
   const TEL = { hu: { 112: "112 – segélyhívó", 104: "104 – mentők", 105: "105 – tűzoltók", 107: "107 – rendőrség", 1830: "1830 – orvosi ügyelet", vizi: "+36 30 383 8383 – vízimentők", 1817: "1817 – vízi segélyhívó", tox: "06 80 20 11 99 – Mérgezés SOS", 116: "116-123 – Lelki Elsősegély" } };
   const LINK = { 112: "tel:112", 104: "tel:104", 105: "tel:105", 107: "tel:107", 1830: "tel:1830", vizi: "tel:+36303838383", 1817: "tel:1817", tox: "tel:0680201199", lelki: "tel:116123", host: "tel:+36205363120" };
   ["hu", "en", "de"].forEach((ny, i) => {

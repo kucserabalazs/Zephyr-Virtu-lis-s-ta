@@ -247,5 +247,5 @@
     ["vonatbicikli", "T", "vonat bicikli|vonat kerekpar|biciklit vonat|kerekpart vonat|vonaton babakocsi|babakocsi vonat", "Vonaton kerékpárt is szállíthat. A Balatonhoz közlekedő távolsági vonatokon a kerékpárjegy mellé kerékpárhelyjegy is szükséges, ezek azonban elfogyhatnak. Babakocsit díjmentesen vihet magával.", "bike train|bicycle train|stroller train|bikes train", "You can take a bike on the train: on long-distance trains to the Balaton you need a bike reservation as well as a bike ticket, and places can sell out. Strollers travel free.", "fahrrad zug|rad im zug|kinderwagen zug", "Fahrräder dürfen mit in den Zug: In Fernzügen zum Balaton brauchen Sie zur Fahrradkarte auch eine Fahrradreservierung, und die Plätze können ausgehen. Kinderwagen fahren kostenlos mit.", [["Menetrend", "https://jegy.mav.hu"]]]
   ];
   const K = typeof window !== "undefined" ? window.ZephyrKapitany : require("./agy.js");
-  K.tudastar(T);
+  K.tudasok = T; K.tudastar(T);
 })();

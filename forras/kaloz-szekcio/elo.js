@@ -30,7 +30,18 @@
       ["ido", /wetter|vorhersage| regen | regnet | regnen | schnee | schneit | sonnig |temperatur|wie (warm|kalt|heiss)| grad /, /was (kann|konnen|machen)|bei regen|stornier|kinder|klima/], ["prog", /veranstaltung|festival|konzert|programm| fest /, /spiel/]
     ]
   };
-  function mi(szoveg, ny) { if (/széles/i.test(szoveg)) return null; const n = norm(szoveg); for (const [k, igen, nem] of TEMA[ny] || []) if (igen.test(n) && !nem.test(n)) return k; return null; }
+  /* letöltött nyelvcsomag (kaloz-xx.json, „elo” rész): sablonokból és kulcsszavakból */
+  const AG = () => typeof window !== "undefined" && window.ZephyrKapitany || globalThis.ZephyrKapitany, CS = (ny) => { const n = AG() && AG().NYELV[ny]; return n && n.elo; };
+  const FN = (t) => (o) => t.replace(/\{(\w+)\}/g, (m, k) => o[k] == null ? "" : o[k]);
+  const keszL = {};
+  function nyelvi(ny) {
+    if (L[ny]) return L[ny]; const c = CS(ny); if (!c) return null; if (keszL[ny]) return keszL[ny]; const x = c.sz, f = (k) => FN(x[k]);
+    return keszL[ny] = { loc: ny, ir: x.ir, wx: x.wx, nincs: x.nincs, minta: x.minta, furd: x.furd, vizho: (s, t, d) => s && t ? f("vizho")({ s, t, d }) : s ? f("vizhoS")({ s, d }) : f("vizhoT")({ t, d }), allas: (v, a, d) => a ? f("allas")({ v, a, d }) : f("allas1")({ v, d }), valt: (c2) => c2 > 0 ? f("fel")({ c: c2 }) : c2 < 0 ? f("le")({ c: -c2 }) : x.nem, hetN: x.hetN,
+      opt: (v) => x.opt + " " + (v == null ? "" : v < 70 ? f("optAl")({ v, k: 70 - v }) : v <= 110 ? f("optBel")({ v }) : v <= 120 ? f("optNyar")({ v }) : f("optFel")({ v })), szelMost: (i, v, g) => f("szelMost")({ i, v, g }), szelNap: (n, i, v, g) => f("szelNap")({ n, i, v, g }), g40: x.g40, g60: x.g60, idoMost: (w, t, e) => f("idoMost")({ w, t, e }),
+      idoNap: (n, w, lo, hi, p2) => p2 == null ? f("idoNap")({ n, w, lo, hi }) : f("idoNapCs")({ n, w, lo, hi, p: p2 }), messze: x.messze, tul: (d) => f("tul")({ d }), elmult: "", vih: x.vih, vihNincs: x.vihNincs, nap: (n, k, l) => f("nap")({ n, k, l }), jegN: x.jegN, jegV: (s) => f("jegV")({ s }), jegT: x.jegT, mert: (a, m, p2, d) => f("mert")({ x: a, m, p: p2, d }), progN: (n) => f("progN")({ n }), progV: (n, l) => f("progV")({ n, l }),
+      kov: x.kov, het: x.kov, bt: x.bt, bp: x.bp, bf: x.bf, ma: x.ma, holnap: x.holnap };
+  }
+  function mi(szoveg, ny) { const c = !TEMA[ny] && CS(ny); if (c) { for (const k of ["jeg", "vizho", "vizallas", "viharj", "nap", "szel", "mert", "ido", "prog"]) { const t = c.tema[k]; if (t && AG().van(ny, szoveg, t.igen) && !(t.nem.length && AG().van(ny, szoveg, t.nem))) return k; } return null; } if (/széles/i.test(szoveg)) return null; const n = norm(szoveg); for (const [k, igen, nem] of TEMA[ny] || []) if (igen.test(n) && !nem.test(n)) return k; return null; }
 
   /* ---- melyik napra kérdez? ---- */
   const NAP = { hu: ["vasarnap", "hetfo", "kedd", "szerda", "csutortok", "pentek", "szombat"], en: ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"], de: ["sonntag", "montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag"] };
@@ -38,8 +49,16 @@
   const SZO = { hu: { ma: / ma | mai | most | jelenleg | ma este| ma delutan/, holnap: / holnap/, hu: / holnaputan/, hetv: /hetveg/, jovo: /jovo het|kovetkezo het/, het: / heten | het nap|napokban|a heten/, mult: /(elmult|mult|utolso|utobbi) (egy )?het|egy het alatt|heti valtoz|7 nap/ },
     en: { ma: / today | now | tonight | currently /, holnap: / tomorrow /, hu: /day after tomorrow/, hetv: /weekend/, jovo: /next week|week on/, het: /this week|next days|coming days/, mult: /(last|past) (week|7 days|seven days)/ }, de: { ma: / heute | jetzt | aktuell | gerade /, holnap: / morgen /, hu: /ubermorgen/, hetv: /wochenende/, jovo: /nachste(n|r)? woche|kommende(n|r)? woche/, het: /diese woche|nachsten tage|kommenden tage/, mult: /(letzte|vergangene)[nr]? (woche|7 tage|sieben tage)/ } };
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, plusz = (d, n) => { const x = new Date(d); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() + n); return x; };
+  function napokCs(szoveg, ny, m) {   /* nyelvcsomag: a napok és hónapok neve a böngészőből jön */
+    const c = CS(ny).szo, v = (k) => AG().van(ny, szoveg, c[k]), N = AG().norm0, n = " " + N(szoveg) + " ", egy = (d) => ({ tol: iso(d), ig: iso(d), volt: true }), het = (m.getDay() + 6) % 7, nev = (d, o) => N(d.toLocaleDateString(ny, o)); if (v("hu")) return egy(plusz(m, 2));
+    for (let h = 0; h < 12; h++) for (const f of ["long", "numeric"]) { const d0 = new Date(m.getFullYear(), h, 12, 12), x = f === "long" ? nev(d0, { month: "long", day: "numeric" }).split(" ").filter((w) => !/^\d+$/.test(w) && w.length > 2)[0] : null, sz = /\b(\d{1,2})\b/.exec(n); if (x && sz && n.includes(" " + x.slice(0, Math.max(3, x.length - 2)))) { const d = new Date(m.getFullYear(), h, +sz[1], 12); if (iso(d) < iso(m)) d.setFullYear(d.getFullYear() + 1); return egy(d); } }
+    const jovo = v("jovo"); for (let i = 0; i < 7; i++) { const w = nev(plusz(m, i), { weekday: "long" }), t = /^[a-z]/.test(w) ? w.split(" ")[0].slice(0, Math.max(4, w.split(" ")[0].length - 2)) : w; if (n.includes(/^[a-z]/.test(w) ? " " + t : t)) { const cel = (het + i) % 7; let k = cel - het; if (jovo) k += 7; else if (k <= 0) k += 7; return egy(plusz(m, k)); } }
+    if (v("hetv")) { let k = 5 - het; if (jovo && k >= 0) k += 7; if (k < 0) k = 0; return { tol: iso(plusz(m, k)), ig: iso(plusz(m, 6 - het + (jovo ? 7 : 0))), volt: true }; }
+    if (jovo) return { tol: iso(plusz(m, 7 - het)), ig: iso(plusz(m, 13 - het)), volt: true }; if (v("holnap")) return egy(plusz(m, 1)); if (v("het")) return { tol: iso(m), ig: iso(plusz(m, 3)), volt: true };
+    return { tol: iso(m), ig: iso(m), volt: v("ma"), most: true };
+  }
   function napok(szoveg, ny, most) {   /* → { tol, ig, volt: mondott-e napot, mult } */
-    const n = norm(szoveg), z = SZO[ny], m = most || new Date(), egy = (d) => ({ tol: iso(d), ig: iso(d), volt: true }); let x;
+    if (!SZO[ny]) return napokCs(szoveg, ny, most || new Date()); const n = norm(szoveg), z = SZO[ny], m = most || new Date(), egy = (d) => ({ tol: iso(d), ig: iso(d), volt: true }); let x;
     if (z.hu.test(n)) return egy(plusz(m, 2)); 
     for (let h = 0; h < 12; h++) if ((x = new RegExp(`(?:(\\d{1,2})\\.? )?${HO[ny][h]}[a-z]*\\.? ?(\\d{1,2})?`).exec(n)) && (x[1] && ny !== "hu" || x[2])) { const d = new Date(m.getFullYear(), h, +(x[2] || x[1]), 12); if (iso(d) < iso(m)) d.setFullYear(d.getFullYear() + 1); return egy(d); }
     const i = NAP[ny].findIndex((w) => n.includes(" " + w)), jovo = z.jovo.test(n), het = (m.getDay() + 6) % 7;   /* hétfő = 0 */
@@ -84,7 +103,7 @@
     return { d: tavoli.d, minta: false };
   }
   async function felel(tema, szoveg, ny, most) {
-    const T = L[ny], A = window.ZephyrAdat || {}, m = most || new Date(), N = napok(szoveg, ny, m), n = norm(szoveg), sz = (v, t) => v == null ? null : Number(v).toLocaleString(T.loc, { maximumFractionDigits: t || 0 }), dt = (s) => new Date(s + "T12:00").toLocaleDateString(T.loc, { month: "long", day: "numeric" });
+    const T = nyelvi(ny), A = window.ZephyrAdat || {}, m = most || new Date(), N = napok(szoveg, ny, m), n = norm(szoveg), sz = (v, t) => v == null ? null : Number(v).toLocaleString(T.loc, { maximumFractionDigits: t || 0 }), dt = (s) => new Date(s + "T12:00").toLocaleDateString(T.loc, { month: "long", day: "numeric" });
     const nev = (s) => { const x = new Date(s + "T12:00").toLocaleDateString(T.loc, { weekday: "long", month: "long", day: "numeric" }); return s === iso(m) ? `${T.ma} (${dt(s)})` : s === iso(plusz(m, 1)) ? `${T.holnap} (${dt(s)})` : x[0].toUpperCase() + x.slice(1); };
     const ki = (t, act, minta) => ({ t: minta ? t + " " + T.minta : t, act }), gB = [T.bt, "#biztonsag"], gF = (u) => [T.bf, u], to = A.to, lake = to && to.lake && to.lake.st, mi_ = !!(to && to.sample);
     if (tema === "vizho" || tema === "vizallas" || tema === "jeg") {
@@ -92,8 +111,8 @@
       if (tema === "vizho") { if (s.wt == null && t.wt == null) return ki(T.nincs, [gF(FORR.to)]); const v = s.wt != null ? s.wt : t.wt; return ki(T.vizho(sz(s.wt, 1), sz(t.wt, 1), d) + " " + (v < 15 ? T.furd.hideg : v < 20 ? T.furd.huvos : T.furd.jo), [gB], mi_); }
       if (tema === "jeg") { const j = [["Siófok", s.ice], ["Tihany", t.ice]].filter((x) => x[1]); return ki(j.length ? T.jegV(j.map((x) => `${x[0]}: ${T.jegT[x[1]] || T.jegT.jeg}`).join(", ")) : T.jegN, [gB, gF(FORR.to)], mi_); }
       if (s.lv == null) return ki(T.nincs, [gF(FORR.to)]);
-      if (/optimal|idealis|normal|szabalyoz|megfelelo|kellene|kell lennie|atlagosan|ideal|should|target|soll/.test(n)) return ki(T.opt(Math.round(s.lv)), [gB, gF(FORR.to)], mi_);
-      return ki([T.allas(sz(s.lv), sz(a.lv), d), s.chg == null ? "" : T.valt(Math.round(s.chg)), SZO[ny].mult.test(n) ? T.hetN : ""].filter(Boolean).join(" "), [gB, gF(FORR.to)], mi_);
+      if (/optimal|idealis|normal|szabalyoz|megfelelo|kellene|kell lennie|atlagosan|ideal|should|target|soll/.test(n) || CS(ny) && AG().van(ny, szoveg, CS(ny).szo.optimal)) return ki(T.opt(Math.round(s.lv)), [gB, gF(FORR.to)], mi_);
+      return ki([T.allas(sz(s.lv), sz(a.lv), d), s.chg == null ? "" : T.valt(Math.round(s.chg)), (SZO[ny] ? SZO[ny].mult.test(n) : AG().van(ny, szoveg, CS(ny).szo.mult)) ? T.hetN : ""].filter(Boolean).join(" "), [gB, gF(FORR.to)], mi_);
     }
     if (tema === "mert") { const q = to && to.met && to.met.siofok; if (!q || q.tmax == null) return ki(T.nincs, [gF(FORR.met)]); return ki(T.mert(sz(q.tmax, 1), sz(q.tmin, 1) || "–", sz(q.psum, 1) || "0", dt(to.met.date)), [gB, gF(FORR.met)], mi_); }
     if (tema === "viharj" && (!N.volt || N.most)) { const v = A.vihar; return v ? ki(T.vih[v.basins.keleti], [gB, gF(FORR.vih)]) : ki(m.getMonth() >= 3 && m.getMonth() <= 9 ? T.nincs : T.vihNincs, [gF(FORR.vih)]); }
