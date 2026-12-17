@@ -1749,3 +1749,9 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 - Próba: node forras/kaloz-szekcio/proba.js (376 kérdés). Szótár bővítése után mindig le kell futtatni, aztán beepit.py.
 - A bagoly csak magyarul tud, más nyelv nincs benne.
 - KÖVETKEZŐ (Balázzsal megbeszélve): a Bekko nyelvi modell kipróbálása ugyanezekkel a kérdésekkel, csak ha mérhetően jobb, akkor kerül be; fordítás 23 nyelvre; két automatikus levél; ELIN-feltöltés „mehet” után.
+
+## 2026-12-17 11:05 – Kalózkapitány: válaszok kész (előnézet), a megjelenés újratervezésre vár
+- Kész az előnézetben (ág: vendegkezeles): elsősegély + 1830/112, hibabejelentés, környékbeli válaszok (komp, vonat, bolt, orvos…), bizonytalanságnál nem állít, csak visszakérdez. Próba: `node forras/kaloz-szekcio/proba.js`, `idegen.js`.
+- Kész, NINCS az ELIN-en: megválaszolatlan kérdések gyűjtése név nélkül (api/kerdesek.php, index.php 2 sor, admin „Vendégkérdések”). Feltöltés csak „mehet” után.
+- Nyelvi modell mérve (multilingual-e5-small): rosszabb a szótárnál (magyar 14-ből 5 jó), nem került be. A Bekko nem mérhető: a huggingface.co innen nem érhető el.
+- Balázs új kérése (10:58): a kalóz NE külön keretben legyen, hanem a weboldal része: ott sétáljon, üljön le egy hordóra, és kísérje a nézelődést. 11:00: „Ez úgy szar, ahogy van.” → új megjelenés kell; a ChatGPT a beépített böngészőben be van jelentkezve (Plus), a régi kalózos beszélgetés ott nem nyitható meg. Meglévő minta: kaloz-mintak/kaloz-minta-06.png (hordón ül, de piros orr, kard, fordított falláb).
