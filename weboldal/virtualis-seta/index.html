@@ -1377,6 +1377,8 @@ html.zfb-lock, html.zfb-lock body { overflow: hidden; }
 .zfb-pay-szep { margin: 10px 0 0; font-size: 14px; line-height: 1.45; color: #3b4a5a; }
 @media (max-width: 700px) { .zfb-pay { padding: 16px 12px; } .zfb-pay-r { font-size: 16px; flex-direction: column; gap: 2px; } .zfb-pay-r b { text-align: left; } .zfb-pay-online .zfb-btn { min-width: 0; width: 100%; } }
 /* 2026-12-17 (Balázs): SZÉP-kártyás fizetés gombbal (OTP) */
+html:not([lang^="hu"]) .zfb-rules .zfb-csak-hu { display: none; }   /* SZÉP-kártya: csak magyar nyelvnél */
+html.zi-rtl .zfb-pay-r b, html.zi-rtl .zfb-row b, html.zi-rtl .zfb-row small b { direction: ltr; unicode-bidi: isolate; }   /* arab, urdu: az összeg ne forduljon meg */
 .zfb-szep-lead { margin: 0 0 8px; font: 650 15px/1.4 Manrope, sans-serif; color: #17365f; }
 .zfb-szep-d { display: grid; padding: 4px 14px; border-radius: 12px; background: #fff; border: 1px solid #E1E8F0; }
 .zfb-szep-r { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px dashed #E1E8F0; font-size: 15px; }
@@ -2307,7 +2309,7 @@ body.in-vr #tools, body.world-on #tools { display: none !important; }
   </div>
 </div>
 
-<script src="../foglalas/zephyr-foglalo.js?v=3e80080e86"></script>
+<script src="../foglalas/zephyr-foglalo.js?v=09487a80fc"></script>
 <script>
 /* ==========================================================================
    TÚRA ADATOK
@@ -12049,7 +12051,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
   /* ---- „ÚJ VÁLTOZAT” GOMB (2026-11-11, tulajdonos a szemüvegből: „nagyon nehezen tudom az új oldalt megnyitni” – a Quest böngészője a régit mutatja) ----
      Az oldal betöltés után (és 3 percenként, valamint visszatéréskor) megnézi a verzio.json-t; ha a szerveren újabb változat van, nagy arany gomb jelenik meg:
      egy koppintás, és a legfrissebb oldal töltődik be – címet gépelni nem kell. */
-  { const BV = "2446770ddc"; let shown = false; window.ZEPHYR_BV = BV;
+  { const BV = "d70681a577"; let shown = false; window.ZEPHYR_BV = BV;
     /* 2026-11-12 01:04: a tulajdonos a szemüvegben órákig a RÉGI változatot látta (VR-ben a gomb nem jelenik meg, és az oldalt nem töltötte újra).
        A TESZTOLDALON (github.io) ezért az oldal MAGÁTÓL frissül, ha a szerveren újabb változat van – VR-en kívül, betöltéskor, visszatéréskor és VR-ből kilépve.
        Az éles oldalon marad a gomb (ott egy vendég foglalás közben lehet). A VR játékok panelje kiírja a futó változat jelét. */
