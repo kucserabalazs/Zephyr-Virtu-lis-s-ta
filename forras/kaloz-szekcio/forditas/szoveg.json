@@ -20,7 +20,7 @@
 "مواعيد العبارة",
 "جدول العبارة"
 ],
-"qa:etterem": "أنصحكم بهذه الأماكن:\n• Paprika Csárda, Honvéd utca 1: مفتوح طوال السنة، يومياً 11:00–22:00، ويوصل الطلبات\n• Patkó Büfé, Táncsics Mihály utca 7: مطعم وجبات بالاتوني من منتجات محلية\n• Chef Beach, Táncsics Mihály utca 27: مطعم وبار على الشاطئ المجاني، في الموسم 11:00–22:00\n• T-Beach: شاطئ في نهاية شارع Táncsics\n• صف أكشاك الطعام عند ميناء Zamárdi\nيُرجى التحقق من ساعات العمل قبل الانطلاق. لا تجادلوا بحّاراً جائعاً!",
+"qa:etterem": "أنصحكم بهذه الأماكن:\n• Paprika Csárda, Honvéd utca 1: مفتوح طوال السنة، يومياً 11:00–22:00، ويوصل الطلبات\n• Patkó Büfé, Táncsics Mihály utca 7: مطعم وجبات بالاتوني من منتجات محلية\n• Chef Beach, Táncsics Mihály utca 27: مطعم وبار على الضفة في شاطئ Táncsics (المعروف باسم T-Beach)، عند زاوية Gáspár András utca، في الموسم 11:00–22:00\n• صف أكشاك الطعام عند ميناء Zamárdi\nيُرجى التحقق من ساعات العمل قبل الانطلاق. لا تجادلوا بحّاراً جائعاً!",
 "qa:piac": "يُقام سوق المزارعين في فناء Patkó Büfé، في Táncsics Mihály utca 7: من الربيع حتى نهاية سبتمبر، أيام الأحد من 8:00 إلى 12:00. يبيع فيه منتجون محليون. يُرجى التأكد قبل الذهاب من أنه مفتوح ذلك اليوم.",
 "kiszallitas": "نعم، يوصل مطعم Paprika Csárda الطلبات طوال السنة، يومياً ابتداءً من 11:00. يمكن الطلب هاتفياً أو عبر الإنترنت. بحسب موقعهم تبلغ كلفة التوصيل داخل Zamárdi 500 فورنت. عنواننا: Zamárdi, Gáspár András utca 58.",
 "kulcs:kiszallitas": [
@@ -52,7 +52,7 @@
 "ফেরি সময়",
 "ফেরির সময়সূচি"
 ],
-"qa:etterem": "এই জায়গাগুলো সুপারিশ করি:\n• Paprika Csárda, Honvéd utca 1: সারা বছর খোলা, প্রতিদিন 11:00–22:00, খাবার পৌঁছেও দেয়\n• Patkó Büfé, Táncsics Mihály utca 7: স্থানীয় উপকরণে তৈরি Balaton-ধাঁচের খাবারের দোকান\n• Chef Beach, Táncsics Mihály utca 27: মুক্ত সৈকতে রেস্তোরাঁ ও বার, মৌসুমে 11:00–22:00\n• T-Beach: Táncsics রাস্তার শেষে সৈকত\n• Zamárdi বন্দরের পাশে খাবারের দোকানের সারি\nযাওয়ার আগে খোলার সময় দেখে নিন। ক্ষুধার্ত নাবিকের সঙ্গে তর্ক করতে নেই!",
+"qa:etterem": "এই জায়গাগুলো সুপারিশ করি:\n• Paprika Csárda, Honvéd utca 1: সারা বছর খোলা, প্রতিদিন 11:00–22:00, খাবার পৌঁছেও দেয়\n• Patkó Büfé, Táncsics Mihály utca 7: স্থানীয় উপকরণে তৈরি Balaton-ধাঁচের খাবারের দোকান\n• Chef Beach, Táncsics Mihály utca 27: তীরে Táncsics সৈকতে (ডাকনাম T-Beach) রেস্তোরাঁ ও বার, Gáspár András utca-র মোড়ে, মৌসুমে 11:00–22:00\n• Zamárdi বন্দরের পাশে খাবারের দোকানের সারি\nযাওয়ার আগে খোলার সময় দেখে নিন। ক্ষুধার্ত নাবিকের সঙ্গে তর্ক করতে নেই!",
 "qa:piac": "কৃষকের বাজার বসে Patkó Büfé-র উঠানে, Táncsics Mihály utca 7: বসন্ত থেকে সেপ্টেম্বরের শেষ পর্যন্ত, রবিবার 8:00–12:00। স্থানীয় উৎপাদকেরা বিক্রি করেন। যাওয়ার আগে দেখে নিন সেদিন খোলা কি না।",
 "kiszallitas": "হ্যাঁ, Paprika Csárda সারা বছর খাবার পৌঁছে দেয়, প্রতিদিন 11:00 থেকে। ফোনে বা ইন্টারনেটে অর্ডার করা যায়। তাদের ওয়েবসাইট অনুযায়ী Zamárdi-তে ডেলিভারি 500 ফরিন্ট। আমাদের ঠিকানা: Zamárdi, Gáspár András utca 58.",
 "kulcs:kiszallitas": [
@@ -86,7 +86,7 @@
 "posledni trajekt",
 "prvni trajekt"
 ],
-"qa:etterem": "Doporučuji tato místa:\n• Paprika Csárda, Honvéd utca 1: otevřeno celý rok, denně 11:00–22:00, i rozvoz\n• Patkó Büfé, Táncsics Mihály utca 7: balatonské občerstvení z místních surovin\n• Chef Beach, Táncsics Mihály utca 27: restaurace a bar na volné pláži, v sezóně 11:00–22:00\n• T-Beach: pláž na konci ulice Táncsics\n• Řada stánků s občerstvením u přístavu Zamárdi\nPřed cestou si prosím ověřte otevírací dobu. S hladovým námořníkem není dobré se hádat!",
+"qa:etterem": "Doporučuji tato místa:\n• Paprika Csárda, Honvéd utca 1: otevřeno celý rok, denně 11:00–22:00, i rozvoz\n• Patkó Büfé, Táncsics Mihály utca 7: balatonské občerstvení z místních surovin\n• Chef Beach, Táncsics Mihály utca 27: restaurace a bar na břehu, na pláži Táncsics (místně T-Beach), na rohu Gáspár András utca, v sezóně 11:00–22:00\n• Řada stánků s občerstvením u přístavu Zamárdi\nPřed cestou si prosím ověřte otevírací dobu. S hladovým námořníkem není dobré se hádat!",
 "qa:piac": "Farmářský trh je na dvoře Patkó Büfé, Táncsics Mihály utca 7: od jara do konce září, v neděli od 8:00 do 12:00. Prodávají zde místní pěstitelé. Před cestou si prosím ověřte, zda má ten den otevřeno.",
 "kiszallitas": "Ano, Paprika Csárda rozváží jídlo celý rok, denně od 11:00. Objednat můžete telefonicky nebo na internetu. Rozvoz v Zamárdi stojí podle jejich stránek 500 forintů. Naše adresa: Zamárdi, Gáspár András utca 58.",
 "kulcs:kiszallitas": [
@@ -124,7 +124,7 @@
 "ultimo ferry",
 "ultimo ferri"
 ],
-"qa:etterem": "Le recomiendo estos sitios:\n• Paprika Csárda, Honvéd utca 1: abierto todo el año, a diario 11:00–22:00, también a domicilio\n• Patkó Büfé, Táncsics Mihály utca 7: chiringuito típico del Balatón con productos locales\n• Chef Beach, Táncsics Mihály utca 27: restaurante y bar en la playa gratuita, en temporada 11:00–22:00\n• T-Beach: playa al final de la calle Táncsics\n• Fila de puestos de comida junto al puerto de Zamárdi\nCompruebe el horario antes de salir. ¡Con un marinero hambriento no se discute!",
+"qa:etterem": "Le recomiendo estos sitios:\n• Paprika Csárda, Honvéd utca 1: abierto todo el año, a diario 11:00–22:00, también a domicilio\n• Patkó Büfé, Táncsics Mihály utca 7: chiringuito típico del Balatón con productos locales\n• Chef Beach, Táncsics Mihály utca 27: restaurante y bar en la orilla, en la playa Táncsics (conocida como T-Beach), esquina con Gáspár András utca, en temporada 11:00–22:00\n• Fila de puestos de comida junto al puerto de Zamárdi\nCompruebe el horario antes de salir. ¡Con un marinero hambriento no se discute!",
 "qa:piac": "Hay un mercado de productores en el patio de Patkó Büfé, Táncsics Mihály utca 7: de primavera a finales de septiembre, los domingos de 8:00 a 12:00. Venden productores locales. Antes de ir, compruebe que ese día esté abierto.",
 "kiszallitas": "Sí, Paprika Csárda reparte a domicilio todo el año, a diario desde las 11:00. Puede pedir por teléfono o por internet. Según su web, el envío dentro de Zamárdi cuesta 500 forintos. Nuestra dirección: Zamárdi, Gáspár András utca 58.",
 "kulcs:kiszallitas": [
@@ -160,7 +160,7 @@
 "dernier ferry",
 "dernier bac"
 ],
-"qa:etterem": "Je vous recommande :\n• Paprika Csárda, Honvéd utca 1: ouvert toute l'année, tous les jours 11h00–22h00, livre aussi à domicile\n• Patkó Büfé, Táncsics Mihály utca 7: buvette typique du Balaton, produits locaux\n• Chef Beach, Táncsics Mihály utca 27: restaurant et bar sur la plage gratuite, en saison 11h00–22h00\n• T-Beach: plage au bout de la rue Táncsics\n• Rangée de buvettes près du port de Zamárdi\nMerci de vérifier les horaires avant de partir. On ne discute pas avec un matelot affamé !",
+"qa:etterem": "Je vous recommande :\n• Paprika Csárda, Honvéd utca 1: ouvert toute l'année, tous les jours 11h00–22h00, livre aussi à domicile\n• Patkó Büfé, Táncsics Mihály utca 7: buvette typique du Balaton, produits locaux\n• Chef Beach, Táncsics Mihály utca 27: restaurant et bar au bord de l'eau, sur la plage Táncsics (surnommée T-Beach), à l'angle de Gáspár András utca, en saison 11h00–22h00\n• Rangée de buvettes près du port de Zamárdi\nMerci de vérifier les horaires avant de partir. On ne discute pas avec un matelot affamé !",
 "qa:piac": "Un marché de producteurs se tient dans la cour du Patkó Büfé, Táncsics Mihály utca 7 : du printemps à fin septembre, le dimanche de 8h00 à 12h00. Des producteurs locaux y vendent. Vérifiez avant de partir qu'il est bien ouvert ce jour-là.",
 "kiszallitas": "Oui, la Paprika Csárda livre toute l'année, tous les jours à partir de 11h00. Vous pouvez commander par téléphone ou sur internet. Selon leur site, la livraison à Zamárdi coûte 500 forints. Notre adresse : Zamárdi, Gáspár András utca 58.",
 "kulcs:kiszallitas": [
@@ -193,7 +193,7 @@
 "फेरी समय",
 "फ़ेरी समय"
 ],
-"qa:etterem": "मैं ये जगहें सुझाता हूँ:\n• Paprika Csárda, Honvéd utca 1: पूरे साल खुला, रोज़ 11:00–22:00, घर पर भी पहुँचाते हैं\n• Patkó Büfé, Táncsics Mihály utca 7: स्थानीय सामग्री से बना Balaton शैली का खाना\n• Chef Beach, Táncsics Mihály utca 27: मुफ़्त समुद्र-तट पर रेस्तराँ और बार, सीज़न में 11:00–22:00\n• T-Beach: Táncsics सड़क के अंत में तट\n• Zamárdi बंदरगाह के पास खाने की दुकानों की क़तार\nजाने से पहले खुलने का समय देख लें। भूखे नाविक से बहस नहीं करते!",
+"qa:etterem": "मैं ये जगहें सुझाता हूँ:\n• Paprika Csárda, Honvéd utca 1: पूरे साल खुला, रोज़ 11:00–22:00, घर पर भी पहुँचाते हैं\n• Patkó Büfé, Táncsics Mihály utca 7: स्थानीय सामग्री से बना Balaton शैली का खाना\n• Chef Beach, Táncsics Mihály utca 27: किनारे पर Táncsics तट (स्थानीय नाम T-Beach) का रेस्तराँ और बार, Gáspár András utca के मोड़ पर, सीज़न में 11:00–22:00\n• Zamárdi बंदरगाह के पास खाने की दुकानों की क़तार\nजाने से पहले खुलने का समय देख लें। भूखे नाविक से बहस नहीं करते!",
 "qa:piac": "किसान बाज़ार Patkó Büfé के आँगन में लगता है, Táncsics Mihály utca 7: वसंत से सितंबर के अंत तक, रविवार को 8:00 से 12:00 बजे। स्थानीय उत्पादक बेचते हैं। जाने से पहले देख लें कि उस दिन खुला है या नहीं।",
 "kiszallitas": "जी हाँ, Paprika Csárda पूरे साल घर पर खाना पहुँचाता है, रोज़ 11:00 बजे से। फ़ोन या इंटरनेट से ऑर्डर कर सकते हैं। उनकी वेबसाइट के अनुसार Zamárdi में डिलीवरी 500 फ़ोरिंट है। हमारा पता: Zamárdi, Gáspár András utca 58.",
 "kulcs:kiszallitas": [
@@ -229,7 +229,7 @@
 "zadnji trajekt",
 "prvi trajekt"
 ],
-"qa:etterem": "Preporučujem ova mjesta:\n• Paprika Csárda, Honvéd utca 1: otvoreno cijele godine, svaki dan 11:00–22:00, i dostava\n• Patkó Büfé, Táncsics Mihály utca 7: balatonski bife s domaćim namirnicama\n• Chef Beach, Táncsics Mihály utca 27: restoran i bar na slobodnoj plaži, u sezoni 11:00–22:00\n• T-Beach: plaža na kraju ulice Táncsics\n• Niz bifea kod luke Zamárdi\nPrije polaska provjerite radno vrijeme. S gladnim mornarom nije dobro raspravljati!",
+"qa:etterem": "Preporučujem ova mjesta:\n• Paprika Csárda, Honvéd utca 1: otvoreno cijele godine, svaki dan 11:00–22:00, i dostava\n• Patkó Büfé, Táncsics Mihály utca 7: balatonski bife s domaćim namirnicama\n• Chef Beach, Táncsics Mihály utca 27: restoran i bar na obali, na plaži Táncsics (nadimak T-Beach), na uglu s Gáspár András utca, u sezoni 11:00–22:00\n• Niz bifea kod luke Zamárdi\nPrije polaska provjerite radno vrijeme. S gladnim mornarom nije dobro raspravljati!",
 "qa:piac": "Tržnica domaćih proizvođača nalazi se u dvorištu Patkó Büfé, Táncsics Mihály utca 7: od proljeća do kraja rujna, nedjeljom od 8:00 do 12:00. Prodaju lokalni proizvođači. Prije polaska provjerite radi li taj dan.",
 "kiszallitas": "Da, Paprika Csárda dostavlja cijele godine, svaki dan od 11:00. Naručiti možete telefonom ili na internetu. Prema njihovoj stranici dostava u Zamárdiju stoji 500 forinti. Naša adresa: Zamárdi, Gáspár András utca 58.",
 "kulcs:kiszallitas": [
@@ -262,7 +262,7 @@
 "feri terakhir",
 "jam feri"
 ],
-"qa:etterem": "Saya menyarankan tempat-tempat ini:\n• Paprika Csárda, Honvéd utca 1: buka sepanjang tahun, setiap hari 11.00–22.00, juga melayani pesan antar\n• Patkó Büfé, Táncsics Mihály utca 7: kedai khas Balaton dengan bahan lokal\n• Chef Beach, Táncsics Mihály utca 27: restoran dan bar di pantai gratis, saat musim liburan 11.00–22.00\n• T-Beach: pantai di ujung jalan Táncsics\n• Deretan kedai makanan di dekat pelabuhan Zamárdi\nMohon periksa jam buka sebelum berangkat. Jangan berdebat dengan pelaut yang lapar!",
+"qa:etterem": "Saya menyarankan tempat-tempat ini:\n• Paprika Csárda, Honvéd utca 1: buka sepanjang tahun, setiap hari 11.00–22.00, juga melayani pesan antar\n• Patkó Büfé, Táncsics Mihály utca 7: kedai khas Balaton dengan bahan lokal\n• Chef Beach, Táncsics Mihály utca 27: restoran dan bar di tepi danau, di pantai Táncsics (sebutan setempat T-Beach), di sudut Gáspár András utca, saat musim liburan 11.00–22.00\n• Deretan kedai makanan di dekat pelabuhan Zamárdi\nMohon periksa jam buka sebelum berangkat. Jangan berdebat dengan pelaut yang lapar!",
 "qa:piac": "Pasar petani ada di halaman Patkó Büfé, Táncsics Mihály utca 7: dari musim semi sampai akhir September, setiap Minggu pukul 8.00–12.00. Penjualnya produsen lokal. Sebelum berangkat, mohon pastikan pasar buka hari itu.",
 "kiszallitas": "Ya, Paprika Csárda melayani pesan antar sepanjang tahun, setiap hari mulai pukul 11.00. Pesan lewat telepon atau internet. Menurut situs mereka, ongkos antar di Zamárdi 500 forint. Alamat kami: Zamárdi, Gáspár András utca 58.",
 "kulcs:kiszallitas": [
@@ -295,7 +295,7 @@
 "ora traghetto",
 "ultimo traghetto"
 ],
-"qa:etterem": "Le consiglio questi posti:\n• Paprika Csárda, Honvéd utca 1: aperto tutto l'anno, ogni giorno 11:00–22:00, anche a domicilio\n• Patkó Büfé, Táncsics Mihály utca 7: chiosco tipico del Balaton con prodotti locali\n• Chef Beach, Táncsics Mihály utca 27: ristorante e bar sulla spiaggia libera, in stagione 11:00–22:00\n• T-Beach: spiaggia in fondo a via Táncsics\n• Fila di chioschi al porto di Zamárdi\nPrima di partire controlli gli orari. Con un marinaio affamato non si discute!",
+"qa:etterem": "Le consiglio questi posti:\n• Paprika Csárda, Honvéd utca 1: aperto tutto l'anno, ogni giorno 11:00–22:00, anche a domicilio\n• Patkó Büfé, Táncsics Mihály utca 7: chiosco tipico del Balaton con prodotti locali\n• Chef Beach, Táncsics Mihály utca 27: ristorante e bar sulla riva, alla spiaggia Táncsics (detta T-Beach), all'angolo con Gáspár András utca, in stagione 11:00–22:00\n• Fila di chioschi al porto di Zamárdi\nPrima di partire controlli gli orari. Con un marinaio affamato non si discute!",
 "qa:piac": "Il mercato contadino è nel cortile del Patkó Büfé, Táncsics Mihály utca 7: dalla primavera a fine settembre, la domenica dalle 8:00 alle 12:00. Vendono produttori locali. Prima di andare controlli che quel giorno sia aperto.",
 "kiszallitas": "Sì, la Paprika Csárda consegna a domicilio tutto l'anno, ogni giorno dalle 11:00. Può ordinare per telefono o su internet. Secondo il loro sito la consegna a Zamárdi costa 500 fiorini. Il nostro indirizzo: Zamárdi, Gáspár András utca 58.",
 "kulcs:kiszallitas": [
@@ -328,7 +328,7 @@
 "フェリー 何時",
 "フェリー いつ"
 ],
-"qa:etterem": "おすすめのお店です:\n• Paprika Csárda, Honvéd utca 1: 年中無休、毎日11:00～22:00、出前もあります\n• Patkó Büfé, Táncsics Mihály utca 7: 地元の食材を使うバラトン風の軽食店\n• Chef Beach, Táncsics Mihály utca 27: 無料ビーチのレストラン兼バー、シーズン中11:00～22:00\n• T-Beach: Táncsics通りの突き当たりにあるビーチ\n• Zamárdi港のそばの軽食店街\nお出かけ前に営業時間をご確認ください。腹ぺこの船乗りと言い争うものではありません!",
+"qa:etterem": "おすすめのお店です:\n• Paprika Csárda, Honvéd utca 1: 年中無休、毎日11:00～22:00、出前もあります\n• Patkó Büfé, Táncsics Mihály utca 7: 地元の食材を使うバラトン風の軽食店\n• Chef Beach, Táncsics Mihály utca 27: 湖岸のTáncsicsビーチ(通称T-Beach)にあるレストラン兼バー、Gáspár András utcaとの角、シーズン中11:00～22:00\n• Zamárdi港のそばの軽食店街\nお出かけ前に営業時間をご確認ください。腹ぺこの船乗りと言い争うものではありません!",
 "qa:piac": "生産者の市場はPatkó Büféの中庭(Táncsics Mihály utca 7)で、春から9月末まで、毎週日曜日の8:00～12:00に開かれます。地元の生産者が販売します。お出かけ前に当日の開催をご確認ください。",
 "kiszallitas": "はい、Paprika Csárdaが年間を通じて毎日11:00から出前をしています。電話かインターネットで注文できます。同店のサイトによると、Zamárdi市内の配達料は500フォリントです。当館の住所:Zamárdi, Gáspár András utca 58.",
 "kulcs:kiszallitas": [
@@ -359,7 +359,7 @@
 "페리 시간",
 "페리 몇 시"
 ],
-"qa:etterem": "추천하는 곳입니다:\n• Paprika Csárda, Honvéd utca 1: 연중무휴, 매일 11:00~22:00, 배달도 합니다\n• Patkó Büfé, Táncsics Mihály utca 7: 현지 재료로 만드는 Balaton식 간이식당\n• Chef Beach, Táncsics Mihály utca 27: 무료 해변의 레스토랑 겸 바, 시즌 중 11:00~22:00\n• T-Beach: Táncsics 거리 끝의 해변\n• Zamárdi 항구 옆 먹거리 가게 거리\n출발 전에 영업시간을 확인해 주세요. 배고픈 선원과는 다투지 않는 법이지요!",
+"qa:etterem": "추천하는 곳입니다:\n• Paprika Csárda, Honvéd utca 1: 연중무휴, 매일 11:00~22:00, 배달도 합니다\n• Patkó Büfé, Táncsics Mihály utca 7: 현지 재료로 만드는 Balaton식 간이식당\n• Chef Beach, Táncsics Mihály utca 27: 호숫가 Táncsics 해변(별칭 T-Beach)의 레스토랑 겸 바, Gáspár András utca 모퉁이, 시즌 중 11:00~22:00\n• Zamárdi 항구 옆 먹거리 가게 거리\n출발 전에 영업시간을 확인해 주세요. 배고픈 선원과는 다투지 않는 법이지요!",
 "qa:piac": "농산물 직거래 장터는 Patkó Büfé 마당(Táncsics Mihály utca 7)에서 봄부터 9월 말까지 일요일 8:00~12:00에 열립니다. 지역 생산자들이 판매합니다. 가시기 전에 그날 열리는지 확인해 주세요.",
 "kiszallitas": "네, Paprika Csárda가 연중 매일 11:00부터 배달합니다. 전화나 인터넷으로 주문하실 수 있습니다. 가게 웹사이트에 따르면 Zamárdi 내 배달비는 500포린트입니다. 저희 주소: Zamárdi, Gáspár András utca 58.",
 "kulcs:kiszallitas": [
@@ -393,7 +393,7 @@
 "laatste veerpont",
 "tijden veerboot"
 ],
-"qa:etterem": "Deze adressen raad ik aan:\n• Paprika Csárda, Honvéd utca 1: het hele jaar open, dagelijks 11.00–22.00 uur, bezorgt ook\n• Patkó Büfé, Táncsics Mihály utca 7: Balaton-snackbar met streekproducten\n• Chef Beach, Táncsics Mihály utca 27: restaurant en bar op het vrije strand, in het seizoen 11.00–22.00 uur\n• T-Beach: strand aan het eind van de Táncsicsstraat\n• Rij snackbars bij de haven van Zamárdi\nControleer vooraf de openingstijden. Met een hongerige matroos kun je beter niet discussiëren!",
+"qa:etterem": "Deze adressen raad ik aan:\n• Paprika Csárda, Honvéd utca 1: het hele jaar open, dagelijks 11.00–22.00 uur, bezorgt ook\n• Patkó Büfé, Táncsics Mihály utca 7: Balaton-snackbar met streekproducten\n• Chef Beach, Táncsics Mihály utca 27: restaurant en bar aan de oever, op het Táncsicsstrand (bijnaam T-Beach), hoek Gáspár András utca, in het seizoen 11.00–22.00 uur\n• Rij snackbars bij de haven van Zamárdi\nControleer vooraf de openingstijden. Met een hongerige matroos kun je beter niet discussiëren!",
 "qa:piac": "De boerenmarkt is op de binnenplaats van Patkó Büfé, Táncsics Mihály utca 7: van het voorjaar tot eind september, op zondag van 8.00 tot 12.00 uur. Lokale producenten verkopen er. Controleer vooraf of de markt die dag open is.",
 "kiszallitas": "Ja, Paprika Csárda bezorgt het hele jaar, dagelijks vanaf 11.00 uur. U bestelt telefonisch of via internet. Volgens hun website kost bezorging in Zamárdi 500 forint. Ons adres: Zamárdi, Gáspár András utca 58.",
 "kulcs:kiszallitas": [
@@ -428,7 +428,7 @@
 "ostatni prom",
 "pierwszy prom"
 ],
-"qa:etterem": "Polecam te miejsca:\n• Paprika Csárda, Honvéd utca 1: otwarte cały rok, codziennie 11:00–22:00, także z dowozem\n• Patkó Büfé, Táncsics Mihály utca 7: balatoński bufet z lokalnych produktów\n• Chef Beach, Táncsics Mihály utca 27: restauracja i bar na bezpłatnej plaży, w sezonie 11:00–22:00\n• T-Beach: plaża na końcu ulicy Táncsics\n• Rząd barów z jedzeniem przy porcie Zamárdi\nPrzed wyjściem prosimy sprawdzić godziny otwarcia. Z głodnym marynarzem lepiej się nie kłócić!",
+"qa:etterem": "Polecam te miejsca:\n• Paprika Csárda, Honvéd utca 1: otwarte cały rok, codziennie 11:00–22:00, także z dowozem\n• Patkó Büfé, Táncsics Mihály utca 7: balatoński bufet z lokalnych produktów\n• Chef Beach, Táncsics Mihály utca 27: restauracja i bar na brzegu, na plaży Táncsics (potocznie T-Beach), na rogu Gáspár András utca, w sezonie 11:00–22:00\n• Rząd barów z jedzeniem przy porcie Zamárdi\nPrzed wyjściem prosimy sprawdzić godziny otwarcia. Z głodnym marynarzem lepiej się nie kłócić!",
 "qa:piac": "Targ rolny jest na podwórzu Patkó Büfé, Táncsics Mihály utca 7: od wiosny do końca września, w niedziele od 8:00 do 12:00. Sprzedają lokalni producenci. Przed wyjściem prosimy sprawdzić, czy tego dnia jest czynny.",
 "kiszallitas": "Tak, Paprika Csárda dowozi jedzenie przez cały rok, codziennie od 11:00. Zamówić można telefonicznie lub przez internet. Według ich strony dowóz w Zamárdi kosztuje 500 forintów. Nasz adres: Zamárdi, Gáspár András utca 58.",
 "kulcs:kiszallitas": [
@@ -462,7 +462,7 @@
 "horas ferry",
 "ultimo ferry"
 ],
-"qa:etterem": "Recomendo estes locais:\n• Paprika Csárda, Honvéd utca 1: aberto todo o ano, diariamente 11:00–22:00, também entrega em casa\n• Patkó Büfé, Táncsics Mihály utca 7: bar de petiscos típico do Balaton com produtos locais\n• Chef Beach, Táncsics Mihály utca 27: restaurante e bar na praia gratuita, na época alta 11:00–22:00\n• T-Beach: praia no fim da rua Táncsics\n• Fila de bares de petiscos junto ao porto de Zamárdi\nAntes de sair, confirme o horário. Com um marinheiro faminto não se discute!",
+"qa:etterem": "Recomendo estes locais:\n• Paprika Csárda, Honvéd utca 1: aberto todo o ano, diariamente 11:00–22:00, também entrega em casa\n• Patkó Büfé, Táncsics Mihály utca 7: bar de petiscos típico do Balaton com produtos locais\n• Chef Beach, Táncsics Mihály utca 27: restaurante e bar à beira do lago, na praia Táncsics (conhecida por T-Beach), na esquina com Gáspár András utca, na época alta 11:00–22:00\n• Fila de bares de petiscos junto ao porto de Zamárdi\nAntes de sair, confirme o horário. Com um marinheiro faminto não se discute!",
 "qa:piac": "Há um mercado de produtores no pátio do Patkó Büfé, Táncsics Mihály utca 7: da primavera ao fim de setembro, aos domingos das 8:00 às 12:00. Vendem produtores locais. Antes de ir, confirme se está aberto nesse dia.",
 "kiszallitas": "Sim, a Paprika Csárda entrega em casa todo o ano, diariamente a partir das 11:00. Pode encomendar por telefone ou pela internet. Segundo o site deles, a entrega em Zamárdi custa 500 forints. A nossa morada: Zamárdi, Gáspár András utca 58.",
 "kulcs:kiszallitas": [
@@ -495,7 +495,7 @@
 "ultimul feribot",
 "ora feribot"
 ],
-"qa:etterem": "Vă recomand aceste locuri:\n• Paprika Csárda, Honvéd utca 1: deschis tot anul, zilnic 11:00–22:00, livrează și la domiciliu\n• Patkó Büfé, Táncsics Mihály utca 7: bufet tipic Balatonului, cu produse locale\n• Chef Beach, Táncsics Mihály utca 27: restaurant și bar pe plaja gratuită, în sezon 11:00–22:00\n• T-Beach: plajă la capătul străzii Táncsics\n• Șirul de bufete de lângă portul Zamárdi\nÎnainte de plecare verificați programul. Cu un marinar flămând nu e bine să te cerți!",
+"qa:etterem": "Vă recomand aceste locuri:\n• Paprika Csárda, Honvéd utca 1: deschis tot anul, zilnic 11:00–22:00, livrează și la domiciliu\n• Patkó Büfé, Táncsics Mihály utca 7: bufet tipic Balatonului, cu produse locale\n• Chef Beach, Táncsics Mihály utca 27: restaurant și bar pe mal, pe plaja Táncsics (poreclită T-Beach), la colțul cu Gáspár András utca, în sezon 11:00–22:00\n• Șirul de bufete de lângă portul Zamárdi\nÎnainte de plecare verificați programul. Cu un marinar flămând nu e bine să te cerți!",
 "qa:piac": "Piața producătorilor este în curtea Patkó Büfé, Táncsics Mihály utca 7: din primăvară până la sfârșitul lui septembrie, duminica între 8:00 și 12:00. Vând producători locali. Înainte de plecare verificați dacă este deschisă în ziua aceea.",
 "kiszallitas": "Da, Paprika Csárda livrează la domiciliu tot anul, zilnic de la 11:00. Puteți comanda prin telefon sau pe internet. Potrivit site-ului lor, livrarea în Zamárdi costă 500 de forinți. Adresa noastră: Zamárdi, Gáspár András utca 58.",
 "kulcs:kiszallitas": [
@@ -529,7 +529,7 @@
 "последний паром",
 "сколько ходит паром"
 ],
-"qa:etterem": "Рекомендую эти места:\n• Paprika Csárda, Honvéd utca 1: открыт круглый год, ежедневно 11:00–22:00, есть доставка\n• Patkó Büfé, Táncsics Mihály utca 7: балатонское бистро с местными продуктами\n• Chef Beach, Táncsics Mihály utca 27: ресторан и бар на бесплатном пляже, в сезон 11:00–22:00\n• T-Beach: пляж в конце улицы Táncsics\n• Ряд закусочных у порта Zamárdi\nПеред выходом проверьте часы работы. С голодным матросом лучше не спорить!",
+"qa:etterem": "Рекомендую эти места:\n• Paprika Csárda, Honvéd utca 1: открыт круглый год, ежедневно 11:00–22:00, есть доставка\n• Patkó Büfé, Táncsics Mihály utca 7: балатонское бистро с местными продуктами\n• Chef Beach, Táncsics Mihály utca 27: ресторан и бар на берегу, на пляже Táncsics (в обиходе T-Beach), на углу Gáspár András utca, в сезон 11:00–22:00\n• Ряд закусочных у порта Zamárdi\nПеред выходом проверьте часы работы. С голодным матросом лучше не спорить!",
 "qa:piac": "Фермерский рынок работает во дворе Patkó Büfé, Táncsics Mihály utca 7: с весны до конца сентября, по воскресеньям с 8:00 до 12:00. Продают местные производители. Перед выходом проверьте, открыт ли он в этот день.",
 "kiszallitas": "Да, Paprika Csárda доставляет еду круглый год, ежедневно с 11:00. Заказать можно по телефону или через интернет. По данным их сайта, доставка по Zamárdi стоит 500 форинтов. Наш адрес: Zamárdi, Gáspár András utca 58.",
 "kulcs:kiszallitas": [
@@ -563,7 +563,7 @@
 "posledny trajekt",
 "trajekt chodi"
 ],
-"qa:etterem": "Odporúčam tieto miesta:\n• Paprika Csárda, Honvéd utca 1: otvorené celý rok, denne 11:00–22:00, aj s donáškou\n• Patkó Büfé, Táncsics Mihály utca 7: balatonské občerstvenie z miestnych surovín\n• Chef Beach, Táncsics Mihály utca 27: reštaurácia a bar na voľnej pláži, v sezóne 11:00–22:00\n• T-Beach: pláž na konci ulice Táncsics\n• Rad bufetov pri prístave Zamárdi\nPred odchodom si, prosím, overte otváracie hodiny. S hladným námorníkom sa neoplatí hádať!",
+"qa:etterem": "Odporúčam tieto miesta:\n• Paprika Csárda, Honvéd utca 1: otvorené celý rok, denne 11:00–22:00, aj s donáškou\n• Patkó Büfé, Táncsics Mihály utca 7: balatonské občerstvenie z miestnych surovín\n• Chef Beach, Táncsics Mihály utca 27: reštaurácia a bar na brehu, na pláži Táncsics (miestne T-Beach), na rohu Gáspár András utca, v sezóne 11:00–22:00\n• Rad bufetov pri prístave Zamárdi\nPred odchodom si, prosím, overte otváracie hodiny. S hladným námorníkom sa neoplatí hádať!",
 "qa:piac": "Farmársky trh je na dvore Patkó Büfé, Táncsics Mihály utca 7: od jari do konca septembra, v nedeľu od 8:00 do 12:00. Predávajú miestni výrobcovia. Pred odchodom si, prosím, overte, či je v ten deň otvorený.",
 "kiszallitas": "Áno, Paprika Csárda donáša jedlo celý rok, denne od 11:00. Objednať si môžete telefonicky alebo na internete. Donáška v Zamárdi stojí podľa ich stránky 500 forintov. Naša adresa: Zamárdi, Gáspár András utca 58.",
 "kulcs:kiszallitas": [
@@ -602,7 +602,7 @@
 "son feribot",
 "feribot tarife"
 ],
-"qa:etterem": "Şu yerleri öneririm:\n• Paprika Csárda, Honvéd utca 1: tüm yıl açık, her gün 11.00–22.00, eve servis de var\n• Patkó Büfé, Táncsics Mihály utca 7: yerel malzemelerle Balaton usulü büfe\n• Chef Beach, Táncsics Mihály utca 27: ücretsiz plajda restoran ve bar, sezonda 11.00–22.00\n• T-Beach: Táncsics sokağının sonundaki plaj\n• Zamárdi limanındaki büfeler\nYola çıkmadan önce lütfen çalışma saatlerini kontrol edin. Aç denizciyle tartışılmaz!",
+"qa:etterem": "Şu yerleri öneririm:\n• Paprika Csárda, Honvéd utca 1: tüm yıl açık, her gün 11.00–22.00, eve servis de var\n• Patkó Büfé, Táncsics Mihály utca 7: yerel malzemelerle Balaton usulü büfe\n• Chef Beach, Táncsics Mihály utca 27: kıyıda, Táncsics plajında (yerel adıyla T-Beach) restoran ve bar, Gáspár András utca köşesinde, sezonda 11.00–22.00\n• Zamárdi limanındaki büfeler\nYola çıkmadan önce lütfen çalışma saatlerini kontrol edin. Aç denizciyle tartışılmaz!",
 "qa:piac": "Üretici pazarı Patkó Büfé'nin avlusunda, Táncsics Mihály utca 7 adresinde: ilkbahardan eylül sonuna kadar, pazar günleri 8.00–12.00. Yerel üreticiler satış yapar. Gitmeden önce o gün açık olup olmadığını kontrol edin.",
 "kiszallitas": "Evet, Paprika Csárda tüm yıl, her gün 11.00'den itibaren eve servis yapıyor. Telefonla ya da internetten sipariş verebilirsiniz. Sitelerine göre Zamárdi içinde servis ücreti 500 forint. Adresimiz: Zamárdi, Gáspár András utca 58.",
 "kulcs:kiszallitas": [
@@ -634,7 +634,7 @@
 "فیری وقت",
 "فیری اوقات"
 ],
-"qa:etterem": "میں یہ جگہیں تجویز کرتا ہوں:\n• Paprika Csárda, Honvéd utca 1: سارا سال کھلا، روزانہ 11:00–22:00، گھر پر بھی پہنچاتے ہیں\n• Patkó Büfé, Táncsics Mihály utca 7: مقامی اجزا سے بنا Balaton طرز کا کھانا\n• Chef Beach, Táncsics Mihály utca 27: مفت ساحل پر ریستوران اور بار، سیزن میں 11:00–22:00\n• T-Beach: Táncsics سڑک کے آخر میں ساحل\n• Zamárdi بندرگاہ کے پاس کھانے کی دکانوں کی قطار\nجانے سے پہلے اوقات دیکھ لیں۔ بھوکے ملاح سے بحث نہیں کرتے!",
+"qa:etterem": "میں یہ جگہیں تجویز کرتا ہوں:\n• Paprika Csárda, Honvéd utca 1: سارا سال کھلا، روزانہ 11:00–22:00، گھر پر بھی پہنچاتے ہیں\n• Patkó Büfé, Táncsics Mihály utca 7: مقامی اجزا سے بنا Balaton طرز کا کھانا\n• Chef Beach, Táncsics Mihály utca 27: کنارے پر Táncsics ساحل (مقامی نام T-Beach) کا ریستوران اور بار، Gáspár András utca کے کونے پر، سیزن میں 11:00–22:00\n• Zamárdi بندرگاہ کے پاس کھانے کی دکانوں کی قطار\nجانے سے پہلے اوقات دیکھ لیں۔ بھوکے ملاح سے بحث نہیں کرتے!",
 "qa:piac": "کسان بازار Patkó Büfé کے صحن میں لگتا ہے، Táncsics Mihály utca 7: بہار سے ستمبر کے آخر تک، اتوار کو 8:00 سے 12:00 بجے۔ مقامی کاشتکار بیچتے ہیں۔ جانے سے پہلے دیکھ لیں کہ اس دن کھلا ہے یا نہیں۔",
 "kiszallitas": "جی ہاں، Paprika Csárda سارا سال گھر پر کھانا پہنچاتا ہے، روزانہ 11:00 بجے سے۔ فون یا انٹرنیٹ سے آرڈر کر سکتے ہیں۔ ان کی ویب سائٹ کے مطابق Zamárdi میں ڈیلیوری 500 فورنٹ ہے۔ ہمارا پتا: Zamárdi, Gáspár András utca 58.",
 "kulcs:kiszallitas": [
@@ -665,7 +665,7 @@
 "giờ phà",
 "chuyến phà cuối"
 ],
-"qa:etterem": "Tôi gợi ý những nơi này:\n• Paprika Csárda, Honvéd utca 1: mở cửa quanh năm, hằng ngày 11:00–22:00, có giao tận nơi\n• Patkó Büfé, Táncsics Mihály utca 7: quán ăn kiểu Balaton dùng nguyên liệu địa phương\n• Chef Beach, Táncsics Mihály utca 27: nhà hàng và quầy bar trên bãi tắm miễn phí, mùa cao điểm 11:00–22:00\n• T-Beach: bãi tắm cuối phố Táncsics\n• Dãy quán ăn bên bến cảng Zamárdi\nTrước khi đi, vui lòng kiểm tra giờ mở cửa. Đừng tranh cãi với thủy thủ đang đói!",
+"qa:etterem": "Tôi gợi ý những nơi này:\n• Paprika Csárda, Honvéd utca 1: mở cửa quanh năm, hằng ngày 11:00–22:00, có giao tận nơi\n• Patkó Büfé, Táncsics Mihály utca 7: quán ăn kiểu Balaton dùng nguyên liệu địa phương\n• Chef Beach, Táncsics Mihály utca 27: nhà hàng và quầy bar bên bờ hồ, trên bãi tắm Táncsics (tên gọi quen thuộc T-Beach), ở góc phố Gáspár András utca, mùa cao điểm 11:00–22:00\n• Dãy quán ăn bên bến cảng Zamárdi\nTrước khi đi, vui lòng kiểm tra giờ mở cửa. Đừng tranh cãi với thủy thủ đang đói!",
 "qa:piac": "Chợ nông sản họp trong sân Patkó Büfé, Táncsics Mihály utca 7: từ mùa xuân đến hết tháng 9, Chủ nhật 8:00–12:00. Người bán là nhà sản xuất địa phương. Trước khi đi, vui lòng kiểm tra hôm đó chợ có mở không.",
 "kiszallitas": "Vâng, Paprika Csárda giao đồ ăn quanh năm, hằng ngày từ 11:00. Quý khách đặt qua điện thoại hoặc trên mạng. Theo trang web của họ, phí giao trong Zamárdi là 500 forint. Địa chỉ của chúng tôi: Zamárdi, Gáspár András utca 58.",
 "kulcs:kiszallitas": [
@@ -698,7 +698,7 @@
 "渡轮 什么时候",
 "末班 渡轮"
 ],
-"qa:etterem": "我推荐这些地方:\n• Paprika Csárda, Honvéd utca 1: 全年营业,每天 11:00–22:00,可送餐\n• Patkó Büfé, Táncsics Mihály utca 7: 用本地食材的巴拉顿风味小吃店\n• Chef Beach, Táncsics Mihály utca 27: 免费湖滩上的餐厅兼酒吧,旺季 11:00–22:00\n• T-Beach: Táncsics 街尽头的湖滩\n• Zamárdi 港口旁的小吃街\n出发前请确认营业时间。可别跟饿着肚子的水手争论!",
+"qa:etterem": "我推荐这些地方:\n• Paprika Csárda, Honvéd utca 1: 全年营业,每天 11:00–22:00,可送餐\n• Patkó Büfé, Táncsics Mihály utca 7: 用本地食材的巴拉顿风味小吃店\n• Chef Beach, Táncsics Mihály utca 27: 位于岸边 Táncsics 湖滩(俗称 T-Beach)的餐厅兼酒吧,在 Gáspár András utca 街角,旺季 11:00–22:00\n• Zamárdi 港口旁的小吃街\n出发前请确认营业时间。可别跟饿着肚子的水手争论!",
 "qa:piac": "农夫市集在 Patkó Büfé 的院子里,地址 Táncsics Mihály utca 7:从春季到九月底,每周日 8:00–12:00。由当地生产者直接售卖。出发前请确认当天是否开市。",
 "kiszallitas": "可以,Paprika Csárda 全年送餐,每天 11:00 开始。可打电话或上网订餐。据其网站,Zamárdi 镇内送餐费为 500 福林。我们的地址:Zamárdi, Gáspár András utca 58.",
 "kulcs:kiszallitas": [

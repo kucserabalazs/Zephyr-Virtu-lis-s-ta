@@ -656,3 +656,5 @@ en: I'm hungry => etterem
 en: Is there food delivery? => t:kiszallitas
 de: Ich habe Hunger => etterem
 de: Gibt es einen Lieferservice? => t:kiszallitas
+hu: Hol van a Táncsics strand? => etterem
+hu: Hol van a T-Beach? => etterem

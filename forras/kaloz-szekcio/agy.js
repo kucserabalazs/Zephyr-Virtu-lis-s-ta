@@ -229,7 +229,7 @@
       [/\b(pizza|mittagessen|abendessen|eis essen|doner|kuchen|warmes essen)/, "etterem", 1], [/\b(briefmark|postkart|benzin|diesel|sprit|bargeld|forint|zigarett|tabak)/, "terkep", 1], [/\b(medikament|medizin|arznei|schmerzmittel|pflaster|verband|ibuprofen|paracetamol|aspirin)/, "patika", 1],
       [/\b(brot|milch|butter|kase|eier|gemuse|obst|melone|kartoffel|fisch|fleisch|wurst|bier|wein|mineralwasser|getrank|eiswurfel|sonnencreme|sonnenmilch|muckenspray|muckenschutz|babynahrung|windel|zeitung|souvenir|geschenk|luftmatratze|badeanzug|badehose|flipflop|sonnenbrille|lebensmittel|snack|schokolade|sussigkeit|gewurz|zucker|mehl)/, "bolt", 1]] } };
   function vetel(szoveg) {
-    const m0 = norm0(szoveg).replace(/[=!_-]/g, " ").replace(/\s+/g, " "); if (/paprika ?csarda|patko ?buf|\b(chef|sef|seff|cseff?) ?b(ea|i)ch|\bt ?b(ea|i)ch/.test(m0)) return "etterem";
+    const m0 = norm0(szoveg).replace(/[=!_-]/g, " ").replace(/\s+/g, " "); if (/paprika ?csarda|patko ?buf|\b(chef|sef|seff|cseff?) ?b(ea|i)ch|\bt ?b(ea|i)ch|(hol|merre|where|wo)\b.*tancsics (utcai )?(strand|beach)/.test(m0)) return "etterem";
     const V = VETEL[most]; if (!V) return null; const m = norm(szoveg).replace(/[=!_]/g, " ").replace(/\s+/g, " ").trim(), vesz = V.ige.test(m);
     if (most === "hu" && /\b(ven|vasarol|vehet|arul)/.test(m) && V.hol.test(m)) { if (/\bjeg(et|kockat)?\b/.test(m)) return "bolt"; if (/\bkavet?\b/.test(m)) return "etterem"; }
     if (/etterem\w* .*\b(haz(ban)?|epulet(ben)?|onoknel|nalatok|maguknal|szallason)\b|restaurant .*\b(house|property|on site|im haus)\b/.test(m)) return null;
