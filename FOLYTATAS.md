@@ -4,6 +4,10 @@ Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelz
 
 
 ## ITT FOLYTASD – ÉLESÍTÉS (2026-12-17 22:45, kalóz + fizetés + elsősegély-javítás)
+**FRISSÍTÉS 2026-12-17 23:55 – EZ A LEGFRISSEBB:** `vendegkezeles`: b04d954 (új: kidolgozott „Képek” gomb; a kapitány eltűnik, ha a Zephyr feliratra kattintva újraindul a nyitóműsor; sima visszagörgetéskor marad – Balázs döntése). Előnézet: 1797545661-69e5. Teljes mentés: GitHub `mentes-teljes-2026-12-17-2320`, Mac `Zephyr_weboldal_TELJES_mentes_2026-12-17_2320_b04d954.zip`.
+**Független teszt kész:** `FUGGETLEN-TESZT-2026-12-17.md` – ítélete: így még NE kerüljön a régi oldal helyére (5 súlyos, 17 közepes, 15 kicsi hiba). JAVÍTÁS NEM INDULT, Balázs jelére vár. A 4. hibánál (kapitány visszagörgetéskor) Balázs úgy döntött, hogy marad.
+**Főoldal megújítása:** `FOOLDAL-MEGUJITAS.md` – csak összeírva, külön ágon készül majd, Balázs jelére.
+
 **FRISSÍTÉS 2026-12-17 22:56:** az 1. és a 2. pont KÉSZ. `vendegkezeles` ág: 771f04d. Próbák: keret 556/563 (a javítás előttivel azonos), en 216/216, de 210/210, idegen FALS 0. Új kérés kész: a kapitány csak az apartmankínálathoz görgetve sétál be (`program.js` vége). Előnézet frissítve (1797544511-68e6). MOST a 3. pontnál tartunk: Balázs „Mehet” szavára várunk. A 4. pontban a csomag a ef767c7..771f04d közti változásokkal készüljön.
 **TILOS:** a nyitóképhez (szerkezet, háttérvideó, vezérlés) semmilyen módon nem szabad hozzányúlni (Balázs, 2026-12-17). A nyitókép kódja a b4f490b, ef767c7 és 771f04d változatban betűre azonos. A három kis hajó (`heroBoats`) akkor látszik, ha a videó nem tölt be; törlésére nincs engedély.
 
