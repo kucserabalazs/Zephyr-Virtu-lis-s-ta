@@ -123,8 +123,8 @@ button { font: inherit; }
 .cf-in::before { content: ""; position: absolute; inset: 0; background: linear-gradient(172deg, rgba(255,255,255,.13) 0%, rgba(255,255,255,.03) 30%, transparent 44%); pointer-events: none; }
 .cf-red .cf-in { background: linear-gradient(180deg, #ff4b3d 0%, #e3231a 40%, #b5120c 100%); box-shadow: 0 0 0 1.5px rgba(80,6,4,.9), 0 0 0 2.6px rgba(255,255,255,.3), inset 0 1px 0 rgba(255,255,255,.45), inset 0 10px 20px rgba(255,255,255,.18), inset 0 -10px 20px rgba(80,0,0,.35); }
 .cf-red .cf-in::before { background: linear-gradient(172deg, rgba(255,255,255,.3) 0%, rgba(255,255,255,.07) 34%, transparent 48%); }
-.cf-ico { height: calc(var(--S) * .44); width: auto; position: relative; filter: drop-shadow(0 4px 5px rgba(0,0,0,.45)); transition: transform .3s; }
-.cf-lbl { position: relative; font: 800 calc(var(--S) * .21)/1.05 var(--display); letter-spacing: .01em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.45); margin-top: 2px; }
+.cf-ico { height: calc(var(--H) * .34); width: auto; position: relative; filter: drop-shadow(0 4px 5px rgba(0,0,0,.45)); transition: transform .3s; }
+.cf-lbl { position: relative; font: 800 calc(var(--H) * .25)/1.05 var(--display); letter-spacing: .01em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.45); margin-top: 2px; }
 .cube-stage:hover .cf-front .cf-ico { transform: scale(1.06) translateY(-2px); }
 .cf1 { transform: rotateY(0deg) translateZ(calc(var(--S) / 2)); }
 .cf2 { transform: rotateY(90deg) translateZ(calc(var(--S) / 2)); }
@@ -2349,7 +2349,7 @@ body.in-vr #tools, body.world-on #tools { display: none !important; }
           <path d="M42 41c-9-10-13-16.5-13-23a13 13 0 0 1 26 0c0 6.5-4 13-13 23z" fill="url(#pinG)" stroke="#fff" stroke-width="1.6"/><circle cx="42" cy="18" r="5" fill="#fff"/></svg><b class="cf-lbl">Map</b></div></section>
         <section class="cf cf3" data-f="3"><div class="cf-in"><svg class="cf-ico" viewBox="0 0 64 64" aria-hidden="true">
           <defs><linearGradient id="bkG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cbd8e4"/></linearGradient></defs>
-          <path d="M28 7L5 28l23 21V36h5c12 0 19 6 23 19 4-21-6-34-23-34h-5z" fill="url(#bkG)" stroke-linejoin="round"/></svg><b class="cf-lbl">Back</b></div></section>
+          <path d="M28 7L5 28l23 21V36h5c12 0 19 6 23 19 4-21-6-34-23-34h-5z" fill="url(#bkG)" stroke-linejoin="round"/></svg><b class="cf-lbl">Vissza</b></div></section>
         <section class="cf cf4 cf-red" data-f="4"><div class="cf-in"><svg class="cf-ico" viewBox="0 0 64 64" aria-hidden="true">
           <defs><linearGradient id="hmG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffe0dc"/></linearGradient></defs>
           <path d="M32 5L3 31h9v27h15V42h10v16h15V31h9L49 19V9h-8v3z" fill="url(#hmG)" stroke-linejoin="round"/></svg><b class="cf-lbl">Home</b></div></section>
