@@ -2,6 +2,8 @@
 const K = require("./agy.js");
 const P = `
 Hogyan tudok szállást foglalni? => foglalas
+Kell mentőmellény a SUP-hoz? => supgyerek|melleny
+mentőmellény kell a gyereknek? => melleny|supgyerek
 szeretnék lefoglalni egy apartmant júliusra => foglalas
 Van szabad hely augusztus 20-án? => foglalas
 van még hely jövő hétvégére? => foglalas|egyej

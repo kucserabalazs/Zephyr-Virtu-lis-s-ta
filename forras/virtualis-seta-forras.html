@@ -6199,7 +6199,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     } };
   /* a ház műszaki dokumentációjából (2026-11-10): apartmanonként egy 50 literes Ariston villanybojler és fali elektromos fűtőpanelek */
   IT.boiler = { n: "Meleg víz – villanybojler", q: "", d: "50 literes villanybojler adja a meleg vizet – magától fűt, nem kell kapcsolnod.", s: [[.3, "boil"]],
-    real: { model: "Ariston Velis lapos villanybojler", brand: "50 literes · érintőgombos kijelzővel · apartmanonként saját bojler", photo: "bojler", ph: ["korvett", "dingi", "schooner"], where: "Fürdőszoba – a falon, a WC fölött",
+    real: { model: "Ariston villanybojler", brand: "50 literes · érintőgombos kijelzővel (40–80 °C, ECO) · apartmanonként saját bojler", photo: "bojler", ph: ["korvett", "dingi", "schooner"], where: "Fürdőszoba – a falon, a WC fölött",
       specs: ["50 liter", "elektromos", "lapos, ikertartályos", "önműködő"],
       steps: [["Nincs vele teendőd", "A bojler folyamatosan melegen tartja a vizet, érkezéskor már meleg."], ["50 liter egyszerre", "Két-három zuhanyzásra elég. Ha többen fürödtök egymás után, a végére langyosabb lehet."],
         ["Ha elfogyott a meleg víz", "Várj nagyjából egy órát, a bojler magától újra felfűt."]],
@@ -6222,7 +6222,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     } };
   /* ---- 3. kör (2026-11-10): a panorámák helyiségenkénti átnézéséből – bútorok, tévé, fürdő, terasz. Fotó: img/eszk/<photo>-<apt>.jpg ---- */
   IT.tv = { n: "Televízió", q: "", d: "Falra szerelt lapos tévé – az ágyból és az asztaltól is jól látszik.", s: [[.3, "click"]],
-    real: { model: "Falra szerelt LED televízió", brand: "dönthető fali tartón", photo: "tv", by: { dingi: { model: "Orion LED televízió" } }, where: "A nappali falán, a kis polc fölött",
+    real: { model: "Falra szerelt LED televízió", brand: "dönthető fali tartón", photo: "tv", by: { dingi: { model: "Orion LED televízió" }, fregatt: { model: "Orion LED televízió" }, kaloz: { model: "Orion LED televízió" }, schooner: { model: "Orion LED televízió" } }, where: "A nappali falán, a kis polc fölött",
       specs: ["LED kijelző", "fali tartón", "távirányítós"],
       steps: [["Kapcsold be", "A távirányító piros gombjával. A tévé alján kis piros lámpa jelzi, hogy áram alatt van."], ["Csatornaváltás", "A számgombokkal vagy a CH ▲▼ gombbal."],
         ["Hangerő", "A VOL + / – gombbal; a némítás az áthúzott hangszóró jel."], ["Ha nincs kép", "A SOURCE (vagy INPUT) gombbal válaszd a TV / DTV bemenetet."], ["Lefekvés előtt kapcsold ki", "Ugyanazzal a piros gombbal."]],
