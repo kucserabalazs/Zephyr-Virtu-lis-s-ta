@@ -1774,3 +1774,11 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 - KÉSZÜLÉKEK (15520×7760-as mesterfotók): bojler = Ariston, hengeres, 40–80 °C érintőpanel, ECO gomb – NEM Velis (a jegyzékben javítva); tévé = Orion (Dingi, Fregatt, Kalóz, Schooner; a Korvetté nem olvasható le); klíma Airfel; mikró Gorenje kéttekerős; mosógép Candy Aquamatic 4 kg (Korvett), Beko 5 kg / 800 (Fregatt, Schooner hasonló); főzőlap Evido; pirító Esperanza; hűtő Candy, Schooner: Beko.
 - PONTOS TÍPUSSZÁM egyik képen sem olvasható (a bojler adattáblája is elmosódott) → gyári útmutató csak a kávéfőzőnél van. Kell: közeli fotó az adattáblákról. Gorenje-jelöltek közös magyar füzete: pdf.onlinemarkaboltok.hu/MO17E1W.pdf, MO20E1W.pdf (típus nincs igazolva, nincs belinkelve).
 - Élesre semmi nem került („mehet” kell).
+
+## 2026-12-17 dél – Kapitány TUDÁSTÁR (itt folytasd)
+- Új fájl: `forras/kaloz-szekcio/tudas.js` (ág: `vendegkezeles`): a felszerelési jegyzék minden kérdezhető tétele + a weboldal adatai (viharjelzési fokozatok, meder-árok, SUP-szabály, haltetem, látnivalók, múzeum, kórház, e-mail, adatok) magyarul, angolul, németül. Új adat ide kerüljön, CSAK ha a jegyzékben vagy a weboldalon is szerepel. A séta éles forrása a `weboldal/virtualis-seta/index.html` (a `forras/virtualis-seta-forras.html` RÉGEBBI: nincs benne INV_HOUSE / INV_ASK).
+- Áramszünet-válasz (a tulajdonos jóváhagyta). Kerti hűtő + vízmelegítő a jegyzék „A házban, közösen” részében (megerősítette).
+- Javított vészválasz: lenyelt mosókapszula / mérgezés (Mérgezés SOS 06 80 20 11 99, NNGYK), áramütés (előbb áramtalanítás).
+- Javítva: „nincs külön költség” helyett az idegenforgalmi adó (600 Ft/fő/éj, 18+) is elhangzik, mert a foglaló hozzáadja.
+- A tulajdonos döntése: gyári útmutatók és típusszámok NEM kellenek.
+- Próbák: proba 647 / 0 fals, idegen 65 / 0, proba-nyelv 329 / 0, proba-elo 44/44. Élesre semmi nem ment („mehet” kell).
