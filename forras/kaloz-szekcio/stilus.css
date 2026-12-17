@@ -37,6 +37,7 @@ html[lang]:not([lang="hu"]) #kapitany, html[lang]:not([lang="hu"]) .zk-rope { di
 .zk-act a, .zk-act button { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; min-height: 42px; padding: 8px 17px; border-radius: 999px; font: 800 14.5px/1.25 var(--body); color: #fff; background: var(--sea); }
 .zk-act .alt { color: var(--sea); background: #fff; box-shadow: inset 0 0 0 1.5px rgba(11,47,94,.4); }
 .zk-act a:hover, .zk-act button:hover { filter: brightness(1.1); } .zk-act a:focus-visible, .zk-act button:focus-visible, .zk-cats button:focus-visible, .zk-qs button:focus-visible { outline: 3px solid var(--rope); outline-offset: 2px; }
+.zk-bub.zk-sos { border-color: var(--red); } .zk-bub.zk-sos::before { border-color: var(--red); } .zk-bub.zk-sos .zk-act a { color: #fff; background: var(--red); box-shadow: none; }
 .zk-ask { display: flex; gap: 10px; }
 .zk-ask input { flex: 1; min-width: 0; height: 54px; padding: 0 20px; border-radius: 999px; border: 2px solid rgba(11,47,94,.28); background: #fff; font: 600 17px/1 var(--body); color: var(--ink); } .zk-ask input:focus { outline: 0; border-color: var(--sea); box-shadow: 0 0 0 4px rgba(42,134,173,.2); } .zk-ask input::placeholder { color: #6a7784; }
 .zk-cats { display: flex; flex-wrap: wrap; gap: 8px; }
