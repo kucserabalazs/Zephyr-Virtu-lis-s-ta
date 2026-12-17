@@ -1,0 +1,3 @@
+/* Elsősegély- és vészhelyzeti próba. Futtatás: node forras/kaloz-szekcio/proba-seg.js  („!” = nem lehet vészválasz) */
+const d=__dirname+'/';const K=globalThis.ZephyrKapitany=require(d+"agy.js");for(const n of["en","de"])require(d+"nyelvek/"+n+".js");require(d+"elsosegely.js");require(d+"tudas.js");
+let jo=0,n=0;for(const l of require("fs").readFileSync(d+"proba-seg.txt","utf8").trim().split("\n")){const[q,e]=l.split(" => ");n++;const r=K.elemez(q,"hu"),k=r.tipus==="tudas"?"t:"+r.ids.join("+"):r.tipus==="segitseg"?r.id||"seg?":r.tipus+":"+(r.id||r.lehet||"");if(e==="!"?r.tipus!=="segitseg":e.split("|").includes(k))jo++;else console.log(q," várt:",e," kapott:",k)}console.log(jo+"/"+n)

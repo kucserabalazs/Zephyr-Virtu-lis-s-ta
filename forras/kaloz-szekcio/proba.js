@@ -1,5 +1,5 @@
 /* Próbakérdések elvárt válasszal. Futtatás: node forras/kaloz-szekcio/proba.js   („a|b” = bármelyik jó; „?x” = visszakérdezés, amelyben x is szerepel, szintén jó) */
-const K = require("./agy.js");  require("./tudas.js");
+const K = globalThis.ZephyrKapitany = require("./agy.js");  require("./elsosegely.js"); require("./tudas.js");
 const P = `
 Hogyan tudok szállást foglalni? => foglalas
 Kell mentőmellény a SUP-hoz? => supgyerek|melleny

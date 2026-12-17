@@ -1,5 +1,5 @@
 /* Témán kívüli vagy félrevezető mondatok: ezekre NEM adhat magabiztos, rossz választ. A „=> x” azt írja, mi fogadható el a nincs/kérdez mellett. */
-const K = require("./agy.js");  require("./tudas.js");
+const K = globalThis.ZephyrKapitany = require("./agy.js");  require("./elsosegely.js"); require("./tudas.js");
 const P = `
 Beleléptem egy kagylóba, és elvágtam a lábamat, mit csináljak => segitseg
 megcsípett egy darázs a strandon => segitseg

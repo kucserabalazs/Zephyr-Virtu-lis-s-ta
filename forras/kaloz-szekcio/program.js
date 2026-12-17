@@ -113,6 +113,14 @@
   CATS.forEach(([c, n]) => { const b = document.createElement("button"); b.type = "button"; b.dataset.c = c; b.setAttribute("role", "tab"); b.textContent = n; b.onclick = () => { cat = c; paint(); if (cats.scrollWidth > cats.clientWidth) cats.scrollTo({ left: b.offsetLeft - cats.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" }); }; cats.appendChild(b); });
   /* amire nincs biztos válasz, az név nélkül a tulajdonoshoz kerül (admin: Vendégkérdések), így bővül a szótár */
   function gyujt(q, ny) { try { if (window.ZEPHYR_API) fetch(window.ZEPHYR_API + "?r=kerdes_uj", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q, lang: ny }), keepalive: true }).catch(() => {}); } catch (e) { /* a válaszadást nem zavarhatja */ } }
+  /* vészhelyzet vagy komoly hiba: a tulajdonos azonnal e-mailt kap (kerdes_riaszt); a vendég csak akkor lát róla sort, ha a levél tényleg elment */
+  const RIASZT_HAZ = ["csotores", "nemkapcsol", "forrotolto", "piritofust"], RIASZTVA = {};
+  const JELZES = { hu: "A szállásadónak jelzést küldtem. Kérem, hívja fel őt is, és mondja meg, melyik apartmanban van.", en: "I have sent an alert to the host. Please call him too and say which apartment you are in.", de: "Ich habe den Gastgeber benachrichtigt. Bitte rufen Sie ihn auch an und sagen Sie, in welchem Apartment Sie sind." };
+  function riaszt(id, q, ny) {
+    if (!id || !window.ZEPHYR_API || Date.now() - (RIASZTVA[id] || 0) < 300000) return; const t0 = txt.textContent;
+    fetch(window.ZEPHYR_API + "?r=kerdes_riaszt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, q, lang: ny }), keepalive: true })
+      .then((x) => x.json()).then((j) => { if (j && j.kuldve) { RIASZTVA[id] = Date.now(); if (txt.textContent === t0) { bub.classList.add("zk-sos"); txt.textContent = t0 + "\n" + (JELZES[ny] || JELZES.en); } } }).catch(() => {});
+  }
   let eloN = 0;
   $("zkAsk").addEventListener("submit", (e) => {
     e.preventDefault(); const inp = $("zkIn"), v = inp.value.trim(); if (!v) { inp.focus(); return; } inp.value = ""; if (innerWidth <= 700) inp.blur(); 
@@ -126,8 +134,8 @@
     if (elo) { const sor = ++eloN; mond("…", []); ZephyrElo.felel(elo, v, ny).then((x) => { if (sor === eloN) mond(x.t, x.act); }, () => { if (sor === eloN) mond(ui.telv, [TEL]); }); return; } eloN++;
     if (r.id === "olto") return mond(ui.olto, [[(NY(ny).tel || {})["105"] || "105 – tűzoltóság", "tel:105"], [(NY(ny).tel || {})["112"] || "112 – segélyhívó", "tel:112"]], { sos: true });
     if (r.tipus === "valasz") { if (r.id in IDX) answer(IDX[r.id], v, r.meg, ny); else mond(ui.telv, [TEL]); return; }
-    if (r.tipus === "tudas") { const GB = { INV, SETA, BIZT, LAT, TEL, APT, B, JAT, PROG }; return mond(r.szoveg, r.gomb.map((g) => typeof g === "string" ? GB[g] : g[1][0] === "@" ? TERK(g[0], g[1].slice(1)) : g)); }
-    if (r.tipus === "segitseg") return mond(r.szoveg, r.tel, { sos: true });
+    if (r.tipus === "tudas") { const GB = { INV, SETA, BIZT, LAT, TEL, APT, B, JAT, PROG }, rid = (r.ids || [r.id]).find((k) => RIASZT_HAZ.includes(k)); mond(r.szoveg, r.gomb.map((g) => typeof g === "string" ? GB[g] : g[1][0] === "@" ? TERK(g[0], g[1].slice(1)) : g), { sos: !!rid }); riaszt(rid, v, ny); return; }
+    if (r.tipus === "segitseg") { const van = r.id && !r.tel.some((x) => x[1] === TEL[1]); mond(r.szoveg, van ? r.tel.concat([[TEL[0] + ({ hu: " – szállásadó", en: " – host", de: " – Gastgeber" }[ny] || ""), TEL[1]]]) : r.tel, { sos: true }); riaszt(r.id, v, ny); return; }
     if (r.tipus === "kerdes") {
       if (r.lehet) return mond(r.bizonytalan ? ui.biztos + VEDO : ui.melyik, r.lehet.filter((k) => k in IDX).map(gomb).concat(r.bizonytalan ? [TEL, H112] : r.lehet.includes("telefon") ? [TEL] : []));
       cat = r.tema; paint(); return mond(ui.tema, QA.map((q, i) => [q, i]).filter((x) => x[0][0] === r.tema).slice(0, 5).map((x) => [KER(x[1], ny)[0], x[1]]));

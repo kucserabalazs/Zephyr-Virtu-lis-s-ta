@@ -4,9 +4,11 @@
    A kezdőoldal kalózkapitánya ide küldi azt a kérdést, amelyre nem tudott biztos választ adni. A tulajdonos az admin
    „Vendégkérdések” részén látja, így a szótár bővíthető.
    Adatvédelem: se név, se IP-cím, se oldaladat nem kerül mellé; az e-mail-címet, webcímet és a hosszabb számokat
-   (telefon, kártya) mentés előtt kitakarjuk; sérülésről, betegségről szóló kérdést a weboldal el sem küld;
+   (telefon, kártya) mentés előtt kitakarjuk; sérülésről, betegségről szóló kérdést ez a lista nem tárol;
    90 nap után minden kérdés magától törlődik.
-   Végpontok: kerdes_uj (nyilvános, POST: q, lang) · kerdes_lista · kerdes_torol (admin, POST: id | all)
+   Riasztás (kerdes_riaszt): ha a vendég vészhelyzetet vagy komoly hibát jelez, a tulajdonos azonnal e-mailt kap. A levélben
+   az eset fajtája, az idő és a vendég mondata áll (név és IP nélkül; erről az oldal a mező alatt tájékoztat); a szerver nem tárolja.
+   Végpontok: kerdes_uj (nyilvános, POST: q, lang) · kerdes_riaszt (nyilvános, POST: id, q, lang) · kerdes_lista · kerdes_torol (admin, POST: id | all)
    ===================================================================================================== */
 const KK_DB = ZB_DATA_DIR . '/kerdesek.php';
 
@@ -35,6 +37,21 @@ function kk_lista($L) { usort($L, function ($a, $b) { return $b['n'] !== $a['n']
 
 function kk_route($r, $method, $P) {
     if (strpos($r, 'kerdes_') !== 0) { return; }
+    if ($r === 'kerdes_riaszt') {
+        if ($method !== 'POST') { fail('POST kell.', 405); }
+        $haz = array('tuz' => 'TŰZ vagy füst', 'olajtuz' => 'Konyhai olajtűz', 'gaz' => 'GÁZSZAG', 'co' => 'Szén-monoxid gyanú', 'szikra' => 'Szikrázó, füstölő elektromos hiba', 'bentrekedt' => 'Tűz, füst: bent rekedt valaki',
+            'csotores' => 'VÍZ: csőtörés, szivárgás, elzárhatatlan csap', 'nemkapcsol' => 'Nem kapcsolható ki a sütő vagy a főzőlap', 'forrotolto' => 'Túlmelegedő töltő', 'piritofust' => 'Füstölő konyhai készülék', 'rendor' => 'Betörés, lopás vagy támadás');
+        $eu = array('cpr', 'csecsemocpr', 'gyerekcpr', 'csecsemotorok', 'felrenyel', 'vizbefult', 'fuldoklikviz', 'vizi', 'eszmeletlen', 'legszomj', 'allergia', 'infarktus', 'stroke', 'gorcsroham', 'cukor', 'alkohol', 'fejserules', 'gerinc', 'verzes', 'targy', 'csonkolas',
+            'nyilttores', 'aramutes', 'villam', 'ruhaeg', 'gombelem', 'gyogyszer', 'mergezes', 'szemvegyszer', 'szules', 'autoban', 'baleset', 'mentohivas', 'rosszullet', 'eltunt', 'kiutottfog', 'fertozes', 'hoguta', 'eges', 'kigyo', 'harapas', 'csipes', 'szem', 'beszorult', 'tores', 'vagas', 'kihules', 'panik', 'serules');
+        $id = clean(isset($P['id']) ? $P['id'] : '', 20); $isHaz = isset($haz[$id]); if (!$isHaz && !in_array($id, $eu, true)) { out(array('ok' => true, 'kuldve' => false)); }
+        $db = db_load(); $szabad = rate_hit($db, 'riaszt-' . $id, 1, 300) && rate_hit($db, 'riaszt', 6, 3600); db_save($db); if (!$szabad) { out(array('ok' => true, 'kuldve' => false)); }
+        $mi = $isHaz ? $haz[$id] : ($id === 'eltunt' ? 'ELTŰNT gyerek vagy hozzátartozó' : 'Egészségügyi eset (sérülés, rosszullét vagy életveszély)');
+        $s = $db['settings']; $cim = !empty($s['notify_email']) ? $s['notify_email'] : zb_admin_email(); $mikor = (new DateTime('now', new DateTimeZone('Europe/Budapest')))->format('Y.m.d. H:i');
+        $ok = send_mail($s, $cim, 'RIASZTÁS – ' . $mi, "A weboldal kapitányánál valaki vészhelyzetet vagy komoly hibát jelzett.\n\nEset: {$mi}\nIdőpont: {$mikor}\n"
+            . 'A vendég mondata: ' . clean(isset($P['q']) ? $P['q'] : '', 300) . "\n"
+            . "\nA kapitány megadta a teendőket és a segélyhívó számot, és kérte, hogy a vendég Önt is hívja fel.\nA weboldalon a kérdező névtelen: azt, hogy ki írt és melyik apartmanból, a rendszer nem tudja.\n");
+        out(array('ok' => true, 'kuldve' => (bool) $ok));
+    }
     if ($r === 'kerdes_uj') {
         if ($method !== 'POST') { fail('POST kell.', 405); }
         $q = kk_tisztit(isset($P['q']) ? $P['q'] : ''); if (mb_strlen($q) < 3) { out(array('ok' => true)); }
