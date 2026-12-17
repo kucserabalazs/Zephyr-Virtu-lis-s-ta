@@ -960,25 +960,31 @@
       ["Vendégbejelentő lap", "E-mailben küldünk egy linket. A most megadott adatai már szerepelnek rajta, csak a hiányzókat kell kitöltenie."], ["Érkezés", `${esc(cfg.checkin)}-tól várjuk. Távozás: ${esc(cfg.checkout)}-ig.`]];
     /* 37. pont: „Foglalásom” – egy link: állapot, fizetés, vendégbejelentő lap, felszerelési jegyzék (a szerver adja: r.my); alatta a lefoglalt apartman(ok) jegyzéke */
     const myUrl = r && /^https?:\/\//.test(r.my || "") ? r.my : "", many = st.apts.length > 1;
-    const my = `<div class="zfb-my">${myUrl ? `<a class="zfb-btn ghost" href="${esc(myUrl)}" target="_blank" rel="noopener">Foglalásom megnyitása ›</a>` : `<button type="button" class="zfb-btn ghost" disabled>Foglalásom megnyitása ›</button>`}
-        <small>Egy helyen: a foglalás állapota, a fizetés, a vendégbejelentő lap és a felszerelési jegyzék.</small><small class="zfb-my-2">${myUrl ? "A linket e-mailben is elküldtük." : "Bemutató módban ez a gomb nem működik."}</small>
-        <div class="zfb-my-inv">${st.apts.map((id) => { const x = cfg.apartments.find((z) => z.id === id) || {}; return `<button type="button" data-jegyzek="${id}" data-done="1">${many ? `<b data-noi18n>${esc(x.name || id)}</b>` : ""}<span>Mi van az apartmanban? ›</span></button>`; }).join("")}</div></div>`;
-    return `<div class="zfb-done">
-      <div class="zfb-anchor" aria-hidden="true"><svg viewBox="0 0 220 120"><circle cx="180" cy="26" r="12" fill="#fff3c0"/><circle cx="180" cy="26" r="20" fill="#ffd978" opacity=".35"/><g class="dw" fill="none" stroke="#fff" stroke-width="1.6" opacity=".5"><path d="M-20 80 q 5 -3 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0"/><path d="M-20 96 q 5 -3 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0 t 10 0"/></g><g class="ds"><path d="M24 30v42" stroke="#e8edf2" stroke-width="1.6"/><path d="M25.5 32q14 14 15 38h-15z" fill="#fff"/><path d="M22.5 36q-11 12-12 34h12z" fill="#e5262f"/><path d="M4 72h42l-5 7H10z" fill="#fff"/><path d="M8 75h34" stroke="#e5262f" stroke-width="1.4"/><path d="M24 30l7 2-7 2z" fill="#e5262f"/></g><g class="dp"><path d="M20 0 l4 2 l-4 2 z" fill="#e5262f"/><path d="M37 0 l4 2 l-4 2 z" fill="#f2b233"/><path d="M54 0 l4 2 l-4 2 z" fill="#1f5fa8"/><path d="M71 0 l4 2 l-4 2 z" fill="#3fb37f"/><path d="M88 0 l4 2 l-4 2 z" fill="#e5262f"/><path d="M105 0 l4 2 l-4 2 z" fill="#f2b233"/><path d="M122 0 l4 2 l-4 2 z" fill="#1f5fa8"/><path d="M139 0 l4 2 l-4 2 z" fill="#3fb37f"/><path d="M156 0 l4 2 l-4 2 z" fill="#e5262f"/><path d="M173 0 l4 2 l-4 2 z" fill="#f2b233"/><path d="M190 0 l4 2 l-4 2 z" fill="#1f5fa8"/><path d="M207 0 l4 2 l-4 2 z" fill="#3fb37f"/></g></svg></div>
-      ${inst ? `<h2>${cfg.demo ? "Így nézne ki a visszaigazolt foglalás" : "Foglalását visszaigazoltuk!"}</h2>
-      <p class="zfb-status ok"><i></i><span>Állapot: <b>lefoglalva</b> – az előleg befizetésével minden rendben lesz.</span></p>
-      ${cfg.demo ? `<p class="zfb-demo">Bemutató mód – a foglalás nem lett elküldve.</p>` : `<p>Foglalási azonosító: <b>${esc(r.ref)}</b></p>`}
-      ${payBox(r, q)}
-      <p>A fizetési adatokat és a visszaigazolást e-mailben is elküldtük ide: <b>${esc(st.form.email)}</b>.</p>` : `<h2>${cfg.demo ? "Így nézne ki az elküldött kérelem" : "Foglalási kérelmét megkaptuk!"}</h2>
-      <p class="zfb-status"><i></i><span>Állapot: <b>jóváhagyásra vár</b> – a szállásadó ellenőrzi, és e-mailben értesíti a döntésről.</span></p>
-      ${cfg.demo ? `<p class="zfb-demo">Bemutató mód – a kérés nem lett elküldve.</p>` : `<p>Foglalási azonosító: <b>${esc(r.ref)}</b></p>`}
-      <p>A kiválasztott napokat addig ideiglenesen fenntartjuk. A visszaigazolást (az előleg átutalásához szükséges adatokkal) ide küldjük: <b>${esc(st.form.email)}</b>.</p>`}
-      <h3 class="zfb-next-h">Mi következik?</h3>
-      <ol class="zfb-next">${steps.map((s, i) => `<li${i === 0 ? ' class="now"' : ""}><i>${i + 1}</i><span><b>${s[0]}</b><small>${s[1]}</small></span></li>`).join("")}</ol>
-      ${my}
-      <div class="zfb-done-sum">${chips(huDate(st.ci) + " – " + huDate(st.co), false)}${breakdown(q)}</div>
-      <p class="zfb-fine">Kérdése van? Hívjon minket: <a href="tel:${esc(cfg.phone.replace(/\s/g, ""))}">${esc(cfg.phone)}</a> · <a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a></p>
-      <button type="button" class="zfb-btn" data-close="1">Bezárás</button></div>`;
+    const KEP = { korvett: "korvett-nappali", dingi: "dingi-szoba", fregatt: "fregatt-nappali", kaloz: "kaloz-szoba", schooner: "schooner-szoba" }, kep = (id) => KEP[id] ? FZ.replace("fizetes/", "galeria/") + KEP[id] + ".jpg" : "", demo = !!cfg.demo, ref = (r && r.ref) || "";
+    const IMG = [FZ + "kartya.webp", FZ + "lap.webp", FZ + "kulcs.webp"], pics = inst ? IMG : [FZ + "lepes-3.webp"].concat(IMG);
+    const head = (t) => `<h3 class="dn-h"><span>${t}</span></h3>`;
+    const invs = st.apts.map((id) => { const x = cfg.apartments.find((z) => z.id === id) || {}; return `<button type="button" class="dn-b" data-jegyzek="${id}" data-done="1">${many ? `<b data-noi18n>${esc(x.name || id)}</b>` : `<span>Mi van az apartmanban? ›</span>`}</button>`; }).join("");
+    /* foglalásjegy: fotó, név, érkezés–távozás, árösszesítő */
+    const day = (k, iso, t) => `<div><small>${k}</small><b>${huDate(iso)}</b><em>${t}</em></div>`;
+    const jegy = `<section class="dn-jegy"><div class="dn-fej">${st.apts.map((id) => { const x = cfg.apartments.find((z) => z.id === id) || {}; return `<figure style="--ac:${x.color || "#c9a25a"}">${kep(id) ? `<img src="${kep(id)}" alt="">` : ""}<figcaption><i>${x.no || ""}</i><b data-noi18n>${esc(x.name || id)}</b></figcaption></figure>`; }).join("")}</div>
+        <div class="dn-ido">${day("Érkezés", st.ci, esc(cfg.checkin) + "-tól")}<span class="dn-ej"><span>${q ? q.n : ""} éjszaka</span></span>${day("Távozás", st.co, esc(cfg.checkout) + "-ig")}</div>
+        <div class="dn-ar">${breakdown(q)}</div></section>`;
+    return `<div class="zfb-done dn">
+      <section class="dn-top"><img src="${FZ}${inst ? "pecset" : "lepes-3"}.webp" alt="" width="190" height="190"><div>
+        <h2>${inst ? (demo ? "Így nézne ki a visszaigazolt foglalás" : "Foglalását visszaigazoltuk!") : demo ? "Így nézne ki az elküldött kérelem" : "Foglalási kérelmét megkaptuk!"}</h2>
+        ${inst ? `<p class="zfb-status ok"><i></i><span>Állapot: <b>lefoglalva</b> – az előleg befizetésével minden rendben lesz.</span></p>` : `<p class="zfb-status"><i></i><span>Állapot: <b>jóváhagyásra vár</b> – a szállásadó ellenőrzi, és e-mailben értesíti a döntésről.</span></p>`}
+        ${demo ? `<p class="dn-ref"><span>${inst ? "Bemutató mód – a foglalás nem lett elküldve." : "Bemutató mód – a kérés nem lett elküldve."}</span></p>` : `<p class="dn-ref"><span>Foglalási azonosító:</span> <b data-noi18n>${esc(ref)}</b></p>`}</div></section>
+      ${inst ? payBox(r, q) : ""}
+      <p class="dn-mail"><img src="${FZ}lepes-3.webp" alt="" width="60" height="60"><span>${inst ? `A fizetési adatokat és a visszaigazolást e-mailben is elküldtük ide: <b>${esc(st.form.email)}</b>.` : `A kiválasztott napokat addig ideiglenesen fenntartjuk. A visszaigazolást (az előleg átutalásához szükséges adatokkal) ide küldjük: <b>${esc(st.form.email)}</b>.`}</span></p>
+      <section class="dn-sec">${head("Mi következik?")}<ol class="fz-way n${steps.length}">${steps.map((x, n) => `<li><img src="${pics[n]}" alt="" width="150" height="150"><b>${x[0]}</b><small>${x[1]}</small></li>`).join("")}</ol></section>
+      <section class="dn-two">
+        <div><img src="${FZ}naplo.webp" alt="" width="170" height="170" loading="lazy"><p>Egy helyen: a foglalás állapota, a fizetés, a vendégbejelentő lap és a felszerelési jegyzék.</p>
+          ${myUrl ? `<a class="dn-b" href="${esc(myUrl)}" target="_blank" rel="noopener">Foglalásom megnyitása ›</a><small>A linket e-mailben is elküldtük.</small>` : `<button type="button" class="dn-b" data-fzdemo="1">Foglalásom megnyitása ›</button><small class="fz-demo" hidden>Bemutató módban ez a gomb nem működik.</small>`}</div>
+        <div><img src="${FZ}lada.webp" alt="" width="170" height="170" loading="lazy"><p>Az apartman felszerelési jegyzéke</p><div class="dn-bs">${many ? `<span class="dn-k">Mi van az apartmanban?</span>` : ""}${invs}</div></div>
+      </section>
+      ${jegy}
+      <section class="dn-hiv"><img src="${FZ}harang.webp" alt="" width="110" height="110" loading="lazy"><div><b>Kérdése van? Hívjon minket:</b><p><a href="tel:${esc(cfg.phone.replace(/\s/g, ""))}" data-noi18n>${esc(cfg.phone)}</a><a href="mailto:${esc(cfg.email)}" data-noi18n>${esc(cfg.email)}</a></p></div></section>
+      <button type="button" class="dn-b zar" data-close="1">Bezárás</button></div>`;
   }
 
   /* ---------- események ---------- */
