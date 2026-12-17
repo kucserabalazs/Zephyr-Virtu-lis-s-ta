@@ -33,6 +33,9 @@ const ZB_DB = ZB_DATA_DIR . '/db.php';
    és a GitHubra soha nem kerül fel. Ha a fájl hiányzik: a vendéglinkek nem működnek, és a tulajdonos figyelmeztetést lát a foglalások fölött. */
 $GLOBALS['ZB_TITKOS'] = is_file(ZB_DATA_DIR . '/titkos.php') ? include ZB_DATA_DIR . '/titkos.php' : array();
 if (!is_array($GLOBALS['ZB_TITKOS'])) { $GLOBALS['ZB_TITKOS'] = array(); }
+/* a titkos.php (a minta szerint) „nem található” (404) jelzést állít, hogy kívülről megnyitva ne áruljon el semmit; itt, a betöltése után
+   visszaállítjuk „rendben”-re, különben a naptár-export, a „Foglalásom” és a „Fizetés” oldal is 404-gyel menne ki (2026-12-18, 8. pont) */
+http_response_code(200);
 function zb_titok($k, $def = '') { return isset($GLOBALS['ZB_TITKOS'][$k]) && $GLOBALS['ZB_TITKOS'][$k] !== '' ? $GLOBALS['ZB_TITKOS'][$k] : $def; }
 define('ZB_INITIAL_HASH', (string) zb_titok('initial_hash'));   /* az első belépési jelszó kivonata – belépés után a jelszó megváltoztatható */
 define('ZB_ADMIN_EMAIL', (string) zb_titok('admin_email'));     /* a tulajdonos címe: ide megy a belépési ellenőrzőkód (kétlépcsős védelem) */
@@ -262,14 +265,13 @@ function day_free($s, $d, $busy) {
     if ($d > add_days(today(), (int) $s['horizon_days'])) { return false; }
     return true;
 }
-function quote($s, $apt, $ci, $co, $adults, $disc_pct = 0) {
+function quote($s, $apt, $ci, $co, $adults) {
     $sum = 0;
     for ($d = $ci; $d < $co; $d = add_days($d, 1)) { $sum += price_for($s, $apt, $d); }
     $n = nights($ci, $co);
-    $disc = $disc_pct > 0 ? (int) (round($sum * $disc_pct / 100 / 100) * 100) : 0;   /* stégjáték-kedvezmény: csak a szállásdíjból, az adót nem érinti */
     $tax = (int) $adults * $n * (int) $s['tax'];
-    $total = $sum - $disc + $tax;
-    return array('total' => $total, 'tax' => $tax, 'discount' => $disc, 'deposit' => (int) (round($total * (int) $s['deposit_pct'] / 100 / 100) * 100));
+    $total = $sum + $tax;
+    return array('total' => $total, 'tax' => $tax, 'deposit' => (int) (round($total * (int) $s['deposit_pct'] / 100 / 100) * 100));
 }
 function find_idx($db, $id) { foreach ($db['bookings'] as $i => $b) { if ($b['id'] === $id) { return $i; } } return -1; }
 function new_ref($prefix) { return $prefix . '-' . date('ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 4)); }
@@ -768,7 +770,6 @@ function summary($s, $b) {
         . 'Éjszakák: ' . nights($b['checkin'], $b['checkout']) . "\n"
         . 'Vendégek: ' . (int) $b['adults'] . ' felnőtt' . ((int) $b['children'] ? ', ' . (int) $b['children'] . ' gyermek' : '') . "\n"
         . (!empty($b['group']) ? 'Csoportos foglalás: ' . $b['group'] . ' (' . (int) $b['group_size'] . " apartman)\n" : '')
-        . (!empty($b['discount']) ? 'Stégjáték-kedvezmény (' . (int) $b['discount_pct'] . '% a szállásdíjból): -' . money($b['discount']) . "\n" : '')
         . 'Végösszeg (idegenforgalmi adóval): ' . money($b['total']) . "\nElőleg: " . money($b['deposit']) . "\n";
 }
 function footer($s) { return "\nÜdvözlettel:\nZephyr Apartmanház\n{$s['address']}\nTel.: {$s['phone']}\nE-mail: {$s['email']}\n" . ($s['ntak'] ? "NTAK regisztrációs szám: {$s['ntak']}\n" : ''); }
@@ -830,7 +831,6 @@ function email_html($s, $b, $o) {
         . '</tr></table><table role="presentation" width="100%" style="margin-top:10px;border-top:1px solid #E1E8F0;">'
         . $row('Éjszakák', $nn . ' éj') . $row('Vendégek', $guests)
         . (!empty($b['group']) ? $row('Csoportos foglalás', $b['group'] . ' (' . (int) $b['group_size'] . ' apartman)') : '')
-        . (!empty($b['discount']) ? $row('Stégjáték-kedvezmény (' . (int) $b['discount_pct'] . '%)', '−' . money($b['discount'])) : '')
         . $row('Végösszeg (idegenforgalmi adóval)', money($b['total']), true) . $row('Előleg', money($b['deposit']))
         . (isset($o['due']) ? $row('Érkezéskor fizetendő', money($o['due']), true) : '')
         . '</table></td></tr></table></td></tr>'
@@ -1762,21 +1762,14 @@ case 'book':
             if (!day_free($s, $d, $busy)) { fail('Sajnos a(z) ' . $aps[$it['apt']]['name'] . ' apartman a kiválasztott időszakban már foglalt. Kérjük, válasszon másik időpontot.', 409); }
         }
     }
-    /* stégjáték-kedvezmény: a sétában 5 perc játék után kapott kód (formai ellenőrzés; egy kód egyszer használható) */
-    $game = isset($P['game']) ? preg_replace('/[^A-Z0-9-]/', '', strtoupper((string) $P['game'])) : '';
-    $disc_pct = 0;
-    if ($game !== '' && preg_match('/^STEG-[A-Z0-9]{6,12}-[A-Z0-9]{3,6}$/', $game)) {
-        $used = isset($db['settings']['game_used']) ? (array) $db['settings']['game_used'] : array();
-        if (!in_array($game, $used, true)) { $disc_pct = 5; $used[] = $game; $db['settings']['game_used'] = array_slice($used, -500); }
-    }
     $group = count($items) > 1 ? new_ref('ZG') : '';
     $made = array(); $sum_total = 0; $sum_dep = 0;
     foreach ($items as $it) {
-        $q = quote($s, $it['apt'], $ci, $co, $it['adults'], $disc_pct);
+        $q = quote($s, $it['apt'], $ci, $co, $it['adults']);
         $b = array('id' => bin2hex(random_bytes(8)), 'ref' => new_ref('ZB'), 'apt' => $it['apt'], 'checkin' => $ci, 'checkout' => $co,
             'adults' => $it['adults'], 'children' => $it['children'], 'name' => $name, 'phone' => $phone, 'email' => $email,
             'note' => $note, 'special' => $note,
-            'total' => $q['total'], 'tax' => $q['tax'], 'deposit' => $q['deposit'], 'discount' => $q['discount'], 'discount_pct' => $disc_pct, 'game' => $disc_pct ? $game : '',
+            'total' => $q['total'], 'tax' => $q['tax'], 'deposit' => $q['deposit'],
             'group' => $group, 'group_size' => count($items), 'created' => time(), 'source' => 'web', 'lang' => vk_lang(isset($P['lang']) ? $P['lang'] : '') ?: 'hu',
             'label' => '', 'admin_note' => '', 'status' => 'pending', 'log' => array(), 'ip' => client_ip());
         if ($bill) { $b['bill'] = $bill; }
@@ -1797,8 +1790,8 @@ case 'book':
     out(array('ok' => true, 'instant' => $instant, 'pay' => $instant && barion_ready($s) ? pay_link($made[0]) : '',
         'transfer' => $instant ? array('holder' => $s['bank_holder'], 'bank' => $s['bank_name'], 'account' => $s['bank_account'], 'iban' => $s['bank_iban'], 'swift' => $s['bank_swift'],
             'ref' => $payref, 'deadline' => date('Y-m-d', time() + max(1, (int) $s['pay_days']) * 86400)) : null,
-        'ref' => $payref, 'refs' => array_map(function ($b) { return $b['ref']; }, $made), 'total' => $sum_total, 'deposit' => $sum_dep, 'discount_pct' => $disc_pct,
-        'tax' => array_sum(array_map(function ($b) { return (int) $b['tax']; }, $made)), 'discount' => array_sum(array_map(function ($b) { return (int) $b['discount']; }, $made)),
+        'ref' => $payref, 'refs' => array_map(function ($b) { return $b['ref']; }, $made), 'total' => $sum_total, 'deposit' => $sum_dep,
+        'tax' => array_sum(array_map(function ($b) { return (int) $b['tax']; }, $made)),
         'items' => array_map(function ($b) { return array('apt' => $b['apt'], 'ref' => $b['ref'], 'total' => (int) $b['total'], 'deposit' => (int) $b['deposit']); }, $made),
         'my' => my_link($made[0])));   /* „Foglalásom” – a kész oldal gombja ide visz */
 

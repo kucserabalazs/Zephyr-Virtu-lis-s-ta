@@ -1634,6 +1634,7 @@ html.zfb-lock, html.zfb-lock body { overflow: hidden; }
 .zfb-fine { font-size: 12.5px; color: #66727b; margin: 14px 0 0; line-height: 1.45; }
 .zfb-fine a { color: var(--navy); }
 .zfb-err { background: #fdecea; color: #b71c1c; border-radius: 10px; padding: 10px 12px; font-weight: 700; font-size: 14px; }
+.zfb-off { display: grid; gap: 14px; max-width: 480px; margin: 24px auto; text-align: center; } .zfb-off .zfb-err { font-size: 18px; line-height: 1.45; padding: 16px 18px; } .zfb-off .zfb-btn { justify-content: center; font-size: 18px; text-decoration: none; }   /* szerverhiba (2026-12-18) */
 .zfb-loading { display: flex; gap: 12px; align-items: center; justify-content: center; padding: 60px 0; font-weight: 700; color: var(--navy); }
 .zfb-loading i { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #cfd8e3; border-top-color: var(--navy); animation: zfbSpin .8s linear infinite; }
 @keyframes zfbSpin { to { transform: rotate(360deg); } }
@@ -1691,7 +1692,7 @@ html.zfb-lock, html.zfb-lock body { overflow: hidden; }
 .zfb-sum { border-top: 2px dashed var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .zfb-row b { white-space: nowrap; }
 .zfb-done-sum .zfb-apt-chip { border-radius: 16px; }
-/* több apartman egy foglalásban + stégjáték-kedvezmény */
+/* több apartman egy foglalásban */
 .zfb-multi-tip { margin: -6px 0 14px; font: 600 13.5px/1.4 Manrope, sans-serif; color: #4a5660; }
 .zfb-selbar { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: space-between; margin: 16px 0 6px; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.92); border: 2px dashed #d8d0bb; backdrop-filter: blur(6px); font: 600 14px/1.35 Manrope, sans-serif; color: #4a5660; }
 .zfb-selbar.on { border-style: solid; border-color: var(--navy); box-shadow: 0 10px 24px rgba(11,47,94,.18); color: var(--ink); }
@@ -1787,7 +1788,6 @@ html.zfb-lock, html.zfb-lock body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .zfx-panel *, .zfx-open * { animation: none !important; } }
 .zfb-chip-more { all: unset; cursor: pointer; font: 800 12.5px/1 Manrope, sans-serif; color: var(--navy); text-decoration: underline; padding: 8px 4px; }
 .zfb-row.sub span { padding-left: 14px; font-size: 13px; }
-.zfb-row.disc { color: #1e7a3c; } .zfb-row.disc b { color: #1e7a3c; } .zfb-row.disc small { display: block; color: #4a7a5a; font-weight: 600; }
 
 .zfb-row { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
 .zfb-row span small { display: block; color: #8a949c; font-size: 11.5px; }
@@ -2102,6 +2102,11 @@ html.zi-rtl .fz-sums b, html.zi-rtl .fz-r b, html.zi-rtl .zfb-row b { direction:
 .zfb-my-inv button:focus-visible, .zfa-inv .zfb-link:focus-visible { outline: 3px solid #D4A13A; outline-offset: 2px; border-radius: 6px; }
 /* ===== TELEFON (≤700 px) – KÜLÖN SZABÁLYCSOPORT a foglalóhoz (2026-12-10; a gépes nézethez nem nyúl) ===== */
 @media (max-width: 700px) {
+  /* 2026-12-18 (3. pont): a fejléc nem lapulhat össze, és a bezáró × mindig a képernyőn belül marad */
+  .zfb-card > .zfb-hd { flex: none; gap: 6px; padding-left: 10px; padding-right: 10px; }
+  .zfb-card > .zfb-hd .zfb-x { flex: none; margin-left: 0; }
+  .zfb-card > .zfb-hd .zfb-logo { min-width: 0; flex: 0 1 auto; } .zfb-card > .zfb-hd .zfb-logo b { font-size: 17px; letter-spacing: .12em; }
+  .zfb-card > .zfb-hd .zfb-steps { flex: none; gap: 3px; } .zfb-card > .zfb-hd .zfb-steps li + li::before { width: 6px; margin-right: 1px; }
   .zfb-multi-tip, .zfb-rules li, .zbl-tip, .zfb-fine, .zfb-tip { font-size: 16px; line-height: 1.45; }
   .zfb-d small { font-size: 13px; }
   .zfb-legend span { font-size: 14px; }
@@ -3078,6 +3083,7 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
 
 
 
+
 <div class="rope" aria-hidden="true"></div>
 
 <!-- ============ LÁBLÉC ============ -->
@@ -3943,7 +3949,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   }
   async function loadEvents() {
     try { if (PREVIEW) throw new Error("preview"); const r = await fetch((window.ZEPHYR_API || "") + "?r=events", { cache: "no-store" }); if (!r.ok) throw new Error(""); const j = await r.json(); EVS = j.events || []; evUpd = j.updated || ""; evDemo = false; }
-    catch (e) { EVS = demoEvents(); evDemo = true; }
+    catch (e) { EVS = PREVIEW ? demoEvents() : []; evDemo = PREVIEW; }   /* példaprogram csak az előnézetben; az éles oldalon hiba esetén nincs kitalált program (2026-12-18) */
     renderEvents(); evTeaser();
     if (location.hash === "#programajanlo" || location.hash === "#programok") evOpen("");
   }
@@ -8702,7 +8708,7 @@ ZephyrKapitany.gyakori({"cs":["a","i","je","jsou","jsem","jsme","jste","být","b
   function nyit(fokusz) { tipZar(); if (nyitva()) return; panel.hidden = false; K.classList.add("zk-nyitva"); if (itt && !F.ul && !calm) hazaMegy(); if (fokusz && innerWidth > 700) $("zkIn").focus({ preventScroll: true }); }
   function csuk() { panel.hidden = true; K.classList.remove("zk-nyitva", "zk-bill"); }
   function tipZar() { clearTimeout(tipT); tip.hidden = true; }
-  function szol(t, ms) { if (nyitva() || !itt) return; tip.hidden = true; void tip.offsetWidth; tip.textContent = t; tip.hidden = false; utolso = Date.now(); pir.classList.add("zk-talk"); setTimeout(() => pir.classList.remove("zk-talk"), Math.min(3200, 600 + t.length * 45)); clearTimeout(tipT); tipT = setTimeout(tipZar, ms || 7000); }
+  function szol(t, ms) { if (nyitva() || !itt || !odaert()) return;   /* a nyitóképen nincs buborék (2026-12-18, 4. pont) */ tip.hidden = true; void tip.offsetWidth; tip.textContent = t; tip.hidden = false; utolso = Date.now(); pir.classList.add("zk-talk"); setTimeout(() => pir.classList.remove("zk-talk"), Math.min(3200, 600 + t.length * 45)); clearTimeout(tipT); tipT = setTimeout(tipZar, ms || 7000); }
   const hazaMegy = () => parancs(async (n) => { await valt({ y: 0, dol: 0, fal: 0, csi: 0, falr: 0, csir: 0 }, 120, n); await seta(haza, n); await leul(n); });
   /* időnként feláll, sétál egyet az oldal alján, körülnéz, majd visszaül */
   const korut = (mondat) => parancs(async (n) => { tipZar(); await felall(n); const bal = innerWidth * (innerWidth > 700 ? .46 : .34); await seta(bal, n); await valt({ al: 112 }, 300, n); for (let i = 0; i < 3; i++) { await valt({ al: 94 }, 170, n); await valt({ al: 118 }, 170, n); } await valt({ al: 0 }, 260, n); await var_(500, n); await seta(haza, n); await leul(n); if (mondat) szol(mondat); });
@@ -8741,6 +8747,7 @@ ZephyrKapitany.gyakori({"cs":["a","i","je","jsou","jsem","jsme","jste","být","b
   const amig = (f) => new Promise((ok) => { if (f()) return ok(); const nez = () => { if (!f()) return; removeEventListener("scroll", nez); removeEventListener("resize", nez); ok(); }; addEventListener("scroll", nez, { passive: true }); addEventListener("resize", nez); });
   async function jojjon() { const n = ++hivas; await amig(odaert); if (n !== hivas) return; if (!figyel.be) { figyel.be = 1; figyel(); } if (tar.get("zkEl")) { K.hidden = false; elbujik(); } else bejon(); }
   async function eltunik() { if (!figyel.kesz) return; const n = ++hivas; nemzedek++; F.dolog = 0; F.ul = false; itt = false; csuk(); tipZar(); K.hidden = true; pir.classList.remove("zk-ul"); K.classList.remove("zk-kesz"); Object.assign(P, PIH); await amig(() => !odaert()); if (n === hivas) jojjon(); }
+  addEventListener("scroll", () => { if (!tip.hidden && !odaert()) tipZar(); }, { passive: true });
   { const zf = document.querySelector(".nav-logo"); if (zf) zf.addEventListener("click", (e) => { if (!(e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0)) eltunik(); }); }
   /* indulás: a nyitóképernyő (intro) eltűnése és az apartmankínálathoz görgetés után; a képeket előbb megvárja, hogy ne darabokban jelenjen meg */
   (async () => {
