@@ -3,19 +3,22 @@
 Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelző, visszajátszás-javítás – lásd a legfelső pontot); előtte reggel (etalon-mentés, egyetlen Szünet gomb, bemérés csak egyszer, a házak bővítése – lásd a legfelső pontot; a Magyar Ízek Háza és a Természetvédelmi ház valódi fotókkal, a fotórendszer leírása ugyanott); előtte hajnalban (hajómozgás, fotók Claude-hoz); előtte 2026. november 15. este (Balaton Sailing VR verseny-fejlesztés); korábban 2026. november 9. (VR 2.0 – lásd a 0. pontot); korábban: 2026. november 6. hajnal (a `main` ágon; lásd a 23. pontot – VR-javítások, forgás kézzel, teljes foglalás a VR-ben) · Ezt a fájlt olvasd el először egy új munkamenet elején.
 
 
-## ÉLESÍTÉS FOLYAMATBAN – 2026-12-17 este (kalóz + fizetés, összefésült változat, ef767c7)
-- Balázs 20:14-kor „Mehet”-et adott az összefésült változat élesítésére. FELTÖLTVE MÉG NINCS.
-- A csomag a Macen: `BALATONI_UDULES.hu/ELIN_2026-12-17_osszefesult/` (FELTOLTENI/web 75 fájl → távoli `/web`; VISSZAALLITO/web 31 fájl), ellenőrző összegek rendben.
-- Az élő oldal 9 ellenőrzött fájlja egyezik a b4f490b állapottal.
-- Megakadt: a Mac képernyője zárolva volt, a FileZilla nem kezelhető. Teendő: feloldás → frissítési ablak bezárása (telepítés nélkül) → adatok kitöltése → a jelszót Balázs írja be → feltöltés → ellenőrzés.
-- A régi `ELIN_fizetes_2026-12-17` csomag elavult, NEM feltölteni.
-- Feltöltés után: admin K&H SZÉP-azonosító 240004818; Barion titkos kulcs beírása (Balázs).
+## ITT FOLYTASD – ÉLESÍTÉS (2026-12-17 22:45, kalóz + fizetés + elsősegély-javítás)
+**Állapot:** `vendegkezeles` ág, 863aed9. Az élő oldalra MÉG SEMMI nem került fel ebből. Élő cím: https://balatoni-udules.hu/uj/ (jelenleg b4f490b állapot; 9 fájl ellenőrizve egyezett).
 
-### Elsősegély-szövegek ChatGPT-ellenőrzése (2026-12-17, Balázs kérésére) – JAVÍTÁS MÉG NINCS BEÉPÍTVE
-- 81 magyar válasz átnézve, 65 rendben, 16 kifogás. ChatGPT-beszélgetés: „Elsősegélyválaszok ellenőrzése” (Chrome-fiók).
-- ÁTVENNI (id): csonkolas, verzes (gyári érszorító 5–7 cm-rel a seb fölé, ne ízületre, idő felírása), infarktus (300 mg aszpirin, ha nem allergiás), bentrekedt, tuz (nedves ruha nem véd a mérgező gáztól; padló közelében), kiutottfog (maradó fog gyereknél is), eltunt (vízbe képzetlen ne menjen), vizi (parton nem lélegzik: 5 befújás, 30/2), rosszullet (légzés, újraélesztés, oldalfekvés), krizis (már történt valami / közvetlen veszély: 112, ne maradjon egyedül), hoguta (azonnali egész testes hűtés, hőguta jelénél nincs 30 perc várakozás), csipes (adrenalin injekciós toll).
-- olajtuz: a ChatGPT a porral oltót kivenné, de a katasztrófavédelem a bútorra átterjedt tűznél ajánlja → marad, csak annyi kerül bele: az edénybe ne fújja.
-- 13 válasz × 24 nyelv. Döntésre vár Balázstól.
+**Kész:** az összefésült változat (ef767c7) + 13 elsősegély-válasz javítva 24 nyelven, beépítve (`beepit.py` lefutott). Ellenőrizve: szerkezet 273/273 hiba nélkül; proba 647 kérdés FALS 0; proba-seg 165/165; proba-nyelv FALS 0; proba-elo 44/44.
+Szövegek: `forras/kaloz-szekcio/forditas/javit-elso-2026-12-17.json`, beépítő: `javit-elso.js`.
+
+**Hátravan, ebben a sorrendben:**
+1. `proba-keret.js`, `proba-keret-en-de.js` és `idegen.js` lefuttatása (az új szövegekkel a két keretpróba még nem futott).
+2. Előnézet frissítése (NINCS frissítve, még a javítás előtti): `python3 -I forras/eszkozok/elonezet.py <lista> <mappa>/index.html`, majd `elonezet_kaloz.py <mappa>`, és a `weboldal/nyelv/hu,en,de.json`. Cím: https://claude.ai/artifact/WehAkHNWGr8toMUp1vQyPJ (slug f01c4b89-4114-4115-9ce8-f509338aa815; közzététel előtt az élő verziót lekérni; legfeljebb 512 fájl, jelenleg 511).
+3. Megmutatni Balázsnak, és megvárni a „Mehet”-et (az élesítést a javítás utánra kérte).
+4. Új feltöltőcsomag. A Macen lévő `BALATONI_UDULES.hu/ELIN_2026-12-17_osszefesult/` a javítás ELŐTTI: FELTOLTENI/web része ELAVULT (cserélendő benne: uj/index.html és a 21 nyelv/kaloz-*.json, plusz ami a ef767c7..863aed9 között a weboldal/ alatt változott); a VISSZAALLITO/web (31 fájl, b4f490b) JÓ. Az `ELIN_fizetes_2026-12-17` csomag is elavult. `api/data`-hoz nem nyúlni.
+5. FileZilla: a Mac képernyője legyen FELOLDVA (zárolva nem kezelhető). A frissítési ablakot bezárni, NEM telepíteni. fw.elin.hu, port 2101, felhasználó web10918_balaton, távoli mappa /web. A jelszót Balázs írja be. Feltöltés előtt az élő fájlokat újra összevetni a b4f490b-vel.
+6. Ellenőrzés élőben (összegek, api config 200, kapitány, foglalás megnyílik – valódi foglalást nem küldeni).
+7. Utána: admin K&H SZÉP-azonosító 240004818 (Balázs lép be); Barion titkos kulcs (Balázs írja be); elsősegély-szövegek orvosi/mentős átnézése ajánlott.
+
+**ChatGPT-ellenőrzés:** 81 válaszból 65 rendben, 12 javítás átvéve, az olajtűznél a porral oltó maradt (katasztrófavédelmi forrás alapján), 3 rövid válasz a vendéghez nem jut el. Hivatalos forrással nem igazolt: nedves ruha (bentrekedt, tuz), gyerek maradó foga.
 
 ## 2026-11-16 este (18:44): VÍZRE FESTETT FUTÓ KERÜLÉSI NYÍL, NAGYOBB KIJELZŐ, VISSZAJÁTSZÁS-FAGYÁS JAVÍTVA (BV `81a97d8114`)
 - **Kerülési jel (05b `vrRIconBuild/vrRIconTick`):** a tulajdonos szerint a bója fölötti, távolsággal nőő „útvonal-kártya” borzalmasan ronda, hatalmas. Helyette EGYETLEN vékony, vízre festett nyílhegy
