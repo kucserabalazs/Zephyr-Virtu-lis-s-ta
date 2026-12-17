@@ -80,7 +80,7 @@ ZephyrKapitany.nyelv("en", {
     maradek: ["When do I pay the rest?", "Whenever it suits you: any time before arrival, or on arrival at the latest. Bank transfer, SZÉP card, bank card or cash are all fine."],
     szep: ["Do you accept SZÉP cards?", "Yes, we accept SZÉP cards from all three issuers: OTP, MBH and K&H."],
     ar: ["How much does it cost?", "The price depends on the dates, the apartment and the number of guests. Enter these in the booking form and you will see the full amount at once."],
-    koltseg: ["Are there any extra costs?", "Only the tourist tax: 600 forints per person per night over the age of 18. The booking form shows it on a separate line and it is already included in the total. The bikes, the SUPs, the barbecue and the sunbathing jetty are free to use: real pirate treasure! Only charging your own e-bike costs extra."],
+    koltseg: ["Are there any extra costs?", "Only the tourist tax: 600 forints per person per night over the age of 18. The booking form shows it on a separate line and it is already included in the total. The bikes, the SUPs, the barbecue and the sunbathing jetty are free to use: real pirate treasure!"],
     szamla: ["Will I get an invoice?", "Yes, we issue an invoice for every payment. If you need it for a company, please tick this when booking and enter the company name and tax number."],
     ido: ["When can I arrive, and how long can I stay?", "Check-in is from 15:00, check-out until 10:00."],
     keso: ["What if I arrive late?", "A late arrival is no problem. We will send you the exact details by email after booking. The captain is a night owl anyway!"],

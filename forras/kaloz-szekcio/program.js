@@ -20,7 +20,7 @@
     ["fiz", "Mikor kell fizetnem a maradékot?", "Amikor Önnek kényelmes: érkezés előtt bármikor, de legkésőbb érkezéskor, a helyszínen. Átutalással, SZÉP-kártyával, bankkártyával vagy készpénzzel is rendezheti.", "maradek", []],
     ["fiz", "Elfogadják a SZÉP-kártyát?", "Igen, mindhárom kibocsátó SZÉP-kártyáját elfogadjuk: OTP, MBH és K&H. Ez a kártya a kapitánynak kedvesebb, mint egy kincses térkép!", "szep", [B]],
     ["fiz", "Mennyibe kerül a szállás?", "Az ár az időponttól, az apartmantól és a létszámtól függ. Adja meg ezeket a foglalóban, és azonnal látja a teljes összeget. A kapitány fejben nem számol, de a foglaló annál ügyesebb!", "ar", [B]],
-    ["fiz", "Van külön költség az áron felül?", "Csak az idegenforgalmi adó: 18 év felett 600 forint fejenként és éjszakánként. Ezt a foglaló külön sorban mutatja, és a végösszegben már benne van. A kerékpárok, a SUP-ok, a grillező és a napozóstég használata ingyenes, igazi kalózkincs! Külön díja csak a saját elektromos kerékpár töltésének van.", "koltseg", [B]],
+    ["fiz", "Van külön költség az áron felül?", "Csak az idegenforgalmi adó: 18 év felett 600 forint fejenként és éjszakánként. Ezt a foglaló külön sorban mutatja, és a végösszegben már benne van. A kerékpárok, a SUP-ok, a grillező és a napozóstég használata ingyenes, igazi kalózkincs!", "koltseg", [B]],
     ["fiz", "Kapok számlát?", "Igen, minden befizetésről számlát adunk. Ha cégnek kéri, a foglaláskor jelölje be, és adja meg a cégnevet és az adószámot.", "szamla", []],
 
     ["erk", "Mikor érkezhetek, és meddig maradhatok?", "Érkezni 15:00-tól lehet, távozni 10:00-ig kell. Addig a kapitány fényesre suvickolja Önnek a fedélzetet!", "ido", []],
@@ -139,6 +139,8 @@
   });
   function felelj(v) {
     const inp = $("zkIn");
+    /* a gombok kérdése szó szerint beírva: biztosan a saját válasza jár hozzá */
+    const n0 = AGY.norm0 ? AGY.norm0(v).replace(/[?!.\s]+$/, "") : ""; for (const k of new Set([lap, "hu", "en", "de"])) { const i = n0 ? QA.findIndex((q, j) => AGY.norm0(KER(j, k)[0]).replace(/[?!.\s]+$/, "") === n0) : -1; if (i >= 0) { eloN++; answer(i, v, null, k); return; } }
     const r = AGY.elemez(v, lap), ny = r.nyelv || "hu", ui = NY(ny).ui; if ((r.tipus === "nincs" || r.bizonytalan) && !(window.ZephyrElo && ZephyrElo.mi(v, ny))) gyujt(v, ny);
     const mond = (t, act, o) => { cur = -1; mark(); say(t, Object.assign({ you: v, ny, act: act || [] }, o)); bubView(); }, gomb = (k) => [KER(IDX[k], ny)[0], IDX[k]];
     if (r.tipus === "ures") { inp.focus(); return; }
