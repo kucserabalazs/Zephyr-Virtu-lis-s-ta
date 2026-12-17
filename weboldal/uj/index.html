@@ -294,7 +294,6 @@ html.intro-on body { overflow: hidden; }
 .ev-empty { padding: 30px; border-radius: 16px; background: #fff; border: 2px dashed var(--line); text-align: center; color: var(--ink-2); display: grid; gap: 10px; justify-items: center; }
 .ev-empty svg { width: 54px; height: 54px; color: var(--rope); }
 .demo-tag { display: inline-block; margin-left: 8px; padding: 3px 7px; border-radius: 5px; background: #fff3cd; color: #8a6300; font: 800 10.5px/1 var(--body); letter-spacing: .1em; text-transform: uppercase; vertical-align: middle; }
-.owner-link { all: unset; cursor: pointer; font: 700 13px/1 var(--body); color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; margin-left: auto; }
 
 /* ---------- látnivalók ---------- */
 .sights { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
@@ -972,7 +971,6 @@ body { background-image: var(--grain); }
 .ev-town select { all: unset; cursor: pointer; padding: 9px 4px; font: 700 13.5px/1 var(--body); color: var(--ink); }
 .chip.tg[aria-pressed="true"] { background: var(--gold, #f2b233); border-color: var(--gold, #f2b233); color: var(--sea); }
 .ev-reset { all: unset; cursor: pointer; font: 800 12.5px/1 var(--body); color: var(--red); padding: 8px 6px; text-decoration: underline; text-underline-offset: 3px; }
-.owner-link { margin-top: 10px; }
 .ev-count { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 18px 2px 4px; color: var(--ink-2); font-size: 14px; }
 .ev-count b { color: var(--sea); font: 900 20px/1 var(--display); }
 .ev-upd { margin-left: auto; font-size: 12.5px; color: var(--ink-2); opacity: .8; }
@@ -2544,7 +2542,8 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
 .wz-w .w1 { color: #ffd54a; } .wz-w .w2 { color: #ff9d8e; }
 .wz-place { font: 700 20px/1 var(--body); letter-spacing: .04em; }
 .wz-temp { font: 200 clamp(92px, 12vw, 138px)/.95 var(--body); letter-spacing: -.03em; font-variant-numeric: tabular-nums; margin-left: .12em; }
-.wz-cond { font: 600 clamp(24px, 3vw, 30px)/1.15 var(--body); text-transform: capitalize; }
+.wz-cond { font: 600 clamp(24px, 3vw, 30px)/1.15 var(--body); }
+.wz-cond::first-letter { text-transform: uppercase; }
 .wz-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; margin-top: 16px; text-shadow: none; }
 .wz-chip { background: rgba(10,25,50,.30); border: 1px solid rgba(255,255,255,.22); border-radius: 20px; padding: 12px 10px 13px; backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); display: grid; gap: 4px; }
 .wz-chip small { font: 700 14px/1 var(--body); letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.82); }
@@ -2914,7 +2913,7 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
       <article class="zfh-l"><figure><img src="img/vizpart/lepes-1.jpg" alt="" loading="lazy"><i>1</i></figure><h4>Óvatosan, kesztyűben</h4><p>Puszta kézzel ne nyúlj hozzá, a gyereket tartsd távol. Ne vidd haza, ne ásd el a parton, ne lökd vissza a vízbe.</p></article>
       <article class="zfh-l"><figure><img src="img/vizpart/lepes-2.jpg" alt="" loading="lazy"><i>2</i></figure><h4>Fotó és pár adat</h4><p>Készíts képet, és jegyezd fel: pontos hely (utca, lejáró, stég), időpont, hány darab, nagyjából mekkora.</p></article>
       <article class="zfh-l"><figure><img src="img/vizpart/lepes-3.jpg" alt="" loading="lazy"><i>3</i></figure><h4>Bejelentés</h4><p>Hívd vagy írd meg a Balatoni Halgazdálkodási Nonprofit Zrt.-nek – a fotót is küldd el e-mailben.</p></article>
-      <article class="zfh-l"><figure><img src="img/vizpart/lepes-4.jpg" alt="" loading="lazy"><i>4</i></figure><h4>Ők elszállítják</h4><p>A vízből a halgazdálkodó szakemberei gyűjtik be a tetemet. Ha a mi lejáróinknál láttad, szólj az egyesületnek is.</p></article>
+      <article class="zfh-l"><figure><img src="img/vizpart/lepes-4.jpg" alt="" loading="lazy"><i>4</i></figure><h4>Ők elszállítják</h4><p>A vízből a halgazdálkodó szakemberei gyűjtik be a tetemet.</p></article>
     </div>
 
     <div class="zfh-kartyak">
@@ -4083,7 +4082,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
         <div class="ev-row"><span class="ev-lbl"><i>★</i>Mit keresel?</span>${towns.length > 1 ? `<label class="ev-town"><svg><use href="#i-pin"/></svg><select id="evTown" aria-label="Település"><option value="">Minden település</option>${towns.map((t) => `<option ${EQ.town === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>` : ""}
           ${[["", "Minden típus"]].concat(cats.map((c) => [c, EVC[c] || "Egyéb"])).map(([k, n]) => `<button type="button" class="chip" data-cat="${k}" aria-pressed="${evCat === k}">${esc(n)}</button>`).join("")}</div>
         <div class="ev-row"><span class="ev-lbl"><i>✓</i>Extrák</span>${tog("free", "Ingyenes", "🎟️ ")}${tog("kids", "Gyerekbarát", "🧒 ")}${tog("indoor", "Rossz időben is", "☔ ")}${any ? `<button type="button" class="ev-reset" data-reset="1">Szűrők törlése ✕</button>` : ""}</div>
-      </div>` + `<button type="button" class="owner-link" data-owner="prog">Programok szerkesztése (tulajdonos)</button>` : `<button type="button" class="owner-link" data-owner="prog">Programok szerkesztése (tulajdonos)</button>`;
+      </div>` : ``;
     const list = evFiltered(false), r = evRange();
     let h = "";
     if (EQ.when === "month" || EQ.day) h += evCalendar();
@@ -4116,7 +4115,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   }
   function evTeaser() {  /* főoldal: csak rövid előzetes – a teljes ajánló külön ablakban nyílik */
     const T = ymd(new Date()), up = EVS.filter((e) => evEnd(e) >= T), cnt = (w) => { const o = EQ.when, dd = EQ.day; EQ.when = w; EQ.day = ""; const r = evRange(); EQ.when = o; EQ.day = dd; return up.filter((e) => evOverlap(e, r[0], r[1])).length; };
-    if (!up.length) { $("evTeaser").innerHTML = `<div class="ev-empty"><svg><use href="#i-cal"/></svg><b>Hamarosan feltöltjük az idei programokat.</b><span>Addig is nézd meg a helyi látnivalókat lejjebb.</span></div><button type="button" class="owner-link" data-owner="prog">Programok szerkesztése (tulajdonos)</button>`; return; }
+    if (!up.length) { $("evTeaser").innerHTML = `<div class="ev-empty"><svg><use href="#i-cal"/></svg><b>Hamarosan feltöltjük az idei programokat.</b><span>Addig is nézd meg a helyi látnivalókat lejjebb.</span></div>`; return; }
     /* 2026-12-10 (Balázs: „nagyon kidolgozatlan és csúnya … szebb, kidolgozottabb, átláthatóbb”): ünnepi ChatGPT-fejléc (img/hatter/ev-fejlec.webp) tűzijátékkal,
        4 nagy szűrőcsempe darabszámmal, a 3 legközelebbi program naptárlappal és „ma / holnap / N nap múlva” jelzővel, alul két gomb */
     const TD = pd(T), ICO = {
@@ -4240,7 +4239,6 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     const g = e.target.closest("[data-gal]"); if (g) { const a = APTS.find((x) => x.id === g.dataset.gal); if (a && a.pics.length) openLb(a.name + " apartman", a.pics, 0, a.id); return; }
     const s = e.target.closest("[data-svc]"); if (s) { const x = SERVICES.find((y) => y.id === s.dataset.svc); if (x) openLb(x.title, x.media, +s.dataset.i || 0); return; }
     const b = e.target.closest("[data-book]"); if (b) { e.preventDefault(); if (window.ZephyrBooking) ZephyrBooking.open({ apt: b.dataset.book || "" }); return; }
-    const o = e.target.closest(".owner-link[data-owner]"); if (o) { location.href = "../admin/"; }
   });
   $("ownerFoot").addEventListener("click", () => { location.href = "../admin/"; });
   window.addEventListener("zephyr-events-changed", loadEvents);

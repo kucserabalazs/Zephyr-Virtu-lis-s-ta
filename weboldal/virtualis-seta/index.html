@@ -1755,6 +1755,15 @@ body.in-vr .zx-bar, body.in-vr .zx-book, body.world-on .zx-bar, body.world-on .z
   :root:not([data-device="pc"]) body.zx:not(.zx-places) .bottom { transform: translateY(calc(100% + 100px)); }
   :root:not([data-device="pc"]) body.zx .map { left: 10px; width: 200px; }
   .zx-book { height: 38px; padding: 0 12px; font-size: 14px; gap: 5px; }
+  /* 2026-12-18: a „Menü” gomb ne lógjon ki a képből (390 képpont széles telefonon 411-ig ért) */
+  body.zx .zx-bar .zx-menu-btn { padding-left: 10px; padding-right: 10px; gap: 6px; }
+  body.zx .zx-bar .zx-book { padding-left: 10px; padding-right: 10px; }
+  .zx-brand img { height: 24px; }
+}
+@media (max-width: 380px) {
+  body.zx .zx-bar { gap: 6px; padding-left: 10px; padding-right: 8px; }
+  body.zx .zx-right .vr-btn { padding: 8px 6px; }
+  .zx-brand img { height: 22px; }
 }
 
 /* ===================== ASZTALI NÉZET (2026-11-10, a tulajdonos kérésére visszaállítva) =====================
@@ -11229,7 +11238,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
   /* ---------------------------------------------------------------- a mindig látható gombok (2D) */
   function fotoButtons() {
     if (FOTO.ui || !fotoDev()) return; const box = document.createElement("div"); box.id = "zfoto";
-    { const st = document.createElement("style"); st.textContent = "#zfoto{right:10px}body.world-on #zfoto{right:auto;left:10px}body:has(.gm-wrap.on[data-game=mahj]:not([hidden])) #zfoto{display:none!important}"; document.head.appendChild(st); }   /* a sétában jobb szélen (bal oldalt az alaprajz van), a 3D világokban bal szélen (jobbra a táblák) */
+    { const st = document.createElement("style"); st.textContent = "#zfoto{right:10px}body.world-on #zfoto{right:auto;left:10px}@media (max-width:760px){body.gm-on #zfoto{top:auto!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;transform:none!important;flex-direction:row!important}}body:has(.gm-wrap.on[data-game=mahj]:not([hidden])) #zfoto{display:none!important}"; document.head.appendChild(st); }   /* a sétában jobb szélen (bal oldalt az alaprajz van), a 3D világokban bal szélen (jobbra a táblák) */
     box.style.cssText = "position:fixed;top:50%;transform:translateY(-50%);z-index:2147482000;display:flex;flex-direction:column;gap:10px;pointer-events:none";
     const mk = (ico, tip, fn) => { const b = document.createElement("button"); b.type = "button"; b.title = tip; b.setAttribute("aria-label", tip); b.textContent = ico;
       b.style.cssText = "pointer-events:auto;position:relative;width:52px;height:52px;border-radius:50%;border:2px solid rgba(228,187,99,.9);background:rgba(7,28,58,.82);color:#fff;font:400 24px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.35);padding:0;-webkit-tap-highlight-color:transparent";
@@ -14034,7 +14043,9 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       },
       draw(g, W, H, t) {
         panoBg(g, W, H, t);
-        const cw = Math.min(W * .86, 520), ch = Math.min(H * .78, cw * 1.25), cx = W / 2 - cw * .04, top = H * .5 - ch / 2 + 10;
+        /* 2026-12-18: keskeny (telefonos) képen a jobb oldali kar se lógjon ki – a szekrény ennyivel kisebb és balrább áll */
+        const armX = 40 + Math.max(16, Math.min(W * .86, 520) * .045);
+        const cw = Math.min(W * .86, 520, W - 24 - armX), ch = Math.min(H * .78, cw * 1.25), cx = Math.min(W / 2 - cw * .04, W - 12 - armX - cw / 2), top = H * .5 - ch / 2 + 10;
         /* árnyék és szekrény */
         g.fillStyle = "rgba(0,0,0,.3)"; g.beginPath(); g.ellipse(cx, top + ch + 6, cw * .55, 18, 0, 0, 7); g.fill();
         const body = g.createLinearGradient(cx - cw / 2, 0, cx + cw / 2, 0); body.addColorStop(0, "#7a0f0a"); body.addColorStop(.18, "#d7261e"); body.addColorStop(.5, "#ff5243"); body.addColorStop(.82, "#c41a12"); body.addColorStop(1, "#6e0c08");
