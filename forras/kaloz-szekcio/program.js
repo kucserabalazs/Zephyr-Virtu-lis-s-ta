@@ -1,9 +1,10 @@
 /* ===== KÉRDEZZE A KAPITÁNYT – előre megírt válaszok (nincs fizetős MI) és a bemutatkozó jelenet – 2026-12-17 ===== */
 (() => {
   const $ = (i) => document.getElementById(i), sec = $("kapitany"); if (!sec) return;
-  const CATS = [["fogl", "Foglalás"], ["fiz", "Fizetés"], ["erk", "Érkezés"], ["apt", "Apartmanok"], ["baba", "Gyerekekkel"], ["part", "Strand, kert"], ["jatek", "Séta, játékok"]];
+  const CATS = [["fogl", "Foglalás"], ["fiz", "Fizetés"], ["erk", "Érkezés"], ["apt", "Apartmanok"], ["baba", "Gyerekekkel"], ["part", "Strand, kert"], ["korny", "Környék"], ["jatek", "Séta, játékok"]];
   /* gombok a válasz alatt */
   const B = ["Foglalás megnyitása", "book"], TEL = ["+36 20 536 3120", "tel:+36205363120"], INV = ["Mi van az apartmanban?", "../virtualis-seta/?honnan=kezdolap#leltar"], SETA = ["Virtuális séta", "../virtualis-seta/?honnan=kezdolap"], JAT = ["Játékok", "../virtualis-seta/?honnan=kezdolap#jatekok"], PROG = ["Programajánló", "#rendezvenyek"], LAT = ["Látnivalók", "#latnivalok"], BIZT = ["Biztonság", "#biztonsag"], APT = ["Apartmanok", "#apartmanok"];
+  const TERK = (nev, mit) => [nev, "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(mit)], U1830 = ["1830 – orvosi ügyelet", "tel:1830"];
   /* [téma, kérdés, válasz, azonosító (a szótár erre mutat, lásd agy.js), gombok] */
   const QA = [
     ["fogl", "Hogyan foglalhatok?", "Válassza ki az érkezés és a távozás napját, a vendégek számát és az apartmant, majd adja meg az adatait. A szabad apartmant azonnal lefoglalhatja, és rögtön fizethet is. Egyszerűbb, mint horgonyt vetni!", "foglalas", [B]],
@@ -53,7 +54,19 @@
     ["part", "Lehet grillezni, bográcsozni?", "Igen, a hátsó udvarban kerti grillező és konyha várja, grilleszközökkel együtt, ingyen. Bográcsot és faszenet kérésre adunk, a faszenet kérjük, utólag pótolja. A kíváncsi sirályokért nem vállalok felelősséget!", "grill", []],
     ["part", "Van mentőmellény?", "Igen, a mentőmellények ki vannak készítve, bármelyik vendégünk ingyen elviheti. Kapitányi szabály: előbb a mellény, aztán a csobbanás!", "melleny", [BIZT]],
     ["part", "Mit tegyek viharjelzéskor?", "Ha villogni kezd a viharjelző, kérem, induljon azonnal a part felé. Másodfokú jelzésnél fürdeni és vízre szállni is tilos. Ilyenkor a legbátrabb kalóz is a parton fütyörészik!", "vihar", [BIZT]],
-    ["part", "Mit nézzünk meg a környéken?", "Kerékpárral felkerekezhet a Kőhegyi kilátóhoz, és Zamárdi nyugati végén megnézheti a Szamárkövet. A friss programokat a rendezvények között találja. Csak egy jó adag kíváncsiság kell hozzá!", "kornyek", [PROG, LAT]],
+    ["korny", "Mit nézzünk meg a környéken?", "Kerékpárral felkerekezhet a Kőhegyi kilátóhoz, és Zamárdi nyugati végén megnézheti a Szamárkövet. A friss programokat a rendezvények között találja. Csak egy jó adag kíváncsiság kell hozzá!", "kornyek", [PROG, LAT]],
+
+    ["korny", "Hogyan jutunk át Tihanyba?", "Szántódrévről komp viszi át Tihanyrévre, autóval és kerékpárral is. A kikötő innen nagyjából öt kilométer, az átkelés körülbelül nyolc perc. Az aktuális menetrendet és a jegyárakat a BAHART oldalán találja. Ezt a hullámot a kapitány is szereti!", "komp", [["Komp: menetrend", "https://bahart.hu"], TERK("Út a komphoz", "Szántódrév komp")]],
+    ["korny", "Hol szállhatunk sétahajóra?", "A balatoni hajójáratokat a BAHART indítja, a menetrendjük szezononként változik. Kérem, indulás előtt nézze meg a honlapjukon. Ott Ön az utas, én meg csak irigykedem a partról!", "hajo", [["Hajómenetrend", "https://bahart.hu"]]],
+    ["korny", "Hogyan jöhetünk vonattal, busszal?", "Zamárdinak saját vasútállomása van, a Szabadság téren. A pontos indulásokat a MÁV menetrendjében találja, ott a buszokat is megnézheti.", "vonat", [["Menetrend", "https://jegy.mav.hu"], TERK("Vasútállomás", "Zamárdi vasútállomás")]],
+    ["korny", "Hol vásárolhatunk be?", "A térképen egy érintéssel megmutatom a közeli élelmiszerboltokat, az aktuális nyitvatartásukkal együtt. Tele kamrával könnyebb a hajózás!", "bolt", [TERK("Boltok a térképen", "élelmiszerbolt Zamárdi")]],
+    ["korny", "Hol lehet étkezni a közelben?", "Balra indulva, néhány lépésre éttermes strandot talál. A többi éttermet és büfét a térképen mutatom, az aktuális nyitvatartással. Éhes matrózzal nem jó vitázni!", "etterem", [TERK("Éttermek a térképen", "étterem Zamárdi")]],
+    ["korny", "Van a közelben piac?", "Zamárdiban a szezonban vasárnap délelőttönként termelői piacot szoktak tartani. Indulás előtt, kérem, nézze meg, hogy aznap nyitva van-e.", "piac", [TERK("Piac a térképen", "termelői piac Zamárdi")]],
+    ["korny", "Hol van orvos, ügyelet?", "Az orvosi ügyelet országos száma az 1830, ott megmondják, hová forduljon. Életveszélyben azonnal a 112-t hívja! Elsősegélycsomagot az apartman konyhaszekrényének tetején talál.", "orvos", [U1830, ["112", "tel:112"], BIZT]],
+    ["korny", "Hol van gyógyszertár?", "Zamárdiban a Kossuth utca 9. szám alatt van gyógyszertár. Nyitvatartásáról kérem, telefonon érdeklődjön. Elsősegélycsomagot az apartman konyhaszekrényének tetején talál.", "patika", [["+36 84 348-733", "tel:+3684348733"], TERK("Térkép", "Gyógyszertár Zamárdi Kossuth utca 9")]],
+    ["korny", "Hol van fogorvos?", "Zamárdiban a Honvéd utca 2. szám alatt van fogászat, kérem, előbb telefonáljon. Ha nem éri el őket, az 1830-as orvosi ügyelet megmondja, hová fordulhat.", "fogorvos", [["+36 84 348-936", "tel:+3684348936"], U1830]],
+    ["korny", "Hol van állatorvos?", "A legközelebbi állatorvos Szántódon van. Kérem, telefonáljon, mielőtt elindul.", "allatorvos", [["+36 30 927-1500", "tel:+36309271500"], ["+36 84 348-998", "tel:+3684348998"]]],
+    ["korny", "Hol van bankautomata, posta, benzinkút?", "Ezeket a térkép mutatja meg a legpontosabban, az aktuális nyitvatartással. Koppintson arra, amelyiket keresi!", "terkep", [TERK("Bankautomata", "bankautomata Zamárdi"), TERK("Posta", "posta Zamárdi"), TERK("Benzinkút", "benzinkút Zamárdi"), TERK("Taxi", "taxi Zamárdi"), TERK("Autótöltő", "elektromos autótöltő Zamárdi")]],
 
     ["jatek", "Megnézhetem előre az apartmanokat?", "Igen, a virtuális sétában valódi fotókon járhatja be a házat, az apartmanokat és a kertet, egészen a napozóstégig. Telefonon és számítógépen is működik. Ehhez még faláb sem kell!", "seta", [SETA]],
     ["jatek", "Működik VR-szemüveggel?", "Igen, a virtuális séta Meta Quest szemüvegben is bejárható. Ott a legszebb az élmény, és még a falábam sem nyikorog közben!", "vr", [SETA]],
@@ -83,12 +96,14 @@
     e.preventDefault(); const inp = $("zkIn"), v = inp.value.trim(); if (!v) { inp.focus(); return; } inp.value = ""; if (innerWidth <= 700) inp.blur(); 
     const r = AGY.elemez(v), mond = (t, act, o) => { endScene(); cur = -1; mark(); say(t, Object.assign({ you: v, act: act || [] }, o)); bubView(); }, gomb = (k) => [QA[IDX[k]][1], IDX[k]];
     if (r.tipus === "ures") { inp.focus(); return; }
+    if (r.id === "olto") return mond("Porral oltó és elsősegélycsomag minden apartmanban van, a konyhaszekrény tetején. Tűz esetén azonnal hívja a 105-öt vagy a 112-t!", [["105 – tűzoltóság", "tel:105"], ["112 – segélyhívó", "tel:112"]]);
     if (r.tipus === "valasz") { if (r.id in IDX) answer(IDX[r.id], v, r.meg); else mond(TELV, [TEL]); return; }
     if (r.tipus === "segitseg") return mond(r.szoveg, r.tel, { sos: true });
     if (r.tipus === "kerdes") {
-      if (r.lehet) return mond("Melyikre gondolt pontosan?", r.lehet.filter((k) => k in IDX).map(gomb).concat(r.lehet.includes("telefon") ? [TEL] : []));
+      if (r.lehet) return mond(r.bizonytalan ? "Nem vagyok benne biztos, hogy jól értettem. Erre gondolt?" : "Melyikre gondolt pontosan?", r.lehet.filter((k) => k in IDX).map(gomb).concat(r.bizonytalan || r.lehet.includes("telefon") ? [TEL] : []));
       cat = r.tema; paint(); return mond(r.tema === "baba" ? "A legkisebb matrózokat is nagy szeretettel várjuk! Miben segíthetek?" : "Erről többet is tudok. Pontosan mi érdekli?", QA.map((q, i) => [q, i]).filter((x) => x[0][0] === r.tema).slice(0, 5).map((x) => [x[0][1], x[1]]));
     }
+    if (r.tipus === "hiba") return mond("Ebben a szállásadó tud azonnal segíteni. Kérem, hívja most telefonon!", [TEL]);
     if (r.tipus === "lemondas") return mond("A foglalás lemondásáról és módosításáról kérem, hívja közvetlenül a szállásadót. Ezt ő tudja Önnek pontosan elmondani.", [TEL]);
     if (r.tipus === "koszon") return mond(HELLO[1]);
     if (r.tipus === "hala") return mond("Szívesen! Jó szelet kívánok, és várjuk Önt Zamárdiban!");
