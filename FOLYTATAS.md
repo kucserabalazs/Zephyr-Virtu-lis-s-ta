@@ -1898,3 +1898,11 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 3. **„Minden kérést a szállásadó hagy jóvá” felirat: TÖRÖLHETŐ.** Hely: `weboldal/foglalas/zephyr-foglalo.js` 857. sor (a lista utolsó pontja) és a `weboldal/nyelv/*.json` azonos kulcsa. Ténylegesen törölni, nem elrejteni. Utána `foglalo_verzio.py`.
 4. **A helyes K&H SZÉP-azonosító: 240004818** (a régi 84059114 hibás). Cserélendő: `weboldal/admin/index.html` 1031. sor, `weboldal/virtualis-seta/api/index.php`, `forras/virtualis-seta-forras.html`, `dokumentacio/allapot.md`. Az éles adminban elmentett beállítást is meg kell nézni, mert a mentett érték felülírhatja az alapértéket.
 - A 3. és 4. pontot a fizetés ablak (`szep-gombok`) nem kezdte el: Balázs szavára vár, hogy összefésülés közben ne változzon az ág.
+
+## 2026-12-17 18:25 – ÖSSZEFÉSÜLÉS KÉSZ (itt folytasd; ez a közös alap)
+- **`vendegkezeles` = `osszefesult-2026-12-17` = ef767c7**: kapitány + fizetőfelület (szep-gombok 57542c4) egyben. Közös előnézet: WehAkHNWGr8toMUp1vQyPJ, 1797528252-015c. Mac: Osszefesult_mentes_2026-12-17.zip. ÉLESRE SEMMI NEM KERÜLT.
+- **Minden ablak ezután a `vendegkezeles` friss állapotából dolgozzon** (a `szep-gombok` és az `elin-fizetes-2026-12-17` ág LEZÁRVA, a régi feltöltőcsomagok elavultak).
+- Átvezetve Balázs döntései: „Minden kérést a szállásadó hagy jóvá” törölve (kód + 24 nyelv); K&H SZÉP-azonosító 240004818 (admin, index.php, forrás, dokumentáció). Az éles adminban elmentett K&H-értéket külön át kell írni.
+- Próbák: kapitány 0 hamis; próbafoglalás a fizetős ablak jóváhagyott képeihez mérve csak a törölt sorban tér el (új mintaképek mentve, a próbaprogram javítva); fizetőfelület 24 nyelv × 4 méret 0 hiba; órák 14 szélességen egyformák; a kapitány nem takarja a foglalót. A PHP csak szintaktikailag ellenőrizve.
+- Előnézet építése: `elonezet.py` (beágyazza a fizetési képeket is, és a séta lapját is elkészíti) → `elonezet_kaloz.py` → nyelv/hu,en,de másolása.
+- Nyitott: Barion-kulcs az adminba (Balázs) + próbafizetés, UTÁNA a kapitány fizetési válaszába beírni az online bankkártyát; elsősegély-szövegek orvosi átnézése; „mehet” → új feltöltőcsomag az összefésült változatból, előtte az élő fájlok összevetése b4f490b-vel és visszaállító csomag.
