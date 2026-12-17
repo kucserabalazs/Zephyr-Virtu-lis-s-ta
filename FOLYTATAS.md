@@ -1809,3 +1809,10 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 - 16:55: e-bike töltés JELENLEG INGYENES (24 nyelven átvezetve); később Balázs fizetős töltőt alakít ki → akkor átírni (tudas.js ebike, szoveg.json).
 - 17:30: Kapitány – „hol tudok … venni” kérdések (agy.js VETEL), új próbák: proba-keret.js (556/563), proba-keret-en-de.js (426/426), 21 nyelv: 298/299. Új válaszok: kompjegy + 2026-os árak, kompido, horgaszjegy, kiszallitas, etterem (Paprika Csárda, Patkó Büfé, Chef Beach, T-Beach, kikötői büfésor), piac (Patkó Büfé udvara). Javítva: angol „ticket” kullancsnak látszott; túladagolás-mondatok. A 2026-os kompárakat és nyitvatartásokat 2027 tavaszán frissíteni kell.
 - 17:25: Chef Beach = Táncsics 27., a parton, a Táncsics strandon (köznapi nevén T-Beach), a Gáspár András u. sarkánál (Balázs) → egy sorba összevonva, 24 nyelven.
+
+## 2026-12-17 17:45 – HÁROM ABLAK ÖSSZEFÉSÜLÉSE (itt folytasd)
+- Balázs három ablakban dolgozik a weboldalon; a munkákat egy változatba kell fésülni. Élesre csak előnézet + „mehet” után.
+- 1) Kapitány (ez az ablak): `vendegkezeles` ág, f489642 – MENTVE; visszaállási pont: `mentes-kapitany-2026-12-17-1745`.
+- 2) Fizetés / SZÉP-gombok („Számláz.hu szolgáltatás kérés” beszélgetés): `szep-gombok` ág, 5d087ec (17:03) – mentve. Próba-összefésülés az 1)-gyel: ütközés nélkül összeáll.
+- 3) 3D kalózfigura („Kalóz-kapitány segéd: Blender telepítés”): a Mac-en, `kaloz-mesterlap/ujalap/` Ver 1.4 – még nincs kész, a weboldalba még nem kerül be.
+- Összefésülés menete: szep-gombok → vendegkezeles; utána `beepit.py`, minden kapitány-próba, `probafoglalas.py`, fizetőfelület 24 nyelven, új közös előnézet. Figyelem: a 2) előnézete külön lapon van (5DvK6xqrVAsv6y7bnk3jvH), a közös: WehAkHNWGr8toMUp1vQyPJ (512 fájlos korlát!).
