@@ -18,11 +18,14 @@ for ny in NEV:
         if x['id']=='laz': x['k']=[k for k in x['k'] if not re.match(HO,k,re.I)]
     if ny=='ja': P['T']['csapviz']['k']=[k for k in P['T']['csapviz']['k'] if k!='蛇口']
     pk=[i for i,x in enumerate(F['S']) if x['cel']=='parkolo'];P['S'][pk[0]]=uj(P['S'][pk[0]],'park')
+    P['V'].sort(key=lambda x:x['id']!='gyogyszer')   # túladagolás előre: ne legyen alkoholmérgezés
     P['Su'].sort(key=lambda x:x['id']!='csipes')   # csipes előre: a méhcsípés ne legyen harapás
     for k,t in json.load(open('/home/claude/ford/szoveg.json')).get(ny,{}).items():
         if k[:3]=='qa:': P['QA'][k[3:]][1]=t
-        else: P['T'][k]['t']=t   # később változott válaszok
-    P['olto']=X.get('olto',[]); P['biztos']={k[4:]:l for k,l in X.items() if k.startswith('cel:')}; P['biztosT']={k[2:]:l for k,l in X.items() if k in('t:klimahiba','t:parkdij','t:kave','t:torolkozo')}
+        elif k[:6]=='kulcs:': P['T'].setdefault(k[6:],{'t':''})['k']=list(t)
+        else: P['T'].setdefault(k,{'k':[]})['t']=t   # később változott válaszok
+    P['olto']=X.get('olto',[]); P['biztos']={k[4:]:l for k,l in X.items() if k.startswith('cel:')}; P['biztosT']={k[2:]:l for k,l in X.items() if k in('t:klimahiba','t:parkdij','t:kave','t:torolkozo')}  # S_BIZT
+    for k in ('kompido','horgaszjegy','kiszallitas'): P['biztosT'][k]=P['T'][k]['k']
     for k,l in X.items():
         if k.startswith('cel:'):
             i=[i for i,x in enumerate(F['S']) if x['cel']==k[4:]][0];P['S'][i]=uj(P['S'][i],k)

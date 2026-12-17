@@ -2,106 +2,711 @@
 "ar": {
 "torolkozo": "نوفّر منشفة لكل ضيف، وهي للاستعمال داخل المنزل فقط. يُرجى إحضار منشفتكم الخاصة للشاطئ.",
 "ebike": "لا توجد دراجات كهربائية بين الدراجات المجانية المتوفرة في المنزل. يمكنكم حالياً شحن دراجتكم الكهربائية الخاصة مجاناً. نرجو الاتفاق مع المضيف عبر الهاتف.",
-"qa:koltseg": "فقط ضريبة السياحة: 600 فورنت للشخص الواحد في الليلة لمن تجاوز 18 عامًا. يعرضها نموذج الحجز في سطر منفصل، وهي مشمولة في المبلغ الإجمالي. استخدام الدراجات ولوحات SUP والشواية ومنصة التشمس مجاني، وهذا كنز قراصنة حقيقي!"
+"qa:koltseg": "فقط ضريبة السياحة: 600 فورنت للشخص الواحد في الليلة لمن تجاوز 18 عامًا. يعرضها نموذج الحجز في سطر منفصل، وهي مشمولة في المبلغ الإجمالي. استخدام الدراجات ولوحات SUP والشواية ومنصة التشمس مجاني، وهذا كنز قراصنة حقيقي!",
+"horgaszjegy": "للصيد في بحيرة Balaton تحتاجون إلى رخصة صيد حكومية سارية ورخصة منطقة Balaton. يمكنكم الشراء عبر الإنترنت من موقع horgaszjegy.hu. الرخصة السياحية الحكومية لمدة 90 يوماً تُباع هناك فقط، ببطاقة مصرفية وبعد اختبار معلومات قصير عبر الإنترنت. أما رخصة المنطقة فيمكن شراؤها شخصياً أيضاً، وتعرض خريطة adatbazis.balatonihal.hu نقاط البيع.",
+"kulcs:horgaszjegy": [
+"رخصة صيد",
+"رخصة الصيد",
+"تصريح صيد",
+"تصريح الصيد",
+"ترخيص صيد"
+],
+"nyelvek": "يمكنكم طرح الأسئلة هنا بـ 24 لغة، والموقع متاح أيضاً بـ 24 لغة. الأسهل أن تكتبوا إلى المضيف بالبريد الإلكتروني، حتى بلغتكم.",
+"qa:kompjegy": "تذاكر العبّارة تُباع في شباك مينائي Szántódrév وTihanyrév نقداً (فورنت أو يورو) أو ببطاقة مصرفية أو ببطاقة SZÉP. تذاكر المشاة والدراجات متاحة أيضاً عبر الإنترنت على موقع BAHART. أسعار عام 2026: البالغ 1000 فورنت، من 14 إلى 25 سنة 500، دون 14 سنة مجاناً، الدراجة 400، السيارة 3000–3100 فورنت. يُرجى التحقق من السعر الحالي قبل الانطلاق.",
+"kompido": "تنطلق العبّارة من Szántódrév يومياً ابتداءً من الساعة 7:00، وفي الموسم كل نصف ساعة. يتغير موعد آخر رحلة حسب الفصل، وكان 20:00 في مايو 2026. الجدول الحالي على موقع BAHART.",
+"kulcs:kompido": [
+"متى العبارة",
+"موعد العبارة",
+"مواعيد العبارة",
+"جدول العبارة"
+],
+"qa:etterem": "أنصحكم بهذه الأماكن:\n• Paprika Csárda, Honvéd utca 1: مفتوح طوال السنة، يومياً 11:00–22:00، ويوصل الطلبات\n• Patkó Büfé, Táncsics Mihály utca 7: مطعم وجبات بالاتوني من منتجات محلية\n• Chef Beach, Táncsics Mihály utca 27: مطعم وبار على الشاطئ المجاني، في الموسم 11:00–22:00\n• T-Beach: شاطئ في نهاية شارع Táncsics\n• صف أكشاك الطعام عند ميناء Zamárdi\nيُرجى التحقق من ساعات العمل قبل الانطلاق. لا تجادلوا بحّاراً جائعاً!",
+"qa:piac": "يُقام سوق المزارعين في فناء Patkó Büfé، في Táncsics Mihály utca 7: من الربيع حتى نهاية سبتمبر، أيام الأحد من 8:00 إلى 12:00. يبيع فيه منتجون محليون. يُرجى التأكد قبل الذهاب من أنه مفتوح ذلك اليوم.",
+"kiszallitas": "نعم، يوصل مطعم Paprika Csárda الطلبات طوال السنة، يومياً ابتداءً من 11:00. يمكن الطلب هاتفياً أو عبر الإنترنت. بحسب موقعهم تبلغ كلفة التوصيل داخل Zamárdi 500 فورنت. عنواننا: Zamárdi, Gáspár András utca 58.",
+"kulcs:kiszallitas": [
+"توصيل طعام",
+"توصيل الطعام",
+"توصيل الى",
+"طلب بيتزا",
+"طلب طعام"
+],
+"fesztival": "تُقام في Zamárdi مهرجانات موسيقية كبيرة في الصيف، منها Balaton Sound وSTRAND Fesztivál. نرجو التحقق من المواعيد الدقيقة على موقعيهما الرسميين، وتجدون الفعاليات القريبة في دليل الفعاليات. تُباع التذاكر على المواقع الرسمية للمهرجانات."
 },
 "bn": {
 "torolkozo": "প্রত্যেক অতিথির জন্য তোয়ালে দেওয়া হয়, তবে তা শুধু বাড়ির ভেতরে ব্যবহারের জন্য। সৈকতের জন্য অনুগ্রহ করে নিজের তোয়ালে আনুন।",
 "ebike": "বাড়িতে দেওয়া বিনামূল্যের সাইকেলগুলোর মধ্যে বৈদ্যুতিক সাইকেল নেই। আপনার নিজের ই-বাইক এখন বিনামূল্যে চার্জ করা যায়। দয়া করে ফোনে বাড়ির মালিকের সঙ্গে ঠিক করে নিন।",
-"qa:koltseg": "শুধু পর্যটন কর: ১৮ বছরের বেশি বয়সীদের জন্য জনপ্রতি প্রতি রাতে 600 ফরিন্ট। বুকিং ফর্মে এটি আলাদা লাইনে দেখানো হয়, আর মোট অঙ্কে ধরাই আছে। সাইকেল, SUP, গ্রিল আর রোদ পোহানোর জেটি ব্যবহার বিনামূল্যে, একেবারে জলদস্যুর গুপ্তধন!"
+"qa:koltseg": "শুধু পর্যটন কর: ১৮ বছরের বেশি বয়সীদের জন্য জনপ্রতি প্রতি রাতে 600 ফরিন্ট। বুকিং ফর্মে এটি আলাদা লাইনে দেখানো হয়, আর মোট অঙ্কে ধরাই আছে। সাইকেল, SUP, গ্রিল আর রোদ পোহানোর জেটি ব্যবহার বিনামূল্যে, একেবারে জলদস্যুর গুপ্তধন!",
+"horgaszjegy": "Balaton-এ মাছ ধরতে বৈধ সরকারি টিকিট ও Balaton এলাকার টিকিট লাগে। ইন্টারনেটে horgaszjegy.hu সাইটে কিনতে পারবেন। 90 দিনের পর্যটক সরকারি টিকিট শুধু সেখানেই পাওয়া যায়, ছোট একটি অনলাইন জ্ঞান-পরীক্ষার পর, ব্যাংক কার্ডে। এলাকার টিকিট সরাসরি দোকান থেকেও কেনা যায়; বিক্রয়কেন্দ্রগুলো adatbazis.balatonihal.hu মানচিত্রে আছে।",
+"kulcs:horgaszjegy": [
+"মাছ ধরার লাইসেন্স",
+"মাছ ধরার টিকিট",
+"মাছ ধরার অনুমতি",
+"মাছ টিকিট",
+"মাছ লাইসেন্স"
+],
+"nyelvek": "এখানে 24টি ভাষায় প্রশ্ন করা যায়, ওয়েবসাইটও 24টি ভাষায় পড়া যায়। বাড়ির মালিককে ইমেইলে লেখাই সবচেয়ে সহজ, নিজের ভাষাতেও লিখতে পারেন।",
+"qa:kompjegy": "ফেরির টিকিট Szántódrév ও Tihanyrév ঘাটের কাউন্টারে নগদে (ফরিন্ট বা ইউরো), ব্যাংক কার্ডে বা SZÉP কার্ডে কেনা যায়। পথচারী ও সাইকেলের টিকিট BAHART-এর ওয়েবসাইটেও পাওয়া যায়। 2026 সালের দাম: প্রাপ্তবয়স্ক 1000 ফরিন্ট, 14–25 বছর 500, 14 বছরের নিচে বিনামূল্যে, সাইকেল 400, গাড়ি 3000–3100 ফরিন্ট। যাওয়ার আগে বর্তমান দাম দেখে নিন।",
+"kompido": "ফেরি প্রতিদিন সকাল 7:00 থেকে Szántódrév থেকে ছাড়ে, মৌসুমে আধ ঘণ্টা পরপর। শেষ ফেরির সময় ঋতু অনুযায়ী বদলায়, 2026 সালের মে মাসে ছিল 20:00। বর্তমান সময়সূচি BAHART-এর ওয়েবসাইটে আছে।",
+"kulcs:kompido": [
+"ফেরি কখন",
+"ফেরি সময়",
+"ফেরির সময়সূচি"
+],
+"qa:etterem": "এই জায়গাগুলো সুপারিশ করি:\n• Paprika Csárda, Honvéd utca 1: সারা বছর খোলা, প্রতিদিন 11:00–22:00, খাবার পৌঁছেও দেয়\n• Patkó Büfé, Táncsics Mihály utca 7: স্থানীয় উপকরণে তৈরি Balaton-ধাঁচের খাবারের দোকান\n• Chef Beach, Táncsics Mihály utca 27: মুক্ত সৈকতে রেস্তোরাঁ ও বার, মৌসুমে 11:00–22:00\n• T-Beach: Táncsics রাস্তার শেষে সৈকত\n• Zamárdi বন্দরের পাশে খাবারের দোকানের সারি\nযাওয়ার আগে খোলার সময় দেখে নিন। ক্ষুধার্ত নাবিকের সঙ্গে তর্ক করতে নেই!",
+"qa:piac": "কৃষকের বাজার বসে Patkó Büfé-র উঠানে, Táncsics Mihály utca 7: বসন্ত থেকে সেপ্টেম্বরের শেষ পর্যন্ত, রবিবার 8:00–12:00। স্থানীয় উৎপাদকেরা বিক্রি করেন। যাওয়ার আগে দেখে নিন সেদিন খোলা কি না।",
+"kiszallitas": "হ্যাঁ, Paprika Csárda সারা বছর খাবার পৌঁছে দেয়, প্রতিদিন 11:00 থেকে। ফোনে বা ইন্টারনেটে অর্ডার করা যায়। তাদের ওয়েবসাইট অনুযায়ী Zamárdi-তে ডেলিভারি 500 ফরিন্ট। আমাদের ঠিকানা: Zamárdi, Gáspár András utca 58.",
+"kulcs:kiszallitas": [
+"খাবার ডেলিভারি",
+"হোম ডেলিভারি",
+"পিৎজা অর্ডার",
+"খাবার অর্ডার"
+],
+"fesztival": "গ্রীষ্মে Zamárdi-তে বড় সংগীত উৎসব হয়, Balaton Sound ও STRAND Fesztivál সহ। সঠিক তারিখ সবসময় তাদের অফিসিয়াল সাইটে দেখে নিন। কাছাকাছি অনুষ্ঠানগুলো Programajánló-তে পাবেন। টিকিট উৎসবগুলোর অফিসিয়াল ওয়েবসাইটে পাওয়া যায়।"
 },
 "cs": {
 "torolkozo": "Ručník připravujeme pro každou osobu, je však určen jen k použití v domě. Na pláž si prosím přivezte vlastní.",
 "ebike": "Mezi bezplatnými koly v domě elektrokolo není. Vlastní elektrokolo si nyní můžete nabít zdarma. Domluvte se prosím telefonicky s ubytovatelem.",
-"qa:koltseg": "Pouze pobytová taxa: 600 forintů za osobu starší 18 let a noc. Rezervační formulář ji ukazuje na zvláštním řádku a v celkové částce už je zahrnuta. Kola, SUPy, gril i molo na slunění jsou zdarma, to je opravdový pirátský poklad!"
+"qa:koltseg": "Pouze pobytová taxa: 600 forintů za osobu starší 18 let a noc. Rezervační formulář ji ukazuje na zvláštním řádku a v celkové částce už je zahrnuta. Kola, SUPy, gril i molo na slunění jsou zdarma, to je opravdový pirátský poklad!",
+"horgaszjegy": "K rybaření na Balatonu potřebujete platný státní rybářský lístek a územní povolenku pro Balaton. Koupit je můžete na internetu na stránce horgaszjegy.hu. Devadesátidenní turistický státní lístek se prodává jen tam, platební kartou a po krátkém online testu znalostí. Územní povolenku koupíte i osobně, prodejní místa ukazuje mapa adatbazis.balatonihal.hu.",
+"kulcs:horgaszjegy": [
+"rybarsky listek",
+"rybarske povoleni",
+"rybarskou povolenku",
+"rybarska povolenka",
+"povolenka ryby",
+"povolenku ryby"
+],
+"nyelvek": "Ptát se mě můžete ve 24 jazycích a také web je k dispozici ve 24 jazycích. Ubytovateli je nejjednodušší napsat e-mail, klidně ve svém jazyce.",
+"qa:kompjegy": "Lístky na trajekt koupíte v pokladně přístavů Szántódrév a Tihanyrév, hotově (forinty nebo eura), platební kartou nebo kartou SZÉP. Lístky pro pěší a kola jsou také na internetu, na stránkách BAHART. Ceny v roce 2026: dospělý 1000 forintů, 14–25 let 500, do 14 let zdarma, kolo 400, auto 3000–3100 forintů. Aktuální cenu si prosím před cestou ověřte.",
+"kompido": "Trajekt vyplouvá ze Szántódrévu denně od 7:00, v sezóně každou půlhodinu. Čas posledního spoje se mění podle ročního období, v květnu 2026 to bylo 20:00. Aktuální jízdní řád najdete na stránkách BAHART.",
+"kulcs:kompido": [
+"kdy trajekt",
+"trajekt jezdi",
+"trajekt jizdni rad",
+"posledni trajekt",
+"prvni trajekt"
+],
+"qa:etterem": "Doporučuji tato místa:\n• Paprika Csárda, Honvéd utca 1: otevřeno celý rok, denně 11:00–22:00, i rozvoz\n• Patkó Büfé, Táncsics Mihály utca 7: balatonské občerstvení z místních surovin\n• Chef Beach, Táncsics Mihály utca 27: restaurace a bar na volné pláži, v sezóně 11:00–22:00\n• T-Beach: pláž na konci ulice Táncsics\n• Řada stánků s občerstvením u přístavu Zamárdi\nPřed cestou si prosím ověřte otevírací dobu. S hladovým námořníkem není dobré se hádat!",
+"qa:piac": "Farmářský trh je na dvoře Patkó Büfé, Táncsics Mihály utca 7: od jara do konce září, v neděli od 8:00 do 12:00. Prodávají zde místní pěstitelé. Před cestou si prosím ověřte, zda má ten den otevřeno.",
+"kiszallitas": "Ano, Paprika Csárda rozváží jídlo celý rok, denně od 11:00. Objednat můžete telefonicky nebo na internetu. Rozvoz v Zamárdi stojí podle jejich stránek 500 forintů. Naše adresa: Zamárdi, Gáspár András utca 58.",
+"kulcs:kiszallitas": [
+"rozvoz jidla",
+"rozvoz jidlo",
+"rozvazi jidlo",
+"objednat pizzu",
+"objednat jidlo",
+"dovoz jidla"
+],
+"fesztival": "V Zamárdi se v létě konají velké hudební festivaly, je tu Balaton Sound i STRAND Fesztivál. Přesná data si vždy ověřte na jejich oficiálních stránkách, blízké akce najdete v Programajánlóm. Vstupenky se prodávají na oficiálních stránkách festivalů."
 },
 "es": {
 "torolkozo": "Preparamos una toalla por persona, pero solo para usarla en la casa. Para la playa, traiga la suya, por favor.",
 "ebike": "Entre las bicicletas gratuitas de la casa no hay bicicletas eléctricas. Actualmente puede cargar su propia bicicleta eléctrica de forma gratuita. Por favor, acuérdelo por teléfono con el anfitrión.",
-"qa:koltseg": "Solo el impuesto turístico: 600 forintos por persona y noche a partir de los 18 años. El formulario de reserva lo muestra en una línea aparte y ya está incluido en el total. El uso de las bicicletas, las tablas de SUP, la barbacoa y el embarcadero para tomar el sol es gratuito, ¡un auténtico tesoro pirata!"
+"qa:koltseg": "Solo el impuesto turístico: 600 forintos por persona y noche a partir de los 18 años. El formulario de reserva lo muestra en una línea aparte y ya está incluido en el total. El uso de las bicicletas, las tablas de SUP, la barbacoa y el embarcadero para tomar el sol es gratuito, ¡un auténtico tesoro pirata!",
+"horgaszjegy": "Para pescar en el Balatón necesita una licencia estatal válida y un permiso de zona del Balatón. Puede comprarlos por internet en horgaszjegy.hu. La licencia estatal turística de 90 días solo se vende allí, con tarjeta bancaria y tras una breve prueba de conocimientos en línea. El permiso de zona también se vende en persona: el mapa adatbazis.balatonihal.hu muestra los puntos de venta.",
+"kulcs:horgaszjegy": [
+"licencia pesca",
+"licencia pescar",
+"permiso pesca",
+"permiso pescar",
+"carnet pesca"
+],
+"nyelvek": "Aquí puede preguntar en 24 idiomas, y el sitio web también está disponible en 24 idiomas. Al anfitrión lo más sencillo es escribirle por correo electrónico, incluso en su propio idioma.",
+"qa:kompjegy": "Los billetes del ferri se compran en la taquilla de los puertos de Szántódrév y Tihanyrév, en efectivo (forintos o euros), con tarjeta bancaria o con tarjeta SZÉP. Los de peatón y bicicleta también se venden por internet, en la web de BAHART. Precios de 2026: adulto 1000 forintos, de 14 a 25 años 500, menores de 14 gratis, bicicleta 400, coche 3000–3100 forintos. Compruebe el precio actual antes de salir.",
+"kompido": "El ferri sale de Szántódrév todos los días a partir de las 7:00, en temporada cada media hora. La última salida cambia según la estación: en mayo de 2026 era a las 20:00. El horario actual está en la web de BAHART.",
+"kulcs:kompido": [
+"cuando ferry",
+"cuando ferri",
+"hora ferry",
+"hora ferri",
+"horario ferry",
+"horario ferri",
+"ultimo ferry",
+"ultimo ferri"
+],
+"qa:etterem": "Le recomiendo estos sitios:\n• Paprika Csárda, Honvéd utca 1: abierto todo el año, a diario 11:00–22:00, también a domicilio\n• Patkó Büfé, Táncsics Mihály utca 7: chiringuito típico del Balatón con productos locales\n• Chef Beach, Táncsics Mihály utca 27: restaurante y bar en la playa gratuita, en temporada 11:00–22:00\n• T-Beach: playa al final de la calle Táncsics\n• Fila de puestos de comida junto al puerto de Zamárdi\nCompruebe el horario antes de salir. ¡Con un marinero hambriento no se discute!",
+"qa:piac": "Hay un mercado de productores en el patio de Patkó Büfé, Táncsics Mihály utca 7: de primavera a finales de septiembre, los domingos de 8:00 a 12:00. Venden productores locales. Antes de ir, compruebe que ese día esté abierto.",
+"kiszallitas": "Sí, Paprika Csárda reparte a domicilio todo el año, a diario desde las 11:00. Puede pedir por teléfono o por internet. Según su web, el envío dentro de Zamárdi cuesta 500 forintos. Nuestra dirección: Zamárdi, Gáspár András utca 58.",
+"kulcs:kiszallitas": [
+"comida domicilio",
+"entrega domicilio",
+"pedir pizza",
+"pedir comida",
+"reparto comida"
+],
+"fesztival": "En verano se celebran grandes festivales de música en Zamárdi; el Balaton Sound y el STRAND Fesztivál son dos de ellos. Consulte siempre las fechas exactas en su página oficial; los eventos cercanos los encontrará en la Guía de eventos. Las entradas se venden en las webs oficiales de los festivales."
 },
 "fr": {
 "torolkozo": "Nous fournissons une serviette par personne, à utiliser uniquement dans la maison. Pour la plage, merci d'apporter la vôtre.",
 "ebike": "Parmi les vélos gratuits de la maison, il n'y a pas de vélo électrique. Vous pouvez actuellement recharger gratuitement votre propre vélo électrique. Veuillez vous arranger par téléphone avec l'hôte.",
-"qa:koltseg": "Seulement la taxe de séjour : 600 forints par personne et par nuit pour les plus de 18 ans. Le formulaire de réservation l'indique sur une ligne séparée, et elle est déjà comprise dans le total. Les vélos, les SUP, le barbecue et le ponton de bronzage sont gratuits, un vrai trésor de pirates !"
+"qa:koltseg": "Seulement la taxe de séjour : 600 forints par personne et par nuit pour les plus de 18 ans. Le formulaire de réservation l'indique sur une ligne séparée, et elle est déjà comprise dans le total. Les vélos, les SUP, le barbecue et le ponton de bronzage sont gratuits, un vrai trésor de pirates !",
+"horgaszjegy": "Pour pêcher dans le Balaton, il faut un permis d'État valide et un permis de zone du Balaton. Vous pouvez les acheter sur internet, sur horgaszjegy.hu. Le permis d'État touristique de 90 jours n'est vendu que là, par carte bancaire et après un court test de connaissances en ligne. Le permis de zone s'achète aussi sur place : la carte adatbazis.balatonihal.hu indique les points de vente.",
+"kulcs:horgaszjegy": [
+"permis peche",
+"permis pecher",
+"licence peche",
+"carte peche"
+],
+"nyelvek": "Vous pouvez me poser vos questions en 24 langues, et le site est lui aussi disponible en 24 langues. Le plus simple est d'écrire à l'hôte par e-mail, même dans votre langue.",
+"qa:kompjegy": "Les billets du bac s'achètent au guichet des ports de Szántódrév et de Tihanyrév, en espèces (forints ou euros), par carte bancaire ou par carte SZÉP. Les billets piéton et vélo se vendent aussi sur internet, sur le site de BAHART. Tarifs 2026 : adulte 1000 forints, 14–25 ans 500, moins de 14 ans gratuit, vélo 400, voiture 3000–3100 forints. Merci de vérifier le tarif actuel avant de partir.",
+"kompido": "Le bac part de Szántódrév tous les jours à partir de 7 h 00, toutes les demi-heures en saison. L'heure du dernier départ change selon la saison : en mai 2026, c'était 20 h 00. L'horaire actuel se trouve sur le site de BAHART.",
+"kulcs:kompido": [
+"quand ferry",
+"heure ferry",
+"horaire ferry",
+"horaires ferry",
+"horaire bac",
+"horaires bac",
+"dernier ferry",
+"dernier bac"
+],
+"qa:etterem": "Je vous recommande :\n• Paprika Csárda, Honvéd utca 1: ouvert toute l'année, tous les jours 11h00–22h00, livre aussi à domicile\n• Patkó Büfé, Táncsics Mihály utca 7: buvette typique du Balaton, produits locaux\n• Chef Beach, Táncsics Mihály utca 27: restaurant et bar sur la plage gratuite, en saison 11h00–22h00\n• T-Beach: plage au bout de la rue Táncsics\n• Rangée de buvettes près du port de Zamárdi\nMerci de vérifier les horaires avant de partir. On ne discute pas avec un matelot affamé !",
+"qa:piac": "Un marché de producteurs se tient dans la cour du Patkó Büfé, Táncsics Mihály utca 7 : du printemps à fin septembre, le dimanche de 8h00 à 12h00. Des producteurs locaux y vendent. Vérifiez avant de partir qu'il est bien ouvert ce jour-là.",
+"kiszallitas": "Oui, la Paprika Csárda livre toute l'année, tous les jours à partir de 11h00. Vous pouvez commander par téléphone ou sur internet. Selon leur site, la livraison à Zamárdi coûte 500 forints. Notre adresse : Zamárdi, Gáspár András utca 58.",
+"kulcs:kiszallitas": [
+"livraison repas",
+"livraison domicile",
+"livraison pizza",
+"commander pizza",
+"commander repas",
+"livre domicile"
+],
+"fesztival": "En été, Zamárdi accueille de grands festivals de musique, dont le Balaton Sound et le STRAND Fesztivál. Vérifiez toujours les dates exactes sur leur site officiel ; vous trouverez les événements proches dans le Programajánló. Les billets se vendent sur les sites officiels des festivals."
 },
 "hi": {
 "torolkozo": "हर मेहमान के लिए तौलिया रखा जाता है, पर वह केवल घर के अंदर इस्तेमाल के लिए है। समुद्र-तट के लिए कृपया अपना तौलिया लाएँ।",
 "ebike": "घर में मुफ़्त मिलने वाली साइकिलों में इलेक्ट्रिक साइकिल नहीं है। आप अपनी ई-बाइक फ़िलहाल मुफ़्त चार्ज कर सकते हैं। कृपया फ़ोन पर मकान-मालिक से तय कर लें।",
-"qa:koltseg": "सिर्फ़ पर्यटन कर है: 18 वर्ष से ऊपर के हर व्यक्ति के लिए प्रति रात 600 फ़ोरिंट। बुकिंग फ़ॉर्म इसे अलग पंक्ति में दिखाता है और यह कुल रकम में पहले से शामिल होता है। साइकिलें, SUP, ग्रिल और धूप सेंकने का घाट मुफ़्त हैं, सच्चा समुद्री डाकुओं का ख़ज़ाना!"
+"qa:koltseg": "सिर्फ़ पर्यटन कर है: 18 वर्ष से ऊपर के हर व्यक्ति के लिए प्रति रात 600 फ़ोरिंट। बुकिंग फ़ॉर्म इसे अलग पंक्ति में दिखाता है और यह कुल रकम में पहले से शामिल होता है। साइकिलें, SUP, ग्रिल और धूप सेंकने का घाट मुफ़्त हैं, सच्चा समुद्री डाकुओं का ख़ज़ाना!",
+"horgaszjegy": "Balaton में मछली पकड़ने के लिए वैध सरकारी टिकट और Balaton का क्षेत्रीय टिकट चाहिए। इन्हें इंटरनेट पर horgaszjegy.hu से ख़रीद सकते हैं। 90 दिन का पर्यटक सरकारी टिकट सिर्फ़ वहीं मिलता है, छोटी ऑनलाइन ज्ञान-परीक्षा के बाद, बैंक कार्ड से। क्षेत्रीय टिकट दुकान से भी मिल जाता है; बिक्री केंद्र adatbazis.balatonihal.hu के नक़्शे पर दिखते हैं।",
+"kulcs:horgaszjegy": [
+"मछली लाइसेंस",
+"मछली टिकट",
+"मछली परमिट",
+"फिशिंग लाइसेंस"
+],
+"nyelvek": "यहाँ आप 24 भाषाओं में सवाल पूछ सकते हैं, और वेबसाइट भी 24 भाषाओं में उपलब्ध है। मकान-मालिक को ईमेल लिखना सबसे आसान है, चाहे अपनी भाषा में ही।",
+"qa:kompjegy": "फ़ेरी के टिकट Szántódrév और Tihanyrév बंदरगाह के काउंटर पर नकद (फ़ोरिंट या यूरो), बैंक कार्ड या SZÉP कार्ड से मिलते हैं। पैदल यात्री और साइकिल के टिकट BAHART की वेबसाइट पर भी मिलते हैं। 2026 के दाम: वयस्क 1000 फ़ोरिंट, 14–25 वर्ष 500, 14 वर्ष से कम मुफ़्त, साइकिल 400, कार 3000–3100 फ़ोरिंट। निकलने से पहले मौजूदा दाम देख लें।",
+"kompido": "फ़ेरी Szántódrév से रोज़ सुबह 7:00 बजे से चलती है, सीज़न में हर आधे घंटे पर। आख़िरी फ़ेरी का समय मौसम के हिसाब से बदलता है, मई 2026 में यह 20:00 बजे था। मौजूदा समय-सारणी BAHART की वेबसाइट पर है।",
+"kulcs:kompido": [
+"फ़ेरी कब",
+"फेरी कब",
+"फेरी समय",
+"फ़ेरी समय"
+],
+"qa:etterem": "मैं ये जगहें सुझाता हूँ:\n• Paprika Csárda, Honvéd utca 1: पूरे साल खुला, रोज़ 11:00–22:00, घर पर भी पहुँचाते हैं\n• Patkó Büfé, Táncsics Mihály utca 7: स्थानीय सामग्री से बना Balaton शैली का खाना\n• Chef Beach, Táncsics Mihály utca 27: मुफ़्त समुद्र-तट पर रेस्तराँ और बार, सीज़न में 11:00–22:00\n• T-Beach: Táncsics सड़क के अंत में तट\n• Zamárdi बंदरगाह के पास खाने की दुकानों की क़तार\nजाने से पहले खुलने का समय देख लें। भूखे नाविक से बहस नहीं करते!",
+"qa:piac": "किसान बाज़ार Patkó Büfé के आँगन में लगता है, Táncsics Mihály utca 7: वसंत से सितंबर के अंत तक, रविवार को 8:00 से 12:00 बजे। स्थानीय उत्पादक बेचते हैं। जाने से पहले देख लें कि उस दिन खुला है या नहीं।",
+"kiszallitas": "जी हाँ, Paprika Csárda पूरे साल घर पर खाना पहुँचाता है, रोज़ 11:00 बजे से। फ़ोन या इंटरनेट से ऑर्डर कर सकते हैं। उनकी वेबसाइट के अनुसार Zamárdi में डिलीवरी 500 फ़ोरिंट है। हमारा पता: Zamárdi, Gáspár András utca 58.",
+"kulcs:kiszallitas": [
+"खाना डिलीवरी",
+"होम डिलीवरी",
+"पिज़्ज़ा ऑर्डर",
+"पिज्जा ऑर्डर",
+"खाना ऑर्डर"
+],
+"fesztival": "Zamárdi में गर्मियों में बड़े संगीत समारोह होते हैं, Balaton Sound और STRAND Fesztivál भी यहीं होते हैं। सही तारीख़ें कृपया हमेशा उनकी आधिकारिक साइट पर देखें। आस-पास के कार्यक्रम आपको कार्यक्रम-सूची (Programajánló) में मिलेंगे। टिकट उत्सवों की आधिकारिक वेबसाइट पर मिलते हैं।"
 },
 "hr": {
 "torolkozo": "Ručnik pripremamo za svaku osobu, ali samo za korištenje u kući. Za plažu molimo ponesite vlastiti.",
 "ebike": "Među besplatnim biciklima u kući nema električnih. Vlastiti električni bicikl trenutačno možete puniti besplatno. Molimo, dogovorite to telefonom s domaćinom.",
-"qa:koltseg": "Samo turistička pristojba: 600 forinti po osobi i noći za osobe starije od 18 godina. Obrazac za rezervaciju prikazuje je u zasebnom retku i već je uključena u ukupni iznos. Bicikli, SUP daske, roštilj i platforma za sunčanje besplatni su, pravo gusarsko blago!"
+"qa:koltseg": "Samo turistička pristojba: 600 forinti po osobi i noći za osobe starije od 18 godina. Obrazac za rezervaciju prikazuje je u zasebnom retku i već je uključena u ukupni iznos. Bicikli, SUP daske, roštilj i platforma za sunčanje besplatni su, pravo gusarsko blago!",
+"horgaszjegy": "Za pecanje na Balatonu trebate važeću državnu ribolovnu iskaznicu i područnu dozvolu za Balaton. Možete ih kupiti na internetu, na stranici horgaszjegy.hu. Devedesetodnevna turistička državna iskaznica prodaje se samo ondje, bankovnom karticom i nakon kratkog online testa znanja. Područnu dozvolu možete kupiti i osobno, a prodajna mjesta prikazuje karta adatbazis.balatonihal.hu.",
+"kulcs:horgaszjegy": [
+"dozvola pecanje",
+"dozvolu pecanje",
+"ribolovna dozvola",
+"ribolovnu dozvolu",
+"ribolovna iskaznica",
+"ribolovnu iskaznicu",
+"ribolovna karta"
+],
+"nyelvek": "Pitanja mi možete postaviti na 24 jezika, a i web-stranica je dostupna na 24 jezika. Domaćinu je najjednostavnije pisati e-poštom, i na svojem jeziku.",
+"qa:kompjegy": "Karte za trajekt kupuju se na blagajni u lukama Szántódrév i Tihanyrév, gotovinom (forinte ili euri), bankovnom karticom ili karticom SZÉP. Karte za pješake i bicikle prodaju se i na internetu, na stranici BAHART-a. Cijene u 2026.: odrasli 1000 forinti, od 14 do 25 godina 500, mlađi od 14 besplatno, bicikl 400, automobil 3000–3100 forinti. Prije polaska provjerite trenutačnu cijenu.",
+"kompido": "Trajekt iz Szántódréva polazi svaki dan od 7:00, u sezoni svakih pola sata. Vrijeme zadnje vožnje mijenja se prema godišnjem dobu, u svibnju 2026. bilo je 20:00. Trenutačni vozni red nalazi se na stranici BAHART-a.",
+"kulcs:kompido": [
+"kada trajekt",
+"trajekt vozi",
+"vozni red trajekt",
+"zadnji trajekt",
+"prvi trajekt"
+],
+"qa:etterem": "Preporučujem ova mjesta:\n• Paprika Csárda, Honvéd utca 1: otvoreno cijele godine, svaki dan 11:00–22:00, i dostava\n• Patkó Büfé, Táncsics Mihály utca 7: balatonski bife s domaćim namirnicama\n• Chef Beach, Táncsics Mihály utca 27: restoran i bar na slobodnoj plaži, u sezoni 11:00–22:00\n• T-Beach: plaža na kraju ulice Táncsics\n• Niz bifea kod luke Zamárdi\nPrije polaska provjerite radno vrijeme. S gladnim mornarom nije dobro raspravljati!",
+"qa:piac": "Tržnica domaćih proizvođača nalazi se u dvorištu Patkó Büfé, Táncsics Mihály utca 7: od proljeća do kraja rujna, nedjeljom od 8:00 do 12:00. Prodaju lokalni proizvođači. Prije polaska provjerite radi li taj dan.",
+"kiszallitas": "Da, Paprika Csárda dostavlja cijele godine, svaki dan od 11:00. Naručiti možete telefonom ili na internetu. Prema njihovoj stranici dostava u Zamárdiju stoji 500 forinti. Naša adresa: Zamárdi, Gáspár András utca 58.",
+"kulcs:kiszallitas": [
+"dostava hrane",
+"dostava pizze",
+"naruciti pizzu",
+"naruciti hranu"
+],
+"fesztival": "U Zamárdiju se ljeti održavaju veliki glazbeni festivali, ovdje su i Balaton Sound i STRAND Fesztivál. Točne datume uvijek provjerite na njihovoj službenoj stranici, a obližnje programe naći ćete u Vodiču kroz programe. Ulaznice se prodaju na službenim stranicama festivala."
 },
 "id": {
 "torolkozo": "Kami menyediakan handuk untuk setiap tamu, tetapi hanya untuk dipakai di dalam rumah. Untuk ke pantai, mohon bawa handuk sendiri.",
 "ebike": "Sepeda gratis yang disediakan di rumah ini tidak termasuk sepeda listrik. Saat ini sepeda listrik milik Anda sendiri bisa diisi dayanya secara gratis. Mohon dibicarakan dengan pemilik penginapan lewat telepon.",
-"qa:koltseg": "Hanya pajak pariwisata: 600 forint per orang per malam untuk tamu di atas 18 tahun. Pajak ini tertera di baris tersendiri pada formulir pemesanan dan sudah termasuk dalam jumlah total. Sepeda, SUP, panggangan, dan dermaga berjemur bisa dipakai gratis, benar-benar harta karun bajak laut!"
+"qa:koltseg": "Hanya pajak pariwisata: 600 forint per orang per malam untuk tamu di atas 18 tahun. Pajak ini tertera di baris tersendiri pada formulir pemesanan dan sudah termasuk dalam jumlah total. Sepeda, SUP, panggangan, dan dermaga berjemur bisa dipakai gratis, benar-benar harta karun bajak laut!",
+"horgaszjegy": "Untuk memancing di Danau Balaton, Anda perlu izin memancing negara yang berlaku dan izin wilayah Balaton. Keduanya bisa dibeli di internet, di horgaszjegy.hu. Izin negara untuk turis yang berlaku 90 hari hanya dijual di sana, dengan kartu bank dan setelah tes pengetahuan singkat secara online. Izin wilayah juga bisa dibeli langsung; tempat penjualannya ada di peta adatbazis.balatonihal.hu.",
+"kulcs:horgaszjegy": [
+"izin memancing",
+"izin mancing",
+"lisensi memancing",
+"lisensi mancing",
+"tiket memancing"
+],
+"nyelvek": "Anda bisa bertanya di sini dalam 24 bahasa, dan situs web ini juga tersedia dalam 24 bahasa. Paling mudah menulis email kepada pemilik penginapan, boleh juga dalam bahasa Anda sendiri.",
+"qa:kompjegy": "Tiket feri dijual di loket pelabuhan Szántódrév dan Tihanyrév, bisa dibayar tunai (forint atau euro), kartu bank, atau kartu SZÉP. Tiket pejalan kaki dan sepeda juga dijual di internet, di situs BAHART. Harga tahun 2026: dewasa 1000 forint, usia 14–25 tahun 500, di bawah 14 tahun gratis, sepeda 400, mobil 3000–3100 forint. Mohon periksa harga terbaru sebelum berangkat.",
+"kompido": "Feri berangkat dari Szántódrév setiap hari mulai pukul 7.00, pada musim liburan setiap setengah jam. Jam keberangkatan terakhir berubah menurut musim; pada Mei 2026 pukul 20.00. Jadwal terbaru ada di situs BAHART.",
+"kulcs:kompido": [
+"kapan feri",
+"jadwal feri",
+"jadwal ferry",
+"feri terakhir",
+"jam feri"
+],
+"qa:etterem": "Saya menyarankan tempat-tempat ini:\n• Paprika Csárda, Honvéd utca 1: buka sepanjang tahun, setiap hari 11.00–22.00, juga melayani pesan antar\n• Patkó Büfé, Táncsics Mihály utca 7: kedai khas Balaton dengan bahan lokal\n• Chef Beach, Táncsics Mihály utca 27: restoran dan bar di pantai gratis, saat musim liburan 11.00–22.00\n• T-Beach: pantai di ujung jalan Táncsics\n• Deretan kedai makanan di dekat pelabuhan Zamárdi\nMohon periksa jam buka sebelum berangkat. Jangan berdebat dengan pelaut yang lapar!",
+"qa:piac": "Pasar petani ada di halaman Patkó Büfé, Táncsics Mihály utca 7: dari musim semi sampai akhir September, setiap Minggu pukul 8.00–12.00. Penjualnya produsen lokal. Sebelum berangkat, mohon pastikan pasar buka hari itu.",
+"kiszallitas": "Ya, Paprika Csárda melayani pesan antar sepanjang tahun, setiap hari mulai pukul 11.00. Pesan lewat telepon atau internet. Menurut situs mereka, ongkos antar di Zamárdi 500 forint. Alamat kami: Zamárdi, Gáspár András utca 58.",
+"kulcs:kiszallitas": [
+"pesan antar",
+"antar makanan",
+"pesan pizza",
+"pesan makanan"
+],
+"fesztival": "Di Zamárdi pada musim panas diadakan festival musik besar, termasuk Balaton Sound dan STRAND Festival. Mohon cek tanggal pastinya di situs resmi mereka. Acara di dekat sini ada di Panduan Acara kami. Tiket dijual di situs resmi festival."
 },
 "it": {
 "torolkozo": "Prepariamo un asciugamano per persona, da usare solo in casa. Per la spiaggia porti il suo, per favore.",
 "ebike": "Tra le biciclette gratuite della casa non ci sono e-bike. Attualmente può ricaricare la Sua e-bike gratuitamente. La preghiamo di accordarsi per telefono con il padrone di casa.",
-"qa:koltseg": "Solo l'imposta di soggiorno: 600 fiorini a persona per notte, sopra i 18 anni. Il modulo di prenotazione la mostra in una riga separata ed è già compresa nel totale. L'uso delle biciclette, delle SUP, della griglia e del pontile prendisole è gratuito: un vero tesoro da pirati!"
+"qa:koltseg": "Solo l'imposta di soggiorno: 600 fiorini a persona per notte, sopra i 18 anni. Il modulo di prenotazione la mostra in una riga separata ed è già compresa nel totale. L'uso delle biciclette, delle SUP, della griglia e del pontile prendisole è gratuito: un vero tesoro da pirati!",
+"horgaszjegy": "Per pescare nel Balaton servono una licenza statale valida e un permesso di zona del Balaton. Può acquistarli su internet, sul sito horgaszjegy.hu. La licenza statale turistica di 90 giorni si vende solo lì, con carta bancaria e dopo un breve test di conoscenze online. Il permesso di zona si può comprare anche di persona: la mappa adatbazis.balatonihal.hu mostra i punti vendita.",
+"kulcs:horgaszjegy": [
+"licenza pesca",
+"licenza pescare",
+"permesso pesca",
+"permesso pescare",
+"tesserino pesca"
+],
+"nyelvek": "Qui può fare domande in 24 lingue, e anche il sito è disponibile in 24 lingue. Al padrone di casa è più semplice scrivere un'e-mail, anche nella Sua lingua.",
+"qa:kompjegy": "I biglietti del traghetto si comprano alla biglietteria dei porti di Szántódrév e Tihanyrév, in contanti (fiorini o euro), con carta bancaria o carta SZÉP. Quelli per pedoni e biciclette si vendono anche su internet, sul sito BAHART. Prezzi del 2026: adulti 1000 fiorini, 14–25 anni 500, sotto i 14 anni gratis, bicicletta 400, auto 3000–3100 fiorini. Prima di partire controlli il prezzo attuale.",
+"kompido": "Il traghetto parte da Szántódrév ogni giorno dalle 7:00, in stagione ogni mezz'ora. L'orario dell'ultima corsa cambia secondo la stagione: a maggio 2026 era alle 20:00. L'orario attuale è sul sito BAHART.",
+"kulcs:kompido": [
+"quando traghetto",
+"orario traghetto",
+"orari traghetto",
+"ora traghetto",
+"ultimo traghetto"
+],
+"qa:etterem": "Le consiglio questi posti:\n• Paprika Csárda, Honvéd utca 1: aperto tutto l'anno, ogni giorno 11:00–22:00, anche a domicilio\n• Patkó Büfé, Táncsics Mihály utca 7: chiosco tipico del Balaton con prodotti locali\n• Chef Beach, Táncsics Mihály utca 27: ristorante e bar sulla spiaggia libera, in stagione 11:00–22:00\n• T-Beach: spiaggia in fondo a via Táncsics\n• Fila di chioschi al porto di Zamárdi\nPrima di partire controlli gli orari. Con un marinaio affamato non si discute!",
+"qa:piac": "Il mercato contadino è nel cortile del Patkó Büfé, Táncsics Mihály utca 7: dalla primavera a fine settembre, la domenica dalle 8:00 alle 12:00. Vendono produttori locali. Prima di andare controlli che quel giorno sia aperto.",
+"kiszallitas": "Sì, la Paprika Csárda consegna a domicilio tutto l'anno, ogni giorno dalle 11:00. Può ordinare per telefono o su internet. Secondo il loro sito la consegna a Zamárdi costa 500 fiorini. Il nostro indirizzo: Zamárdi, Gáspár András utca 58.",
+"kulcs:kiszallitas": [
+"consegna domicilio",
+"consegna cibo",
+"ordinare pizza",
+"ordinare cibo",
+"cibo domicilio"
+],
+"fesztival": "A Zamárdi in estate si tengono grandi festival musicali, tra cui il Balaton Sound e lo STRAND Fesztivál. Controlli sempre le date esatte sui loro siti ufficiali; gli eventi vicini li trova nella Guida agli eventi. I biglietti si vendono sui siti ufficiali dei festival."
 },
 "ja": {
 "torolkozo": "タオルはお一人ずつご用意していますが、館内専用です。ビーチにはご自分のタオルをお持ちください。",
 "ebike": "無料でお貸しする自転車の中に、電動アシスト自転車はありません。ご自身の電動自転車は、現在無料で充電していただけます。オーナーに電話でご相談ください。",
-"qa:koltseg": "かかるのは宿泊税のみです。18歳以上の方は、1人1泊600フォリントです。予約画面では別の行に表示され、合計金額にはすでに含まれています。自転車、SUP、グリル、日光浴用の桟橋は無料でご利用いただけます。まさに海賊のお宝です!"
+"qa:koltseg": "かかるのは宿泊税のみです。18歳以上の方は、1人1泊600フォリントです。予約画面では別の行に表示され、合計金額にはすでに含まれています。自転車、SUP、グリル、日光浴用の桟橋は無料でご利用いただけます。まさに海賊のお宝です!",
+"horgaszjegy": "Balatonで釣りをするには、有効な国の釣り許可証とBalatonの地域許可証が必要です。どちらもインターネットのhorgaszjegy.huで購入できます。90日間の旅行者用の国の許可証はこのサイトだけの販売で、短いオンライン知識テストの後、カードで支払います。地域許可証は店頭でも購入でき、販売所はadatbazis.balatonihal.huの地図で確認できます。",
+"kulcs:horgaszjegy": [
+"釣り 許可",
+"釣り 免許",
+"釣り 証",
+"釣り券",
+"釣り 券",
+"釣り ライセンス"
+],
+"nyelvek": "ここでは24の言語で質問でき、ウェブサイトも24言語でご覧いただけます。オーナーへはメールが一番簡単です。ご自分の言語でもかまいません。",
+"qa:kompjegy": "フェリーの切符はSzántódrév港とTihanyrév港の窓口で、現金(フォリントまたはユーロ)、銀行カード、SZÉPカードで購入できます。徒歩と自転車の切符はBAHARTのウェブサイトでも購入できます。2026年の料金は、大人1000フォリント、14～25歳500、14歳未満無料、自転車400、乗用車3000～3100フォリントです。お出かけ前に最新の料金をご確認ください。",
+"kompido": "フェリーはSzántódrévから毎日7:00に運航を始め、シーズン中は30分ごとに出ます。最終便の時刻は季節によって変わり、2026年5月は20:00でした。最新の時刻表はBAHARTのウェブサイトにあります。",
+"kulcs:kompido": [
+"フェリー 時刻",
+"フェリー 何時",
+"フェリー いつ"
+],
+"qa:etterem": "おすすめのお店です:\n• Paprika Csárda, Honvéd utca 1: 年中無休、毎日11:00～22:00、出前もあります\n• Patkó Büfé, Táncsics Mihály utca 7: 地元の食材を使うバラトン風の軽食店\n• Chef Beach, Táncsics Mihály utca 27: 無料ビーチのレストラン兼バー、シーズン中11:00～22:00\n• T-Beach: Táncsics通りの突き当たりにあるビーチ\n• Zamárdi港のそばの軽食店街\nお出かけ前に営業時間をご確認ください。腹ぺこの船乗りと言い争うものではありません!",
+"qa:piac": "生産者の市場はPatkó Büféの中庭(Táncsics Mihály utca 7)で、春から9月末まで、毎週日曜日の8:00～12:00に開かれます。地元の生産者が販売します。お出かけ前に当日の開催をご確認ください。",
+"kiszallitas": "はい、Paprika Csárdaが年間を通じて毎日11:00から出前をしています。電話かインターネットで注文できます。同店のサイトによると、Zamárdi市内の配達料は500フォリントです。当館の住所:Zamárdi, Gáspár András utca 58.",
+"kulcs:kiszallitas": [
+"出前",
+"デリバリー",
+"ピザ 注文",
+"宅配"
+],
+"fesztival": "Zamárdiでは夏に大きな音楽フェスティバルが開かれ、Balaton SoundやSTRAND Fesztiválもここで行われます。正確な日程は、必ず公式サイトでご確認ください。近くのイベントは、イベントガイドでご覧いただけます。チケットは各フェスティバルの公式サイトで販売されています。"
 },
 "ko": {
 "torolkozo": "타월은 1인당 준비해 드리지만 숙소 안에서만 사용하실 수 있습니다. 해변용 타월은 직접 가져와 주세요.",
 "ebike": "무료로 쓰실 수 있는 숙소 자전거 중에는 전기 자전거가 없습니다. 가져오신 전기 자전거는 현재 무료로 충전하실 수 있습니다. 숙소 주인과 전화로 상의해 주세요.",
-"qa:koltseg": "관광세만 있습니다. 18세 이상은 1인당 1박에 600포린트입니다. 예약 화면에 별도 줄로 표시되며, 총액에는 이미 포함되어 있습니다. 자전거, SUP, 그릴, 일광욕 부두는 무료로 이용하실 수 있으니, 진짜 해적의 보물이지요!"
+"qa:koltseg": "관광세만 있습니다. 18세 이상은 1인당 1박에 600포린트입니다. 예약 화면에 별도 줄로 표시되며, 총액에는 이미 포함되어 있습니다. 자전거, SUP, 그릴, 일광욕 부두는 무료로 이용하실 수 있으니, 진짜 해적의 보물이지요!",
+"horgaszjegy": "Balaton에서 낚시하려면 유효한 국가 낚시 허가증과 Balaton 지역 허가증이 필요합니다. 인터넷 horgaszjegy.hu에서 구입하실 수 있습니다. 90일짜리 관광객용 국가 허가증은 그곳에서만 판매하며, 짧은 온라인 지식 시험 후 카드로 결제합니다. 지역 허가증은 직접 방문해 사실 수도 있으며, 판매처는 adatbazis.balatonihal.hu 지도에 나와 있습니다.",
+"kulcs:horgaszjegy": [
+"낚시 허가",
+"낚시 면허",
+"낚시 티켓",
+"낚시허가",
+"낚시면허"
+],
+"nyelvek": "여기서는 24개 언어로 질문하실 수 있고, 웹사이트도 24개 언어로 보실 수 있습니다. 숙소 주인에게는 이메일로 쓰시는 것이 가장 간단하며, 사용하시는 언어로 쓰셔도 됩니다.",
+"qa:kompjegy": "페리 표는 Szántódrév와 Tihanyrév 항구 매표소에서 현금(포린트 또는 유로), 은행 카드, SZÉP 카드로 사실 수 있습니다. 보행자와 자전거 표는 BAHART 웹사이트에서도 판매합니다. 2026년 요금: 성인 1000포린트, 14~25세 500, 14세 미만 무료, 자전거 400, 승용차 3000~3100포린트. 출발 전에 현재 요금을 확인해 주세요.",
+"kompido": "페리는 Szántódrév에서 매일 7:00부터 운항하며, 시즌에는 30분마다 출발합니다. 마지막 배 시간은 계절에 따라 바뀌며 2026년 5월에는 20:00였습니다. 현재 시간표는 BAHART 웹사이트에 있습니다.",
+"kulcs:kompido": [
+"페리 언제",
+"페리 시간",
+"페리 몇 시"
+],
+"qa:etterem": "추천하는 곳입니다:\n• Paprika Csárda, Honvéd utca 1: 연중무휴, 매일 11:00~22:00, 배달도 합니다\n• Patkó Büfé, Táncsics Mihály utca 7: 현지 재료로 만드는 Balaton식 간이식당\n• Chef Beach, Táncsics Mihály utca 27: 무료 해변의 레스토랑 겸 바, 시즌 중 11:00~22:00\n• T-Beach: Táncsics 거리 끝의 해변\n• Zamárdi 항구 옆 먹거리 가게 거리\n출발 전에 영업시간을 확인해 주세요. 배고픈 선원과는 다투지 않는 법이지요!",
+"qa:piac": "농산물 직거래 장터는 Patkó Büfé 마당(Táncsics Mihály utca 7)에서 봄부터 9월 말까지 일요일 8:00~12:00에 열립니다. 지역 생산자들이 판매합니다. 가시기 전에 그날 열리는지 확인해 주세요.",
+"kiszallitas": "네, Paprika Csárda가 연중 매일 11:00부터 배달합니다. 전화나 인터넷으로 주문하실 수 있습니다. 가게 웹사이트에 따르면 Zamárdi 내 배달비는 500포린트입니다. 저희 주소: Zamárdi, Gáspár András utca 58.",
+"kulcs:kiszallitas": [
+"배달",
+"음식 배달",
+"피자 주문"
+],
+"fesztival": "Zamárdi에서는 여름마다 대형 음악 페스티벌이 열리며, Balaton Sound와 STRAND Fesztivál도 이곳에서 열립니다. 정확한 날짜는 항상 공식 사이트에서 확인해 주세요. 가까운 행사는 행사 안내(Programajánló)에서 보실 수 있습니다. 티켓은 각 페스티벌 공식 사이트에서 판매합니다."
 },
 "nl": {
 "torolkozo": "Voor elke gast ligt een handdoek klaar, alleen voor gebruik in huis. Neem voor het strand a.u.b. uw eigen handdoek mee.",
 "ebike": "Onder de gratis fietsen van het huis zijn geen elektrische fietsen. Uw eigen e-bike kunt u momenteel gratis opladen. Overleg dit alstublieft telefonisch met de verhuurder.",
-"qa:koltseg": "Alleen toeristenbelasting: voor gasten boven 18 jaar 600 forint per persoon per nacht. Het boekingsformulier toont dit op een aparte regel en het zit al in het totaalbedrag. Het gebruik van de fietsen, de SUP-boards, de barbecue en de zonnesteiger is gratis, een echte piratenschat!"
+"qa:koltseg": "Alleen toeristenbelasting: voor gasten boven 18 jaar 600 forint per persoon per nacht. Het boekingsformulier toont dit op een aparte regel en het zit al in het totaalbedrag. Het gebruik van de fietsen, de SUP-boards, de barbecue en de zonnesteiger is gratis, een echte piratenschat!",
+"horgaszjegy": "Om in het Balatonmeer te vissen hebt u een geldige staatsvisvergunning en een gebiedsvergunning voor het Balatonmeer nodig. U koopt ze op internet via horgaszjegy.hu. De toeristische staatsvergunning van 90 dagen is alleen daar te koop, met bankkaart en na een korte online kennistest. De gebiedsvergunning is ook ter plaatse te koop; de kaart adatbazis.balatonihal.hu toont de verkooppunten.",
+"kulcs:horgaszjegy": [
+"visvergunning",
+"visvergunningen",
+"visakte",
+"vispas",
+"vergunning vissen"
+],
+"nyelvek": "U kunt hier in 24 talen vragen stellen, en ook de website is in 24 talen beschikbaar. De verhuurder kunt u het eenvoudigst mailen, ook in uw eigen taal.",
+"qa:kompjegy": "Kaartjes voor de veerpont koopt u aan het loket in de havens van Szántódrév en Tihanyrév, contant (forint of euro), met bankkaart of met de SZÉP-kaart. Kaartjes voor voetgangers en fietsen zijn ook op internet te koop, op de site van BAHART. Prijzen in 2026: volwassene 1000 forint, 14–25 jaar 500, onder 14 jaar gratis, fiets 400, auto 3000–3100 forint. Controleer voor vertrek de actuele prijs.",
+"kompido": "De veerpont vertrekt elke dag vanaf 7.00 uur uit Szántódrév, in het seizoen elk half uur. De laatste afvaart verschilt per seizoen; in mei 2026 was die om 20.00 uur. De actuele dienstregeling staat op de site van BAHART.",
+"kulcs:kompido": [
+"wanneer veerboot",
+"wanneer veerpont",
+"dienstregeling veerboot",
+"laat veerboot",
+"laatste veerboot",
+"laatste veerpont",
+"tijden veerboot"
+],
+"qa:etterem": "Deze adressen raad ik aan:\n• Paprika Csárda, Honvéd utca 1: het hele jaar open, dagelijks 11.00–22.00 uur, bezorgt ook\n• Patkó Büfé, Táncsics Mihály utca 7: Balaton-snackbar met streekproducten\n• Chef Beach, Táncsics Mihály utca 27: restaurant en bar op het vrije strand, in het seizoen 11.00–22.00 uur\n• T-Beach: strand aan het eind van de Táncsicsstraat\n• Rij snackbars bij de haven van Zamárdi\nControleer vooraf de openingstijden. Met een hongerige matroos kun je beter niet discussiëren!",
+"qa:piac": "De boerenmarkt is op de binnenplaats van Patkó Büfé, Táncsics Mihály utca 7: van het voorjaar tot eind september, op zondag van 8.00 tot 12.00 uur. Lokale producenten verkopen er. Controleer vooraf of de markt die dag open is.",
+"kiszallitas": "Ja, Paprika Csárda bezorgt het hele jaar, dagelijks vanaf 11.00 uur. U bestelt telefonisch of via internet. Volgens hun website kost bezorging in Zamárdi 500 forint. Ons adres: Zamárdi, Gáspár András utca 58.",
+"kulcs:kiszallitas": [
+"eten bezorg",
+"pizza bestellen",
+"eten bestellen",
+"bezorgdienst",
+"thuisbezorgd"
+],
+"fesztival": "In Zamárdi worden in de zomer grote muziekfestivals gehouden, waaronder Balaton Sound en het STRAND Festival. Controleer de exacte data altijd op hun officiële site. Evenementen in de buurt vindt u in de Programajánló. Kaartjes zijn te koop op de officiële websites van de festivals."
 },
 "pl": {
 "torolkozo": "Ręcznik przygotowujemy dla każdej osoby, ale tylko do użytku w domu. Na plażę prosimy zabrać własny.",
 "ebike": "Wśród bezpłatnych rowerów w domu nie ma roweru elektrycznego. Własny rower elektryczny można obecnie naładować bezpłatnie. Prosimy uzgodnić to telefonicznie z gospodarzem.",
-"qa:koltseg": "Tylko podatek turystyczny: 600 forintów od osoby powyżej 18 lat za każdą noc. System rezerwacji pokazuje go w osobnym wierszu i jest on już wliczony w kwotę końcową. Z rowerów, desek SUP, grilla i pomostu do opalania korzysta się za darmo, to prawdziwy piracki skarb!"
+"qa:koltseg": "Tylko podatek turystyczny: 600 forintów od osoby powyżej 18 lat za każdą noc. System rezerwacji pokazuje go w osobnym wierszu i jest on już wliczony w kwotę końcową. Z rowerów, desek SUP, grilla i pomostu do opalania korzysta się za darmo, to prawdziwy piracki skarb!",
+"horgaszjegy": "Do wędkowania na Balatonie potrzebna jest ważna państwowa karta wędkarska i zezwolenie na obszar Balatonu. Można je kupić w internecie na stronie horgaszjegy.hu. 90-dniowa turystyczna karta państwowa jest sprzedawana tylko tam, płatność kartą, po krótkim teście wiedzy online. Zezwolenie na obszar można kupić także osobiście, a punkty sprzedaży pokazuje mapa adatbazis.balatonihal.hu.",
+"kulcs:horgaszjegy": [
+"karta wedkarska",
+"karte wedkarska",
+"pozwolenie wedk",
+"zezwolenie wedk",
+"pozwolenie ryby",
+"licencja wedk"
+],
+"nyelvek": "Pytania można mi zadawać w 24 językach, a strona także jest dostępna w 24 językach. Do gospodarza najprościej napisać e-mail, nawet we własnym języku.",
+"qa:kompjegy": "Bilety na prom kupi Pan/Pani w kasie portów Szántódrév i Tihanyrév: gotówką (forinty lub euro), kartą bankową albo kartą SZÉP. Bilety dla pieszych i na rower są też w internecie, na stronie BAHART. Ceny w 2026 roku: dorosły 1000 forintów, 14–25 lat 500, poniżej 14 lat bezpłatnie, rower 400, samochód 3000–3100 forintów. Przed wyjazdem prosimy sprawdzić aktualną cenę.",
+"kompido": "Prom z Szántódrév odpływa codziennie od 7:00, w sezonie co pół godziny. Godzina ostatniego kursu zmienia się zależnie od pory roku, w maju 2026 była to 20:00. Aktualny rozkład jest na stronie BAHART.",
+"kulcs:kompido": [
+"kiedy prom",
+"godzin prom",
+"rozklad prom",
+"ostatni prom",
+"pierwszy prom"
+],
+"qa:etterem": "Polecam te miejsca:\n• Paprika Csárda, Honvéd utca 1: otwarte cały rok, codziennie 11:00–22:00, także z dowozem\n• Patkó Büfé, Táncsics Mihály utca 7: balatoński bufet z lokalnych produktów\n• Chef Beach, Táncsics Mihály utca 27: restauracja i bar na bezpłatnej plaży, w sezonie 11:00–22:00\n• T-Beach: plaża na końcu ulicy Táncsics\n• Rząd barów z jedzeniem przy porcie Zamárdi\nPrzed wyjściem prosimy sprawdzić godziny otwarcia. Z głodnym marynarzem lepiej się nie kłócić!",
+"qa:piac": "Targ rolny jest na podwórzu Patkó Büfé, Táncsics Mihály utca 7: od wiosny do końca września, w niedziele od 8:00 do 12:00. Sprzedają lokalni producenci. Przed wyjściem prosimy sprawdzić, czy tego dnia jest czynny.",
+"kiszallitas": "Tak, Paprika Csárda dowozi jedzenie przez cały rok, codziennie od 11:00. Zamówić można telefonicznie lub przez internet. Według ich strony dowóz w Zamárdi kosztuje 500 forintów. Nasz adres: Zamárdi, Gáspár András utca 58.",
+"kulcs:kiszallitas": [
+"dowoz jedzenia",
+"jedzenie dowoz",
+"zamowic pizze",
+"zamowic jedzenie",
+"jedzenie na wynos dowoz",
+"dostawa jedzenia"
+],
+"fesztival": "Latem w Zamárdi odbywają się duże festiwale muzyczne, m.in. Balaton Sound i STRAND Festival. Dokładne terminy proszę zawsze sprawdzać na ich oficjalnych stronach, a pobliskie wydarzenia znajdzie Pan/Pani w naszym przewodniku po wydarzeniach. Bilety sprzedawane są na oficjalnych stronach festiwali."
 },
 "pt": {
 "torolkozo": "Preparamos uma toalha por pessoa, apenas para usar em casa. Para a praia, traga a sua, por favor.",
 "ebike": "Entre as bicicletas gratuitas da casa não há bicicletas elétricas. De momento, pode carregar a sua própria bicicleta elétrica gratuitamente. Combine, por favor, por telefone com o anfitrião.",
-"qa:koltseg": "Apenas a taxa turística: 600 forints por pessoa e por noite, a partir dos 18 anos. O sistema de reservas mostra-a numa linha separada e já está incluída no total. A utilização das bicicletas, das pranchas SUP, do grelhador e do cais para banhos de sol é gratuita, um verdadeiro tesouro de pirata!"
+"qa:koltseg": "Apenas a taxa turística: 600 forints por pessoa e por noite, a partir dos 18 anos. O sistema de reservas mostra-a numa linha separada e já está incluída no total. A utilização das bicicletas, das pranchas SUP, do grelhador e do cais para banhos de sol é gratuita, um verdadeiro tesouro de pirata!",
+"horgaszjegy": "Para pescar no Balaton precisa de uma licença estatal válida e de uma licença da zona do Balaton. Pode comprá-las na internet, em horgaszjegy.hu. A licença estatal turística de 90 dias só se vende aí, com cartão bancário e depois de um breve teste de conhecimentos online. A licença da zona também se compra pessoalmente: o mapa adatbazis.balatonihal.hu mostra os pontos de venda.",
+"kulcs:horgaszjegy": [
+"licenca pesca",
+"licenca pescar",
+"autorizacao pesca",
+"autorizacao pescar"
+],
+"nyelvek": "Aqui pode fazer perguntas em 24 línguas, e o site também está disponível em 24 línguas. O mais simples é escrever ao anfitrião por e-mail, mesmo na sua língua.",
+"qa:kompjegy": "Os bilhetes do ferry compram-se na bilheteira dos portos de Szántódrév e Tihanyrév, em dinheiro (forints ou euros), com cartão bancário ou cartão SZÉP. Os bilhetes para peões e bicicletas também se vendem na internet, no site da BAHART. Preços de 2026: adulto 1000 forints, 14–25 anos 500, menores de 14 grátis, bicicleta 400, carro 3000–3100 forints. Antes de sair, confirme o preço atual.",
+"kompido": "O ferry parte de Szántódrév todos os dias a partir das 7:00, na época alta de meia em meia hora. A hora da última partida muda conforme a estação: em maio de 2026 era às 20:00. O horário atual está no site da BAHART.",
+"kulcs:kompido": [
+"quando ferry",
+"horario ferry",
+"horarios ferry",
+"horas ferry",
+"ultimo ferry"
+],
+"qa:etterem": "Recomendo estes locais:\n• Paprika Csárda, Honvéd utca 1: aberto todo o ano, diariamente 11:00–22:00, também entrega em casa\n• Patkó Büfé, Táncsics Mihály utca 7: bar de petiscos típico do Balaton com produtos locais\n• Chef Beach, Táncsics Mihály utca 27: restaurante e bar na praia gratuita, na época alta 11:00–22:00\n• T-Beach: praia no fim da rua Táncsics\n• Fila de bares de petiscos junto ao porto de Zamárdi\nAntes de sair, confirme o horário. Com um marinheiro faminto não se discute!",
+"qa:piac": "Há um mercado de produtores no pátio do Patkó Büfé, Táncsics Mihály utca 7: da primavera ao fim de setembro, aos domingos das 8:00 às 12:00. Vendem produtores locais. Antes de ir, confirme se está aberto nesse dia.",
+"kiszallitas": "Sim, a Paprika Csárda entrega em casa todo o ano, diariamente a partir das 11:00. Pode encomendar por telefone ou pela internet. Segundo o site deles, a entrega em Zamárdi custa 500 forints. A nossa morada: Zamárdi, Gáspár András utca 58.",
+"kulcs:kiszallitas": [
+"entrega comida",
+"entrega domicilio",
+"encomendar pizza",
+"encomendar comida",
+"pedir pizza"
+],
+"fesztival": "No verão realizam-se em Zamárdi grandes festivais de música, entre eles o Balaton Sound e o STRAND Festival. Consulte sempre as datas exatas nos sites oficiais; os eventos próximos encontra-os no Guia de Eventos. Os bilhetes vendem-se nos sites oficiais dos festivais."
 },
 "ro": {
 "torolkozo": "Pregătim câte un prosop pentru fiecare persoană, dar numai pentru folosire în casă. Pentru plajă, vă rugăm să vă aduceți propriul prosop.",
 "ebike": "Printre bicicletele gratuite ale casei nu există biciclete electrice. În prezent, bicicleta dumneavoastră electrică se poate încărca gratuit. Vă rugăm să stabiliți telefonic cu gazda.",
-"qa:koltseg": "Doar taxa de promovare turistică: pentru persoanele peste 18 ani, 600 de forinți de persoană pe noapte. Formularul de rezervare o arată pe un rând separat, iar în suma totală este deja inclusă. Bicicletele, plăcile SUP, grătarul și debarcaderul pentru plajă se folosesc gratuit, adevărată comoară de pirați!"
+"qa:koltseg": "Doar taxa de promovare turistică: pentru persoanele peste 18 ani, 600 de forinți de persoană pe noapte. Formularul de rezervare o arată pe un rând separat, iar în suma totală este deja inclusă. Bicicletele, plăcile SUP, grătarul și debarcaderul pentru plajă se folosesc gratuit, adevărată comoară de pirați!",
+"horgaszjegy": "Pentru a pescui în Balaton aveți nevoie de un permis de stat valabil și de un permis de zonă pentru Balaton. Le puteți cumpăra pe internet, pe horgaszjegy.hu. Permisul de stat turistic de 90 de zile se vinde numai acolo, cu cardul bancar și după un scurt test de cunoștințe online. Permisul de zonă se poate cumpăra și personal; harta adatbazis.balatonihal.hu arată punctele de vânzare.",
+"kulcs:horgaszjegy": [
+"permis pescuit",
+"permis pescui",
+"licenta pescuit",
+"autorizatie pescuit"
+],
+"nyelvek": "Aici puteți pune întrebări în 24 de limbi, iar site-ul este disponibil tot în 24 de limbi. Gazdei îi puteți scrie cel mai simplu prin e-mail, chiar și în limba dumneavoastră.",
+"qa:kompjegy": "Biletele pentru feribot se cumpără la casa de bilete din porturile Szántódrév și Tihanyrév, cu numerar (forinți sau euro), cu cardul bancar sau cu cardul SZÉP. Biletele pentru pietoni și biciclete se vând și pe internet, pe site-ul BAHART. Prețuri în 2026: adult 1000 de forinți, 14–25 de ani 500, sub 14 ani gratuit, bicicletă 400, autoturism 3000–3100 de forinți. Înainte de plecare verificați prețul actual.",
+"kompido": "Feribotul pleacă din Szántódrév zilnic de la 7:00, în sezon din jumătate în jumătate de oră. Ora ultimei curse se schimbă după anotimp: în mai 2026 era 20:00. Orarul actual se află pe site-ul BAHART.",
+"kulcs:kompido": [
+"cand feribot",
+"orar feribot",
+"orarul feribot",
+"ultimul feribot",
+"ora feribot"
+],
+"qa:etterem": "Vă recomand aceste locuri:\n• Paprika Csárda, Honvéd utca 1: deschis tot anul, zilnic 11:00–22:00, livrează și la domiciliu\n• Patkó Büfé, Táncsics Mihály utca 7: bufet tipic Balatonului, cu produse locale\n• Chef Beach, Táncsics Mihály utca 27: restaurant și bar pe plaja gratuită, în sezon 11:00–22:00\n• T-Beach: plajă la capătul străzii Táncsics\n• Șirul de bufete de lângă portul Zamárdi\nÎnainte de plecare verificați programul. Cu un marinar flămând nu e bine să te cerți!",
+"qa:piac": "Piața producătorilor este în curtea Patkó Büfé, Táncsics Mihály utca 7: din primăvară până la sfârșitul lui septembrie, duminica între 8:00 și 12:00. Vând producători locali. Înainte de plecare verificați dacă este deschisă în ziua aceea.",
+"kiszallitas": "Da, Paprika Csárda livrează la domiciliu tot anul, zilnic de la 11:00. Puteți comanda prin telefon sau pe internet. Potrivit site-ului lor, livrarea în Zamárdi costă 500 de forinți. Adresa noastră: Zamárdi, Gáspár András utca 58.",
+"kulcs:kiszallitas": [
+"livrare mancare",
+"livrare domiciliu",
+"comanda pizza",
+"comanda mancare"
+],
+"fesztival": "Vara, la Zamárdi au loc mari festivaluri de muzică, printre care Balaton Sound și STRAND Fesztivál. Verificați datele exacte pe site-ul lor oficial; evenimentele din apropiere le găsiți în Ghidul de programe. Biletele se vând pe site-urile oficiale ale festivalurilor."
 },
 "ru": {
 "torolkozo": "Полотенце мы готовим для каждого гостя, но только для использования в доме. На пляж, пожалуйста, берите своё.",
 "ebike": "Среди бесплатных велосипедов в доме электровелосипедов нет. Свой электровелосипед сейчас можно зарядить бесплатно. Пожалуйста, договоритесь с хозяином по телефону.",
-"qa:koltseg": "Только туристический налог: 600 форинтов с человека старше 18 лет за ночь. Форма бронирования показывает его отдельной строкой, и он уже включён в итоговую сумму. Велосипеды, SUP-доски, гриль и солнечный причал бесплатны, настоящий пиратский клад!"
+"qa:koltseg": "Только туристический налог: 600 форинтов с человека старше 18 лет за ночь. Форма бронирования показывает его отдельной строкой, и он уже включён в итоговую сумму. Велосипеды, SUP-доски, гриль и солнечный причал бесплатны, настоящий пиратский клад!",
+"horgaszjegy": "Для рыбалки на Балатоне нужны действующая государственная рыболовная карточка и территориальное разрешение на Балатон. Купить их можно в интернете на сайте horgaszjegy.hu. 90-дневная туристическая государственная карточка продаётся только там, банковской картой и после короткого онлайн-теста. Территориальное разрешение можно купить и лично: точки продажи показывает карта adatbazis.balatonihal.hu.",
+"kulcs:horgaszjegy": [
+"разрешение рыб",
+"лицензи рыб",
+"лицензию рыб",
+"билет рыб",
+"рыболовн билет",
+"карточк рыбол",
+"разрешение ловлю"
+],
+"nyelvek": "Здесь можно задавать вопросы на 24 языках, и сайт тоже доступен на 24 языках. Хозяину проще всего написать по электронной почте, можно и на своём языке.",
+"qa:kompjegy": "Билеты на паром продаются в кассах портов Szántódrév и Tihanyrév: наличными (форинты или евро), банковской картой или картой SZÉP. Пешеходные и велосипедные билеты есть и в интернете, на сайте BAHART. Цены 2026 года: взрослый 1000 форинтов, от 14 до 25 лет 500, до 14 лет бесплатно, велосипед 400, автомобиль 3000–3100 форинтов. Перед поездкой проверьте актуальную цену.",
+"kompido": "Паром отходит из Szántódrév ежедневно с 7:00, в сезон каждые полчаса. Время последнего рейса зависит от времени года: в мае 2026 года это было 20:00. Актуальное расписание есть на сайте BAHART.",
+"kulcs:kompido": [
+"когда паром",
+"расписание паром",
+"последний паром",
+"сколько ходит паром"
+],
+"qa:etterem": "Рекомендую эти места:\n• Paprika Csárda, Honvéd utca 1: открыт круглый год, ежедневно 11:00–22:00, есть доставка\n• Patkó Büfé, Táncsics Mihály utca 7: балатонское бистро с местными продуктами\n• Chef Beach, Táncsics Mihály utca 27: ресторан и бар на бесплатном пляже, в сезон 11:00–22:00\n• T-Beach: пляж в конце улицы Táncsics\n• Ряд закусочных у порта Zamárdi\nПеред выходом проверьте часы работы. С голодным матросом лучше не спорить!",
+"qa:piac": "Фермерский рынок работает во дворе Patkó Büfé, Táncsics Mihály utca 7: с весны до конца сентября, по воскресеньям с 8:00 до 12:00. Продают местные производители. Перед выходом проверьте, открыт ли он в этот день.",
+"kiszallitas": "Да, Paprika Csárda доставляет еду круглый год, ежедневно с 11:00. Заказать можно по телефону или через интернет. По данным их сайта, доставка по Zamárdi стоит 500 форинтов. Наш адрес: Zamárdi, Gáspár András utca 58.",
+"kulcs:kiszallitas": [
+"доставка еды",
+"доставк еды",
+"заказать пиццу",
+"заказать еду",
+"доставка пиццы"
+],
+"fesztival": "Летом в Замарди проходят большие музыкальные фестивали, в том числе Balaton Sound и STRAND Fesztivál. Точные даты, пожалуйста, всегда смотрите на их официальных сайтах, а ближайшие мероприятия вы найдёте в Программе мероприятий. Билеты продаются на официальных сайтах фестивалей."
 },
 "sk": {
 "torolkozo": "Uterák pripravujeme pre každú osobu, je však určený len na použitie v dome. Na pláž si, prosím, prineste vlastný.",
 "ebike": "Medzi bezplatnými bicyklami v dome nie je elektrobicykel. Vlastný elektrobicykel si momentálne môžete nabiť zadarmo. Dohodnite sa, prosím, telefonicky s ubytovateľom.",
-"qa:koltseg": "Iba miestna daň: pre osoby nad 18 rokov 600 forintov na osobu a noc. Rezervačný formulár ju ukazuje na osobnom riadku a v celkovej sume už je zahrnutá. Bicykle, SUP-y, gril a opaľovacie móle sú zadarmo, skutočný pirátsky poklad!"
+"qa:koltseg": "Iba miestna daň: pre osoby nad 18 rokov 600 forintov na osobu a noc. Rezervačný formulár ju ukazuje na osobnom riadku a v celkovej sume už je zahrnutá. Bicykle, SUP-y, gril a opaľovacie móle sú zadarmo, skutočný pirátsky poklad!",
+"horgaszjegy": "Na rybolov na Balatone potrebujete platný štátny rybársky lístok a územné povolenie pre Balaton. Kúpite ich na internete na stránke horgaszjegy.hu. Deväťdesiatdňový turistický štátny lístok sa predáva len tam, platobnou kartou a po krátkom online teste vedomostí. Územné povolenie kúpite aj osobne, predajné miesta ukazuje mapa adatbazis.balatonihal.hu.",
+"kulcs:horgaszjegy": [
+"rybarsky listok",
+"rybarske povolenie",
+"rybarsky preukaz",
+"povolenie ryby",
+"povolenku ryby"
+],
+"nyelvek": "Pýtať sa ma môžete v 24 jazykoch a aj web je dostupný v 24 jazykoch. Ubytovateľovi je najjednoduchšie napísať e-mail, pokojne vo svojom jazyku.",
+"qa:kompjegy": "Lístky na trajekt kúpite v pokladni prístavov Szántódrév a Tihanyrév, v hotovosti (forinty alebo eurá), platobnou kartou alebo kartou SZÉP. Lístky pre peších a bicykle sú aj na internete, na stránke BAHART. Ceny v roku 2026: dospelý 1000 forintov, 14–25 rokov 500, do 14 rokov zadarmo, bicykel 400, auto 3000–3100 forintov. Pred cestou si, prosím, overte aktuálnu cenu.",
+"kompido": "Trajekt vypláva zo Szántódrévu denne od 7:00, v sezóne každú polhodinu. Čas posledného spoja sa mení podľa ročného obdobia, v máji 2026 to bolo 20:00. Aktuálny cestovný poriadok nájdete na stránke BAHART.",
+"kulcs:kompido": [
+"kedy trajekt",
+"kedy kompa",
+"trajekt poriadok",
+"posledny trajekt",
+"trajekt chodi"
+],
+"qa:etterem": "Odporúčam tieto miesta:\n• Paprika Csárda, Honvéd utca 1: otvorené celý rok, denne 11:00–22:00, aj s donáškou\n• Patkó Büfé, Táncsics Mihály utca 7: balatonské občerstvenie z miestnych surovín\n• Chef Beach, Táncsics Mihály utca 27: reštaurácia a bar na voľnej pláži, v sezóne 11:00–22:00\n• T-Beach: pláž na konci ulice Táncsics\n• Rad bufetov pri prístave Zamárdi\nPred odchodom si, prosím, overte otváracie hodiny. S hladným námorníkom sa neoplatí hádať!",
+"qa:piac": "Farmársky trh je na dvore Patkó Büfé, Táncsics Mihály utca 7: od jari do konca septembra, v nedeľu od 8:00 do 12:00. Predávajú miestni výrobcovia. Pred odchodom si, prosím, overte, či je v ten deň otvorený.",
+"kiszallitas": "Áno, Paprika Csárda donáša jedlo celý rok, denne od 11:00. Objednať si môžete telefonicky alebo na internete. Donáška v Zamárdi stojí podľa ich stránky 500 forintov. Naša adresa: Zamárdi, Gáspár András utca 58.",
+"kulcs:kiszallitas": [
+"donaska jedla",
+"donaska jedlo",
+"objednat pizzu",
+"objednat jedlo",
+"rozvoz jedla"
+],
+"fesztival": "V Zamárdi sa v lete konajú veľké hudobné festivaly, je tu aj Balaton Sound a STRAND Fesztivál. Presné dátumy si, prosím, vždy pozrite na ich oficiálnych stránkach, blízke programy nájdete v Programajánlóe. Vstupenky sa predávajú na oficiálnych stránkach festivalov."
 },
 "tr": {
 "torolkozo": "Her misafir için havlu hazırlıyoruz, ancak yalnızca evde kullanılabilir. Plaj için lütfen kendi havlunuzu getirin.",
 "ebike": "Ücretsiz bisikletlerimiz arasında elektrikli bisiklet yoktur. Kendi elektrikli bisikletinizi şu anda ücretsiz şarj edebilirsiniz. Lütfen ev sahibiyle telefonla görüşün.",
-"qa:koltseg": "Yalnızca turizm vergisi var: 18 yaşın üzerindeki kişiler için kişi başı ve gece başına 600 forint. Rezervasyon formu bunu ayrı bir satırda gösterir ve toplam tutara zaten dahildir. Bisikletleri, SUP'ları, ızgarayı ve güneşlenme iskelesini ücretsiz kullanabilirsiniz; tam bir korsan hazinesi!"
+"qa:koltseg": "Yalnızca turizm vergisi var: 18 yaşın üzerindeki kişiler için kişi başı ve gece başına 600 forint. Rezervasyon formu bunu ayrı bir satırda gösterir ve toplam tutara zaten dahildir. Bisikletleri, SUP'ları, ızgarayı ve güneşlenme iskelesini ücretsiz kullanabilirsiniz; tam bir korsan hazinesi!",
+"horgaszjegy": "Balaton'da balık tutmak için geçerli bir devlet olta belgesi ve Balaton bölge izni gerekir. İkisini de internetten, horgaszjegy.hu sitesinden alabilirsiniz. 90 günlük turist devlet belgesi yalnızca orada, kısa bir çevrim içi bilgi testinden sonra banka kartıyla satılır. Bölge iznini şahsen de alabilirsiniz; satış noktalarını adatbazis.balatonihal.hu haritası gösterir.",
+"kulcs:horgaszjegy": [
+"balik izin",
+"balik ruhsat",
+"balik belge",
+"balik lisans",
+"olta belge",
+"olta izin",
+"avlanma izni",
+"balik tutma izni",
+"balik izni",
+"balik iznini",
+"balik ruhsati"
+],
+"nyelvek": "Burada 24 dilde soru sorabilirsiniz; web sitesi de 24 dilde sunuluyor. Ev sahibine en kolay yoldan, kendi dilinizde bile, e-posta yazabilirsiniz.",
+"qa:kompjegy": "Feribot biletini Szántódrév ve Tihanyrév limanlarındaki gişelerden nakit (forint veya euro), banka kartı ya da SZÉP kartıyla alabilirsiniz. Yaya ve bisiklet biletleri internette, BAHART sitesinde de satılır. 2026 fiyatları: yetişkin 1000 forint, 14–25 yaş 500, 14 yaş altı ücretsiz, bisiklet 400, otomobil 3000–3100 forint. Yola çıkmadan önce lütfen güncel fiyatı kontrol edin.",
+"kompido": "Feribot Szántódrév'den her gün saat 7.00'den itibaren, sezonda yarım saatte bir kalkar. Son seferin saati mevsime göre değişir; Mayıs 2026'da 20.00'ydi. Güncel tarife BAHART sitesindedir.",
+"kulcs:kompido": [
+"feribot ne zaman",
+"feribot saat",
+"son feribot",
+"feribot tarife"
+],
+"qa:etterem": "Şu yerleri öneririm:\n• Paprika Csárda, Honvéd utca 1: tüm yıl açık, her gün 11.00–22.00, eve servis de var\n• Patkó Büfé, Táncsics Mihály utca 7: yerel malzemelerle Balaton usulü büfe\n• Chef Beach, Táncsics Mihály utca 27: ücretsiz plajda restoran ve bar, sezonda 11.00–22.00\n• T-Beach: Táncsics sokağının sonundaki plaj\n• Zamárdi limanındaki büfeler\nYola çıkmadan önce lütfen çalışma saatlerini kontrol edin. Aç denizciyle tartışılmaz!",
+"qa:piac": "Üretici pazarı Patkó Büfé'nin avlusunda, Táncsics Mihály utca 7 adresinde: ilkbahardan eylül sonuna kadar, pazar günleri 8.00–12.00. Yerel üreticiler satış yapar. Gitmeden önce o gün açık olup olmadığını kontrol edin.",
+"kiszallitas": "Evet, Paprika Csárda tüm yıl, her gün 11.00'den itibaren eve servis yapıyor. Telefonla ya da internetten sipariş verebilirsiniz. Sitelerine göre Zamárdi içinde servis ücreti 500 forint. Adresimiz: Zamárdi, Gáspár András utca 58.",
+"kulcs:kiszallitas": [
+"eve servis",
+"yemek siparis",
+"pizza siparis",
+"paket servis"
+],
+"fesztival": "Zamárdi'de yazın büyük müzik festivalleri düzenlenir; Balaton Sound ve STRAND Festival de burada. Kesin tarihleri lütfen resmi sitelerinden kontrol edin, yakındaki etkinlikleri Etkinlik Rehberi'nde bulabilirsiniz. Biletler festivallerin resmî sitelerinde satılır."
 },
 "ur": {
 "torolkozo": "ہر مہمان کے لیے تولیہ رکھا جاتا ہے، مگر صرف گھر کے اندر استعمال کے لیے۔ ساحل کے لیے براہِ کرم اپنا تولیہ لائیں۔",
 "ebike": "گھر میں مفت سائیکلوں میں الیکٹرک سائیکل شامل نہیں۔ آپ اپنی الیکٹرک سائیکل فی الحال مفت چارج کر سکتے ہیں۔ براہِ کرم میزبان سے فون پر طے کر لیں۔",
-"qa:koltseg": "صرف سیاحتی ٹیکس ہے: 18 سال سے اوپر کے ہر فرد کے لیے فی رات 600 فورنٹ۔ بکنگ فارم اسے الگ سطر میں دکھاتا ہے اور یہ کل رقم میں پہلے ہی شامل ہوتا ہے۔ سائیکلیں، SUP بورڈ، گرل اور دھوپ سینکنے کا گھاٹ مفت استعمال کیے جا سکتے ہیں، یہ تو اصلی بحری ڈاکوؤں کا خزانہ ہے!"
+"qa:koltseg": "صرف سیاحتی ٹیکس ہے: 18 سال سے اوپر کے ہر فرد کے لیے فی رات 600 فورنٹ۔ بکنگ فارم اسے الگ سطر میں دکھاتا ہے اور یہ کل رقم میں پہلے ہی شامل ہوتا ہے۔ سائیکلیں، SUP بورڈ، گرل اور دھوپ سینکنے کا گھاٹ مفت استعمال کیے جا سکتے ہیں، یہ تو اصلی بحری ڈاکوؤں کا خزانہ ہے!",
+"horgaszjegy": "Balaton میں مچھلی پکڑنے کے لیے درست ریاستی ماہی گیری ٹکٹ اور Balaton کا علاقائی اجازت نامہ ضروری ہے۔ آپ انہیں انٹرنیٹ پر horgaszjegy.hu سے خرید سکتے ہیں۔ 90 دن کا سیاحتی ریاستی ٹکٹ صرف وہیں ملتا ہے، مختصر آن لائن معلوماتی ٹیسٹ کے بعد، بینک کارڈ سے۔ علاقائی اجازت نامہ خود جا کر بھی خریدا جا سکتا ہے؛ فروخت کے مقامات adatbazis.balatonihal.hu کے نقشے پر ہیں۔",
+"kulcs:horgaszjegy": [
+"مچھلی لائسنس",
+"مچھلی ٹکٹ",
+"مچھلی اجازت",
+"فشنگ لائسنس",
+"ماہی گیری ٹکٹ",
+"ماہی گیری لائسنس"
+],
+"nyelvek": "یہاں آپ 24 زبانوں میں سوال پوچھ سکتے ہیں، اور ویب سائٹ بھی 24 زبانوں میں دستیاب ہے۔ میزبان کو ای میل لکھنا سب سے آسان ہے، چاہے اپنی زبان میں ہی۔",
+"qa:kompjegy": "فیری کے ٹکٹ Szántódrév اور Tihanyrév بندرگاہ کے کاؤنٹر پر نقد (فورنٹ یا یورو)، بینک کارڈ یا SZÉP کارڈ سے ملتے ہیں۔ پیدل اور سائیکل کے ٹکٹ BAHART کی ویب سائٹ پر بھی ملتے ہیں۔ 2026 کی قیمتیں: بالغ 1000 فورنٹ، 14–25 سال 500، 14 سال سے کم مفت، سائیکل 400، گاڑی 3000–3100 فورنٹ۔ روانگی سے پہلے موجودہ قیمت دیکھ لیں۔",
+"kompido": "فیری Szántódrév سے روزانہ صبح 7:00 بجے سے چلتی ہے، سیزن میں ہر آدھے گھنٹے بعد۔ آخری فیری کا وقت موسم کے مطابق بدلتا ہے، مئی 2026 میں یہ 20:00 بجے تھا۔ موجودہ اوقات BAHART کی ویب سائٹ پر ہیں۔",
+"kulcs:kompido": [
+"فیری کب",
+"فیری وقت",
+"فیری اوقات"
+],
+"qa:etterem": "میں یہ جگہیں تجویز کرتا ہوں:\n• Paprika Csárda, Honvéd utca 1: سارا سال کھلا، روزانہ 11:00–22:00، گھر پر بھی پہنچاتے ہیں\n• Patkó Büfé, Táncsics Mihály utca 7: مقامی اجزا سے بنا Balaton طرز کا کھانا\n• Chef Beach, Táncsics Mihály utca 27: مفت ساحل پر ریستوران اور بار، سیزن میں 11:00–22:00\n• T-Beach: Táncsics سڑک کے آخر میں ساحل\n• Zamárdi بندرگاہ کے پاس کھانے کی دکانوں کی قطار\nجانے سے پہلے اوقات دیکھ لیں۔ بھوکے ملاح سے بحث نہیں کرتے!",
+"qa:piac": "کسان بازار Patkó Büfé کے صحن میں لگتا ہے، Táncsics Mihály utca 7: بہار سے ستمبر کے آخر تک، اتوار کو 8:00 سے 12:00 بجے۔ مقامی کاشتکار بیچتے ہیں۔ جانے سے پہلے دیکھ لیں کہ اس دن کھلا ہے یا نہیں۔",
+"kiszallitas": "جی ہاں، Paprika Csárda سارا سال گھر پر کھانا پہنچاتا ہے، روزانہ 11:00 بجے سے۔ فون یا انٹرنیٹ سے آرڈر کر سکتے ہیں۔ ان کی ویب سائٹ کے مطابق Zamárdi میں ڈیلیوری 500 فورنٹ ہے۔ ہمارا پتا: Zamárdi, Gáspár András utca 58.",
+"kulcs:kiszallitas": [
+"کھانا ڈیلیوری",
+"ہوم ڈیلیوری",
+"پیزا آرڈر",
+"کھانا آرڈر"
+],
+"fesztival": "گرمیوں میں Zamárdi میں بڑے موسیقی میلے ہوتے ہیں، جن میں Balaton Sound اور STRAND Festival بھی شامل ہیں۔ درست تاریخیں ہمیشہ ان کی سرکاری سائٹ پر دیکھیں۔ قریبی پروگرام ہماری پروگرام گائیڈ میں ملیں گے۔ ٹکٹ فیسٹیولز کی سرکاری ویب سائٹس پر ملتے ہیں۔"
 },
 "vi": {
 "torolkozo": "Mỗi khách được chuẩn bị một khăn tắm, nhưng chỉ để dùng trong nhà. Khi đi biển, quý khách vui lòng mang khăn riêng.",
 "ebike": "Trong số xe đạp miễn phí của nhà không có xe đạp điện. Hiện tại Quý khách có thể sạc xe đạp điện của mình miễn phí. Xin trao đổi với chủ nhà qua điện thoại.",
-"qa:koltseg": "Chỉ có thuế du lịch: 600 forint mỗi người mỗi đêm đối với khách trên 18 tuổi. Trang đặt phòng hiển thị khoản này ở một dòng riêng và đã tính trong tổng số tiền. Xe đạp, ván SUP, bếp nướng và bến phơi nắng đều miễn phí, đúng là kho báu hải tặc!"
+"qa:koltseg": "Chỉ có thuế du lịch: 600 forint mỗi người mỗi đêm đối với khách trên 18 tuổi. Trang đặt phòng hiển thị khoản này ở một dòng riêng và đã tính trong tổng số tiền. Xe đạp, ván SUP, bếp nướng và bến phơi nắng đều miễn phí, đúng là kho báu hải tặc!",
+"horgaszjegy": "Để câu cá ở hồ Balaton, Quý khách cần thẻ câu cá nhà nước còn hiệu lực và giấy phép khu vực Balaton. Quý khách có thể mua trên mạng tại horgaszjegy.hu. Thẻ nhà nước du lịch 90 ngày chỉ bán tại đó, trả bằng thẻ ngân hàng sau một bài kiểm tra kiến thức ngắn trực tuyến. Giấy phép khu vực cũng có thể mua trực tiếp; bản đồ adatbazis.balatonihal.hu chỉ các điểm bán.",
+"kulcs:horgaszjegy": [
+"giấy phép câu",
+"thẻ câu",
+"vé câu"
+],
+"nyelvek": "Tại đây Quý khách có thể đặt câu hỏi bằng 24 ngôn ngữ, và trang web cũng có 24 ngôn ngữ. Cách dễ nhất là viết email cho chủ nhà, kể cả bằng tiếng của mình.",
+"qa:kompjegy": "Vé phà bán tại quầy ở bến Szántódrév và Tihanyrév, trả bằng tiền mặt (forint hoặc euro), thẻ ngân hàng hoặc thẻ SZÉP. Vé đi bộ và vé xe đạp cũng bán trên mạng, tại trang web BAHART. Giá năm 2026: người lớn 1000 forint, 14–25 tuổi 500, dưới 14 tuổi miễn phí, xe đạp 400, ô tô 3000–3100 forint. Trước khi đi, Quý khách vui lòng kiểm tra giá hiện tại.",
+"kompido": "Phà rời Szántódrév hằng ngày từ 7:00, trong mùa cao điểm cứ nửa giờ một chuyến. Giờ chuyến cuối thay đổi theo mùa; tháng 5 năm 2026 là 20:00. Lịch chạy hiện tại có trên trang web BAHART.",
+"kulcs:kompido": [
+"phà mấy giờ",
+"phà khi nào",
+"lịch phà",
+"giờ phà",
+"chuyến phà cuối"
+],
+"qa:etterem": "Tôi gợi ý những nơi này:\n• Paprika Csárda, Honvéd utca 1: mở cửa quanh năm, hằng ngày 11:00–22:00, có giao tận nơi\n• Patkó Büfé, Táncsics Mihály utca 7: quán ăn kiểu Balaton dùng nguyên liệu địa phương\n• Chef Beach, Táncsics Mihály utca 27: nhà hàng và quầy bar trên bãi tắm miễn phí, mùa cao điểm 11:00–22:00\n• T-Beach: bãi tắm cuối phố Táncsics\n• Dãy quán ăn bên bến cảng Zamárdi\nTrước khi đi, vui lòng kiểm tra giờ mở cửa. Đừng tranh cãi với thủy thủ đang đói!",
+"qa:piac": "Chợ nông sản họp trong sân Patkó Büfé, Táncsics Mihály utca 7: từ mùa xuân đến hết tháng 9, Chủ nhật 8:00–12:00. Người bán là nhà sản xuất địa phương. Trước khi đi, vui lòng kiểm tra hôm đó chợ có mở không.",
+"kiszallitas": "Vâng, Paprika Csárda giao đồ ăn quanh năm, hằng ngày từ 11:00. Quý khách đặt qua điện thoại hoặc trên mạng. Theo trang web của họ, phí giao trong Zamárdi là 500 forint. Địa chỉ của chúng tôi: Zamárdi, Gáspár András utca 58.",
+"kulcs:kiszallitas": [
+"giao đồ ăn",
+"giao tận nơi",
+"đặt pizza",
+"đặt đồ ăn"
+],
+"fesztival": "Mùa hè ở Zamárdi có các lễ hội âm nhạc lớn, trong đó có Balaton Sound và STRAND Festival. Xin Quý khách luôn xem ngày chính xác trên trang chính thức của họ, còn các sự kiện gần đây có trong mục Gợi ý chương trình. Vé bán trên trang web chính thức của các lễ hội."
 },
 "zh": {
 "torolkozo": "我们为每位客人准备毛巾,但仅限在屋内使用。去湖滩请自带毛巾。",
 "ebike": "我们免费提供的自行车中没有电动自行车。您自己的电动自行车目前可以免费充电。请电话与房东商定。",
-"qa:koltseg": "只有旅游税:18岁以上每人每晚600福林。预订页面会单独一行显示,并且已包含在总价中。自行车、SUP、烧烤架和日光浴栈桥都可免费使用,真是海盗宝藏!"
+"qa:koltseg": "只有旅游税:18岁以上每人每晚600福林。预订页面会单独一行显示,并且已包含在总价中。自行车、SUP、烧烤架和日光浴栈桥都可免费使用,真是海盗宝藏!",
+"horgaszjegy": "在 Balaton 湖钓鱼需要有效的国家钓鱼证和 Balaton 区域许可。您可以在 horgaszjegy.hu 网站上购买。90 天的游客国家钓鱼证只在该网站出售,需先通过简短的在线知识测试,再用银行卡付款。区域许可也可以到现场购买,销售点可在 adatbazis.balatonihal.hu 的地图上查看。",
+"kulcs:horgaszjegy": [
+"钓鱼证",
+"钓鱼许可",
+"钓鱼执照",
+"钓鱼票",
+"鱼证"
+],
+"nyelvek": "您可以在这里用 24 种语言提问,网站也有 24 种语言。联系房东最简单的方法是发电子邮件,用您自己的语言也可以。",
+"qa:kompjegy": "渡轮票可在 Szántódrév 和 Tihanyrév 码头售票处购买,可用现金(福林或欧元)、银行卡或 SZÉP 卡付款。行人票和自行车票也可在 BAHART 网站上购买。2026 年票价:成人 1000 福林,14–25 岁 500,14 岁以下免费,自行车 400,小汽车 3000–3100 福林。出发前请查看最新票价。",
+"kompido": "渡轮每天 7:00 起从 Szántódrév 开出,旺季每半小时一班。末班时间随季节变化,2026 年 5 月为 20:00。最新时刻表见 BAHART 网站。",
+"kulcs:kompido": [
+"渡轮 几点",
+"渡轮 时刻",
+"轮渡 几点",
+"渡轮 什么时候",
+"末班 渡轮"
+],
+"qa:etterem": "我推荐这些地方:\n• Paprika Csárda, Honvéd utca 1: 全年营业,每天 11:00–22:00,可送餐\n• Patkó Büfé, Táncsics Mihály utca 7: 用本地食材的巴拉顿风味小吃店\n• Chef Beach, Táncsics Mihály utca 27: 免费湖滩上的餐厅兼酒吧,旺季 11:00–22:00\n• T-Beach: Táncsics 街尽头的湖滩\n• Zamárdi 港口旁的小吃街\n出发前请确认营业时间。可别跟饿着肚子的水手争论!",
+"qa:piac": "农夫市集在 Patkó Büfé 的院子里,地址 Táncsics Mihály utca 7:从春季到九月底,每周日 8:00–12:00。由当地生产者直接售卖。出发前请确认当天是否开市。",
+"kiszallitas": "可以,Paprika Csárda 全年送餐,每天 11:00 开始。可打电话或上网订餐。据其网站,Zamárdi 镇内送餐费为 500 福林。我们的地址:Zamárdi, Gáspár András utca 58.",
+"kulcs:kiszallitas": [
+"送餐",
+"外卖",
+"订披萨",
+"订餐"
+],
+"fesztival": "Zamárdi 夏天会举办大型音乐节，Balaton Sound 和 STRAND 音乐节都在这里。具体日期请务必在其官方网站上查看，附近的活动可在活动指南中找到。门票在各音乐节官方网站出售。"
 }
 }

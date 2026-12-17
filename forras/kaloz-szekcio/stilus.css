@@ -35,7 +35,7 @@
 .zk-act a, .zk-act button { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; min-height: 42px; padding: 8px 16px; border-radius: 21px; font: 800 14.5px/1.25 var(--body); color: #fff; background: var(--sea); }
 .zk-act .alt { color: var(--sea); background: #fff; box-shadow: inset 0 0 0 1.5px rgba(11,47,94,.4); } .zk-act a:hover, .zk-act button:hover { filter: brightness(1.1); }
 .zk-act a:focus-visible, .zk-act button:focus-visible, .zk-cats button:focus-visible, .zk-qs button:focus-visible { outline: 3px solid var(--rope); outline-offset: 2px; }
-.zk-bub.zk-sos p { white-space: pre-line; } .zk-bub.zk-sos { padding: 14px 16px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 2.5px var(--red); } .zk-bub.zk-sos .zk-act a { color: #fff; background: var(--red); box-shadow: none; }
+.zk-bub p { white-space: pre-line; } .zk-bub.zk-sos { padding: 14px 16px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 2.5px var(--red); } .zk-bub.zk-sos .zk-act a { color: #fff; background: var(--red); box-shadow: none; }
 .zk-cats { display: flex; gap: 7px; overflow-x: auto; flex: none; margin-inline: -24px; padding: 3px 24px 8px; scrollbar-width: thin; }
 .zk-cats button { all: unset; box-sizing: border-box; cursor: pointer; flex: none; min-height: 38px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; font: 800 14px/1 var(--body); color: var(--sea); background: rgba(255,255,255,.85); box-shadow: inset 0 0 0 1.5px rgba(11,47,94,.22); white-space: nowrap; } .zk-cats button[aria-selected="true"] { color: #fff; background: var(--sea); box-shadow: none; }
 .zk-qs { display: grid; gap: 7px; }

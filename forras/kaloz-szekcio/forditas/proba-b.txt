@@ -181,3 +181,119 @@ id|Boleh bawa handuk ke pantai?|t:torolkozo
 hi|क्या मैं तौलिया समुद्र तट पर ले जा सकता हूँ?|t:torolkozo
 bn|তোয়ালে কি সৈকতে নেওয়া যাবে?|t:torolkozo
 ur|کیا میں تولیہ ساحل پر لے جا سکتا ہوں؟|t:torolkozo
+fr|Où puis-je acheter un billet de ferry ?|kompjegy
+fr|Où acheter un permis de pêche ?|t:horgaszjegy
+fr|Où puis-je acheter du pain ?|bolt
+fr|À quelle heure part le dernier ferry ?|t:kompido
+it|Dove posso comprare il biglietto del traghetto?|kompjegy
+it|Dove posso comprare la licenza di pesca?|t:horgaszjegy
+it|Dove posso comprare il pane?|bolt
+it|Quando parte l'ultimo traghetto?|t:kompido
+cs|Kde koupím lístek na trajekt?|kompjegy
+cs|Kde koupím rybářský lístek?|t:horgaszjegy
+cs|Kde můžu koupit chleba?|bolt
+cs|Kdy jede poslední trajekt?|t:kompido
+sk|Kde kúpim lístok na trajekt?|kompjegy
+sk|Kde kúpim rybársky lístok?|t:horgaszjegy
+sk|Kde môžem kúpiť chlieb?|bolt
+sk|Kedy ide posledný trajekt?|t:kompido
+pl|Gdzie kupię bilet na prom?|kompjegy
+pl|Gdzie kupię kartę wędkarską?|t:horgaszjegy
+pl|Gdzie mogę kupić chleb?|bolt
+pl|O której odpływa ostatni prom?|t:kompido
+nl|Waar kan ik een kaartje voor de veerboot kopen?|kompjegy
+nl|Waar koop ik een visvergunning?|t:horgaszjegy
+nl|Waar kan ik brood kopen?|bolt
+nl|Hoe laat gaat de laatste veerboot?|t:kompido
+es|¿Dónde puedo comprar el billete del ferry?|kompjegy
+es|¿Dónde puedo sacar la licencia de pesca?|t:horgaszjegy
+es|¿Dónde puedo comprar pan?|bolt
+es|¿A qué hora sale el último ferry?|t:kompido
+pt|Onde posso comprar o bilhete do ferry?|kompjegy
+pt|Onde posso comprar a licença de pesca?|t:horgaszjegy
+pt|Onde posso comprar pão?|bolt
+ro|De unde pot cumpăra bilet la feribot?|kompjegy
+ro|Unde pot cumpăra permis de pescuit?|t:horgaszjegy
+ro|De unde pot cumpăra pâine?|bolt
+hr|Gdje mogu kupiti kartu za trajekt?|kompjegy
+hr|Gdje mogu kupiti dozvolu za pecanje?|t:horgaszjegy
+hr|Gdje mogu kupiti kruh?|bolt
+ru|Где купить билет на паром?|kompjegy
+ru|Где купить разрешение на рыбалку?|t:horgaszjegy
+ru|Где можно купить хлеб?|bolt
+ru|Когда отходит последний паром?|t:kompido
+tr|Feribot biletini nereden alabilirim?|kompjegy
+tr|Balık tutma iznini nereden alabilirim?|t:horgaszjegy
+tr|Nereden ekmek alabilirim?|bolt
+zh|在哪里买渡轮票？|kompjegy
+zh|在哪里办钓鱼证？|t:horgaszjegy
+zh|哪里可以买面包？|bolt
+ja|フェリーの切符はどこで買えますか？|kompjegy
+ja|釣りの許可証はどこで買えますか？|t:horgaszjegy
+ja|パンはどこで買えますか？|bolt
+ko|페리 표는 어디서 사나요?|kompjegy
+ko|낚시 허가증은 어디서 사나요?|t:horgaszjegy
+ko|빵은 어디서 살 수 있나요?|bolt
+ar|أين يمكنني شراء تذكرة العبّارة؟|kompjegy
+ar|أين يمكنني شراء رخصة صيد السمك؟|t:horgaszjegy
+ar|أين يمكنني شراء الخبز؟|bolt
+vi|Mua vé phà ở đâu?|kompjegy
+vi|Mua giấy phép câu cá ở đâu?|t:horgaszjegy
+vi|Mua bánh mì ở đâu?|bolt
+id|Di mana bisa beli tiket feri?|kompjegy
+id|Di mana bisa beli izin memancing?|t:horgaszjegy
+id|Di mana bisa beli roti?|bolt
+hi|फेरी का टिकट कहाँ मिलेगा?|kompjegy
+hi|मछली पकड़ने का लाइसेंस कहाँ मिलेगा?|t:horgaszjegy
+bn|ফেরির টিকিট কোথায় কিনব?|kompjegy
+bn|মাছ ধরার লাইসেন্স কোথায় পাব?|t:horgaszjegy
+ur|فیری کا ٹکٹ کہاں سے ملے گا؟|kompjegy
+ur|مچھلی پکڑنے کا لائسنس کہاں ملے گا؟|t:horgaszjegy
+cs|Vzal jsem si příliš mnoho prášků|gyogyszer
+sk|Zobral som príliš veľa tabletiek|gyogyszer
+pl|Wziąłem za dużo tabletek|gyogyszer
+fr|J'ai pris trop de cachets|gyogyszer
+it|Ho preso troppe pastiglie|gyogyszer
+es|He tomado demasiadas pastillas|gyogyszer
+pt|Tomei demasiados comprimidos|gyogyszer
+ro|Am luat prea multe pastile|gyogyszer
+hr|Popio sam previše tableta|gyogyszer
+ru|Я выпил слишком много таблеток|gyogyszer
+nl|Ik heb te veel pillen genomen|gyogyszer
+tr|Çok fazla ilaç içtim|gyogyszer
+zh|我吃了太多药|gyogyszer
+ja|薬を飲みすぎました|gyogyszer
+ko|약을 너무 많이 먹었어요|gyogyszer
+ar|تناولت الكثير من الحبوب|gyogyszer
+vi|Tôi uống quá nhiều thuốc|gyogyszer
+id|Saya minum terlalu banyak obat|gyogyszer
+cs|Máme hlad|etterem
+cs|Rozvážejí sem jídlo?|t:kiszallitas
+cs|Kde je Paprika Csárda?|etterem
+pl|Jesteśmy głodni|etterem
+pl|Czy można zamówić jedzenie z dowozem?|t:kiszallitas
+sk|Som hladný|etterem
+sk|Môžem si objednať pizzu?|t:kiszallitas
+fr|J'ai faim|etterem
+fr|Peut-on commander une pizza ?|t:kiszallitas
+it|Ho fame|etterem
+it|Posso ordinare una pizza?|t:kiszallitas
+es|Tengo hambre|etterem
+ru|Мы голодные|etterem
+ru|Есть доставка еды?|t:kiszallitas
+nl|We hebben honger|etterem
+nl|Kunnen we pizza bestellen?|t:kiszallitas
+ro|Ne este foame|etterem
+hr|Gladni smo|etterem
+pt|Temos fome|etterem
+tr|Acıktık|etterem
+zh|我饿了|etterem
+ja|お腹が空きました|etterem
+ko|배고파요|etterem
+ar|أنا جائع|etterem
+vi|Tôi đói|etterem
+id|Saya lapar|etterem
+fr|Où est le marché ?|piac
+it|Dov'è il mercato?|piac
+cs|Kde je farmářský trh?|piac
+pl|Gdzie jest targ?|piac
