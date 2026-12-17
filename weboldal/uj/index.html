@@ -2906,6 +2906,7 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
 
 
 
+
 <div class="rope" aria-hidden="true"></div>
 
 <!-- ============ LÁBLÉC ============ -->
@@ -3390,16 +3391,18 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     const sc = $("storm"); if (sc) sc.className = "storm sl" + lv;
     const rt = $("stormRate"); if (rt) { rt.hidden = !lv; rt.querySelector("span").textContent = lv === 2 ? "90 villanás / perc" : "45 villanás / perc"; }
   }
+  /* az oldal élő adatai a kalózkapitánynak (forras/kaloz-szekcio/elo.js): viharjelzés, időjárás, Balaton, programok */
+  const ELO = window.ZephyrAdat = { vihar: null, ido: null, idoMinta: false, get to() { return lkData; }, get programok() { return EVS; }, get programMinta() { return evDemo; } };
   async function storm() {
     const mon = new Date().getMonth();
     try {
       if (PREVIEW) throw new Error("preview");
       const r = await fetch((window.ZEPHYR_API || "") + "?r=vihar", { cache: "no-store" }); const j = await r.json();
-      if (!j.ok || j.basins.keleti == null) throw new Error("no data");
+      if (!j.ok || j.basins.keleti == null) throw new Error("no data"); ELO.vihar = j;
       setStorm(j.basins.keleti, "Keleti medence (Zamárdi) · " + j.time.slice(11) + " · HungaroMet");
       const BN = [["nyugati", "Nyugati medence"], ["kozepso", "Középső medence"], ["keleti", "Keleti medence"]], BL = ["nincs jelzés", "I. fok", "II. fok"], bb = $("stormBas");
       if (bb) { bb.innerHTML = BN.filter((x) => j.basins[x[0]] != null).map((x) => `<div class="${x[0] === "keleti" ? "here" : ""}"><span><span>${x[1]}</span>${x[0] === "keleti" ? `<em>itt vagyunk</em>` : ""}</span><b class="b${j.basins[x[0]]}">${BL[j.basins[x[0]]]}</b></div>`).join(""); bb.hidden = !bb.innerHTML; }
-    } catch (e) {
+    } catch (e) { ELO.vihar = null;
       $("stormLv").textContent = mon >= 3 && mon <= 9 ? "Nézze meg élőben" : "Szezonon kívül";
       $("stormLv").className = "storm-lv"; $("stormTxt").textContent = mon >= 3 && mon <= 9 ? "Az élő jelzés a weboldalon jelenik meg. Addig is a HungaroMet oldalán ellenőrizheti a három medence aktuális jelzését." : "A balatoni viharjelző szolgálat április 1. és október 31. között működik.";
     }
@@ -3450,7 +3453,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       /* az előnézetben (claude.ai) a böngésző nem érheti el az Open-Meteót: ott példaadatok, „Előnézet” jelöléssel – az élő oldalon mindig a friss adat */
       try { j = await (await fetch(u)).json(); if (!j || !j.current) throw new Error("no data"); } catch (e) { if (!PREVIEW) throw e; smp = true; const td = new Date(); const ds = [0, 1, 2, 3].map((n) => { const x = new Date(td); x.setDate(x.getDate() + n); return ymd(x); });
         j = { current: { time: ds[0] + "T12:00", temperature_2m: 4.2, apparent_temperature: 0.8, is_day: 1, weather_code: 3, wind_speed_10m: 24, wind_gusts_10m: 43, wind_direction_10m: 315 }, daily: { time: ds, sunrise: ds.map((x) => x + "T07:15"), sunset: ds.map((x) => x + "T15:55"), weather_code: [3, 61, 2, 0], temperature_2m_max: [5, 6, 4, 3], temperature_2m_min: [1, 2, -1, -3], wind_speed_10m_max: [24, 22, 35, 11], wind_gusts_10m_max: [43, 38, 62, 20], wind_direction_10m_dominant: [315, 290, 270, 45], precipitation_probability_max: [20, 75, 10, 0] } }; }
-      const c = j.current, d = j.daily;
+      const c = j.current, d = j.daily; ELO.ido = j; ELO.idoMinta = smp;
       const gw = (g) => g >= 60 ? "w2" : g >= 40 ? "w1" : "";
       { const sw = $("stormWind"); if (sw) { sw.innerHTML = `<div class="ob-head"><span class="ob-pin" aria-hidden="true"></span><span class="storm-wh">Szél most – Zamárdi</span></div>
         <div class="ob-grid"><div class="ob-t ob-wind"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#9fe0ff" stroke-width="3.2" stroke-linecap="round"><path d="M6 18h24a6 6 0 1 0-6-6"/><path d="M6 27h33a6 6 0 1 1-6 6"/><path d="M6 36h16"/></g></svg><div><small>Szél ereje</small><b data-noi18n>${Math.round(c.wind_speed_10m)} km/h · ${BF(c.wind_speed_10m)} Bf</b></div></div>
@@ -7440,7 +7443,7 @@ ZephyrKapitany.nyelv("de", {
     [["welche wohnung", "welche apartment", "welches apartment", "wie_viele personen", "wie_viele gaste", "kistarsasag", "grosste", "personen passen", "personen platz"], "apartmanok", 4.8], [["schlafzimmer", "doppelbett", "betten", "=bett", "schlafsofa", "schlafplatz"], "halo", 5.6], [["erdgeschoss", "etage", "stockwerk", "treppe", "treppen", "aufzug", "rollstuhl", "barrierefrei", "kinderwagen", "ebenerdig", "stufen"], "szint", 6], [["klimaanlage", "klima", "heizung", "kuhlen", "ventilator"], "klima", 6.5],
     [["wlan", "wifi", "wi_fi", "internet", "fernseh", "=tv", "netflix", "passwort"], "wifi", 6], [["handtuch", "handtucher", "bettwasche", "bettzeug", "kissen", "decke", "decken", "laken"], "agynemu", 6.5], [["kuche", "kochen", "kuhlschrank", "mikrowelle", "herd", "backofen", "kaffeemaschine", "wasserkocher", "toaster", "geschirr", "besteck", "topfe"], "konyha", 5.8], [["waschmaschine", "wasche waschen", "kleidung waschen"], "mosogep", 7], [["!fohn", "!foen", "haartrockner", "bugeleisen", "bugeln", "!fon"], "hajszarito", 7],
     [["ausstattung", "ausgestattet", "einrichtung", "inventar"], "felszereles", 5], [["rauchen", "raucher", "zigarette", "vapen"], "dohany", 7], [["babybett", "kinderbett", "reisebett", "gitterbett"], "babaagy", 7], [["hochstuhl", "kinderstuhl"], "etetoszek", 8], [["babywanne", "babybadewanne", "wickeltisch", "wickeln", "wickelauflage"], "babafurdeto", 7], [["spielplatz", "kinder spielen", "kinder regen"], "jatszoter", 7],
-    [["strand", "wie_weit see", "wie_weit wasser", "baden", "schwimmen", "badestelle"], "strand", 5], [["!steg", "badesteg", "privatstrand", "sonnenliege", "sonnen", "liegestuhl", "sonnenschirm"], "steg", 6.5], [["fahrrad", "fahrrader", "=rad", "=rader", "radfahren", "=sup", "paddel", "paddeln", "kajak", "kanu", "stand_up"], "bicikli", 5], [["!grill", "grillen", "kessel", "lagerfeuer", "holzkohle", "gulasch"], "grill", 6.5], [["schwimmweste", "rettungsweste"], "melleny", 7], [["sturm", "gewitter", "sturmwarnung", "blinklicht", "wassertemperatur", "wetter"], "vihar", 5.5],
+    [["strand", "wie_weit see", "wie_weit wasser", "baden", "schwimmen", "badestelle"], "strand", 5], [["!steg", "badesteg", "privatstrand", "sonnenliege", "sonnen", "liegestuhl", "sonnenschirm"], "steg", 6.5], [["fahrrad", "fahrrader", "=rad", "=rader", "radfahren", "=sup", "paddel", "paddeln", "kajak", "kanu", "stand_up"], "bicikli", 5], [["!grill", "grillen", "kessel", "lagerfeuer", "holzkohle", "gulasch"], "grill", 6.5], [["schwimmweste", "rettungsweste"], "melleny", 7], [["sturm", "gewitter", "sturmwarnung", "blinklicht", "wassertemperatur", "wetter", "!wind", "regen", "vorhersage", "wasserstand", "sonnenuntergang"], "vihar", 5.5],
     [["sehenswurdig", "ausflug", "ausfluge", "unternehmen", "was machen", "veranstaltung", "programm", "wandern", "wanderung", "aussichtsturm", "fest"], "kornyek", 5], [["fahre", "autofahre", "nach tihany", "andere ufer", "nordufer", "anderen seite", "uber see"], "komp", 6.5], [["schifffahrt", "schiff", "bootsfahrt", "bootstour", "rundfahrt"], "hajo", 6.5], [["=zug", "bahnhof", "=bahn", "=bus", "fahrplan", "offentliche verkehr", "mit zug"], "vonat", 6.5],
     [["supermarkt", "einkauf", "einkaufen", "laden nahe", "lebensmittel", "geschaft", "backer", "brot", "lidl", "spar", "aldi", "tesco"], "bolt", 6], [["restaurant", "essen gehen", "gaststatte", "abendessen", "mittagessen", "pizza", "=eis", "=cafe", "kneipe", "langos", "wo essen", "lieferdienst"], "etterem", 6], [["markt", "bauernmarkt", "wochenmarkt"], "piac", 6.2],
     [["arzt", "krankenhaus", "klinik", "=krank", "notdienst"], "orvos", 6.5], [["apotheke", "medikament", "schmerzmittel", "pflaster"], "patika", 7], [["zahnarzt", "zahnschmerz", "=zahn"], "fogorvos", 8], [["tierarzt", "hund krank"], "allatorvos", 9], [["geldautomat", "bankautomat", "=bank", "=post", "tankstelle", "tanken", "taxi", "ladestation", "elektroauto", "auto laden", "elektroauto laden", "friseur"], "terkep", 6.6],
@@ -7516,7 +7519,7 @@ ZephyrKapitany.nyelv("en", {
     [["what equipment", "equipped", "amenities", "facilities", "what included apartment", "inventory", "what is_in apartment"], "felszereles", 5], [["smoke", "smoking", "cigarette", "vape", "vaping"], "dohany", 7],
     [["cot", "crib", "baby bed", "travel cot", "baby sleep"], "babaagy", 7], [["high chair", "highchair"], "etetoszek", 8], [["baby bath", "changing table", "changing mat", "change diaper", "nappy"], "babafurdeto", 7], [["playground", "kids play", "children play", "play area", "children rain", "kids rain"], "jatszoter", 7],
     [["beach", "how far beach", "how far lake", "how far water", "swim", "swimming", "bathing", "distance lake", "far balaton"], "strand", 5], [["jetty", "pier", "dock", "private beach", "sunbathing", "sunbathe", "sun lounger", "sunbed", "private pier"], "steg", 6.5],
-    [["!bike", "!bikes", "bicycle", "bicycles", "cycle", "sup", "paddle", "paddleboard", "kayak", "canoe"], "bicikli", 5], [["grill", "bbq", "barbecue", "barbeque", "campfire", "charcoal", "cauldron", "goulash"], "grill", 7.5], [["life jacket", "life vest", "lifejacket"], "melleny", 7], [["storm", "storm warning", "thunder", "flashing light", "water temperature", "weather"], "vihar", 5.5],
+    [["!bike", "!bikes", "bicycle", "bicycles", "cycle", "sup", "paddle", "paddleboard", "kayak", "canoe"], "bicikli", 5], [["grill", "bbq", "barbecue", "barbeque", "campfire", "charcoal", "cauldron", "goulash"], "grill", 7.5], [["life jacket", "life vest", "lifejacket"], "melleny", 7], [["storm", "storm warning", "thunder", "flashing light", "water temperature", "weather", "wind", "rain", "forecast", "water level", "sunset", "sunrise"], "vihar", 5.5],
     [["what see", "what do", "things_to do", "sights", "sightseeing", "attraction", "attractions", "programmes", "programs", "events", "excursion", "trip", "hike", "hiking", "festival", "lookout", "bored"], "kornyek", 5],
     [["ferry", "car ferry", "go tihany", "get tihany", "across lake", "other side", "north shore", "cross lake"], "komp", 6.5], [["boat trip", "boat tour", "cruise", "ship", "sunset cruise", "boat ride"], "hajo", 6.5], [["train", "bus", "railway", "public transport", "station", "timetable"], "vonat", 6.5],
     [["supermarket", "grocery", "groceries", "shop", "shops", "store", "shopping", "bakery", "bread", "lidl", "spar", "tesco", "aldi"], "bolt", 6], [["restaurant", "restaurants", "eat out", "where eat", "dinner", "lunch", "pizza", "ice cream", "cafe", "bar", "pub", "langos", "takeaway", "food delivery"], "etterem", 6], [["=market", "=markets", "farmers market"], "piac", 6.2],
@@ -7606,6 +7609,122 @@ ZephyrKapitany.nyelv("en", {
     seta: ["Can I see the apartments beforehand?", "Yes, in the virtual tour you can walk through the house, the apartments and the garden in real photos, right up to the jetty."], vr: ["Does it work with a VR headset?", "Yes, you can take the virtual tour in a Meta Quest headset, too."], jatekok: ["What games are there?", "A sailing race, sailing chess, Balaton sailing mahjong, pizza for the ducks and lifebuoy throwing."]
   }
 });
+/* ===== A KAPITÁNY ÉLŐ ADATAI (2026-12-17) – az oldalon látható mért és előre jelzett adatokból válaszol =====
+   Források (ugyanaz, mint az oldal Biztonság részén): vízállás, vízhő, mért időjárás: OVF – hydroinfo.hu; viharjelzés: HungaroMet;
+   előrejelzés: Open-Meteo (4 nap az oldalon; távolabbi napra 16 napig külön lekérdezi); programok: a saját programajánló.
+   Csak azt mondja, ami az adatban benne van; ha nincs adat, azt írja ki. ZephyrElo.mi(szöveg, nyelv) → téma vagy null; .felel(…) → Promise({ t, act, forras }) */
+(() => {
+  const norm = (s) => " " + String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").replace(/[^a-z0-9.]+/g, " ").trim() + " ";
+  /* témák: [azonosító, mikor igen, mikor nem] */
+  const TEMA = {
+    hu: [
+      ["jeg", /befagy|fagyva|jegvastag|jegtakar|( jeg | jeges | jegen ).*(balaton| to | viz)|(balaton| to ).*( jeg | jeges )/, /jegy|jegkock/],
+      ["vizho", /vizhom|vizho |(hany|milyen|mekkora|mennyi)[a-z ]*(fok|homerseklet|meleg|hideg)[a-z ]*( a | az )?(viz|balaton| to )|(viz |vize |balaton )[a-z ]*(fokos|hany fok|homerseklet|milyen meleg|milyen hideg|furdesre|eleg meleg)/, /nincs meleg|elfogyott|bojler|csap|zuhany/],
+      ["vizallas", /vizallas|vizszint|vizmerce|viz ?magassag|(centi|cm)[a-z]* .*(emelk|nott|csokk|apad|arad|sullyed|valtoz)|(emelked|novek|csokken|apad|arad|valtoz)[a-z]* .*(balaton| to | viz)|(balaton| to | viz)[a-z ]*(emelked|csokken|apad|arad)/, /szamla|foglal/],
+      ["viharj", /viharjelz|(van|lesz) .*vihar |vihar (van|lesz|jon)|fokozat/, /mit tegy|mit kell|teendo|mi a teend|jelent|villog|mit csinal|mikor van|mi van ha| ha /],
+      ["nap", /napkelt|napnyugt|naplement|lemegy a nap|felkel a nap|mikor sotet/, /hajo|setahajo| sup/],
+      ["szel", / szel | szelre | szellel | szelben | szeles | szello|szellok|szelcsend|szelero|szelirany|szelsebess|szelelorejel| fuj | fujni |mennyire fuj/, /szelesseg/],
+      ["mert", /tegnap.*(fok|meleg|hideg|eso|esett|csapadek)|csapadek|mennyi eso/, /foglal/],
+      ["ido", /idojaras|milyen ido |ido lesz|elorejelz| eso | esni | esik | zivatar| havaz| ho lesz| napos ido|napsut|borult|hany fok|hanyfok|homerseklet|meleg lesz|hideg lesz|kanikula/, /csinal|unat|visszafiz|lemond|visszakap|jatsz|klima|napernyo|mennyi ido|szabalyoz|beallit/],
+      ["prog", /program|rendezveny|fesztival|koncert|esemeny| buli /, /mosogep|program(ot|ja) .*(mos|allit)|jatek/]
+    ],
+    en: [
+      ["jeg", /frozen|ice on|icy|ice thick/, /ice cream/], ["vizho", /(water|lake)[a-z ]*(temperature|warm|cold|degrees)|(temperature|warm|cold|degrees)[a-z ]*(water|lake)/, /hot water|no warm|no hot/],
+      ["vizallas", /water level|lake level|level of the (lake|water)|(risen|rise|fallen|dropped|gone up|gone down).*(lake|water|balaton|cm)|(lake|water|balaton).*(risen|rise|fallen|dropped|gone up)/, /$^/], ["viharj", /storm (warning|signal|alert)|is there a storm|storm (today|tomorrow|now|coming)/, /what (should|do)|mean|flash/],
+      ["nap", /sunset|sunrise|sun (set|rise|go)/, /cruise|boat/], ["szel", / wind | windy | winds | gust/, /window/], ["mert", /yesterday.*(degrees|warm|cold|rain|temperature)|rainfall/, /book/],
+      ["ido", /weather|forecast| rain | raining | rainy | snow | snowing | sunny |temperature|how (warm|hot|cold)|degrees/, /what (can|could|to) |do when|refund|cancel|kids|children|air con/], ["prog", /events?|festival|concert|program/, /game/]
+    ],
+    de: [
+      ["jeg", /zugefroren|eisdecke| eis auf|gefroren/, /eisdiele/], ["vizho", /wassertemperatur|(wasser|see|plattensee)[a-z ]*(warm|kalt|grad|temperatur)|(warm|kalt|grad|temperatur)[a-z ]*(wasser|see )/, /warmwasser|kein warm/],
+      ["vizallas", /wasserstand|wasserpegel|pegel|(gestiegen|steigt|gefallen|gesunken).*(see|wasser|plattensee|cm)|(see|wasser|plattensee).*(gestiegen|gefallen|gesunken)/, /$^/], ["viharj", /sturmwarnung|gibt es (einen )?sturm|sturm (heute|morgen)/, /was (tun|soll|muss)|bedeutet|blink/],
+      ["nap", /sonnenuntergang|sonnenaufgang|geht die sonne/, /schiff|fahrt/], ["szel", / wind | windig | windstark|boen/, /windel/], ["mert", /gestern.*(grad|warm|kalt|regen|temperatur)|niederschlag/, /buch/],
+      ["ido", /wetter|vorhersage| regen | regnet | regnen | schnee | schneit | sonnig |temperatur|wie (warm|kalt|heiss)| grad /, /was (kann|konnen|machen)|bei regen|stornier|kinder|klima/], ["prog", /veranstaltung|festival|konzert|programm| fest /, /spiel/]
+    ]
+  };
+  function mi(szoveg, ny) { if (/széles/i.test(szoveg)) return null; const n = norm(szoveg); for (const [k, igen, nem] of TEMA[ny] || []) if (igen.test(n) && !nem.test(n)) return k; return null; }
+
+  /* ---- melyik napra kérdez? ---- */
+  const NAP = { hu: ["vasarnap", "hetfo", "kedd", "szerda", "csutortok", "pentek", "szombat"], en: ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"], de: ["sonntag", "montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag"] };
+  const HO = { hu: ["januar", "februar", "marcius", "aprilis", "majus", "junius", "julius", "augusztus", "szeptember", "oktober", "november", "december"], en: ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"], de: ["januar", "februar", "marz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember"] };
+  const SZO = { hu: { ma: / ma | mai | most | jelenleg | ma este| ma delutan/, holnap: / holnap/, hu: / holnaputan/, hetv: /hetveg/, jovo: /jovo het|kovetkezo het/, het: / heten | het nap|napokban|a heten/, mult: /(elmult|mult|utolso|utobbi) (egy )?het|egy het alatt|heti valtoz|7 nap/ },
+    en: { ma: / today | now | tonight | currently /, holnap: / tomorrow /, hu: /day after tomorrow/, hetv: /weekend/, jovo: /next week|week on/, het: /this week|next days|coming days/, mult: /(last|past) (week|7 days|seven days)/ }, de: { ma: / heute | jetzt | aktuell | gerade /, holnap: / morgen /, hu: /ubermorgen/, hetv: /wochenende/, jovo: /nachste(n|r)? woche|kommende(n|r)? woche/, het: /diese woche|nachsten tage|kommenden tage/, mult: /(letzte|vergangene)[nr]? (woche|7 tage|sieben tage)/ } };
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, plusz = (d, n) => { const x = new Date(d); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() + n); return x; };
+  function napok(szoveg, ny, most) {   /* → { tol, ig, volt: mondott-e napot, mult } */
+    const n = norm(szoveg), z = SZO[ny], m = most || new Date(), egy = (d) => ({ tol: iso(d), ig: iso(d), volt: true }); let x;
+    if (z.hu.test(n)) return egy(plusz(m, 2)); 
+    for (let h = 0; h < 12; h++) if ((x = new RegExp(`(?:(\\d{1,2})\\.? )?${HO[ny][h]}[a-z]*\\.? ?(\\d{1,2})?`).exec(n)) && (x[1] && ny !== "hu" || x[2])) { const d = new Date(m.getFullYear(), h, +(x[2] || x[1]), 12); if (iso(d) < iso(m)) d.setFullYear(d.getFullYear() + 1); return egy(d); }
+    const i = NAP[ny].findIndex((w) => n.includes(" " + w)), jovo = z.jovo.test(n), het = (m.getDay() + 6) % 7;   /* hétfő = 0 */
+    if (i >= 0) { const cel = (i + 6) % 7; let k = cel - het; if (jovo) k += 7; else if (k <= 0) k += 7; return egy(plusz(m, k)); }
+    if (z.hetv.test(n)) { let k = 5 - het; if (jovo && k >= 0) k += 7; if (k < 0) k = 0; return { tol: iso(plusz(m, k)), ig: iso(plusz(m, 6 - het + (jovo ? 7 : 0))), volt: true }; }
+    if (jovo) return { tol: iso(plusz(m, 7 - het)), ig: iso(plusz(m, 13 - het)), volt: true };
+    if (z.holnap.test(n)) return egy(plusz(m, 1)); if (z.het.test(n)) return { tol: iso(m), ig: iso(plusz(m, 3)), volt: true };
+    return { tol: iso(m), ig: iso(m), volt: z.ma.test(n), most: true };
+  }
+
+  /* ---- szövegek ---- */
+  const L = {
+    hu: { loc: "hu-HU", ir: ["északi", "északkeleti", "keleti", "délkeleti", "déli", "délnyugati", "nyugati", "északnyugati"], wx: { clear: "derült idő", partly: "kissé felhős idő", cloud: "borult idő", fog: "köd", drizzle: "szitálás", rain: "eső", snow: "havazás", storm: "zivatar" },
+      nincs: "Ez az adat most nem érhető el az oldalon. Kérem, nézze meg a hivatalos forrásnál, vagy próbálja később!", minta: "Ez itt az előnézet példaadata, az élő oldalon a friss érték látszik.",
+      vizho: (s, t, d) => `A Balaton vize ${s ? `Siófoknál ${s} fokos` : ""}${s && t ? ", " : ""}${t ? `Tihanynál ${t} fokos` : ""} (reggeli mérés, ${d}).`, furd: { hideg: "Ez még a kapitánynak is túl hideg, fürdeni életveszélyes!", huvos: "Hűvös, csak edzett matrózoknak!", jo: "Kellemes, indulhat a csobbanás!" },
+      allas: (v, a, d) => `A siófoki vízmércén ${v} centi a vízállás${a ? `, a tó átlaga ${a} centi` : ""} (${d}).`, valt: (c) => c > 0 ? `Az elmúlt 24 órában ${c} centit emelkedett.` : c < 0 ? `Az elmúlt 24 órában ${-c} centit csökkent.` : "Az elmúlt 24 órában nem változott.", hetN: "Egyheti változást a hivatalos tábla nem közöl, ezért arról nem mondok számot.",
+      opt: (v) => `A hivatalos szabályozási sáv 70 és 110 centi között van, nyáron legfeljebb 120 centi. ${v == null ? "" : v < 70 ? `Most ${v} centi, tehát ${70 - v} centivel a sáv alatt van.` : v <= 110 ? `Most ${v} centi, tehát a sávon belül van.` : v <= 120 ? `Most ${v} centi, a nyári felső határ közelében.` : `Most ${v} centi, a felső határ fölött.`}`,
+      szelMost: (i, v, g) => `Most ${i} szél fúj Zamárdinál, ${v} km/h, a lökések ${g} km/h erősek.`, szelNap: (n, i, v, g) => `${n}: ${i} szél várható, legfeljebb ${v} km/h, ${g} km/h-s lökésekkel.`, g40: "Ekkora lökéseknél elsőfokú viharjelzés jöhet.", g60: "Ekkora lökéseknél másodfokú viharjelzés jöhet, vízre menni ilyenkor tilos!",
+      idoMost: (w, t, e) => `Most ${w} van Zamárdiban, ${t} fok, ${e} foknak érződik.`, idoNap: (n, w, lo, hi, p) => `${n}: ${w}, ${lo} és ${hi} fok között${p == null ? "" : `, a csapadék esélye ${p} százalék`}.`, messze: "Egy hétnél távolabbra ez csak tájékoztató, indulás előtt nézze meg újra!", tul: (d) => `Eddig még nem lát el az előrejelzés, az utolsó nap, amelyet látok: ${d}`, elmult: "Az előrejelzés csak a mai naptól indul.",
+      vih: ["Most nincs viharjelzés a keleti medencében, ahol mi vagyunk.", "Most elsőfokú viharjelzés van érvényben nálunk! Fürdeni csak a parttól 500 méteren belül szabad.", "Most másodfokú viharjelzés van érvényben! Fürdeni és vízre menni tilos, kérem, jöjjön ki a partra!"], vihNincs: "A viharjelző szolgálat április 1. és október 31. között működik. Most nincs szolgálat, a jelzést élőben a HungaroMet oldalán nézheti meg.",
+      nap: (n, k, l) => `${n}: napkelte ${k}, napnyugta ${l}.`, jegN: "A mérőállomások most nem jeleznek jeget a Balatonon.", jegV: (s) => `Jeget jeleznek: ${s}. A jégre lépni életveszélyes!`, jegT: { parti: "parti jég", takaro: "összefüggő jégtakaró", zajlo: "zajló jég", kasa: "kásajég", torlasz: "jégtorlasz", jeg: "jég" },
+      mert: (x, m, p, d) => `Siófokon a tegnapi legmagasabb hőmérséklet ${x} fok volt, az éjszakai legalacsonyabb ${m} fok, az elmúlt 24 óra csapadéka ${p} mm (${d}).`, progN: (n) => `${n[0].toUpperCase() + n.slice(1)}: erre az időre most nincs program a listánkban.`, progV: (n, l) => `${n[0].toUpperCase() + n.slice(1)}: ${l}.`, kov: "Mostanában", het: "Ezekben a napokban", bt: "Időjárás, vízállás", bp: "Összes program", bf: "Hivatalos forrás", ma: "Ma", holnap: "Holnap" },
+    en: { loc: "en-GB", ir: ["northerly", "north-easterly", "easterly", "south-easterly", "southerly", "south-westerly", "westerly", "north-westerly"], wx: { clear: "clear skies", partly: "partly cloudy", cloud: "overcast", fog: "fog", drizzle: "drizzle", rain: "rain", snow: "snow", storm: "thunderstorms" },
+      nincs: "This figure is not available on the site right now. Please check the official source or try again later!", minta: "This is sample data in the preview; the live site shows the current value.", vizho: (s, t, d) => `Lake Balaton is ${[s && `${s} °C at Siófok`, t && `${t} °C at Tihany`].filter(Boolean).join(" and ")} (morning measurement, ${d}).`, furd: { hideg: "Too cold even for the captain; bathing is life-threatening!", huvos: "Cool, for hardy sailors only!", jo: "Pleasant, time for a splash!" },
+      allas: (v, a, d) => `The water level at the Siófok gauge is ${v} cm${a ? `, the lake average is ${a} cm` : ""} (${d}).`, valt: (c) => c > 0 ? `It has risen ${c} cm in the past 24 hours.` : c < 0 ? `It has fallen ${-c} cm in the past 24 hours.` : "It has not changed in the past 24 hours.", hetN: "The official table does not give the weekly change, so I will not quote a figure for it.", opt: (v) => `The official target range is 70 to 110 cm, with a summer maximum of 120 cm. ${v == null ? "" : v < 70 ? `It is ${v} cm now, ${70 - v} cm below the range.` : v <= 110 ? `It is ${v} cm now, within the range.` : `It is ${v} cm now, above the 110 cm mark.`}`,
+      szelMost: (i, v, g) => `There is a ${i} wind at Zamárdi now, ${v} km/h with gusts of ${g} km/h.`, szelNap: (n, i, v, g) => `${n}: ${i} wind, up to ${v} km/h, with gusts of ${g} km/h.`, g40: "Gusts like these can bring a first-level storm warning.", g60: "Gusts like these can bring a second-level storm warning, when going out on the water is forbidden!", idoMost: (w, t, e) => `Zamárdi now: ${w}, ${t} °C, feels like ${e} °C.`, idoNap: (n, w, lo, hi, p) => `${n}: ${w}, between ${lo} and ${hi} °C${p == null ? "" : `, ${p} percent chance of rain or snow`}.`, messze: "More than a week ahead this is only a rough guide; please check again before you leave!", tul: (d) => `The forecast does not reach that far yet; I can only tell you up to ${d}.`, elmult: "The forecast only starts from today.",
+      vih: ["There is no storm warning now in the eastern basin, where we are.", "A first-level storm warning is in force here! Bathing is only allowed within 500 metres of the shore.", "A second-level storm warning is in force! Bathing and boating are forbidden, please come ashore!"], vihNincs: "The storm warning service runs from 1 April to 31 October. There is no service now; you can check the HungaroMet website.", nap: (n, k, l) => `${n}: sunrise ${k}, sunset ${l}.`, jegN: "The gauges report no ice on Lake Balaton now.", jegV: (s) => `Ice is reported: ${s}. Stepping on the ice is life-threatening!`, jegT: { parti: "shore ice", takaro: "continuous ice cover", zajlo: "drifting ice", kasa: "slush ice", torlasz: "ice jam", jeg: "ice" },
+      mert: (x, m, p, d) => `At Siófok yesterday's high was ${x} °C, the overnight low ${m} °C, and ${p} mm of precipitation fell in 24 hours (${d}).`, progN: (n) => `${n}: there is nothing in our events list.`, progV: (n, l) => `${n}: ${l}.`, kov: "Coming up", het: "These days", bt: "Weather, water level", bp: "All events", bf: "Official source", ma: "Today", holnap: "Tomorrow" },
+    de: { loc: "de-DE", ir: ["nördlicher", "nordöstlicher", "östlicher", "südöstlicher", "südlicher", "südwestlicher", "westlicher", "nordwestlicher"], wx: { clear: "klarer Himmel", partly: "leicht bewölkt", cloud: "bedeckt", fog: "Nebel", drizzle: "Nieselregen", rain: "Regen", snow: "Schnee", storm: "Gewitter" },
+      nincs: "Dieser Wert ist auf der Seite gerade nicht verfügbar. Bitte schauen Sie bei der amtlichen Quelle nach oder versuchen Sie es später!", minta: "Das sind Beispieldaten der Vorschau; auf der Live-Seite steht der aktuelle Wert.", vizho: (s, t, d) => `Der Plattensee hat ${[s && `bei Siófok ${s} °C`, t && `bei Tihany ${t} °C`].filter(Boolean).join(" und ")} (Morgenmessung, ${d}).`, furd: { hideg: "Das ist sogar dem Kapitän zu kalt, Baden ist lebensgefährlich!", huvos: "Frisch, nur für abgehärtete Matrosen!", jo: "Angenehm, ab ins Wasser!" },
+      allas: (v, a, d) => `Der Wasserstand am Pegel Siófok beträgt ${v} cm${a ? `, im Seemittel ${a} cm` : ""} (${d}).`, valt: (c) => c > 0 ? `In den letzten 24 Stunden ist er um ${c} cm gestiegen.` : c < 0 ? `In den letzten 24 Stunden ist er um ${-c} cm gesunken.` : "In den letzten 24 Stunden hat er sich nicht verändert.", hetN: "Die Wochenänderung steht nicht in der amtlichen Tabelle, deshalb nenne ich dazu keine Zahl.", opt: (v) => `Der amtliche Regelbereich liegt zwischen 70 und 110 cm, im Sommer höchstens 120 cm. ${v == null ? "" : v < 70 ? `Jetzt sind es ${v} cm, also ${70 - v} cm darunter.` : v <= 110 ? `Jetzt sind es ${v} cm, also innerhalb des Bereichs.` : `Jetzt sind es ${v} cm, über der 110-cm-Marke.`}`,
+      szelMost: (i, v, g) => `In Zamárdi weht jetzt ${i} Wind mit ${v} km/h, Böen ${g} km/h.`, szelNap: (n, i, v, g) => `${n}: ${i} Wind, höchstens ${v} km/h, Böen bis ${g} km/h.`, g40: "Bei solchen Böen ist Sturmwarnung Stufe eins möglich.", g60: "Bei solchen Böen ist Sturmwarnung Stufe zwei möglich, dann ist das Befahren des Sees verboten!", idoMost: (w, t, e) => `Zamárdi jetzt: ${w}, ${t} °C, gefühlt ${e} °C.`, idoNap: (n, w, lo, hi, p) => `${n}: ${w}, zwischen ${lo} und ${hi} °C${p == null ? "" : `, Niederschlagswahrscheinlichkeit ${p} Prozent`}.`, messze: "Mehr als eine Woche im Voraus ist das nur ein Richtwert, bitte schauen Sie vor der Abfahrt noch einmal nach!", tul: (d) => `So weit reicht die Vorhersage noch nicht, ich kann höchstens bis ${d} etwas sagen.`, elmult: "Die Vorhersage beginnt erst heute.",
+      vih: ["Im östlichen Becken, wo wir sind, gilt jetzt keine Sturmwarnung.", "Bei uns gilt jetzt Sturmwarnung Stufe eins! Baden ist nur bis 500 Meter vom Ufer erlaubt.", "Jetzt gilt Sturmwarnung Stufe zwei! Baden und Bootfahren sind verboten, bitte kommen Sie ans Ufer!"], vihNincs: "Der Sturmwarndienst arbeitet vom 1. April bis 31. Oktober. Jetzt ist kein Dienst; aktuelle Angaben stehen auf der Seite von HungaroMet.", nap: (n, k, l) => `${n}: Sonnenaufgang ${k}, Sonnenuntergang ${l}.`, jegN: "Die Messstellen melden derzeit kein Eis auf dem Plattensee.", jegV: (s) => `Eis gemeldet: ${s}. Das Betreten des Eises ist lebensgefährlich!`, jegT: { parti: "Ufereis", takaro: "geschlossene Eisdecke", zajlo: "Treibeis", kasa: "Eisbrei", torlasz: "Eisstau", jeg: "Eis" },
+      mert: (x, m, p, d) => `In Siófok lag der gestrige Höchstwert bei ${x} °C, der nächtliche Tiefstwert bei ${m} °C, in 24 Stunden fielen ${p} mm Niederschlag (${d}).`, progN: (n) => `${n}: Dazu steht nichts in unserer Veranstaltungsliste.`, progV: (n, l) => `${n}: ${l}.`, kov: "Demnächst", het: "In diesen Tagen", bt: "Wetter, Wasserstand", bp: "Alle Veranstaltungen", bf: "Amtliche Quelle", ma: "Heute", holnap: "Morgen" }
+  };
+  const FAJTA = (c) => c === 0 ? "clear" : c <= 2 ? "partly" : c === 3 ? "cloud" : c <= 48 ? "fog" : c <= 57 ? "drizzle" : c <= 67 ? "rain" : c <= 77 ? "snow" : c <= 82 ? "rain" : c <= 86 ? "snow" : "storm";
+  const FORR = { to: "https://www.hydroinfo.hu/tables/tohid.html", met: "https://www.hydroinfo.hu/tables/hinfmet.html", vih: "https://www.met.hu/idojaras/veszelyjelzes/tavi_viharjelzes/" };
+  let tavoli = null;   /* 16 napos előrejelzés – csak akkor kéri le, ha 4 napnál távolabbra kérdeznek; egy óráig érvényes */
+  async function napi(ig) {
+    const A = window.ZephyrAdat || {}, d = A.ido && A.ido.daily; if (d && ig <= d.time[d.time.length - 1]) return { d, minta: A.idoMinta }; if (A.idoMinta) return d ? { d, minta: true } : null;
+    if (!tavoli || Date.now() - tavoli.t > 36e5) { const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=46.886&longitude=17.951&daily=weather_code,sunrise,sunset,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,precipitation_probability_max&timezone=Europe%2FBudapest&forecast_days=16"); const j = await r.json(); if (!j.daily) throw new Error("nincs adat"); tavoli = { t: Date.now(), d: j.daily }; }
+    return { d: tavoli.d, minta: false };
+  }
+  async function felel(tema, szoveg, ny, most) {
+    const T = L[ny], A = window.ZephyrAdat || {}, m = most || new Date(), N = napok(szoveg, ny, m), n = norm(szoveg), sz = (v, t) => v == null ? null : Number(v).toLocaleString(T.loc, { maximumFractionDigits: t || 0 }), dt = (s) => new Date(s + "T12:00").toLocaleDateString(T.loc, { month: "long", day: "numeric" });
+    const nev = (s) => { const x = new Date(s + "T12:00").toLocaleDateString(T.loc, { weekday: "long", month: "long", day: "numeric" }); return s === iso(m) ? `${T.ma} (${dt(s)})` : s === iso(plusz(m, 1)) ? `${T.holnap} (${dt(s)})` : x[0].toUpperCase() + x.slice(1); };
+    const ki = (t, act, minta) => ({ t: minta ? t + " " + T.minta : t, act }), gB = [T.bt, "#biztonsag"], gF = (u) => [T.bf, u], to = A.to, lake = to && to.lake && to.lake.st, mi_ = !!(to && to.sample);
+    if (tema === "vizho" || tema === "vizallas" || tema === "jeg") {
+      if (!lake) return ki(T.nincs, [gF(FORR.to)]); const s = lake.siofok || {}, t = lake.tihany || {}, a = lake.avg || {}, d = dt(to.lake.date);
+      if (tema === "vizho") { if (s.wt == null && t.wt == null) return ki(T.nincs, [gF(FORR.to)]); const v = s.wt != null ? s.wt : t.wt; return ki(T.vizho(sz(s.wt, 1), sz(t.wt, 1), d) + " " + (v < 15 ? T.furd.hideg : v < 20 ? T.furd.huvos : T.furd.jo), [gB], mi_); }
+      if (tema === "jeg") { const j = [["Siófok", s.ice], ["Tihany", t.ice]].filter((x) => x[1]); return ki(j.length ? T.jegV(j.map((x) => `${x[0]}: ${T.jegT[x[1]] || T.jegT.jeg}`).join(", ")) : T.jegN, [gB, gF(FORR.to)], mi_); }
+      if (s.lv == null) return ki(T.nincs, [gF(FORR.to)]);
+      if (/optimal|idealis|normal|szabalyoz|megfelelo|kellene|kell lennie|atlagosan|ideal|should|target|soll/.test(n)) return ki(T.opt(Math.round(s.lv)), [gB, gF(FORR.to)], mi_);
+      return ki([T.allas(sz(s.lv), sz(a.lv), d), s.chg == null ? "" : T.valt(Math.round(s.chg)), SZO[ny].mult.test(n) ? T.hetN : ""].filter(Boolean).join(" "), [gB, gF(FORR.to)], mi_);
+    }
+    if (tema === "mert") { const q = to && to.met && to.met.siofok; if (!q || q.tmax == null) return ki(T.nincs, [gF(FORR.met)]); return ki(T.mert(sz(q.tmax, 1), sz(q.tmin, 1) || "–", sz(q.psum, 1) || "0", dt(to.met.date)), [gB, gF(FORR.met)], mi_); }
+    if (tema === "viharj" && (!N.volt || N.most)) { const v = A.vihar; return v ? ki(T.vih[v.basins.keleti], [gB, gF(FORR.vih)]) : ki(m.getMonth() >= 3 && m.getMonth() <= 9 ? T.nincs : T.vihNincs, [gF(FORR.vih)]); }
+    if (tema === "prog") {
+      const P = A.programok || [], a = N.tol, b = N.volt && !N.most ? N.ig : N.volt && / ma | mai | today | heute /.test(n) ? N.tol : iso(plusz(m, 30)), l = P.filter((e) => e.from <= b && (e.to || e.from) >= a).sort((x, y) => x.from < y.from ? -1 : 1).slice(0, 3), cim = N.volt && a === b ? nev(a) : N.volt && !N.most ? `${dt(a)} – ${dt(b)}` : T.kov;
+      return ki(l.length ? T.progV(cim, l.map((e) => `${e.title} (${dt(e.from < iso(m) ? iso(m) : e.from)}${/^\d/.test(e.time || "") ? ", " + e.time : ""}${e.town ? ", " + e.town : ""})`).join("; ")) : T.progN(cim), [[T.bp, "#rendezvenyek"]], A.programMinta);
+    }
+    /* szél, időjárás, napkelte, vihar egy adott napra: előrejelzés */
+    const c = A.ido && A.ido.current; let R; try { R = await napi(N.ig); } catch (e) { R = null; }
+    if (N.most && !/ lesz | varhato| will | wird /.test(n) && c && (tema === "szel" || tema === "ido")) {
+      if (tema === "szel") { const g = c.wind_gusts_10m; return ki(T.szelMost(T.ir[Math.round(c.wind_direction_10m / 45) % 8], sz(c.wind_speed_10m), sz(g)) + (g >= 60 ? " " + T.g60 : g >= 40 ? " " + T.g40 : ""), [gB], A.idoMinta); }
+      const i = R ? R.d.time.indexOf(iso(m)) : -1; return ki(T.idoMost(T.wx[FAJTA(c.weather_code)], sz(c.temperature_2m), sz(c.apparent_temperature)) + (i >= 0 ? " " + T.idoNap(nev(iso(m)), T.wx[FAJTA(R.d.weather_code[i])], sz(R.d.temperature_2m_min[i]), sz(R.d.temperature_2m_max[i]), R.d.precipitation_probability_max[i]) : ""), [gB], A.idoMinta);
+    }
+    if (!R) return ki(T.nincs, [gB]); const D = R.d, ix = D.time.map((t, i) => i).filter((i) => D.time[i] >= N.tol && D.time[i] <= N.ig && D.temperature_2m_max[i] != null).slice(0, 4); if (!ix.length) return ki(T.tul(dt(D.time[D.time.length - 1])), [gB], R.minta);
+    let mg = 0; const sor = ix.map((i) => { const g = D.wind_gusts_10m_max[i]; mg = Math.max(mg, g || 0); const w = T.szelNap(nev(D.time[i]), T.ir[Math.round(D.wind_direction_10m_dominant[i] / 45) % 8], sz(D.wind_speed_10m_max[i]), sz(g)); return tema === "nap" ? T.nap(nev(D.time[i]), D.sunrise[i].slice(11, 16), D.sunset[i].slice(11, 16)) : tema === "ido" ? T.idoNap(nev(D.time[i]), T.wx[FAJTA(D.weather_code[i])], sz(D.temperature_2m_min[i]), sz(D.temperature_2m_max[i]), D.precipitation_probability_max[i]) : w; });
+    if (tema === "szel" || tema === "viharj") { if (mg >= 60) sor.push(T.g60); else if (mg >= 40) sor.push(T.g40); } if (tema !== "nap" && D.time[ix[ix.length - 1]] > iso(plusz(m, 7))) sor.push(T.messze);
+    return ki(sor.join(" "), [gB], R.minta);
+  }
+  const E = { mi, felel, napok }; if (typeof window !== "undefined") window.ZephyrElo = E; if (typeof module !== "undefined") module.exports = E;
+})();
 /* ===== KÉRDEZZE A KAPITÁNYT – előre megírt válaszok (nincs fizetős MI) és a bemutatkozó jelenet – 2026-12-17 ===== */
 (() => {
   const $ = (i) => document.getElementById(i), sec = $("kapitany"); if (!sec) return;
@@ -7721,11 +7840,15 @@ ZephyrKapitany.nyelv("en", {
   CATS.forEach(([c, n]) => { const b = document.createElement("button"); b.type = "button"; b.dataset.c = c; b.setAttribute("role", "tab"); b.textContent = n; b.onclick = () => { cat = c; paint(); if (cats.scrollWidth > cats.clientWidth) cats.scrollTo({ left: b.offsetLeft - cats.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" }); }; cats.appendChild(b); });
   /* amire nincs biztos válasz, az név nélkül a tulajdonoshoz kerül (admin: Vendégkérdések), így bővül a szótár */
   function gyujt(q, ny) { try { if (window.ZEPHYR_API) fetch(window.ZEPHYR_API + "?r=kerdes_uj", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q, lang: ny }), keepalive: true }).catch(() => {}); } catch (e) { /* a válaszadást nem zavarhatja */ } }
+  let eloN = 0;
   $("zkAsk").addEventListener("submit", (e) => {
     e.preventDefault(); const inp = $("zkIn"), v = inp.value.trim(); if (!v) { inp.focus(); return; } inp.value = ""; if (innerWidth <= 700) inp.blur(); 
-    const r = AGY.elemez(v, lap), ny = r.nyelv || "hu", ui = NY(ny).ui; if (r.tipus === "nincs" || r.bizonytalan) gyujt(v, ny);
+    const r = AGY.elemez(v, lap), ny = r.nyelv || "hu", ui = NY(ny).ui; if ((r.tipus === "nincs" || r.bizonytalan) && !(window.ZephyrElo && ZephyrElo.mi(v, ny))) gyujt(v, ny);
     const mond = (t, act, o) => { cur = -1; mark(); say(t, Object.assign({ you: v, ny, act: act || [] }, o)); bubView(); }, gomb = (k) => [KER(IDX[k], ny)[0], IDX[k]];
     if (r.tipus === "ures") { inp.focus(); return; }
+    /* élő adat az oldalról (vízállás, vízhő, szél, előrejelzés, viharjelzés, programok): elo.js – a vészhelyzet mindig előbbre való */
+    const elo = r.tipus !== "segitseg" && r.tipus !== "lemondas" && r.tipus !== "hiba" && window.ZephyrElo && ZephyrElo.mi(v, ny);
+    if (elo) { const sor = ++eloN; mond("…", []); ZephyrElo.felel(elo, v, ny).then((x) => { if (sor === eloN) mond(x.t, x.act); }, () => { if (sor === eloN) mond(ui.telv, [TEL]); }); return; } eloN++;
     if (r.id === "olto") return mond(ui.olto, [[(NY(ny).tel || {})["105"] || "105 – tűzoltóság", "tel:105"], [(NY(ny).tel || {})["112"] || "112 – segélyhívó", "tel:112"]], { sos: true });
     if (r.tipus === "valasz") { if (r.id in IDX) answer(IDX[r.id], v, r.meg, ny); else mond(ui.telv, [TEL]); return; }
     if (r.tipus === "segitseg") return mond(r.szoveg, r.tel, { sos: true });

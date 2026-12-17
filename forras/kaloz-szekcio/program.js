@@ -113,11 +113,15 @@
   CATS.forEach(([c, n]) => { const b = document.createElement("button"); b.type = "button"; b.dataset.c = c; b.setAttribute("role", "tab"); b.textContent = n; b.onclick = () => { cat = c; paint(); if (cats.scrollWidth > cats.clientWidth) cats.scrollTo({ left: b.offsetLeft - cats.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" }); }; cats.appendChild(b); });
   /* amire nincs biztos válasz, az név nélkül a tulajdonoshoz kerül (admin: Vendégkérdések), így bővül a szótár */
   function gyujt(q, ny) { try { if (window.ZEPHYR_API) fetch(window.ZEPHYR_API + "?r=kerdes_uj", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q, lang: ny }), keepalive: true }).catch(() => {}); } catch (e) { /* a válaszadást nem zavarhatja */ } }
+  let eloN = 0;
   $("zkAsk").addEventListener("submit", (e) => {
     e.preventDefault(); const inp = $("zkIn"), v = inp.value.trim(); if (!v) { inp.focus(); return; } inp.value = ""; if (innerWidth <= 700) inp.blur(); 
-    const r = AGY.elemez(v, lap), ny = r.nyelv || "hu", ui = NY(ny).ui; if (r.tipus === "nincs" || r.bizonytalan) gyujt(v, ny);
+    const r = AGY.elemez(v, lap), ny = r.nyelv || "hu", ui = NY(ny).ui; if ((r.tipus === "nincs" || r.bizonytalan) && !(window.ZephyrElo && ZephyrElo.mi(v, ny))) gyujt(v, ny);
     const mond = (t, act, o) => { cur = -1; mark(); say(t, Object.assign({ you: v, ny, act: act || [] }, o)); bubView(); }, gomb = (k) => [KER(IDX[k], ny)[0], IDX[k]];
     if (r.tipus === "ures") { inp.focus(); return; }
+    /* élő adat az oldalról (vízállás, vízhő, szél, előrejelzés, viharjelzés, programok): elo.js – a vészhelyzet mindig előbbre való */
+    const elo = r.tipus !== "segitseg" && r.tipus !== "lemondas" && r.tipus !== "hiba" && window.ZephyrElo && ZephyrElo.mi(v, ny);
+    if (elo) { const sor = ++eloN; mond("…", []); ZephyrElo.felel(elo, v, ny).then((x) => { if (sor === eloN) mond(x.t, x.act); }, () => { if (sor === eloN) mond(ui.telv, [TEL]); }); return; } eloN++;
     if (r.id === "olto") return mond(ui.olto, [[(NY(ny).tel || {})["105"] || "105 – tűzoltóság", "tel:105"], [(NY(ny).tel || {})["112"] || "112 – segélyhívó", "tel:112"]], { sos: true });
     if (r.tipus === "valasz") { if (r.id in IDX) answer(IDX[r.id], v, r.meg, ny); else mond(ui.telv, [TEL]); return; }
     if (r.tipus === "segitseg") return mond(r.szoveg, r.tel, { sos: true });
