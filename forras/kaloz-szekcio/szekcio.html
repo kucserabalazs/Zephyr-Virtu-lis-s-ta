@@ -1,0 +1,27 @@
+<div class="rope zk-rope" aria-hidden="true"></div>
+
+<!-- ============ KÉRDEZZE A KAPITÁNYT (kalóz) – 2026-12-17 – forrás: forras/kaloz-szekcio ============ -->
+<section class="sec zk" id="kapitany">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow"><svg><use href="#i-anchor"/></svg>Kérdések és válaszok</span>
+      <h2>Kérdezze <em>a kapitányt</em></h2>
+      <p class="lead">Foglalás, fizetés, érkezés, felszereltség, strand: a leggyakoribb kérdésekre a Zephyr kalózkapitánya válaszol.</p>
+    </div>
+    <div class="zk-grid">
+      <div class="zk-stage" id="zkStage" aria-hidden="true">
+        <div class="zk-sky"></div><div class="zk-lake"></div><div class="zk-deck"></div>
+        <div class="zk-human" id="zkHuman" hidden></div>
+        <div class="zk-pirate" id="zkPirate"><i class="zk-shadow"></i><div class="zk-pb"><img class="zk-body" src="img/kaloz/kaloz-test.webp" alt="" width="595" height="1002" loading="lazy"><div class="zk-head"><img src="img/kaloz/kaloz-fej.webp" alt="" width="595" height="1002" loading="lazy"><img class="zk-lid" src="img/kaloz/kaloz-szemhej.webp" alt="" width="595" height="1002" loading="lazy"></div></div></div>
+        <div class="zk-knock" id="zkKnock"></div>
+        <button type="button" class="zk-again" id="zkAgain" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg>Jelenet újra</button>
+      </div>
+      <div class="zk-panel">
+        <div class="zk-bub" id="zkBub" role="status" aria-live="polite"><span class="zk-you" id="zkYou" hidden></span><p id="zkTxt"></p><div class="zk-act" id="zkAct"></div></div>
+        <form class="zk-ask" id="zkAsk" autocomplete="off"><input type="text" id="zkIn" maxlength="140" enterkeyhint="send" placeholder="Írja be a kérdését…" aria-label="Írja be a kérdését"><button type="submit" class="btn btn-red">Kérdezek</button></form>
+        <div class="zk-cats" id="zkCats" role="tablist" aria-label="Témák"></div>
+        <div class="zk-qs" id="zkQs"></div>
+      </div>
+    </div>
+  </div>
+</section>

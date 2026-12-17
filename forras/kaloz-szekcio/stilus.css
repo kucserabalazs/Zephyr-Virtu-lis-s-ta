@@ -1,0 +1,64 @@
+/* ===== KÉRDEZZE A KAPITÁNYT – kalóz-szekció (2026-12-17) ===== */
+html[lang]:not([lang="hu"]) #kapitany, html[lang]:not([lang="hu"]) .zk-rope { display: none; }   /* a fordítások elkészültéig csak magyarul */
+.zk-grid { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 44px; align-items: stretch; }
+.zk-stage { position: relative; height: 560px; border-radius: 26px; overflow: hidden; isolation: isolate; background: #bfe0f3; box-shadow: 0 0 0 2px rgba(201,154,74,.55), 0 0 0 7px #fffaf0, 0 0 0 8.5px rgba(201,154,74,.45), 0 22px 48px rgba(20,32,42,.2); }
+.zk-sky { position: absolute; inset: 0 0 auto; height: 60%; background: linear-gradient(180deg, #7dbbe6 0%, #a9d5f1 45%, #d5ebf6 100%); }
+.zk-lake { position: absolute; left: 0; right: 0; top: 30%; height: 56%; background: url("img/hatter/mm-part.webp") 34% 0 / auto 100% no-repeat; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 13%); mask-image: linear-gradient(180deg, transparent 0, #000 13%); }
+.zk-deck { position: absolute; left: 0; right: 0; bottom: 0; height: 19%; border-top: 5px solid #d9a566; box-shadow: 0 -6px 14px rgba(40,20,5,.28);
+  background: linear-gradient(180deg, rgba(255,220,160,.28), transparent 30%, rgba(40,18,4,.45)), repeating-linear-gradient(94deg, rgba(60,28,8,.55) 0 2px, transparent 2px 74px), repeating-linear-gradient(91deg, rgba(255,220,170,.07) 0 1px, transparent 1px 7px), #9a6234; }
+.zk-pirate { --ph: 500px; position: absolute; left: 50%; bottom: 5.5%; height: var(--ph); aspect-ratio: 595 / 1002; margin-left: calc(var(--ph) * -.297); transform: translate3d(var(--x, 0px), var(--y, 0px), 0) rotate(var(--r, 0deg)); transform-origin: 44% 98%; will-change: transform; }
+.zk-pirate[hidden], .zk-human[hidden] { display: none; }
+.zk-pb { position: absolute; inset: 0; transform-origin: 50% 99%; animation: zkBreath 4.2s ease-in-out infinite; }
+.zk-pb img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.zk-head { position: absolute; inset: 0; transform-origin: 50.8% 27%; animation: zkHead 7s ease-in-out infinite; }
+.zk-talk .zk-head { animation: zkTalk .62s ease-in-out infinite; }
+.zk-lid { opacity: 0; animation: zkBlink 5.3s linear infinite; }
+.zk-shadow { position: absolute; left: 18%; right: 14%; bottom: -1.2%; height: 4.5%; border-radius: 50%; background: radial-gradient(closest-side, rgba(25,10,0,.5), transparent); }
+@keyframes zkBreath { 50% { transform: scale(1.006, 1.012); } }
+@keyframes zkHead { 0%, 100% { transform: rotate(-1.4deg); } 35% { transform: rotate(1.8deg); } 70% { transform: rotate(-.2deg); } }
+@keyframes zkTalk { 0%, 100% { transform: rotate(-1.2deg) translateY(0); } 50% { transform: rotate(1.3deg) translateY(.5%); } }
+@keyframes zkBlink { 0%, 95.4% { opacity: 0; } 96%, 98.2% { opacity: 1; } 98.8%, 100% { opacity: 0; } }
+.zk-human { --hh: 448px; position: absolute; left: 50%; bottom: 3.5%; height: var(--hh); aspect-ratio: 264 / 440; margin-left: calc(var(--hh) * -.3); background: url("img/kaloz/ember.webp") 0 0 / 1000% 500% no-repeat; transform: translate3d(var(--x, 0px), 0, 0); will-change: transform; }
+.zk-human::before { content: ""; position: absolute; z-index: -1; left: 16%; right: 16%; bottom: 1.5%; height: 4.5%; border-radius: 50%; background: radial-gradient(closest-side, rgba(25,10,0,.5), transparent); }
+.zk-knock { position: absolute; left: 22px; bottom: 34%; font: 900 38px/1 var(--display); letter-spacing: .02em; color: #fff; text-shadow: 0 2px 8px rgba(5,30,60,.75); opacity: 0; transition: opacity .25s; }
+.zk-knock.on { opacity: 1; }
+.zk-again { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; right: 14px; top: 14px; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px; border-radius: 999px; font: 800 13.5px/1 var(--body); color: var(--sea); background: rgba(255,250,240,.92); box-shadow: 0 4px 14px rgba(11,47,94,.25), inset 0 0 0 1.5px rgba(201,154,74,.6); transition: opacity .3s; }
+.zk-again svg { width: 17px; height: 17px; } .zk-again:hover { background: #fff; } .zk-again:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
+.zk-playing .zk-again { opacity: 0; pointer-events: none; }
+.zk-panel { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.zk-bub { position: relative; min-height: 196px; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 26px 30px; border-radius: 26px; color: var(--ink); background: linear-gradient(180deg, #fffdf7, #fbf2dd); border: 2px solid #c99a4a; box-shadow: inset 0 0 0 4px #fffaf0, inset 0 0 0 5px rgba(201,154,74,.35), 0 16px 36px rgba(20,32,42,.13); }
+.zk-bub::before { content: ""; position: absolute; left: -15px; top: 74px; width: 26px; height: 26px; background: #fdf7e8; border: 2px solid #c99a4a; border-top: 0; border-right: 0; transform: rotate(45deg) skew(14deg, 14deg); clip-path: polygon(0 0, 0 100%, 100% 100%); }
+.zk-you { align-self: flex-start; padding: 6px 13px; border-radius: 999px; font: 800 13.5px/1.35 var(--body); color: #fff; background: var(--sea); }
+.zk-you[hidden] { display: none; }
+.zk-bub p { margin: 0; font: 600 19px/1.55 var(--body); text-wrap: pretty; }
+.zk-bub.pop p, .zk-bub.pop .zk-act { animation: zkPop .42s cubic-bezier(.2,.9,.3,1.1); }
+@keyframes zkPop { from { opacity: 0; transform: translateY(9px); } }
+.zk-act { display: flex; flex-wrap: wrap; gap: 9px; } .zk-act:empty { display: none; }
+.zk-act a, .zk-act button { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; min-height: 42px; padding: 8px 17px; border-radius: 999px; font: 800 14.5px/1.25 var(--body); color: #fff; background: var(--sea); }
+.zk-act .alt { color: var(--sea); background: #fff; box-shadow: inset 0 0 0 1.5px rgba(11,47,94,.4); }
+.zk-act a:hover, .zk-act button:hover { filter: brightness(1.1); } .zk-act a:focus-visible, .zk-act button:focus-visible, .zk-cats button:focus-visible, .zk-qs button:focus-visible { outline: 3px solid var(--rope); outline-offset: 2px; }
+.zk-ask { display: flex; gap: 10px; }
+.zk-ask input { flex: 1; min-width: 0; height: 54px; padding: 0 20px; border-radius: 999px; border: 2px solid rgba(11,47,94,.28); background: #fff; font: 600 17px/1 var(--body); color: var(--ink); } .zk-ask input:focus { outline: 0; border-color: var(--sea); box-shadow: 0 0 0 4px rgba(42,134,173,.2); } .zk-ask input::placeholder { color: #6a7784; }
+.zk-cats { display: flex; flex-wrap: wrap; gap: 8px; }
+.zk-cats button { all: unset; box-sizing: border-box; cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; font: 800 14.5px/1 var(--body); color: var(--sea); background: rgba(255,255,255,.8); box-shadow: inset 0 0 0 1.5px rgba(11,47,94,.22); white-space: nowrap; }
+.zk-cats button[aria-selected="true"] { color: #fff; background: var(--sea); box-shadow: none; }
+.zk-qs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; align-content: start; min-height: 172px; }
+.zk-qs button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; min-height: 50px; padding: 9px 16px; border-radius: 14px; font: 700 15.5px/1.3 var(--body); color: var(--ink); background: #fffdf8; box-shadow: 0 0 0 1.5px rgba(201,154,74,.42), 0 4px 12px rgba(20,32,42,.05); transition: transform .15s, box-shadow .15s; }
+.zk-qs button:hover { transform: translateY(-1px); box-shadow: 0 0 0 1.5px #c99a4a, 0 8px 18px rgba(20,32,42,.1); } .zk-qs button.on { background: #fdeec8; box-shadow: 0 0 0 2px #c99a4a; }
+@media (min-width: 701px) and (max-width: 1020px) { .zk-grid { grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 30px; } .zk-pirate { --ph: 440px; } .zk-human { --hh: 394px; } .zk-qs { grid-template-columns: minmax(0, 1fr); } }
+/* ===== TELEFON (≤700 px) – KÜLÖN SZABÁLYCSOPORT a kalóz-szekcióhoz (2026-12-17) ===== */
+@media (max-width: 700px) {
+  .zk-grid { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .zk-stage { height: 360px; border-radius: 22px; }
+  .zk-pirate { --ph: 325px; } .zk-human { --hh: 291px; }
+  .zk-knock { font-size: 29px; left: 16px; }
+  .zk-again { right: 11px; top: 11px; min-height: 44px; font-size: 15px; }
+  .zk-panel { gap: 16px; }
+  .zk-bub { min-height: 190px; padding: 22px 20px; }
+  .zk-bub::before { left: calc(50% - 13px); top: -15px; border: 2px solid #c99a4a; border-bottom: 0; border-right: 0; transform: rotate(45deg) skew(10deg, 10deg); clip-path: polygon(0 0, 100% 0, 0 100%); }
+  .zk-bub p { font-size: 19.5px; line-height: 1.5; } .zk-you { font-size: 15.5px; } .zk-act a, .zk-act button { min-height: 48px; font-size: 16.5px; }
+  .zk-ask input { height: 58px; font-size: 18px; padding: 0 18px; } .zk-ask .btn { font-size: 16.5px; padding-inline: 20px; }
+  .zk-cats { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--gut) * -1); padding: 3px var(--gut); scrollbar-width: none; } .zk-cats::-webkit-scrollbar { display: none; } .zk-cats button { flex: none; min-height: 48px; font-size: 16.5px; }
+  .zk-qs { grid-template-columns: minmax(0, 1fr); min-height: 0; } .zk-qs button { min-height: 56px; font-size: 17.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .zk-pb, .zk-head, .zk-lid, .zk-bub.pop p, .zk-bub.pop .zk-act { animation: none !important; } }
