@@ -119,6 +119,8 @@
     const r = AGY.elemez(v, lap), ny = r.nyelv || "hu", ui = NY(ny).ui; if ((r.tipus === "nincs" || r.bizonytalan) && !(window.ZephyrElo && ZephyrElo.mi(v, ny))) gyujt(v, ny);
     const mond = (t, act, o) => { cur = -1; mark(); say(t, Object.assign({ you: v, ny, act: act || [] }, o)); bubView(); }, gomb = (k) => [KER(IDX[k], ny)[0], IDX[k]];
     if (r.tipus === "ures") { inp.focus(); return; }
+    /* ha nem biztos a dolgában, a segélyhívót is mindig odateszi: baj esetén ne visszakérdezés legyen a válasz */
+    const VEDO = { hu: " Ha baj van vagy valaki veszélyben van, azonnal hívja a 112-t!", en: " If there is trouble or someone is in danger, call 112 at once!", de: " Bei Gefahr oder einem Notfall rufen Sie sofort die 112!" }[ny] || "", H112 = ["112", "tel:112"];
     /* élő adat az oldalról (vízállás, vízhő, szél, előrejelzés, viharjelzés, programok): elo.js – a vészhelyzet mindig előbbre való */
     const elo = r.tipus !== "segitseg" && r.tipus !== "lemondas" && r.tipus !== "hiba" && window.ZephyrElo && ZephyrElo.mi(v, ny);
     if (elo) { const sor = ++eloN; mond("…", []); ZephyrElo.felel(elo, v, ny).then((x) => { if (sor === eloN) mond(x.t, x.act); }, () => { if (sor === eloN) mond(ui.telv, [TEL]); }); return; } eloN++;
@@ -127,14 +129,14 @@
     if (r.tipus === "tudas") { const GB = { INV, SETA, BIZT, LAT, TEL, APT, B, JAT, PROG }; return mond(r.szoveg, r.gomb.map((g) => typeof g === "string" ? GB[g] : g[1][0] === "@" ? TERK(g[0], g[1].slice(1)) : g)); }
     if (r.tipus === "segitseg") return mond(r.szoveg, r.tel, { sos: true });
     if (r.tipus === "kerdes") {
-      if (r.lehet) return mond(r.bizonytalan ? ui.biztos : ui.melyik, r.lehet.filter((k) => k in IDX).map(gomb).concat(r.bizonytalan || r.lehet.includes("telefon") ? [TEL] : []));
+      if (r.lehet) return mond(r.bizonytalan ? ui.biztos + VEDO : ui.melyik, r.lehet.filter((k) => k in IDX).map(gomb).concat(r.bizonytalan ? [TEL, H112] : r.lehet.includes("telefon") ? [TEL] : []));
       cat = r.tema; paint(); return mond(ui.tema, QA.map((q, i) => [q, i]).filter((x) => x[0][0] === r.tema).slice(0, 5).map((x) => [KER(x[1], ny)[0], x[1]]));
     }
     if (r.tipus === "hiba") return mond(ui.hiba, [TEL]);
     if (r.tipus === "lemondas") return mond(ui.lemond, [TEL]);
     if (r.tipus === "koszon") return mond(ui.hello[1]);
     if (r.tipus === "hala") return mond(ui.hala);
-    mond(ui.nope[nopeI++ % ui.nope.length], [TEL]);
+    mond(ui.nope[nopeI++ % ui.nope.length] + VEDO, [TEL, H112]);
   });
 
   /* ================= FIGURA – ezt a részt váltja majd az új, 3D-s kalóz. Amit tudnia kell: seta(x), leul(), felall(), mutat(), beszéd (zk-talk osztály) ================= */
