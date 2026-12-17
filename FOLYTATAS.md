@@ -1755,3 +1755,9 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 - Kész, NINCS az ELIN-en: megválaszolatlan kérdések gyűjtése név nélkül (api/kerdesek.php, index.php 2 sor, admin „Vendégkérdések”). Feltöltés csak „mehet” után.
 - Nyelvi modell mérve (multilingual-e5-small): rosszabb a szótárnál (magyar 14-ből 5 jó), nem került be. A Bekko nem mérhető: a huggingface.co innen nem érhető el.
 - Balázs új kérése (10:58): a kalóz NE külön keretben legyen, hanem a weboldal része: ott sétáljon, üljön le egy hordóra, és kísérje a nézelődést. 11:00: „Ez úgy szar, ahogy van.” → új megjelenés kell; a ChatGPT a beépített böngészőben be van jelentkezve (Plus), a régi kalózos beszélgetés ott nem nyitható meg. Meglévő minta: kaloz-mintak/kaloz-minta-06.png (hordón ül, de piros orr, kard, fordított falláb).
+
+## 2026-12-17 11:25 – Kalózkapitány: egyenes válaszok + angol, német
+- Összetett hétköznapi kérdésre saját válasz (biciklivel Tihanyba, bringakör, kompjegy, víz mélysége, reggeli, terasz, fürdő…): `program.js` végén a "" témájú sorok.
+- Több nyelv: `forras/kaloz-szekcio/nyelvek/en.js`, `de.js` (szótár + válaszok + feliratok); a program a kérdésből ismeri fel a nyelvet. Új nyelv: új xx.js + a stilus.css első sorában a nyelv engedélyezése. Próba: `proba-nyelv.js`.
+- A kalóz figuráját egy MÁSIK beszélgetésben készítjük újra (Balázs, 11:08) – itt ChatGPT-rajz nem kell.
+- Hátravan: 21 további nyelv, ELIN-feltöltés „mehet” után, két automatikus vendéglevél.
