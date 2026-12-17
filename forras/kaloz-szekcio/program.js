@@ -20,7 +20,7 @@
     ["fiz", "Mikor kell fizetnem a maradékot?", "Amikor Önnek kényelmes: érkezés előtt bármikor, vagy legkésőbb érkezéskor a helyszínen. Átutalással, SZÉP-kártyával, bankkártyával vagy készpénzzel is rendezheti.", "maradek", []],
     ["fiz", "Elfogadják a SZÉP-kártyát?", "Igen, mindhárom kibocsátó SZÉP-kártyáját elfogadjuk: OTP, MBH és K&H. Ez a kártya a kapitánynak kedvesebb, mint egy kincses térkép!", "szep", [B]],
     ["fiz", "Mennyibe kerül a szállás?", "Az ár az időponttól, az apartmantól és a létszámtól függ. Adja meg ezeket a foglalóban, és azonnal látja a teljes összeget. A kapitány fejben nem számol, de a foglaló annál ügyesebb!", "ar", [B]],
-    ["fiz", "Van külön költség az áron felül?", "Csak az idegenforgalmi adó: 18 év felett 600 forint fejenként és éjszakánként. Ezt a foglaló külön sorban mutatja, és a végösszegben már benne van. A kerékpárok, a SUP-ok, a grillező és a napozóstég használata ingyenes, igazi kalózkincs!", "koltseg", [B]],
+    ["fiz", "Van külön költség az áron felül?", "Csak az idegenforgalmi adó: 18 év felett 600 forint fejenként és éjszakánként. Ezt a foglaló külön sorban mutatja, és a végösszegben már benne van. A kerékpárok, a SUP-ok, a grillező és a napozóstég használata ingyenes, igazi kalózkincs! Külön díja csak a saját elektromos kerékpár töltésének van.", "koltseg", [B]],
     ["fiz", "Kapok számlát?", "Igen, minden befizetésről számlát adunk. Ha cégnek kéri, a foglaláskor jelölje be, és adja meg a cégnevet és az adószámot.", "szamla", []],
 
     ["erk", "Mikor érkezhetek, és meddig maradhatok?", "Érkezni 15:00-tól lehet, távozni 10:00-ig kell. Addig a kapitány fényesre suvickolja Önnek a fedélzetet!", "ido", []],

@@ -973,7 +973,7 @@ button.uzus { cursor: pointer; } .uzus > span { flex: 1; min-width: 0; } .uzus b
   async function loadAll() {
     if (!A.demo && !A.me) { const j = await api("me"); A.me = j.user || null; }
     const no = Promise.resolve(null);
-    const [d, w, p, k, u] = await Promise.all([api("bookings"), api("waste").catch(() => null), can("fiz") ? api("fizetesek").catch(() => null) : no, can("kolt") ? api("koltseg").catch(() => null) : no, api("uz").catch(() => null)]);
+    const [d, w, p, k, u] = await Promise.all([api("bookings"), api("waste").catch(() => null), can("fiz") ? api("fizetesek").catch(() => null) : no, can("kolt") ? api("koltseg").catch(() => null) : no, api("uz").catch(() => null), can("kerd") ? loadKerd().catch(() => null) : no]);
     A.data = d; A.waste = w; if (p && p.payments) A.pay = p; if (k && k.items) A.kolt = k; if (u && u.uz) { A.uz = u.uz; A.backups = u.backups || []; }
     if (!A.day) A.day = d.today;
     if (!A.month) A.month = d.today.slice(0, 7);
@@ -1182,9 +1182,9 @@ button.uzus { cursor: pointer; } .uzus > span { flex: 1; min-width: 0; } .uzus b
         case "fizetes_beallitas": { const p = b.pay || {}; Object.keys(DP.pay).forEach((k) => { if (k in p) DP.pay[k] = p[k]; }); ["barion_test", "barion_prod"].forEach((k) => { if (p[k]) DP.keys[k] = true; }); if (p.szamla_key) DP.keys.szamla = true; return Object.assign({ ok: true, message: "Online fizetés beállítása elmentve (bemutató)." }, demoPay()); }
         case "szamla_kiallit": case "szamla_elvet": { const x = DP.payments.find((y) => y.pid === b.pid); if (x && x.invoice) { if (r === "szamla_elvet") x.invoice.state = "manual"; else { x.invoice.state = "issued"; x.invoice.number = "E-ZEPH-2026-1"; } } return Object.assign({ ok: true, message: r === "szamla_elvet" ? "Piszkozat elvetve (bemutató)." : "Kiállítva: E-ZEPH-2026-1 (bemutató)" }, demoPay()); }
         /* üdvözlőlapok – bemutató: memóriában, levél nem megy ki */
-        case "kerdes_lista": case "kerdes_torol": {   /* bemutató mód: mintakérdések */
-          if (!D.kerd) D.kerd = [["m1", "Van a közelben lovarda?", 3], ["m2", "Lehet nálatok esküvőt tartani?", 1], ["m3", "Hol lehet motorcsónakot bérelni?", 1]].map(([id, q, n], i) => ({ id, q, n, lang: "hu", t: Math.floor(Date.now() / 1000) - i * 90000 }));
-          if (r === "kerdes_torol") D.kerd = b.all ? [] : D.kerd.filter((x) => x.id !== b.id);
+        case "kerdes_lista": case "kerdes_torol": case "kerdes_latott": {   /* bemutató mód: mintakérdések */
+          if (!D.kerd) D.kerd = [["m1", "Van a közelben lovarda?", 3], ["m2", "Lehet nálatok esküvőt tartani?", 1], ["m3", "Hol lehet motorcsónakot bérelni?", 1]].map(([id, q, n], i) => ({ id, q, n, lang: "hu", t: Math.floor(Date.now() / 1000) - i * 90000 })), D.kerd.unshift({ id: "r1", q: "nem tudom elzárni a csapot", n: 1, lang: "hu", t: Math.floor(Date.now() / 1000) - 120, r: "VÍZ: csőtörés, szivárgás, elzárhatatlan csap", o: 0 });
+          if (r === "kerdes_torol") D.kerd = b.all ? D.kerd.filter((x) => x.r) : D.kerd.filter((x) => x.id !== b.id); if (r === "kerdes_latott") D.kerd.forEach((x) => { if (x.r) x.o = 1; });
           return { ok: true, message: b && b.all ? "A lista kiürítve." : "Törölve.", kerdesek: D.kerd.slice() };
         }
         case "lev_get": case "lev_run": case "lev_import": case "lev_contact": case "lev_cfg": case "lev_card_save": case "lev_card_del": case "lev_start": case "lev_pause": case "lev_retry": case "lev_test": case "lev_preview": case "lev_card_img": {
@@ -1504,6 +1504,7 @@ button.uzus { cursor: pointer; } .uzus > span { flex: 1; min-width: 0; } .uzus b
   function navBadge(k) {   /* [szám, sürgős (piros)?, rövid szó, teljes mondat] */
     if (!A.data) return [0];
     if (k === "fog") { const n = pendCount(); return [n, true, "vár", n + " kérés vár jóváhagyásra"]; }
+    if (k === "kerd") { const n = riasztUj().length; return [n, true, "riasztás", n + " új riasztás"]; }
     if (k === "fiz") { const n = invDrafts(); return [n, false, "számla vár", n + " számla vár kiállításra"]; }
     if (k === "kolt") { const d = A.kolt ? A.kolt.due : [], l = d.filter((x) => x.late).length; return [d.length, l > 0, "esedékes", d.length + " esedékes" + (l ? ", ebből " + l + " lejárt" : "")]; }
     if (k === "hiba") { const n = uzOpen().length; return [n, true, "nyitott", n + " nyitott hiba"]; }
@@ -1601,6 +1602,7 @@ button.uzus { cursor: pointer; } .uzus > span { flex: 1; min-width: 0; } .uzus b
     $("#fab").hidden = !["ma", "fog", "nap"].includes(A.view);
     const m = $("#main"); m.dataset.view = A.view;
     ({ ma: viewToday, fog: viewList, nap: viewCal, hull: viewWaste, prog: viewProg, beall: viewSettings, fiz: viewPay, kolt: viewKolt, stat: viewStat, tak: viewTak, hiba: viewHiba, kesz: viewKesz, ment: viewMent, lev: viewLev, kerd: viewKerd }[A.view] || viewToday)(m);
+    riasztSav(m);
     postView(); navShow(); navShade();
   }
 
@@ -2319,17 +2321,30 @@ button.uzus { cursor: pointer; } .uzus > span { flex: 1; min-width: 0; } .uzus b
      ========================================================================== */
   const LEV_ST = { draft: ["Piszkozat", "#6b7a8a"], sending: ["Küldés folyamatban", "#2E9E5B"], paused: ["Megállítva", "#d98a1f"], done: ["Kész", "#0B2F5E"] };
   /* ---- Vendégkérdések: amire a kezdőoldal kalózkapitánya nem tudott biztos választ adni (2026-12-17) ---- */
-  async function loadKerd() { A.kerd = (await api("kerdes_lista")).kerdesek; }
+  async function loadKerd() { A.kerd = (await api("kerdes_lista")).kerdesek; riasztFigyel(); }
+  /* RIASZTÁS: vészhelyzetet vagy komoly hibát jeleztek a kapitánynak – piros sáv minden oldalon, amíg meg nem nézik; nyitott adminban percenként frissül */
+  const riasztUj = () => (A.kerd || []).filter((x) => x.r && !x.o);
+  function riasztFigyel() {
+    clearTimeout(A.riT); if (A.demo) return;
+    A.riT = setTimeout(async () => { const volt = riasztUj().length; try { A.kerd = (await api("kerdes_lista")).kerdesek; if (riasztUj().length > volt) { toast("RIASZTÁS: " + riasztUj()[0].r, true); } if (riasztUj().length !== volt && !$(".sheet") && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "")) render(); } catch (e) {} riasztFigyel(); }, 60000);
+  }
+  function riasztSav(m) {
+    const L = riasztUj(); if (!L.length || A.view === "kerd") return;
+    m.insertAdjacentHTML("afterbegin", `<button type="button" id="riasztSav" style="display:block;width:100%;text-align:left;border:0;border-radius:16px;padding:14px 16px;margin:0 0 14px;background:#c62828;color:#fff;font:inherit;cursor:pointer"><b style="display:block;font-size:1.1em">RIASZTÁS${L.length > 1 ? " (" + L.length + ")" : ""}: ${esc(L[0].r)}</b><span style="display:block;margin-top:4px;overflow-wrap:anywhere">„${esc(L[0].q)}” – ${esc(new Date(L[0].t * 1000).toLocaleString("hu-HU", { dateStyle: "medium", timeStyle: "short" }))}</span><span style="display:block;margin-top:6px;font-weight:800">Megnézem</span></button>`);
+    $("#riasztSav").onclick = () => go("kerd");
+  }
   function viewKerd(m) {
     if (!A.kerd && !A.kerdT) { A.kerdT = 1; run(async () => { await loadKerd(); if (A.view === "kerd") render(); }).finally(() => (A.kerdT = 0)); }
-    const L = A.kerd, n = (x) => new Date(x.t * 1000).toLocaleDateString("hu-HU", { dateStyle: "medium" });
+    const L = A.kerd && A.kerd.filter((x) => !x.r), R = (A.kerd || []).filter((x) => x.r), n = (x) => new Date(x.t * 1000).toLocaleDateString("hu-HU", { dateStyle: "medium" });
     m.innerHTML = `<h2 class="vt">Vendégkérdések</h2>
       <p class="mut sm" style="margin:-4px 2px 12px">Ezekre a kérdésekre a kapitány nem tudott biztos választ adni a weboldalon. Név és elérhetőség nincs mellettük, és 90 nap után maguktól törlődnek.</p>` +
+      (R.length ? `<h3 style="margin:4px 2px 8px">Riasztások</h3><p class="mut sm" style="margin:-4px 2px 10px">Vészhelyzet vagy komoly hiba, amit a kapitánynál jeleztek. 30 nap után maguktól törlődnek.</p><div class="stack" style="margin-bottom:20px">${R.map((x) => `<div class="card" style="display:flex;gap:12px;align-items:center;border-left:6px solid ${x.o ? "#b9c4d0" : "#c62828"}"><div style="flex:1;min-width:0;overflow-wrap:anywhere"><b>${esc(x.r)}</b><div style="margin:3px 0">„${esc(x.q)}”</div><div class="mut sm">${esc(new Date(x.t * 1000).toLocaleString("hu-HU", { dateStyle: "medium", timeStyle: "short" }))}${x.lang !== "hu" ? " · nyelv: " + esc(x.lang) : ""}</div></div><button class="btn sm line" data-ka="del" data-id="${esc(x.id)}">Törlés</button></div>`).join("")}</div>${riasztUj().length ? `<div class="mt-acts" style="margin:-8px 0 20px"><button class="btn gold" data-ka="latott">Láttam, intézem</button></div>` : ""}<h3 style="margin:4px 2px 8px">Megválaszolatlan kérdések</h3>` : "") +
       (!L ? `<div class="empty">Betöltés…</div>` : !L.length ? `<div class="empty">Nincs megválaszolatlan kérdés.</div>` :
       `<div class="mt-acts" style="margin-bottom:10px"><button class="btn gold" data-ka="copy">${ico("list")}Lista másolása</button><button class="btn line" data-ka="all">Lista ürítése</button></div>
       <div class="stack">${L.map((x) => `<div class="card" style="display:flex;gap:12px;align-items:center"><div style="flex:1;min-width:0;overflow-wrap:anywhere"><b>${esc(x.q)}</b><div class="mut sm">${x.n > 1 ? x.n + " alkalommal kérdezték, utoljára " : ""}${esc(n(x))}${x.lang !== "hu" ? " · nyelv: " + esc(x.lang) : ""}</div></div><button class="btn sm line" data-ka="del" data-id="${esc(x.id)}">Törlés</button></div>`).join("")}</div>`);
     $$("[data-ka]", m).forEach((b) => (b.onclick = () => run(async () => {
       if (b.dataset.ka === "copy") { await navigator.clipboard.writeText(L.map((x) => (x.n > 1 ? x.n + "× " : "") + x.q).join("\n")); toast("A lista a vágólapon van."); return; }
+      if (b.dataset.ka === "latott") { A.kerd = (await api("kerdes_latott", {})).kerdesek; render(); return; }
       if (b.dataset.ka === "all" && !confirm("Biztosan törlöd az összes kérdést?")) return;
       const j = await api("kerdes_torol", b.dataset.ka === "all" ? { all: 1 } : { id: b.dataset.id }); A.kerd = j.kerdesek; toast(j.message); if (A.view === "kerd") render();
     })));
