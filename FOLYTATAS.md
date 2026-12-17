@@ -3,6 +3,14 @@
 Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelző, visszajátszás-javítás – lásd a legfelső pontot); előtte reggel (etalon-mentés, egyetlen Szünet gomb, bemérés csak egyszer, a házak bővítése – lásd a legfelső pontot; a Magyar Ízek Háza és a Természetvédelmi ház valódi fotókkal, a fotórendszer leírása ugyanott); előtte hajnalban (hajómozgás, fotók Claude-hoz); előtte 2026. november 15. este (Balaton Sailing VR verseny-fejlesztés); korábban 2026. november 9. (VR 2.0 – lásd a 0. pontot); korábban: 2026. november 6. hajnal (a `main` ágon; lásd a 23. pontot – VR-javítások, forgás kézzel, teljes foglalás a VR-ben) · Ezt a fájlt olvasd el először egy új munkamenet elején.
 
 
+## ÉLESÍTÉS FOLYAMATBAN – 2026-12-17 este (kalóz + fizetés, összefésült változat, ef767c7)
+- Balázs 20:14-kor „Mehet”-et adott az összefésült változat élesítésére. FELTÖLTVE MÉG NINCS.
+- A csomag a Macen: `BALATONI_UDULES.hu/ELIN_2026-12-17_osszefesult/` (FELTOLTENI/web 75 fájl → távoli `/web`; VISSZAALLITO/web 31 fájl), ellenőrző összegek rendben.
+- Az élő oldal 9 ellenőrzött fájlja egyezik a b4f490b állapottal.
+- Megakadt: a Mac képernyője zárolva volt, a FileZilla nem kezelhető. Teendő: feloldás → frissítési ablak bezárása (telepítés nélkül) → adatok kitöltése → a jelszót Balázs írja be → feltöltés → ellenőrzés.
+- A régi `ELIN_fizetes_2026-12-17` csomag elavult, NEM feltölteni.
+- Feltöltés után: admin K&H SZÉP-azonosító 240004818; Barion titkos kulcs beírása (Balázs).
+
 ## 2026-11-16 este (18:44): VÍZRE FESTETT FUTÓ KERÜLÉSI NYÍL, NAGYOBB KIJELZŐ, VISSZAJÁTSZÁS-FAGYÁS JAVÍTVA (BV `81a97d8114`)
 - **Kerülési jel (05b `vrRIconBuild/vrRIconTick`):** a tulajdonos szerint a bója fölötti, távolsággal nőő „útvonal-kártya” borzalmasan ronda, hatalmas. Helyette EGYETLEN vékony, vízre festett nyílhegy
   (fehér szegély + piros = bal kéz / zöld = jobb kéz / sárga = kapu) fut folyamatosan a valódi kerülési íven (12 m × hajóosztály-szorzó sugár; bejövő egyenes → ív → kimenő egyenes), a végén elhalványul,
