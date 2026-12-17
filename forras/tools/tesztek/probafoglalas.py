@@ -157,8 +157,8 @@ async def foglalas(br, port, W, H, cimke):
     await pg.evaluate("() => { const e = document.querySelector('.zfb-form [name=\"accept\"]'); if (!e.checked) e.click(); }")
     await pg.evaluate("() => document.querySelector('.zfb-form button[type=\"submit\"]').click()")
     await pg.wait_for_timeout(2000)
-    c = await pg.evaluate("""() => ({ kesz: !!document.querySelector('.zfb-done'), lepes: document.querySelectorAll('.zfb-next li').length, my: !!document.querySelector('.zfb-my .zfb-btn'),
-      jegyzek: document.querySelectorAll('.zfb-my-inv [data-jegyzek]').length, vazlat: (() => { try { return localStorage.getItem('zephyr-bk-draft'); } catch (e) { return null; } })() })""")
+    c = await pg.evaluate("""() => ({ kesz: !!document.querySelector('.zfb-done'), lepes: document.querySelectorAll('.dn-sec .fz-way li').length, my: !!document.querySelector('.dn-two a.dn-b, .dn-two [data-fzdemo]'),
+      jegyzek: document.querySelectorAll('.dn-two [data-jegyzek]').length, vazlat: (() => { try { return localStorage.getItem('zephyr-bk-draft'); } catch (e) { return null; } })() })""")
     ell(c['kesz'], f'{cimke}: a „kész” oldal nem jelent meg')
     ell(c['lepes'] == 4, f"{cimke}: a „Mi következik?” listában {c['lepes']} lépés van (4 kell)")
     ell(c['my'] and c['jegyzek'] == 1, f'{cimke}: a „kész” oldalon hiányzik a „Foglalásom” doboz vagy a jegyzék linkje')
