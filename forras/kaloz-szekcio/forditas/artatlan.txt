@@ -1,0 +1,50 @@
+cs|Je tam lékárnička?
+cs|Kde je hasicí přístroj?
+sk|Je tam lekárnička?
+sk|Môžeme prísť so psom?
+pl|Czy jest apteczka?
+pl|Gdzie jest gaśnica?
+pl|Czy można grillować?
+es|¿Hay botiquín de primeros auxilios?
+es|¿Dónde está el extintor?
+es|¿Hay agua caliente?
+fr|Y a-t-il une trousse de secours ?
+fr|Où est l'extincteur ?
+fr|Peut-on faire un barbecue ?
+it|C'è una cassetta di pronto soccorso?
+it|Dov'è l'estintore?
+pt|Há caixa de primeiros socorros?
+pt|Onde está o extintor?
+nl|Is er een EHBO-doos?
+nl|Waar is de brandblusser?
+ro|Există trusă de prim ajutor?
+ro|Unde este extinctorul?
+hr|Ima li kutije prve pomoći?
+hr|Gdje je aparat za gašenje?
+ru|Есть ли аптечка?
+ru|Где огнетушитель?
+ru|Есть ли горячая вода?
+tr|İlk yardım çantası var mı?
+tr|Yangın söndürücü nerede?
+tr|Sıcak su var mı?
+id|Apakah ada kotak P3K?
+id|Di mana alat pemadam api?
+vi|Có hộp sơ cứu không?
+vi|Bình chữa cháy ở đâu?
+vi|Có nước nóng không?
+vi|Đỗ xe ở đâu?
+vi|Nhà hàng ở đâu?
+zh|有急救箱吗？
+zh|灭火器在哪里？
+zh|有热水吗？
+ja|救急箱はありますか？
+ja|消火器はどこですか？
+ja|駐車場はありますか？
+ko|구급상자 있나요?
+ko|소화기 어디 있어요?
+ar|هل توجد حقيبة إسعافات أولية؟
+ar|أين مطفأة الحريق؟
+ur|کیا فرسٹ ایڈ باکس ہے؟
+hi|क्या फर्स्ट एड बॉक्स है?
+hi|अग्निशामक कहाँ है?
+bn|ফার্স্ট এইড বক্স আছে?

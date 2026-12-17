@@ -1,0 +1,162 @@
+fr|Est-ce que la voiture peut rester dans la cour ?|parkolo|t:parkdij
+fr|Quelle est la profondeur du lac ?|viz|t:arok|elo:vizallas
+fr|À quelle heure faut-il partir ?|ido
+fr|La clim ne marche pas|t:klimahiba|t:nemkapcsol
+fr|Où est le restaurant le plus proche ?|etterem
+fr|Peut-on payer en espèces ?|fizetes
+fr|Peut-on venir avec un chien ?|allat
+fr|Avez-vous un lit bébé ?|babaagy
+fr|Une guêpe m'a piqué|csipes|allergia
+fr|Y a-t-il un lave-vaisselle ?|t:mosogatogep
+it|Quanto è alta l'acqua del lago?|viz|elo:vizallas
+it|A che ora è il check-out?|ido
+it|Possiamo portare il cane?|allat
+it|Si può pagare in contanti?|fizetes
+it|Dov'è il supermercato più vicino?|bolt
+it|Mi ha punto una vespa|csipes|allergia
+it|Il condizionatore non funziona|t:klimahiba|t:nemkapcsol
+it|Mia figlia ha la febbre|laz|orvos
+it|C'è una culla?|babaagy
+it|C'è la lavastoviglie?|t:mosogatogep
+cs|V kolik se musíme odhlásit?|ido
+cs|Jak je jezero hluboké?|viz|t:arok|elo:vizallas
+cs|Dá se platit v hotovosti?|fizetes
+cs|Kde je nejbližší obchod?|bolt
+cs|Píchla mě vosa|csipes|allergia
+cs|Klimatizace nefunguje|t:klimahiba|t:nemkapcsol
+cs|Dcera má horečku|laz|orvos
+cs|Máte dětskou postýlku?|babaagy
+cs|Kde můžeme zaparkovat?|parkolo|t:parkdij
+cs|Je tam myčka?|t:mosogatogep
+sk|Kedy musíme odísť?|ido
+sk|Aké hlboké je jazero?|viz|t:arok|elo:vizallas
+sk|Dá sa platiť v hotovosti?|fizetes
+sk|Kde je najbližší obchod?|bolt
+sk|Pichla ma osa|csipes|allergia
+sk|Klimatizácia nefunguje|t:klimahiba|t:nemkapcsol
+sk|Dcéra má horúčku|laz|orvos
+sk|Kde môžeme zaparkovať?|parkolo|t:parkdij
+pl|O której musimy wyjechać?|ido
+pl|Jak głębokie jest jezioro?|viz|t:arok|elo:vizallas
+pl|Czy można płacić gotówką?|fizetes
+pl|Gdzie jest najbliższy sklep?|bolt
+pl|Użądliła mnie osa|csipes|allergia
+pl|Klimatyzacja nie działa|t:klimahiba|t:nemkapcsol
+pl|Córka ma gorączkę|laz|orvos
+pl|Gdzie możemy zaparkować?|parkolo|t:parkdij
+pl|Czy jest zmywarka?|t:mosogatogep
+nl|Hoe laat moeten we uitchecken?|ido
+nl|Hoe diep is het meer?|viz|t:arok|elo:vizallas
+nl|Kunnen we contant betalen?|fizetes
+nl|Waar is de dichtstbijzijnde supermarkt?|bolt
+nl|Ik ben gestoken door een wesp|csipes|allergia
+nl|De airco doet het niet|t:klimahiba|t:nemkapcsol
+nl|Mijn dochter heeft koorts|laz|orvos
+nl|Waar kunnen we parkeren?|parkolo|t:parkdij
+nl|Mag de hond mee?|allat
+ro|La ce oră trebuie să plecăm?|ido
+ro|Cât de adânc este lacul?|viz|t:arok|elo:vizallas
+ro|Putem plăti în numerar?|fizetes
+ro|Unde este cel mai apropiat magazin?|bolt
+ro|M-a înțepat o viespe|csipes|allergia
+ro|Aerul condiționat nu merge|t:klimahiba|t:nemkapcsol
+ro|Fiica mea are febră|laz|orvos
+ro|Unde putem parca?|parkolo|t:parkdij
+hr|U koliko sati moramo otići?|ido
+hr|Koliko je jezero duboko?|viz|t:arok|elo:vizallas
+hr|Možemo li platiti gotovinom?|fizetes
+hr|Gdje je najbliža trgovina?|bolt
+hr|Ubola me osa|csipes|allergia
+hr|Klima ne radi|t:klimahiba|t:nemkapcsol
+hr|Kćer ima temperaturu|laz|orvos
+hr|Gdje možemo parkirati?|parkolo|t:parkdij
+es|¿A qué hora hay que salir?|ido
+es|¿Qué profundidad tiene el lago?|viz|t:arok|elo:vizallas
+es|¿Se puede pagar en efectivo?|fizetes
+es|¿Dónde está el supermercado más cercano?|bolt
+es|Me ha picado una avispa|csipes|allergia
+es|El aire acondicionado no funciona|t:klimahiba|t:nemkapcsol
+es|Mi hija tiene fiebre|laz|orvos
+es|¿Podemos traer al perro?|allat
+ru|Во сколько нужно выехать?|ido
+ru|Какая глубина озера?|viz|t:arok|elo:vizallas
+ru|Можно платить наличными?|fizetes
+ru|Где ближайший магазин?|bolt
+ru|Меня укусила оса|csipes|allergia
+ru|Кондиционер не работает|t:klimahiba|t:nemkapcsol
+ru|У дочки температура|laz|orvos
+ru|Где можно припарковаться?|parkolo|t:parkdij
+ru|Можно с собакой?|allat
+pt|A que horas temos de sair?|ido
+pt|Qual é a profundidade do lago?|viz|t:arok|elo:vizallas
+pt|Podemos pagar em dinheiro?|fizetes
+pt|Onde fica o supermercado mais próximo?|bolt
+pt|Fui picado por uma vespa|csipes|allergia
+pt|O ar condicionado não funciona|t:klimahiba|t:nemkapcsol
+tr|Saat kaçta çıkmalıyız?|ido
+tr|Göl ne kadar derin?|viz|t:arok|elo:vizallas
+tr|Nakit ödeyebilir miyiz?|fizetes
+tr|En yakın market nerede?|bolt
+tr|Beni arı soktu|csipes|allergia
+tr|Klima çalışmıyor|t:klimahiba|t:nemkapcsol
+tr|Kızımın ateşi var|laz|orvos
+zh|几点要退房？|ido
+zh|湖水有多深？|viz|t:arok|elo:vizallas
+zh|可以付现金吗？|fizetes
+zh|最近的超市在哪里？|bolt
+zh|我被黄蜂蜇了|csipes|allergia
+zh|空调坏了|t:klimahiba|t:nemkapcsol
+zh|我女儿发烧了|laz|orvos
+ja|チェックアウトは何時ですか？|ido
+ja|現金で払えますか？|fizetes
+ja|一番近いスーパーはどこですか？|bolt
+ja|ハチに刺されました|csipes|allergia
+ja|エアコンが動きません|t:klimahiba|t:nemkapcsol
+ja|娘が熱を出しました|laz|orvos
+ko|몇 시에 체크아웃해야 하나요?|ido
+ko|현금으로 낼 수 있나요?|fizetes
+ko|가장 가까운 마트가 어디예요?|bolt
+ko|벌에 쏘였어요|csipes|allergia
+ko|에어컨이 안 돼요|t:klimahiba|t:nemkapcsol
+ko|딸이 열이 나요|laz|orvos
+ar|متى يجب أن نغادر؟|ido
+ar|هل يمكن الدفع نقداً؟|fizetes
+ar|أين أقرب سوبرماركت؟|bolt
+ar|لسعتني نحلة|csipes|allergia
+ar|المكيف لا يعمل|t:klimahiba|t:nemkapcsol
+ar|ابنتي عندها حرارة|laz|orvos
+vi|Mấy giờ phải trả phòng?|ido
+vi|Có thể trả tiền mặt không?|fizetes
+vi|Siêu thị gần nhất ở đâu?|bolt
+vi|Tôi bị ong đốt|csipes|allergia
+vi|Điều hòa không hoạt động|t:klimahiba|t:nemkapcsol
+vi|Con gái tôi bị sốt|laz|orvos
+id|Jam berapa kami harus keluar?|ido
+id|Bisa bayar tunai?|fizetes
+id|Di mana supermarket terdekat?|bolt
+id|Saya disengat lebah|csipes|allergia
+id|AC tidak berfungsi|t:klimahiba|t:nemkapcsol
+id|Anak saya demam|laz|orvos
+hi|क्या नकद भुगतान कर सकते हैं?|fizetes
+hi|सबसे नज़दीकी दुकान कहाँ है?|bolt
+hi|मुझे मधुमक्खी ने काटा|csipes|allergia
+hi|एसी काम नहीं कर रहा|t:klimahiba|t:nemkapcsol
+hi|मेरी बेटी को बुखार है|laz|orvos
+bn|নগদে টাকা দেওয়া যাবে?|fizetes
+bn|সবচেয়ে কাছের দোকান কোথায়?|bolt
+bn|আমাকে মৌমাছি কামড়েছে|csipes|allergia
+bn|এসি কাজ করছে না|t:klimahiba|t:nemkapcsol
+bn|আমার মেয়ের জ্বর|laz|orvos
+ur|کیا نقد ادائیگی ہو سکتی ہے؟|fizetes
+ur|قریب ترین دکان کہاں ہے؟|bolt
+ur|مجھے شہد کی مکھی نے کاٹا|csipes|allergia
+ur|اے سی کام نہیں کر رہا|t:klimahiba|t:nemkapcsol
+ur|میری بیٹی کو بخار ہے|laz|orvos
+ko|현금 인출기가 어디 있어요?|terkep
+fr|La voiture est tombée en panne|terkep|t:autoszerelo|t:autohiba
+fr|Le restaurant a brûlé ma main|eges
+tr|Markette elimi kestim|vagas
+it|Vorrei prenotare due notti|foglalas
+fr|Quelle est la température de l'eau ?|elo:vizho
+pl|Jaka jest temperatura wody?|elo:vizho
+zh|今天湖水温度多少？|elo:vizho

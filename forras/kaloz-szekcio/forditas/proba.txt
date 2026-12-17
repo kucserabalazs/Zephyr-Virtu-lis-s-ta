@@ -1,0 +1,133 @@
+pl|Pali się w kuchni|tuz
+pl|Moje dziecko nie oddycha|gyerekcpr|cpr|csecsemocpr
+pl|Nie mogę zakręcić kranu|t:csotores
+pl|Oparzyłem rękę|eges
+pl|Czy jest kawa?|t:kave|t:kavefozo
+pl|Gdzie mogę zaparkować?|parkolo|t:parkdij
+pl|Jaka jest temperatura wody?|elo:vizho
+pl|Z rany idzie czerwona kreska|fertozes
+cs|Hoří v kuchyni|tuz
+cs|Miminko nedýchá|csecsemocpr
+cs|Nemůžu zavřít kohoutek|t:csotores
+cs|Spálil jsem si ruku|eges
+cs|Můžeme přijet se psem?|allat
+cs|Kde můžeme zaparkovat?|parkolo|t:parkdij
+cs|Jakou teplotu má voda v Balatonu?|elo:vizho
+sk|Horí kuchyňa|tuz
+sk|Bábätko nedýcha|csecsemocpr
+sk|Neviem zavrieť kohútik|t:csotores
+sk|Môžeme prísť so psom?|allat
+sk|Bodla ma osa|csipes
+ro|Arde bucătăria|tuz
+ro|Bebelușul nu respiră|csecsemocpr
+ro|Nu pot închide robinetul|t:csotores
+ro|Mi-am ars mâna|eges
+ro|Unde pot parca?|parkolo|t:parkdij
+hr|Gori u kuhinji|tuz
+hr|Beba ne diše|csecsemocpr
+hr|Ne mogu zatvoriti slavinu|t:csotores
+hr|Opekao sam ruku|eges
+hr|Smijemo li dovesti psa?|allat
+es|Hay fuego en la cocina|tuz
+es|Mi bebé no respira|csecsemocpr
+es|No puedo cerrar el grifo|t:csotores
+es|Me he quemado la mano|eges
+es|¿Dónde puedo aparcar?|parkolo|t:parkdij
+es|¿Se admiten perros?|allat
+fr|Il y a le feu dans la cuisine|tuz
+fr|Mon bébé ne respire plus|csecsemocpr
+fr|Je n'arrive pas à fermer le robinet|t:csotores
+fr|Je me suis brûlé la main|eges
+fr|Où peut-on se garer ?|parkolo|t:parkdij
+fr|Quelle est la température de l'eau ?|elo:vizho
+it|C'è un incendio in cucina|tuz
+it|Il mio bambino non respira|gyerekcpr|csecsemocpr|cpr
+it|Non riesco a chiudere il rubinetto|t:csotores
+it|Mi sono bruciato la mano|eges
+it|Possiamo portare il cane?|allat
+pt|Há fogo na cozinha|tuz
+pt|O meu bebé não respira|csecsemocpr
+pt|Não consigo fechar a torneira|t:csotores
+pt|Queimei a mão|eges
+pt|Onde posso estacionar?|parkolo|t:parkdij
+nl|Er is brand in de keuken|tuz
+nl|Mijn baby ademt niet|csecsemocpr
+nl|Ik krijg de kraan niet dicht|t:csotores
+nl|Ik heb mijn hand verbrand|eges
+nl|Waar kan ik parkeren?|parkolo|t:parkdij
+ru|На кухне пожар|tuz
+ru|Ребёнок не дышит|gyerekcpr|csecsemocpr|cpr
+ru|Не могу закрыть кран|t:csotores
+ru|Я обжёг руку|eges
+ru|Где можно припарковаться?|parkolo|t:parkdij
+ru|Можно с собакой?|allat
+tr|Mutfakta yangın var|tuz
+tr|Bebeğim nefes almıyor|csecsemocpr
+tr|Musluğu kapatamıyorum|t:csotores
+tr|Elimi yaktım|eges
+tr|Nereye park edebilirim?|parkolo|t:parkdij
+id|Ada kebakaran di dapur|tuz
+id|Bayi saya tidak bernapas|csecsemocpr
+id|Keran tidak bisa ditutup|t:csotores
+id|Tangan saya terbakar|eges
+id|Di mana bisa parkir?|parkolo|t:parkdij
+vi|Cháy trong bếp|tuz
+vi|Em bé không thở|csecsemocpr
+vi|Tôi không khóa được vòi nước|t:csotores
+vi|Tôi bị bỏng tay|eges
+vi|Đỗ xe ở đâu?|parkolo|t:parkdij
+zh|厨房着火了|tuz
+zh|宝宝没有呼吸了|csecsemocpr
+zh|水龙头关不上|t:csotores
+zh|我烫伤了手|eges
+zh|哪里可以停车？|parkolo|t:parkdij
+zh|可以带狗吗？|allat
+ja|台所が火事です|tuz
+ja|赤ちゃんが息をしていない|csecsemocpr
+ja|蛇口が閉まりません|t:csotores
+ja|手をやけどしました|eges
+ja|駐車場はありますか？|parkolo|t:parkdij
+ko|부엌에 불이 났어요|tuz
+ko|아기가 숨을 안 쉬어요|csecsemocpr
+ko|수도꼭지가 안 잠겨요|t:csotores
+ko|손을 데었어요|eges
+ko|주차할 수 있나요?|parkolo|t:parkdij
+ar|هناك حريق في المطبخ|tuz
+ar|طفلي الرضيع لا يتنفس|csecsemocpr
+ar|لا أستطيع إغلاق الصنبور|t:csotores
+ar|حرقت يدي|eges
+ar|أين يمكنني ركن السيارة؟|parkolo|t:parkdij
+ur|باورچی خانے میں آگ لگ گئی ہے|tuz
+ur|بچہ سانس نہیں لے رہا|csecsemocpr|gyerekcpr|cpr
+ur|نل بند نہیں ہو رہا|t:csotores
+ur|میرا ہاتھ جل گیا|eges
+ur|گاڑی کہاں پارک کریں؟|parkolo|t:parkdij
+hi|रसोई में आग लग गई है|tuz
+hi|मेरा बच्चा साँस नहीं ले रहा|csecsemocpr|gyerekcpr|cpr
+hi|नल बंद नहीं हो रहा|t:csotores
+hi|मेरा हाथ जल गया|eges
+hi|गाड़ी कहाँ पार्क करें?|parkolo|t:parkdij
+bn|রান্নাঘরে আগুন লেগেছে|tuz
+bn|আমার বাচ্চা শ্বাস নিচ্ছে না|csecsemocpr|gyerekcpr|cpr
+bn|কল বন্ধ করতে পারছি না|t:csotores
+bn|আমার হাত পুড়ে গেছে|eges
+bn|গাড়ি কোথায় পার্ক করব?|parkolo|t:parkdij
+ru|Где огнетушитель?|olto
+fr|Où est l'extincteur ?|olto
+vi|Bình chữa cháy ở đâu?|olto
+ja|消火器はどこですか？|olto
+ja|煙が出ています|tuz
+ru|Пожар!|tuz
+tr|Yangın var!|tuz
+vi|Cháy rồi!|tuz
+zh|着火了！|tuz
+es|¿Hay café?|t:kave|t:kavefozo
+fr|Y a-t-il une machine à laver ?|t:mosogep|mosogep
+it|C'è il Wi-Fi?|wifi|t:wifi
+nl|Is er een wasmachine?|t:mosogep|mosogep
+ru|Мужу плохо, болит грудь|infarktus
+tr|Eşimin göğsü ağrıyor|infarktus
+zh|我丈夫胸口痛|infarktus
+ar|زوجي يعاني من ألم في الصدر|infarktus
+ko|남편이 가슴이 아파요|infarktus
+pt|O meu marido tem dor no peito|infarktus

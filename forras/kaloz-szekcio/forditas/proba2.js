@@ -1,0 +1,8 @@
+/* egy-egy nyelv külön betöltve, ahogy a vendégnél: 1) a próbamondatok, 2) az előre megírt kérdések a saját nyelvükön */
+const {execFileSync}=require("child_process");
+if(process.argv[2]){const fs=require("fs"),ny=process.argv[2],d="/home/claude/zephyr-virtu-lis-s-ta/";const K=globalThis.ZephyrKapitany=require(d+"forras/kaloz-szekcio/agy.js");for(const n of["en","de","zz-gyakori"])require(d+"forras/kaloz-szekcio/nyelvek/"+n+".js");require(d+"forras/kaloz-szekcio/elsosegely.js");require(d+"forras/kaloz-szekcio/tudas.js");const E=require(d+"forras/kaloz-szekcio/elo.js"),P=JSON.parse(fs.readFileSync(d+`weboldal/nyelv/kaloz-${ny}.json`));K.csomag(ny,P);
+const f=(q)=>{const r=K.elemez(q,ny),m=r.tipus!=="segitseg"&&E.mi(q,r.nyelv);return[(r.nyelv===ny?"":"!!"+r.nyelv+" ")+(m?"elo:"+m:r.tipus==="tudas"?"t:"+r.ids.join("+"):r.tipus==="segitseg"?r.id||"krizis":r.tipus==="valasz"?r.id:r.tipus+":"+(r.lehet||"")),r]};const ki=[];let a=0,b=0,c=0,v=0;
+for(const l of fs.readFileSync(process.env.PF||"proba.txt","utf8").trim().split("\n")){const[n,q,...e]=l.split("|");if(n!==ny)continue;b++;const[k]=f(q);if(e.some(x=>k===x||x.startsWith("t:")&&k.startsWith("t:")&&k.slice(2).split("+").includes(x.slice(2))))a++;else ki.push("  "+q+" → "+k+" | várt "+e.join("/"))}
+for(const id in P.QA){c++;const[k,r]=f(P.QA[id][0]);if(k===id||k.startsWith("kerdes:")&&(r.lehet||[]).includes(id))v++;else if(r.tipus==="segitseg"&&!["viharjelzes","orvos"].includes(id)||process.argv[3])ki.push("  ? "+id+": "+P.QA[id][0]+" → "+k)}
+console.log(ny,"próba",a+"/"+b,"alapkérdés",v+"/"+c+(ki.length?"\n"+ki.join("\n"):""))}
+else for(const ny of"ar bn cs es fr hi hr id it ja ko nl pl pt ro ru sk tr ur vi zh".split(" "))process.stdout.write(execFileSync("node",[__filename,ny]).toString());

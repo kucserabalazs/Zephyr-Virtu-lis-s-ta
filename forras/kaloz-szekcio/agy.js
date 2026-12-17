@@ -152,14 +152,17 @@
   ];
 
   /* ---------- szövegfeldolgozás (a bagolyé) ---------- */
-  const norm = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").replace(/[^\p{L}\p{N}=&!_]+/gu, " ").replace(/\s+/g, " ").trim();
   let most = "hu";
+  const norm0 = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u0640\u064b-\u0655\u200c\u200d]/g, "").replace(/ß/g, "ss").replace(/ı/g, "i").replace(/ł/g, "l").replace(/đ/g, "d").replace(/[^\p{L}\p{M}\p{N}=&!_]+/gu, " ").replace(/\s+/g, " ").trim();
+  /* vietnami: ha a vendég ékezettel ír, az ékezet számít (đau = fáj, đâu = hol, đầu = fej); ékezet nélkül írt mondatnál ékezet nélkül hasonlít */
+  let VJ = false; const normV = (s) => String(s).normalize("NFC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}=&!_]+/gu, " ").replace(/\s+/g, " ").trim(), norm = (s) => most === "vi" && VJ ? normV(s) : norm0(s), ekes = (s) => /[ăâđêôơưàáạảãèéẹẻẽìíịỉĩòóọỏõùúụủũỳýỵỷỹ\u1ea0-\u1ef9]/i.test(String(s).normalize("NFC"));
   const IGEKOTO = ["vissza", "ossze", "tovabb", "meg", "el", "ki", "be", "fel", "le", "at", "ra", "ide", "oda", "szet", "hozza", "ala"];
-  const valtozatok = (t) => { const v = [t]; if (most === "hu") for (const p of IGEKOTO) if (t.startsWith(p) && t.length - p.length >= 4) v.push(t.slice(p.length)); return v; };
+  const valtozatok = (t) => { const v = [t]; if (most === "hu") for (const p of IGEKOTO) if (t.startsWith(p) && t.length - p.length >= 4) v.push(t.slice(p.length)); if (most === "ar") for (const p of ["وال", "بال", "لل", "ال", "و", "ب", "ل"]) if (t.startsWith(p) && t.length - p.length >= 2) v.push(t.slice(p.length)); return v; };
   const tav1 = (a, b) => { if (a === b) return true; const la = a.length, lb = b.length; if (Math.abs(la - lb) > 1) return false; let i = 0, j = 0, d = 0;
     while (i < la && j < lb) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (la > lb) i++; else if (lb > la) j++; else { if (a[i + 1] === b[j] && a[i] === b[j + 1]) { i += 2; j += 2; } else { i++; j++; } } } return d + (la - i) + (lb - j) <= 1; };
   const egyes = (t) => t.replace(/(.)\1+/g, "$1");
   function illik(szo, to) {   /* 1 = biztos, 0.8 = elírással, 0 = nem */
+    if (most === "zh" || most === "ja") return szo.includes(to.replace(/^[=!]/, "")) ? 1 : 0;   /* szóköz nélküli írás: részszöveget keres */
     if (to[0] === "=") return szo === to.slice(1) ? 1 : 0;
     const szigoru = to[0] === "!"; if (szigoru) to = to.slice(1);
     for (const v of valtozatok(szo)) { if (v.startsWith(to)) return 1; if (to.length >= 6 && v.includes(to)) return .9;   /* összetett szó: „borfesztivál”, „lakóautóval” */
@@ -169,8 +172,8 @@
       if (!szigoru && to.length >= 6 && v.length >= 5 && v[0] === to[0] && v[1] === to[1]) for (const h of [to.length, to.length - 1, to.length + 1]) if (v.length >= h && !to.startsWith(v.slice(0, h)) && tav1(v.slice(0, h), to)) return .8; }
     return 0;
   }
-  const RESZ = new Map(), reszek = (k) => { let r = RESZ.get(k); if (!r) { r = norm(k).split(" ").filter(Boolean).map((x) => x.split("_").map((y) => y.length <= 2 && !/^[=!]/.test(y) ? "=" + y : y)); RESZ.set(k, r); } return r; };
-  function kifejezes(szavak, kif) { const R = reszek(kif); let min = 1; let db = 0; for (const r of R) { let leg = 0; db += r.length; for (let i = 0; i + r.length <= szavak.length; i++) { let m = 1; for (let j = 0; j < r.length && m; j++) m = Math.min(m, illik(szavak[i + j], r[j])); if (m > leg) leg = m; if (leg === 1) break; } if (!leg) return 0; if (leg < min) min = leg; } return db > 1 ? min * (1 + .35 * (db - 1)) : min; }
+  const RESZ = new Map(), reszek = (k0) => { const k = (most === "vi" && VJ ? "\u0001" : "") + k0; let r = RESZ.get(k); if (!r) { r = norm(k0).split(" ").filter(Boolean).map((x) => x.split("_").map((y) => y.length <= 2 && !/^[=!]/.test(y) ? "=" + y : y)); RESZ.set(k, r); } return r; };
+  function kifejezes(szavak, kif) { const R = reszek(kif); if (!R.length) return 0; let min = 1; let db = 0; for (const r of R) { let leg = 0; db += r.length; for (let i = 0; i + r.length <= szavak.length; i++) { let m = 1; for (let j = 0; j < r.length && m; j++) m = Math.min(m, illik(szavak[i + j], r[j])); if (m > leg) leg = m; if (leg === 1) break; } if (!leg) return 0; if (leg < min) min = leg; } return db > 1 ? min * (1 + .35 * (db - 1)) : min; }
   /* a vendég szavai; a létszámot („10-en”, „6 fő”) külön jelként is hozzáteszi */
   const szavai = (szoveg) => { const n = norm(szoveg).replace(/[=!_]/g, " "), sz = n.split(" ").filter(Boolean); const honap = /\b(januar|februar|marcius|aprilis|majus|junius|julius|augusztus|szeptember|oktober|november|december)/.test(n); for (const m of n.matchAll(/(\d+) ?(en|an|on|fo|fos|fore|fonek|fovel|szemely\w*)\b/g)) if (m[2].length > 2 || m[2] === "fo" || !honap && +m[1] < 25) sz.push(+m[1] > 4 ? "nagytarsasag" : "kistarsasag"); return sz; };
   function pontoz(szoveg) {
@@ -203,15 +206,15 @@
     return erdemi.filter((w) => !R.some((t) => illik(w, t))).length;
   }
   /* ---------- tudástár (tudas.js): a felszerelési jegyzék és a weboldal adatai ---------- */
-  let TUD = []; const TI = { hu: 2, en: 4, de: 6 };
-  function tudastar(T) { TUD = T.map((x) => ({ id: x[0], j: x[1] === "j", e: x[1] === "T", k: { hu: x[2].split("|"), en: x[4].split("|"), de: x[6].split("|") }, v: x, gomb: x[8] || [] })); }
+  let TUD = [];
+  function tudastar(T) { TUD = T.map((x) => ({ id: x[0], j: x[1] === "j", e: x[1] === "T", k: { hu: x[2].split("|"), en: x[4].split("|"), de: x[6].split("|") }, sz: { hu: x[3], en: x[5], de: x[7] }, gomb: x[8] || [] })); }
   /* a jegyzéktétel csak kérdésre szólal meg, vásárlásra, árra, elveszett vagy hozott holmira nem */
   const KERD = { hu: /(^| )(van|vannak|volna|lesz|lenne|talal\w*|hol|kell\w*|lehet|hoz\w*|vin\w*|vigy\w*|hany\w*|mennyi|ad|ada?nak|adtok|kap\w*|bekesz\w*|biztosit\w*|tartalmaz\w*|milyen|melyik\w*|hasznal\w*|kerhet\w*|szukseg\w*|jar|akad|e)( |$)/, en: /(^| )(is|are|there|do|does|have|has|got|where|need|bring|can|provide\w*|includ\w*|many|any|which)( |$)/, de: /(^| )(gibt|ist|sind|haben|habt|hat|wo|brauch\w*|mitbring\w*|kann|konnen|vorhanden|inklusive|wie|viele|welche\w*)( |$)/ };
   const NEMJ = { hu: /(venni|vehet|vasarol|bolt|etterem|kavezo|bufe|mennyibe|elveszt|elvesz|elhagyt|ottfelejt|hagytam|elromlott|kolcson|berel|eltort|osszetort|recept|allergi|szeretem|szeretek|utal|szemetszall|mikor viszik| inni | kavezni)/, en: /( buy| shop|restaurant|cafe|cost|price|lost|left my|broken|broke|somewhere|rent|recipe|allerg)/, de: /(kaufen|geschaft|laden|restaurant|cafe|kostet|preis|verloren|trinken|essen|vergessen|kaputt|mieten|rezept|allerg)/ };
   const ROKON = new Set(["konyha", "mosogep", "hajszarito", "furdo", "agynemu", "felszereles", "NINCS", "telefon", "klima", "wifi", "bicikli", "grill", "terasz", "dohany", "irat", "fogorvos", "orvos", "kornyek", "strand", "viz", "ar", "gyerekbic", "patika", "halo", "etetoszek", "olto"]);
   function tudas(szoveg, szavak, v) {
-    if (!TUD.length || !TI[most] || v.LEMOND) return null;
-    const mond = " " + norm(szoveg).replace(/[=!_]/g, " ") + " ", leg = []; for (const t of TUD) { let m = 0; for (const k of t.k[most]) { const x = kifejezes(szavak, k); if (x > m) m = x; } if (m >= .8) leg.push([t, m]); }
+    if (!TUD.length || !TUD[0].k[most] || v.LEMOND) return null;
+    const mond = " " + norm(szoveg).replace(/[=!_]/g, " ") + " ", leg = []; for (const t of TUD) { let m = 0; for (const k of t.k[most] || []) { const x = kifejezes(szavak, k); if (x > m) m = x; } if (m >= .8) leg.push([t, m]); }
     if (!leg.length) return null; leg.sort((a, b) => b[1] - a[1]);
     const top = rendez(v)[0] || ["", 0], T1 = leg.filter((x) => !x[0].j).sort((a, b) => (b[1] + (b[0].e ? .3 : 0)) - (a[1] + (a[0].e ? .3 : 0)));
     if (T1.length) { const [t, m] = T1[0], p = m * 6.6; if (t.id === "aram" || t.e || p >= top[1] || ROKON.has(top[0]) && p >= top[1] * .6) return [t]; }
@@ -219,7 +222,7 @@
     let J = leg.filter((x) => x[0].j); if (!J.length) return null;
     if (top[1] && !ROKON.has(top[0]) && top[1] >= J[0][1] * 4) return null;
     /* ha egy tétel két szóra is illik (pl. „mosógép mosószer”), a gyengébbek közül csak a más szóra illők maradnak */
-    const fed = new Set(), ki = []; for (const [t] of J) { const sz = szavak.filter((w) => t.k[most].some((k) => kifejezes(szavak, k) >= .8 && reszek(k).flat().some((r) => illik(w, r)))); if (!sz.some((w) => !fed.has(w))) continue; sz.forEach((w) => fed.add(w)); ki.push(t); }
+    const fed = new Set(), ki = []; for (const [t] of J) { const sz = szavak.filter((w) => (t.k[most] || []).some((k) => kifejezes(szavak, k) >= .8 && reszek(k).flat().some((r) => illik(w, r)))); if (!sz.some((w) => !fed.has(w))) continue; sz.forEach((w) => fed.add(w)); ki.push(t); }
     return ki.slice(0, 3);
   }
   const rendez = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]);
@@ -231,21 +234,24 @@
   }
   const allit = (k) => { const n = NYELV[k]; most = k; S = n.S; VESZ = n.VESZ; SERULES = n.SERULES; TOLTELEK = n.TOLTELEK; };
   /* mennyire illik a mondat az adott nyelvhez: kötőszavak + a szótár találatai */
-  function nyelvPont(k, szoveg) { allit(k); const { v, szavak } = pontoz(szoveg), jel = k === "hu" ? TOLTELEK : NYELV[k].jel; let p = szavak.filter((w) => jel.has(w)).length * 1.2 + szavak.filter((w) => k !== "hu" && !jel.has(w) && TOLTELEK.has(w)).length * .5; const leg = Math.max(0, ...Object.values(v)); p += Math.min(leg, 8) * .35; if ([...VESZ, ...SERULES].some(([l]) => l.some((x) => kifejezes(szavak, x) >= .9))) p += 2.2; if (TI[k] && TUD.some((t) => t.k[k].some((x) => kifejezes(szavak, x) >= 1))) p += 2.4; if (NYELV[k].koszon.test(norm(szoveg)) || NYELV[k].hala.test(norm(szoveg) + " ")) p += 1.5; return p; }
+  function nyelvPont(k, szoveg) { allit(k); const { v, szavak } = pontoz(szoveg), jel = k === "hu" ? TOLTELEK : NYELV[k].jel; let p = szavak.filter((w) => jel.has(w)).length * 1.2 + szavak.filter((w) => k !== "hu" && !jel.has(w) && TOLTELEK.has(w)).length * .5; const leg = Math.max(0, ...Object.values(v)); p += Math.min(leg, 8) * .35; if ([...VESZ, ...SERULES].some(([l]) => l.some((x) => kifejezes(szavak, x) >= .9))) p += 2.2; if (TUD.some((t) => t.k[k] && t.k[k].some((x) => kifejezes(szavak, x) >= 1))) p += 2.4; if (NYELV[k].koszon.test(norm(szoveg)) || NYELV[k].hala.test(norm(szoveg) + " ")) p += 1.5; return p; }
   function felismer(szoveg, lap) {
-    if (/[őű]/i.test(szoveg)) return "hu"; let leg = NYELV[lap] ? lap : "hu", pont = nyelvPont(leg, szoveg) + .6;
-    for (const k of Object.keys(NYELV)) if (k !== leg) { const p = nyelvPont(k, szoveg); if (p > pont) { leg = k; pont = p; } } return leg;
+    if (/[őű]/i.test(szoveg)) return "hu"; { const i = /[^\u0000-\u024f\u1e00-\u1eff\u2000-\u206f\s]/.test(szoveg) && sejt(szoveg, lap); if (i && NYELV[i]) return i; } let leg = NYELV[lap] ? lap : "hu", pont = nyelvPont(leg, szoveg) + (NYELV[leg].csomag ? 2.5 : .6);
+    const latin = !/[^\u0000-\u024f\u1e00-\u1eff\u2000-\u206f]/.test(szoveg), idegen = /^(ar|bn|hi|ja|ko|ru|ur|zh)$/; for (const k of Object.keys(NYELV)) if (k !== leg && !(latin && idegen.test(k))) { const p = nyelvPont(k, szoveg); if (p > pont) { leg = k; pont = p; } } return leg;
   }
-  function elemez(szoveg, lap) { const k = Object.keys(NYELV).length > 1 ? felismer(szoveg, lap || "hu") : "hu"; allit(k); try { return Object.assign(elemzes(szoveg), { nyelv: k }); } finally { allit("hu"); } }
+  function elemez(szoveg, lap) { VJ = ekes(szoveg); const k = Object.keys(NYELV).length > 1 ? felismer(szoveg, lap || "hu") : "hu"; allit(k); try { return Object.assign(elemzes(szoveg), { nyelv: k }); } finally { allit("hu"); } }
   function elemzes(szoveg) {
     const KO = NYELV[most].koszon, HA = NYELV[most].hala;
     const n = norm(szoveg).replace(/[=!_]/g, " "), szavak = szavai(szoveg); if (n.replace(/ /g, "").length < 2) return { tipus: "ures" };
+    if (NYELV[most].csomag) { const q = norm(szoveg); for (const id in NYELV[most].QA) if (norm(NYELV[most].QA[id][0]) === q) return { tipus: "valasz", id, meg: [] }; if (NYELV[most].olto.some((k) => kifejezes(szavak, k) >= .9)) return { tipus: "valasz", id: "olto", meg: [] }; }
     if (/(feuerloscher|fire extinguisher|fire blanket)/.test(n)) return { tipus: "valasz", id: "olto", meg: [] };
     if (/(tuzolto|porolto|porral olto)/.test(szavak.join(" ")) && /(keszulek|porolto|porral|=van|hol)/.test(szavak.join(" ")) && !/( eg |kigyullad|langol)/.test(" " + szavak.join(" ") + " ")) return { tipus: "valasz", id: "olto", meg: [] };
-    for (const x of VESZ) if (x[0].some((k) => kifejezes(szavak, k) >= .9)) return { tipus: "segitseg", szoveg: x[1], tel: x[2], id: x.id };
+    const m0 = " " + norm(szoveg) + " "; for (let x of VESZ) if (x[0].some((k) => kifejezes(szavak, k) >= .9)) { if (NYELV[most].csomag && x.id === "tuz" && most !== "zh" && most !== "ja" && TEST[most].test(m0)) x = SERULES.find((y) => y.id === "eges") || x; return { tipus: "segitseg", szoveg: x[1], tel: x[2], id: x.id }; }
     const elozetes = pontoz(szoveg).v; if (!elozetes.LEMOND && !elozetes.fogorvos && !elozetes.allatorvos) for (const x of SERULES) if (x[0].some((k) => kifejezes(szavak, k) >= .9)) return { tipus: "segitseg", szoveg: x[1], tel: x[2], id: x.id, serules: true };
-    if (/^(segitseg|segitsetek|segitsen|segits|segitsen valaki|gyorsan segitseg|help|help me|please help|help please|hilfe|bitte helfen|bitte hilfe|sos|mayday|nagy baj van|baj van|baleset)( (segitseg|help|hilfe|gyorsan|kerem|please|bitte))*$/.test(egyes(n.trim()))) return SERULT();
+    if (/^(segitseg|segitsetek|segitsen|segits|segitsen valaki|gyorsan segitseg|help|help me|please help|help please|hilfe|bitte helfen|bitte hilfe|sos|mayday|nagy baj van|baj van|baleset)( (segitseg|help|hilfe|gyorsan|kerem|please|bitte))*$/.test(egyes(n.trim())) || NYELV[most].segits && NYELV[most].segits.includes(n.trim())) return SERULT();
     const test = testBaj(szoveg); if (test === 2 && !elozetes.fogorvos && !elozetes.allatorvos && !elozetes.LEMOND) return SERULT();
+    /* nyelvi csomag: néhány biztos kulcs egyenesen a válaszra mutat (a vészhelyzetek után) */
+    if (NYELV[most].csomag && !test && !elozetes.LEMOND && !/atm|bankomat|банкомат|人出|取款|引き出|인출/i.test(szoveg)) { const jo = (l) => l.some((k) => kifejezes(szavak, k) >= .9), b = NYELV[most].biztosT, c = NYELV[most].biztos; for (const id in b) if (jo(b[id])) { const t = TUD.find((x) => x.id === id); if (t) return { tipus: "tudas", ids: [id], id, szoveg: t.sz[most], gomb: t.gomb }; } for (const id in c) if (jo(c[id])) return { tipus: "valasz", id, meg: [] }; }
     const ki = tovabb(szoveg, szavak, n, KO, HA, elozetes);
     return test && !["segitseg", "valasz", "tudas", "hiba", "lemondas"].includes(ki.tipus) ? SERULT() : ki;
   }
@@ -256,7 +262,7 @@
   const SERT = { hu: "Ha valaki megsérült, erősen vérzik vagy nagy fájdalmai vannak, azonnal hívja a 112-t! Ha az eset nem súlyos, az orvosi ügyelet az 1830-as számon segít. A sebből kiálló tárgyat ne húzza ki. Elsősegélycsomagot az apartman konyhaszekrényének tetején talál.", en: "If someone is injured, bleeding heavily or in severe pain, call 112 immediately! If it is not serious, the doctor on call can help on 1830. Do not pull out anything stuck in the wound. You will find a first-aid kit on top of the kitchen cupboard.", de: "Wenn jemand verletzt ist, stark blutet oder starke Schmerzen hat, rufen Sie sofort die 112! Ist es nicht schlimm, hilft der Bereitschaftsarzt unter 1830. Ziehen Sie nichts heraus, was in der Wunde steckt. Einen Erste-Hilfe-Kasten finden Sie oben auf dem Küchenschrank." };
   const SERULT = () => { const t = NYELV[most].tel; return { tipus: "segitseg", szoveg: SERT[most], tel: [[t ? t["112"] : T.s112[0], "tel:112"], [t ? t["1830"] : U1830[0], "tel:1830"]], id: "serules", serules: true }; };
   function tovabb(szoveg, szavak, n, KO, HA, elozetes) {
-    const tud = tudas(szoveg, szavak, elozetes); if (tud) return { tipus: "tudas", id: tud[0].id, ids: tud.map((t) => t.id), szoveg: tud.map((t) => t.v[TI[most] + 1]).join(" "), gomb: tud[0].gomb };
+    const tud = tudas(szoveg, szavak, elozetes); if (tud) return { tipus: "tudas", id: tud[0].id, ids: tud.map((t) => t.id), szoveg: tud.map((t) => t.sz[most]).join(" "), gomb: tud[0].gomb };
     if (szavak.length < 5 && KO.test(n)) return { tipus: "koszon" };
     const { v, t } = pontoz(szoveg), r = rendez(v).filter((x) => x[1] >= 2);
     if (!r.length) {
@@ -272,5 +278,23 @@
     const le = lefedetlen(szavak, a); const szo = szavak.filter((w) => w.length > 2 && !TOLTELEK.has(w)).length, aranya = szo ? le / szo : 0; if ((le >= 2 && p < 3.4) || (le >= 2 && aranya >= .6 && p < 4.4) || (le >= 3 && aranya >= .6) || le >= 5 || (le >= 1 && !["orvos", "patika", "fogorvos", "allatorvos", "telefon"].includes(a) && szo - le <= 1 && p < 6)) return { tipus: "kerdes", bizonytalan: true, lehet: [a, ...kozel.filter((x) => x[1] >= p * .6).map((x) => x[0])].slice(0, 3) };
     return { tipus: "valasz", id: a, meg: kozel.filter((x) => x[1] >= p * .6).slice(0, 2).map((x) => x[0]) };
   }
-  const K = { elemez, pontoz, S, kifejezes, norm, nyelv, felismer, NYELV, tudastar }; if (typeof window !== "undefined") window.ZephyrKapitany = K; if (typeof module !== "undefined") module.exports = K;
+  /* ---------- letölthető nyelvcsomagok (weboldal/nyelv/kaloz-xx.json): a 24 nyelvből a magyar, angol és német be van építve, a többi akkor töltődik le, amikor kell ---------- */
+  const esc = (x) => norm(x).replace(/[=!_&]/g, "").trim(), eleje = (l) => new RegExp("^(" + (l.map(esc).filter(Boolean).join("|") || "$^") + ")", "u"), benne = (l) => new RegExp("(^| )(" + (l.map(esc).filter(Boolean).join("|") || "$^") + ")" + "( |$)", "u"), reszben = (l) => ({ test: (m) => l.some((x) => m.includes(esc(x)) && esc(x)) });
+  function csomag(kod, c) {
+    const cjk = kod === "zh" || kod === "ja", ket = (l) => { most = "vi"; VJ = true; const a = benne(l); VJ = false; const b = benne(l); most = "hu"; return { test: (m) => (VJ ? a : b).test(m) }; }, lista = cjk ? reszben : kod === "vi" ? ket : benne, szavas = (l) => new Set(l.flatMap((x) => [...norm0(x).split(" "), ...(kod === "vi" ? normV(x).split(" ") : [])]).filter(Boolean)), hely = (t) => t.replace(/\{(KIT|OLTO|CIM)\}/g, (m, x) => c.hely[x]), tl = (l) => l.split(" ").map((x) => [x === "host" ? "+36 20 536 3120" : c.tel[x === "lelki" ? 116 : x], { 112: "tel:112", 104: "tel:104", 105: "tel:105", 107: "tel:107", 1830: "tel:1830", vizi: "tel:+36303838383", 1817: "tel:1817", tox: "tel:0680201199", lelki: "tel:116123", host: "tel:+36205363120" }[x]]);
+    const sor = (x) => Object.assign([x.k, hely(x.t) + (x.cim ? "\n" + c.hely.CIM : ""), tl(x.tel)], { id: x.id === "krizis" ? undefined : x.id });
+    NYELV[kod] = { S: NYELV.en.S.map(([, cel, suly], i) => [c.S[i] || [], cel, suly]), TOLTELEK: szavas(c.tolt), jel: szavas(c.jel), koszon: eleje(c.koszon), hala: cjk ? reszben(c.hala) : eleje(c.hala), segits: c.segits.map((x) => esc(x)), VESZ: c.V.map(sor), SERULES: c.Su.map(sor), ui: c.ui, sz: c.sz, gomb: c.gomb, QA: c.QA, tel: Object.assign({}, c.tel), csomag: true, olto: c.olto, biztos: c.biztos || {}, biztosT: c.biztosT || {}, elo: c.elo, vedo: c.vedo, jelzes: c.jelzes, host: c.host };
+    for (const t of TUD) { const x = c.T[t.id]; if (x) { t.k[kod] = x.k; t.sz[kod] = x.t; } } KERD[kod] = lista(c.kerd); NEMJ[kod] = lista(c.nemj); SERT[kod] = c.sert;
+    TEST[kod] = lista(c.test); BAJ[kod] = lista(c.baj);
+  }
+  /* melyik nyelven írhatták? (a még le nem töltött csomagokhoz): írásrendszer, majd a leggyakoribb szavak */
+  let GYAKORI = {}; const gyakori = (x) => { GYAKORI = x; for (const k in x) x[k] = new Set(x[k].flatMap((w) => norm(w).split(" ")).filter(Boolean)); };
+  const JEGY = { vi: /[ơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i, tr: /[ığş]|İ/, pl: /[łąęśżźń]/i, cs: /[řěů]/i, sk: /[ľĺŕôť]/i, ro: /[șțăţ]/i, hr: /đ/i, es: /[¿¡ñ]/i, pt: /[ãõ]/i, fr: /[œêèùû]|\b[ldjnsmc]['’]/i };   /* csak arra a nyelvre jellemző betűk */
+  function sejt(szoveg, lap) {
+    const s = String(szoveg); if (/[őű]/i.test(s)) return "hu"; if (/[\u3040-\u30ff]/.test(s)) return "ja"; if (/[\uac00-\ud7af\u1100-\u11ff]/.test(s)) return "ko"; if (/[\u4e00-\u9fff]/.test(s)) return lap === "ja" ? "ja" : "zh"; if (/[\u0980-\u09ff]/.test(s)) return "bn"; if (/[\u0900-\u097f]/.test(s)) return "hi"; if (/[\u0400-\u04ff]/.test(s)) return "ru"; if (/[\u0600-\u06ff]/.test(s)) return /[ٹڈڑںےگچپکہھی]/.test(s) || lap === "ur" ? "ur" : "ar";
+    const sz = norm(s).split(" ").filter(Boolean); let leg = null, p = 0; for (const k in GYAKORI) { const x = sz.filter((w) => GYAKORI[k].has(w)).length + (JEGY[k] && JEGY[k].test(s) ? 1.1 : 0) + (k === lap ? .6 : 0); if (x > p) { leg = k; p = x; } }
+    const be = NYELV[lap] ? lap : "hu", b = Math.max(...["hu", "en", "de", be].map((k) => NYELV[k] ? sz.filter((w) => (k === "hu" ? NYELV.hu.TOLTELEK : NYELV[k].jel).has(w)).length : 0)); return leg && p >= 1 && p > b ? leg : null;
+  }
+  const van = (ny, szoveg, l, also) => { VJ = ekes(szoveg); allit(NYELV[ny] ? ny : "hu"); try { const w = szavai(szoveg); return l.some((k) => kifejezes(w, k) >= (also || .9)); } finally { allit("hu"); } };
+  const K = { norm0, csomag, gyakori, sejt, van, elemez, pontoz, S, kifejezes, norm, nyelv, felismer, NYELV, tudastar }; if (typeof window !== "undefined") window.ZephyrKapitany = K; if (typeof module !== "undefined") module.exports = K;
 })();
