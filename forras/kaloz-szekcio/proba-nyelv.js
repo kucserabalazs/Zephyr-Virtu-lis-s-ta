@@ -1,0 +1,6 @@
+/* Idegen nyelvű próbakérdések: a nyelvet is fel kell ismernie. Futtatás: node forras/kaloz-szekcio/proba-nyelv.js [részletek] */
+const K = globalThis.ZephyrKapitany = require("./agy.js"); for (const n of ["en", "de"]) require("./nyelvek/" + n + ".js");
+const fs = require("fs"), P = fs.readFileSync(__dirname + "/proba-nyelv.txt", "utf8").trim().split("\n").filter((l) => l.includes("=>")).map((l) => { const [ny, r] = l.split(/: (.*)/); return [ny, ...r.split(" => ")]; });
+const S = {}; const rossz = [], ov = [];
+for (const [ny, q, e] of P) { const r = K.elemez(q, "hu"), kap = r.tipus === "valasz" ? r.id : r.tipus, s = S[ny] = S[ny] || { db: 0, jo: 0, ov: 0, fals: 0 }; s.db++; if (r.nyelv !== ny) { s.fals++; rossz.push(`${q} – nyelv: ${r.nyelv}, válasz: ${kap}`); } else if (e.split("|").includes(kap)) s.jo++; else if (["kerdes", "nincs"].includes(kap)) { s.ov++; ov.push(`${q} → ${kap} ${r.lehet || r.tema || ""} (${e})`); } else { s.fals++; rossz.push(`${q} elvárt: ${e} kapott: ${kap} ${JSON.stringify(K.pontoz(q).v)}`); } }
+console.log(JSON.stringify(S)); if (rossz.length) console.log("FALS:\n" + rossz.join("\n")); if (process.argv[2]) console.log("ÓVATOS:\n" + ov.join("\n")); process.exitCode = rossz.length ? 1 : 0;

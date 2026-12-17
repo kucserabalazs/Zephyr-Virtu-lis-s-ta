@@ -6,7 +6,7 @@
 (() => {
   /* szótár: [kifejezések, cél (válasz azonosítója vagy „T:téma”), súly]
      A kifejezés szavai ékezet nélküli szótövek, a szó elejére illeszkednek, igekötővel is. „=szó”: csak pontosan az. „!szó”: elírást nem enged. Több szó: mindnek szerepelnie kell, a sorrend mindegy. „a_b”: közvetlenül egymás után. */
-  const S = [
+  let S = [
     /* ---- foglalás ---- */
     [["hogyan foglal", "hogy foglal", "hogy kell foglal", "foglalas menete", "szeretnek foglal", "szeretnenk foglal", "foglalni szeret", "foglalni akar", "lefoglal", "hol foglal", "lehet foglal", "foglalhat", "kivenni", "kivennenk", "kiberel", "berelni apartman", "berelnenk", "szallast keres", "szobat keres", "apartmant keres", "foglalas online", "honlapon foglal", "weboldalon foglal"], "foglalas", 3.2],
     [["foglal", "szallas", "apartmanfoglal"], "T:fogl", 1.6],
@@ -69,7 +69,7 @@
     [["=vr", "szemuveg", "=quest", "oculus", "3d"], "vr", 4.8],
     [["jatek", "jatszani", "sakk", "mahjong", "vitorlasverseny", "regatta", "pizza kacsa"], "jatekok", 3.6],
     /* ---- amire nincs adat: a szállásadóhoz irányít (nem találgat) ---- */
-    [["=wc", "=zajos", "csendes", "csillag", "masik vendeg", "szomszed", "riaszto", "szef", "gyerekfelugyel", "pesztra", "reggeli", "ebed", "vacsora", "felpanzio", "ellatas", "teljes panzio", "svedasztal", "medence", "jakuzzi", "jacuzzi", "szauna", "wellness", "masszazs", "potagy", "transzfer", "reptér", "repuloter", "kikotohely", "kikotes", "hajot kikot", "eskuvo", "legenybucsu", "lanybucsu", "buli", "hangoskod", "elveszett", "ottfelejt", "ott hagytam", "ottmaradt", "allas", "munkat keres", "horgasz", "elektromos tolt", "autotolt", "ferges", "takarit", "arfolyam", "recept", "biztosito", "reklam", "weboldalt keszit", "parkolasi birsag", "hangos kornyek", "csendes kornyek", "medence", "eskuvo", "=reggeli jar", "masoltat", "satoroz", "=sator", "templom", "=mise", "misere", "sampon", "tusfurdo", "szappan", "hallani", "hallatszik", "=halak", "=halat"], "NINCS", 4.4],
+    [["=wc", "=zajos", "csendes", "csillag", "masik vendeg", "szomszed", "riaszto", "szef", "gyerekfelugyel", "pesztra", "ebed", "vacsora", "teljes panzio", "svedasztal", "medence", "jakuzzi", "jacuzzi", "szauna", "wellness", "masszazs", "potagy", "transzfer", "reptér", "repuloter", "kikotohely", "kikotes", "hajot kikot", "eskuvo", "legenybucsu", "lanybucsu", "buli", "hangoskod", "elveszett", "ottfelejt", "ott hagytam", "ottmaradt", "allas", "munkat keres", "horgasz", "elektromos tolt", "autotolt", "ferges", "takarit", "arfolyam", "recept", "biztosito", "reklam", "weboldalt keszit", "parkolasi birsag", "hangos kornyek", "csendes kornyek", "medence", "eskuvo", "masoltat", "satoroz", "=sator", "templom", "=mise", "misere", "sampon", "tusfurdo", "szappan", "hallani", "hallatszik", "=halak", "=halat"], "NINCS", 4.4],
     /* ---- környék, segítség ---- */
     [["=komp", "=kompra", "=komppal", "=kompon", "=kompot", "=komphoz", "kompkikot", "kompmenet", "=rev", "=revhez", "atkel", "atjutni tihany", "atmenni tihany", "jutunk at tihany", "tihanyba", "tulpart", "eszaki part", "atjutni tulso", "nap tihany"], "komp", 5],
     [["setahajo", "hajokaz", "hajokirandul", "hajojarat", "hajomenetrend", "=hajora", "=hajoval", "naplemente hajo", "bahart", "kikotobol hajo"], "hajo", 4.8],
@@ -82,6 +82,37 @@
     [["fogorvos", "fogaszat", "=fogam", "=foga", "fogfaj", "letort fog"], "fogorvos", 6],
     [["allatorvos", "beteg kutya", "beteg allat"], "allatorvos", 7],
     [["=atm", "bankautomata", "penzautomata", "penzt felvenni", "keszpenzt felvenni", "=posta", "=postat", "benzinkut", "tankol", "=taxi", "=taxit", "fodrasz", "autoszerelo", "kerekparszerviz", "toltoallomas", "elektromos tolt", "autotolt", "dohanybolt", "trafik", "automento"], "terkep", 5],
+    /* összetett, hétköznapi kérdések: saját, egyenes válasz (a súly nagyobb, mint a külön témáké) */
+    [["bicikli tihany", "bicikl tihany", "bringa tihany", "kerekpar tihany", "bicaj tihany", "tekerni tihany", "teker tihany", "bicikli komp", "bicikl komp", "bringa komp", "kerekpar komp", "bicaj komp", "bicikli tulpart", "bicikli eszaki", "bicikl eszaki"], "bictihany", 12],
+    [["!bicikliut", "kerekparut", "bringakor", "!bringaut", "bicikli =korbe", "bicikliz korbe", "bicikl korbe", "kerekpar korbe", "bringa korbe", "tekerni korbe", "bicikli siofok", "bicikl siofok", "bringa siofok", "kerekpar siofok", "bicikli foldvar", "kerekpar foldvar", "bringa foldvar", "bicikli szantod", "=hol bicikliz", "=hova bicikliz", "=merre bicikliz", "=hol kerekparoz", "=merre kerekparoz", "bicikliturara", "kerekpartura", "bringatura"], "bringakor", 11],
+    [["auto tihany", "autoval tihany", "kocsival tihany", "autoval tulpart", "auto komp", "kocsi komp", "autoval komp", "motorral tihany", "gyalog tihany", "busszal tihany"], "komp", 11],
+    [["komp jegy", "komp kartya", "komp kartyaval", "komp fizet", "komp szep", "komp keszpenz", "hajo jegy", "hajojegy"], "kompjegy", 12],
+    [["sup berles", "berel sup", "kerul sup", "kerul bicikli", "kerul kerekpar", "fizet bicikli", "fizet sup", "fizet kerekpar", "berel bicikli", "berel kerekpar", "ingyen bicikli", "ingyen sup", "hany bicikli", "hany sup", "hany kerekpar"], "bicikli", 10],
+    [["gyerekbicikli", "gyerek bicikli", "gyerekkerekpar", "gyerekules bicikli", "kis bicikli"], "gyerekbic", 10],
+    [["gyerek sup", "melleny sup", "mentomelleny sup", "fiam sup", "lanyom sup", "gyerek evez"], "supgyerek", 13],
+    [["=mely", "milyen mely", "sekely", "gyerek viz", "kisgyerek viz", "gyerek vizbe", "lassan melyul", "=mely steg"], "viz", 7],
+    [["=arnyek steg", "arnyek steg", "napernyo steg", "!furod steg", "hol napoz", "kertben napoz"], "steg", 9],
+    [["!reggeli", "!reggelit", "reggelizhet", "felpanzio", "teljes ellatas", "ellatas"], "reggeli", 6],
+    [["pizzat rendel", "pizza rendel", "etel rendel", "kaja rendel", "kiszallit", "hazhozszallit", "futar pizza", "wolt", "foodora"], "etterem", 9],
+    [["terasz", "erkely", "erkelyes", "teraszos", "loggia"], "terasz", 4.7],
+    [["balatonra nez", "latszik balaton", "latni balaton", "latszik viz", "panoram", "kilatas", "balatoni kilatas"], "panorama", 8],
+    [["furdoszoba", "furdo_szoba", "zuhany", "zuhanyzo", "=kad", "furdokad", "=wc", "sajat furdo", "kozos furdo"], "furdo", 6.2],
+    [["lemaradhat csomag", "otthagy csomag", "hagyhat csomag", "csomag tavozas", "letesz csomag", "lerak csomag", "lerak cucc", "rakni cucc", "letenni cucc", "cucc korabban", "csomagmegorz"], "korai", 9],
+    [["bent utolso", "maradhat utolso", "utolso_napon meddig", "meddig maradhat", "meddig lehetunk", "hanyra oda", "hany orara", "hanytol", "hany_oratol", "odaerni"], "ido", 8],
+    [["takaritasi dij", "takaritas dij", "vegtakarit", "kulon fizet", "kulon dij", "klimadij"], "koltseg", 9],
+    [["ket reszlet", "tobb reszlet", "reszletre fizet", "reszletfizet", "reszletben fizet"], "eloleg", 9],
+    [["szabad hely", "van_meg hely", "szabad apartman", "szabad hetvege", "hely hetvege", "szabad augusztus", "szabad julius", "szabad junius", "szabad szeptember", "szabad majus", "szabad_e", "szabad kozott", "ures apartman"], "foglalas", 9],
+    [["telefon foglal", "telefonon foglal", "telefonal foglal", "emailben foglal", "szemelyesen foglal"], "telfogl", 10],
+    [["tihanyban", "tihany latnivalo", "tihany nezni", "tihany latni", "tihanyi", "levendula"], "tihany", 6.4],
+    [["allomas szallas", "allomasrol", "vasuttol", "allomas messze", "allomas jut", "budapest vonat", "pest vonat"], "vonat", 8],
+    [["parkolo biztonsag", "biztonsagos parkolo", "parkol kocsi", "auto hol", "kocsi hol", "kocsimat", "autonkat", "=automat parkol", "=automat hagy", "=automat hova", "ket auto", "ket kocsi", "utanfuto"], "parkolo", 7],
+    [["meleg szoba", "meleg szobaban", "huteni", "ventilator", "legkondi"], "klima", 7],
+    [["=oten", "=hatan", "heten", "nyolcan", "=tizen"], "tobb", 6],
+    [["kiskutya", "kutyus", "kiskutyam", "cica", "macskaval"], "allat", 7],
+    [["komp tihany", "komp megy", "komp indul", "szall komp", "komp ido", "komp mennyi", "komp tart", "komp atkel"], "komp", 9],
+    [["babakocsi"], "szint", 6],
+    [["gyerek esik", "gyerek eso", "gyerekekkel eso"], "jatszoter", 9],
+    [["kulcs adja", "kulcsot adja", "kulcsot kapjuk", "kulcs atadas", "kulcsatad"], "keso", 8],
     [["masoltat", "konnektor", "borravalo", "mozi", "szinhaz", "bowling", "sampon", "hallani", "hallatszik", "golfpalya", "teniszpalya", "uszoda", "tusfurdo"], "NINCS", 6.5],
     [["messze badacsony", "messze keszthely", "messze heviz", "messze veszprem", "messze siofok", "messze tihany", "messze budapest", "messze balatonfured", "messze foldvar"], "cim", 6],
     [["zarva bolt", "nyitva bolt", "nyit bolt", "bolt este"], "bolt", 7],
@@ -93,7 +124,7 @@
 
   /* vészhelyzet: a helyzethez illő, egy koppintással hívható segélyszámok (az oldal Biztonság részével egyezően) */
   const T = { s112: ["112 – segélyhívó", "tel:112"], vizi: ["+36 30 383 8383 – vízimentők", "tel:+36303838383"], s1817: ["1817 – vízi segélyhívó", "tel:1817"], tuz: ["105 – tűzoltók", "tel:105"], mento: ["104 – mentők", "tel:104"], rendor: ["107 – rendőrség", "tel:107"], lelki: ["116-123 – Lelki Elsősegély", "tel:116123"] };
-  const VESZ = [
+  let VESZ = [
     [["fuldoklik", "fuldokol", "fulladozik", "megfullad", "elmerult", "eltunt viz", "eltunt to", "viz alatt van", "bajban viz", "bajba viz", "felborult hajo", "felborult csonak", "felborult sup", "elsodor", "elvitte szel", "nem tud kijon viz", "nem jon ki viz", "nem tudunk kijon", "sullyed"], "Ha valaki bajban van a vízen, azonnal hívja a 112-t vagy a vízimentőket! Ússzon érte csak az, aki képzett rá; dobjon be mentőövet vagy bármit, ami fennmarad a vízen.", [T.s112, T.vizi, T.s1817]],
     [["tuz van", "tuz utott", "kigyulladt", "langol", "=langok", "fust van", "gazszag", "gaz szivarog", "robbanas", "szenmonoxid"], "Tűz, füst vagy gázszag esetén azonnal hívja a 112-t vagy a tűzoltókat, és hagyja el a veszélyes helyet!", [T.s112, T.tuz]],
     [["rosszul lett", "rosszul van", "eszmeletlen", "elajult", "nem lelegzik", "nem kap levego", "erosen verzik", "szivroham", "stroke", "osszeesett", "elutott", "elutottek", "elgazol", "baleset", "karambol", "mergezes", "sulyosan megserult", "nem ebred", "mentot hiv", "kell mento", "=mentot"], "Ha valaki rosszul van vagy megsérült, azonnal hívja a 112-t vagy a mentőket!", [T.s112, T.mento]],
@@ -103,7 +134,7 @@
 
   /* sérülés, betegség: rövid elsősegély + az orvosi ügyelet (1830). Minden más téma előtt nézi meg. */
   const U1830 = ["1830 – orvosi ügyelet", "tel:1830"], LADA = " Elsősegélycsomagot az apartman konyhaszekrényének tetején talál.";
-  const SERULES = [
+  let SERULES = [
     [["dagad arc", "dagad nyelv", "dagad torok", "dagad szaj", "allergias dagad", "allergias nem kap", "nehezen lelegzik", "nehezen kap levego", "fullad", "fulladok", "nem_ebred", "nem ebred fel", "eszmelet", "mellkas faj", "=szurast mellkas", "zsibbad arc", "lebenult", "gorcsol", "agyrazkod"], "Ez sürgős lehet: kérem, azonnal hívja a 112-t vagy a mentőket!", [T.s112, T.mento]],
     [["kullancs"], "A kullancsot csipesszel, közvetlenül a bőr mellett fogja meg, és egyenletesen húzza ki, majd fertőtlenítse a helyét. Ha a következő hetekben terjedő piros folt jelenik meg, vagy belázasodik, forduljon orvoshoz." + LADA, [U1830]],
     [["leegtem", "leegtunk", "leegett hatam", "leegett vallam", "leegett borom", "leegett gyerek", "leegett nap", "napszuras", "napszurast", "hoguta", "sok nap ert"], "Menjen árnyékba, hűtse a bőrét hűvös vízzel, és igyon sokat. Ha szédül, hány, lázas vagy zavart, kérem, hívjon orvosi segítséget, súlyos esetben a 112-t!", [U1830, T.s112]],
@@ -115,9 +146,10 @@
   ];
 
   /* ---------- szövegfeldolgozás (a bagolyé) ---------- */
-  const norm = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9=&!_]+/g, " ").replace(/\s+/g, " ").trim();
+  const norm = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").replace(/[^\p{L}\p{N}=&!_]+/gu, " ").replace(/\s+/g, " ").trim();
+  let most = "hu";
   const IGEKOTO = ["vissza", "ossze", "tovabb", "meg", "el", "ki", "be", "fel", "le", "at", "ra", "ide", "oda", "szet", "hozza", "ala"];
-  const valtozatok = (t) => { const v = [t]; for (const p of IGEKOTO) if (t.startsWith(p) && t.length - p.length >= 4) v.push(t.slice(p.length)); return v; };
+  const valtozatok = (t) => { const v = [t]; if (most === "hu") for (const p of IGEKOTO) if (t.startsWith(p) && t.length - p.length >= 4) v.push(t.slice(p.length)); return v; };
   const tav1 = (a, b) => { if (a === b) return true; const la = a.length, lb = b.length; if (Math.abs(la - lb) > 1) return false; let i = 0, j = 0, d = 0;
     while (i < la && j < lb) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (la > lb) i++; else if (lb > la) j++; else { if (a[i + 1] === b[j] && a[i] === b[j + 1]) { i += 2; j += 2; } else { i++; j++; } } } return d + (la - i) + (lb - j) <= 1; };
   function illik(szo, to) {   /* 1 = biztos, 0.8 = elírással, 0 = nem */
@@ -155,24 +187,40 @@
     return { v, t, szavak };
   }
   /* szavak, amelyek nem hordoznak témát (ha csak ilyen marad ki, az nem gond) */
-  const TOLTELEK = new Set("pontosan egyaltalan erre arra akkor amikor ami amit amig csupan inkabb talan egyszer egyutt utolso elso masodik baj gond rendben tegyek tegyunk csinaljak csinaljunk teendo jelent ferunk elferunk elferunk erunk ernenk erkezunk lenne lennenk volna adni kapni venni vinni vigyek vigyunk hozni hozzak hozzunk hozhatom hozhatok tenni letenni tudnak ajanljak ajanlanak embernek embert szemely szemelyre fonek fore felnott felnottnek barati ejszakara ejszaka ora orara orakor orakkor annyi sok keves tobb egyik masik teljes osszeg osszeget osszegre vegen elejen kozepen mielott utana keszpenzt haz hazban hazhoz udvarban ablak pici kicsi nagy mas masik sajat kulon kozos tavaly iden reggeltol estig szoval tehat mivel mennyire mennyit mennyiert hanyan hanyas hanyadik a az egy es is hogy letra villanyt vizminoseg haznal kertben kuldenenek ha de meg mar csak van vannak volt lesz lenne nincs nem igen kell kellene lehet lehetne tud tudok tudunk tudom tudja tudnak szeretnek szeretnenk szeretnem szeretne akarok akarunk akarom mi mit milyen mennyi hany hol hova hogyan hogy mikor melyik melyiket kinek kit ki miert merre ott itt oda ide ez azt ezt ezek azok ha vagy vele velem velunk nekem nekunk neki minket engem maguk maguknal magukhoz onok onoknel onnel naluk nalatok adnak adtok ad kapunk kapok kaphatunk kerek kerem kernek kernenk kerunk mennenk megyunk megyek jovunk jonnenk jovok jottunk valami valaki esetleg legyen szives koszonom koszi udv szia hello jo napot szep most ma holnap este reggel delutan ejjel nap napra hetre het par nagyon kicsit kozben utan elott alatt korul fele mellett kozel kozelben kornyeken ferjem felesegem gyerek gyerekek gyerekkel csalad ketten harman negyen apartman apartmanban apartmanba szoba szobaban szallas szallason zephyr balaton balatonon zamardi zamardiban kapitany hasznalhat hasznalhatunk hasznalhatok hasznalni menni jonni erdekel erdekelne kerdes kerdesem mondja mondjak segitsen segitseg szallast vagyunk kiadjatok mukodnek idopont kivalasztott napokon elfogadnak rendezni ket koltseg fizetni erjunk vesszuk tudjuk korabban megallni ingyenes messze gyereknek magammal mehetunk vihetem kis melyikben korvettben kaloz mukodik erkelyen kisbabaval babat vendegeke berelni parton apartmanokrol oldalon tudni gyerekre parkolo hetvegere kapjuk irjak babanak magunkkal hozhatjuk nagymamam nezhetunk hoznunk szabad ingyen szen megnezhetem onoket ido szeppel mehet benne arban elmennunk vonattal hagyjam elmegyunk johetunk terero fejenkent fozhetunk teraszon kicsikkel jutok naplementeben ben korbe adjon kozott kaptam levelet osszuk fizetes megy ketfos fizetnem ert kerultunk zart elfelejtettuk alhatnak fel cserelik kie gyerekmeretu menjunk tekinthetem kiadjak kartyat mekkora elfogadjak foglalasrol valo negy gyors bent kicsinek gyereket gyalog jon indul felszallni legkozelebbi veszek kifolyt jutunk hivni kapcsolom delben erkelye johet utat gyalogolni eleg kivenni varni mennyibe kerul forduljak nagymama visznek plusz nyit kikotni kozeliteni gyerekeknek ilyen tavozaskor vihetjuk vihetunk vihetek hozhatjuk hozhatom johetek jonnek johetnek kaphatunk kaphatok kerhetek kerhetunk kerunk kertunk foglaltunk erkezik erkezunk maradni maradunk maradhatunk parkolni parkolhatok parkolhatunk alhatunk aludni adjanak mondani tudna tudnanak lehetseges szuksegunk szukseges akarnank lakni nyaralni pihenni kivett talalok talalunk talalhato mukodne hasznaljuk hivhatom menjek menjunk mennek mehetnek nezni haloban hetvegen januar februar marcius aprilis majus junius juliusban julius augusztusban augusztus szeptember szeptemberben juniusban majusban dingi fregatt schooner apartmant apartmanok hasznaljak egyszerre masok tulajdonossal akarok felszallni kodot elfelejtettem munkahelyemnek szombaton vasarnap hetfon penteken villog villogo budapestre siofokra helyszinen meg".split(" "));
+  let TOLTELEK = new Set("pontosan egyaltalan erre arra akkor amikor ami amit amig csupan inkabb talan egyszer egyutt utolso elso masodik baj gond rendben tegyek tegyunk csinaljak csinaljunk teendo jelent ferunk elferunk elferunk erunk ernenk erkezunk lenne lennenk volna adni kapni venni vinni vigyek vigyunk hozni hozzak hozzunk hozhatom hozhatok tenni letenni tudnak ajanljak ajanlanak embernek embert szemely szemelyre fonek fore felnott felnottnek barati ejszakara ejszaka ora orara orakor orakkor annyi sok keves tobb egyik masik teljes osszeg osszeget osszegre vegen elejen kozepen mielott utana keszpenzt haz hazban hazhoz udvarban ablak pici kicsi nagy mas masik sajat kulon kozos tavaly iden reggeltol estig szoval tehat mivel mennyire mennyit mennyiert hanyan hanyas hanyadik a az egy es is hogy letra villanyt vizminoseg haznal kertben kuldenenek ha de meg mar csak van vannak volt lesz lenne nincs nem igen kell kellene lehet lehetne tud tudok tudunk tudom tudja tudnak szeretnek szeretnenk szeretnem szeretne akarok akarunk akarom mi mit milyen mennyi hany hol hova hogyan hogy mikor melyik melyiket kinek kit ki miert merre ott itt oda ide ez azt ezt ezek azok ha vagy vele velem velunk nekem nekunk neki minket engem maguk maguknal magukhoz onok onoknel onnel naluk nalatok adnak adtok ad kapunk kapok kaphatunk kerek kerem kernek kernenk kerunk mennenk megyunk megyek jovunk jonnenk jovok jottunk valami valaki esetleg legyen szives koszonom koszi udv szia hello jo napot szep most ma holnap este reggel delutan ejjel nap napra hetre het par nagyon kicsit kozben utan elott alatt korul fele mellett kozel kozelben kornyeken ferjem felesegem gyerek gyerekek gyerekkel csalad ketten harman negyen apartman apartmanban apartmanba szoba szobaban szallas szallason zephyr balaton balatonon zamardi zamardiban kapitany hasznalhat hasznalhatunk hasznalhatok hasznalni menni jonni erdekel erdekelne kerdes kerdesem mondja mondjak segitsen segitseg szallast vagyunk kiadjatok mukodnek idopont kivalasztott napokon elfogadnak rendezni ket koltseg fizetni erjunk vesszuk tudjuk korabban megallni ingyenes messze gyereknek magammal mehetunk vihetem kis melyikben korvettben kaloz mukodik erkelyen kisbabaval babat vendegeke berelni parton apartmanokrol oldalon tudni gyerekre parkolo hetvegere kapjuk irjak babanak magunkkal hozhatjuk nagymamam nezhetunk hoznunk szabad ingyen szen megnezhetem onoket ido szeppel mehet benne arban elmennunk vonattal hagyjam elmegyunk johetunk terero fejenkent fozhetunk teraszon kicsikkel jutok naplementeben ben korbe adjon kozott kaptam levelet osszuk fizetes megy ketfos fizetnem ert kerultunk zart elfelejtettuk alhatnak fel cserelik kie gyerekmeretu menjunk tekinthetem kiadjak kartyat mekkora elfogadjak foglalasrol valo negy gyors bent kicsinek gyereket gyalog jon indul felszallni legkozelebbi veszek kifolyt jutunk hivni kapcsolom delben erkelye johet utat gyalogolni eleg kivenni varni mennyibe kerul forduljak nagymama visznek plusz nyit kikotni kozeliteni gyerekeknek ilyen tavozaskor vihetjuk vihetunk vihetek hozhatjuk hozhatom johetek jonnek johetnek kaphatunk kaphatok kerhetek kerhetunk kerunk kertunk foglaltunk erkezik erkezunk maradni maradunk maradhatunk parkolni parkolhatok parkolhatunk alhatunk aludni adjanak mondani tudna tudnanak lehetseges szuksegunk szukseges akarnank lakni nyaralni pihenni kivett talalok talalunk talalhato mukodne hasznaljuk hivhatom menjek menjunk mennek mehetnek nezni haloban hetvegen januar februar marcius aprilis majus junius juliusban julius augusztusban augusztus szeptember szeptemberben juniusban majusban dingi fregatt schooner apartmant apartmanok hasznaljak egyszerre masok tulajdonossal akarok felszallni kodot elfelejtettem munkahelyemnek szombaton vasarnap hetfon penteken villog villogo budapestre siofokra helyszinen meg".split(" "));
   function lefedetlen(szavak, cel) {   /* hány érdemi szót nem magyaráz meg a kiválasztott válasz szótára */
     const erdemi = szavak.filter((w) => w.length > 2 && !/^\d+$/.test(w) && !TOLTELEK.has(w) && w !== "nagytarsasag" && w !== "kistarsasag"); if (!erdemi.length) return 0;
     const kif = S.filter((x) => x[1] === cel).flatMap((x) => x[0]).filter((k) => kifejezes(szavak, k)); const R = kif.flatMap((k) => reszek(k).flat());
     return erdemi.filter((w) => !R.some((t) => illik(w, t))).length;
   }
   const rendez = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]);
-  function elemez(szoveg) {
+  /* ---------- több nyelv: minden nyelvnek saját szótára van (nyelvek/*.js); a program a kérdés szavaiból ismeri fel a nyelvet ---------- */
+  const NYELV = { hu: { S, VESZ, SERULES, TOLTELEK, koszon: /^(szia|sziasztok|hello|hali|ahoj|szep (napot|estet|delutant|jo)|jo (napot|reggelt|estet)|udv)/, hala: /(koszon|koszi|kosz |halas|hala )/ } };
+  function nyelv(kod, c) {
+    const tel = (k) => [c.tel[k], T["s" + k] ? T["s" + k][1] : { 104: T.mento, 105: T.tuz, 107: T.rendor, vizi: T.vizi, 116: T.lelki, 1830: U1830 }[k][1]];
+    NYELV[kod] = { S: c.S, TOLTELEK: new Set(c.tolt.split(" ")), jel: new Set(c.jel.split(" ")), koszon: c.koszon, hala: c.hala, VESZ: c.VESZ.map(([l, sz, t]) => [l, sz, t.map(tel)]), SERULES: c.SERULES.map(([l, sz]) => [l, sz.replace("{kit}", c.kit).trim(), [tel("1830"), tel("112")]]), ui: c.ui, sz: c.sz, gomb: c.gomb, QA: c.QA, tel: c.tel };
+  }
+  const allit = (k) => { const n = NYELV[k]; most = k; S = n.S; VESZ = n.VESZ; SERULES = n.SERULES; TOLTELEK = n.TOLTELEK; };
+  /* mennyire illik a mondat az adott nyelvhez: kötőszavak + a szótár találatai */
+  function nyelvPont(k, szoveg) { allit(k); const { v, szavak } = pontoz(szoveg), jel = k === "hu" ? TOLTELEK : NYELV[k].jel; let p = szavak.filter((w) => jel.has(w)).length * 1.2 + szavak.filter((w) => k !== "hu" && !jel.has(w) && TOLTELEK.has(w)).length * .5; const leg = Math.max(0, ...Object.values(v)); p += Math.min(leg, 8) * .35; if ([...VESZ, ...SERULES].some(([l]) => l.some((x) => kifejezes(szavak, x) >= .9))) p += 2.2; if (NYELV[k].koszon.test(norm(szoveg)) || NYELV[k].hala.test(norm(szoveg) + " ")) p += 1.5; return p; }
+  function felismer(szoveg, lap) {
+    if (/[őű]/i.test(szoveg)) return "hu"; let leg = NYELV[lap] ? lap : "hu", pont = nyelvPont(leg, szoveg) + .6;
+    for (const k of Object.keys(NYELV)) if (k !== leg) { const p = nyelvPont(k, szoveg); if (p > pont) { leg = k; pont = p; } } return leg;
+  }
+  function elemez(szoveg, lap) { const k = Object.keys(NYELV).length > 1 ? felismer(szoveg, lap || "hu") : "hu"; allit(k); try { return Object.assign(elemzes(szoveg), { nyelv: k }); } finally { allit("hu"); } }
+  function elemzes(szoveg) {
+    const KO = NYELV[most].koszon, HA = NYELV[most].hala;
     const n = norm(szoveg).replace(/[=!_]/g, " "), szavak = szavai(szoveg); if (n.replace(/ /g, "").length < 2) return { tipus: "ures" };
+    if (/(feuerloscher|fire extinguisher|fire blanket)/.test(n)) return { tipus: "valasz", id: "olto", meg: [] };
     if (/(tuzolto|porolto|porral olto)/.test(szavak.join(" ")) && /(keszulek|porolto|porral|=van|hol)/.test(szavak.join(" ")) && !/( eg |kigyullad|langol)/.test(" " + szavak.join(" ") + " ")) return { tipus: "valasz", id: "olto", meg: [] };
     for (const [l, sz, tel] of VESZ) if (l.some((k) => kifejezes(szavak, k) >= .9)) return { tipus: "segitseg", szoveg: sz, tel };
     const elozetes = pontoz(szoveg).v; if (!elozetes.LEMOND && !elozetes.fogorvos && !elozetes.allatorvos) for (const [l, sz, tel] of SERULES) if (l.some((k) => kifejezes(szavak, k) >= .9)) return { tipus: "segitseg", szoveg: sz, tel, serules: true };
-    if (szavak.length < 5 && /^(szia|sziasztok|hello|hali|ahoj|szep (napot|estet|delutant|jo)|jo (napot|reggelt|estet)|udv)/.test(n)) return { tipus: "koszon" };
+    if (szavak.length < 5 && KO.test(n)) return { tipus: "koszon" };
     const { v, t } = pontoz(szoveg), r = rendez(v).filter((x) => x[1] >= 2);
     if (!r.length) {
       const tr = rendez(t).filter((x) => x[1] >= 1.5); if (tr.length) return { tipus: "kerdes", tema: tr[0][0] };
-      if (/^(szia|sziasztok|hello|hali|ahoj|szep napot|jo (napot|reggelt|estet)|udv)/.test(n)) return { tipus: "koszon" };
-      if (/(koszon|koszi|kosz |halas|hala )/.test(n + " ")) return { tipus: "hala" };
+      if (KO.test(n)) return { tipus: "koszon" };
+      if (HA.test(n + " ")) return { tipus: "hala" };
       return { tipus: "nincs" };
     }
     const [a, p] = r[0]; if (a === "LEMOND") return { tipus: "lemondas" }; if (a === "HIBA") return { tipus: "hiba" };
@@ -182,5 +230,5 @@
     const le = lefedetlen(szavak, a); const szo = szavak.filter((w) => w.length > 2 && !TOLTELEK.has(w)).length, aranya = szo ? le / szo : 0; if ((le >= 2 && p < 3.4) || (le >= 2 && aranya >= .6 && p < 4.4) || (le >= 3 && aranya >= .6) || le >= 5 || (le >= 1 && !["orvos", "patika", "fogorvos", "allatorvos", "telefon"].includes(a) && szo - le <= 1 && p < 6)) return { tipus: "kerdes", bizonytalan: true, lehet: [a, ...kozel.filter((x) => x[1] >= p * .6).map((x) => x[0])].slice(0, 3) };
     return { tipus: "valasz", id: a, meg: kozel.filter((x) => x[1] >= p * .6).slice(0, 2).map((x) => x[0]) };
   }
-  const K = { elemez, pontoz, S, kifejezes, norm }; if (typeof window !== "undefined") window.ZephyrKapitany = K; if (typeof module !== "undefined") module.exports = K;
+  const K = { elemez, pontoz, S, kifejezes, norm, nyelv, felismer, NYELV }; if (typeof window !== "undefined") window.ZephyrKapitany = K; if (typeof module !== "undefined") module.exports = K;
 })();

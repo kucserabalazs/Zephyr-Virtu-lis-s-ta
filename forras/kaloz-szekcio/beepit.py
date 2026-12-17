@@ -8,5 +8,5 @@ for n in ("stilus", "szekcio", "program"):   # a korábbi beépítés kivétele
     s = re.sub(r"\n?(?:<!--|/\*)KALOZ:%s:ELEJE(?:-->|\*/).*?(?:<!--|/\*)KALOZ:%s:VEGE(?:-->|\*/)" % (n, n), "", s, flags=re.S)
 i = s.index("</main>"); s = s[:i].rstrip("\n") + "\n<!--KALOZ:szekcio:ELEJE-->\n" + rd("szekcio.html") + "\n<!--KALOZ:szekcio:VEGE-->\n" + s[i:]
 h = s.index("<!--KALOZ:szekcio:ELEJE-->"); s = s[:h] + "<!--KALOZ:stilus:ELEJE--><style>\n" + rd("stilus.css") + "\n</style><!--KALOZ:stilus:VEGE-->\n" + s[h:]
-b = s.rindex("<script>/* zászlós nyelvválasztó"); s = s[:b].rstrip("\n") + "\n<!--KALOZ:program:ELEJE--><script>\n" + rd("agy.js") + "\n" + rd("program.js") + "\n</script><!--KALOZ:program:VEGE-->\n" + s[b:]
+b = s.rindex("<script>/* zászlós nyelvválasztó"); s = s[:b].rstrip("\n") + "\n<!--KALOZ:program:ELEJE--><script>\n" + "\n".join([rd("agy.js")] + [rd("nyelvek/" + n) for n in sorted(os.listdir(os.path.join(H, "nyelvek"))) if n.endswith(".js")] + [rd("program.js")]) + "\n</script><!--KALOZ:program:VEGE-->\n" + s[b:]
 open(P, "w", encoding="utf-8", newline="").write(s); print("kész", len(s))

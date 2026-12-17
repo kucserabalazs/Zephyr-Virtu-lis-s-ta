@@ -1,5 +1,5 @@
 /* ===== KÉRDEZZE A KAPITÁNYT – kalóz-szekció (2026-12-17) ===== */
-html[lang]:not([lang="hu"]) #kapitany, html[lang]:not([lang="hu"]) .zk-rope { display: none; }   /* a fordítások elkészültéig csak magyarul */
+html[lang]:not([lang="hu"]):not([lang="en"]):not([lang="de"]) #kapitany, html[lang]:not([lang="hu"]):not([lang="en"]):not([lang="de"]) .zk-rope { display: none; }   /* azokon a nyelveken látszik, amelyekhez van nyelvek/xx.js */
 .zk-grid { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 44px; align-items: stretch; }
 .zk-stage { position: relative; height: 560px; border-radius: 26px; overflow: hidden; isolation: isolate; background: #bfe0f3; box-shadow: 0 0 0 2px rgba(201,154,74,.55), 0 0 0 7px #fffaf0, 0 0 0 8.5px rgba(201,154,74,.45), 0 22px 48px rgba(20,32,42,.2); }
 .zk-sky { position: absolute; inset: 0 0 auto; height: 60%; background: linear-gradient(180deg, #7dbbe6 0%, #a9d5f1 45%, #d5ebf6 100%); }

@@ -68,48 +68,67 @@
     ["korny", "Hol van állatorvos?", "A legközelebbi állatorvos Szántódon van. Kérem, telefonáljon, mielőtt elindul.", "allatorvos", [["+36 30 927-1500", "tel:+36309271500"], ["+36 84 348-998", "tel:+3684348998"]]],
     ["korny", "Hol van bankautomata, posta, benzinkút?", "Ezeket a térkép mutatja meg a legpontosabban, az aktuális nyitvatartással. Koppintson arra, amelyiket keresi!", "terkep", [TERK("Bankautomata", "bankautomata Zamárdi"), TERK("Posta", "posta Zamárdi"), TERK("Benzinkút", "benzinkút Zamárdi"), TERK("Taxi", "taxi Zamárdi"), TERK("Autótöltő", "elektromos autótöltő Zamárdi")]],
 
+    /* csak beírt kérdésre (nincs gombja): összetett, hétköznapi kérdések egyenes válasza */
+    ["", "Elmehetek biciklivel Tihanyba?", "Igen! Szántódrévig nagyjából öt kilométert kell tekerni, onnan a komp a kerékpárját is átviszi Tihanyrévre, körülbelül nyolc perc alatt. A komp egész évben jár, a kerékpárra külön jegyet kell váltani. Ilyen túrára a falábammal is nyeregbe pattannék!", "bictihany", [["Komp: menetrend", "https://bahart.hu"], TERK("Út a komphoz", "Szántódrév komp")]],
+    ["", "Merre lehet kerékpározni?", "A Balatoni Bringakör Zamárdin is áthalad. Az egyik irányban Siófok felé vezet, oda nagyjából nyolc–kilenc kilométer az út, a másikban Szántód és Balatonföldvár felé. Aki bírja szusszal, az egész tavat körbetekerheti!", "bringakor", [TERK("Siófok iránya", "kerékpárút Zamárdi Siófok"), TERK("Szántód iránya", "Szántódrév komp")]],
+    ["", "Hogyan vehetek jegyet a kompra?", "Kompjegyet a kikötőben, a BAHART pénztárában válthat, és SZÉP-kártyával is fizethet. Az aktuális árakat a BAHART honlapján találja.", "kompjegy", [["BAHART honlapja", "https://bahart.hu"], ["BAHART: +36 84 310 050", "tel:+3684310050"]]],
+    ["", "Van gyerekbicikli?", "Kerékpárokat ingyen adunk, de hogy gyermekméretű vagy gyerekülés is van-e, azt kérem, érkezés előtt kérdezze meg telefonon.", "gyerekbic", [TEL]],
+    ["", "Mehet a gyerek SUP-ra?", "Gyermek csak felnőtt felügyeletével és mentőmellényben menjen vízre. Mentőmellényt ingyen adunk. Viharjelzésnél kérem, azonnal jöjjenek ki a partra!", "supgyerek", [BIZT]],
+    ["", "Mély a víz?", "A privát napozóstégünknél sekély a víz, besétálva érhető el. A Balaton déli partja általában lassan mélyül, de kisgyermeket a vízben soha ne hagyjon felügyelet nélkül!", "viz", [BIZT]],
+    ["", "Van reggeli?", "Az apartmanokban felszerelt konyha várja, ott kényelmesen elkészítheti a reggelit, a közelben pedig étkezőhelyeket is talál. Ha a szállásadótól szeretne reggelit kérni, kérem, hívja telefonon.", "reggeli", [TERK("Éttermek a térképen", "reggeli Zamárdi"), TEL]],
+    ["", "Van terasz vagy erkély?", "A Korvettnek, a Dinginek, a Kalóznak és a Schoonernek terasza van, a Fregattnak a hálószobából nyíló erkélye. Innen a kapitány is szívesen szemléli a világot!", "terasz", [APT, SETA]],
+    ["", "Látszik a Balaton az apartmanból?", "A Balaton néhány lépésre van a háztól. Hogy melyik teraszról mi látszik, azt a virtuális sétában valódi fotókon megnézheti, vagy kérdezze meg telefonon.", "panorama", [SETA, TEL]],
+    ["", "Van saját fürdőszoba?", "Igen, minden apartmannak saját, zuhanyzós fürdőszobája van. Egy rendes kalóz is megfürdik néha!", "furdo", [INV]],
+    ["", "Foglalhatok telefonon?", "A foglalás itt, a weboldalon a leggyorsabb: azonnal látja a szabad napokat. Ha elakad, vagy inkább beszélne valakivel, hívja a szállásadót!", "telfogl", [B, TEL]],
+    ["", "Mit nézzünk meg Tihanyban?", "A tihanyi apátságot, a Belső-tavat és a régi falu utcáit érdemes megnézni, a kilátás az apátságtól a legszebb. Szántódrévről komp viszi át. Onnan még az én hajóm is látszana!", "tihany", [TERK("Út a komphoz", "Szántódrév komp"), TERK("Tihany a térképen", "Tihanyi Bencés Apátság")]],
+
     ["jatek", "Megnézhetem előre az apartmanokat?", "Igen, a virtuális sétában valódi fotókon járhatja be a házat, az apartmanokat és a kertet, egészen a napozóstégig. Telefonon és számítógépen is működik. Ehhez még faláb sem kell!", "seta", [SETA]],
     ["jatek", "Működik VR-szemüveggel?", "Igen, a virtuális séta Meta Quest szemüvegben is bejárható. Ott a legszebb az élmény, és még a falábam sem nyikorog közben!", "vr", [SETA]],
     ["jatek", "Milyen játékok vannak?", "Vitorlásverseny, vitorlás sakk, Balatoni Vitorlás Mahjong, pizza a kacsáknak és mentőövdobás. Kis és nagy matrózoknak is jut kihívás!", "jatekok", [JAT]]
   ];
   const AGY = window.ZephyrKapitany, IDX = {}; QA.forEach((q, i) => { IDX[q[3]] = i; });   /* a kérdést a bagoly programja érti meg (agy.js) */
+  /* több nyelv: az oldal nyelvén szólnak a gombok; a beírt kérdésre azon a nyelven válaszol, amelyiken írták (nyelvek/*.js) */
+  const HUN = { sz: { kis: "Kérdések és válaszok", cim: "Kérdezze <em>a kapitányt</em>", lead: document.querySelector("#kapitany .lead").textContent, mezo: "Írja be a kérdését…", gomb: "Kérdezek", ujra: "Jelenet újra", apro: (document.querySelector("#kapitany .zk-apro") || {}).textContent, cats: Object.fromEntries(CATS), jelenet: ["Úristen! Elfelejtettem a felszerelésemet!", "Biztos sokat ittam tegnap…", "Egy pillanat türelmet kérek, mindjárt jövök!", "Kopp…", "Kopp… kopp…", "Na, így már más! "] } };
+  let lap = "hu"; const NY = (k) => k !== "hu" && AGY.NYELV[k] || HUN, KER = (i, k) => (NY(k).QA && NY(k).QA[QA[i][3]]) || [QA[i][1], QA[i][2]], FEL = (l, k) => (NY(k).gomb && NY(k).gomb[l]) || l;
   const TELV = "A szállásadót telefonon éri el a legbiztosabban. Szívesen segít Önnek!";
   const HELLO = ["Ahoj, kedves Vendég! Kérdezzen bátran, a tollas kalapom alatt sok válasz lapul.", "Hajó, hó! Isten hozta a Zephyr fedélzetén. Miben lehetek a szolgálatára?", "Ahoj! Öt apartmanunk várja Önt. Válasszon egy kérdést, vagy írja be a sajátját!"];
   const NOPE = ["Erre most nincs válasz a hajónaplómban. Kérem, hívja a szállásadót, ő biztosan tudja! Egy jó kapitány tudja, mikor kell a révkalauzt hívni.", "Ebben a szállásadó segít Önnek a legbiztosabban, kérem, hívja telefonon. Én addig fényesítem a távcsövemet.", "A kapitány térképén ez a sziget még fehér folt! Kérem, kérdezze meg telefonon a szállásadót."];
+  HUN.ui = { telv: TELV, hello: HELLO, nope: NOPE, melyik: "Melyikre gondolt pontosan?", biztos: "Nem vagyok benne biztos, hogy jól értettem. Erre gondolt?", tema: "Erről többet is tudok. Pontosan mi érdekli?", lemond: "A foglalás lemondásáról és módosításáról kérem, hívja közvetlenül a szállásadót. Ezt ő tudja Önnek pontosan elmondani.", hala: "Szívesen! Jó szelet kívánok, és várjuk Önt Zamárdiban!", hiba: "Ebben a szállásadó tud azonnal segíteni. Kérem, hívja most telefonon!", olto: "Porral oltó és elsősegélycsomag minden apartmanban van, a konyhaszekrény tetején. Tűz esetén azonnal hívja a 105-öt vagy a 112-t!" };
   const bub = $("zkBub"), txt = $("zkTxt"), you = $("zkYou"), act = $("zkAct"), stage = $("zkStage"), pir = $("zkPirate"), hum = $("zkHuman"), knock = $("zkKnock"), qs = $("zkQs"), cats = $("zkCats");
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; let talkT = 0, nopeI = 0, cat = "fogl", cur = -1;
   function say(t, o) {
     o = o || {}; txt.textContent = t; you.hidden = !o.you; you.textContent = o.you || ""; act.textContent = "";
-    (o.act || []).forEach(([l, u], i) => { let e; if (u === "book") { e = document.createElement("button"); e.type = "button"; e.setAttribute("data-book", ""); } else if (typeof u === "number") { e = document.createElement("button"); e.type = "button"; e.onclick = () => answer(u); } else { e = document.createElement("a"); e.href = u; if (/^https/.test(u)) { e.target = "_blank"; e.rel = "noopener"; } } if (i || typeof u === "number") e.className = "alt"; e.textContent = l; act.appendChild(e); });
+    (o.act || []).forEach(([l, u], i) => { let e; if (u === "book") { e = document.createElement("button"); e.type = "button"; e.setAttribute("data-book", ""); } else if (typeof u === "number") { e = document.createElement("button"); e.type = "button"; e.onclick = () => answer(u, "", null, o.ny); } else { e = document.createElement("a"); e.href = u; if (/^https/.test(u)) { e.target = "_blank"; e.rel = "noopener"; } } if (i || typeof u === "number") e.className = "alt"; e.textContent = FEL(l, o.ny || lap); act.appendChild(e); });
     bub.classList.toggle("zk-sos", !!o.sos); bub.classList.remove("pop"); void bub.offsetWidth; bub.classList.add("pop");
     clearTimeout(talkT); if (!o.mute) { pir.classList.add("zk-talk"); talkT = setTimeout(() => pir.classList.remove("zk-talk"), Math.min(6500, 900 + t.length * 34)); }
   }
   function bubView() { const r = bub.getBoundingClientRect(); if (innerWidth <= 700 && (r.top < 70 || r.bottom > innerHeight)) bub.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" }); }
-  function answer(i, typed, meg) { endScene(); cur = i; const q = QA[i]; if (q[0] !== cat) { cat = q[0]; paint(); } else mark(); say(q[2], { you: typed || q[1], act: q[4].concat((meg || []).filter((k) => k in IDX && IDX[k] !== i).map((k) => [QA[IDX[k]][1], IDX[k]])) }); bubView(); }
+  function answer(i, typed, meg, ny) { ny = ny || lap; const K = KER(i, ny); endScene(); cur = i; const q = QA[i]; if (q[0] && q[0] !== cat) { cat = q[0]; paint(); } else mark(); say(K[1], { ny, you: typed || K[0], act: q[4].concat((meg || []).filter((k) => k in IDX && IDX[k] !== i).map((k) => [KER(IDX[k], ny)[0], IDX[k]])) }); bubView(); }
   function mark() { qs.querySelectorAll("button").forEach((b) => b.classList.toggle("on", +b.dataset.i === cur)); }
   function paint() {
     cats.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", b.dataset.c === cat ? "true" : "false")); { const b = cats.querySelector('[aria-selected="true"]'); if (b && cats.scrollWidth > cats.clientWidth + 4) cats.scrollLeft = b.offsetLeft - cats.clientWidth / 2 + b.offsetWidth / 2; } qs.textContent = "";
-    QA.forEach((q, i) => { if (q[0] !== cat) return; const b = document.createElement("button"); b.type = "button"; b.dataset.i = i; b.textContent = q[1]; b.onclick = () => answer(i); qs.appendChild(b); }); mark();
+    QA.forEach((q, i) => { if (q[0] !== cat) return; const b = document.createElement("button"); b.type = "button"; b.dataset.i = i; b.textContent = KER(i, lap)[0]; b.onclick = () => answer(i); qs.appendChild(b); }); mark();
   }
   CATS.forEach(([c, n]) => { const b = document.createElement("button"); b.type = "button"; b.dataset.c = c; b.setAttribute("role", "tab"); b.textContent = n; b.onclick = () => { cat = c; paint(); if (cats.scrollWidth > cats.clientWidth) cats.scrollTo({ left: b.offsetLeft - cats.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" }); }; cats.appendChild(b); });
   /* amire nincs biztos válasz, az név nélkül a tulajdonoshoz kerül (admin: Vendégkérdések), így bővül a szótár */
-  function gyujt(q) { try { if (window.ZEPHYR_API) fetch(window.ZEPHYR_API + "?r=kerdes_uj", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q, lang: "hu" }), keepalive: true }).catch(() => {}); } catch (e) { /* a válaszadást nem zavarhatja */ } }
+  function gyujt(q, ny) { try { if (window.ZEPHYR_API) fetch(window.ZEPHYR_API + "?r=kerdes_uj", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q, lang: ny }), keepalive: true }).catch(() => {}); } catch (e) { /* a válaszadást nem zavarhatja */ } }
   $("zkAsk").addEventListener("submit", (e) => {
     e.preventDefault(); const inp = $("zkIn"), v = inp.value.trim(); if (!v) { inp.focus(); return; } inp.value = ""; if (innerWidth <= 700) inp.blur(); 
-    const r = AGY.elemez(v); if (r.tipus === "nincs" || r.bizonytalan) gyujt(v); const mond = (t, act, o) => { endScene(); cur = -1; mark(); say(t, Object.assign({ you: v, act: act || [] }, o)); bubView(); }, gomb = (k) => [QA[IDX[k]][1], IDX[k]];
+    const r = AGY.elemez(v, lap), ny = r.nyelv || "hu", ui = NY(ny).ui; if (r.tipus === "nincs" || r.bizonytalan) gyujt(v, ny);
+    const mond = (t, act, o) => { endScene(); cur = -1; mark(); say(t, Object.assign({ you: v, ny, act: act || [] }, o)); bubView(); }, gomb = (k) => [KER(IDX[k], ny)[0], IDX[k]];
     if (r.tipus === "ures") { inp.focus(); return; }
-    if (r.id === "olto") return mond("Porral oltó és elsősegélycsomag minden apartmanban van, a konyhaszekrény tetején. Tűz esetén azonnal hívja a 105-öt vagy a 112-t!", [["105 – tűzoltóság", "tel:105"], ["112 – segélyhívó", "tel:112"]]);
-    if (r.tipus === "valasz") { if (r.id in IDX) answer(IDX[r.id], v, r.meg); else mond(TELV, [TEL]); return; }
+    if (r.id === "olto") return mond(ui.olto, [[(NY(ny).tel || {})["105"] || "105 – tűzoltóság", "tel:105"], [(NY(ny).tel || {})["112"] || "112 – segélyhívó", "tel:112"]], { sos: true });
+    if (r.tipus === "valasz") { if (r.id in IDX) answer(IDX[r.id], v, r.meg, ny); else mond(ui.telv, [TEL]); return; }
     if (r.tipus === "segitseg") return mond(r.szoveg, r.tel, { sos: true });
     if (r.tipus === "kerdes") {
-      if (r.lehet) return mond(r.bizonytalan ? "Nem vagyok benne biztos, hogy jól értettem. Erre gondolt?" : "Melyikre gondolt pontosan?", r.lehet.filter((k) => k in IDX).map(gomb).concat(r.bizonytalan || r.lehet.includes("telefon") ? [TEL] : []));
-      cat = r.tema; paint(); return mond(r.tema === "baba" ? "A legkisebb matrózokat is nagy szeretettel várjuk! Miben segíthetek?" : "Erről többet is tudok. Pontosan mi érdekli?", QA.map((q, i) => [q, i]).filter((x) => x[0][0] === r.tema).slice(0, 5).map((x) => [x[0][1], x[1]]));
+      if (r.lehet) return mond(r.bizonytalan ? ui.biztos : ui.melyik, r.lehet.filter((k) => k in IDX).map(gomb).concat(r.bizonytalan || r.lehet.includes("telefon") ? [TEL] : []));
+      cat = r.tema; paint(); return mond(ui.tema, QA.map((q, i) => [q, i]).filter((x) => x[0][0] === r.tema).slice(0, 5).map((x) => [KER(x[1], ny)[0], x[1]]));
     }
-    if (r.tipus === "hiba") return mond("Ebben a szállásadó tud azonnal segíteni. Kérem, hívja most telefonon!", [TEL]);
-    if (r.tipus === "lemondas") return mond("A foglalás lemondásáról és módosításáról kérem, hívja közvetlenül a szállásadót. Ezt ő tudja Önnek pontosan elmondani.", [TEL]);
-    if (r.tipus === "koszon") return mond(HELLO[1]);
-    if (r.tipus === "hala") return mond("Szívesen! Jó szelet kívánok, és várjuk Önt Zamárdiban!");
-    mond(NOPE[nopeI++ % NOPE.length], [TEL]);
+    if (r.tipus === "hiba") return mond(ui.hiba, [TEL]);
+    if (r.tipus === "lemondas") return mond(ui.lemond, [TEL]);
+    if (r.tipus === "koszon") return mond(ui.hello[1]);
+    if (r.tipus === "hala") return mond(ui.hala);
+    mond(ui.nope[nopeI++ % ui.nope.length], [TEL]);
   });
 
   /* ---- a bemutatkozó jelenet: ép emberként besétál, rájön, hogy otthon maradt a felszerelése, kimegy, és kalózként tér vissza ---- */
@@ -130,20 +149,27 @@
         hum.style.setProperty("--x", "0px"); const d = e - T.front;
         if (d < 130) frame(40); else if (d < 260) frame(41); else if (e < T.up) frame(42); else if (e < T.up + 110) frame(43); else if (e < T.up + 220) frame(44); else if (e < T.b) frame(45);
         else if (e < T.b + 120) frame(44); else if (e < T.b + 900) frame(46); else if (e < T.b + 1700) frame(47); else frame(42);
-        if (e > T.a) line(1, "Úristen! Elfelejtettem a felszerelésemet!"); if (e > T.b) line(2, "Biztos sokat ittam tegnap…"); if (e > T.c) line(3, "Egy pillanat türelmet kérek, mindjárt jövök!");
+        if (e > T.a) line(1, NY(lap).sz.jelenet[0]); if (e > T.b) line(2, NY(lap).sz.jelenet[1]); if (e > T.c) line(3, NY(lap).sz.jelenet[2]);
       }
       else if (e < T.out) { frame(e < T.turn + 180 ? 48 : 49); }
       else if (e < T.k - 500) { hum.style.setProperty("--x", -(e - T.out) / 1000 * v + "px"); frame(20 + wf(e - T.out)); }
-      else if (e < T.p) { hum.hidden = true; if (e > T.k) { knock.textContent = "Kopp…"; knock.classList.add("on"); } if (e > T.k + 620) knock.textContent = "Kopp… kopp…"; }
+      else if (e < T.p) { hum.hidden = true; if (e > T.k) { knock.textContent = NY(lap).sz.jelenet[3]; knock.classList.add("on"); } if (e > T.k + 620) knock.textContent = NY(lap).sz.jelenet[4]; }
       else if (e < T.end) {
         if (pir.hidden) { pir.hidden = false; } if (e > T.p + 900) knock.classList.remove("on"); const q = (e - T.p) / 620, ph = q % 1, peg = Math.floor(q) % 2;   /* faláb – csizma – faláb… */
         pir.style.setProperty("--x", -off * (1 - (Math.floor(q) + (1 - Math.cos(Math.PI * ph)) / 2) * 620 / pIn) + "px"); pir.style.setProperty("--y", -Math.sin(Math.PI * ph) * hh * (peg ? .012 : .03) + "px"); pir.style.setProperty("--r", (peg ? -1 : 1) * Math.sin(Math.PI * ph) * 4.2 + "deg");
       }
-      else { endScene(); say("Na, így már más! " + HELLO[0]); return; }
+      else { endScene(); say(NY(lap).sz.jelenet[5] + NY(lap).ui.hello[0]); return; }
       raf = requestAnimationFrame(step);
     })(performance.now());
   }
-  paint(); say(HELLO[0], { mute: true }); $("zkAgain").onclick = scene;
+  /* az oldal nyelvváltása: a szekció felirata, gombjai és a köszöntés is vált */
+  function nyelvre(k) {
+    lap = k === "hu" || AGY.NYELV[k] ? k : "hu"; const z = NY(lap).sz, K = document.getElementById("kapitany"), eb = K.querySelector(".eyebrow");
+    eb.lastChild.nodeValue = z.kis; K.querySelector("h2").innerHTML = z.cim; K.querySelector(".lead").textContent = z.lead; $("zkIn").placeholder = z.mezo; $("zkIn").setAttribute("aria-label", z.mezo); $("zkAsk").querySelector("button").textContent = z.gomb; $("zkAgain").lastChild.nodeValue = z.ujra; const a = K.querySelector(".zk-apro"); if (a) a.textContent = z.apro;
+    cats.querySelectorAll("button").forEach((b) => { b.textContent = z.cats[b.dataset.c]; }); endScene(); cur = -1; paint(); say(NY(lap).ui.hello[0], { mute: true });
+  }
+  addEventListener("zephyr-lang", (e) => nyelvre(e.detail.lang));
+  paint(); if (document.documentElement.lang !== "hu") nyelvre(document.documentElement.lang); else say(HELLO[0], { mute: true }); $("zkAgain").onclick = scene;
   if (calm || !("IntersectionObserver" in window)) return;
   const img = new Image(); let ready = false, vis = false, done = false; const go = () => { if (ready && vis && !done && cur < 0) { done = true; scene(); } };
   new IntersectionObserver((l, o) => { if (l.some((x) => x.isIntersecting)) { o.disconnect(); img.onload = () => { ready = true; go(); }; img.src = getComputedStyle(hum).backgroundImage.replace(/^url\(["']?|["']?\)$/g, ""); } }, { rootMargin: "900px" }).observe(stage);
