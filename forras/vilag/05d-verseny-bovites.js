@@ -73,11 +73,7 @@
   }
   /* 2026-11-14 18:39 (tulajdonos: „a dőlés a nézőpontra mindig legyen kihatással a vezetőre is” – minden hajón): a világot a néző szeme körül a hajó dőlésének
      ~60%-ával elforgatjuk – a horizont megdől, a hajó a lábad alatt marad (a teljes 100% émelyítő lenne) */
-  const _rq = new THREE.Quaternion(), _rp = new THREE.Vector3(), _rz = new THREE.Vector3(0, 0, 1);
-  function vrHeelView() { const S = VRR, own = S.pb || S.boat; if (!own) return; const b = own.userData.body; const h = b ? b.rotation.z : 0, p = b ? b.rotation.x : 0;
-    try { T.camObj().getWorldPosition(_rp); } catch (e) { _rp.set(0, 0, 0); }
-    _rq.setFromAxisAngle(_rz, h * .6); const qx = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -p * .5); _rq.multiply(qx);
-    W.root.position.sub(_rp).applyQuaternion(_rq).add(_rp); W.root.quaternion.copy(_rq); }
+  const _rz = new THREE.Vector3(0, 0, 1);
   /* osztályfüggő sebesség: a polár szorzója + a nem élesen vitorlázó hajók (tutaj, flamingó) szél felé alig haladnak */
   function vrClsSpd(twa) { const c = VRR.cls || BOATCLS.zephyr; let k = c.spd; if (c.up > 50) k *= clamp((twa - (c.up - 22)) / 26, .08, 1); return k; }
 

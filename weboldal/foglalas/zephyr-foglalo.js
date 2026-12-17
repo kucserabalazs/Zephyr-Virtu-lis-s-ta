@@ -848,7 +848,7 @@
     const base = pd(cfg.today), months = [];
     const per = window.innerWidth < 760 ? 1 : 2;
     openOffs().filter((o) => o >= st.month).slice(0, per).forEach((o) => { const d = new Date(base.getFullYear(), base.getMonth() + o, 1); months.push(monthGrid(d.getFullYear(), d.getMonth())); });
-    const maxMonth = 12, err = selError(), fa = st.ci && st.co && !err ? freeApts().filter((a) => !st.pre || a.id === st.pre) : [];
+    const err = selError(), fa = st.ci && st.co && !err ? freeApts().filter((a) => !st.pre || a.id === st.pre) : [];
     const near = err && st.ci && st.co && /nincs|foglalt|helyünk/.test(err) ? nearest() : null;
     return demoNote() + `<div class="zfb-cal-wrap">
       <div class="zfb-cal">

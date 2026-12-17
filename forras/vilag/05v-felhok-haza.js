@@ -15,7 +15,6 @@
   const CLD = { cache: new Map(), PX: 3.4 };
   function cldRnd(seed) { let a = (seed * 2654435761) >>> 0 || 1; return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   /* puffancs: a nap felőli (bal felső) oldala fehér, a pereme halvány szürkéskék – egymásra rajzolva adják a karfiolos gyűrődéseket */
-  function cPuff(g, x, y, r, c0, c1, c2, k) { const q = k == null ? .42 : k, gr = g.createRadialGradient(x - r * q, y - r * q * 1.1, r * .04, x, y, r); gr.addColorStop(0, c0); gr.addColorStop(.62, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
   function cSoft(g, x, y, rx, ry, rgb, a) { g.save(); g.translate(x, y); g.scale(1, ry / rx); const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(.55, `rgba(${rgb},${a * .55})`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, TAU); g.fill(); g.restore(); }
   /* rátét (csak a felhőre): függőleges és vízszintes árnyalás */
   function cShadeV(g, w, y0, y1, col) { g.save(); g.globalCompositeOperation = "source-atop"; const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, col); g.fillStyle = gr; g.fillRect(0, y0, w, y1 - y0); g.fillStyle = col; g.fillRect(0, y1, w, 600); g.restore(); }
@@ -49,7 +48,6 @@
     try { o.filter = `blur(${sf[0]}px)`; } catch (e) {} o.drawImage(cv, 0, 0); try { o.filter = "none"; } catch (e) {} if (sf[1] > 0) { o.globalAlpha = sf[1]; o.drawImage(cv, 0, 0); o.globalAlpha = 1; }
     CLD.cache.set(key, out); return out; }
   const CLD_SOFT = { cu: [1.1, .62], cuc: [1.1, .62], cb: [1.3, .55], shelf: [1.4, .5], roll: [1.6, .45], ci: [1.2, .55], cs: [3, .3], cc: [1, .5], ac: [1.4, .5], acc: [1.2, .55], as: [3, .4], ns: [2, .45], sc: [1.8, .45], st: [3, .3], mam: [1.8, .5] };
-  const CLD_W = ["#ffffff", "#f3f5f9", "#cbd3df", "#dde3ec"];
   const CLD_P = {
     /* szépidő-gomoly (Cumulus humilis): lapos aljú, szélesebb, mint magas */
     cu: (g, w, h, rnd) => { const base = h * .88; cBody(g, rnd, cTurrets(rnd, w / 2, base, w * .4, h * .2, 4, w * .11), { top: h * .15, base }); cShadeV(g, w, h * .62, base, "rgba(110,122,144,.45)"); cCut(g, w, base); },
@@ -165,7 +163,6 @@
   /* a barográf szalagja: 3 nap nyomásgörbéje – lassú esés, majd a hidegfrontnál gyors esés és hirtelen emelkedés */
   function vhBaroCurve(u) { return 1016 - 6 * u - (u > .62 ? 9 * Math.sin(Math.min(1, (u - .62) / .12) * Math.PI / 2) : 0) + (u > .74 ? 12 * Math.min(1, (u - .74) / .1) : 0); }
   /* -------- a Viharjelző torony leckéi (Kovács Réka meteorológus, felnőtt hangnemben) -------- */
-  const VH_SKY = (g) => { vhSky(g, "#3f7fc0", "#b9d8ee", 120); };
   const LX_VIH = [
     { s: "Üdvözlés", t: "Az égbolt olvasása életet ment", say: "Üdvözöllek a Viharjelző toronyban! Kovács Réka vagyok, meteorológus. A Balatonon az idő percek alatt fordulhat: egy napos délutánból fél óra alatt vihar lehet. Ebben a házban megmutatom, hogyan működik a balatoni viharjelzés, melyik felhő milyen veszélyt jelez, hogyan olvasd a barométert, mit tegyél villámláskor, és miért életveszélyes a viharban porzó víz.",
       d: (g, t) => { g.drawImage(vhBg("v0", (q) => { vhSky(q, "#4a86c5", "#cfe3f1", 132); vhSun(q, 46, 34, 7); vhCloud(q, "cu", 18, 56, 74, 34, 11); vhCloud(q, "cu", 92, 70, 46, 22, 12); const gr = q.createLinearGradient(160, 0, 300, 0); gr.addColorStop(0, "rgba(40,48,62,0)"); gr.addColorStop(1, "rgba(40,48,62,.55)"); q.fillStyle = gr; q.fillRect(160, 0, 140, 132); vhCloud(q, "cb", 150, -8, 160, 150, 21); vhShore(q, 132, false); vhLake(q, 132, "green"); }), 0, 0, 300, 190);

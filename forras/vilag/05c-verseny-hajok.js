@@ -922,7 +922,6 @@
       for (let k = 0; k < 6; k++) { const y = .7 + k * (rodH - .5) / 6, r = .03 - k * .003, gg = new THREE.TorusGeometry(r, .004, 4, 10); gg.translate(0, y, .03); mesh(gg, std({ color: "#d8dce0", metalness: .8, roughness: .2 }), rod); }
       /* a spicc piros csúcsa és a zsinór */
       const tip = mesh(new THREE.SphereGeometry(.02, 8, 6), std({ color: "#ff2a2a" }), rod); tip.position.set(0, .45 + rodH, 0); }
-    const lineMat = std({ color: "#e8f4ff", roughness: .3 });
     /* GRÓSZ = STRANDTÖRÖLKÖZŐ: csíkos frottír, rojtos szélekkel, rajta a játékos neve; a horgászbot mentén felhúzva (a bot gyűrűihez kötve), alul egy bambusz
        bum feszíti – ugyanúgy trimmelődik, dagad, belobog és csapkod, mint egy valódi grósz */
     const towT = canvasTex(512, 768, (g, w, h) => { const st = o.towel || ["#ff4f6d", "#ffffff", "#2fb7e8", "#ffd23a", "#ffffff", "#2fa85a"]; for (let k = 0; k < 12; k++) { g.fillStyle = st[k % st.length]; g.fillRect(0, k * h / 12, w, h / 12 + 1); }

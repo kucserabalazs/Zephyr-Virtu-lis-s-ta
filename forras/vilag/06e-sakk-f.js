@@ -259,7 +259,6 @@
      vezér (királynő):         varázsörvény, víztölcsér emeli a magasba, megpörgeti, és a mélybe dobja
      király (kapitány):        vihart hív – sötét felhő, zuhogó eső, öt villám, végül a kraken csápjai a mélybe húzzák
      Közben a kép a csata közelébe repül (2D-ben simán, VR-ben kíméletes elsötétüléssel), a végén vissza. */
-  const BST = { p: "ram", n: "dive", b: "broadside", r: "beam", q: "spout", k: "storm" };
   /* ---- VÁLTOZATOS CSATÁK (v3, 2026-11-11) – a tulajdonos kérése: minden csata más legyen, és az is számítson, melyik bábu melyikkel találkozik.
      Új jelenetek a régi hat mellé:  kraken – tengeri szörny emelkedik ki és a mélybe rántja (vihar nélkül);  hurricane – hurrikán: felhő, eső, víztölcsér, a magasban
      darabokra szedi;  laser – a legközelebbi SAJÁT világítótorony fénysugara végez vele (ha nincs torony, a támadóból jön);  magic – varázslat: a víztölcsér után szikrázva semmivé válik.

@@ -27,14 +27,7 @@ function uz_dir($sub) {
     if (!is_file($d . '/.htaccess')) { @file_put_contents($d . '/.htaccess', "Require all denied\nDeny from all\n"); }
     return $d;
 }
-function uz_gkey($b) {   /* vendég azonosítása: e-mail, ennek híján név */
-    $e = mb_strtolower(trim((string) (isset($b['email']) ? $b['email'] : '')));
-    if ($e !== '') { return 'e:' . $e; }
-    $n = mb_strtolower(trim(preg_replace('/\s+/u', ' ', (string) (isset($b['name']) ? $b['name'] : ''))));
-    return $n !== '' ? 'n:' . $n : '';
-}
 function uz_pct($v) { return max(0, min(50, round((float) str_replace(',', '.', (string) $v), 2))); }
-function uz_int_or_empty($v) { return $v === '' || $v === null ? '' : max(0, (int) $v); }
 /* fogyóanyag: apartmanonként, mi hiányzik (hiany[apt][tétel] = darab); a bevásárlólista ezek összege */
 function uz_shop($u) {
     $o = array();

@@ -66,15 +66,6 @@
     return m;
   }
   /* alagút a pálya egy szakasza köré (belülről látszik): sötét cső, színes fénygyűrűkkel */
-  function hvTunnel(TR, s0, s1, parent) {
-    const pos = [], colr = [], fr = { p: new THREE.Vector3(), f: new THREE.Vector3(), u: new THREE.Vector3() }, R = new THREE.Vector3(), SEG = 14, rad = 4.6, step = 2.2;
-    const ring = (s) => { TR.at(s, fr); R.crossVectors(fr.f, fr.u).normalize(); const c = fr.p.clone().addScaledVector(fr.u, 1.7), a = []; for (let k = 0; k <= SEG; k++) { const t = k / SEG * TAU; a.push(c.clone().addScaledVector(R, Math.cos(t) * rad).addScaledVector(fr.u, Math.sin(t) * rad)); } return a; };
-    let A = ring(s0), i = 0; const neon = ["#ff3d6e", "#ffd166", "#35e0ff", "#7dff6a", "#c77dff"];
-    for (let s = s0 + step; s <= s1; s += step, i++) { const B = ring(s), lit = i % 3 === 0, c = new THREE.Color(lit ? neon[(i / 3) % neon.length | 0] : "#0b0f1a");
-      for (let k = 0; k < SEG; k++) { [A[k], A[k + 1], B[k + 1], A[k], B[k + 1], B[k]].forEach((v) => { pos.push(v.x, v.y, v.z); const sh = lit ? 1 : .6 + .4 * (k % 2); colr.push(c.r * sh, c.g * sh, c.b * sh); }); } A = B; }
-    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(colr, 3)); W.disposables.push(g);
-    const m = mesh(g, basic({ vertexColors: true, side: THREE.DoubleSide, fog: false }), parent); m.frustumCulled = false; return m;
-  }
   /* ---------- díszletek: a Balaton nevezetességei (alacsony poligonszám, kisütve) ---------- */
   function hvHill(L, x, z, r, h, col, top) { const g = hvCY(r * (top || .25), r, h, 18); const P = g.attributes.position; for (let i = 0; i < P.count; i++) { const k = 1 + .09 * Math.sin(P.getX(i) * .31 + P.getZ(i) * .17) + .06 * Math.sin(P.getZ(i) * .43); P.setX(i, P.getX(i) * k); P.setZ(i, P.getZ(i) * k); } L.push([g, col, new THREE.Matrix4().makeTranslation(x, h / 2 - .5, z)]); }
   function hvTrees(L, x, z, r, n, y, seed) { for (let i = 0; i < n; i++) { const a = (i * 2.399 + seed) % TAU, d = r * Math.sqrt(((i * 7 + 3) % n + .5) / n), tx = x + Math.cos(a) * d, tz = z + Math.sin(a) * d, hh = 3 + (i % 4); L.push([hvCO(1.6 + (i % 3) * .5, hh * 1.6, 7), i % 3 ? "#2f7a3e" : "#3f8f4a", new THREE.Matrix4().makeTranslation(tx, y + hh, tz)]); L.push([hvCY(.25, .3, 1.6, 5), "#5a4030", new THREE.Matrix4().makeTranslation(tx, y + .6, tz)]); } }
@@ -259,22 +250,6 @@
     return out;
   }
   /* ---------- a két pálya ---------- */
-  const HV_OZ = 1500;   /* a VAD menet „élményparkja” a térképtől délre, külön vízen (a korábbi díszletekkel) */
-  function hvPark(env) {
-    const park = new THREE.Group(); park.position.set(0, 0, HV_OZ); env.add(park); HV.park = park;
-    [[hvAbbey, -196, -228], [hvBadacsony, 238, -402], [hvSzigliget, 58, -415], [hvPier, 150, -55], [hvFestetics, -185, 78]].forEach(([fn, x, z]) => { const L = [], g = new THREE.Group(); fn(L); g.position.set(x, 0, z); park.add(g); hvBake(L, g); });
-    { const L = [], x = 200, c = "#d61f26", T4 = hvT4; L.push([hvBX(5, .4, 26), "#b98a55", T4(x - 4.4, 2.3, 0)], [hvBX(5, .4, 26), "#b98a55", T4(x + 4.4, 2.3, 0)], [hvBX(15, .5, 22), c, T4(x, 8.4, 0)], [hvBX(16, .3, 23), "#f5f2e8", T4(x, 8.8, 0)]);
-      [[-6.6, -10], [6.6, -10], [-6.6, 10], [6.6, 10]].forEach(([dx, dz]) => L.push([hvCY(.28, .28, 6.2, 7), "#f5f2e8", T4(x + dx, 5.3, dz)], [hvCY(.4, .5, 5, 7), "#8a6239", T4(x + dx, 0, dz)])); hvBake(L, park); }
-    hvLabel("VAD MENET ⚠", "csak bátraknak", 200, 14, 0, park, 26);
-  }
-  function hvWildPts() {
-    const X = 200, a = [[X, 3, 14], [X, 3, -12], [X, 3.4, -34], [X, 20, -72], [X, 42, -116], [X, 60, -152], [X, 63.5, -166], [X, 57, -178], [X, 35, -193], [X, 11, -207], [X, 3.2, -224]];
-    const lc = [X, 17, -246], R = 14; for (let k = 0; k <= 8; k++) { const t = k / 8 * TAU, p = [X + 7 * k / 8, lc[1] - R * Math.cos(t), lc[2] - R * Math.sin(t)]; a.push([p[0], p[1], p[2], [0, lc[1] - p[1], lc[2] - p[2]]]); }
-    a.push([X + 7, 3.4, -268], [X + 7, 14, -290], [X + 7, 23, -306], [X + 7, 12, -323], [X + 7, 5, -340], [X + 8, 5, -360], [X + 14, 6, -384], [X + 30, 7, -401], [X + 50, 8, -407], [X + 72, 10, -398], [X + 86, 12, -374], [X + 88, 10.5, -348], [X + 86, 9, -326]);
-    const ax = [X + 86, 14], r = 5; for (let k = 0; k <= 8; k++) { const t = k / 8 * TAU, p = [ax[0] - r * Math.sin(t), ax[1] - r * Math.cos(t), -312 + 66 * k / 8]; a.push([p[0], p[1], p[2], [ax[0] - p[0], ax[1] - p[1], 0]]); }
-    a.push([X + 86, 9.5, -232], [X + 86, 17, -204], [X + 84, 6, -170], [X + 80, 4, -132], [X + 70, 3, -94], [X + 62, 1.5, -62], [X + 50, 3, -30], [X + 36, 6.5, 0], [X + 22, 7, 28], [X + 8, 5, 40], [X, 3.6, 32]);
-    return a.map((q) => [q[0], q[1], q[2] + HV_OZ].concat(q[3] ? [q[3]] : []));
-  }
   function buildCoaster() {
     const root = W.root, env = new THREE.Group(), far = new THREE.Group(); root.add(env); env.add(far); HV.env = env; HV.far = far; env.matrixAutoUpdate = false;
     const oldSky = makeSky(far); makeShores(far);

@@ -646,17 +646,6 @@
   const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _n = new THREE.Vector3(), _p = new THREE.Vector3();
   /* részlet-LOD: a messziről már pixelnyinél is kisebb alkatrészek (csörlők, fejek, sapkák, kötélzet-szerelvények) nem rajzolódnak –
      egy hajó ~49 rajzhívásából távolról ~12 marad. Csak a láthatóságot kapcsolja; amit más rejtett el, azt nem hozza vissza. */
-  const _lodV = new THREE.Vector3(), _lodC = new THREE.Vector3(), _lodS = new THREE.Vector3();
-  function lodInit(g) {
-    const L = []; g.traverse((o) => { if (!o.isMesh || !o.geometry) return; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const r = o.geometry.boundingSphere.radius * Math.max(o.scale.x, o.scale.y, o.scale.z); if (r < .45) L.push({ o, r, hid: false }); });
-    g.userData.lod = L; return L;
-  }
-  function lodApply(g, camObj) {
-    const L = g.userData.lod || lodInit(g); if (!camObj) return;
-    g.getWorldPosition(_lodV); g.getWorldScale(_lodS); camObj.getWorldPosition(_lodC);
-    const k = _lodS.x / Math.max(.05, _lodV.distanceTo(_lodC));
-    for (let i = 0; i < L.length; i++) { const p = L[i], show = p.r * k > .0035; if (!show && p.o.visible) { p.o.visible = false; p.hid = true; } else if (show && p.hid) { p.o.visible = true; p.hid = false; } }
-  }
   function sailShade(g) {   /* a vitorla domborulata szerinti lágy árnyalás (kétoldalas: a normális előjele nem számít) */
     const N = g.attributes.normal, C = g.attributes.color; if (!N || !C) return; const a = C.array;
     for (let i = 0, n = N.count; i < n; i++) { const d = Math.abs(N.getX(i) * .52 + N.getY(i) * .35 + N.getZ(i) * .78), L = .8 + .26 * d; a[i * 3] = L; a[i * 3 + 1] = L; a[i * 3 + 2] = L * 1.02; }
@@ -2301,9 +2290,6 @@
   const vrDiff = () => VR_DIFF[VRR.diff] || VR_DIFF.halado;
   function vrDiffNext() { const k = Object.keys(VR_DIFF); VRR.diff = k[(k.indexOf(VRR.diff) + 1) % k.length]; try { localStorage.setItem("zephyr-vr-nehezseg", VRR.diff); } catch (e) {} vrSetup(VRR.lvl); }
   function vrChampLoad() { try { const c = JSON.parse(localStorage.getItem("zephyr-vr-bajnoksag") || "null"); if (c && c.pts) return c; } catch (e) {} return { n: 0, pts: {}, won: 0 }; }
-  function vrChampSave() { try { localStorage.setItem("zephyr-vr-bajnoksag", JSON.stringify(VRR.champ)); } catch (e) {} }
-  function vrChampTable() { const c = VRR.champ, names = [VRR.meName].concat(VRR.riv.map((r) => r.o.name)); return names.map((n) => [n, c.pts[n] || 0]).sort((a, b) => a[1] - b[1]); }
-  function vrChampNew() { VRR.champ = { n: 0, pts: {}, won: VRR.champ.won || 0 }; vrChampSave(); vrSetup(1); }
   const VR_TUT = [
     ["1/7 · KORMÁNY", "Zárd ökölbe a kezed magad előtt – ezzel a kormány a kezedben van. Mozdítsd az öklöd egészen balra, aztán egészen jobbra."],
     ["2/7 · HOLTSZÖG", "Kormányozz a SZÉL FELÉ (a kék nyíl felé a műszeren), amíg a vitorla lobogni kezd, és a hajó lelassul. Szél ellen nem megy a hajó!"],
@@ -5461,7 +5447,6 @@ class Face {
     const dn = [V(-W, cy - H * .004, 0), V(-W * .5, -H * .045 + cy * .35 - od * .85, 0), V(0, -H * .06 - od - Math.max(0, E.sm) * H * .02, 0), V(W * .5, -H * .045 + cy * .35 - od * .85, 0), V(W, cy - H * .004, 0)];
     // ajak-körvonalak (Cupido-ív felül, telt alsó ajak)
     const my = this.mouthY, Zm = (x, y) => this.Z(x, y);
-    const seamU = up.map(p => ({ x: p.x, y: my + p.y - (Math.abs(p.x) < W * .9 ? ou * .0 : 0) }));
     const topU = [{ x: -W, y: my + cy }, { x: -W * .6, y: my + upY * 1.9 + cy * .55 + ou }, { x: -W * .2, y: my + upY * 2.6 + ou }, { x: 0, y: my + upY * 2.1 + ou }, { x: W * .2, y: my + upY * 2.6 + ou }, { x: W * .6, y: my + upY * 1.9 + cy * .55 + ou }, { x: W, y: my + cy }];
     const seamLine = [{ x: -W, y: my + cy }, { x: -W * .5, y: my + cy * .55 + ou * .5 }, { x: 0, y: my + ou * .6 }, { x: W * .5, y: my + cy * .55 + ou * .5 }, { x: W, y: my + cy }];
     const lowTop = [{ x: W, y: my + cy - H * .004 }, { x: W * .5, y: my + cy * .5 - od * .8 }, { x: 0, y: my - od }, { x: -W * .5, y: my + cy * .5 - od * .8 }, { x: -W, y: my + cy - H * .004 }];
@@ -7118,7 +7103,6 @@ const FAM = { Character: FAMM.Character, CAST: FAMM.CAST, WIND: WINDM.WIND, lock
       for (let k = 0; k < 6; k++) { const y = .7 + k * (rodH - .5) / 6, r = .03 - k * .003, gg = new THREE.TorusGeometry(r, .004, 4, 10); gg.translate(0, y, .03); mesh(gg, std({ color: "#d8dce0", metalness: .8, roughness: .2 }), rod); }
       /* a spicc piros csúcsa és a zsinór */
       const tip = mesh(new THREE.SphereGeometry(.02, 8, 6), std({ color: "#ff2a2a" }), rod); tip.position.set(0, .45 + rodH, 0); }
-    const lineMat = std({ color: "#e8f4ff", roughness: .3 });
     /* GRÓSZ = STRANDTÖRÖLKÖZŐ: csíkos frottír, rojtos szélekkel, rajta a játékos neve; a horgászbot mentén felhúzva (a bot gyűrűihez kötve), alul egy bambusz
        bum feszíti – ugyanúgy trimmelődik, dagad, belobog és csapkod, mint egy valódi grósz */
     const towT = canvasTex(512, 768, (g, w, h) => { const st = o.towel || ["#ff4f6d", "#ffffff", "#2fb7e8", "#ffd23a", "#ffffff", "#2fa85a"]; for (let k = 0; k < 12; k++) { g.fillStyle = st[k % st.length]; g.fillRect(0, k * h / 12, w, h / 12 + 1); }
@@ -7266,11 +7250,7 @@ const FAM = { Character: FAMM.Character, CAST: FAMM.CAST, WIND: WINDM.WIND, lock
   }
   /* 2026-11-14 18:39 (tulajdonos: „a dőlés a nézőpontra mindig legyen kihatással a vezetőre is” – minden hajón): a világot a néző szeme körül a hajó dőlésének
      ~60%-ával elforgatjuk – a horizont megdől, a hajó a lábad alatt marad (a teljes 100% émelyítő lenne) */
-  const _rq = new THREE.Quaternion(), _rp = new THREE.Vector3(), _rz = new THREE.Vector3(0, 0, 1);
-  function vrHeelView() { const S = VRR, own = S.pb || S.boat; if (!own) return; const b = own.userData.body; const h = b ? b.rotation.z : 0, p = b ? b.rotation.x : 0;
-    try { T.camObj().getWorldPosition(_rp); } catch (e) { _rp.set(0, 0, 0); }
-    _rq.setFromAxisAngle(_rz, h * .6); const qx = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -p * .5); _rq.multiply(qx);
-    W.root.position.sub(_rp).applyQuaternion(_rq).add(_rp); W.root.quaternion.copy(_rq); }
+  const _rz = new THREE.Vector3(0, 0, 1);
   /* osztályfüggő sebesség: a polár szorzója + a nem élesen vitorlázó hajók (tutaj, flamingó) szél felé alig haladnak */
   function vrClsSpd(twa) { const c = VRR.cls || BOATCLS.zephyr; let k = c.spd; if (c.up > 50) k *= clamp((twa - (c.up - 22)) / 26, .08, 1); return k; }
 
@@ -8563,7 +8543,6 @@ const FAM = { Character: FAMM.Character, CAST: FAMM.CAST, WIND: WINDM.WIND, lock
         q.setAttribute("color", new THREE.BufferAttribute(a, 3)); if (q.attributes.uv) q.deleteAttribute("uv"); geo.dispose && geo !== q && geo.dispose(); return [q, new THREE.Matrix4()]; });
     const geo = mergeGeoms(list); W.disposables.push(geo); const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; G.add(m); return m;
   }
-  const BM4 = (x, y, z, ry, s) => { const m = new THREE.Matrix4().makeRotationY(ry || 0); if (s) m.premultiply(new THREE.Matrix4().makeScale(s, s, s)); m.setPosition(x, y, z); return m; };
   /* egy darab a világban: helyi (x,y,z,ry) a nevezetesség terében → a táj-csoport tere (összehúzás + görbület) */
   function balPut(L, cx, cz, wx, wz, gy, sc) { const P = balPlace(cx, cz, wx, wz, gy), ks = P.k * (sc || 1), T0 = new THREE.Matrix4().makeTranslation(P.x, P.y, P.z).multiply(new THREE.Matrix4().makeScale(ks, ks, ks));
     return (geo, col, lx, ly, lz, ry, rot) => { const m = new THREE.Matrix4().makeRotationY(rot || 0); m.multiply(new THREE.Matrix4().makeTranslation(lx || 0, ly || 0, lz || 0)); m.multiply(new THREE.Matrix4().makeRotationY(ry || 0)); m.premultiply(T0); m.userData_d = P.d; L.push([geo, col, m]); }; }
@@ -11278,7 +11257,6 @@ const FAM = { Character: FAMM.Character, CAST: FAMM.CAST, WIND: WINDM.WIND, lock
   const CLD = { cache: new Map(), PX: 3.4 };
   function cldRnd(seed) { let a = (seed * 2654435761) >>> 0 || 1; return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   /* puffancs: a nap felőli (bal felső) oldala fehér, a pereme halvány szürkéskék – egymásra rajzolva adják a karfiolos gyűrődéseket */
-  function cPuff(g, x, y, r, c0, c1, c2, k) { const q = k == null ? .42 : k, gr = g.createRadialGradient(x - r * q, y - r * q * 1.1, r * .04, x, y, r); gr.addColorStop(0, c0); gr.addColorStop(.62, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
   function cSoft(g, x, y, rx, ry, rgb, a) { g.save(); g.translate(x, y); g.scale(1, ry / rx); const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(.55, `rgba(${rgb},${a * .55})`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, TAU); g.fill(); g.restore(); }
   /* rátét (csak a felhőre): függőleges és vízszintes árnyalás */
   function cShadeV(g, w, y0, y1, col) { g.save(); g.globalCompositeOperation = "source-atop"; const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, col); g.fillStyle = gr; g.fillRect(0, y0, w, y1 - y0); g.fillStyle = col; g.fillRect(0, y1, w, 600); g.restore(); }
@@ -11312,7 +11290,6 @@ const FAM = { Character: FAMM.Character, CAST: FAMM.CAST, WIND: WINDM.WIND, lock
     try { o.filter = `blur(${sf[0]}px)`; } catch (e) {} o.drawImage(cv, 0, 0); try { o.filter = "none"; } catch (e) {} if (sf[1] > 0) { o.globalAlpha = sf[1]; o.drawImage(cv, 0, 0); o.globalAlpha = 1; }
     CLD.cache.set(key, out); return out; }
   const CLD_SOFT = { cu: [1.1, .62], cuc: [1.1, .62], cb: [1.3, .55], shelf: [1.4, .5], roll: [1.6, .45], ci: [1.2, .55], cs: [3, .3], cc: [1, .5], ac: [1.4, .5], acc: [1.2, .55], as: [3, .4], ns: [2, .45], sc: [1.8, .45], st: [3, .3], mam: [1.8, .5] };
-  const CLD_W = ["#ffffff", "#f3f5f9", "#cbd3df", "#dde3ec"];
   const CLD_P = {
     /* szépidő-gomoly (Cumulus humilis): lapos aljú, szélesebb, mint magas */
     cu: (g, w, h, rnd) => { const base = h * .88; cBody(g, rnd, cTurrets(rnd, w / 2, base, w * .4, h * .2, 4, w * .11), { top: h * .15, base }); cShadeV(g, w, h * .62, base, "rgba(110,122,144,.45)"); cCut(g, w, base); },
@@ -11428,7 +11405,6 @@ const FAM = { Character: FAMM.Character, CAST: FAMM.CAST, WIND: WINDM.WIND, lock
   /* a barográf szalagja: 3 nap nyomásgörbéje – lassú esés, majd a hidegfrontnál gyors esés és hirtelen emelkedés */
   function vhBaroCurve(u) { return 1016 - 6 * u - (u > .62 ? 9 * Math.sin(Math.min(1, (u - .62) / .12) * Math.PI / 2) : 0) + (u > .74 ? 12 * Math.min(1, (u - .74) / .1) : 0); }
   /* -------- a Viharjelző torony leckéi (Kovács Réka meteorológus, felnőtt hangnemben) -------- */
-  const VH_SKY = (g) => { vhSky(g, "#3f7fc0", "#b9d8ee", 120); };
   const LX_VIH = [
     { s: "Üdvözlés", t: "Az égbolt olvasása életet ment", say: "Üdvözöllek a Viharjelző toronyban! Kovács Réka vagyok, meteorológus. A Balatonon az idő percek alatt fordulhat: egy napos délutánból fél óra alatt vihar lehet. Ebben a házban megmutatom, hogyan működik a balatoni viharjelzés, melyik felhő milyen veszélyt jelez, hogyan olvasd a barométert, mit tegyél villámláskor, és miért életveszélyes a viharban porzó víz.",
       d: (g, t) => { g.drawImage(vhBg("v0", (q) => { vhSky(q, "#4a86c5", "#cfe3f1", 132); vhSun(q, 46, 34, 7); vhCloud(q, "cu", 18, 56, 74, 34, 11); vhCloud(q, "cu", 92, 70, 46, 22, 12); const gr = q.createLinearGradient(160, 0, 300, 0); gr.addColorStop(0, "rgba(40,48,62,0)"); gr.addColorStop(1, "rgba(40,48,62,.55)"); q.fillStyle = gr; q.fillRect(160, 0, 140, 132); vhCloud(q, "cb", 150, -8, 160, 150, 21); vhShore(q, 132, false); vhLake(q, 132, "green"); }), 0, 0, 300, 190);
@@ -11675,7 +11651,6 @@ const FAM = { Character: FAMM.Character, CAST: FAMM.CAST, WIND: WINDM.WIND, lock
   /* görbe-segédek: Catmull–Rom 3D-ben, ívhossz */
   function knCurve(P, n) { const o = []; for (let i = 0; i < P.length - 1; i++) { const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || P[i + 1];
       for (let k = 0; k < (n || 10); k++) { const t = k / (n || 10), t2 = t * t, t3 = t2 * t; o.push([0, 1, 2].map((j) => .5 * ((2 * p1[j]) + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3))); } } o.push(P[P.length - 1].slice()); return o; }
-  const knMap = (P, f) => P.map((p) => f(p));
   /* ---- a csomók ---- */
   /* 1. kötélvég nyolcas: álló szár balról; hurok fölötte; a vég az álló szár mögött körbe, majd át a hurkon (4 keresztezés, váltakozva) */
   KNOT.nyolc = { r: .42, ropes: [{ col: "#e7dcc0", split: 6, P: [[-10.5, 0, 0], [-8, 0, 0], [-6.5, 0, .8], [-4.5, 0, 0], [-3, 0, -.8], [-1.5, 0, .8], [.5, .2, 0], [2.5, 1.6, 0], [2.6, 4, 0], [1, 5.5, 0], [-1.2, 5.2, 0], [-2.4, 3.6, -.6], [-3, 1.5, 0], [-3.2, 0, .9], [-3.4, -1.6, .2], [-4.6, -3, 0], [-6.6, -2.6, -.4], [-6.8, 0, -.9], [-6.4, 2, -.2], [-5, 3.2, .3], [-2.6, 2.7, .9], [-.6, 2.4, .3], [-.9, 1.0, -.3], [-1.0, 0, -.9], [-1.0, -1.4, -.5], [-.4, -3.6, -.2], [.3, -5.6, 0]] }] };
@@ -14735,7 +14710,7 @@ const FAM = { Character: FAMM.Character, CAST: FAMM.CAST, WIND: WINDM.WIND, lock
     [10, "#3866b2", "#f5c88f", "#ffc070", "#ffc27a", 1.25, .58],
     [22, "#2f66c0", "#c8dcee", "#fff0d4", "#fff0d8", 1.5, .7],
     [55, "#2a64c8", "#b9d5ee", "#fff6e6", "#fff6ea", 1.62, .76]];
-  const _ca = new THREE.Color(), _cb = new THREE.Color();
+  const _cb = new THREE.Color();
   function skyAt(el) {
     let i = 0; while (i < SKYK.length - 2 && el > SKYK[i + 1][0]) i++;
     const a = SKYK[i], b = SKYK[i + 1], k = clamp((el - a[0]) / (b[0] - a[0]), 0, 1);
@@ -14995,140 +14970,6 @@ const FAM = { Character: FAMM.Character, CAST: FAMM.CAST, WIND: WINDM.WIND, lock
   }
 
   /* ===================================================================================== A STÉG */
-  function buildMagicDeck(site) {
-    const g = new THREE.Group(); site.add(g); ENV.deck = g;
-    const planks = txPlanks("deck", "#6e4e36", "#94694a", 8);   /* sötétebb, napszítta barna (a valódi stég színe) */ planks.repeat.set(1, 1);
-    const deckMat = std({ map: planks, roughness: .82 });
-    ENV.deckMat = deckMat;
-    /* nyolcszög: a deszkák (UV méterben, 0,25 m széles deszkák) */
-    const N = 8, pts = []; for (let i = 0; i < N; i++) { const a = (i + .5) / N * TAU; pts.push(new THREE.Vector2(Math.cos(a) * DECK_R, Math.sin(a) * DECK_R)); }
-    const shp = new THREE.Shape(pts);
-    const top = new THREE.ExtrudeGeometry(shp, { depth: .14, bevelEnabled: true, bevelThickness: .02, bevelSize: .03, bevelSegments: 1 });
-    top.rotateX(Math.PI / 2); top.translate(0, -.0, 0);
-    { const p = top.attributes.position, uv = top.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 2, p.getZ(i) / 2); }
-    const deck = mesh(top, deckMat, g); deck.receiveShadow = true; ENV.deckTop = deck;
-    /* cölöpök a vízben */
-    const postMat = std({ color: "#4a3626", roughness: .9 });
-    /* a cölöpök a tó fenekéig érnek (a merülésnél látszanak) */
-    const PH = -.05 - UW_BOT, PY = (-.05 + UW_BOT) / 2;
-    const posts = []; for (let i = 0; i < N; i++) { const a = (i + .5) / N * TAU; posts.push(M4(Math.cos(a) * (DECK_R - .25), PY, Math.sin(a) * (DECK_R - .25))); }
-    [[0, 0], [2.4, 0], [-2.4, 0], [0, 2.4], [0, -2.4]].forEach(([x, z]) => posts.push(M4(x, PY, z)));
-    inst(new THREE.CylinderGeometry(.13, .16, PH, 10), postMat, posts, g);
-    ENV.postPos = posts.map((m) => new THREE.Vector3().setFromMatrixPosition(m));
-    /* korlát: alacsony fa korlát a pallónál nyitva (dél felé) */
-    const rail = [], railMat = std({ color: "#7a5538", roughness: .7 });
-    for (let i = 0; i < N; i++) {
-      const a0 = (i + .5) / N * TAU, a1 = (i + 1.5) / N * TAU, mid = (a0 + a1) / 2;
-      if (Math.abs(wrapA(mid - Math.PI / 2)) < .3) continue;   /* +z (dél) felé: a palló bejárata */
-      const p0 = new THREE.Vector3(Math.cos(a0) * (DECK_R - .08), 0, Math.sin(a0) * (DECK_R - .08)), p1 = new THREE.Vector3(Math.cos(a1) * (DECK_R - .08), 0, Math.sin(a1) * (DECK_R - .08));
-      rail.push(rodGeom(p0.clone().setY(.95), p1.clone().setY(.95), .045, 8)); rail.push(rodGeom(p0.clone().setY(.5), p1.clone().setY(.5), .025, 6));
-      for (let k = 1; k < 6; k++) { const q = p0.clone().lerp(p1, k / 6); rail.push(rodGeom(q.clone().setY(0), q.clone().setY(.95), .022, 6)); }
-    }
-    for (let i = 0; i < N; i++) { const a = (i + .5) / N * TAU, x = Math.cos(a) * (DECK_R - .08), z = Math.sin(a) * (DECK_R - .08); rail.push([new THREE.BoxGeometry(.12, 1.12, .12), M4(x, .56, z)]); }
-    mesh(mergeGeoms(rail), railMat, g).castShadow = false;
-    /* lámpásoszlopok a sarkokon (a fényfüzér tartói) */
-    ENV.lanterns = [];
-    const glassM = std({ color: "#ffd9a0", emissive: new THREE.Color("#ffb25a"), emissiveIntensity: 0, roughness: .3, transparent: true, opacity: .92 });
-    const ironM = std({ color: "#20242a", roughness: .5, metalness: .6 });
-    const lp = [], lg = [], tops = [];
-    for (let i = 0; i < N; i++) {
-      const a = (i + .5) / N * TAU; if (Math.abs(wrapA(a - Math.PI / 2)) < .5) continue;
-      const x = Math.cos(a) * (DECK_R - .08), z = Math.sin(a) * (DECK_R - .08);
-      lp.push([new THREE.CylinderGeometry(.035, .045, 2.3, 8), M4(x, 1.15, z)]);
-      lp.push([new THREE.BoxGeometry(.24, .03, .24), M4(x, 2.3, z)]); lp.push([new THREE.ConeGeometry(.2, .16, 4), M4(x, 2.62, z, Math.PI / 4)]);
-      [[-.1, -.1], [.1, -.1], [-.1, .1], [.1, .1]].forEach(([dx, dz]) => lp.push([new THREE.BoxGeometry(.02, .26, .02), M4(x + dx, 2.43, z + dz)]));
-      lg.push([new THREE.BoxGeometry(.17, .24, .17), M4(x, 2.43, z)]);
-      tops.push(new THREE.Vector3(x, 2.25, z)); ENV.lanterns.push(new THREE.Vector3(x, 2.43, z));
-    }
-    mesh(mergeGeoms(lp), ironM, g); const lgM = mesh(mergeGeoms(lg), glassM, g);
-    ENV.glows = [{ mat: glassM, k: 3.2, flick: 1 }];
-    /* fényfüzér a lámpások között (lógó ívben) – alkonyatkor kigyúl */
-    const bulbs = [], bulbM = std({ color: "#fff2c8", emissive: new THREE.Color("#ffcf7a"), emissiveIntensity: 0, roughness: .4 });
-    const wire = [];
-    for (let i = 0; i < tops.length; i++) {
-      const a = tops[i], b = tops[(i + 1) % tops.length]; if (a.distanceTo(b) > 6) continue;
-      let prev = a; for (let k = 1; k <= 12; k++) { const u = k / 12; const p = a.clone().lerp(b, u); p.y -= Math.sin(u * Math.PI) * .38; wire.push(rodGeom(prev, p, .006, 4)); prev = p; if (k < 12 && k % 2 === 0) bulbs.push(M4(p.x, p.y - .05, p.z)); }
-    }
-    /* a közép fölött keresztben is (a makett fölött) – két ív a szemközti oszlopok között */
-    [[0, 3], [1, 4], [2, 5]].forEach(([i, j]) => { const a = tops[i], b = tops[j]; if (!a || !b) return; let prev = a; for (let k = 1; k <= 20; k++) { const u = k / 20; const p = a.clone().lerp(b, u); p.y -= Math.sin(u * Math.PI) * .3; wire.push(rodGeom(prev, p, .005, 4)); prev = p; if (k % 2 === 1) bulbs.push(M4(p.x, p.y - .05, p.z)); } });
-    mesh(mergeGeoms(wire), std({ color: "#202020" }), g);
-    inst(new THREE.SphereGeometry(.035, 8, 6), bulbM, bulbs, g);
-    glowPoints(g, bulbs.map((m) => new THREE.Vector3().setFromMatrixPosition(m)), .28, "#ffb860", .9);
-    glowPoints(g, ENV.lanterns, .9, "#ffa040", 1);
-    ENV.glows.push({ mat: bulbM, k: 2.6, tw: 1 });
-    /* levendulás ládák (tihanyi levendula) a korlát mentén */
-    const boxM = std({ map: txPlanks("box", "#7f5a3a", "#9c7048", 4), roughness: .8 });
-    const lav = [], lavHead = [], boxes = [], lavBush = [];
-    [[-3.6, -2.6, .62], [3.6, -2.6, -.62], [-4.3, 1.6, 1.3], [4.3, 1.6, -1.3]].forEach(([x, z, r]) => {
-      boxes.push([new THREE.BoxGeometry(1.5, .38, .42), M4(x, .19, z, r)]);
-      for (let k = 0; k < 150; k++) { const lx = rr(-.68, .68), lz = rr(-.16, .16), hgt = rr(.3, .55); const c = Math.cos(r), s = Math.sin(r);
-        const px = x + lx * c + lz * s, pz = z - lx * s + lz * c;
-        lav.push(M4(px, .38, pz, rr(0, TAU), rr(-.35, .35), rr(-.35, .35), 1, hgt / .5, 1));
-        lavHead.push(M4(px + rr(-.06, .06), .38 + hgt * .92, pz + rr(-.06, .06), rr(0, TAU), rr(-.3, .3), 0)); }
-      /* a levendulabokor zöld-szürke „párnája” */
-      for (let k = 0; k < 5; k++) { const lx = -.56 + k * .28, c = Math.cos(r), s = Math.sin(r); lavBush.push([new THREE.IcosahedronGeometry(.2, 1), M4(x + lx * c, .42, z - lx * s, 0, 0, 0, 1.1, .7, .9)]); }
-    });
-    mesh(mergeGeoms(boxes), boxM, g).receiveShadow = true;
-    mesh(mergeGeoms(lavBush), windify(std({ color: "#7d9470", roughness: .95, flatShading: true }), .02, 1.4, "lavb"), g);
-    const stem = new THREE.CylinderGeometry(.004, .006, .5, 3); stem.translate(0, .25, 0);
-    inst(stem, windify(std({ color: "#6f8f5a", roughness: .9 }), .35, 1.6, "lav"), lav, g);
-    const head = new THREE.CapsuleGeometry(.018, .11, 1, 4); head.translate(0, .02, 0);
-    inst(head, windify(std({ color: "#8a6cc8", roughness: .8, emissive: new THREE.Color("#2a1650"), emissiveIntensity: .25 }), .02, 1.6, "lavh"), lavHead, g);
-    ENV.lavender = lavHead.map((m) => new THREE.Vector3().setFromMatrixPosition(m));
-    /* padok */
-    const benchM = std({ map: txPlanks("bench", "#a4774c", "#c39466", 5), roughness: .7 });
-    const bench = [];
-    [[-4.4, -.3, Math.PI / 2], [4.4, -.3, -Math.PI / 2]].forEach(([x, z, r]) => {
-      const c = Math.cos(r), s = Math.sin(r), P = (lx, ly, lz) => [x + lx * c + lz * s, ly, z - lx * s + lz * c];
-      for (let k = 0; k < 3; k++) { const q = P(0, .45, -.2 + k * .14); bench.push([new THREE.BoxGeometry(1.7, .04, .12), M4(q[0], q[1], q[2], r)]); }
-      for (let k = 0; k < 2; k++) { const q = P(0, .62 + k * .16, .12); bench.push([new THREE.BoxGeometry(1.7, .1, .03), M4(q[0], q[1], q[2], r, -.18)]); }
-      [-.7, .7].forEach((lx) => { const q = P(lx, .22, -.06); bench.push([new THREE.BoxGeometry(.06, .44, .4), M4(q[0], q[1], q[2], r)]); });
-    });
-    mesh(mergeGeoms(bench), benchM, g).castShadow = true;
-    /* távcső (rámutatva: a látnivalók feliratai a láthatáron) */
-    const tel = new THREE.Group(); g.add(tel); tel.position.set(-3.0, 0, -3.9);
-    const brass = std({ color: "#c9a24a", roughness: .3, metalness: .85 }), blk = std({ color: "#1b1d22", roughness: .4, metalness: .4 });
-    [0, 1, 2].forEach((k) => { const a = k / 3 * TAU; rodBetween(new THREE.Vector3(Math.cos(a) * .32, 0, Math.sin(a) * .32), new THREE.Vector3(0, 1.15, 0), .018, blk, tel); });
-    const tube = mesh(new THREE.CylinderGeometry(.05, .07, .75, 16), brass, tel); tube.position.set(0, 1.25, 0); tube.rotation.set(Math.PI / 2 - .08, 0, 0);
-    const piv = new THREE.Group(); tel.add(piv); piv.position.y = 1.2; piv.add(tube); tube.position.set(0, .05, -.1);
-    piv.rotation.y = -((296 - 345) * D2R);   /* a cső Tihany (296°) felé néz */
-    ENV.telescope = tel;
-    const hitT = mesh(new THREE.BoxGeometry(.7, 1.6, .7), basic({ visible: false }), tel); hitT.position.y = .8;
-    ENV.telHit = hitT;
-    /* zászlórúd a stég bejáratánál: lobogó magyar zászló és a Zephyr fecskefarkú zászlaja – a szél (ÉNy) felől délkelet felé leng */
-    { const pole = new THREE.Group(); g.add(pole); pole.position.set(3.75, 0, 3.75);
-      mesh(new THREE.CylinderGeometry(.035, .05, 6.2, 10), std({ color: "#e9ecef", roughness: .3, metalness: .6 }), pole).position.y = 3.1;
-      mesh(new THREE.SphereGeometry(.07, 12, 8), std({ color: "#c9a24a", roughness: .3, metalness: .9 }), pole).position.y = 6.25;
-      const flag = (draw, w, h, y, swallow) => {
-        const tex = canvasTex(256, 170, draw);
-        const geo = new THREE.PlaneGeometry(w, h, 24, 10); geo.translate(w / 2, 0, 0);
-        if (swallow) { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / w, yy = Math.abs(p.getY(i)) / (h / 2); if (x > .7 && yy < (x - .7) / .3) p.setX(i, (.7 + (x - .7) * yy) * w); } }
-        const m = std({ map: tex, side: THREE.DoubleSide, roughness: .8 });
-        m.onBeforeCompile = (sh) => { sh.uniforms.uWT = ENV.wt; sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform float uWT;").replace("#include <begin_vertex>", `#include <begin_vertex>
-          float u = position.x / ${w.toFixed(2)};
-          transformed.z += sin(uWT * 6.5 - position.x * 4.2 + position.y * 1.3) * .11 * u + sin(uWT * 11. - position.x * 9.) * .025 * u;
-          transformed.y -= u * u * .06 * (1. + .5 * sin(uWT * 1.3));`); };
-        m.customProgramCacheKey = () => "flag" + w + y;
-        const f = mesh(geo, m, pole); f.position.y = y; f.rotation.y = -60 * D2R; return f; };
-      flag((gg, w, h) => { ["#ce2939", "#ffffff", "#477050"].forEach((c, i) => { gg.fillStyle = c; gg.fillRect(0, i * h / 3, w, h / 3 + 1); }); }, 1.5, 1.0, 5.6);
-      flag((gg, w, h) => { gg.fillStyle = "#0b2f5e"; gg.fillRect(0, 0, w, h); gg.fillStyle = "#ffd166"; gg.font = "800 54px Georgia, serif"; gg.textAlign = "center"; gg.textBaseline = "middle"; gg.fillText("ZEPHYR", w * .4, h / 2 + 3); }, 1.3, .5, 4.75, true);
-    }
-    /* palló a partra */
-    const walk = [], wM = std({ map: txPlanks("walk", "#94693f", "#b88a5a", 6), roughness: .85 });
-    const wTop = new THREE.BoxGeometry(2.2, .12, SHORE_Z + 2 - DECK_R + .3);
-    { const p = wTop.attributes.position, uv = wTop.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 2, p.getZ(i) / 2); }
-    const wk = mesh(wTop, wM, g); ENV.walk = wk; wk.position.set(0, -.06, (DECK_R + SHORE_Z + 2) / 2 - .15); wk.receiveShadow = true;
-    for (let z = DECK_R + 1; z < SHORE_Z; z += 2.4) [-1.05, 1.05].forEach((x) => { walk.push([new THREE.CylinderGeometry(.1, .12, .0 - UW_BOT, 8), M4(x, UW_BOT / 2, z)]); ENV.postPos.push(new THREE.Vector3(x, 0, z)); });
-    /* kötélkorlát + kis oszlopok a palló mentén, napelemes lámpácskák */
-    const ropePts = [], plamps = [];
-    for (let z = DECK_R + .3; z < SHORE_Z; z += 3) [-1.05, 1.05].forEach((x) => { walk.push([new THREE.CylinderGeometry(.05, .06, .9, 8), M4(x, .45, z)]); plamps.push(M4(x, .93, z)); ropePts.push([x, z]); });
-    mesh(mergeGeoms(walk), postMat, g);
-    const rope = []; [-1.05, 1.05].forEach((x) => { const zs = ropePts.filter((q) => q[0] === x).map((q) => q[1]); for (let i = 0; i < zs.length - 1; i++) { rope.push(rodGeom(new THREE.Vector3(x, .9, zs[i]), new THREE.Vector3(x, .9, zs[i + 1]), .022, 6)); rope.push(rodGeom(new THREE.Vector3(x, .5, zs[i]), new THREE.Vector3(x, .5, zs[i + 1]), .016, 6)); } });
-    mesh(mergeGeoms(rope), std({ color: "#e9ecef", roughness: .35, metalness: .6 }), g);   /* fehér fémcső korlát (mint a valódi pallón) */
-    const capM = std({ color: "#fff3d0", emissive: new THREE.Color("#ffc46a"), emissiveIntensity: 0 });
-    inst(new THREE.SphereGeometry(.05, 8, 6), capM, plamps, g); ENV.glows.push({ mat: capM, k: 2 });
-    return g;
-  }
 
   /* ===================================================================================== A PART: füves part, fák, sétány, utca */
   function buildShore(site) {
@@ -15248,21 +15089,6 @@ const FAM = { Character: FAMM.Character, CAST: FAMM.CAST, WIND: WINDM.WIND, lock
     const parts = list.map(([g, m, c]) => { const col = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = col.r; a[i * 3 + 1] = col.g; a[i * 3 + 2] = col.b; } g.setAttribute("color", new THREE.BufferAttribute(a, 3)); return [g, m]; });
     const mm = new THREE.Mesh(mergeGeoms(parts), std(Object.assign({ vertexColors: true, roughness: .7 }, opt || {}))); return mm;
   }
-  function makeSwanOld(male) {
-    const g = new THREE.Group(), wht = std({ color: "#f7f6f0", roughness: .75 }), blk = std({ color: "#15171a", roughness: .5 }), ora = std({ color: "#e0662a", roughness: .5 });
-    const body = mesh(new THREE.SphereGeometry(.3, 16, 12), wht, g); body.scale.set(.85, .55, 1.35); body.position.y = .12;
-    /* felemelt szárnyak (a bütykös hattyú jellegzetes tartása) */
-    [-1, 1].forEach((s) => { const wg = mesh(new THREE.SphereGeometry(.26, 12, 8, 0, TAU, 0, Math.PI / 2), wht, g); wg.scale.set(.45, .55, 1.2); wg.position.set(s * .12, .2, .06); wg.rotation.set(-.35, 0, s * .45); });
-    const tail = mesh(new THREE.ConeGeometry(.1, .25, 8), wht, g); tail.rotation.x = -Math.PI / 2 - .5; tail.position.set(0, .2, .42);
-    const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, .2, -.3), new THREE.Vector3(0, .42, -.38), new THREE.Vector3(0, .62, -.33), new THREE.Vector3(0, .78, -.38), new THREE.Vector3(0, .8, -.46)]);
-    mesh(new THREE.TubeGeometry(curve, 16, .05, 8), wht, g);
-    const head = mesh(new THREE.SphereGeometry(.07, 12, 8), wht, g); head.scale.set(.85, .85, 1.25); head.position.set(0, .8, -.47);
-    const beak = mesh(new THREE.ConeGeometry(.032, .13, 8), ora, g); beak.rotation.x = -Math.PI / 2 - .35; beak.position.set(0, .775, -.58);
-    const knob = mesh(new THREE.SphereGeometry(male ? .03 : .022, 8, 6), blk, g); knob.position.set(0, .81, -.53);
-    [-1, 1].forEach((s) => { const e = mesh(new THREE.SphereGeometry(.012, 6, 4), blk, g); e.position.set(s * .05, .815, -.5); });
-    g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-    return g;
-  }
   function makeDuck(male) {
     const L = [], body = male ? "#a69a8c" : "#8a6a48";
     L.push([new THREE.SphereGeometry(.13, 12, 8), M4(0, .04, 0, 0, 0, 0, .8, .55, 1.3), body]);
@@ -15272,17 +15098,6 @@ const FAM = { Character: FAMM.Character, CAST: FAMM.CAST, WIND: WINDM.WIND, lock
     if (male) L.push([new THREE.TorusGeometry(.045, .008, 4, 12), M4(0, .12, -.14, 0, Math.PI / 2, 0), "#ffffff"]);
     L.push([new THREE.ConeGeometry(.05, .12, 6), M4(0, .08, .17, 0, -Math.PI / 2 - .6, 0), body]);
     const g = new THREE.Group(); g.add(colorMesh(L, { roughness: .8 })); return g;
-  }
-  function makeDuckOld(male) {
-    const g = new THREE.Group();
-    const bodyM = std({ color: male ? "#a69a8c" : "#8a6a48", roughness: .85 }), headM = std({ color: male ? "#1f5a3a" : "#7a5a3a", roughness: .4, metalness: male ? .3 : 0 });
-    const b = mesh(new THREE.SphereGeometry(.13, 12, 8), bodyM, g); b.scale.set(.8, .55, 1.3); b.position.y = .04;
-    if (male) { const br = mesh(new THREE.SphereGeometry(.09, 10, 8), std({ color: "#6a3a2a" }), g); br.position.set(0, .07, -.1); br.scale.set(1, .9, .8); }
-    const h = mesh(new THREE.SphereGeometry(.06, 10, 8), headM, g); h.position.set(0, .17, -.15);
-    const bk = mesh(new THREE.BoxGeometry(.035, .015, .07), std({ color: male ? "#e8c13a" : "#c88a3a" }), g); bk.position.set(0, .16, -.22);
-    if (male) { const ring = mesh(new THREE.TorusGeometry(.045, .008, 4, 12), std({ color: "#ffffff" }), g); ring.rotation.x = Math.PI / 2; ring.position.set(0, .12, -.14); }
-    const tl = mesh(new THREE.ConeGeometry(.05, .12, 6), bodyM, g); tl.rotation.x = -Math.PI / 2 - .6; tl.position.set(0, .08, .17);
-    return g;
   }
   /* BÜTYKÖS HATTYÚ (2026. nov. 6., a tulajdonos kérésére újramodellezve, fotók és leírások alapján):
      csónak alakú, magasan úszó test, felfelé álló farok, a hát fölé enyhén megemelt szárnyak, S alakú hajlékony nyak (14 elemből),
@@ -15659,109 +15474,13 @@ const FAM = { Character: FAMM.Character, CAST: FAMM.CAST, WIND: WINDM.WIND, lock
        mentőhelikopter húz ki egy borult hajóst, lapátkerekes gőzös dudál, rendőrmotoros száguld szirénával, repülő húz transzparenst, tengeralattjáró emelkedik ki.
      Koordináták: a site-ban (a bója közepe (0,0,0,55), a fedélzet y = 0, a víz y = WATER_Y). A szél felé mutató irány: +z (a part); a nyílt víz −z. */
   const BJ = {};
-  const BUOY_C = new THREE.Vector3(0, 0, .55), BUOY_R = 2.9;
   /* ------------------------------------------------------------------ a bója-színpad */
-  function buildBuoyStage(site) {
-    const g = new THREE.Group(); site.add(g); ENV.deck = g; ENV.postPos = []; ENV.lavender = []; ENV.lanterns = []; ENV.walk = null;
-    g.position.set(BUOY_C.x, 0, BUOY_C.z);
-    const orange = std({ color: "#ff6410", roughness: .48, metalness: .02 }), white = std({ color: "#f4f4f0", roughness: .35 }), rubber = std({ color: "#1d2026", roughness: .85 });
-    const steel = std({ color: "#dfe4e8", roughness: .18, metalness: .95 });
-    /* a test: enyhén domború, felfújt hatású henger (a vízvonal alatt is látszik valamennyi a tiszta vízben) */
-    const prof = []; for (let i = 0; i <= 14; i++) { const v = i / 14, y = -1.75 + v * 1.65; prof.push(new THREE.Vector2(BUOY_R - .35 + Math.sin(v * Math.PI) * .38 + v * .12, y)); }
-    const body = mesh(new THREE.LatheGeometry(prof, 64), orange, g); body.castShadow = true; body.receiveShadow = true;
-    /* fényvisszaverő fehér sáv + a „1” jelölés kétszer, ZEPHYR felirat */
-    const band = mesh(new THREE.CylinderGeometry(BUOY_R + .07, BUOY_R + .07, .26, 64, 1, true), std({ color: "#ffffff", roughness: .25, emissive: new THREE.Color("#ffffff"), emissiveIntensity: 0 }), g); band.position.y = -.42; ENV.glows.push({ mat: band.material, k: .25 });
-    const markT = canvasTex(1024, 128, (gg, w, h) => { gg.clearRect(0, 0, w, h); gg.fillStyle = "#14161b"; gg.font = "900 104px system-ui, sans-serif"; gg.textAlign = "center"; gg.textBaseline = "middle";
-      ["1", "ZEPHYR", "1", "ZEPHYR"].forEach((t2, i) => gg.fillText(t2, (i + .5) * w / 4, h / 2 + 6)); });
-    const mk = mesh(new THREE.CylinderGeometry(BUOY_R + .02, BUOY_R + .03, .5, 64, 1, true), basic({ map: markT, transparent: true, depthWrite: false }), g); mk.position.y = -1.0;
-    /* gumi ütköző a perem körül, alatta acél fogantyúk */
-    const fend = mesh(new THREE.TorusGeometry(BUOY_R + .05, .09, 10, 72), rubber, g); fend.rotation.x = Math.PI / 2; fend.position.y = -.12;
-    for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; const h = mesh(new THREE.TorusGeometry(.12, .018, 6, 12, Math.PI), steel, g); h.position.set(Math.cos(a) * (BUOY_R + .1), -.62, Math.sin(a) * (BUOY_R + .1)); h.rotation.set(0, -a + Math.PI / 2, Math.PI); }
-    /* tíkfa fedélzet: koncentrikus „hajópalló” mintával, fehér fugákkal */
-    const teak = canvasTex(1024, 1024, (gg, w, h) => { gg.fillStyle = "#8a6239"; gg.fillRect(0, 0, w, h);
-      /* valódi tíkfedélzet: ~12 cm-es deszkák, vékony fekete gumi tömítéssel, a deszkavégeken eltolt illesztésekkel, a peremen hajlított „margó” deszka */
-      for (let y = 0, j = 0; y < h; y += 22, j++) { const off = (j * 137) % 300;
-        for (let x = -off; x < w; x += 300) { gg.fillStyle = `hsl(${rr(26, 31)},${rr(36, 48)}%,${rr(36, 46)}%)`; gg.fillRect(x, y, 298, 20); for (let k = 0; k < 9; k++) { gg.fillStyle = `rgba(60,32,14,${rr(.06, .16)})`; gg.fillRect(x + rand() * 280, y + rr(2, 18), rr(40, 160), 1.2); } gg.fillStyle = "#17140f"; gg.fillRect(x + 298, y, 2, 20); }
-        gg.fillStyle = "#17140f"; gg.fillRect(0, y + 20, w, 2); }
-      gg.strokeStyle = "#8a5a32"; gg.lineWidth = 36; gg.beginPath(); gg.arc(w / 2, h / 2, w / 2 - 18, 0, TAU); gg.stroke(); gg.strokeStyle = "#17140f"; gg.lineWidth = 2; gg.beginPath(); gg.arc(w / 2, h / 2, w / 2 - 37, 0, TAU); gg.stroke(); });
-    const top = mesh(new THREE.CylinderGeometry(BUOY_R - .02, BUOY_R - .02, .1, 64), std({ map: teak, roughness: .7 }), g); top.position.y = -.05; top.receiveShadow = true; ENV.deckTop = top;
-    /* korlát: 14 rozsdamentes oszlop, két sor fehér kötél (a pad mögött is) */
-    const RR = BUOY_R - .22, posts = [], rope = [];
-    for (let k = 0; k < 14; k++) { const a = k / 14 * TAU + .11; posts.push(rodGeom(new THREE.Vector3(Math.cos(a) * RR, 0, Math.sin(a) * RR), new THREE.Vector3(Math.cos(a) * RR, .82, Math.sin(a) * RR), .022, 8)); posts.push([new THREE.SphereGeometry(.035, 10, 8), M4(Math.cos(a) * RR, .83, Math.sin(a) * RR)]); }
-    mesh(mergeGeoms(posts), steel, g);
-    [.8, .45].forEach((y) => { const r2 = mesh(new THREE.TorusGeometry(RR, .016, 6, 96), std({ color: "#f2efe4", roughness: .8 }), g); r2.rotation.x = Math.PI / 2; r2.position.y = y; });
-    /* párnázott, íves pad hátul (rajta „ülünk”), sötétkék huzat fehér paszpollal */
-    const cush = std({ color: "#1d3a64", roughness: .85 }), pip = std({ color: "#f4f1e6", roughness: .6 }), wood = std({ map: txPlanks("benchB", "#7a5534", "#94683f", 5), roughness: .6 });
-    /* a pad: íves körcikk-alak (a bója peremét követi), lekerekített párnák, varrott paszpol; a háttámla enyhén hátradől */
-    const arc = (r0, r1, a0, a1) => { const s2 = new THREE.Shape(); s2.absarc(0, 0, r1, a0, a1, false); s2.absarc(0, 0, r0, a1, a0, true); s2.closePath(); return s2; };
-    const A0 = Math.PI / 2 - .42, A1 = Math.PI / 2 + .42, R1 = RR - .42;
-    const sector = (r0, r1, h, y, bev, mat2) => { const ge = new THREE.ExtrudeGeometry(arc(r0, r1, A0, A1), { depth: h, bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelSegments: 3, curveSegments: 40 }); ge.rotateX(Math.PI / 2); ge.translate(0, y + h, 0); const m2 = mesh(ge, mat2, g); m2.castShadow = true; m2.receiveShadow = true; return m2; };
-    sector(R1 - .25, R1 + .25, .38, 0, 0, wood);
-    sector(R1 - .23, R1 + .2, .07, .4, .025, cush);
-    { const bk = sector(R1 + .17, R1 + .27, .4, .5, .03, cush); bk.rotation.x = 0; }
-    sector(R1 - .255, R1 - .235, .012, .47, 0, pip);
-    /* zászlórúd a bója jobb hátsó részén: versenyrendezői „1”-es tábla, magyar zászló, Zephyr-fecskefarkú; csúcsán jelzőlámpa */
-    const pole = new THREE.Group(); g.add(pole); pole.position.set(Math.cos(.55) * (RR - .1), 0, Math.sin(.55) * (RR - .1));
-    mesh(new THREE.CylinderGeometry(.03, .045, 5.2, 10), steel, pole).position.y = 2.6;
-    const lampM = std({ color: "#fff6dd", emissive: new THREE.Color("#ffcf7a"), emissiveIntensity: 0, roughness: .3 }); const lamp = mesh(new THREE.SphereGeometry(.08, 14, 10), lampM, pole); lamp.position.y = 5.26; ENV.glows.push({ mat: lampM, k: 3 });
-    BJ.flags = [];
-    const flag = (draw, w, h, y) => { const geo = new THREE.PlaneGeometry(w, h, 12, 2); geo.translate(w / 2, 0, 0); const t2 = canvasTex(256, Math.round(256 * h / w), draw);
-      const f = mesh(geo, std({ map: t2, side: THREE.FrontSide, roughness: .8, alphaTest: .5 }), pole); f.position.y = y; f.rotation.y = Math.PI / 2 + .3; f.castShadow = true;
-      /* hátoldal külön, tükrözött textúrával – így a felirat hátulról sem fordított (ZEPHYR, nem „ЯYHPEZ”) */
-      const t3 = t2.clone(); t3.wrapS = THREE.RepeatWrapping; t3.repeat.x = -1; t3.offset.x = 1; t3.needsUpdate = true;
-      mesh(geo, std({ map: t3, side: THREE.BackSide, roughness: .8, alphaTest: .5 }), f);
-      const base = Float32Array.from(geo.attributes.position.array); BJ.flags.push({ geo, base, w, ph: rand() * 9 }); return f; };
-    flag((gg, w, h) => { ["#ce2939", "#ffffff", "#477050"].forEach((c, i) => { gg.fillStyle = c; gg.fillRect(0, i * h / 3, w, h / 3 + 1); }); }, 1.2, .8, 4.75);
-    flag((gg, w, h) => { gg.fillStyle = "#0b2f5e"; gg.beginPath(); gg.moveTo(0, 0); gg.lineTo(w, 0); gg.lineTo(w * .78, h / 2); gg.lineTo(w, h); gg.lineTo(0, h); gg.fill(); gg.fillStyle = "#ffd166"; gg.font = "800 46px Georgia, serif"; gg.textBaseline = "middle"; gg.fillText("ZEPHYR", 14, h / 2 + 2); }, 1.3, .55, 3.95);
-    { const bd = canvasTex(256, 256, (gg, w, h) => { gg.fillStyle = "#ff7a00"; gg.fillRect(0, 0, w, h); gg.strokeStyle = "#14161b"; gg.lineWidth = 14; gg.strokeRect(10, 10, w - 20, h - 20); gg.fillStyle = "#14161b"; gg.font = "900 200px system-ui, sans-serif"; gg.textAlign = "center"; gg.textBaseline = "middle"; gg.fillText("1", w / 2, h / 2 + 12); });
-      [0, Math.PI].forEach((ry) => { const b = mesh(new THREE.PlaneGeometry(.55, .55), std({ map: bd, roughness: .6 }), pole); b.position.set(0, 3.0, 0); b.rotation.y = ry + .55; b.translateZ(.04); }); }
-    /* távcső az első korlátnál (rámutatva: a Balaton látnivalói a láthatáron) */
-    const tel = new THREE.Group(); g.add(tel); tel.position.set(-1.55, 0, -1.75);
-    const brass = std({ color: "#c9a24a", roughness: .3, metalness: .85 }), blk = std({ color: "#1b1d22", roughness: .4, metalness: .4 });
-    [0, 1, 2].forEach((k) => { const a = k / 3 * TAU; rodBetween(new THREE.Vector3(Math.cos(a) * .26, 0, Math.sin(a) * .26), new THREE.Vector3(0, 1.1, 0), .016, blk, tel); });
-    const piv = new THREE.Group(); tel.add(piv); piv.position.y = 1.15; const tube = mesh(new THREE.CylinderGeometry(.045, .065, .7, 16), brass, piv); tube.rotation.set(Math.PI / 2 - .08, 0, 0); tube.position.set(0, .05, -.1);
-    piv.rotation.y = -((296 - 345) * D2R);
-    ENV.telescope = tel; const hitT = mesh(new THREE.BoxGeometry(.6, 1.5, .6), basic({ visible: false }), tel); hitT.position.y = .75; ENV.telHit = hitT;
-    /* mentőöv a korláton, kötéltekercs, kis hűtőtáska – hogy „lakott” legyen */
-    const ring = mesh(new THREE.TorusGeometry(.3, .07, 10, 28), std({ color: "#ff5a1f", roughness: .6 }), g); ring.position.set(1.95, .55, -1.55); ring.rotation.set(0, .85, 0);
-    [0, 1, 2, 3].forEach((k) => { const s = mesh(new THREE.TorusGeometry(.305, .072, 6, 6, Math.PI / 6), white, g); s.position.copy(ring.position); s.rotation.set(0, .85, k * Math.PI / 2 + .2); });
-    const coil = mesh(new THREE.TorusGeometry(.17, .045, 8, 20), std({ color: "#e9e1c8", roughness: .9 }), g); coil.rotation.x = Math.PI / 2; coil.position.set(-1.9, .05, .9);
-    /* a víz találkozása: habgyűrű a bója körül (lélegzik a hullámmal) */
-    const foamT = canvasTex(256, 32, (gg, w, h) => { const gr = gg.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "rgba(255,255,255,.95)"); gr.addColorStop(1, "rgba(255,255,255,0)"); gg.fillStyle = gr; gg.fillRect(0, 0, w, h); for (let k = 0; k < 220; k++) { gg.fillStyle = "rgba(255,255,255,.7)"; gg.fillRect(rand() * w, rand() * h * .6, rr(2, 6), 2); } });
-    foamT.wrapS = THREE.RepeatWrapping; foamT.repeat.set(10, 1);
-    const fg = new THREE.RingGeometry(BUOY_R + .02, BUOY_R + .9, 64, 1); fg.rotateX(-Math.PI / 2); { const uv = fg.attributes.uv, p = fg.attributes.position; for (let i = 0; i < p.count; i++) { const r = Math.hypot(p.getX(i), p.getZ(i)); uv.setXY(i, (Math.atan2(p.getZ(i), p.getX(i)) / TAU + .5), (r - BUOY_R) / .9); } }
-    const foam = mesh(fg, basic({ map: foamT, transparent: true, depthWrite: false, opacity: .7 }), g); foam.position.y = WATER_Y + .02; foam.renderOrder = 3; BJ.foam = foam;
-    /* horgonylánc a mélybe (a tiszta vízben lefelé nézve látszik) */
-    { const links = []; for (let k = 0; k < 18; k++) links.push([new THREE.TorusGeometry(.07, .018, 5, 10), M4(.4 + k * .12, -1.8 - k * .32, -.3 - k * .1, k % 2 ? Math.PI / 2 : 0, 0, .35)]); mesh(mergeGeoms(links), std({ color: "#5a5f66", roughness: .5, metalness: .7 }), g); }
-    return g;
-  }
 
   /* ------------------------------------------------------------------ ÉLETNAGYSÁGÚ VERSENY A BÓJA KÖRÜL */
   const RF = new THREE.Vector3(0, 0, 1), RRv = new THREE.Vector3(-1, 0, 0);   /* szél felé (a part) és jobbra */
   const RP = (f, r, v) => (v || new THREE.Vector3()).set(0, 0, 0).addScaledVector(RF, f).addScaledVector(RRv, r);
   /* a pálya: a mi bójánk a szél felőli jel (f = 0); 230 m-rel a nyílt víz felé a hátszeles kapu. Bójakerülés bal kézzel (a bója a hajó bal oldalán marad). */
   const RLEGS = [{ id: "W1", f: -3, r: 14, rad: 5, up: true }, { id: "W2", f: 14, r: -5, rad: 5 }, { id: "L1", f: -232, r: -14, rad: 12 }, { id: "L2", f: -240, r: 4, rad: 10 }];
-  function buildBuoyRace(site) {
-    const g = new THREE.Group(); site.add(g); g.position.y = WATER_Y; BJ.race = g;
-    /* a hátszeles kapu két sárga bójája és egy messzi rendezőhajó (a pálya „háttere”) */
-    [[-230, -20], [-230, 20]].forEach(([f, r]) => { const b = makeBuoy("#ffd166", 2.1); b.position.copy(RP(f, r)); g.add(b); });
-    const cb = makeCommittee(); cb.position.copy(RP(-150, 70)); cb.rotation.y = Math.PI / 2 + .3; g.add(cb); cb.userData.flags.forEach((f, i) => { f.visible = i === 1 || i === 2; });
-    const pick = [0, 1, 2, 4, 6, 7];   /* a regatta hajói közül hat (a Zephyr is köztük) */
-    BJ.boats = pick.map((bi, i) => {
-      const b = BOATS[bi], bg = makeBoat(Object.assign({ detail: 0, crew: 3 }, b)); g.add(bg);
-      const wk = makeWake(g, .6);
-      const hit = mesh(new THREE.BoxGeometry(4, 13, 10), basic({ visible: false }), bg); hit.position.y = 6;
-      const lg = rand() < .5 ? 0 : 2;
-      const st = { i, b, g: bg, wk, hit, f: lg === 0 ? rr(-215, -30) : rr(-200, -40), r: rr(-50, 50), hd: lg === 0 ? (i % 2 ? 1 : -1) * .77 : Math.PI + (i % 2 ? .4 : -.4), v: 2.6, leg: lg, tack: i % 2 ? 1 : -1, spin: lg === 2 ? 1 : 0, ph: rand() * 9, laps: 0, lastTack: 0 };
-      hit.userData.xr = { hover: (on) => { if (on) showTip(bg, "⛵ " + b.name + " · " + b.num, raceLine(st)); else showTip(null); } };
-      T.xr.extra.add(hit); W.objs.push(hit);
-      return st;
-    });
-    BJ.gulls = makeGulls(g);   /* sirályok köröznek a bója fölött */
-    BJ.t = 0; BJ.next = 22; BJ.cur = null; BJ.queue = []; BJ.events = {};
-    return g;
-  }
-  function raceLine(st) { const L = RLEGS[st.leg]; return L.id[0] === "W" ? (st.spin > .5 ? "spinakkerrel fut" : "cirkál a bója felé – szél ellen, cikcakkban") : "hátszélben, spinakkerrel a kapu felé"; }
   const _rv = new THREE.Vector3(), _rv2 = new THREE.Vector3();
   function raceTick(dt) {
     if (!BJ.boats) return;
@@ -16223,7 +15942,6 @@ const FAM = { Character: FAMM.Character, CAST: FAMM.CAST, WIND: WINDM.WIND, lock
 
   const EVS = { storm: evStorm, titanic: evTitanic, monster: evMonster, heli: evHeli, steamer: evSteamer, police: evPolice, plane: evPlane, sub: evSub };
   const EV_ORDER = ["monster", "steamer", "heli", "storm", "police", "plane", "sub", "monster", "heli", "steamer", "police", "storm", "plane", "sub"];   /* a Titanic a tulajdonos kérésére kikerült (2026. nov. 6.) */
-  const EV_LIST = [["monster", "🐉", "Tengeri szörny"], ["heli", "🚁", "Mentőhelikopter"], ["steamer", "🛳", "Lapátkerekes gőzös"], ["storm", "⛈", "Nyári zivatar"], ["police", "🚤", "Vízirendőrség"], ["plane", "✈", "Reklámrepülő"], ["sub", "⚓", "Tengeralattjáró"]];
   function bjStart(id) {
     if (BJ.cur) { try { BJ.cur.root.visible = false; if (BJ.cur.stop) BJ.cur.stop(); } catch (e) {} BJ.cur = null; }
     if (!BJ.race) return;
@@ -16266,105 +15984,12 @@ const FAM = { Character: FAMM.Character, CAST: FAMM.CAST, WIND: WINDM.WIND, lock
      u: 0 = tat, 1 = orr (az orr −z felé néz), a vízvonal y = 0. A szelvény szuperellipszis (teltebb közép, karcsú vég),
      a fedélzetvonal (sheer) az orrnál és a tatnál felível, az orr- és tattőke dől (rake). UV: u hosszában; v alul vízszintes
      sávokban (a vízvonal egyenes), a vízvonal fölött a fedélzetvonalat követi (a díszcsíkok és ágyúnyílások vele íveznek). */
-  function hullGeo(o) {
-    const NU = o.NU || 40, NV = o.NV || 12, L = o.L, e = 2 / (o.n || 2.6), e2 = 2 / (o.n2 || o.n || 2.6), yW = o.yW != null ? o.yW : .1, vW = .3, yMin = -o.T;
-    const prof = (u) => {
-      const sh = o.F + (o.sb || 0) * Math.pow(Math.max(0, (u - .5) / .5), 2.2) + (o.ss || 0) * Math.pow(Math.max(0, (.5 - u) / .5), 2.2);
-      let f = 1;
-      if (u > .56) f = Math.pow(Math.max(0, Math.cos((u - .56) / .44 * Math.PI / 2)), o.bowP || .7);
-      else if (u < .38) { const k = u / .38; f = (o.tw || 0) + (1 - (o.tw || 0)) * Math.pow(Math.sin(k * Math.PI / 2), o.sternP || .55); }
-      const kl = -o.T * (1 - (o.rocker == null ? .45 : o.rocker) * Math.pow(Math.abs(2 * u - 1), 2.6));
-      return { sh, hb: Math.max(.004, o.B / 2 * f), kl, z: (.5 - u) * L };
-    };
-    const vert = (u, a, sd) => {
-      const p = prof(u), s = Math.sin(a), c = Math.cos(a), h01 = 1 - Math.pow(c, e2), y = p.kl + (p.sh - p.kl) * h01;
-      let x = p.hb * Math.pow(s, e);
-      if (o.tumble) x *= 1 - o.tumble * Math.pow(Math.max(0, (h01 - .62) / .38), 2);
-      let z = p.z;
-      if (u > .78 && o.rake) z -= o.rake * Math.pow(h01, 1.4) * Math.pow((u - .78) / .22, 2);
-      if (u < .2 && o.srake) z += o.srake * h01 * Math.pow((.2 - u) / .2, 2);
-      const v = y <= yW ? (y - yMin) / (yW - yMin) * vW : vW + (y - yW) / Math.max(.05, p.sh - yW) * (1 - vW);
-      return [sd * x, y, z, u, clamp(v, 0, 1)];
-    };
-    const pos = [], uv = [], idx = [];
-    [1, -1].forEach((sd) => {
-      const base = pos.length / 3;
-      for (let i = 0; i <= NU; i++) for (let j = 0; j <= NV; j++) { const q = vert(i / NU, j / NV * Math.PI / 2, sd); pos.push(q[0], q[1], q[2]); uv.push(q[3], .25 + q[4] * .75); }
-      for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const a = base + i * (NV + 1) + j, b = a + NV + 1; if (sd > 0) idx.push(a, b, a + 1, a + 1, b, b + 1); else idx.push(a, a + 1, b, a + 1, b + 1, b); }
-    });
-    const hull = new THREE.BufferGeometry(); hull.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); hull.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); hull.setIndex(idx); hull.computeVertexNormals();
-    /* fedélzet: a fedélzetvonal alatt (bw = mellvéd magassága); nyitott csónaknál fix magasságú padló */
-    const dk = [], du = [], di = [], bw = o.bw == null ? .14 : o.bw;
-    for (let i = 0; i <= NU; i++) {
-      const u = i / NU, p = prof(u), top = vert(u, Math.PI / 2, 1), y = o.floor != null ? o.floor : p.sh - bw;
-      let x; if (o.floor != null) { let best = 0; for (let j = 0; j <= 24; j++) { const q = vert(u, j / 24 * Math.PI / 2, 1); if (q[1] <= y) best = Math.abs(q[0]); } x = best * .98; } else x = Math.abs(top[0]) * .965;
-      dk.push(-x, y, top[2], x, y, top[2]); du.push(.5 - top[2] / (L * 1.25), .005, .5 - top[2] / (L * 1.25), .12);
-      if (i < NU) { const a = i * 2; di.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
-    }
-    const deck = new THREE.BufferGeometry(); deck.setAttribute("position", new THREE.Float32BufferAttribute(dk, 3)); deck.setAttribute("uv", new THREE.Float32BufferAttribute(du, 2)); deck.setIndex(di); deck.computeVertexNormals();
-    /* tükör (tatlap) */
-    let transom = null;
-    if ((o.tw || 0) > .05) {
-      const ring = []; for (let j = NV; j >= 0; j--) ring.push(vert(0, j / NV * Math.PI / 2, 1)); for (let j = 1; j <= NV; j++) ring.push(vert(0, j / NV * Math.PI / 2, -1));
-      const p0 = prof(0), cy = (p0.kl + p0.sh) / 2, tp = [0, cy, p0.z + (o.srake || 0) * .5], tpos = [], tuv = [], ti = [];
-      const hbm = p0.hb, uvOf = (q) => [(q[0] / (2 * hbm) + .5) * .25, .125 + clamp((q[1] - p0.kl) / (p0.sh - p0.kl), 0, 1) * .125];
-      tpos.push(...tp); tuv.push(...uvOf(tp));
-      ring.forEach((q) => { tpos.push(q[0], q[1], q[2] + .004); tuv.push(...uvOf(q)); });
-      for (let k = 1; k < ring.length; k++) ti.push(0, k, k + 1);
-      transom = new THREE.BufferGeometry(); transom.setAttribute("position", new THREE.Float32BufferAttribute(tpos, 3)); transom.setAttribute("uv", new THREE.Float32BufferAttribute(tuv, 2)); transom.setIndex(ti); transom.computeVertexNormals();
-    }
-    const rail = (sd, dy, dx) => { const pts = []; for (let k = 0; k <= 40; k++) { const q = vert(.003 + k / 40 * .994, Math.PI / 2, sd); pts.push(new THREE.Vector3(q[0] + sd * (dx || 0), q[1] + (dy || 0), q[2])); } return new THREE.CatmullRomCurve3(pts); };
-    return { hull, deck, transom, prof, vert, rail, v0: (0 - yMin) / (yW - yMin) * vW, vW };
-  }
   /* a hajótest festése: alul (vízvonal alatt) algagátló / rézlemez, csizmacsík, fölötte palánkok, díszcsíkok, ágyúnyílások */
-  function hullPaint(H, s) {
-    /* atlasz (1024 × 1024): felül a hajótest oldala (768 px), alatta a tatlap (bal 256 × 128 px), legalul a fedélzet palánkjai – így egy hajótest egyetlen rajzolási hívás */
-    return canvasTex(1024, 1024, (g, w, H2) => {
-      const h = H2 * .75, Y = (v) => (1 - v) * h, F = (f) => Y(H.vW + f * (1 - H.vW));
-      g.fillStyle = s.top; g.fillRect(0, 0, w, H2);
-      /* palánkok (fa) vagy finom festett lemezillesztés */
-      if (s.planks) { const n = s.planks.n || 9; for (let i = 0; i < n; i++) { const y0 = F(i / n), y1 = F((i + 1) / n), c = new THREE.Color(s.planks.c0).lerp(new THREE.Color(s.planks.c1), (Math.sin(i * 12.9) * .5 + .5));
-          g.fillStyle = "#" + c.getHexString(); g.fillRect(0, y1, w, y0 - y1);
-          for (let k = 0; k < 18; k++) { g.strokeStyle = `rgba(${k % 2 ? "40,22,8" : "255,236,200"},${.05 + (k % 3) * .02})`; g.lineWidth = 1; g.beginPath(); const yy = y1 + (y0 - y1) * ((k * .37) % 1); g.moveTo(0, yy); for (let x = 0; x <= w; x += 64) g.lineTo(x, yy + Math.sin(x * .013 + k + i) * 1.5); g.stroke(); }
-          g.fillStyle = `rgba(20,10,4,${s.planks.clinker ? .55 : .3})`; g.fillRect(0, y1, w, s.planks.clinker ? 3 : 1.5);
-          if (s.planks.clinker) { g.fillStyle = "rgba(255,240,210,.18)"; g.fillRect(0, y1 + 3, w, 2); }
-          for (let x = (i * 137) % 160; x < w; x += 160 + (i * 31) % 70) { g.fillStyle = "rgba(25,12,5,.35)"; g.fillRect(x, y1, 1.5, y0 - y1); } } }
-      else { g.fillStyle = "rgba(255,255,255,.05)"; for (let i = 0; i < 12; i++) g.fillRect(0, F(i / 12), w, 1); }
-      (s.bands || []).forEach(([f0, f1, c]) => { g.fillStyle = c; g.fillRect(0, F(f1), w, F(f0) - F(f1)); g.fillStyle = "rgba(255,255,255,.18)"; g.fillRect(0, F(f1), w, 1.5); });
-      (s.ports || []).forEach((P) => {
-        const ph = (F(P.f - P.h / 2) - F(P.f + P.h / 2)), pw = ph * (P.wr || 1.05);
-        for (let k = 0; k < P.n; k++) { const x = (P.u0 + (P.u1 - P.u0) * (k + .5) / P.n) * w, y = F(P.f + P.h / 2);
-          g.fillStyle = P.frame; g.fillRect(x - pw / 2 - 3, y - 3, pw + 6, ph + 6); g.fillStyle = P.col; g.fillRect(x - pw / 2, y, pw, ph);
-          g.fillStyle = "rgba(0,0,0,.6)"; g.fillRect(x - pw * .18, y + ph * .3, pw * .36, ph * .4); }
-      });
-      /* vízvonal alatt */
-      g.fillStyle = s.anti; g.fillRect(0, Y(H.v0), w, h - Y(H.v0));
-      if (s.copper) { for (let y = Y(H.v0); y < h; y += 9) for (let x = ((y / 9) % 2) * 8; x < w; x += 16) { g.fillStyle = `rgba(${120 + (x * y) % 60},${70 + (x + y) % 30},40,.35)`; g.fillRect(x, y, 15, 8); } g.fillStyle = "rgba(90,170,140,.12)"; g.fillRect(0, Y(H.v0), w, h); }
-      g.fillStyle = s.boot; g.fillRect(0, Y(H.vW), w, Y(H.v0) - Y(H.vW));
-      g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(0, Y(H.vW), w, 2);
-      if (s.top2) { g.fillStyle = s.top2; g.fillRect(0, F(.94), w, F(.86) - F(.94)); }
-      /* tatlap */
-      { const x0 = 0, y0 = H2 * .75, tw = w * .25, th = H2 * .125; g.fillStyle = s.top; g.fillRect(x0, y0, tw, th);
-        if (s.transom) s.transom(g, x0, y0, tw, th); else { g.fillStyle = s.boot; g.fillRect(x0, y0 + th * .78, tw, th * .22); (s.bands || []).slice(-1).forEach(([f0, f1, c]) => { g.fillStyle = c; g.fillRect(x0, y0 + th * (1 - f1) * .7, tw, th * (f1 - f0) * .7); }); } }
-      /* fedélzet: hosszanti palánkok (u = hossz, v = szélesség) */
-      { const y0 = H2 * .875, dh = H2 * .125, n = 14, c0 = new THREE.Color(s.deck0 || "#c08a52"), c1 = new THREE.Color(s.deck1 || "#946232");
-        for (let i = 0; i < n; i++) { const c = c0.clone().lerp(c1, (Math.sin(i * 7.7) * .5 + .5)); g.fillStyle = "#" + c.getHexString(); g.fillRect(0, y0 + i * dh / n, w, dh / n);
-          g.fillStyle = "rgba(30,16,6,.6)"; g.fillRect(0, y0 + i * dh / n, w, 1.5);
-          for (let x = (i * 97) % 140; x < w; x += 140 + (i * 23) % 60) { g.fillStyle = "rgba(30,16,6,.45)"; g.fillRect(x, y0 + i * dh / n, 1.5, dh / n); } }
-        if (s.deckCol) { g.fillStyle = s.deckCol; g.fillRect(0, y0, w, dh); for (let k = 0; k < 900; k++) { g.fillStyle = `rgba(0,0,0,${.03 + (k % 5) * .01})`; g.fillRect((k * 131) % w, y0 + (k * 57) % dh, 2, 2); } } }
-    });
-  }
   /* ------------------------------------------------------------------ alkatrész-segédek (csúcsszínes összevonáshoz) */
   const ROD = (a, b, r, col, key, seg) => { const [g, m] = rodGeom(a, b, r, seg || 6); return [g, col, m, key]; };
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
   const mul = (A, B) => A.clone().multiply(B);
   /* vitorlák: domborodó (szél a tat felől → az orr felé, −z irányban dagad) */
-  function sqSailGeo(wTop, wBot, h, bulge) {
-    const g = new THREE.PlaneGeometry(1, h, 10, 8), p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) { const yy = p.getY(i) / (h / 2), sc = lerp(wBot, wTop, (yy + 1) / 2), x = p.getX(i) * sc; const xx = x / (sc / 2);
-      p.setX(i, x); p.setY(i, p.getY(i) + (1 - xx * xx) * -.06 * h * (yy < -.6 ? (-.6 - yy) * 2.5 : 0)); p.setZ(i, -bulge * (1 - xx * xx) * (1 - .35 * yy * yy)); }
-    g.computeVertexNormals(); return g;
-  }
   function triSailGeo(A, B, C, bulge, nu) {   /* háromszög-vitorla (orrvitorla, gaffvitorla közelítése): oldalra (x) dagad */
     nu = nu || 8; const pos = [], uv = [], idx = [], row = [];
     let n = 0; for (let j = 0; j <= nu; j++) { row[j] = n; for (let i = 0; i <= nu - j; i++) { const u = i / nu, v = j / nu, w0 = 1 - u - v, k = 27 * u * v * Math.max(0, w0) + 1.5 * u * Math.max(0, w0) * .0;
@@ -16373,22 +15998,6 @@ const FAM = { Character: FAMM.Character, CAST: FAMM.CAST, WIND: WINDM.WIND, lock
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
   }
   const SAILTX = {};
-  function sailTexC(col, opt) {
-    opt = opt || {}; const key = col + (opt.stripe || "") + (opt.emblem || "") + (opt.gold || "");
-    if (SAILTX[key]) return SAILTX[key];
-    return SAILTX[key] = canvasTex(256, 256, (g, w, h) => {
-      g.fillStyle = col; g.fillRect(0, 0, w, h);
-      if (opt.stripe) for (let x = 0; x < w; x += 64) { g.fillStyle = opt.stripe; g.fillRect(x, 0, 32, h); }
-      for (let x = 0; x < w; x += 21) { g.fillStyle = "rgba(0,0,0,.07)"; g.fillRect(x, 0, 1.4, h); }   /* vitorlavászon-varratok */
-      for (let y = 0; y < h; y += 43) { g.fillStyle = "rgba(0,0,0,.04)"; g.fillRect(0, y, w, 1); }
-      g.strokeStyle = "rgba(0,0,0,.25)"; g.lineWidth = 5; g.strokeRect(2, 2, w - 4, h - 4);   /* lik (szegélykötél) */
-      if (opt.emblem) { g.save(); g.translate(w / 2, h * .52); g.fillStyle = opt.emblem; g.strokeStyle = opt.emblem; g.lineWidth = 6;
-        g.beginPath(); g.moveTo(-46, 22); g.lineTo(-52, -26); g.lineTo(-24, 0); g.lineTo(0, -38); g.lineTo(24, 0); g.lineTo(52, -26); g.lineTo(46, 22); g.closePath(); g.fill();
-        g.fillRect(-48, 28, 96, 12); g.restore(); }
-      if (opt.gold) { g.fillStyle = opt.gold; g.fillRect(0, h - 18, w, 6); }
-      const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "rgba(255,255,255,.06)"); gr.addColorStop(1, "rgba(0,0,0,.1)"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    });
-  }
   /* lobogó: fát a rúdnál (x = 0) – a csúcsárnyalóban hullámzik */
   const FLAGU = { value: 0 };
   function flagMat(tex) {
@@ -16445,15 +16054,6 @@ const FAM = { Character: FAMM.Character, CAST: FAMM.CAST, WIND: WINDM.WIND, lock
     if (o.hair) B(new THREE.SphereGeometry(.125, 8, 6, 0, TAU, 0, Math.PI / 2.2), o.hair, M4(0, hy + .01, .01));
   }
   /* korona (vezér: 5 ágú; király: kereszttel) */
-  function crownParts(L, base, r, col, gem, cross) {
-    const B = (geo, c, m, k) => L.push([geo, c, mul(base, m), k || "m"]);
-    B(CY(r, r * .92, r * .55, 14), col, M4(0, r * .27, 0)); B(new THREE.TorusGeometry(r * 1.01, r * .09, 4, 16).rotateX(Math.PI / 2), col, M4(0, .02, 0));
-    for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; B(new THREE.ConeGeometry(r * .2, r * .75, 6), col, M4(Math.sin(a) * r * .92, r * .85, Math.cos(a) * r * .92)); B(new THREE.SphereGeometry(r * .1, 5, 3), "#fff6d0", M4(Math.sin(a) * r * .92, r * 1.25, Math.cos(a) * r * .92));
-      B(new THREE.SphereGeometry(r * .11, 5, 3), k % 2 ? gem : "#2e9e5a", M4(Math.sin(a + .39) * r * 1.0, r * .28, Math.cos(a + .39) * r * 1.0), "s"); }
-    B(new THREE.SphereGeometry(r * .5, 12, 8, 0, TAU, 0, Math.PI / 2), "#7d1b2c", M4(0, r * .5, 0), "s");
-    if (cross) { B(new THREE.SphereGeometry(r * .2, 10, 8), col, M4(0, r * 1.15, 0)); B(BX(r * .14, r * .7, r * .14), col, M4(0, r * 1.6, 0)); B(BX(r * .46, r * .14, r * .14), col, M4(0, r * 1.7, 0)); }
-    else B(new THREE.SphereGeometry(r * .24, 10, 8), col, M4(0, r * 1.15, 0));
-  }
   /* kötélzet: vonalak (egy rajzolási hívás hajónként) */
   function rigLines(segs, parent, col) {
     const a = new Float32Array(segs.length * 6); segs.forEach(([p, q], i) => { a.set([p.x, p.y, p.z, q.x, q.y, q.z], i * 6); });
@@ -16461,269 +16061,16 @@ const FAM = { Character: FAMM.Character, CAST: FAMM.CAST, WIND: WINDM.WIND, lock
     const key = "rig" + (col || ""); if (!VS.mats[key]) VS.mats[key] = new THREE.LineBasicMaterial({ color: col || "#2a1f16", transparent: true, opacity: .85 }), W.disposables.push(VS.mats[key]);
     const l = new THREE.LineSegments(g, VS.mats[key]); l.userData.lod = 1; W.disposables.push(g); parent.add(l); return l;
   }
-  function hullMeshes(G, H, tex, o) {
-    const hm = std({ map: tex, roughness: o.rough != null ? o.rough : .42, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 1 });
-    if (o.gloss) { hm.roughness = .22; }
-    const I = new THREE.Matrix4(), parts = [[H.hull, I], [H.deck, I]]; if (H.transom) parts.push([H.transom, I]);
-    mesh(mergeGeoms(parts), hm, G);
-    return hm;
-  }
   /* ------------------------------------------------------------------ A BÁBUK – életnagyságú hajók (az orr −z felé, vízvonal y = 0) */
   const VS = { mats: {} };
   /* GYALOG: evezős csónak (klinker palánkozás), középen evezős, két evező a villákban */
-  function buildPawn(c) {
-    const P = PAL[c], G = new THREE.Group(); G.name = "pawn";
-    const H = hullGeo({ NU: 26, NV: 9, L: 4.7, B: 1.6, F: .5, T: .24, sb: .26, ss: .14, tw: .36, n: 2.2, n2: 1.7, rocker: .62, rake: .3, srake: .1, bowP: .8, floor: .13 });
-    const tex = hullPaint(H, { top: c === "w" ? "#d6a868" : P.hull, planks: { n: 7, c0: c === "w" ? "#d8ab6c" : "#14284c", c1: c === "w" ? "#b98a4e" : "#0c1d3a", clinker: true }, bands: [[.86, 1, c === "w" ? "#f6f1e4" : P.trim], [.8, .84, P.trim2]], anti: P.anti, boot: P.boot, deck0: "#c49a64", deck1: "#9c7342" });
-    hullMeshes(G, H, tex, {});
-    const L = [];
-    L.push([new THREE.TubeGeometry(H.rail(1, .02), 24, .035, 4), P.wood2, new THREE.Matrix4()], [new THREE.TubeGeometry(H.rail(-1, .02), 24, .035, 4), P.wood2, new THREE.Matrix4()]);
-    [-1.2, .1, 1.25].forEach((z, i) => { const p = H.prof(.5 - z / 4.7); L.push([BX(p.hb * 1.9, .05, .26), "#b88a54", M4(0, .38, z)]); });
-    L.push([BX(.16, .06, .3), P.metal, M4(.74, .52, .08)], [BX(.16, .06, .3), P.metal, M4(-.74, .52, .08)]);   /* villák */
-    L.push([CY(.03, .03, 1.1, 6), P.wood2, M4(0, 1.0, -2.15, 0, -.2)]);   /* orrbot, rajta kis csapatzászló */
-    { const fg = new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(.62, -.12), new THREE.Vector2(0, -.26)])); fg.rotateY(Math.PI / 2); L.push([fg, c === "w" ? "#c9a227" : "#7d1b2c", M4(0, 1.5, -2.2)]); const fg2 = fg.clone(); fg2.rotateY(Math.PI); fg2.translate(0, 0, 0); L.push([fg2, c === "w" ? "#c9a227" : "#7d1b2c", M4(0, 1.5, -2.2)]); }
-    /* evezős: a középső padon, háttal a menetiránynak */
-    figParts(L, M4(0, -.02, .1, Math.PI), { sit: true, shirt: P.shirt, pants: P.pants, stripe: c === "w" ? "#2a3a5a" : "#f4f1e6", hat: "cap", capCol: c === "w" ? "#f4f1e6" : "#0b1a33", armA: -1.1 });
-    vcGroup(L, G);
-    /* evezők (külön csoport – mozognak) */
-    ["oarL", "oarR"].forEach((nm, k) => { const sd = k ? 1 : -1, o = new THREE.Group(); o.name = nm; o.position.set(sd * .74, .56, .08); G.add(o);
-      vcGroup([[CY(.032, .032, 3.0, 6).rotateZ(Math.PI / 2), "#d9b98a", M4(sd * .9, 0, 0)], [BX(.7, .02, .2), c === "w" ? "#f6f1e4" : P.trim, M4(sd * 2.25, 0, 0)], [CY(.04, .04, .3, 6).rotateZ(Math.PI / 2), "#6b4a2a", M4(-sd * .45, 0, 0)]], o);
-      o.rotation.z = sd * .28; });
-    G.userData.dim = [1.7, 2.2, 5];
-    return G;
-  }
   /* HUSZÁR: viking hosszúhajó faragott lófejjel, csíkos négyszögvitorla, pajzsok, evezők */
-  function buildKnight(c) {
-    const P = PAL[c], G = new THREE.Group(); G.name = "knight";
-    const H = hullGeo({ L: 7.0, B: 2.0, F: .62, T: .4, sb: 1.05, ss: .85, tw: 0, n: 2.0, n2: 1.6, rocker: .78, rake: .9, srake: .7, bowP: .95, sternP: .9, bw: .32 });
-    const tex = hullPaint(H, { top: c === "w" ? "#a77a48" : "#3c2a1c", planks: { n: 8, c0: c === "w" ? "#b8884f" : "#4a3220", c1: c === "w" ? "#8e6234" : "#2c1c10", clinker: true }, bands: [[.84, 1, c === "w" ? "#f3ecdc" : P.hull], [.78, .83, P.trim]], anti: c === "w" ? "#4a3a28" : "#1c140c", boot: c === "w" ? "#6a5236" : "#2a1e12" });
-    hullMeshes(G, H, tex, {});
-    const L = [];
-    L.push([new THREE.TubeGeometry(H.rail(1, .03), 40, .05, 5), P.wood2, new THREE.Matrix4()], [new THREE.TubeGeometry(H.rail(-1, .03), 40, .05, 5), P.wood2, new THREE.Matrix4()]);
-    /* nyak az orrtőkén: ívelt cső, a végén faragott lófej (a 2D-s huszár: lófejes hajó) */
-    const pb = H.vert(1, Math.PI / 2, 1);
-    const neck = new THREE.CatmullRomCurve3([V3(0, pb[1] - .2, pb[2] + .25), V3(0, pb[1] + .45, pb[2] - .12), V3(0, pb[1] + 1.05, pb[2] - .28), V3(0, pb[1] + 1.55, pb[2] - .18)]);
-    L.push([new THREE.TubeGeometry(neck, 20, .13, 8), P.metal, new THREE.Matrix4(), "m"]);
-    const hb = M4(0, pb[1] + 1.62, pb[2] - .3, 0, .55);   /* fej: előre-lefelé néz */
-    const HP = (geo, col, m, k) => L.push([geo, col, mul(hb, m), k || "m"]);
-    HP(new THREE.SphereGeometry(.24, 12, 10).scale(.8, .95, 1.25), P.metal, M4(0, 0, 0));
-    HP(CY(.13, .19, .52, 10).rotateX(Math.PI / 2), P.metal, M4(0, -.08, -.36));   /* orr (pofa) */
-    HP(new THREE.SphereGeometry(.14, 10, 8).scale(1, .8, 1), P.metal, M4(0, -.1, -.62));
-    HP(new THREE.ConeGeometry(.06, .2, 6), P.metal, M4(-.1, .27, .06, 0, -.2)); HP(new THREE.ConeGeometry(.06, .2, 6), P.metal, M4(.1, .27, .06, 0, -.2));
-    for (let k = 0; k < 6; k++) HP(BX(.05, .16, .14), c === "w" ? "#b8902e" : "#6a4a28", M4(0, .2 - k * .09, .2 + k * .07, 0, -.4));   /* sörény */
-    HP(new THREE.SphereGeometry(.04, 6, 4), "#120c08", M4(-.17, .03, -.16), "s"); HP(new THREE.SphereGeometry(.04, 6, 4), "#120c08", M4(.17, .03, -.16), "s");
-    HP(new THREE.TorusGeometry(.17, .022, 5, 14), P.trim, M4(0, -.1, -.42), "s");   /* kantár */
-    HP(new THREE.SphereGeometry(.035, 6, 4), "#120c08", M4(-.08, -.16, -.74), "s"); HP(new THREE.SphereGeometry(.035, 6, 4), "#120c08", M4(.08, -.16, -.74), "s");
-    /* tatcsiga */
-    const ps = H.vert(0, Math.PI / 2, 1), sp = []; for (let k = 0; k <= 24; k++) { const a = k / 24 * 4.2, r = .55 * (1 - k / 30); sp.push(V3(0, ps[1] + .2 + Math.sin(a) * r + k * .02, ps[2] - .15 + (1 - Math.cos(a)) * r * .9 - k * .01)); }
-    L.push([new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sp), 28, .1, 6), P.wood2, new THREE.Matrix4()]);
-    /* pajzsok a mellvéden, evezők */
-    for (let k = 0; k < 7; k++) { const u = .22 + k * .085; [-1, 1].forEach((sd) => { const q = H.vert(u, Math.PI / 2, sd), col = P.shield[(k + (sd > 0 ? 0 : 1)) % 2];
-      L.push([CY(.28, .28, .04, 12).rotateZ(Math.PI / 2), col, M4(q[0] + sd * .03, q[1] - .12, q[2])], [new THREE.SphereGeometry(.07, 6, 4), P.metal, M4(q[0] + sd * .06, q[1] - .12, q[2]), "m"],
-        [new THREE.TorusGeometry(.27, .02, 3, 12).rotateY(Math.PI / 2), P.metal, M4(q[0] + sd * .045, q[1] - .12, q[2]), "m"]);
-      if (k % 2 === 0 && k < 6) { const q2 = H.vert(u + .04, Math.PI / 2, sd); L.push(ROD(V3(q2[0] * .6, q2[1] - .3, q2[2]), V3(q2[0] + sd * 2.6, -.05, q2[2] + .4), .035, "#c9a46a")); } }); }
-    /* árbóc, vitorlarúd */
-    L.push([CY(.09, .12, 6.2, 8), "#7a5634", M4(0, 3.1 + .2, .2)], [CY(.07, .07, 4.6, 8).rotateZ(Math.PI / 2), "#7a5634", M4(0, 5.6, .05)]);
-    L.push([new THREE.SphereGeometry(.1, 8, 6), P.metal, M4(0, 6.35, .2), "m"]);
-    /* legénység (sisakos harcosok ülnek az evezőknél, a kormányos áll a tatnál) */
-    [[-.45, -1.3], [.45, -.4], [-.45, .5], [.45, 1.4]].forEach(([x, z]) => figParts(L, M4(x, .5, z, 0), { sit: true, shirt: c === "w" ? "#8a2a22" : "#2a3a6a", pants: "#3a2a1a", hat: "helm", hair: "#c48a4a" }));
-    figParts(L, M4(.3, .6, 2.6, Math.PI * .9), { shirt: c === "w" ? "#e6dcc4" : "#4a1a22", pants: "#3a2a1a", hat: "helm", hair: "#d0a060" });
-    vcGroup(L, G);
-    const sail = mesh(sqSailGeo(4.1, 4.3, 3.6, .45), std({ map: sailTexC(c === "w" ? "#f4ecd8" : "#5f2430", { stripe: c === "w" ? "#b8902e" : "#0e2142" }), side: THREE.DoubleSide, roughness: .85 }), G); sail.position.set(0, 3.75, .02);
-    rigLines([[V3(0, 6.0, .2), V3(0, pb[1] + .3, pb[2] + .5)], [V3(0, 6.0, .2), V3(0, ps[1], ps[2] - .3)], [V3(0, 6.0, .2), V3(.95, .6, .6)], [V3(0, 6.0, .2), V3(-.95, .6, .6)], [V3(0, 6.0, .2), V3(.95, .6, -.3)], [V3(0, 6.0, .2), V3(-.95, .6, -.3)],
-      [V3(2.3, 5.6, .05), V3(.8, .7, 1.6)], [V3(-2.3, 5.6, .05), V3(-.8, .7, 1.6)]], G);
-    makePennant(c, 1.0, .3, G, 0, 6.5, .2);
-    G.userData.dim = [2.4, 7, 7.8];
-    return G;
-  }
   /* FUTÓ: modern versenyjacht – fényes gélbevonatú test egyenes orral, széles tükörrel, alacsony kajüttető, magas árbóc,
      nagy (lekerekített felső élű) grószvitorla és génua, két hajós a peremen kiülve, korlát (sztancsik + korlátkötél) */
-  function buildBishop(c) {
-    const P = PAL[c], G = new THREE.Group(); G.name = "bishop";
-    const H = hullGeo({ L: 7.6, B: 2.55, F: .78, T: .3, sb: .14, ss: .04, tw: .82, n: 3.4, n2: 2.6, rocker: .3, rake: .06, bowP: .58, sternP: .4, bw: .05, NU: 44 });
-    const tex = hullPaint(H, { top: c === "w" ? "#f7f4ec" : "#0e2142", bands: [[.8, .87, P.trim], [.89, .92, c === "w" ? "#0e2142" : "#f0e6cc"]], anti: c === "w" ? "#0e2142" : "#14171c", boot: P.trim, deckCol: c === "w" ? "#dcdad2" : "#c9cbc9" });
-    hullMeshes(G, H, tex, { gloss: 1 });
-    const L = [], dY = H.prof(.5).sh - .05, pb = H.vert(1, Math.PI / 2, 1), ps = H.vert(0, Math.PI / 2, 1), wht = c === "w" ? "#f7f4ec" : "#16305a";
-    /* kajüttető ablakokkal, kokpit tíkpadlóval, kormánykerék, csörlők */
-    { const sh = new THREE.Shape(); sh.moveTo(-.85, 0); sh.lineTo(.85, 0); sh.lineTo(.7, .36); sh.lineTo(-.7, .36); sh.closePath();
-      const cg = new THREE.ExtrudeGeometry(sh, { depth: 2.4, bevelEnabled: true, bevelThickness: .04, bevelSize: .04, bevelSegments: 2 }); cg.translate(0, 0, -1.2); L.push([cg, wht, M4(0, dY, -.5)]); }
-    [-1, 1].forEach((sd) => L.push([BX(.02, .1, 1.6), "#1a2430", M4(sd * .79, dY + .2, -.5, 0, 0, sd * -.38)]));
-    L.push([BX(1.5, .06, 2.0), "#b98a54", M4(0, dY - .25, 2.2)], [new THREE.TorusGeometry(.42, .03, 6, 22), "#2a2a2a", M4(0, dY + .45, 2.9)], [CY(.05, .06, .5, 6), "#c9ced4", M4(0, dY + .2, 2.95), "m"]);
-    [-1, 1].forEach((sd) => L.push([CY(.12, .14, .22, 12), "#c9ced4", M4(sd * .95, dY + .12, 1.4), "m"], [CY(.13, .13, .04, 12), "#2a2a2a", M4(sd * .95, dY + .25, 1.4)]));
-    /* árboc, bumm, orrsudár, tatkorlát */
-    const mz = -.7, mH = 10.4; L.push([CY(.07, .1, mH, 8), c === "w" ? "#d9dde2" : "#22262c", M4(0, dY + mH / 2, mz), "m"], ROD(V3(0, dY + 1.0, mz + .1), V3(0, dY + 1.05, mz + 3.4), .06, c === "w" ? "#d9dde2" : "#22262c", "m"));
-    L.push([new THREE.SphereGeometry(.08, 8, 6), P.metal, M4(0, dY + mH + .08, mz), "m"]);
-    [-1, 1].forEach((sd) => { for (let k = 0; k < 5; k++) { const u = .12 + k * .19, q = H.vert(u, Math.PI / 2, sd); L.push([CY(.015, .015, .6, 5), "#e8ecef", M4(q[0] * .96, q[1] + .3, q[2]), "m"]); } });
-    L.push([new THREE.TorusGeometry(.5, .02, 5, 16, Math.PI).rotateX(-Math.PI / 2), "#e8ecef", M4(0, ps[1] + .55, ps[2] - .1), "m"]);
-    /* két hajós a szél felőli peremen kiülve, egy a kormánynál */
-    figParts(L, M4(-1.05, dY - .15, .6, -Math.PI / 2), { sit: true, shirt: c === "w" ? "#0e2142" : "#f4f1e6", pants: "#2a2a30", hat: "cap", capCol: c === "w" ? "#0e2142" : "#7d1b2c", armA: -.4 });
-    figParts(L, M4(-1.05, dY - .15, 1.3, -Math.PI / 2), { sit: true, shirt: c === "w" ? "#0e2142" : "#f4f1e6", pants: "#2a2a30", hat: "cap", capCol: c === "w" ? "#0e2142" : "#7d1b2c", armA: -.4 });
-    figParts(L, M4(0, dY - .25, 3.3, Math.PI), { shirt: c === "w" ? "#c9a227" : "#7d1b2c", pants: "#2a2a30", hat: "cap", capCol: "#f4f1e6", armA: -1.0 });
-    vcGroup(L, G);
-    /* vitorlák: grószvitorla (felső éle lekerekítve: két háromszög) és génua – a futó „süvege” */
-    const sc = c === "w" ? "#fbf8ef" : "#2c3038";
-    const sm = std({ map: sailTexC(sc, { gold: c === "w" ? "#c9a227" : "#b08d57", emblem: c === "w" ? "#c9a227" : "#b08d57" }), side: THREE.DoubleSide, roughness: .7 });
-    const sails = [[triSailGeo([.02, dY + 1.15, mz + .1], [.02, dY + 1.2, mz + 3.3], [.02, dY + mH - .2, mz + .1], .45, 10), new THREE.Matrix4()],
-      [triSailGeo([.02, dY + 1.2, mz + 3.3], [.02, dY + 4.2, mz + 2.6], [.02, dY + mH - .2, mz + .1], .2, 6), new THREE.Matrix4()],
-      [triSailGeo([.02, dY + .35, pb[2] + .25], [.02, dY + .45, mz + 1.1], [.02, dY + mH * .86, mz - .05], .5, 10), new THREE.Matrix4()]];
-    mesh(mergeGeoms(sails), sm, G);
-    rigLines([[V3(0, dY + mH * .88, mz), V3(0, dY + .1, pb[2] + .2)], [V3(0, dY + mH, mz), V3(0, ps[1] + .05, ps[2])], [V3(0, dY + mH * .8, mz), V3(1.1, dY, mz + .3)], [V3(0, dY + mH * .8, mz), V3(-1.1, dY, mz + .3)],
-      [V3(0, dY + mH * .55, mz), V3(1.15, dY, mz - .4)], [V3(0, dY + mH * .55, mz), V3(-1.15, dY, mz - .4)], [V3(1.2, dY + .58, -2.6), V3(1.0, dY + .58, 3.4)], [V3(-1.2, dY + .58, -2.6), V3(-1.0, dY + .58, 3.4)]], G, "#c9ced4");
-    makePennant(c, 1.0, .2, G, 0, dY + mH + .3, mz);
-    G.userData.dim = [2.6, 11.2, 7.8];
-    return G;
-  }
   /* BÁSTYA: világítótorony sziklaszigeten – csíkos torony, körerkély korláttal, lámpaház forgó fénynyalábbal */
-  function buildRook(c) {
-    const P = PAL[c], G = new THREE.Group(); G.name = "rook";
-    /* szikla: zajjal torzított gömb, a vízvonalnál sötét nedves sáv, a tetején moha */
-    const rg = new THREE.IcosahedronGeometry(2.5, 4), rp = rg.attributes.position, cols = new Float32Array(rp.count * 3);
-    const nz = (x, y, z) => Math.sin(x * 1.7 + 1.3) * Math.sin(y * 2.3 + .7) * Math.sin(z * 1.9 + 2.1) + .5 * Math.sin(x * 4.1 + z * 3.3) * Math.sin(y * 3.7);
-    for (let i = 0; i < rp.count; i++) { const x = rp.getX(i), y = rp.getY(i), z = rp.getZ(i), k = 1 + .22 * nz(x, y, z); let yy = y * .42 * k - .35; rp.setXYZ(i, x * k, yy, z * k);
-      const wet = yy < .15, moss = yy > .55 && nz(x * 2, y, z * 2) > .1; const col = new THREE.Color(wet ? "#34322e" : moss ? "#5c6b3e" : "#857f74").lerp(new THREE.Color("#a49c8e"), Math.max(0, nz(x * 3, y * 3, z * 3)) * .4);
-      cols.set([col.r, col.g, col.b], i * 3); }
-    rg.setAttribute("color", new THREE.BufferAttribute(cols, 3)); rg.computeVertexNormals();
-    const rock = mesh(rg, std({ vertexColors: true, roughness: .92, flatShading: true }), G);
-    const L = [];
-    for (let k = 0; k < 6; k++) { const a = k * 1.1 + .3; L.push([new THREE.DodecahedronGeometry(.35 + (k % 3) * .15, 0), "#6e685e", M4(Math.cos(a) * 2.4, .05, Math.sin(a) * 2.2, a, a)]); }
-    L.push([CY(1.35, 1.45, .45, 24), "#cfc8ba", M4(0, .95, 0)], [CY(1.2, 1.2, .08, 24), "#a29a8a", M4(0, 1.2, 0)]);
-    /* torony: festett csíkok külön textúrával */
-    const tw = canvasTex(256, 512, (g, w, h) => { const [c0, c1] = P.tower; for (let k = 0; k < 6; k++) { g.fillStyle = k % 2 ? c1 : c0; g.fillRect(0, h - (k + 1) * h / 6, w, h / 6); }
-      for (let y = 0; y < h; y += 6) { g.fillStyle = "rgba(0,0,0,.035)"; g.fillRect(0, y, w, 1); }
-      g.fillStyle = "#1a2130"; [[.25, .2], [.75, .45], [.25, .7], [.75, .88]].forEach(([u, v]) => { g.fillRect(u * w - 9, (1 - v) * h - 16, 18, 28); g.fillStyle = "rgba(255,210,120,.0)"; g.fillStyle = "#1a2130"; });
-      g.fillStyle = "#3a2a1a"; g.fillRect(w * .5 - 16, h - 54, 32, 54); g.fillStyle = P.trim2; g.fillRect(w * .5 - 18, h - 58, 36, 5); });
-    const tower = mesh(new THREE.CylinderGeometry(.68, .95, 7.0, 28, 1, true), std({ map: tw, roughness: .5 }), G); tower.position.y = 1.25 + 3.5;
-    const top = 1.25 + 7;
-    L.push([CY(1.12, .95, .16, 28), c === "w" ? "#f2ede0" : "#1a2a48", M4(0, top + .02, 0)], [CY(.9, .9, .1, 24), "#2a2f36", M4(0, top + .14, 0)]);
-    for (let k = 0; k < 16; k++) { const a = k / 16 * TAU; L.push(ROD(V3(Math.cos(a) * 1.06, top + .1, Math.sin(a) * 1.06), V3(Math.cos(a) * 1.06, top + .82, Math.sin(a) * 1.06), .02, P.metal, "m")); }
-    L.push([new THREE.TorusGeometry(1.06, .03, 5, 32).rotateX(Math.PI / 2), P.metal, M4(0, top + .82, 0), "m"], [new THREE.TorusGeometry(1.06, .02, 5, 32).rotateX(Math.PI / 2), P.metal, M4(0, top + .46, 0), "m"]);
-    for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; L.push(ROD(V3(Math.cos(a) * .6, top + .2, Math.sin(a) * .6), V3(Math.cos(a) * .6, top + 1.3, Math.sin(a) * .6), .035, "#2a2f36", "m")); }
-    L.push([new THREE.SphereGeometry(.68, 18, 10, 0, TAU, 0, Math.PI / 2), P.dome, M4(0, top + 1.3, 0), "m"], [CY(.05, .05, .9, 6), P.dome, M4(0, top + 2.3, 0), "m"], [new THREE.SphereGeometry(.12, 10, 8), P.dome, M4(0, top + 2.0, 0), "m"]);
-    L.push([BX(.5, .03, .06), P.dome, M4(0, top + 2.55, 0), "m"]);   /* szélkakas */
-    vcGroup(L, G);
-    /* lámpaház: üveg + izzó lámpa, forgó fénynyaláb */
-    const glass = mesh(new THREE.CylinderGeometry(.58, .58, 1.05, 18, 1, true), std({ color: "#fff3cf", emissive: new THREE.Color("#ffd27a"), emissiveIntensity: 1.6, transparent: true, opacity: .55, roughness: .05 }), G); glass.position.y = top + .76;
-    const beamT = canvasTex(256, 32, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, "rgba(255,236,180,.9)"); gr.addColorStop(1, "rgba(255,236,180,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
-    const bm = basic({ map: beamT, transparent: true, opacity: .32, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
-    const beam = new THREE.Group(); beam.name = "beam"; beam.position.y = top + .76; G.add(beam);
-    { const parts = [0, Math.PI].map((a) => { const cg = new THREE.ConeGeometry(1.6, 18, 16, 1, true); cg.rotateZ(Math.PI / 2); cg.translate(9, 0, 0); const p = cg.attributes.position, uv = cg.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 18, .5); return [cg, new THREE.Matrix4().makeRotationY(a)]; });
-      const m = mesh(mergeGeoms(parts), bm, beam); m.renderOrder = 6; }
-    G.userData.dim = [5, 10.5, 5];
-    return G;
-  }
   /* közös: árbóc négyszögvitorlákkal (alsó, derék-, sudárvitorla), keresztrudak, árbóckosár */
-  function mastSquare(L, sails, rig, x0, z, deckY, H, w0, c, opt) {
-    opt = opt || {};
-    L.push([CY(.07, .14, H, 8), "#8a6a44", M4(0, deckY + H / 2, z)]);
-    const lv = opt.levels || [[.18, .46, 1], [.5, .76, .84], [.79, .95, .64]];
-    lv.forEach(([a, b, k], i) => {
-      const y0 = deckY + H * a, y1 = deckY + H * b, w = w0 * k;
-      L.push([CY(.045, .045, w * 1.12, 6).rotateZ(Math.PI / 2), "#6e5232", M4(0, y1 + .04, z - .12)]);
-      sails.push([sqSailGeo(w * .9, w, y1 - y0, (y1 - y0) * .2), M4(0, (y0 + y1) / 2, z - .2)]);
-      rig.push([V3(-w * .56, y1 + .04, z - .12), V3(-w * .45, deckY + .2, z + 1.2)], [V3(w * .56, y1 + .04, z - .12), V3(w * .45, deckY + .2, z + 1.2)]);
-      if (i === 0) L.push([CY(.38, .3, .1, 10), "#6e5232", M4(0, y1 + .2, z)]);   /* árbóckosár */
-    });
-    [-1, 1].forEach((sd) => { for (let k = 0; k < 3; k++) rig.push([V3(0, deckY + H * .76, z), V3(sd * (opt.bw || 1), deckY + .1, z + .35 * (k - 1))]); });
-    L.push([new THREE.SphereGeometry(.09, 8, 6), PAL[c].metal, M4(0, deckY + H + .05, z), "m"]);
-  }
   /* VEZÉR: kétárbócos fregatt – ágyúnyílás-sor, arany díszcsík, réz hajófenék, előárbóc négyszögvitorlákkal, főárbóc gaffvitorlával, korona */
-  function buildQueen(c) {
-    const P = PAL[c], G = new THREE.Group(); G.name = "queen";
-    const H = hullGeo({ L: 7.4, B: 2.1, F: .95, T: .46, sb: .55, ss: .4, tw: .55, n: 2.8, n2: 2.2, rocker: .35, rake: .55, srake: .18, tumble: .12, bw: .28 });
-    const tex = hullPaint(H, { top: P.hull, bands: [[.18, .3, P.trim2], [.62, .7, c === "w" ? "#c9a227" : "#b08d57"], [.9, 1, P.trim]], ports: [{ f: .45, h: .2, n: 8, u0: .16, u1: .8, col: c === "w" ? "#141414" : "#1a0f0a", frame: c === "w" ? "#c9a227" : "#b08d57" }], anti: "#a8643a", copper: true, boot: c === "w" ? "#f6f1e4" : "#0b1a33" });
-    hullMeshes(G, H, tex, { gloss: 1 });
-    const L = [], sails = [], tri = [], rig = [];
-    L.push([new THREE.TubeGeometry(H.rail(1, .06), 40, .045, 5), P.metal, new THREE.Matrix4(), "m"], [new THREE.TubeGeometry(H.rail(-1, .06), 40, .045, 5), P.metal, new THREE.Matrix4(), "m"]);
-    const dY = H.prof(.5).sh - .28, pb = H.vert(1, Math.PI / 2, 1), ps = H.vert(0, Math.PI / 2, 1);
-    /* orrárboc + orrkép (aranyozott szirén helyett horgony-dísz) */
-    const bsA = V3(0, pb[1] - .05, pb[2] + .3), bsB = V3(0, pb[1] + .9, pb[2] - 2.2); L.push(ROD(bsA, bsB, .07, "#7a5634"));
-    L.push([new THREE.SphereGeometry(.18, 10, 8).scale(.7, 1, 1.2), P.metal, M4(0, pb[1] - .25, pb[2] + .05), "m"]);
-    /* tatfelépítmény ablakokkal, lámpások */
-    L.push([BX(1.9, .55, 1.4), c === "w" ? "#efe6cf" : "#16305a", M4(0, dY + .3, 2.75)], [BX(2.0, .06, 1.5), P.metal, M4(0, dY + .6, 2.75), "m"]);
-    for (let k = 0; k < 4; k++) L.push([BX(.26, .2, .02), "#ffd27a", M4(-.6 + k * .4, ps[1] - .3, ps[2] + .02), "e"]);
-    L.push([CY(.08, .1, .3, 8), "#ffd27a", M4(0, ps[1] + .5, ps[2] - .1), "e"], [new THREE.ConeGeometry(.12, .16, 8), P.metal, M4(0, ps[1] + .72, ps[2] - .1), "m"]);
-    L.push([CY(.03, .03, .55, 6), P.metal, M4(0, ps[1] + .3, ps[2] - .1), "m"]);
-    /* kormánykerék és kapitány */
-    L.push([new THREE.TorusGeometry(.32, .03, 6, 18), "#7a5634", M4(0, dY + 1.05, 2.0)], [CY(.05, .05, .6, 6), "#7a5634", M4(0, dY + .72, 2.05)]);
-    figParts(L, M4(0, dY + .1, 2.3, Math.PI), { shirt: c === "w" ? "#f6f4ee" : "#0e2142", pants: c === "w" ? "#f6f4ee" : "#1a1a22", hat: "tri", capCol: c === "w" ? "#1a2a48" : "#111", armA: -1.2 });
-    figParts(L, M4(.6, dY, -1.6, .4), { shirt: "#f4f1e6", pants: "#2a3a5a", stripe: "#1d3a8a", hat: "cap", capCol: "#f4f1e6" });
-    figParts(L, M4(-.55, dY, .4, -2.4), { shirt: "#f4f1e6", pants: "#2a3a5a", stripe: "#1d3a8a", hat: "cap", capCol: "#f4f1e6", armA: -2.4 });
-    /* ágyúcsövek a nyílásokban */
-    for (let k = 0; k < 8; k++) { const u = .16 + (.8 - .16) * (k + .5) / 8; [-1, 1].forEach((sd) => { const q = H.vert(u, Math.PI * .44, sd); L.push([CY(.05, .07, .5, 8).rotateZ(Math.PI / 2), "#1a1a1a", M4(q[0] + sd * .15, q[1] - .05, q[2]), "m"]); }); }
-    mastSquare(L, sails, rig, 0, -1.55, dY, 6.6, 3.3, c, { bw: 1.0, levels: [[.2, .48, 1], [.52, .76, .82], [.8, .94, .62]] });
-    /* főárbóc: gaffvitorla + gaff-csúcsvitorla */
-    const mz = 1.05, mH = 7.2; L.push([CY(.07, .14, mH, 8), "#8a6a44", M4(0, dY + mH / 2, mz)]);
-    L.push(ROD(V3(0, dY + 1.1, mz + .1), V3(0, dY + 1.25, mz + 3.0), .05, "#6e5232"), ROD(V3(0, dY + 4.6, mz + .1), V3(0, dY + 5.3, mz + 2.6), .045, "#6e5232"));
-    tri.push(triSailGeo([0, dY + 1.3, mz + .15], [0, dY + 1.4, mz + 2.9], [0, dY + 4.5, mz + .15], .35, 9), triSailGeo([0, dY + 1.4, mz + 2.9], [0, dY + 5.2, mz + 2.5], [0, dY + 4.5, mz + .15], .3, 9), triSailGeo([0, dY + 5.3, mz + .2], [0, dY + 5.35, mz + 2.4], [0, dY + mH - .1, mz + .1], .2, 7));
-    /* orrvitorlák */
-    tri.push(triSailGeo([0, bsB.y - .05, bsB.z + .1], [0, dY + .5, pb[2] + .6], [0, dY + 5.0, -1.55], -.3, 8), triSailGeo([0, bsB.y - .35, bsB.z + .9], [0, dY + .4, pb[2] + 1.2], [0, dY + 3.6, -1.55], -.25, 7));
-    rig.push([bsB, V3(0, dY + 6.4, -1.55)], [V3(0, dY + 6.4, -1.55), V3(0, dY + mH, mz)], [V3(0, dY + mH, mz), V3(0, ps[1], ps[2])], [bsB, V3(0, pb[1] - .4, pb[2] + .2)]);
-    [-1, 1].forEach((sd) => { for (let k = 0; k < 3; k++) rig.push([V3(0, dY + mH * .8, mz), V3(sd * 1.0, dY + .1, mz + .35 * (k - 1))]); });
-    /* korona a főárbóc csúcsán */
-    crownParts(L, M4(0, dY + mH + .15, mz), .32, P.metal, P.gem, false);
-    L.push(ROD(V3(0, ps[1], ps[2] + .05), V3(0, ps[1] + 1.4, ps[2] + .1), .03, P.metal, "m"));   /* zászlórúd a taton */
-    const vgQ = vcGroup(L, G); if (vgQ.e) vgQ.e.material.emissiveIntensity = 1.3;
-    const sm = std({ map: sailTexC(P.sail, { gold: c === "w" ? "#c9a227" : "#b08d57" }), side: THREE.DoubleSide, roughness: .85 });
-    mesh(mergeGeoms(sails.map(([g, m]) => [g, m]).concat(tri.map((g) => [g, new THREE.Matrix4()]))), sm, G);
-    rigLines(rig, G);
-    makeFlag(c, 1.2, .78, "ens", G, 0, ps[1] + .9, ps[2] + .1); makePennant(c, 1.6, .26, G, 0, dY + 6.7, -1.55);
-    G.userData.dim = [2.6, 9.5, 9.6];
-    return G;
-  }
   /* KIRÁLY: háromárbócos sorhajó – két ágyúnyílás-sor, magas tatvár aranyozott ablaksorral, korona kereszttel a főárbócon */
-  function buildKing(c) {
-    const P = PAL[c], G = new THREE.Group(); G.name = "king";
-    const H = hullGeo({ L: 8.0, B: 2.35, F: 1.2, T: .52, sb: .5, ss: 1.0, tw: .62, n: 3.0, n2: 2.3, rocker: .3, rake: .55, srake: .3, tumble: .16, bw: .3 });
-    const tex = hullPaint(H, { top: P.hull, bands: [[.14, .22, P.trim2], [.4, .45, c === "w" ? "#c9a227" : "#b08d57"], [.72, .77, c === "w" ? "#c9a227" : "#b08d57"], [.92, 1, P.trim]],
-      ports: [{ f: .3, h: .13, n: 10, u0: .14, u1: .86, col: "#141414", frame: c === "w" ? "#c9a227" : "#b08d57" }, { f: .58, h: .12, n: 10, u0: .14, u1: .86, col: "#141414", frame: c === "w" ? "#c9a227" : "#b08d57" }], anti: "#a8643a", copper: true, boot: c === "w" ? "#f6f1e4" : "#0b1a33",
-      /* tatlap: aranyozott díszítés, két kivilágított ablaksor, címer */
-      transom: (g, x0, y0, w, h) => { const gd = c === "w" ? "#c9a227" : "#b08d57"; g.fillStyle = P.hull; g.fillRect(x0, y0, w, h);
-        for (let r = 0; r < 2; r++) { g.fillStyle = gd; g.fillRect(x0 + 18, y0 + 14 + r * 40, w - 36, 4); for (let k = 0; k < 6; k++) { g.fillStyle = gd; g.fillRect(x0 + 30 + k * 34, y0 + 20 + r * 40, 24, 26); g.fillStyle = "#ffd27a"; g.fillRect(x0 + 33 + k * 34, y0 + 23 + r * 40, 18, 20); } }
-        g.fillStyle = gd; g.beginPath(); g.arc(x0 + w / 2, y0 + h - 18, 14, 0, TAU); g.fill(); } });
-    hullMeshes(G, H, tex, { gloss: 1 });
-    const L = [], sails = [], tri = [], rig = [];
-    L.push([new THREE.TubeGeometry(H.rail(1, .06), 40, .05, 5), P.metal, new THREE.Matrix4(), "m"], [new THREE.TubeGeometry(H.rail(-1, .06), 40, .05, 5), P.metal, new THREE.Matrix4(), "m"]);
-    const dY = H.prof(.5).sh - .3, pb = H.vert(1, Math.PI / 2, 1), ps = H.vert(0, Math.PI / 2, 1);
-    /* tatvár (két szint), orrfelépítmény */
-    L.push([BX(2.0, .7, 1.8), P.hull, M4(0, dY + .35, 2.95)], [BX(2.08, .07, 1.88), P.metal, M4(0, dY + .72, 2.95), "m"], [BX(1.7, .55, 1.0), P.hull, M4(0, dY + 1.0, 3.25)], [BX(1.78, .06, 1.08), P.metal, M4(0, dY + 1.3, 3.25), "m"]);
-    for (let k = 0; k < 5; k++) [-1, 1].forEach((sd) => L.push([BX(.02, .22, .2), "#ffd27a", M4(sd * 1.005, dY + .4, 2.3 + k * .3), "e"]));
-    L.push([BX(1.7, .45, 1.1), P.hull, M4(0, dY + .22, -2.9)], [BX(1.76, .05, 1.16), P.metal, M4(0, dY + .46, -2.9), "m"]);
-    /* tatlámpások */
-    [-.65, 0, .65].forEach((x, k) => L.push([CY(.1, .12, .36, 8), "#ffd27a", M4(x, dY + 1.6 + (k === 1 ? .2 : 0), ps[2] - .05), "e"], [new THREE.ConeGeometry(.14, .2, 8), P.metal, M4(x, dY + 1.88 + (k === 1 ? .2 : 0), ps[2] - .05), "m"]));
-    /* orrárboc, orrkép (aranyozott oroszlán helyett korona-pajzs) */
-    const bsA = V3(0, pb[1] - .1, pb[2] + .3), bsB = V3(0, pb[1] + 1.1, pb[2] - 2.6); L.push(ROD(bsA, bsB, .085, "#7a5634"), ROD(bsB, V3(0, bsB.y + .45, bsB.z - 1.2), .05, "#7a5634"));
-    L.push([new THREE.SphereGeometry(.24, 12, 8).scale(.6, 1, 1.2), P.metal, M4(0, pb[1] - .3, pb[2] + .05), "m"]);
-    /* ágyúcsövek két sorban */
-    for (let r = 0; r < 2; r++) for (let k = 0; k < 10; k++) { const u = .14 + (.86 - .14) * (k + .5) / 10; [-1, 1].forEach((sd) => { const q = H.vert(u, Math.PI * (r ? .4 : .3), sd); L.push([CY(.05, .075, .5, 8).rotateZ(Math.PI / 2), "#151515", M4(q[0] + sd * .14, q[1], q[2]), "m"]); }); }
-    /* kapitány a tatvár tetején, matrózok */
-    figParts(L, M4(0, dY + 1.33, 3.2, Math.PI), { shirt: c === "w" ? "#f6f4ee" : "#0e2142", pants: c === "w" ? "#f6f4ee" : "#1a1a22", hat: "tri", capCol: c === "w" ? "#1a2a48" : "#111", armA: -.3 });
-    [[.6, -1.0, .5], [-.6, .3, -2.8], [.5, 1.4, 2.2]].forEach(([x, z, y]) => figParts(L, M4(x, dY, z, y), { shirt: "#f4f1e6", pants: "#2a3a5a", stripe: "#7d1b2c", hat: "cap", capCol: "#f4f1e6" }));
-    L.push([new THREE.TorusGeometry(.36, .035, 6, 20), "#7a5634", M4(0, dY + 1.0, 2.0)]);
-    mastSquare(L, sails, rig, 0, -2.25, dY, 7.4, 3.5, c, { bw: 1.15 });
-    mastSquare(L, sails, rig, 0, -.1, dY, 8.6, 3.9, c, { bw: 1.2 });
-    mastSquare(L, sails, rig, 0, 2.15, dY + .7, 6.2, 2.6, c, { bw: 1.0, levels: [[.42, .7, .9], [.73, .93, .7]] });
-    /* tatvitorla (gaff) a farárbócon */
-    tri.push(triSailGeo([0, dY + 1.8, 2.3], [0, dY + 1.9, 4.6], [0, dY + 4.6, 2.3], .3, 8));
-    L.push(ROD(V3(0, dY + 1.75, 2.25), V3(0, dY + 1.85, 4.8), .045, "#6e5232"));
-    /* orrvitorlák */
-    tri.push(triSailGeo([0, bsB.y + .3, bsB.z - .9], [0, dY + .7, pb[2] + .7], [0, dY + 5.3, -2.25], -.35, 8), triSailGeo([0, bsB.y - .1, bsB.z + .1], [0, dY + .6, pb[2] + 1.3], [0, dY + 3.9, -2.25], -.3, 7));
-    rig.push([V3(0, bsB.y + .45, bsB.z - 1.2), V3(0, dY + 7.2, -2.25)], [V3(0, dY + 7.2, -2.25), V3(0, dY + 8.4, -.1)], [V3(0, dY + 8.4, -.1), V3(0, dY + .7 + 6.0, 2.15)], [V3(0, dY + .7 + 6, 2.15), V3(0, ps[1] + .2, ps[2])]);
-    /* korona kereszttel a főárbóc csúcsán, nagy lobogó a taton, zászlók az árbócokon */
-    crownParts(L, M4(0, dY + 8.75, -.1), .38, P.metal, P.gem, true);
-    L.push(ROD(V3(0, ps[1], ps[2] + .05), V3(0, ps[1] + 1.8, ps[2] + .15), .035, P.metal, "m"));
-    const vgK = vcGroup(L, G); if (vgK.e) vgK.e.material.emissiveIntensity = 1.3;
-    const sm = std({ map: sailTexC(P.sail, { gold: c === "w" ? "#c9a227" : "#b08d57" }), side: THREE.DoubleSide, roughness: .85 });
-    const em = std({ map: sailTexC(P.sail, { emblem: c === "w" ? "#c9a227" : "#d9b25a", gold: c === "w" ? "#c9a227" : "#b08d57" }), side: THREE.DoubleSide, roughness: .85 });
-    /* a főárbóc alsó vitorláján a korona-címer */
-    const emb = sails.splice(3, 1);
-    mesh(mergeGeoms(sails.map(([g, m]) => [g, m]).concat(tri.map((g) => [g, new THREE.Matrix4()]))), sm, G); mesh(mergeGeoms(emb.map(([g, m]) => [g, m])), em, G);
-    rigLines(rig, G);
-    L.length = 0;
-    makeFlag(c, 1.6, 1.0, "royal", G, 0, ps[1] + 1.3, ps[2] + .15); makePennant(c, 2.2, .3, G, 0, dY + 7.6, -2.25); makePennant(c, 1.8, .26, G, 0, dY + .7 + 6.4, 2.15);
-    G.userData.dim = [2.8, 10.5, 10.5];
-    return G;
-  }
-  const BUILD = { p: buildPawn, n: buildKnight, b: buildBishop, r: buildRook, q: buildQueen, k: buildKing };
   /* ------------------------------------------------------------------ KÖRNYEZET: naplementés ég, Balaton-tábla (a víz árnyalójába festett mezők) */
   const CS = {};
   function makeSunsetSky(parent) {
@@ -16993,7 +16340,6 @@ const FAM = { Character: FAMM.Character, CAST: FAMM.CAST, WIND: WINDM.WIND, lock
 
   /* ------------------------------------------------------------------ HAJÓK A TÁBLÁN */
   const homeYaw = (c) => (c === "w" ? 0 : Math.PI);
-  function tplFor(t, c) { const k = t + c; if (t === "b") return BUILD.b(c); if (!CS.tpl[k]) CS.tpl[k] = BUILD[t](c); return CS.tpl[k].clone(true); }
   function makePiece(ch, sq) {
     const t = ch.toLowerCase(), c = CE.isW(ch) ? "w" : "b";
     const g = new THREE.Group(), body = new THREE.Group(); g.add(body); CS.pieceG.add(g);
@@ -17145,11 +16491,6 @@ const FAM = { Character: FAMM.Character, CAST: FAMM.CAST, WIND: WINDM.WIND, lock
     const W2 = CS.fw; let any = false;
     for (let i = 0; i < W2.N; i++) { if (W2.life[i] <= 0) { if (W2.pos[i * 3 + 1] > -50) W2.pos[i * 3 + 1] = -99; continue; } any = true; W2.life[i] -= dt; W2.vel[i * 3 + 1] -= 4 * dt; for (let a = 0; a < 3; a++) { W2.vel[i * 3 + a] *= 1 - dt * .9; W2.pos[i * 3 + a] += W2.vel[i * 3 + a] * dt; } const f = Math.max(0, Math.min(1, W2.life[i])); W2.col[i * 3] *= f > .3 ? 1 : .96; W2.col[i * 3 + 1] *= f > .3 ? 1 : .94; W2.col[i * 3 + 2] *= f > .3 ? 1 : .94; }
     if (any || W2.was) { W2.g.attributes.position.needsUpdate = true; W2.g.attributes.color.needsUpdate = true; } W2.was = any;
-  }
-  function shoot(from, to, onHit) {
-    const b = CS.balls.find((q) => q.t > q.d) || CS.balls[0]; b.a = from.clone(); b.b = to.clone(); b.t = 0; b.d = .55; b.h = 1.2; b.on = onHit; b.m.visible = true;
-    CS.fx.flash.emit(from, V3(0, 0, 0), 3.2, .25); for (let k = 0; k < 5; k++) CS.fx.smoke.emit(from.clone().add(V3(rr(-.4, .4), rr(0, .4), rr(-.4, .4))), to.clone().sub(from).normalize().multiplyScalar(rr(.6, 2)).add(V3(0, .6, 0)), rr(1.6, 2.6));
-    snd("boom", .9);
   }
   function splashAt(p, big) { for (let k = 0; k < (big ? 26 : 12); k++) CS.fx.spray.emit(V3(p.x + rr(-.6, .6), .2, p.z + rr(-.6, .6)), V3(rr(-1.5, 1.5), rr(big ? 6 : 4, big ? 11 : 7), rr(-1.5, 1.5)), rr(.5, 1.0), 1.6); CS.fx.rings.emit(p.x, p.z, big ? 3 : 2, 2.5); snd("splash", big ? 1 : .6); }
 
@@ -17853,7 +17194,6 @@ const FAM = { Character: FAMM.Character, CAST: FAMM.CAST, WIND: WINDM.WIND, lock
      vezér (királynő):         varázsörvény, víztölcsér emeli a magasba, megpörgeti, és a mélybe dobja
      király (kapitány):        vihart hív – sötét felhő, zuhogó eső, öt villám, végül a kraken csápjai a mélybe húzzák
      Közben a kép a csata közelébe repül (2D-ben simán, VR-ben kíméletes elsötétüléssel), a végén vissza. */
-  const BST = { p: "ram", n: "dive", b: "broadside", r: "beam", q: "spout", k: "storm" };
   /* ---- VÁLTOZATOS CSATÁK (v3, 2026-11-11) – a tulajdonos kérése: minden csata más legyen, és az is számítson, melyik bábu melyikkel találkozik.
      Új jelenetek a régi hat mellé:  kraken – tengeri szörny emelkedik ki és a mélybe rántja (vihar nélkül);  hurricane – hurrikán: felhő, eső, víztölcsér, a magasban
      darabokra szedi;  laser – a legközelebbi SAJÁT világítótorony fénysugara végez vele (ha nincs torony, a támadóból jön);  magic – varázslat: a víztölcsér után szikrázva semmivé válik.
@@ -18768,15 +18108,6 @@ const FAM = { Character: FAMM.Character, CAST: FAMM.CAST, WIND: WINDM.WIND, lock
     return m;
   }
   /* alagút a pálya egy szakasza köré (belülről látszik): sötét cső, színes fénygyűrűkkel */
-  function hvTunnel(TR, s0, s1, parent) {
-    const pos = [], colr = [], fr = { p: new THREE.Vector3(), f: new THREE.Vector3(), u: new THREE.Vector3() }, R = new THREE.Vector3(), SEG = 14, rad = 4.6, step = 2.2;
-    const ring = (s) => { TR.at(s, fr); R.crossVectors(fr.f, fr.u).normalize(); const c = fr.p.clone().addScaledVector(fr.u, 1.7), a = []; for (let k = 0; k <= SEG; k++) { const t = k / SEG * TAU; a.push(c.clone().addScaledVector(R, Math.cos(t) * rad).addScaledVector(fr.u, Math.sin(t) * rad)); } return a; };
-    let A = ring(s0), i = 0; const neon = ["#ff3d6e", "#ffd166", "#35e0ff", "#7dff6a", "#c77dff"];
-    for (let s = s0 + step; s <= s1; s += step, i++) { const B = ring(s), lit = i % 3 === 0, c = new THREE.Color(lit ? neon[(i / 3) % neon.length | 0] : "#0b0f1a");
-      for (let k = 0; k < SEG; k++) { [A[k], A[k + 1], B[k + 1], A[k], B[k + 1], B[k]].forEach((v) => { pos.push(v.x, v.y, v.z); const sh = lit ? 1 : .6 + .4 * (k % 2); colr.push(c.r * sh, c.g * sh, c.b * sh); }); } A = B; }
-    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(colr, 3)); W.disposables.push(g);
-    const m = mesh(g, basic({ vertexColors: true, side: THREE.DoubleSide, fog: false }), parent); m.frustumCulled = false; return m;
-  }
   /* ---------- díszletek: a Balaton nevezetességei (alacsony poligonszám, kisütve) ---------- */
   function hvHill(L, x, z, r, h, col, top) { const g = hvCY(r * (top || .25), r, h, 18); const P = g.attributes.position; for (let i = 0; i < P.count; i++) { const k = 1 + .09 * Math.sin(P.getX(i) * .31 + P.getZ(i) * .17) + .06 * Math.sin(P.getZ(i) * .43); P.setX(i, P.getX(i) * k); P.setZ(i, P.getZ(i) * k); } L.push([g, col, new THREE.Matrix4().makeTranslation(x, h / 2 - .5, z)]); }
   function hvTrees(L, x, z, r, n, y, seed) { for (let i = 0; i < n; i++) { const a = (i * 2.399 + seed) % TAU, d = r * Math.sqrt(((i * 7 + 3) % n + .5) / n), tx = x + Math.cos(a) * d, tz = z + Math.sin(a) * d, hh = 3 + (i % 4); L.push([hvCO(1.6 + (i % 3) * .5, hh * 1.6, 7), i % 3 ? "#2f7a3e" : "#3f8f4a", new THREE.Matrix4().makeTranslation(tx, y + hh, tz)]); L.push([hvCY(.25, .3, 1.6, 5), "#5a4030", new THREE.Matrix4().makeTranslation(tx, y + .6, tz)]); } }
@@ -18961,22 +18292,6 @@ const FAM = { Character: FAMM.Character, CAST: FAMM.CAST, WIND: WINDM.WIND, lock
     return out;
   }
   /* ---------- a két pálya ---------- */
-  const HV_OZ = 1500;   /* a VAD menet „élményparkja” a térképtől délre, külön vízen (a korábbi díszletekkel) */
-  function hvPark(env) {
-    const park = new THREE.Group(); park.position.set(0, 0, HV_OZ); env.add(park); HV.park = park;
-    [[hvAbbey, -196, -228], [hvBadacsony, 238, -402], [hvSzigliget, 58, -415], [hvPier, 150, -55], [hvFestetics, -185, 78]].forEach(([fn, x, z]) => { const L = [], g = new THREE.Group(); fn(L); g.position.set(x, 0, z); park.add(g); hvBake(L, g); });
-    { const L = [], x = 200, c = "#d61f26", T4 = hvT4; L.push([hvBX(5, .4, 26), "#b98a55", T4(x - 4.4, 2.3, 0)], [hvBX(5, .4, 26), "#b98a55", T4(x + 4.4, 2.3, 0)], [hvBX(15, .5, 22), c, T4(x, 8.4, 0)], [hvBX(16, .3, 23), "#f5f2e8", T4(x, 8.8, 0)]);
-      [[-6.6, -10], [6.6, -10], [-6.6, 10], [6.6, 10]].forEach(([dx, dz]) => L.push([hvCY(.28, .28, 6.2, 7), "#f5f2e8", T4(x + dx, 5.3, dz)], [hvCY(.4, .5, 5, 7), "#8a6239", T4(x + dx, 0, dz)])); hvBake(L, park); }
-    hvLabel("VAD MENET ⚠", "csak bátraknak", 200, 14, 0, park, 26);
-  }
-  function hvWildPts() {
-    const X = 200, a = [[X, 3, 14], [X, 3, -12], [X, 3.4, -34], [X, 20, -72], [X, 42, -116], [X, 60, -152], [X, 63.5, -166], [X, 57, -178], [X, 35, -193], [X, 11, -207], [X, 3.2, -224]];
-    const lc = [X, 17, -246], R = 14; for (let k = 0; k <= 8; k++) { const t = k / 8 * TAU, p = [X + 7 * k / 8, lc[1] - R * Math.cos(t), lc[2] - R * Math.sin(t)]; a.push([p[0], p[1], p[2], [0, lc[1] - p[1], lc[2] - p[2]]]); }
-    a.push([X + 7, 3.4, -268], [X + 7, 14, -290], [X + 7, 23, -306], [X + 7, 12, -323], [X + 7, 5, -340], [X + 8, 5, -360], [X + 14, 6, -384], [X + 30, 7, -401], [X + 50, 8, -407], [X + 72, 10, -398], [X + 86, 12, -374], [X + 88, 10.5, -348], [X + 86, 9, -326]);
-    const ax = [X + 86, 14], r = 5; for (let k = 0; k <= 8; k++) { const t = k / 8 * TAU, p = [ax[0] - r * Math.sin(t), ax[1] - r * Math.cos(t), -312 + 66 * k / 8]; a.push([p[0], p[1], p[2], [ax[0] - p[0], ax[1] - p[1], 0]]); }
-    a.push([X + 86, 9.5, -232], [X + 86, 17, -204], [X + 84, 6, -170], [X + 80, 4, -132], [X + 70, 3, -94], [X + 62, 1.5, -62], [X + 50, 3, -30], [X + 36, 6.5, 0], [X + 22, 7, 28], [X + 8, 5, 40], [X, 3.6, 32]);
-    return a.map((q) => [q[0], q[1], q[2] + HV_OZ].concat(q[3] ? [q[3]] : []));
-  }
   function buildCoaster() {
     const root = W.root, env = new THREE.Group(), far = new THREE.Group(); root.add(env); env.add(far); HV.env = env; HV.far = far; env.matrixAutoUpdate = false;
     const oldSky = makeSky(far); makeShores(far);

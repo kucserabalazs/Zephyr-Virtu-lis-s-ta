@@ -3142,7 +3142,6 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
 (function () {
   "use strict";
   const TOUR = "../virtualis-seta/";          /* a virtuális séta címe */
-  const OLDSITE = "https://balatoni-udules.hu/";
   const HERO_VIDEO = "video/dron.mp4";         /* a fejléc drónvideója (1280×720, végtelenített, hang nélkül) */
   const HERO_VIDEO_MOBILE = "video/dron-mobil.mp4"; /* kisebb változat telefonra / adattakarékos módra */
   /* jelenetfeliratok a videóhoz: [kezdő másodperc, felirat] */
@@ -3614,7 +3613,6 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     }[kind];
     return `<svg class="wz-ic" viewBox="0 0 64 64" aria-hidden="true">${body}</svg>`;
   }
-  const WMO = (c) => c === 0 ? ["☀️", "derült"] : c <= 2 ? ["🌤️", "kissé felhős"] : c === 3 ? ["☁️", "borult"] : c <= 48 ? ["🌫️", "köd"] : c <= 57 ? ["🌦️", "szitálás"] : c <= 67 ? ["🌧️", "eső"] : c <= 77 ? ["🌨️", "havazás"] : c <= 82 ? ["🌦️", "zápor"] : ["⛈️", "zivatar"];
   const DIRS = ["É", "ÉK", "K", "DK", "D", "DNy", "Ny", "ÉNy"];
   const BF = (k) => [1, 6, 12, 20, 29, 39, 50, 62, 75, 89, 103, 118].filter((x) => k >= x).length;   /* km/h → Beaufort-fok */
   async function weather() {
@@ -3691,71 +3689,8 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   const lkScrew = (p, x, y) => `<circle cx="${x}" cy="${y}" r="4.2" fill="url(#${p}screw)" stroke="#5c4718" stroke-width=".6"/><line x1="${x - 2.6}" y1="${y + 1.2}" x2="${x + 2.6}" y2="${y - 1.2}" stroke="#4a3a14" stroke-width="1.1"/>`;
   const f1 = (x) => x.toFixed(1);
   /* hőmérő: csiszolt sárgaréz alaplap gravírozott felirattal és 4 csavarral, zománc skálalap (1 °C-os osztás), üvegcső két bilinccsel és árnyékkal, higanyszál meniszkusszal, fényes gömb – −5 … 30 °C */
-  function lkThermo(v) {
-    const p = "lt" + (++lkUid) + "-", lo = -5, hi = 30, y0 = 206, y1 = 40, yv = (x) => y0 - (Math.max(lo, Math.min(hi, x)) - lo) / (hi - lo) * (y0 - y1);
-    const col = v == null ? "#9aa7b2" : LK_TZ(v)[0], top = v == null ? y0 : yv(v);
-    let tk = ""; for (let x = lo; x <= hi; x += 1) { const y = f1(yv(x)), big = x % 5 === 0; tk += `<line x1="${big ? 33 : 37}" x2="44" y1="${y}" y2="${y}" stroke="${x === 0 ? "#b51f32" : "#2f3b46"}" stroke-width="${big ? 1.4 : .6}"/>` + (big ? `<text x="31" y="${f1(yv(x) + 3.4)}" text-anchor="end" font-size="9.5" font-weight="800" fill="${x === 0 ? "#b51f32" : "#2b3742"}">${x}</text>` : ""); }
-    const clamp = (y) => `<rect x="53" y="${y}" width="32" height="8" rx="2" fill="url(#${p}br)" stroke="#6b5220" stroke-width=".7"/><rect x="53" y="${y}" width="32" height="2.4" rx="1" fill="#fff" opacity=".45"/><circle cx="81" cy="${y + 4}" r="1.6" fill="#5c4718"/><circle cx="57" cy="${y + 4}" r="1.6" fill="#5c4718"/>`;
-    return `<svg class="lk-th" viewBox="0 0 104 270" aria-hidden="true" data-noi18n>${lkDefs(p)}
-      <pattern id="${p}bru" width="3" height="270" patternUnits="userSpaceOnUse"><rect width="3" height="270" fill="none"/><line x1=".5" y1="0" x2=".5" y2="270" stroke="#fff" stroke-opacity=".10"/><line x1="2" y1="0" x2="2" y2="270" stroke="#5c4718" stroke-opacity=".07"/></pattern>
-      <rect x="4" y="4" width="96" height="262" rx="18" fill="url(#${p}br)" filter="url(#${p}sh)"/><rect x="4" y="4" width="96" height="262" rx="18" fill="url(#${p}bru)"/>
-      <rect x="5.5" y="5.5" width="93" height="259" rx="16.5" fill="none" stroke="#fff6d8" stroke-opacity=".7" stroke-width="1.4"/><rect x="8" y="8" width="88" height="254" rx="14" fill="none" stroke="#6b5220" stroke-opacity=".45"/>
-      ${lkScrew(p, 17, 17)}${lkScrew(p, 87, 17)}${lkScrew(p, 17, 253)}${lkScrew(p, 87, 253)}
-      <text x="52.6" y="21.8" text-anchor="middle" font-size="8.5" font-weight="900" letter-spacing="2.4" fill="#fff3cf" opacity=".7">ZEPHYR</text><text x="52" y="21" text-anchor="middle" font-size="8.5" font-weight="900" letter-spacing="2.4" fill="#6b5220">ZEPHYR</text>
-      <rect x="14" y="30" width="76" height="194" rx="10" fill="url(#${p}enam)" filter="url(#${p}in)"/>
-      <rect x="45" y="${f1(yv(15))}" width="3.5" height="${f1(yv(-5) - yv(15))}" rx="1.7" fill="#6fa6e0"/><rect x="45" y="${f1(yv(25))}" width="3.5" height="${f1(yv(15) - yv(25))}" rx="1.7" fill="#5cbf86"/><rect x="45" y="${f1(yv(30))}" width="3.5" height="${f1(yv(25) - yv(30))}" rx="1.7" fill="#f0975a"/>
-      ${tk}<text x="84" y="216" text-anchor="end" font-size="6.5" font-weight="800" letter-spacing=".8" fill="#9a8a5a">VÍZ</text>
-      <rect x="60" y="36" width="24" height="196" rx="12" fill="#000" opacity=".16" filter="url(#${p}sh)"/>
-      <rect x="57" y="32" width="24" height="200" rx="12" fill="url(#${p}tube)" stroke="#7b8f9f" stroke-width="1.1"/>
-      <rect x="64" y="${f1(top)}" width="10" height="${f1(232 - top)}" rx="5" fill="${col}"/><rect x="64" y="${f1(top)}" width="10" height="${f1(232 - top)}" rx="5" fill="url(#${p}cyl)"/>
-      <ellipse cx="69" cy="${f1(top + 1.5)}" rx="4.6" ry="2" fill="#fff" opacity=".5"/>
-      ${clamp(58)}${clamp(186)}
-      <circle cx="69" cy="238" r="21" fill="#c9d6df" stroke="#7b8f9f" stroke-width="1.3" filter="url(#${p}sh)"/><circle cx="69" cy="238" r="16.5" fill="${col}"/><circle cx="69" cy="238" r="16.5" fill="url(#${p}bulb)"/>
-      <ellipse class="lk-gl" cx="62.5" cy="231" rx="5.5" ry="3.6" fill="#fff" opacity=".75" transform="rotate(-30 62.5 231)"/><circle cx="76" cy="245" r="1.8" fill="#fff" opacity=".4"/>
-      <rect x="60.5" y="38" width="3" height="186" rx="1.5" fill="#fff" opacity=".8"/><rect x="76" y="40" width="1.6" height="180" rx=".8" fill="#fff" opacity=".35"/></svg>`;
-  }
   /* vízállás-műszer: krómkeretes ablak 4 csavarral; benne ég, acélkonzolra szerelt zománc vízmérce „E” jelöléssel (dm), rétegzett, hullámzó víz
      fényjátékkal és buborékokkal, a Balaton-átlag szaggatott aranyvonallal, arany jelzőtábla a mért értékkel, üvegtükröződés, gravírozott táblácska – 0 … 120 cm */
-  function lkStaff(v, avg) {
-    const p = "ls" + (++lkUid) + "-", lo = 0, hi = 120, y0 = 214, y1 = 34, yv = (x) => y0 - (Math.max(lo, Math.min(hi, x)) - lo) / (hi - lo) * (y0 - y1), cm = (y0 - y1) / (hi - lo);
-    let e = "";
-    for (let d = lo; d < hi; d += 10) {
-      const c = (d / 10) % 2 ? "#1f2a33" : "#c8281e", yb = yv(d);
-      e += `<rect x="70" y="${f1(yb - 5 * cm)}" width="4" height="${f1(5 * cm)}" fill="${c}"/>`;
-      [0, 2, 4].forEach((s) => { e += `<rect x="70" y="${f1(yb - (s + 1) * cm)}" width="15" height="${f1(cm)}" fill="${c}"/>`; });
-      e += `<text x="94" y="${f1(yb - 5.6 * cm)}" text-anchor="middle" font-size="10.5" font-weight="900" fill="${c}">${d / 10}</text>`;
-    }
-    const wy = v == null ? y0 : yv(v), wave = (y, a, ph) => `M${-40 + ph} ${f1(y)} q10 ${-a} 20 0` + " t20 0".repeat(13);
-    let bub = ""; [[84, 0], [60, 1.2], [110, 2.1], [128, .6], [42, 2.8]].forEach(([x, dl], n) => { bub += `<circle class="lk-bub" style="animation-delay:${dl}s" cx="${x}" cy="${f1(Math.min(226, wy + 60 + n * 6))}" r="${1.4 + (n % 3) * .6}" fill="none" stroke="#dff8ff" stroke-opacity=".8" stroke-width=".8"/>`; });
-    return `<svg class="lk-st" viewBox="0 0 170 262" aria-hidden="true" data-noi18n>${lkDefs(p)}
-      <linearGradient id="${p}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb8e0"/><stop offset=".55" stop-color="#cfe8f6"/><stop offset="1" stop-color="#f4e9cf"/></linearGradient>
-      <linearGradient id="${p}post" x1="0" x2="1"><stop offset="0" stop-color="#4a5560"/><stop offset=".45" stop-color="#d5dde3"/><stop offset="1" stop-color="#36414b"/></linearGradient>
-      <linearGradient id="${p}sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd0e6"/><stop offset=".18" stop-color="#2a93c0"/><stop offset=".6" stop-color="#0f5a8c"/><stop offset="1" stop-color="#05253f"/></linearGradient>
-      <linearGradient id="${p}ref" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".28"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-      <clipPath id="${p}win"><rect x="17" y="17" width="136" height="214" rx="12"/></clipPath>
-      <rect x="4" y="4" width="162" height="240" rx="20" fill="url(#${p}cr)" filter="url(#${p}sh)"/><rect x="6" y="6" width="158" height="236" rx="18" fill="none" stroke="#fff" stroke-opacity=".7"/>
-      <rect x="11" y="11" width="148" height="226" rx="15" fill="url(#${p}cr2)"/><rect x="15" y="15" width="140" height="218" rx="13" fill="#02070d"/>
-      ${lkScrew(p, 13, 13).replace(/r="4.2"/g, 'r="3.4"')}${lkScrew(p, 157, 13).replace(/r="4.2"/g, 'r="3.4"')}${lkScrew(p, 13, 235).replace(/r="4.2"/g, 'r="3.4"')}${lkScrew(p, 157, 235).replace(/r="4.2"/g, 'r="3.4"')}
-      <g clip-path="url(#${p}win)">
-        <rect x="17" y="17" width="136" height="214" fill="url(#${p}sky)"/><circle cx="128" cy="40" r="26" fill="#fff6d8" opacity=".55"/>
-        <rect x="104" y="17" width="10" height="214" fill="url(#${p}post)"/><rect x="99" y="${f1(yv(hi) - 2)}" width="20" height="7" rx="2" fill="url(#${p}post)"/><rect x="99" y="${f1(yv(40))}" width="20" height="7" rx="2" fill="url(#${p}post)"/>
-        <g filter="url(#${p}sh)"><rect x="64" y="${f1(yv(hi) - 6)}" width="40" height="${f1(y0 - yv(hi) + 26)}" rx="2.5" fill="#fbfbf8" stroke="#9aa3ab" stroke-width=".7"/>${e}
-        <rect x="64" y="${f1(yv(hi) - 6)}" width="40" height="${f1(y0 - yv(hi) + 26)}" rx="2.5" fill="url(#${p}cyl)" opacity=".3"/></g>
-        <g class="lk-bob">
-          <g class="lk-wv lk-wv3"><path d="${wave(wy - 1, 3, 0)} V262 H-40 Z" fill="#7fd6ea" opacity=".5"/></g>
-          <g class="lk-wv"><path d="${wave(wy, 4, 10)} V262 H-40 Z" fill="url(#${p}sea)" opacity=".9"/></g>
-          <path class="lk-ca" d="M40 ${f1(wy + 6)} L52 ${f1(wy + 6)} L34 240 L16 240 Z M88 ${f1(wy + 6)} L96 ${f1(wy + 6)} L84 240 L70 240 Z M126 ${f1(wy + 6)} L136 ${f1(wy + 6)} L130 240 L112 240 Z" fill="#bff0ff" opacity=".12"/>
-          ${bub}
-          <g class="lk-wv"><path d="${wave(wy, 4, 10)}" fill="none" stroke="#e8fbff" stroke-width="2"/></g><g class="lk-wv lk-wv2"><path d="${wave(wy + 7, 2.5, 0)}" fill="none" stroke="#fff" stroke-width=".9" opacity=".3"/></g>
-          <ellipse class="lk-rp" cx="84" cy="${f1(wy + 1)}" rx="30" ry="4" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.1"/><ellipse class="lk-rp lk-rp2" cx="84" cy="${f1(wy + 1.5)}" rx="30" ry="4" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1"/>
-        </g>
-        ${avg == null ? "" : `<line x1="17" x2="153" y1="${f1(yv(avg))}" y2="${f1(yv(avg))}" stroke="#ffd36b" stroke-width="2" stroke-dasharray="6 4"/>`}
-        ${v == null ? "" : `<g filter="url(#${p}sh)"><path d="M122 ${f1(wy)} l9 -9 h20 v18 h-20 z" fill="url(#${p}br)" stroke="#7a5b16" stroke-width=".8"/><text x="140.5" y="${f1(wy + 3.8)}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#3a2a06">${Math.round(v)}</text></g>`}
-        <rect x="17" y="17" width="136" height="214" fill="url(#${p}ref)"/><rect x="17" y="17" width="136" height="214" rx="12" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="3"/>
-      </g>
-      <rect x="45" y="244" width="80" height="14" rx="4" fill="url(#${p}br)" stroke="#6b5220" stroke-width=".7" filter="url(#${p}sh)"/>
-      <text x="85.5" y="254.4" text-anchor="middle" font-size="7" font-weight="900" letter-spacing="1.6" fill="#fff3cf" opacity=".7">VÍZMÉRCE · dm</text><text x="85" y="254" text-anchor="middle" font-size="7" font-weight="900" letter-spacing="1.6" fill="#5c4718">VÍZMÉRCE · dm</text></svg>`;
-  }
   /* ===== HŐMÉRŐ-MŰSZEREK (2026-12-10) – Balázs mintája alapján a ChatGPT-vel rajzolt alapképek (img/muszer/levego.webp: −20…+55 °C, vizho.webp: 0…35 °C;
      átlátszó háttér, mutató és szám nélkül). Élőben kerül rá: a mutató, a mért érték a kék kijelzőtáblán; a számlap Balatonja hullámzik
      (a kép saját vize mozgó torzítással, a nád és a part kimaszkolva: *-viz.png). A skála szögei és sugarai a képeken lemérve (érték, fok, sugár). */

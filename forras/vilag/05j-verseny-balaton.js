@@ -182,7 +182,6 @@
         q.setAttribute("color", new THREE.BufferAttribute(a, 3)); if (q.attributes.uv) q.deleteAttribute("uv"); geo.dispose && geo !== q && geo.dispose(); return [q, new THREE.Matrix4()]; });
     const geo = mergeGeoms(list); W.disposables.push(geo); const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; G.add(m); return m;
   }
-  const BM4 = (x, y, z, ry, s) => { const m = new THREE.Matrix4().makeRotationY(ry || 0); if (s) m.premultiply(new THREE.Matrix4().makeScale(s, s, s)); m.setPosition(x, y, z); return m; };
   /* egy darab a világban: helyi (x,y,z,ry) a nevezetesség terében → a táj-csoport tere (összehúzás + görbület) */
   function balPut(L, cx, cz, wx, wz, gy, sc) { const P = balPlace(cx, cz, wx, wz, gy), ks = P.k * (sc || 1), T0 = new THREE.Matrix4().makeTranslation(P.x, P.y, P.z).multiply(new THREE.Matrix4().makeScale(ks, ks, ks));
     return (geo, col, lx, ly, lz, ry, rot) => { const m = new THREE.Matrix4().makeRotationY(rot || 0); m.multiply(new THREE.Matrix4().makeTranslation(lx || 0, ly || 0, lz || 0)); m.multiply(new THREE.Matrix4().makeRotationY(ry || 0)); m.premultiply(T0); m.userData_d = P.d; L.push([geo, col, m]); }; }

@@ -2116,7 +2116,6 @@ class Face {
     const dn = [V(-W, cy - H * .004, 0), V(-W * .5, -H * .045 + cy * .35 - od * .85, 0), V(0, -H * .06 - od - Math.max(0, E.sm) * H * .02, 0), V(W * .5, -H * .045 + cy * .35 - od * .85, 0), V(W, cy - H * .004, 0)];
     // ajak-körvonalak (Cupido-ív felül, telt alsó ajak)
     const my = this.mouthY, Zm = (x, y) => this.Z(x, y);
-    const seamU = up.map(p => ({ x: p.x, y: my + p.y - (Math.abs(p.x) < W * .9 ? ou * .0 : 0) }));
     const topU = [{ x: -W, y: my + cy }, { x: -W * .6, y: my + upY * 1.9 + cy * .55 + ou }, { x: -W * .2, y: my + upY * 2.6 + ou }, { x: 0, y: my + upY * 2.1 + ou }, { x: W * .2, y: my + upY * 2.6 + ou }, { x: W * .6, y: my + upY * 1.9 + cy * .55 + ou }, { x: W, y: my + cy }];
     const seamLine = [{ x: -W, y: my + cy }, { x: -W * .5, y: my + cy * .55 + ou * .5 }, { x: 0, y: my + ou * .6 }, { x: W * .5, y: my + cy * .55 + ou * .5 }, { x: W, y: my + cy }];
     const lowTop = [{ x: W, y: my + cy - H * .004 }, { x: W * .5, y: my + cy * .5 - od * .8 }, { x: 0, y: my - od }, { x: -W * .5, y: my + cy * .5 - od * .8 }, { x: -W, y: my + cy - H * .004 }];

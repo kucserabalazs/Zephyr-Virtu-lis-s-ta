@@ -10,7 +10,6 @@
   /* görbe-segédek: Catmull–Rom 3D-ben, ívhossz */
   function knCurve(P, n) { const o = []; for (let i = 0; i < P.length - 1; i++) { const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || P[i + 1];
       for (let k = 0; k < (n || 10); k++) { const t = k / (n || 10), t2 = t * t, t3 = t2 * t; o.push([0, 1, 2].map((j) => .5 * ((2 * p1[j]) + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3))); } } o.push(P[P.length - 1].slice()); return o; }
-  const knMap = (P, f) => P.map((p) => f(p));
   /* ---- a csomók ---- */
   /* 1. kötélvég nyolcas: álló szár balról; hurok fölötte; a vég az álló szár mögött körbe, majd át a hurkon (4 keresztezés, váltakozva) */
   KNOT.nyolc = { r: .42, ropes: [{ col: "#e7dcc0", split: 6, P: [[-10.5, 0, 0], [-8, 0, 0], [-6.5, 0, .8], [-4.5, 0, 0], [-3, 0, -.8], [-1.5, 0, .8], [.5, .2, 0], [2.5, 1.6, 0], [2.6, 4, 0], [1, 5.5, 0], [-1.2, 5.2, 0], [-2.4, 3.6, -.6], [-3, 1.5, 0], [-3.2, 0, .9], [-3.4, -1.6, .2], [-4.6, -3, 0], [-6.6, -2.6, -.4], [-6.8, 0, -.9], [-6.4, 2, -.2], [-5, 3.2, .3], [-2.6, 2.7, .9], [-.6, 2.4, .3], [-.9, 1.0, -.3], [-1.0, 0, -.9], [-1.0, -1.4, -.5], [-.4, -3.6, -.2], [.3, -5.6, 0]] }] };
