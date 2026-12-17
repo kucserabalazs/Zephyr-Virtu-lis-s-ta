@@ -623,3 +623,5 @@ hu: odaégett a lábos => t:piritofust
 hu: elrepedt az ablak => hiba
 hu: fa dőlt az autóra => hiba
 hu: kiabál valaki segítségért a vízen => segitseg
+en: Can I fish from the jetty? => t:horgaszat
+de: Darf man vom Steg angeln? => t:horgaszat
