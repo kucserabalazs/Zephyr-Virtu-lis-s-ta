@@ -1947,6 +1947,21 @@ html.zfb-lock, html.zfb-lock body { overflow: hidden; }
 .zfb-pay-r b { color: #0B2F5E; text-align: right; word-break: break-word; user-select: all; }
 .zfb-pay-szep { margin: 10px 0 0; font-size: 14px; line-height: 1.45; color: #3b4a5a; }
 @media (max-width: 700px) { .zfb-pay { padding: 16px 12px; } .zfb-pay-r { font-size: 16px; flex-direction: column; gap: 2px; } .zfb-pay-r b { text-align: left; } .zfb-pay-online .zfb-btn { min-width: 0; width: 100%; } }
+/* 2026-12-17 (Balázs): SZÉP-kártyás fizetés gombbal (OTP) */
+.zfb-szep-lead { margin: 0 0 8px; font: 650 15px/1.4 Manrope, sans-serif; color: #17365f; }
+.zfb-szep-d { display: grid; padding: 4px 14px; border-radius: 12px; background: #fff; border: 1px solid #E1E8F0; }
+.zfb-szep-r { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px dashed #E1E8F0; font-size: 15px; }
+.zfb-szep-r:last-child { border-bottom: 0; }
+.zfb-szep-r span { color: #5B6B7C; }
+.zfb-szep-r b { color: #0B2F5E; font-size: 18px; text-align: right; user-select: all; }
+.zfb-szep-r button { all: unset; box-sizing: border-box; cursor: pointer; min-width: 98px; min-height: 40px; display: grid; place-items: center; padding: 0 12px; border-radius: 10px; border: 1.5px solid #0B2F5E; color: #0B2F5E; font: 750 14px/1 Manrope, sans-serif; }
+.zfb-szep-r button.ok { background: #E8F7EF; border-color: #2E9E5B; color: #155c36; }
+.zfb-szep-r button:focus-visible { outline: 3px solid #D4A13A; outline-offset: 2px; }
+.zfb-szep-b { margin-top: 14px; padding-top: 4px; }
+.zfb-szep-b .zfb-btn { display: flex; align-items: center; justify-content: center; width: 100%; text-decoration: none; }
+.zfb-szep-b ol { margin: 10px 0 10px; padding: 0 0 0 22px; font: 500 15px/1.5 Manrope, sans-serif; color: #33414d; }
+.zfb-szep-b li { margin: 0 0 4px; }
+@media (max-width: 700px) { .zfb-szep-lead, .zfb-szep-b ol, .zfb-szep .zfb-pay-szep { font-size: 16px; } .zfb-szep-r { grid-template-columns: 1fr auto; gap: 2px 10px; font-size: 16px; } .zfb-szep-r span { grid-column: 1 / -1; } .zfb-szep-r b { text-align: left; font-size: 20px; } .zfb-szep-r button { min-height: 44px; font-size: 16px; } }
 .zfb-my { margin: 16px 0 0; padding: 16px; border-radius: 16px; background: #F7F9FC; border: 2px solid var(--line); text-align: center; }
 .zfb-my .zfb-btn { display: inline-flex; align-items: center; justify-content: center; margin-top: 0; text-decoration: none; }
 .zfb-my small { display: block; margin-top: 10px; font: 500 14px/1.45 Manrope, sans-serif; color: #33414d; }
@@ -5438,7 +5453,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
 })();
 
 </script>
-<script src="../foglalas/zephyr-foglalo.js?v=e35678fd3a"></script>
+<script src="../foglalas/zephyr-foglalo.js?v=bc6372a6d1"></script>
 <script>
 /* Zephyr – vitorlásverseny a kezdőoldalon (a virtuális séta regatta-animációja, hang nélkül) */
 function zephyrRegatta(CID, MODE) {   /* egy program, három vászon: kezdőoldal ("home"), programajánló fejléce ("evp"), nagyító ("lb") – 2026-12-10: a 3 példány összevonva */

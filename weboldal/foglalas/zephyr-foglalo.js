@@ -910,12 +910,30 @@
   }
   /* 2026-12-15 (Balázs): azonnali foglalás (jóváhagyás nélkül) – a szerver config-ja mondja meg; régi szervernél / bemutatóban az alapérték az azonnali */
   function INST() { return cfg.instant !== false; }
+  /* 2026-12-17 (Balázs): SZÉP-kártyás fizetés gombbal – OTP: egyenesen a saját elfogadóhelyi oldalunk nyílik meg (ott „Előlegfizetés” gomb);
+     MBH és K&H: a bankoktól kért webes fizetés elkészültéig a helyszínen */
+  const SZEP_OTP_URL = "https://magan.szepkartya.otpportalok.hu/elfogadohelyek/adatlap/350122/Zephyr%20Apartman%201.%20%202.%20/";
+  function szepBox(r, dep) {
+    const list = cfg.szep || []; if (!list.length) return "";
+    const ref = (r && ((r.transfer && r.transfer.ref) || r.ref)) || "";
+    const row = (k, v, raw) => v ? `<div class="zfb-szep-r"><span>${k}</span><b data-noi18n>${esc(v)}</b><button type="button" data-copy="${esc(raw || v)}">Másolás</button></div>` : "";
+    const otp = list.includes("OTP"), rest = list.filter((x) => x !== "OTP");
+    return `<p class="zfb-pay-or"><span>vagy SZÉP-kártyával</span></p>
+      <div class="zfb-szep">
+        ${otp ? `<p class="zfb-szep-lead">Ezt a két adatot kell majd beírnia:</p>
+        <div class="zfb-szep-d">${row("Összeg (előleg)", money(dep), String(Math.round(dep)))}${row("Foglalási szám (megjegyzésbe)", ref)}</div>` : ""}
+        ${otp ? `<div class="zfb-szep-b"><a class="zfb-btn ghost" href="${SZEP_OTP_URL}" target="_blank" rel="noopener">Fizetés OTP SZÉP-kártyával ›</a>
+          <ol><li>Megnyílik az oldalunk az OTP-nél. Ott nyomja meg az <b>Előlegfizetés</b> gombot, és lépjen be.</li><li>Írja be az összeget és a kártyája hátulján lévő 3 számjegyű kódot.</li><li>A végén nyomja meg a <b>Visszaigazolás küldése</b> gombot, így mi is értesülünk a fizetésről.</li></ol></div>` : ""}
+        ${rest.length ? `<p class="zfb-pay-szep"><b data-noi18n>${esc(rest.join(", "))}</b> SZÉP-kártyával érkezéskor, a helyszínen fizethet.</p>` : ""}
+        ${otp ? `<p class="zfb-pay-szep">Az OTP SZÉP-kártyás befizetést kézzel ellenőrizzük, utána küldjük a visszaigazoló levelet.</p>` : ""}
+      </div>`;
+  }
   /* fizetés rögtön a foglalás után: online (Barion: bankkártya, Apple Pay, Google Pay) + átutalás + SZÉP-kártya */
   function payBox(r, q) {
     const tr = (r && r.transfer) || {}, dep = q ? q.dep : (r && r.deposit) || 0, tot = q ? q.total : (r && r.total) || 0;
     const online = cfg.demo ? true : !!(r && r.pay);
     const row = (k, v, cp) => v ? `<div class="zfb-pay-r"><span>${k}</span><b${cp ? ' data-noi18n' : ""}>${esc(v)}</b></div>` : "";
-    const szep = (cfg.szep || []).length ? `<p class="zfb-pay-szep">SZÉP-kártya (${esc(cfg.szep.join(", "))}): az előleget a kártyakibocsátó online felületén is elutalhatja nekünk, vagy érkezéskor a helyszínen fizethet vele.</p>` : "";
+    const szep = szepBox(r, dep);
     return `<div class="zfb-pay">
       <h3>Fizetés most</h3>
       ${online ? `<div class="zfb-pay-online">${cfg.demo ? `<button type="button" class="zfb-btn" disabled>Fizetés online ›</button>` : `<a class="zfb-btn" href="${esc(r.pay)}" target="_blank" rel="noopener">Fizetés online ›</a>`}
@@ -982,6 +1000,16 @@
     st.apt = st.apts[0] || null;
   }
   async function onClick(e) {
+    const cp = e.target.closest("[data-copy]");
+    if (cp) {
+      const v = cp.dataset.copy; let ok = false;
+      try { await navigator.clipboard.writeText(v); ok = true; } catch (x) {
+        const ta = document.createElement("textarea"); ta.value = v; ta.readOnly = true; ta.style.cssText = "position:fixed;top:0;left:0;opacity:0"; cp.after(ta); ta.select(); ta.setSelectionRange(0, v.length);
+        try { ok = document.execCommand("copy"); } catch (y) {} ta.remove();
+      }
+      if (ok) { cp.textContent = "Másolva ✓"; cp.classList.add("ok"); setTimeout(() => { cp.textContent = "Másolás"; cp.classList.remove("ok"); }, 2200); }
+      return;
+    }
     if (e.target.closest("[data-closeback]")) { close(); return; }
     const b = e.target.closest("button, [data-apt]"); if (!b || b.disabled) return;
     if (b.dataset.apt) return toggleApt(b.dataset.apt);
