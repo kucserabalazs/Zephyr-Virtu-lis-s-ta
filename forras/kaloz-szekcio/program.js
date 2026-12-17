@@ -50,7 +50,7 @@
 
     ["part", "Milyen messze van a strand?", "Jobbra indulva egy csendes kis strand, balra egy játszóteres, éttermes strand vár, mindkettő néhány lépésre. A Zamárdi nagystrand balra kerékpárral úgy öt perc.", "strand", []],
     ["part", "Mi az a privát napozóstég?", "Egy nagy napozóstég a vízben, amelyet csak a Zephyr vendégei használhatnak, ingyen. Sekély vízben, besétálva érhető el, és napernyő is van rajta. Kérem, lépjen óvatosan, mert csúszós lehet!", "steg", [SETA]],
-    ["part", "Használhatunk kerékpárt és SUP-ot?", "Igen, a kerékpárok és a SUP-ok az udvar hátsó részében várják, és ingyen használhatja őket. Használat után, kérem, tegye vissza a helyükre. Evezzen bátran, a nádas csak integet!", "bicikli", []],
+    ["part", "Használhatunk kerékpárt és SUP-ot?", "Igen, a kerékpárok és a SUP-ok az udvar hátsó részében várják, és ingyen használhatja őket. Használat után, kérem, tegye vissza a helyükre. Amíg a hajóm horgonyon pihen, én is tekerek vagy evezek egyet!", "bicikli", []],
     ["part", "Lehet grillezni, bográcsozni?", "Igen, a hátsó udvarban kerti grillező és konyha várja, grilleszközökkel együtt, ingyen. Bográcsot és faszenet kérésre adunk, a faszenet kérjük, utólag pótolja. A kíváncsi sirályokért nem vállalok felelősséget!", "grill", []],
     ["part", "Van mentőmellény?", "Igen, a mentőmellények ki vannak készítve, bármelyik vendégünk ingyen elviheti. Kapitányi szabály: előbb a mellény, aztán a csobbanás!", "melleny", [BIZT]],
     ["part", "Mit tegyek viharjelzéskor?", "Ha villogni kezd a viharjelző, kérem, induljon azonnal a part felé. Másodfokú jelzésnél fürdeni és vízre szállni is tilos. Ilyenkor a legbátrabb kalóz is a parton fütyörészik!", "vihar", [BIZT]],
