@@ -124,7 +124,7 @@
     if (elo) { const sor = ++eloN; mond("…", []); ZephyrElo.felel(elo, v, ny).then((x) => { if (sor === eloN) mond(x.t, x.act); }, () => { if (sor === eloN) mond(ui.telv, [TEL]); }); return; } eloN++;
     if (r.id === "olto") return mond(ui.olto, [[(NY(ny).tel || {})["105"] || "105 – tűzoltóság", "tel:105"], [(NY(ny).tel || {})["112"] || "112 – segélyhívó", "tel:112"]], { sos: true });
     if (r.tipus === "valasz") { if (r.id in IDX) answer(IDX[r.id], v, r.meg, ny); else mond(ui.telv, [TEL]); return; }
-    if (r.tipus === "tudas") { const GB = { INV, SETA, BIZT, LAT, TEL, APT }; return mond(r.szoveg, r.gomb.map((g) => typeof g === "string" ? GB[g] : g[1][0] === "@" ? TERK(g[0], g[1].slice(1)) : g)); }
+    if (r.tipus === "tudas") { const GB = { INV, SETA, BIZT, LAT, TEL, APT, B, JAT, PROG }; return mond(r.szoveg, r.gomb.map((g) => typeof g === "string" ? GB[g] : g[1][0] === "@" ? TERK(g[0], g[1].slice(1)) : g)); }
     if (r.tipus === "segitseg") return mond(r.szoveg, r.tel, { sos: true });
     if (r.tipus === "kerdes") {
       if (r.lehet) return mond(r.bizonytalan ? ui.biztos : ui.melyik, r.lehet.filter((k) => k in IDX).map(gomb).concat(r.bizonytalan || r.lehet.includes("telefon") ? [TEL] : []));
