@@ -4924,8 +4924,10 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     terasz: { t: "Terasz", sub: "Szabadban", c: "#00796b", ic: "ashtray", items: ["terraceset", "ashtray", "standash", "rack"] },
     info: { t: "Elérhetőség", sub: "Wi-Fi, cím és kapcsolat", c: "#14202a", ic: null }
   };
-  const BIG_APT = { korvett: 1, kaloz: 1, schooner: 1, kadett: 1 };
-  const NO_WASHER = { dingi: 1 };
+  const BIG_APT = { korvett: 1, fregatt: 1, schooner: 1, kadett: 1 };   /* külön hálószobás apartmanok – 2026-12-17: a Kalóz és a Fregatt fel volt cserélve */
+  const APT_EXTRA = { kaloz: ["terasz"] };   /* stúdió, de saját terasszal */
+  const aptPageItems = (gid, p) => gid === "kaloz" && p === "nappali" ? ["charger"].concat(BPAGES[p].items) : BPAGES[p].items;   /* a telefontöltő itt a szobában van */
+  const NO_WASHER = { dingi: 1, kaloz: 1 };
   let bkEl = null, bkState = null;
   function itemCanvas(id, px) {
     const c = document.createElement("canvas"), d = Math.min(2, window.devicePixelRatio || 1);
@@ -4972,8 +4974,8 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
   ];
   const INV_ASK = [{ n: "Babaágy" }, { n: "Gyermekágynemű" }, { n: "Kézi mixer" }, { n: "Vasaló és kinyitható vasalódeszka" }];
   function invItems(gid) {
-    const pages = BIG_APT[gid] ? ["konyha", "eszkoz", "furdo", "halo", "nappali", "terasz"] : ["konyha", "eszkoz", "nappali", "furdo"];
-    const out = []; pages.forEach((p) => BPAGES[p].items.forEach((id) => { if (!IT[id] || (NO_WASHER[gid] && (id === "washer" || id === "pods"))) return; if (out.some((q) => q.id === id && q.p === p)) return; out.push({ id, p }); }));
+    const pages = BIG_APT[gid] ? ["konyha", "eszkoz", "furdo", "halo", "nappali", "terasz"] : ["konyha", "eszkoz", "nappali", "furdo"].concat(APT_EXTRA[gid] || []);
+    const out = []; pages.forEach((p) => aptPageItems(gid, p).forEach((id) => { if (!IT[id] || (NO_WASHER[gid] && (id === "washer" || id === "pods"))) return; if (out.some((q) => q.id === id && q.p === p)) return; out.push({ id, p }); }));
     return { pages, items: out };
   }
   function invRoomScene(gid, p) {
@@ -5119,7 +5121,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     if (bkState.pages[bkState.i] === "info") pg.appendChild(infoPage());
     else {
       const grid = document.createElement("div"); grid.className = "bk-grid";
-      p.items.filter((id) => !(NO_WASHER[bkState.gid] && (id === "washer" || id === "pods"))).forEach((id) => {
+      aptPageItems(bkState.gid, bkState.pages[bkState.i]).filter((id) => !(NO_WASHER[bkState.gid] && (id === "washer" || id === "pods"))).forEach((id) => {
         const it = IT[id]; if (!it) return;
         const b = document.createElement("button"); b.type = "button"; b.className = "bk-item"; b.title = it.n + " – kattints a bemutatóhoz";
         const port = document.createElement("span"); port.className = "bk-port"; port.innerHTML = "<i></i><i></i><i></i><i></i>"; port.appendChild(itemCanvas(id, window.innerWidth <= 700 ? 62 : 72)); b.appendChild(port);
