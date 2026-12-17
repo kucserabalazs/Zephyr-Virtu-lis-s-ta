@@ -1816,3 +1816,48 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 - 2) Fizetés / SZÉP-gombok („Számláz.hu szolgáltatás kérés” beszélgetés): `szep-gombok` ág, 5d087ec (17:03) – mentve. Próba-összefésülés az 1)-gyel: ütközés nélkül összeáll.
 - 3) 3D kalózfigura („Kalóz-kapitány segéd: Blender telepítés”): a Mac-en, `kaloz-mesterlap/ujalap/` Ver 1.4 – még nincs kész, a weboldalba még nem kerül be.
 - Összefésülés menete: szep-gombok → vendegkezeles; utána `beepit.py`, minden kapitány-próba, `probafoglalas.py`, fizetőfelület 24 nyelven, új közös előnézet. Figyelem: a 2) előnézete külön lapon van (5DvK6xqrVAsv6y7bnk3jvH), a közös: WehAkHNWGr8toMUp1vQyPJ (512 fájlos korlát!).
+
+## 2026-12-17 18:10 – FIZETÉS ABLAK („Számláz.hu szolgáltatás kérés”): ÁTADÁS AZ ÖSSZEFÉSÜLÉSHEZ
+- **Ág: `szep-gombok`, utolsó mentés `57542c4` (2026-12-17 18:07:53).** A fenti 17:45-ös bejegyzésben szereplő 5d087ec már RÉGI, azóta 3 mentés van. Ez az ablak megállt, Balázs szavára vár. Az összefésülést a kapitány ablaka végzi.
+- Alapja a `vendegkezeles` 32e893f állapota. Próba-összefésülés f489642-vel (csak számolva, semmi nem lett átírva): ütközés nélkül összeáll.
+- **ÉLESRE SEMMI NEM KERÜLT FEL.** Az ELIN-en 18:00-kor is pontosan a `b4f490b` állapot volt (28 fájl ellenőrizve).
+
+### Elkészült
+- Foglalás utáni **fizetőfelület** új, tengerész megjelenéssel: Bankkártya (Barion; Apple Pay, Google Pay), Átutalás (másolható adatokkal), SZÉP-kártya. Az OTP SZÉP gomb a Zephyr saját OTP-oldalára visz; MBH és K&H: „érkezéskor, a helyszínen”.
+- A SZÉP-kártyás rész és a „SZÉP-kártya” felirat csak magyar nyelvnél látszik (Balázs döntése: idegen nyelvre NEM kell fordítani). A többi új szöveg 23 nyelven kész.
+- **Visszaigazoló oldal** többi része: pecsét, három képes lépés, hajónapló („Foglalásom megnyitása”), matrózláda („Mi van az apartmanban?”), foglalásjegy fotóval és árösszesítővel, hajóharang az elérhetőséggel.
+- A fizetőfelületre és a visszaigazoló oldalra Balázs „mehet”-et mondott (17:57), de a feltöltés az összefésülés miatt elmaradt.
+- **Időjárás: a hőmérő és a szélmérő óra egyforma méretű** minden képernyőn (18:02-es kérése). Előnézetben kint van, erre MÉG NINCS „mehet”.
+- Ellenőrizve: a fizetőrész és a visszaigazoló oldal 24 nyelv × 4 képernyőméret, 0 hiba; órák 14 képernyőszélességen, azonos méret.
+
+### Félkész / nincs kipróbálva
+- Valódi fizetés nem volt: az OTP bejelentkezés utáni része és a Barion nincs kipróbálva. A Bankkártya mód élesben csak akkor jelenik meg, ha a Barion-kulcs be van állítva az adminban.
+- `forras/tools/tesztek/probafoglalas.py`: a kész oldal ellenőrzését az új felépítéshez igazítottam, de ezután NEM futtattam le.
+- Franciául a dátum sorrendje „2027 juillet 19” (régi hiba, nem javítottam).
+- A Mac-en az `ELIN_fizetes_2026-12-17` mappa feltöltő csomagja (FELTOLTENI) ELAVULT, a `csomag3.zip` pedig csak a kapitány NÉLKÜLI változat (ág: `elin-fizetes-2026-12-17`, 24bc250). Összefésülés után egyiket se töltsd fel; új csomag kell.
+
+### Módosított fájlok (a 32e893f óta)
+- `weboldal/foglalas/zephyr-foglalo.js` – `payBox()`, `viewDone()`, másolás gombok, nyelvváltáskor újrarajzolás
+- `weboldal/uj/index.html` – két stílusrész („FIZETŐFELÜLET” és „VISSZAIGAZOLÓ OLDAL … DN-VEGE”), a két óra mérete (`.wz-g`, `.lk-wd`)
+- `weboldal/virtualis-seta/index.html` – ugyanaz a két stílusrész, `verzio.json`
+- `weboldal/nyelv/*.json` – mind a 24 nyelv, 25 új szöveg
+- `weboldal/uj/img/fizetes/` – 13 új kép
+- `forras/tools/tesztek/probafoglalas.py`, `forras/fizetes/` (próbák, eredeti képek, leírás: OLVASSEL.md)
+- A `weboldal/virtualis-seta/api/` NEM változott.
+- A kapitány ágával közös fájlok: `uj/index.html`, `virtualis-seta/index.html`, `nyelv/*.json`.
+
+### Balázs hátralévő döntései
+1. „Mehet” az egyforma méretű órákra.
+2. Van-e Barion-regisztrációja? (A titkos kulcsot ő írja be az adminba, beszélgetésbe soha.)
+3. Törölhető-e a foglalás első oldaláról a „Minden kérést a szállásadó hagy jóvá” felirat? (Azonnali foglalásnál már nem igaz.) Igen nélkül ne nyúlj hozzá.
+4. K&H SZÉP elfogadói azonosító: a rendszerben 84059114, a K&H-nak szánt levéltervezetben 240004818 – a szerződésén meg kell néznie, melyik a jó.
+5. K&H és MBH online SZÉP-fizetés: a bankok válaszára vár.
+
+### Összefésülés után kipróbálni
+1. `python3 forras/tools/foglalo_verzio.py` (verziójelek a két oldalban és a `verzio.json`-ban), utána `probafoglalas.py`.
+2. `forras/fizetes/teszt.py` (24 nyelv × 4 méret) és `ora-teszt.py 8123`.
+3. Próbafoglalás végig, gépen és telefonon: fizetési módok váltása, Másolás gombok, OTP gomb, „Mi van az apartmanban?”, Bezárás; egy és több apartmannal is.
+4. Nyelvváltás a kész oldalon: idegen nyelven SZÉP-kártya sehol; arab és urdu összegek iránya.
+5. A kapitány ne takarja el a fizetés és a „Foglalásom” gombjait telefonon.
+6. Időjárás-műszerek: keretek, mutatók, két egyforma óra. A közös előnézetbe az `uj/img/muszer/` és az `uj/img/fizetes/` képei is kellenek (az én előnézetemből a műszerképek kimaradtak, ettől látszott szétesve; az élő oldal ép volt).
+7. Feltöltés előtt az élő fájlok újbóli összevetése a `b4f490b`-vel, és visszaállító csomag készítése.
