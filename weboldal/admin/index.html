@@ -1182,6 +1182,11 @@ button.uzus { cursor: pointer; } .uzus > span { flex: 1; min-width: 0; } .uzus b
         case "fizetes_beallitas": { const p = b.pay || {}; Object.keys(DP.pay).forEach((k) => { if (k in p) DP.pay[k] = p[k]; }); ["barion_test", "barion_prod"].forEach((k) => { if (p[k]) DP.keys[k] = true; }); if (p.szamla_key) DP.keys.szamla = true; return Object.assign({ ok: true, message: "Online fizetés beállítása elmentve (bemutató)." }, demoPay()); }
         case "szamla_kiallit": case "szamla_elvet": { const x = DP.payments.find((y) => y.pid === b.pid); if (x && x.invoice) { if (r === "szamla_elvet") x.invoice.state = "manual"; else { x.invoice.state = "issued"; x.invoice.number = "E-ZEPH-2026-1"; } } return Object.assign({ ok: true, message: r === "szamla_elvet" ? "Piszkozat elvetve (bemutató)." : "Kiállítva: E-ZEPH-2026-1 (bemutató)" }, demoPay()); }
         /* üdvözlőlapok – bemutató: memóriában, levél nem megy ki */
+        case "kerdes_lista": case "kerdes_torol": {   /* bemutató mód: mintakérdések */
+          if (!D.kerd) D.kerd = [["m1", "Van a közelben lovarda?", 3], ["m2", "Lehet nálatok esküvőt tartani?", 1], ["m3", "Hol lehet motorcsónakot bérelni?", 1]].map(([id, q, n], i) => ({ id, q, n, lang: "hu", t: Math.floor(Date.now() / 1000) - i * 90000 }));
+          if (r === "kerdes_torol") D.kerd = b.all ? [] : D.kerd.filter((x) => x.id !== b.id);
+          return { ok: true, message: b && b.all ? "A lista kiürítve." : "Törölve.", kerdesek: D.kerd.slice() };
+        }
         case "lev_get": case "lev_run": case "lev_import": case "lev_contact": case "lev_cfg": case "lev_card_save": case "lev_card_del": case "lev_start": case "lev_pause": case "lev_retry": case "lev_test": case "lev_preview": case "lev_card_img": {
           if (!D.lev) D.lev = { contacts: [["Kovács János", "kovacs.janos@example.com"], ["Nagy Éva", "nagy.eva@example.com"], ["Szabó Péter", "szabo.peter@example.com"]].map(([name, email]) => ({ name, email, unsub: 0, src: "Számlázz.hu", added: 0 })),
             cards: [], cfg: { from_name: "Zephyr Apartmanház", from_email: "", reply_to: "", per_hour: 12, day_plan: "15,25,40", smtp_host: "", smtp_port: 465, smtp_user: "", smtp_pass: 0 }, seq: 0, img: {} };
@@ -1484,7 +1489,7 @@ button.uzus { cursor: pointer; } .uzus > span { flex: 1; min-width: 0; } .uzus b
      asztali gépen (bal oldali sáv) és telefonon (alsó sáv + „Továbbiak” lap).
      ========================================================================== */
   const NAV_G = [   /* [csoport, [[azonosító, név, ikon, rövid magyarázat], …]] */
-    ["Vendégek és foglalások", [["ma", "Ma", "home", "ki érkezik, ki távozik, mai teendők"], ["fog", "Foglalások", "clip", "kérések, jóváhagyás, vendégadatok"], ["nap", "Naptár", "cal", "melyik apartman mikor foglalt"], ["lev", "Üdvözlőlapok", "mail", "ünnepi levél a volt vendégeknek"], ["prog", "Programok", "star", "rendezvények, programlevél a vendégeknek"]]],
+    ["Vendégek és foglalások", [["ma", "Ma", "home", "ki érkezik, ki távozik, mai teendők"], ["fog", "Foglalások", "clip", "kérések, jóváhagyás, vendégadatok"], ["nap", "Naptár", "cal", "melyik apartman mikor foglalt"], ["lev", "Üdvözlőlapok", "mail", "ünnepi levél a volt vendégeknek"], ["kerd", "Vendégkérdések", "search", "amire a kapitány nem tudott válaszolni"], ["prog", "Programok", "star", "rendezvények, programlevél a vendégeknek"]]],
     ["A ház körül", [["tak", "Takarítási lista", "broom", "hol kell takarítani, vendégváltás"], ["hiba", "Hibajegyzék", "wrench", "javítanivalók, fotóval"], ["kesz", "Fogyóanyag", "basket", "mi hiányzik, bevásárlólista"], ["hull", "Hulladék", "bin", "mikor viszik a kukát"]]],
     ["Pénzügyek", [["fiz", "Online fizetések", "card", "beérkezett fizetések, számlák"], ["kolt", "Kötelező befizetések", "receipt", "villany, víz, IFA, biztosítás"], ["stat", "Bevételi kimutatás", "chart", "bevétel, jutalék, kihasználtság"]]],
     ["Beállítások és mentés", [["beall", "Beállítások", "gear", "árak, szezonok, apartmanok"], ["ment", "Mentések", "disk", "biztonsági mentés, letöltés"]]],
@@ -1575,6 +1580,7 @@ button.uzus { cursor: pointer; } .uzus > span { flex: 1; min-width: 0; } .uzus b
     if (v === "prog" && !A.events) await run(loadEvents);
     if (v === "fiz") await run(loadPay);
     if (v === "lev") await run(loadLev);
+    if (v === "kerd") await run(loadKerd);
     if (v === "kolt" && !A.kolt) await run(loadKolt);
     if (["stat", "tak", "hiba", "kesz", "ment"].includes(v) && !A.uz) await run(loadUz);
     render(); scrollTo(0, 0);
@@ -1594,7 +1600,7 @@ button.uzus { cursor: pointer; } .uzus > span { flex: 1; min-width: 0; } .uzus b
     const t = A.data.today; $("#topSub").textContent = wd(t) + ", " + huS(t); topScene();
     $("#fab").hidden = !["ma", "fog", "nap"].includes(A.view);
     const m = $("#main"); m.dataset.view = A.view;
-    ({ ma: viewToday, fog: viewList, nap: viewCal, hull: viewWaste, prog: viewProg, beall: viewSettings, fiz: viewPay, kolt: viewKolt, stat: viewStat, tak: viewTak, hiba: viewHiba, kesz: viewKesz, ment: viewMent, lev: viewLev }[A.view] || viewToday)(m);
+    ({ ma: viewToday, fog: viewList, nap: viewCal, hull: viewWaste, prog: viewProg, beall: viewSettings, fiz: viewPay, kolt: viewKolt, stat: viewStat, tak: viewTak, hiba: viewHiba, kesz: viewKesz, ment: viewMent, lev: viewLev, kerd: viewKerd }[A.view] || viewToday)(m);
     postView(); navShow(); navShade();
   }
 
@@ -2312,6 +2318,22 @@ button.uzus { cursor: pointer; } .uzus > span { flex: 1; min-width: 0; } .uzus b
      ÜDVÖZLŐLAPOK (2026-12-16, Balázs): ünnepi lap a volt vendégeknek – címlista, lapok, adagolt küldés
      ========================================================================== */
   const LEV_ST = { draft: ["Piszkozat", "#6b7a8a"], sending: ["Küldés folyamatban", "#2E9E5B"], paused: ["Megállítva", "#d98a1f"], done: ["Kész", "#0B2F5E"] };
+  /* ---- Vendégkérdések: amire a kezdőoldal kalózkapitánya nem tudott biztos választ adni (2026-12-17) ---- */
+  async function loadKerd() { A.kerd = (await api("kerdes_lista")).kerdesek; }
+  function viewKerd(m) {
+    if (!A.kerd && !A.kerdT) { A.kerdT = 1; run(async () => { await loadKerd(); if (A.view === "kerd") render(); }).finally(() => (A.kerdT = 0)); }
+    const L = A.kerd, n = (x) => new Date(x.t * 1000).toLocaleDateString("hu-HU", { dateStyle: "medium" });
+    m.innerHTML = `<h2 class="vt">Vendégkérdések</h2>
+      <p class="mut sm" style="margin:-4px 2px 12px">Ezekre a kérdésekre a kapitány nem tudott biztos választ adni a weboldalon. Név és elérhetőség nincs mellettük, és 90 nap után maguktól törlődnek.</p>` +
+      (!L ? `<div class="empty">Betöltés…</div>` : !L.length ? `<div class="empty">Nincs megválaszolatlan kérdés.</div>` :
+      `<div class="mt-acts" style="margin-bottom:10px"><button class="btn gold" data-ka="copy">${ico("list")}Lista másolása</button><button class="btn line" data-ka="all">Lista ürítése</button></div>
+      <div class="stack">${L.map((x) => `<div class="card" style="display:flex;gap:12px;align-items:center"><div style="flex:1;min-width:0;overflow-wrap:anywhere"><b>${esc(x.q)}</b><div class="mut sm">${x.n > 1 ? x.n + " alkalommal kérdezték, utoljára " : ""}${esc(n(x))}${x.lang !== "hu" ? " · nyelv: " + esc(x.lang) : ""}</div></div><button class="btn sm line" data-ka="del" data-id="${esc(x.id)}">Törlés</button></div>`).join("")}</div>`);
+    $$("[data-ka]", m).forEach((b) => (b.onclick = () => run(async () => {
+      if (b.dataset.ka === "copy") { await navigator.clipboard.writeText(L.map((x) => (x.n > 1 ? x.n + "× " : "") + x.q).join("\n")); toast("A lista a vágólapon van."); return; }
+      if (b.dataset.ka === "all" && !confirm("Biztosan törlöd az összes kérdést?")) return;
+      const j = await api("kerdes_torol", b.dataset.ka === "all" ? { all: 1 } : { id: b.dataset.id }); A.kerd = j.kerdesek; toast(j.message); if (A.view === "kerd") render();
+    })));
+  }
   async function loadLev() { A.lev = await api("lev_get"); levPoll(); }
   async function levSave(r, body) { const j = await api(r, body); A.lev = j; if (j.message) toast(j.message); if (A.view === "lev") render(); levPoll(); return j; }
   function levPoll() {   /* amíg van futó küldés és nyitva az admin, percenként egy levél innen is megy (a tárhely időzítője mellett) */

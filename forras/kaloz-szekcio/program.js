@@ -92,9 +92,11 @@
     QA.forEach((q, i) => { if (q[0] !== cat) return; const b = document.createElement("button"); b.type = "button"; b.dataset.i = i; b.textContent = q[1]; b.onclick = () => answer(i); qs.appendChild(b); }); mark();
   }
   CATS.forEach(([c, n]) => { const b = document.createElement("button"); b.type = "button"; b.dataset.c = c; b.setAttribute("role", "tab"); b.textContent = n; b.onclick = () => { cat = c; paint(); if (cats.scrollWidth > cats.clientWidth) cats.scrollTo({ left: b.offsetLeft - cats.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" }); }; cats.appendChild(b); });
+  /* amire nincs biztos válasz, az név nélkül a tulajdonoshoz kerül (admin: Vendégkérdések), így bővül a szótár */
+  function gyujt(q) { try { if (window.ZEPHYR_API) fetch(window.ZEPHYR_API + "?r=kerdes_uj", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q, lang: "hu" }), keepalive: true }).catch(() => {}); } catch (e) { /* a válaszadást nem zavarhatja */ } }
   $("zkAsk").addEventListener("submit", (e) => {
     e.preventDefault(); const inp = $("zkIn"), v = inp.value.trim(); if (!v) { inp.focus(); return; } inp.value = ""; if (innerWidth <= 700) inp.blur(); 
-    const r = AGY.elemez(v), mond = (t, act, o) => { endScene(); cur = -1; mark(); say(t, Object.assign({ you: v, act: act || [] }, o)); bubView(); }, gomb = (k) => [QA[IDX[k]][1], IDX[k]];
+    const r = AGY.elemez(v); if (r.tipus === "nincs" || r.bizonytalan) gyujt(v); const mond = (t, act, o) => { endScene(); cur = -1; mark(); say(t, Object.assign({ you: v, act: act || [] }, o)); bubView(); }, gomb = (k) => [QA[IDX[k]][1], IDX[k]];
     if (r.tipus === "ures") { inp.focus(); return; }
     if (r.id === "olto") return mond("Porral oltó és elsősegélycsomag minden apartmanban van, a konyhaszekrény tetején. Tűz esetén azonnal hívja a 105-öt vagy a 112-t!", [["105 – tűzoltóság", "tel:105"], ["112 – segélyhívó", "tel:112"]]);
     if (r.tipus === "valasz") { if (r.id in IDX) answer(IDX[r.id], v, r.meg); else mond(TELV, [TEL]); return; }

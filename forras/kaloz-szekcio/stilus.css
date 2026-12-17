@@ -63,3 +63,5 @@ html[lang]:not([lang="hu"]) #kapitany, html[lang]:not([lang="hu"]) .zk-rope { di
   .zk-qs { grid-template-columns: minmax(0, 1fr); min-height: 0; } .zk-qs button { min-height: 56px; font-size: 17.5px; }
 }
 @media (prefers-reduced-motion: reduce) { .zk-pb, .zk-head, .zk-lid, .zk-bub.pop p, .zk-bub.pop .zk-act { animation: none !important; } }
+
+.zk-apro { margin: 8px 4px 0; font-size: 13.5px; line-height: 1.45; color: #55626e; }

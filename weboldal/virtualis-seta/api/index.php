@@ -1550,6 +1550,8 @@ require_once __DIR__ . '/balaton.php';
 require_once __DIR__ . '/programok.php';
 /* Ünnepi üdvözlőlap-levelező a volt vendégeknek (címlista, lapok, adagolt küldés, leiratkozás) – 2026-12-16 */
 require_once __DIR__ . '/levelezo.php';
+/* „Kérdezze a kapitányt”: a megválaszolatlan vendégkérdések gyűjtése név nélkül (kerdes_…) – 2026-12-17 */
+if (is_file(__DIR__ . '/kerdesek.php')) { require_once __DIR__ . '/kerdesek.php'; }
 
 /* ================================================================ útvonalak */
 if (defined('ZB_TEST')) { return; }   /* tesztek: csak a függvények kellenek (api/teszt/ical-teszt.php) */
@@ -1558,6 +1560,7 @@ $method = isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'GET'
 $P = body();
 vk_route($r, $method, $P);   /* vendégkezelés végpontjai (ha nem az, továbbmegy) */
 lev_route($r, $method, $P);  /* üdvözlőlap-levelező (lev_…); más kérésnél legfeljebb 1 esedékes levél megy ki a válasz után */
+if (function_exists('kk_route')) { kk_route($r, $method, $P); }   /* vendégkérdések (kerdes_…) */
 
 switch ($r) {
 
