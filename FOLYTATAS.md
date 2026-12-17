@@ -1891,3 +1891,10 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
   3. Megjelenítő: three.js (GLTFLoader + AnimationMixer), átlátszó háttérrel, az oldal részeként (nem keretben); mozdulatváltás áttűnéssel (crossFade 0,3 s); a `Szek` mozdulat LoopOnce + clampWhenFinished.
   4. Összekötés a meglévő kapitány-szövegbuborékkal (vendegkezeles ág): válasz közben `Beszed` (vagy a Viz_* szájformák a szöveg szerint), útbaigazításnál `Iranytu`/`Mutatas`, ital-kérdésnél `Ivas`, köszönésnél `Integetes`, várakozáskor `Alap` + időnként `Ivas`/`Szek`.
   5. Telefonos teljesítmény próbája (iPhone), és a GLB feltöltése az ELIN-re az /uj/ alá – csak „mehet” után.
+
+## 2026-12-17 18:10 – BALÁZS DÖNTÉSEI A FIZETÉS ABLAK KÉRDÉSEIRE (a kódban MÉG NINCSENEK átvezetve)
+1. **Egyforma méretű hőmérő és szélmérő óra: JÓ, jóváhagyva.** A `szep-gombok` ágon (57542c4) már benne van, mehet az összefésüléssel.
+2. **Barion-regisztráció: VAN.** Teendő: a titkos kulcsot Balázs írja be az adminba (beszélgetésbe soha), utána próbafizetés. Amíg nincs beírva, élesben a Bankkártya mód nem jelenik meg.
+3. **„Minden kérést a szállásadó hagy jóvá” felirat: TÖRÖLHETŐ.** Hely: `weboldal/foglalas/zephyr-foglalo.js` 857. sor (a lista utolsó pontja) és a `weboldal/nyelv/*.json` azonos kulcsa. Ténylegesen törölni, nem elrejteni. Utána `foglalo_verzio.py`.
+4. **A helyes K&H SZÉP-azonosító: 240004818** (a régi 84059114 hibás). Cserélendő: `weboldal/admin/index.html` 1031. sor, `weboldal/virtualis-seta/api/index.php`, `forras/virtualis-seta-forras.html`, `dokumentacio/allapot.md`. Az éles adminban elmentett beállítást is meg kell nézni, mert a mentett érték felülírhatja az alapértéket.
+- A 3. és 4. pontot a fizetés ablak (`szep-gombok`) nem kezdte el: Balázs szavára vár, hogy összefésülés közben ne változzon az ág.
