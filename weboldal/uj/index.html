@@ -3150,6 +3150,13 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
 @media (max-width: 900px) { .zks-hely .zk-panel { height: min(700px, 88dvh); max-height: none; } }
 .zk-lap .zk-ask input { width: 100%; min-width: 0; } .zk-lap .zk-ask .btn { flex: none; }
 @media (max-width: 700px) { .zk-lap .zk-ask { flex-wrap: wrap; } .zk-lap .zk-ask input { flex: 1 1 100%; } .zk-lap .zk-ask .btn { flex: 1 1 100%; min-height: 48px; } }   /* telefonon a mező teljes szélességű, a gomb alatta */
+/* a pergamen görgetősávja piros és jól látható (2026-12-18, Balázs: „alig vettem észre, hogy lehet görgetni”) – saját sáv, mert a telefonok (iPhone) a gyári görgetősávot elrejtik */
+.zk-lap .zk-gorg { scrollbar-width: none; padding-right: 22px; } .zk-lap .zk-gorg::-webkit-scrollbar { display: none; }
+.zk-sav { position: absolute; z-index: 1; width: 12px; border-radius: 8px; background: rgba(122,59,18,.2); box-shadow: inset 0 0 0 1px rgba(122,59,18,.25); cursor: pointer; touch-action: none; }
+.zk-sav[hidden] { display: none; }
+.zk-sav i { position: absolute; left: 0; right: 0; border-radius: 8px; background: linear-gradient(90deg, #e0283f, #b00d26); box-shadow: 0 0 0 2px rgba(255,244,214,.95), 0 2px 6px rgba(80,10,10,.35); cursor: grab; }
+.zk-sav i:active { cursor: grabbing; }
+@media (max-width: 700px) { .zk-sav { width: 14px; } .zk-lap .zk-gorg { padding-right: 24px; } }
 </style><!--KALOZ:stilus:VEGE-->
 <!--KALOZ:szekcio:ELEJE-->
 <!-- ============ A KAPITÁNY – az oldalon járó kalóz, a bagoly mintájára (2026-12-17) – forrás: forras/kaloz-szekcio ============ -->
@@ -3165,6 +3172,7 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
         <div class="zk-cats" id="zkCats" role="tablist" aria-label="Témák"></div>
         <div class="zk-qs" id="zkQs"></div>
       </div>
+      <div class="zk-sav" id="zkSav" aria-hidden="true" hidden><i></i></div>
       <p class="zk-apro">Amire a kapitány nem tud válaszolni, azt név nélkül, 90 napig megőrizzük, hogy jobb válaszokat adhassunk. Vészhelyzet vagy súlyos hiba esetén a beírt mondatot azonnal elküldjük a szállásadónak, és 30 napig megőrizzük. Kérjük, személyes adatot ne írjon be.</p>
     </div>
     <button type="button" class="zk-rud zk-rud-fel" id="zkRud" aria-label="A tekercs kinyitása vagy feltekerése" aria-expanded="true"></button>
@@ -3185,6 +3193,8 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
   <button type="button" class="zk-hivo" id="zkHivo" aria-label="Kérdezze a kapitányt" title="Kérdezze a kapitányt" hidden><img src="img/kaloz/kaloz-fej.webp" alt=""></button>
 </aside>
 <!--KALOZ:szekcio:VEGE-->
+
+
 
 
 
@@ -8829,6 +8839,21 @@ ZephyrKapitany.gyakori({"cs":["a","i","je","jsou","jsem","jsme","jste","být","b
   function tekercs(nyit) { panel.classList.toggle("zk-tekert", !nyit); $("zkRud").setAttribute("aria-expanded", nyit ? "true" : "false"); }
   if ("ResizeObserver" in window) new ResizeObserver(() => panel.style.setProperty("--zh", panel.offsetHeight + "px")).observe(panel);
   $("zkRud").onclick = () => { const ny = panel.classList.contains("zk-tekert"); tekercs(ny); if (ny && innerWidth > 700) setTimeout(() => $("zkIn").focus({ preventScroll: true }), 700); };
+  /* saját, piros görgetősáv a pergamenen: mutatja, hogy a lap görgethető; húzni és kattintani is lehet */
+  (function () {
+    const g = $("zkGorg"), sav = $("zkSav"), fog = sav.querySelector("i"); let th = 0;
+    function friss() {
+      const ch = g.clientHeight, sh = g.scrollHeight; if (!ch || sh <= ch + 2) { sav.hidden = true; return; } sav.hidden = false;
+      sav.style.top = g.offsetTop + 4 + "px"; sav.style.height = ch - 8 + "px"; sav.style.left = g.offsetLeft + g.offsetWidth - 14 + "px";
+      const tr = ch - 8; th = Math.max(38, tr * ch / sh); fog.style.height = th + "px"; fog.style.top = (tr - th) * g.scrollTop / (sh - ch) + "px";
+    }
+    g.addEventListener("scroll", friss, { passive: true }); addEventListener("resize", friss);
+    if ("ResizeObserver" in window) { const ro = new ResizeObserver(friss); ro.observe(g); ro.observe(panel); }
+    new MutationObserver(friss).observe(g, { childList: true, subtree: true, characterData: true });
+    const ide = (y) => { const r = sav.getBoundingClientRect(), tr = r.height - th; g.scrollTop = Math.max(0, Math.min(1, (y - r.top - th / 2) / tr)) * (g.scrollHeight - g.clientHeight); };
+    sav.addEventListener("pointerdown", (e) => { e.preventDefault(); sav.setPointerCapture(e.pointerId); ide(e.clientY); const mv = (ev) => ide(ev.clientY), up = () => { sav.removeEventListener("pointermove", mv); sav.removeEventListener("pointerup", up); }; sav.addEventListener("pointermove", mv); sav.addEventListener("pointerup", up); });
+    setTimeout(friss, 300);
+  })();
   function panelHaza() { if (!hely) return; hely.appendChild(panel); tekercs(otthon && (F.ul || !jelenet || pir.hidden)); panel.hidden = false; panel.style.bottom = panel.style.maxHeight = ""; K.classList.remove("zk-nyitva", "zk-bill"); }
   const nyitva = () => !panel.hidden && panel.parentNode === K;
   function nyit(fokusz) { tipZar(); if (nyitva()) return; if (hely && sarokLatszik()) { if (fokusz && innerWidth > 700) $("zkIn").focus({ preventScroll: true }); return; } if (hely) K.insertBefore(panel, K.firstChild); tekercs(true); panel.hidden = false; K.classList.add("zk-nyitva"); if (itt && !F.ul && !calm) hazaMegy(); if (fokusz && innerWidth > 700) $("zkIn").focus({ preventScroll: true }); }

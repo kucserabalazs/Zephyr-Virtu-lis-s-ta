@@ -214,6 +214,21 @@
   function tekercs(nyit) { panel.classList.toggle("zk-tekert", !nyit); $("zkRud").setAttribute("aria-expanded", nyit ? "true" : "false"); }
   if ("ResizeObserver" in window) new ResizeObserver(() => panel.style.setProperty("--zh", panel.offsetHeight + "px")).observe(panel);
   $("zkRud").onclick = () => { const ny = panel.classList.contains("zk-tekert"); tekercs(ny); if (ny && innerWidth > 700) setTimeout(() => $("zkIn").focus({ preventScroll: true }), 700); };
+  /* saját, piros görgetősáv a pergamenen: mutatja, hogy a lap görgethető; húzni és kattintani is lehet */
+  (function () {
+    const g = $("zkGorg"), sav = $("zkSav"), fog = sav.querySelector("i"); let th = 0;
+    function friss() {
+      const ch = g.clientHeight, sh = g.scrollHeight; if (!ch || sh <= ch + 2) { sav.hidden = true; return; } sav.hidden = false;
+      sav.style.top = g.offsetTop + 4 + "px"; sav.style.height = ch - 8 + "px"; sav.style.left = g.offsetLeft + g.offsetWidth - 14 + "px";
+      const tr = ch - 8; th = Math.max(38, tr * ch / sh); fog.style.height = th + "px"; fog.style.top = (tr - th) * g.scrollTop / (sh - ch) + "px";
+    }
+    g.addEventListener("scroll", friss, { passive: true }); addEventListener("resize", friss);
+    if ("ResizeObserver" in window) { const ro = new ResizeObserver(friss); ro.observe(g); ro.observe(panel); }
+    new MutationObserver(friss).observe(g, { childList: true, subtree: true, characterData: true });
+    const ide = (y) => { const r = sav.getBoundingClientRect(), tr = r.height - th; g.scrollTop = Math.max(0, Math.min(1, (y - r.top - th / 2) / tr)) * (g.scrollHeight - g.clientHeight); };
+    sav.addEventListener("pointerdown", (e) => { e.preventDefault(); sav.setPointerCapture(e.pointerId); ide(e.clientY); const mv = (ev) => ide(ev.clientY), up = () => { sav.removeEventListener("pointermove", mv); sav.removeEventListener("pointerup", up); }; sav.addEventListener("pointermove", mv); sav.addEventListener("pointerup", up); });
+    setTimeout(friss, 300);
+  })();
   function panelHaza() { if (!hely) return; hely.appendChild(panel); tekercs(otthon && (F.ul || !jelenet || pir.hidden)); panel.hidden = false; panel.style.bottom = panel.style.maxHeight = ""; K.classList.remove("zk-nyitva", "zk-bill"); }
   const nyitva = () => !panel.hidden && panel.parentNode === K;
   function nyit(fokusz) { tipZar(); if (nyitva()) return; if (hely && sarokLatszik()) { if (fokusz && innerWidth > 700) $("zkIn").focus({ preventScroll: true }); return; } if (hely) K.insertBefore(panel, K.firstChild); tekercs(true); panel.hidden = false; K.classList.add("zk-nyitva"); if (itt && !F.ul && !calm) hazaMegy(); if (fokusz && innerWidth > 700) $("zkIn").focus({ preventScroll: true }); }
