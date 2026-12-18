@@ -13858,7 +13858,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
   const PZ_IMG = {};
   function pzImg(n) {
     let o = PZ_IMG[n];
-    if (!o) { o = PZ_IMG[n] = new Image(); o.decoding = "async"; o.src = PZ_DIR + n + (n === "nyitokep" ? ".webp" : n === "oklevel" ? ".jpg" : ".webp"); }
+    if (!o) { o = PZ_IMG[n] = new Image(); o.decoding = "async"; o.src = PZ_DIR + n + (n === "nyitokep" ? ".webp" : (n === "oklevel" || n === "oklevel2") ? ".jpg" : ".webp"); }
     return o.complete && o.naturalWidth ? o : null;
   }
   /* k: képnév-előtag; L: testhossz (m); pts: pont; lv: ettől a szinttől jelenik meg; sp: úszási sebesség (m/s);
@@ -14035,7 +14035,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       "ui_gomb_nagy", "ui_gomb_kerek", "ui_tabla", "ui_pont_tabla", "ui_ido_tabla", "ui_ik_szunet", "ui_ik_play", "ui_ik_vissza", "ui_erem_arany", "ui_erem_ezust", "ui_erem_bronz",
       "kartya_elo", "kartya_hat", "repsiraly1", "repsiraly2", "repsiraly3", "repsiraly4", "oklevel",
       "hatter-fekvo-elo", "hatter-allo-elo", "hajo1_fekvo", "hajo2_fekvo", "hajo1_allo", "hajo2_allo", "teknos_ki", "teknos_be", "vizicsibe_jar", "vizicsibe_csip",
-      "hal_ponty", "hal_sullo", "hal_csuka", "hal_dever", "hal_balin", "hal_compo", "arc_kapucni", "arc_csor", "arc_kacsatest", "arc_sapka", "arc_hattyutest"].forEach(pzImg);
+      "hal_ponty", "hal_sullo", "hal_csuka", "hal_dever", "hal_balin", "hal_compo", "arc_kapucni", "arc_csor", "arc_kacsatest", "arc_sapka", "arc_hattyutest", "oklevel2"].forEach(pzImg);
     PZ_BIRDS.forEach((b) => { if (b.wade) pzImg(b.id + "_kartya"); if (b.spec) return; if (b.id === "kiskacsa") [1, 2, 3].forEach((i) => { pzImg("kiskacsa" + i + "_usz"); pzImg("kiskacsa" + i + "_eszik"); }); else { pzImg(b.id + "_usz"); pzImg(b.id + "_eszik"); } });
     const S = {
       scr: "menu",            /* menu | play | lvl (szint vége) | over | rec | album | card */
@@ -14195,9 +14195,9 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
        A kellékképek 1254×1254-esek; a számok az arc helye és mérete ezeken a képeken. */
     const ARC_VAR = [
       { t: "Tiszteletbeli plüsskacsa", f: [626, 763, 318], top: ["arc_kapucni"] },
-      { t: "Tiszteletbeli tőkés réce", under: ["arc_kacsatest"], f: [625, 430, 215], beak: 1 },
-      { t: "Kacsakapitány", under: ["arc_kacsatest"], f: [625, 430, 215], beak: 1, cap: 1 },
-      { t: "Balatoni hattyú", under: ["arc_hattyutest"], f: [498, 318, 165], beak: 1 }
+      { t: "Tiszteletbeli tőkés réce", under: ["arc_kacsatest"], f: [625, 420, 285], beak: 1 },
+      { t: "Kacsakapitány", under: ["arc_kacsatest"], f: [625, 450, 260], beak: 1, cap: 1 },
+      { t: "Balatoni hattyú", under: ["arc_hattyutest"], f: [505, 300, 230], beak: 1 }
     ];
     function funnyFace() {
       const fi = ZArc.img; if (!fi) return null; const v = ARC_VAR[Math.floor(Math.random() * ARC_VAR.length)];
@@ -14213,29 +14213,46 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       if (v.cap) { const k = pzImg("arc_sapka"), q = k.naturalWidth / 1254, cw = fr * 2.35, ch = cw * 820 / 1178; g.save(); g.translate(fx, fy - fr * .55); g.rotate(tilt - .08); g.drawImage(k, 38 * q, 222 * q, 1178 * q, 820 * q, -cw / 2, -ch * .78, cw, ch); g.restore(); }
       return { c, t: v.t };
     }
-    function certificate() {   /* aranyérmes oklevél PNG-ben */
-      if (!ZArc.has && !certificate.asked) { certificate.asked = true; ZArc.editor(() => certificate()); return; }   /* először kérjük az arcképet – a vicces oklevélhez */
-      const bg = pzImg("oklevel"); if (!bg) return;
-      const c = document.createElement("canvas"); c.width = bg.naturalWidth; c.height = bg.naturalHeight; const g = c.getContext("2d"), W = c.width, H = c.height;
-      g.drawImage(bg, 0, 0); g.textAlign = "center"; g.textBaseline = "middle";
-      if (PZ_LOGO.complete && PZ_LOGO.naturalWidth) { const lh = H * .085, lw = lh * PZ_LOGO.naturalWidth / PZ_LOGO.naturalHeight; g.drawImage(PZ_LOGO, W / 2 - lw / 2, H * .115, lw, lh); }
-      g.fillStyle = "#123a73"; g.font = "800 40px Georgia, 'Times New Roman', serif"; g.fillText("Zephyr Apartmanház · Zamárdi, Balaton", W / 2, H * .225);
-      g.fillStyle = "#a87412"; g.font = "900 104px Georgia, 'Times New Roman', serif"; g.fillText("Madárbarát oklevél", W / 2, H * .33);
-      g.fillStyle = "#0d2a52"; g.font = "italic 700 88px Georgia, 'Times New Roman', serif"; g.fillText(D.name || "Játékos", W / 2, H * .48);
-      g.strokeStyle = "#c9a24a"; g.lineWidth = 3; g.beginPath(); g.moveTo(W * .3, H * .54); g.lineTo(W * .7, H * .54); g.stroke();
-      const hasF = ZArc.has, tx = hasF ? W * .45 : W / 2, tw = hasF ? W * .5 : W * .66;   /* ha van vicces kép, a szöveg balra húzódik, hogy ne fedjék egymást */
-      const fitF = (t, px, wt) => { let f = px; do { g.font = `${wt} ${f}px Georgia, 'Times New Roman', serif`; f -= 2; } while (g.measureText(t).width > tw && f > 18); };
-      const l1 = "a „Pizza a kacsáknak” játékban aranyérmet szerzett:", l2 = `${S.total} pont · ${S.lv}. szint · ${Object.keys(D.album).length} / ${PZ_BIRDS.length} madár a gyűjteményében`, l3 = new Date().toLocaleDateString("hu-HU") + "  ·  balatoni-udules.hu";
-      g.fillStyle = "#23344f"; fitF(l1, 40, 600); g.fillText(l1, tx, H * .61);
-      fitF(l2, 44, 800); g.fillText(l2, tx, H * .68);
-      fitF(l3, 34, 600); g.fillText(l3, tx, H * .76);
-      const m = pzImg("ui_erem_arany"); if (m) g.drawImage(m, W * .5 - 70, H * .79, 140, 140 * m.naturalHeight / m.naturalWidth);
-      const ff = funnyFace();
-      if (ff) {   /* a játékos vicces képe a jobb alsó sarokban, a nád előtt, alatta a „címe” */
-        const sz = H * .4, cx = W * .825; g.drawImage(ff.c, cx - sz / 2, H * .46, sz, sz);
-        g.fillStyle = "#a87412"; g.font = "italic 800 30px Georgia, 'Times New Roman', serif"; g.lineWidth = 6; g.strokeStyle = "rgba(255,248,230,.9)"; g.strokeText(ff.t, cx, H * .885); g.fillText(ff.t, cx, H * .885);
-      }
-      c.toBlob((b) => { if (!b) return; const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "Madarbarat-oklevel.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, "image/png");
+    function certificate() {   /* ünnepélyes oklevél PNG-ben: „A Balatoni Madárbarát Érdemrend lovagkeresztje” – bal oldalt a játékos vicces arcképe aranykeretben */
+      if (!ZArc.has && !certificate.asked) { certificate.asked = true; ZArc.editor(() => certificate()); return; }   /* először kérjük az arcképet */
+      const bg = pzImg("oklevel2"); if (!bg) return;
+      const c = document.createElement("canvas"); c.width = 1536; c.height = 1024; const g = c.getContext("2d"), W = 1536, H = 1024;
+      g.drawImage(bg, 0, 0, W, H); g.textAlign = "center"; g.textBaseline = "alphabetic";
+      /* portré az ovális keretben (a keret belseje: középpont 318;488, sugarak 198×262) */
+      const ox = 318, oy = 488, rx = 198, ry = 262, ff = funnyFace();
+      g.save(); g.beginPath(); g.ellipse(ox, oy, rx, ry, 0, 0, 7); g.clip();
+      const sky = g.createLinearGradient(0, oy - ry, 0, oy + ry); sky.addColorStop(0, "#cfe6f5"); sky.addColorStop(.55, "#eaf4fa"); sky.addColorStop(.56, "#7fb7d6"); sky.addColorStop(1, "#3f86b3");
+      g.fillStyle = sky; g.fillRect(ox - rx, oy - ry, rx * 2, ry * 2);
+      if (ff) { const sz = ry * 2.05; g.drawImage(ff.c, ox - sz / 2, oy - ry * .98, sz, sz); }
+      else if (ZArc.img) { g.drawImage(ZArc.img, ox - rx, oy - rx, rx * 2, rx * 2); }
+      const vg = g.createRadialGradient(ox, oy, rx * .6, ox, oy, ry * 1.05); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(60,40,10,.28)"); g.fillStyle = vg; g.fillRect(ox - rx, oy - ry, rx * 2, ry * 2);
+      g.restore();
+      /* szöveg: csak a jobb oldali üres pergamenen (x 650–1440, y 150–680), minden sor a helyére méretezve */
+      const cx = 1045, maxW = 760;
+      const line = (t, y, px, style, col, ls) => {
+        let f = px; do { g.font = `${style} ${f}px Georgia, 'Times New Roman', serif`; g.letterSpacing = (ls || 0) * f / px + "px"; f -= 1; } while (g.measureText(t).width > maxW && f > 14);
+        g.fillStyle = col; g.fillText(t, cx, y); g.letterSpacing = "0px";
+      };
+      if (PZ_LOGO.complete && PZ_LOGO.naturalWidth) { const lh = 58, lw = lh * PZ_LOGO.naturalWidth / PZ_LOGO.naturalHeight; g.drawImage(PZ_LOGO, cx - lw / 2, 150, lw, lh); }
+      line("ZEPHYR APARTMANHÁZ  ·  ZAMÁRDI  ·  BALATON", 238, 22, "700", "#123a73", 4);
+      line("A Balatoni Madárbarát Érdemrend", 292, 40, "italic 700", "#5a3b1a");
+      g.save(); g.shadowColor = "rgba(90,55,0,.35)"; g.shadowBlur = 4; g.shadowOffsetY = 2;
+      const tg = g.createLinearGradient(0, 300, 0, 380); tg.addColorStop(0, "#d9a43a"); tg.addColorStop(.5, "#a8701a"); tg.addColorStop(1, "#7a4d0c");
+      line("LOVAGKERESZTJE", 372, 84, "900", tg, 8); g.restore();
+      g.strokeStyle = "#c9a24a"; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 250, 398); g.lineTo(cx + 250, 398); g.stroke();
+      g.fillStyle = "#c9a24a"; g.beginPath(); g.moveTo(cx, 390); g.lineTo(cx + 8, 398); g.lineTo(cx, 406); g.lineTo(cx - 8, 398); g.closePath(); g.fill();
+      line("ünnepélyesen adományoztatik", 440, 30, "italic 600", "#3b2a14");
+      line(D.name || "Játékos", 520, 78, "italic 800", "#0d2a52");
+      line(ff ? `rangja: ${ff.t}` : "a madarak barátja", 562, 30, "italic 700", "#a8650c");
+      line("a „Pizza a kacsáknak” játékban tanúsított kiváló madáretetésért", 610, 27, "600", "#23344f");
+      line(`${S.total} pont  ·  ${S.lv}. szint  ·  ${Object.keys(D.album).length} / ${PZ_BIRDS.length} madár a gyűjteményében`, 648, 27, "700", "#23344f");
+      /* keltezés és aláírás – a kitüntetés és a viaszpecsét közé, a pergamen alján */
+      g.font = "italic 600 24px Georgia, 'Times New Roman', serif"; g.fillStyle = "#3b2a14"; g.textAlign = "center";
+      g.fillText("Zamárdi, " + new Date().toLocaleDateString("hu-HU", { year: "numeric", month: "long", day: "numeric" }), 1050, 760);
+      g.strokeStyle = "#7a5a2a"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(940, 832); g.lineTo(1160, 832); g.stroke();
+      g.font = "italic 700 22px Georgia, 'Times New Roman', serif"; g.fillText("Zephyr Apartmanház", 1050, 860);
+      g.font = "600 18px Georgia, 'Times New Roman', serif"; g.fillText("balatoni-udules.hu", 1050, 886);
+      c.toBlob((b) => { if (!b) return; const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "Madarbarat-lovagkereszt.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, "image/png");
     }
     function endLevel() {
       const L = LV(S.lv); S.pz.forEach((p) => { p.st = "gone"; }); S.gulls = [];
