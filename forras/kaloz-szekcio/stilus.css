@@ -66,17 +66,14 @@
 .zks .sec-head { margin-bottom: clamp(56px, 7vw, 92px); }   /* a hordón ülő kapitány kalapja a kép fölé ér */
 .zks-szin { position: relative; }
 .zks-doboz { position: relative; aspect-ratio: 1672 / 941; }
-.zks-kep { position: absolute; inset: 0; border-radius: 26px; overflow: hidden; box-shadow: 0 0 0 2px rgba(201,154,74,.55), 0 24px 60px rgba(0,0,0,.45); }
+/* a kép a képernyő teljes szélességében (gépen és telefonon is), a kalóz ide sétál be balról, és felül a nagy hordóra */
+.zks-doboz { margin-inline: calc(50% - 50vw); overflow-x: clip; }
+.zks-kep { position: absolute; inset: 0; overflow: hidden; box-shadow: 0 -2px 0 rgba(201,154,74,.6), 0 2px 0 rgba(201,154,74,.6), 0 24px 60px rgba(0,0,0,.4); }
 .zks-kep img { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* a hordón ülő kapitány: a 595×1002-es keret 0,85-szörösen, a csípője a hordó tetején (a kép 29,1% / 43,6%-ánál) */
-.zks-ulo { all: unset; position: absolute; left: 14.08%; top: -9.35%; width: 30.25%; height: 90.5%; cursor: pointer; opacity: 0; transform: translateY(-5%) scale(.96); transform-origin: 50% 64%; transition: opacity .55s ease, transform .7s cubic-bezier(.2,.9,.3,1.25); pointer-events: none; filter: drop-shadow(0 8px 10px rgba(20,12,4,.35)); }
-.zks-ulo.itt { opacity: 1; transform: none; pointer-events: auto; }
-.zks-ulo .zk-pb { position: absolute; inset: 0; }
-.zks-ulo [data-r="alkar"] { transform: rotate(-26deg); } .zks-ulo [data-r="kampo"] { transform: rotate(30deg); }
-.zks-ulo:focus-visible { outline: 3px solid #ffd978; outline-offset: 4px; border-radius: 30px; }
-.zks-ulo.zk-talk .zk-head { animation: zkTalk .62s ease-in-out infinite; }
+/* a kalóz a képben: a keret a kép magasságának 90,5%-a, a talpa a stég deszkáján (a kép aljától 17,1%) */
+.zk-pirate.zks-benn { position: absolute; left: 0; bottom: 17.1%; height: 90.5%; z-index: 2; filter: drop-shadow(0 8px 10px rgba(20,12,4,.38)); }
 /* a buborék otthon: a kép jobb, sötétebb oldalán áll */
-.zks-hely { position: absolute; right: 2.6%; top: 5%; bottom: 5%; width: min(41%, 480px); display: flex; }
+.zks-hely { position: absolute; z-index: 3; right: 0; top: 5%; bottom: 5%; width: min(41%, 480px); display: flex; }
 .zks-hely .zk-panel { position: relative; inset: auto; width: 100%; height: 100%; max-height: none; animation: none; }
 .zks-hely .zk-panel::after, .zks-hely .zk-fej { display: none; }
 .zks-hely .zk-gorg { padding-top: 18px; }
@@ -89,7 +86,6 @@
 }
 @media (max-width: 700px) {
   .zks .sec-head { margin-bottom: 34px; }
-  .zks-kep { border-radius: 18px; }
   .zks-hely .zk-panel { left: auto; right: auto; bottom: auto; width: 100%; max-height: min(620px, 82dvh); border-radius: 20px; }
 }
 .zk-otthon .zk-el, .zk-otthon .zk-tip { display: none !important; }   /* amíg a kapitány a saját sarkában ül, a lebegő gombjai nem látszanak */
