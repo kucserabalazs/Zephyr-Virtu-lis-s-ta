@@ -13884,7 +13884,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
   ];
   const PZ_BY = Object.fromEntries(PZ_BIRDS.map((b) => [b.id, b]));
   const PZ_SC = 2.1;                      /* a madarak nagyítása a jobb láthatóságért (mint eddig) */
-  const PZ_ZMIN = 8, PZ_ZMAX = 21;        /* ennyi méterre úsznak a stégtől */
+  const PZ_ZMIN = 5, PZ_ZMAX = 19;        /* ennyi méterre úsznak a stégtől */
   const PZ_KEY = "zephyr-pizza-v2";       /* mentés: rekordok, gyűjtemény, utolsó név */
   const PZ_MEDAL = [[1200, "arany", "Aranyérem"], [700, "ezust", "Ezüstérem"], [300, "bronz", "Bronzérem"]];
   function pzLoad() { try { return Object.assign({ rec: [], album: {}, name: "" }, JSON.parse(localStorage.getItem(PZ_KEY) || "{}")); } catch (e) { return { rec: [], album: {}, name: "" }; } }
@@ -13920,7 +13920,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
 
   function gameDuck() {
     const D = pzLoad();
-    ["nyitokep", "logo", "pizza", "pz_repulo", "pz_uszo", "fx_sziv", "fx_szivek", "fx_csillag", "fx_csobbanas", "fx_gyuru", "fx_toll", "fx_serleg",
+    ["nyitokep", "hatter-fekvo", "hatter-allo", "logo", "pizza", "pz_repulo", "pz_uszo", "fx_sziv", "fx_szivek", "fx_csillag", "fx_csobbanas", "fx_gyuru", "fx_toll", "fx_serleg",
       "ui_gomb_nagy", "ui_gomb_kerek", "ui_tabla", "ui_pont_tabla", "ui_ido_tabla", "ui_ik_szunet", "ui_ik_play", "ui_ik_vissza", "ui_erem_arany", "ui_erem_ezust", "ui_erem_bronz",
       "kartya_elo", "kartya_hat", "repsiraly1", "repsiraly2", "repsiraly3", "repsiraly4", "oklevel"].forEach(pzImg);
     PZ_BIRDS.forEach((b) => { if (b.id === "kiskacsa") [1, 2, 3].forEach((i) => { pzImg("kiskacsa" + i + "_usz"); pzImg("kiskacsa" + i + "_eszik"); }); else { pzImg(b.id + "_usz"); pzImg(b.id + "_eszik"); } });
@@ -13932,7 +13932,10 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     };
     if (/[?&]pzteszt=1/.test(location.search)) window.__pz = { S, B: PZ_BY, D: () => D, start: (W, H) => startLevel(W, H), end: () => endLevel() };   /* fejlesztői próba */
     const LV = (n) => ({ time: 60, pizzas: 26 + Math.min(10, n * 2), goal: 120 + (n - 1) * 90, gull: n >= 2 ? Math.min(.75, .3 + (n - 2) * .12) : 0, speed: 1 + (n - 1) * .1, count: Math.min(11, 6 + n) });
-    const cam = (W, H) => camOf(W, H);
+    /* a kamera dőlését a háttérkép vízvonalához igazítjuk: így a kép torzítás és extra nagyítás nélkül tölti ki a vásznat, a madarak pedig pontosan a vízen úsznak */
+    const cam = (W, H) => { const B = W > H ? PZ_BG.fekvo : PZ_BG.allo, im = pzImg(B.n); if (!im) return camOf(W, H);
+      const s = Math.max(W / im.naturalWidth, H / im.naturalHeight), y0 = (H - im.naturalHeight * s) / 2 + B.hf * im.naturalHeight * s, f = Math.max(W * .55, H * .62);
+      return camOf(W, H, { pitch: Math.atan((H / 2 - y0) / f) * 180 / Math.PI }); };
     function hasCard(id) { return !!D.album[id]; }
     function spriteOf(b, eat) { return b.id === "kiskacsa" ? "kiskacsa" + b.v + (eat ? "_eszik" : "_usz") : b.id + (eat ? "_eszik" : "_usz"); }
     function spawn(sp, first, C) {
@@ -14064,6 +14067,14 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     function cover(g, im, W, H, fy) {   /* a kép kitölti a vásznat (levágással) */
       const s = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s;
       g.drawImage(im, (W - w) / 2, (H - h) * (fy == null ? .5 : fy), w, h);
+    }
+    /* 2026-12-18: játék közbeni háttér – Balázs képei (Tihany a túlparton), fekvő és álló változat.
+       A kép vízvonalát (hf: a kép magasságának arányában) a kamera horizontjára igazítjuk, hogy a madarak a vízen ússzanak. */
+    const PZ_BG = { fekvo: { n: "hatter-fekvo", hf: .402 }, allo: { n: "hatter-allo", hf: .342 } };
+    function lakeBg2(g, W, H, C) {
+      const B = W > H ? PZ_BG.fekvo : PZ_BG.allo, im = pzImg(B.n); if (!im) return false;
+      const iw = im.naturalWidth, ih = im.naturalHeight, s = Math.max(W / iw, H / ih), w = iw * s, h = ih * s;
+      g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); return true;
     }
     function dim(g, W, H, a) { g.fillStyle = `rgba(4,18,38,${a})`; g.fillRect(0, 0, W, H); }
 
@@ -14351,8 +14362,8 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
         if (S.scr === "menu") { drawMenu(g, W, H, t); if (S.card) drawCard(g, W, H, S.card.id, S.card.t); return; }
         if (S.scr === "rec") { drawRec(g, W, H, t); return; }
         if (S.scr === "album") { const A = albumLayout(W, H); S.albScroll = Math.min(S.albScroll || 0, Math.max(0, A.contentH - (H - A.top - 90))); drawAlbum(g, W, H, t); if (S.card) drawCard(g, W, H, S.card.id, S.card.t); return; }
-        panoBg(g, W, H, t);
         const C = cam(W, H);
+        if (!lakeBg2(g, W, H, C)) panoBg(g, W, H, t);
         const items = [...S.birds.map((b) => ({ z: b.Z, f: () => drawBird(g, C, b, t) }))];
         items.sort((a, b) => b.z - a.z).forEach((it) => it.f());
         drawPizzas(g, C, t); drawFx(g, C); drawGulls(g, C, t);
