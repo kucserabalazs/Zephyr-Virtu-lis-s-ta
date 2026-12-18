@@ -11973,7 +11973,8 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
   /* a kezdőlap „Stégjátékok” gombja: #jatekok – a séta betöltése után rögtön a stégjátékok választója nyílik (2026-12-09) */
   if (/#jatekok\b/.test(location.hash)) { const tryG = (n) => { try { zgvOpen(); } catch (e) { if (n < 40) setTimeout(() => tryG(n + 1), 400); } }; setTimeout(() => tryG(0), 600); }
   /* a kezdőlap Stégjátékok szakaszának kártyái: #jatek=<azonosító> – az adott játék rögtön indul (kilépéskor a választóra jut) */
-  { const m = /#jatek=(\w+)/.exec(location.hash); if (m && GM_LIST.some((q) => q.id === m[1])) { const tryJ = (n) => { try { gmOpen(m[1]); } catch (e) { if (n < 40) setTimeout(() => tryJ(n + 1), 400); } }; setTimeout(() => tryJ(0), 600); } }
+  /* 2026-12-18 javítás: a GM_LIST itt még nem létezik (később jön létre a kódban) – a régi sor hibát dobott, ezért a játék nem nyílt meg; az ellenőrzés most a késleltetett indításban van */
+  { const m = /#jatek=(\w+)/.exec(location.hash); if (m) { const tryJ = (n) => { try { if (!GM_LIST.some((q) => q.id === m[1])) return; gmOpen(m[1]); window.zGmFromHome = true; } catch (e) { if (n < 40) setTimeout(() => tryJ(n + 1), 400); } }; setTimeout(() => tryJ(0), 600); } }
   /* ---- „ÚJ VÁLTOZAT” GOMB (2026-11-11, tulajdonos a szemüvegből: „nagyon nehezen tudom az új oldalt megnyitni” – a Quest böngészője a régit mutatja) ----
      Az oldal betöltés után (és 3 percenként, valamint visszatéréskor) megnézi a verzio.json-t; ha a szerveren újabb változat van, nagy arany gomb jelenik meg:
      egy koppintás, és a legfrissebb oldal töltődik be – címet gépelni nem kell. */
@@ -13186,7 +13187,8 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       if (/seta\.html$/.test(location.pathname)) { location.href = "./"; return; }   /* a kezdőoldal bemutatójában külön oldalként fut: vissza a kezdőoldalra */
       /* claude.ai bemutató: a kezdőoldal bemutatója új lapon */
       const w = window.open(HOME_PREVIEW, "_blank", "noopener"); if (!w) toast("A kezdőlap: " + HOME_PREVIEW, 5000); return; }
-    try { const r = document.referrer && new URL(document.referrer); if (r && r.host === location.host && r.href.split("#")[0] === new URL(SITE_HOME, location.href).href && history.length > 1) { history.back(); return; } } catch (e) {}
+    /* 2026-12-18 javítás: telefonon a sétán belüli lépések (#utca stb.) is bekerülnek az előzménybe, így a „vissza” csak a séta elejére ugrott – ha fél másodperc múlva még itt vagyunk, a kezdőlapot nyitjuk meg */
+    try { const r = document.referrer && new URL(document.referrer); if (r && r.host === location.host && r.href.split("#")[0] === new URL(SITE_HOME, location.href).href && history.length > 1) { history.back(); setTimeout(() => { location.href = SITE_HOME; }, 600); return; } } catch (e) {}
     location.href = SITE_HOME;
   }
   async function goBack() {
@@ -17661,7 +17663,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     if (gmMs >= GM_GOAL && !gmGiven() && !(window.ZephyrGame && window.ZephyrGame.discount()) && !gmEl.querySelector(".gm-reward")) { gmThanks(); return; }
     gmCloseNow();
   }
-  function gmCloseNow() { if (!gmEl) return; try { gmGame && gmGame.close && gmGame.close(); } catch (e) {} gmSave(gmMs); gmEl.classList.remove("on"); document.body.classList.remove("gm-on"); if (gmToPick) zgvOpen(); gmToPick = true; try { window.zvWake && window.zvWake(1500); } catch (e) {} cancelAnimationFrame(gmRaf); setTimeout(() => { if (gmEl) gmEl.hidden = true; }, 280); }
+  function gmCloseNow() { if (!gmEl) return; try { gmGame && gmGame.close && gmGame.close(); } catch (e) {} gmSave(gmMs); gmEl.classList.remove("on"); document.body.classList.remove("gm-on"); if (window.zGmFromHome) { window.zGmFromHome = false; gmToPick = true; goHome(); } else { if (gmToPick) zgvOpen(); gmToPick = true; }   /* 2026-12-18: a kezdőlapról indított játékból a kilépés a kezdőlapra visz vissza (ahonnan jött) */ try { window.zvWake && window.zvWake(1500); } catch (e) {} cancelAnimationFrame(gmRaf); setTimeout(() => { if (gmEl) gmEl.hidden = true; }, 280); }
 
   /* ===== kis nyerőautomata-dísz (2026-12-18): a karját meg lehet húzni, a három henger pörög; nem játék, nincs pont, nincs tét ===== */
   (function () {
