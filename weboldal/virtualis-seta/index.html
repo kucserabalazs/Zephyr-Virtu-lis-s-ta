@@ -1004,8 +1004,6 @@ body.walk-on .gm-dock { display: none; }
 .gm-vissza, .zgv-vissza { all: unset; box-sizing: border-box; cursor: pointer; flex: none; height: 42px; padding: 0 18px 0 10px; border-radius: 999px; display: flex; align-items: center; gap: 4px; font: 900 18px/1 Manrope, Arial, sans-serif; color: #3a2600; background: radial-gradient(circle at 35% 30%, #fff2b8, #ffd978 45%, #d9a13c); box-shadow: 0 3px 10px rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.5); }
 .gm-vissza svg, .zgv-vissza svg { width: 22px; height: 22px; } .gm-vissza:hover, .gm-vissza:focus-visible, .zgv-vissza:hover, .zgv-vissza:focus-visible { transform: scale(1.06); }
 .zgv-vissza { position: fixed; z-index: 3; left: calc(12px + env(safe-area-inset-left, 0px)); top: calc(12px + env(safe-area-inset-top, 0px)); }
-.gm-pn { all: unset; cursor: pointer; flex: none; height: 32px; padding: 0 12px; border-radius: 16px; display: grid; place-items: center; font: 800 14px/1 Manrope, Arial, sans-serif; color: #fff; background: rgba(255,255,255,.14); white-space: nowrap; }
-.gm-pn:hover { background: rgba(255,255,255,.26); } .gm-pn.off { background: #f2b233; color: #14202a; }
 .gm-help.show { animation: gmHelp 7s ease forwards; } @keyframes gmHelp { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 .gm-help { opacity: 0; position: absolute; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); margin: 0; max-width: min(640px, calc(100% - 24px)); padding: 8px 14px; border-radius: 12px; font: 600 12.5px/1.35 var(--body); color: #fff; background: rgba(7,29,56,.6); backdrop-filter: blur(6px); text-align: center; pointer-events: none; }
 @keyframes gmPop { from { transform: scale(.6); opacity: 0; } }
@@ -13799,7 +13797,6 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     }
     g.restore();
   }
-  let GM_PANELS_OFF = (() => { try { return localStorage.getItem("zephyr-stegjatek-tablak") === "0"; } catch (e) { return false; } })();
 
   /* ---------------- a nyerőautomata jelei (a régi nyerőautomata-játék 2026-12-18-án megszűnt: a jelek a dokk díszében és más játékokban élnek tovább) ---------------- */
   const SLOT_SYM = ["anchor", "boat", "buoy", "fish", "star", "seven", "zeta"];
@@ -13818,7 +13815,6 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     g.textAlign = "center"; g.textBaseline = "middle";
     const top = GM_TOP;
     let y2 = top + 52;
-    if (GM_PANELS_OFF) return y2;
     if (msg) {   /* több sorba tördelve, ha nem fér ki */
       let fs = W < 600 ? 15 : 18; g.font = `800 ${fs}px Manrope, Arial, sans-serif`;
       if (window.ZI18N && ZI18N.lang !== "hu") msg = ZI18N.t(msg);   /* előbb fordít, aztán tördel */
@@ -13926,9 +13922,12 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
   function pzSetSave() { try { localStorage.setItem("zephyr-pizza-hang", JSON.stringify(pzSet)); } catch (e) {} }
   let pzBus = null, pzMusBus = null, pzMusSrc = null, pzAmbSrc = null;
   function pzBuses() { const a = ac(); if (!a) return null; if (!pzBus) { pzBus = a.createGain(); pzBus.gain.value = pzSet.snd ? 1 : 0; pzBus.connect(a.destination); pzMusBus = a.createGain(); pzMusBus.gain.value = 0; pzMusBus.connect(a.destination); } return a; }
+  /* 2026-12-18: a claude.ai-os bemutató tiltja a fetch("data:…") hívást, ezért ott a beágyazott hangokat közvetlenül alakítjuk vissza (enélkül néma volt a játék) */
+  function pzBytes(u) { if (u.startsWith("data:")) { try { const bin = atob(u.slice(u.indexOf(",") + 1)), n = bin.length, out = new Uint8Array(n); for (let i = 0; i < n; i++) out[i] = bin.charCodeAt(i); return Promise.resolve(out.buffer); } catch (e) { return Promise.reject(e); } }
+    return fetch(u).then((r) => r.arrayBuffer()); }
   function pzBuf(n) {
     const a = pzBuses(); if (!a) return null; if (PZ_SBUF[n]) return PZ_SBUF[n];
-    if (!PZ_SLOAD[n]) PZ_SLOAD[n] = fetch(pzSrc(PZ_SDIR + n + ".mp3")).then((r) => r.arrayBuffer()).then((ab) => new Promise((ok, no) => { const pr = a.decodeAudioData(ab, ok, no); if (pr && pr.catch) pr.catch(no); })).then((b) => { PZ_SBUF[n] = b; return b; }).catch(() => null);
+    if (!PZ_SLOAD[n]) PZ_SLOAD[n] = pzBytes(pzSrc(PZ_SDIR + n + ".mp3")).then((ab) => new Promise((ok, no) => { const pr = a.decodeAudioData(ab, ok, no); if (pr && pr.catch) pr.catch(no); })).then((b) => { PZ_SBUF[n] = b; return b; }).catch(() => null);
     return null;
   }
   function pzPlay(n, rate, vol, bus) {
@@ -14338,7 +14337,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     const PZ_SCN = {
       fekvo: { objs: [{"n":"nadB","bb":[0,170,450,390],"by":560,"base":[[0,505],[440,515],[440,548],[0,560]]},{"n":"nadJ","bb":[1395,250,277,325],"by":575,"base":[[1405,525],[1672,540],[1672,575],[1405,560]]},{"n":"rozsa","bb":[1165,640,495,160],"by":790,"base":[[1170,700],[1300,655],[1520,650],[1640,680],[1640,790],[1360,790],[1175,745]]},{"n":"ko","bb":[0,690,310,251],"by":941,"base":[[0,760],[70,705],[220,710],[300,850],[240,941],[0,941]]},{"n":"fuB","bb":[0,580,120,361],"by":1000000000.0},{"n":"fuJ","bb":[1380,555,292,386],"by":1000000000.0}],
         boats: [{ n: "hajo1_fekvo", x: 1015, y: 326, v: 6.5 }, { n: "hajo2_fekvo", x: 1275, y: 324, v: 4.2 }],
-        tek: { x: 140, y: 735, w: 96 }, vcw: 50,
+        tek: { x: 212, y: 842, w: 112 }, vcw: 50,   /* 2026-12-18: elöl, a nagy kő tetején (Balázs kérése) */
         vcPath: [[1665, 692], [1562, 684], [1459, 666], [1368, 675], [1245, 721, 1]],
         fish: [330, 1300, 800, 925] },
       allo: { objs: [{"n":"nadB","bb":[0,320,335,450],"by":760,"base":[[0,705],[320,700],[320,745],[0,760]]},{"n":"nadJ","bb":[740,590,201,230],"by":815,"base":[[750,760],[941,770],[941,815],[750,800]]},{"n":"rozsa","bb":[505,1120,436,180],"by":1290,"base":[[510,1205],[640,1140],[840,1125],[941,1150],[941,1290],[680,1290],[515,1225]]},{"n":"ko","bb":[0,1390,320,282],"by":1672,"base":[[0,1440],[110,1400],[230,1450],[310,1580],[300,1672],[0,1672]]},{"n":"fuB","bb":[0,1040,150,632],"by":1000000000.0},{"n":"fuJ","bb":[620,980,321,692],"by":1000000000.0}],
@@ -15648,7 +15647,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 1.5; for (let k = 0; k < 3; k++) { const q = ((t * (.6 + .5 * S.wstr) + k / 3) % 1) * 2 - 1; g.globalAlpha = 1 - Math.abs(q); g.beginPath(); g.moveTo(-aw * 1.3, q * al); g.lineTo(-aw * 1.3, q * al + 7); g.moveTo(aw * 1.3, q * al); g.lineTo(aw * 1.3, q * al + 7); g.stroke(); } g.globalAlpha = 1;
       g.restore();
       g.fillStyle = "rgba(7,29,56,.78)"; g.beginPath(); g.roundRect ? g.roundRect(x - 48, y + R0 + 3, 96, 32, 10) : g.rect(x - 48, y + R0 + 3, 96, 32); g.fill(); g.fillStyle = col; g.font = "900 11.5px Manrope, Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillText(windName().toUpperCase(), x, y + R0 + 16); g.fillStyle = "#fff"; g.font = "800 10.5px Manrope, Arial"; g.fillText(bf + " Beaufort", x, y + R0 + 29);
-      if (!GM_PANELS_OFF) {   /* kis pályatérkép – a 🪧 gombbal elrejthető */
+      {   /* kis pályatérkép */
       const mw = W < 600 ? 92 : 132, mh = mw * 1.1, mx = W - mw - 12, my = W < 600 ? H - 125 - mw * 1.1 - 30 : y - 30, maxX = Math.max(...CO.m.map((q) => Math.abs(q[0])), CO.lh) + 10, maxZ = Math.max(...CO.m.map((q) => q[1])) + 8, sx = mw / (maxX * 2), sz = (mh - 16) / maxZ;
       g.fillStyle = "rgba(7,29,56,.62)"; g.beginPath(); g.roundRect ? g.roundRect(mx, my, mw, mh, 12) : g.rect(mx, my, mw, mh); g.fill();
       const M = (X, Z) => [mx + mw / 2 + X * sx, my + mh - 6 - Z * sz];
@@ -16796,7 +16795,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
           if (x.l) { g.font = `900 ${sz * .55}px ${SANS}`; g.lineWidth = 4; g.strokeText(x.l, 0, sz * .8); g.fillStyle = x.big ? "#7fe3ff" : "#fff"; g.fillText(x.l, 0, sz * .8); } g.restore(); });
         if (qk) g.restore();
         /* számláló: jobb felső sarok, a fejléc sorában */
-        if (!GM_PANELS_OFF) {
+        {
           const l1 = fmtN(S.disp) + " pont", l2 = isLvl(S.lay) ? `${lvlN(S.lay)}. pálya · ${gmFmt(S.el * 1000)} · ${S.left + S.buf.length} lap` : `${gmFmt(S.el * 1000)} · ${S.left + S.buf.length} lap`;
           g.font = `700 ${ph ? 11 : 12}px ${SANS}`; const w2 = g.measureText(l2).width; g.font = `900 ${ph ? 18 : 20}px ${SANS}`; const w1 = g.measureText(l1).width + 22;
           const cw = Math.max(w1, w2) + 24, chh = ph ? 44 : 48; let cx = W - cw - 10, cy = GM_HD.top;
@@ -16827,7 +16826,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
           row(acts, py + 24, (id) => (id === "hint" || id === "rang" ? "gold" : "")); row(lays, py + 44 + rh + 6, (id) => (id === S.lay || (id === "camp" && isLvl(S.lay)) ? "on" : ""));
           msgY = py - 44;
         }
-        if (S.msgT > 0 && S.msg && !GM_PANELS_OFF) {
+        if (S.msgT > 0 && S.msg) {
           g.globalAlpha = Math.min(1, S.msgT * 2); g.font = `700 ${ph ? 13 : 14}px ${SANS}`; const mw2 = Math.min(W - 24, g.measureText(S.msg).width + 30);
           g.fillStyle = "rgba(7,29,56,.88)"; g.beginPath(); g.roundRect ? g.roundRect(W / 2 - mw2 / 2, msgY, mw2, 34, 12) : g.rect(W / 2 - mw2 / 2, msgY, mw2, 34); g.fill();
           g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(S.msg, W / 2, msgY + 17, W - 40); g.globalAlpha = 1;
@@ -16843,7 +16842,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
             bigPanel(g, W, H, `${F.kar.n}. pálya teljesítve!`, [`${fmtN(F.total)} pont · ${gmFmt(S.el * 1000)}`, `Párok: ${fmtN(F.base)} · ⚡ gyorsaság: +${fmtN(F.spd || 0)} · idő: +${fmtN(F.tb)}`, `Sorozatok (×2): ${F.sq || 0}`, `Rang: ${RANKS[r][0]} · ${fmtN(KAR.pts)} rangpont`, nx ? `Következő rang: ${nx[0]} – még ${fmtN(nx[1] - KAR.pts)} pont` : "Elérted a legmagasabb rangot!"], "Következő pálya ▶", "🏆 Ranglista");
           } else bigPanel(g, W, H, `${fmtN(F.total)} pont`, [`Idő: ${gmFmt(S.el * 1000)}${S.rec ? " – a legjobb időd!" : best ? ` (legjobb: ${gmFmt(best * 1000)})` : ""}`, `Párok: ${fmtN(F.base)} · ⚡ +${fmtN(F.spd || 0)} · időbónusz: +${fmtN(F.tb)}`, `Sorozatok (×2): ${F.sq || 0}`, F.helyS ? `Saját ranglista: ${F.helyS}. hely${F.helyV ? ` · Világ: ${F.helyV}. hely` : ""}` : ""], "Új játék", "🏆 Ranglista");
         }
-        if (S.cb && !GM_PANELS_OFF) { const k2 = S.cb.t / 1.4, sz = Math.min(W * .12, 54) * (k2 < .12 ? .5 + k2 / .12 * .7 : 1.2 - k2 * .15);   /* KOMBÓ */
+        if (S.cb) { const k2 = S.cb.t / 1.4, sz = Math.min(W * .12, 54) * (k2 < .12 ? .5 + k2 / .12 * .7 : 1.2 - k2 * .15);   /* KOMBÓ */
           g.save(); g.globalAlpha = k2 > .75 ? (1 - k2) / .25 : 1; g.translate(W / 2, (S.B ? S.B.y + S.B.fh : GM_TOP) + 60); g.rotate(-.05); g.textAlign = "center"; g.textBaseline = "middle"; g.font = `900 ${sz}px ${SANS}`;
           g.lineWidth = 8; g.strokeStyle = "rgba(60,10,0,.8)"; g.strokeText(S.cb.s || `KOMBÓ ×${S.cb.n}!`, 0, 0); const cg = g.createLinearGradient(0, -sz / 2, 0, sz / 2); cg.addColorStop(0, "#ffffff"); cg.addColorStop(.5, "#ffd24a"); cg.addColorStop(1, "#ff7a2a"); g.fillStyle = cg; g.fillText(S.cb.s || `KOMBÓ ×${S.cb.n}!`, 0, 0); g.restore(); }
         if (S.rank) drawRank(g, W, H);
@@ -17568,8 +17567,8 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       { const sum = (l) => l.reduce((t2, p) => t2 + VAL[p.toLowerCase()], 0), d = (sum(S.capB) - sum(S.capW)) / 100;
         if (Math.abs(d) >= 1) { const wBot = !S.flip; g.fillStyle = "#ffd166"; g.font = `800 ${Math.max(13, sq * .28)}px ${SANS}`; g.textAlign = "right"; g.textBaseline = "middle";
           const yy = (d > 0) === wBot ? (L.land ? L.by + L.bw + 4 - sq * .1 : L.by + L.bw + L.capH * .5) : (L.land ? L.by - 4 + sq * .1 : L.by - L.capH * .5); g.fillText("+" + Math.round(Math.abs(d)), L.land ? L.bx + L.bw + L.capW - 6 : L.bx + L.bw - 6, yy); } }
-      /* állapotsor: széles képernyőn a fejléc mellett, keskenyen alatta (🪧-gombbal elrejthető) */
-      if (!GM_PANELS_OFF) { const txt = S.thinking ? S.msg.replace(/…$/, "") + ".".repeat(1 + Math.floor(S.t * 3) % 3) : S.msg; g.font = `800 ${L.ph ? 15 : 18}px ${SANS}`;
+      /* állapotsor: széles képernyőn a fejléc mellett, keskenyen alatta */
+      { const txt = S.thinking ? S.msg.replace(/…$/, "") + ".".repeat(1 + Math.floor(S.t * 3) % 3) : S.msg; g.font = `800 ${L.ph ? 15 : 18}px ${SANS}`;
         const x0 = L.pillInHd ? GM_HD.right + 12 : 10, x1 = W - 10, tw = Math.min(x1 - x0, g.measureText(txt).width + 36), cx = L.pillInHd ? Math.max(x0 + tw / 2, W / 2) : W / 2, cy = L.pillInHd ? (GM_HD.top + GM_HD.bottom) / 2 : GM_TOP + 16;
         rr(g, cx - tw / 2, cy - 17, tw, 34, 17); g.fillStyle = "rgba(7,29,56,.86)"; g.fill();
         g.fillStyle = /SAKK|matt|GYŐZ/.test(S.msg) ? "#ffd166" : "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, cx, cy + .5); }
@@ -17580,7 +17579,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
         S.promoBtn = []; "qrbn".split("").forEach((pr, k) => { const cx = px + pw * (k + .5) / 4, cy = py + ph2 * .6; g.fillStyle = "rgba(255,255,255,.08)"; g.beginPath(); g.arc(cx, cy, sq * .6, 0, TAU); g.fill(); drawPiece(g, w ? pr.toUpperCase() : pr, cx, cy - sq * .1, sq * 1.05, t, { icon: 1 }); S.promoBtn.push({ pr, x: cx - sq * .6, y: cy - sq * .8, w: sq * 1.2, h: sq * 1.4 }); }); }
       const barY = drawBar(g, W, H);
       /* vége: panel a lehetőségekkel (tovább / maradok / visszább) */
-      if (S.st === "over" && !S.anim && !S.menu && !GM_PANELS_OFF) { const pw = Math.min(W - 30, 440), opts = [];
+      if (S.st === "over" && !S.anim && !S.menu) { const pw = Math.min(W - 30, 440), opts = [];
         if (!S.two) { if (S.won && S.lvl < 24) opts.push(["next", `▲ Tovább: ${S.lvl + 1}. szint`, 1]); opts.push(["same", S.won ? "↻ Maradok ezen a szinten" : "↻ Újra ezen a szinten"]); if (S.lvl > 1) opts.push(["easier", `▼ Könnyebb: ${S.lvl - 1}. szint`]); if (!S.won) opts.push(["undo", "↶ Visszalépés és újrapróbálás"]); }
         else opts.push(["new", "⚓ Új játék", 1]);
         const bh = 44, ph2 = 92 + opts.length * (bh + 8), px = W / 2 - pw / 2, py = Math.max(L.by + 10, L.by + L.bw / 2 - ph2 / 2);
@@ -17630,7 +17629,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
   function gmOpen(id) {
     if (!gmEl) {
       gmEl = document.createElement("div"); gmEl.className = "gm-wrap"; gmEl.setAttribute("role", "dialog"); gmEl.setAttribute("aria-label", "Stégjátékok"); gmEl.tabIndex = -1;
-      gmEl.innerHTML = `<canvas class="gm-cv"></canvas><header class="gm-hd min"><button type="button" class="gm-vissza" aria-label="Vissza a játékválasztóba" title="Vissza a játékválasztóba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><b>Vissza</b></button><button type="button" class="gm-pn" aria-label="Táblák elrejtése / mutatása" title="Táblák elrejtése / mutatása">🪧</button></header><p class="gm-help"></p>`;
+      gmEl.innerHTML = `<canvas class="gm-cv"></canvas><header class="gm-hd min"><button type="button" class="gm-vissza" aria-label="Vissza a játékválasztóba" title="Vissza a játékválasztóba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><b>Vissza</b></button></header><p class="gm-help"></p>`;
       document.body.appendChild(gmEl);
       gmCv = gmEl.querySelector(".gm-cv"); gmG = gmCv.getContext("2d");
       /* a játékok vászonra írt feliratai is a választott nyelven: a fillText/strokeText/measureText a szótárból fordít (számok: {#}) */
@@ -17638,11 +17637,8 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
         const ft = gmG.fillText.bind(gmG), sk = gmG.strokeText.bind(gmG), mt = gmG.measureText.bind(gmG);
         gmG.fillText = (s, x, y, m) => (m == null ? ft(tx(s), x, y) : ft(tx(s), x, y, m)); gmG.strokeText = (s, x, y, m) => (m == null ? sk(tx(s), x, y) : sk(tx(s), x, y, m)); gmG.measureText = (s) => mt(tx(s)); }
       gmEl.querySelector(".gm-vissza").addEventListener("click", gmClose);   /* 2026-12-18: a vissza nyíl oda visz, ahonnan a játékot indították (választó vagy kezdőlap) */
-      /* 🪧: minden tájékoztató tábla (pontsáv, jelmagyarázat, térkép, állapotsor, üzenetek) egy gombnyomással eltűnik / visszajön */
       if (gmEl.querySelector(".gm-arc")) { const ab = gmEl.querySelector(".gm-arc"), aup = () => { ab.innerHTML = ZArc.has ? `<img src="${ZArc.thumb(64) || ""}" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover;display:block">` : "🙂"; };
         ab.addEventListener("click", (e) => { e.stopPropagation(); ZArc.editor(aup); }); ZArc.on(aup); aup(); }
-      { const pn = gmEl.querySelector(".gm-pn:not(.gm-arc)"), upd = () => { pn.classList.toggle("off", GM_PANELS_OFF); pn.textContent = GM_PANELS_OFF ? "🪧 Táblák" : "🪧"; };
-        pn.addEventListener("click", (e) => { e.stopPropagation(); GM_PANELS_OFF = !GM_PANELS_OFF; try { localStorage.setItem("zephyr-stegjatek-tablak", GM_PANELS_OFF ? "0" : "1"); } catch (x) {} upd(); }); upd(); }
       const pos = (e) => { const r = gmCv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
       /* iOS: a nyomva tartás ne indítson szövegkijelölést, nagyítót vagy helyi menüt a játék fölött */
       ["touchstart", "touchmove"].forEach((n) => gmCv.addEventListener(n, (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false }));
@@ -17687,7 +17683,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     if (!gmEl || gmEl.hidden) return;
     gmCloseNow();
   }
-  function gmCloseNow() { if (!gmEl) return; try { gmGame && gmGame.close && gmGame.close(); } catch (e) {} gmSave(gmMs); gmEl.classList.remove("on"); document.body.classList.remove("gm-on"); window.zGmFromHome = false; if (gmToPick) zgvOpen(); gmToPick = true;   /* 2026-12-18, tulajdonos: az út mindig játék → (Vissza) → játékválasztó → (Vissza) → weboldal */ try { window.zvWake && window.zvWake(1500); } catch (e) {} cancelAnimationFrame(gmRaf); setTimeout(() => { if (gmEl) gmEl.hidden = true; }, 280); }
+  function gmCloseNow() { if (!gmEl) return; try { gmGame && gmGame.close && gmGame.close(); } catch (e) {} gmEl.classList.remove("on"); document.body.classList.remove("gm-on"); window.zGmFromHome = false; if (gmToPick) zgvOpen(); gmToPick = true;   /* 2026-12-18, tulajdonos: az út mindig játék → (Vissza) → játékválasztó → (Vissza) → weboldal */ try { window.zvWake && window.zvWake(1500); } catch (e) {} cancelAnimationFrame(gmRaf); setTimeout(() => { if (gmEl) gmEl.hidden = true; }, 280); }
 
   /* ===== kis nyerőautomata-dísz (2026-12-18): a karját meg lehet húzni, a három henger pörög; nem játék, nincs pont, nincs tét ===== */
   (function () {
