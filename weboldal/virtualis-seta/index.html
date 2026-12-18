@@ -13929,17 +13929,54 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
   }
   function pzFit(g, s, maxW, px, weight) { g.font = `${weight || 900} ${px}px Manrope, Arial, sans-serif`; while (px > 10 && g.measureText(s).width > maxW) { px -= 1; g.font = `${weight || 900} ${px}px Manrope, Arial, sans-serif`; } return px; }
   function pzWrap(g, s, maxW) { const w = s.split(" "), out = []; let c = ""; w.forEach((x) => { const t = c ? c + " " + x : x; if (g.measureText(t).width > maxW && c) { out.push(c); c = x; } else c = t; }); if (c) out.push(c); return out; }
-  function pzSnd(k) { try {
-    if (k === "throw") fxBurst(900, .18, .025, "bandpass", 3);
-    else if (k === "splash") sndSplash && sndSplash(.35);
-    else if (k === "eat") { fxTone(1300, 900, .14, .025, "sine"); setTimeout(() => fxTone(1200, 850, .12, .02, "sine"), 140); }
-    else if (k === "hit") { fxTone(880, 1320, .16, .03, "sine"); setTimeout(() => fxTone(1175, 1568, .22, .025, "sine"), 120); }
-    else if (k === "new") { [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => fxTone(f, f * 1.01, .2, .025, "sine"), i * 110)); }
-    else if (k === "gull") { fxTone(2300, 1900, .08, .018, "sine"); setTimeout(() => fxTone(2200, 1700, .12, .018, "sine"), 110); }
-    else if (k === "shoo") fxTone(420, 300, .09, .035, "triangle");
-    else if (k === "btn") fxTone(1500, 1400, .05, .025, "square");
-    else if (k === "end") fxTone(300, 240, .28, .035, "triangle");
+  /* ---------- hangok: valódi madárhangok (Pixabay, szabad felhasználású), lágy zene, némítás ----------
+     A felvételek rövid részletek: img/../snd/pz/*.mp3. Minden madár a saját hangján szól, amikor enni kap. */
+  const PZ_SDIR = "snd/pz/", PZ_SBUF = {}, PZ_SLOAD = {};
+  const PZ_CALL = { gacser: ["rece_a", 1], tojo: ["rece_b", 1], kiskacsa: ["kiskacsa", 1], kendermagos: ["rece_a", .9], futyulo: ["csorgo", 1.1], csorgo: ["csorgo", 1], bojti: ["csorgo", .95],
+    barat: ["bukorece", 1], kontyos: ["bukorece", 1.05], cigany: ["bukorece", 1.1], ustokos: ["bukorece", .95], kerce: ["bukorece", .9], nagybuko: ["bukorece", .85], kisbuko: ["bukorece", 1.15],
+    lud: ["lud", 1], hattyu: ["szarny", .85], danka: ["siraly_a", 1.1], sargalabu: ["siraly_b", .9], szerecsen: ["siraly_a", 1], szarcsa: ["szarcsa", 1], vizityuk: ["szarcsa", 1.1], vizicsibe: ["szarcsa", 1.25],
+    vocsok: ["szarcsa", .9], kisvocsok: ["szarcsa", 1.2], vorosnyaku: ["szarcsa", .85], feketenyaku: ["szarcsa", 1.1], kormoran: ["karokatona", 1], kiskarokatona: ["karokatona", 1.15],
+    kocsag: ["gem", 1], gem: ["gem", .9], kiskocsag: ["gem", 1.15], vorosgem: ["gem", .95], ustokosgem: ["gem", 1.1], bakcso: ["gem", 1.05], bolombika: ["gem", .8], torpegem: ["gem", 1.25], kanalas: ["gem", 1],
+    feherg: ["golya", 1], feketeg: ["golya", .9] };
+  const pzSet = (() => { let o = {}; try { o = JSON.parse(localStorage.getItem("zephyr-pizza-hang") || "{}"); } catch (e) {} return { snd: o.snd !== false, mus: !!o.mus }; })();
+  function pzSetSave() { try { localStorage.setItem("zephyr-pizza-hang", JSON.stringify(pzSet)); } catch (e) {} }
+  let pzBus = null, pzMusBus = null, pzMusSrc = null, pzAmbSrc = null;
+  function pzBuses() { const a = ac(); if (!a) return null; if (!pzBus) { pzBus = a.createGain(); pzBus.gain.value = pzSet.snd ? 1 : 0; pzBus.connect(a.destination); pzMusBus = a.createGain(); pzMusBus.gain.value = 0; pzMusBus.connect(a.destination); } return a; }
+  function pzBuf(n) {
+    const a = pzBuses(); if (!a) return null; if (PZ_SBUF[n]) return PZ_SBUF[n];
+    if (!PZ_SLOAD[n]) PZ_SLOAD[n] = fetch(PZ_SDIR + n + ".mp3").then((r) => r.arrayBuffer()).then((ab) => new Promise((ok, no) => a.decodeAudioData(ab, ok, no))).then((b) => { PZ_SBUF[n] = b; return b; }).catch(() => null);
+    return null;
+  }
+  function pzPlay(n, rate, vol, bus) {
+    const a = pzBuses(); if (!a || (!pzSet.snd && bus !== pzMusBus)) return; const b = pzBuf(n); if (!b) return;   /* még töltődik: ez az egy hang kimarad */
+    const s = a.createBufferSource(), g = a.createGain(); s.buffer = b; s.playbackRate.value = (rate || 1) * (.96 + Math.random() * .08); g.gain.value = vol == null ? .8 : vol;
+    s.connect(g).connect(bus || pzBus); s.start(); return s;
+  }
+  function pzSoundOn(on) { pzSet.snd = on; pzSetSave(); const a = pzBuses(); if (a) pzBus.gain.setTargetAtTime(on ? 1 : 0, a.currentTime, .05); pzAmb(); }
+  function pzAmb() {   /* halk tóparti háttér: víz csobogása, távoli madarak – csak ha a hang be van kapcsolva */
+    const a = pzBuses(); if (!a) return; const want = pzSet.snd && pzAmb.on;
+    if (want && !pzAmbSrc) { const b = pzBuf("to_hatter"); if (!b) { PZ_SLOAD.to_hatter && PZ_SLOAD.to_hatter.then((x) => { if (x) pzAmb(); }); return; } const s = a.createBufferSource(), g = a.createGain(); s.buffer = b; s.loop = true; g.gain.value = .0; g.gain.setTargetAtTime(.28, a.currentTime, 1); s.connect(g).connect(pzBus); s.start(); pzAmbSrc = { s, g }; }
+    else if (!want && pzAmbSrc) { const o = pzAmbSrc; pzAmbSrc = null; o.g.gain.setTargetAtTime(0, a.currentTime, .4); setTimeout(() => { try { o.s.stop(); } catch (e) {} }, 1500); }
+  }
+  pzAmb.on = false;
+  function pzMusic(on) {   /* lágy, nyugtató zene a játék alatt */
+    if (on != null) { pzSet.mus = on; pzSetSave(); }
+    const a = pzBuses(); if (!a) return; const want = pzSet.mus && pzAmb.on;
+    if (want && !pzMusSrc) { const b = pzBuf("zene"); if (!b) { PZ_SLOAD.zene && PZ_SLOAD.zene.then((x) => { if (x) pzMusic(); }); return; } const s = a.createBufferSource(); s.buffer = b; s.loop = true; s.connect(pzMusBus); s.start(); pzMusSrc = s; pzMusBus.gain.cancelScheduledValues(a.currentTime); pzMusBus.gain.setTargetAtTime(.32, a.currentTime, 1.2); }
+    else if (!want && pzMusSrc) { const s = pzMusSrc; pzMusSrc = null; pzMusBus.gain.setTargetAtTime(0, a.currentTime, .35); setTimeout(() => { try { s.stop(); } catch (e) {} }, 1600); }
+  }
+  function pzSnd(k, b) { try {
+    if (!pzSet.snd) return;
+    if (k === "throw") pzPlay("dobas", 1, .35);
+    else if (k === "splash") pzPlay("csobbanas", 1, .5);
+    else if (k === "eat" || k === "hit") { const c = b && PZ_CALL[b.id]; if (c) pzPlay(c[0], c[1], k === "hit" ? .9 : .75); }
+    else if (k === "new") pzPlay("uj_kartya", 1, .45);
+    else if (k === "gull") pzPlay("siraly_a", 1, .7);
+    else if (k === "shoo") pzPlay("szarny", 1.1, .7);
+    else if (k === "btn") pzPlay("gomb", 1, .35);
+    else if (k === "end") pzPlay("szint_vege", 1, .5);
   } catch (e) {} }
+  const PZ_SNDS = ["rece_a", "rece_b", "kiskacsa", "csorgo", "bukorece", "lud", "szarny", "siraly_a", "siraly_b", "szarcsa", "karokatona", "gem", "golya", "dobas", "csobbanas", "uj_kartya", "gomb", "szint_vege", "to_hatter", "zene"];
 
   function gameDuck() {
     const D = pzLoad();
@@ -13955,7 +13992,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       birds: [], pz: [], fx: [], gulls: [], msgs: [], btns: [], card: null, newCard: null, pause: false, rings: [], drops: [], sc: null,
       ok: false, rank: -1, cert: false, from: "menu"
     };
-    if (/[?&]pzteszt=1/.test(location.search)) window.__pz = { S, B: PZ_BY, D: () => D, start: (W, H) => startLevel(W, H), end: () => endLevel(), add: (id) => { const C = cam(S.W, S.H); S.birds.push(spawn(PZ_BY[id], true, C)); } };   /* fejlesztői próba */
+    if (/[?&]pzteszt=1/.test(location.search)) window.__pz = { S, B: PZ_BY, D: () => D, start: (W, H) => startLevel(W, H), end: () => endLevel(), add: (id) => { const C = cam(S.W, S.H); S.birds.push(spawn(PZ_BY[id], true, C)); }, cert: () => certificate() };   /* fejlesztői próba */
     const LV = (n) => ({ time: 60, pizzas: 26 + Math.min(10, n * 2), goal: 120 + (n - 1) * 90, gull: n >= 2 ? Math.min(.75, .3 + (n - 2) * .12) : 0, speed: 1 + (n - 1) * .1, count: Math.min(6, 2 + Math.ceil(n / 2)) });
     /* a kamera dőlését a háttérkép vízvonalához igazítjuk: így a kép torzítás és extra nagyítás nélkül tölti ki a vásznat, a madarak pedig pontosan a vízen úsznak */
     const cam = (W, H) => { const B = W > H ? PZ_BG.fekvo : PZ_BG.allo, im = pzImg(B.n); if (!im) return camOf(W, H);
@@ -13987,8 +14024,8 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       return b;
     }
     const under = (b) => b.dive && b.dive.st !== "up";   /* víz alatt (vagy épp bukik / bukkan fel): nem lehet megetetni */
-    function family(C) {   /* tojó + 3 kiskacsa egymás mögött */
-      const hen = spawn(PZ_BY.tojo, true, C); hen.fam = []; S.birds.push(hen);
+    function family(C, inside) {   /* tojó + 3 kiskacsa egymás mögött; játék közben a kép széléről úsznak be */
+      const hen = spawn(PZ_BY.tojo, !!inside, C); hen.fam = []; S.birds.push(hen);
       for (let i = 0; i < 3; i++) { const k = spawn(PZ_BY.kiskacsa, true, C); k.v = i + 1; k.mom = hen; k.k = i; k.Z = hen.Z + .05 * i; k.X = hen.X - hen.dir * (.75 + i * .45); k.dir = hen.dir; S.birds.push(k); }
     }
     function pickSpecies() {
@@ -13999,10 +14036,11 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     }
     function startLevel(W, H) {
       const C = cam(W, H), L = LV(S.lv); S.scr = "play"; S.time = L.time; S.left = L.pizzas; S.score = 0; S.streak = 0; S.birds = []; S.pz = []; S.gulls = []; S.fx = []; S.msgs = []; S.pause = false;
-      family(C);
-      const waders = S.birds.length; let n = 0;
+      family(C, true);
       PZ_BIRDS.filter((b) => b.lv <= S.lv && !b.wade && !b.spec && b.id !== "tojo" && b.id !== "kiskacsa").sort(() => Math.random() - .5).slice(0, L.count).forEach((sp) => S.birds.push(spawn(sp, true, C)));
-      while (S.birds.length - waders < L.count && n++ < 40) { const sp = pickSpecies(); if (sp.wade && S.birds.filter((b) => b.sp.wade).length >= 2) continue; S.birds.push(spawn(sp, true, C)); }
+      /* gázlók: csak a szint elején állnak a vízben (játék közben nem bukkanhatnak fel a semmiből) */
+      const wd = PZ_BIRDS.filter((b) => b.lv <= S.lv && b.wade).sort(() => Math.random() - .5).slice(0, S.lv >= 5 ? 2 : S.lv >= 3 ? 1 : 0);
+      wd.forEach((sp) => S.birds.push(spawn(sp, true, C)));
       say(`${S.lv}. szint – gyűjts ${L.goal} pontot!`, 2.6, "#ffd978");
     }
     function newGame(W, H) { S.lv = 1; S.total = 0; S.rank = -1; S.cert = false; startLevel(W, H); }
@@ -14015,7 +14053,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       S.score += p; S.total += p;
       S.fx.push({ n: "pts", X: b.X, Z: b.Z, t: 0, life: 1.3, s: "+" + p + (mul > 1 ? "  ×" + mul : ""), col: full ? "#ffe066" : "#fff" });
       fxAt(full ? "fx_szivek" : "fx_sziv", b.X, b.Z, .6, 1.4, full ? 1 : .7);
-      pzSnd(full ? "hit" : "eat");
+      pzSnd(full ? "hit" : "eat", b);
       if (!hasCard(b.id)) { D.album[b.id] = Date.now(); pzStore(D); S.newCard = { id: b.id, t: 0 }; pzSnd("new"); }
     }
     function throwAt(X, Z, tx, ty) {
@@ -14029,14 +14067,19 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       const fl = .42 + Math.min(.45, (Z - 4) / 45);
       S.pz.push({ X, Z, tb, sx: gmRnd(-.4, .4), t: 0, fl, st: "fly", life: 0, rot: Math.random() * 6, claim: null, gull: null });
     }
+    /* evés: a pizza nem tűnik el egy csapásra – a madár a vízen úszó pizzából csipeget, az falatonként fogy, közben gyűrűk és morzsák */
+    function eatPz(p, b, dur) {
+      p.st = "eaten"; p.eater = b; p.dur = dur; p.X = b.X + b.dir * b.sp.L * PZ_SC * .42; p.Z = b.Z - .02;
+      b.eat = dur; b.happy = dur; b.tgt = null; b.v = 0;
+    }
     function land(p, C) {
       p.st = "float"; p.life = 0; pzSnd("splash"); fxAt("fx_csobbanas", p.X, p.Z, 0, .6, 1); ring(p.X, p.Z, 2.6, .1, .5, .6); ring(p.X, p.Z, 2, .04, .3, .45);
       /* telitalálat: a madár képének területe (a nagyítással együtt) */
-      if (p.tb && !p.tb.gone && p.tb.eat <= 0 && !under(p.tb)) { const b = p.tb; p.st = "gone"; b.eat = 1.4; b.happy = 1.4; b.tgt = null; score(b, true); return; }
+      if (p.tb && !p.tb.gone && p.tb.eat <= 0 && !under(p.tb)) { const b = p.tb; eatPz(p, b, 2); score(b, true); return; }
       let hit = null, hd = 1e9;
       S.birds.forEach((b) => { if (b.eat > 0 || b.gone || under(b)) return; const L = b.sp.L * PZ_SC, dx = Math.abs(p.X - b.X), dz = Math.abs(p.Z - b.Z);
         if (dx < L * .55 && dz < Math.max(1.1, L * .5)) { const d = dx + dz; if (d < hd) { hd = d; hit = b; } } });
-      if (hit) { p.st = "gone"; hit.eat = 1.4; hit.happy = 1.4; hit.tgt = null; score(hit, true); return; }
+      if (hit) { eatPz(p, hit, 2); score(hit, true); return; }
       S.streak = 0;
       /* mellédobás: a legközelebbi úszó madár odaúszik érte */
       let nb = null, nd = 1e9;
@@ -14045,7 +14088,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
         const d = Math.hypot(p.X - b.X, (p.Z - b.Z) * 1.4); if (d < 9 && d < nd) { nd = d; nb = b; } });
       if (nb) { nb.tgt = p; p.claim = nb; }
       /* gázló: ha a pizza a csőre ügyébe esik, lecsap rá */
-      S.birds.forEach((b) => { if (!b.sp.wade || b.eat > 0 || p.st !== "float") return; if (Math.abs(p.X - (b.X + b.dir * b.sp.L * PZ_SC * .3)) < 1.6 && Math.abs(p.Z - b.Z) < 1.6) { p.st = "gone"; b.eat = 1.3; b.happy = 1.3; score(b, false); } });
+      S.birds.forEach((b) => { if (!b.sp.wade || b.eat > 0 || p.st !== "float") return; if (Math.abs(p.X - (b.X + b.dir * b.sp.L * PZ_SC * .3)) < 1.6 && Math.abs(p.Z - b.Z) < 1.6) { eatPz(p, b, 1.6); score(b, false); } });
       if (p.st !== "float") return;
       /* tolvaj sirály (2. szinttől): ha senki nem viszi el elég gyorsan */
       const eta = nb ? nd / (nb.sp.sp * 2.2) : 99;
@@ -14077,14 +14120,15 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       const bg = pzImg("oklevel"); if (!bg) return;
       const c = document.createElement("canvas"); c.width = bg.naturalWidth; c.height = bg.naturalHeight; const g = c.getContext("2d"), W = c.width, H = c.height;
       g.drawImage(bg, 0, 0); g.textAlign = "center"; g.textBaseline = "middle";
-      g.fillStyle = "#123a73"; g.font = "800 46px Georgia, 'Times New Roman', serif"; g.fillText("Zephyr Apartmanház · Zamárdi, Balaton", W / 2, H * .2);
+      if (PZ_LOGO.complete && PZ_LOGO.naturalWidth) { const lh = H * .085, lw = lh * PZ_LOGO.naturalWidth / PZ_LOGO.naturalHeight; g.drawImage(PZ_LOGO, W / 2 - lw / 2, H * .115, lw, lh); }
+      g.fillStyle = "#123a73"; g.font = "800 40px Georgia, 'Times New Roman', serif"; g.fillText("Zephyr Apartmanház · Zamárdi, Balaton", W / 2, H * .225);
       g.fillStyle = "#a87412"; g.font = "900 104px Georgia, 'Times New Roman', serif"; g.fillText("Madárbarát oklevél", W / 2, H * .33);
       g.fillStyle = "#0d2a52"; g.font = "italic 700 88px Georgia, 'Times New Roman', serif"; g.fillText(D.name || "Játékos", W / 2, H * .48);
       g.strokeStyle = "#c9a24a"; g.lineWidth = 3; g.beginPath(); g.moveTo(W * .3, H * .54); g.lineTo(W * .7, H * .54); g.stroke();
       g.fillStyle = "#23344f"; g.font = "600 40px Georgia, 'Times New Roman', serif";
       g.fillText("a „Pizza a kacsáknak” játékban aranyérmet szerzett:", W / 2, H * .61);
       g.font = "800 44px Georgia, 'Times New Roman', serif"; g.fillText(`${S.total} pont · ${S.lv}. szint · ${Object.keys(D.album).length} / ${PZ_BIRDS.length} madár a gyűjteményében`, W / 2, H * .68);
-      g.font = "600 34px Georgia, 'Times New Roman', serif"; g.fillText(new Date().toLocaleDateString("hu-HU"), W / 2, H * .76);
+      g.font = "600 34px Georgia, 'Times New Roman', serif"; g.fillText(new Date().toLocaleDateString("hu-HU") + "  ·  balatoni-udules.hu", W / 2, H * .76);
       const m = pzImg("ui_erem_arany"); if (m) g.drawImage(m, W * .5 - 70, H * .79, 140, 140 * m.naturalHeight / m.naturalWidth);
       c.toBlob((b) => { if (!b) return; const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "Madarbarat-oklevel.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, "image/png");
     }
@@ -14101,6 +14145,32 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       const px = pzFit(g, label, w * .74, Math.round(h * .4));
       pzText(g, label, cx, cy + 1, px, gold ? "#ffd978" : "#fff8e6", "center", 900, "rgba(0,0,0,.35)");
       btn(cx - w / 2, cy - h / 2, w, h, id); return h;
+    }
+    /* hang- és zenegomb: hangszóró (a madárhangok és a tó zaja) és hangjegy (lágy zene); áthúzva = kikapcsolva */
+    function sndBtns(g, cx, cy, d) {
+      [["snd", pzSet.snd], ["mus", pzSet.mus]].forEach(([id, on], i) => {
+        const x = cx - i * (d + 10), k = pzImg("ui_gomb_kerek");
+        if (k) g.drawImage(k, x - d / 2, cy - d / 2, d, d); else { g.fillStyle = "#0d2a52"; g.beginPath(); g.arc(x, cy, d / 2, 0, 7); g.fill(); }
+        g.save(); g.translate(x, cy); const u = d / 58; g.scale(u, u); g.fillStyle = "#fff8e6"; g.strokeStyle = "#fff8e6"; g.lineWidth = 3; g.lineCap = "round"; g.lineJoin = "round";
+        if (id === "snd") {
+          g.beginPath(); g.moveTo(-13, -5); g.lineTo(-6, -5); g.lineTo(3, -13); g.lineTo(3, 13); g.lineTo(-6, 5); g.lineTo(-13, 5); g.closePath(); g.fill();
+          if (on) { g.beginPath(); g.arc(5, 0, 7, -.9, .9); g.stroke(); g.beginPath(); g.arc(5, 0, 13, -.9, .9); g.stroke(); }
+        } else {
+          g.beginPath(); g.ellipse(-7, 9, 5.5, 4.2, -.4, 0, 7); g.fill(); g.beginPath(); g.ellipse(8, 5, 5.5, 4.2, -.4, 0, 7); g.fill();
+          g.beginPath(); g.moveTo(-2.5, 8); g.lineTo(-2.5, -11); g.lineTo(12.5, -15); g.lineTo(12.5, 4); g.stroke(); g.lineWidth = 4.5; g.beginPath(); g.moveTo(-2.5, -11); g.lineTo(12.5, -15); g.stroke();
+        }
+        if (!on) { g.strokeStyle = "#ff8a7a"; g.lineWidth = 4; g.beginPath(); g.moveTo(-15, -15); g.lineTo(15, 15); g.stroke(); }
+        g.restore(); btn(x - d / 2, cy - d / 2, d, d, id);
+      });
+    }
+    /* szerény reklámtábla: a Zephyr Apartmanház logója és címe – a menüben, az eredményeknél, a rekordlistán, a gyűjteményben és az oklevélen (játék közben nem) */
+    const PZ_LOGO = new Image(); PZ_LOGO.src = "img/zephyr-logo-s.png";
+    function brand(g, cx, cy, w, small) {
+      const lg = PZ_LOGO.complete && PZ_LOGO.naturalWidth ? PZ_LOGO : null, lh = w * .3, h = lh + (small ? 14 : 30);
+      g.save(); g.globalAlpha = .93; g.fillStyle = "#fff8e6"; pzRound(g, cx - w / 2, cy - h / 2, w, h, 12); g.fill(); g.globalAlpha = 1;
+      g.strokeStyle = "rgba(216,169,59,.9)"; g.lineWidth = 1.5; pzRound(g, cx - w / 2 + 3, cy - h / 2 + 3, w - 6, h - 6, 9); g.stroke(); g.restore();
+      if (lg) g.drawImage(lg, cx - lh * lg.naturalWidth / lg.naturalHeight / 2, cy - h / 2 + 5, lh * lg.naturalWidth / lg.naturalHeight, lh);
+      if (!small) { const t = "Zamárdi · balatoni-udules.hu"; pzText(g, t, cx, cy + h / 2 - 12, pzFit(g, t, w - 20, 12, 800), "#123a73", "center", 800); }
     }
     function iconBtn(g, cx, cy, d, icon, id, inner) {
       const im = pzImg(icon); if (im) g.drawImage(im, cx - d / 2, cy - d / 2, d, d);
@@ -14127,7 +14197,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
         fish: [330, 1300, 800, 925] },
       allo: { objs: [{"n":"nadB","bb":[0,320,335,450],"by":760,"base":[[0,705],[320,700],[320,745],[0,760]]},{"n":"nadJ","bb":[740,590,201,230],"by":815,"base":[[750,760],[941,770],[941,815],[750,800]]},{"n":"rozsa","bb":[505,1120,436,180],"by":1290,"base":[[510,1205],[640,1140],[840,1125],[941,1150],[941,1290],[680,1290],[515,1225]]},{"n":"ko","bb":[0,1390,320,282],"by":1672,"base":[[0,1440],[110,1400],[230,1450],[310,1580],[300,1672],[0,1672]]},{"n":"fuB","bb":[0,1040,150,632],"by":1000000000.0},{"n":"fuJ","bb":[620,980,321,692],"by":1000000000.0}],
         boats: [{ n: "hajo1_allo", x: 553, y: 511, v: 3.8 }, { n: "hajo2_allo", x: 823, y: 508, v: 2.6 }],
-        tek: { x: 120, y: 1455, w: 96 }, vcw: 44,
+        tek: { x: 165, y: 1444, w: 120 }, vcw: 44,
         vcPath: [[955, 1166], [885, 1160], [782, 1147], [690, 1160], [577, 1205, 1]],
         fish: [230, 640, 1340, 1620] }
     };
@@ -14188,7 +14258,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     function sceneReset(G) {
       const D = G.D, sc = S.sc = { k: G.k, t: 0 };
       sc.boats = D.boats.map((b) => ({ n: b.n, x: b.x, y: b.y, v: b.v, ph: Math.random() * 6 }));
-      sc.fish = []; sc.fishT = gmRnd(2, 6);
+      sc.fish = []; sc.fishT = gmRnd(.8, 2.5);
       sc.tek = { inT: 0, nextIn: gmRnd(14, 30) };
       sc.vc = { st: "off", t: gmRnd(10, 22), i: 0, x: 0, y: 0, a: 0, dir: -1, ph: 0, rings: [] };
     }
@@ -14198,11 +14268,11 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       sc.boats.forEach((b) => { const im = pzImg(b.n), w = im ? im.naturalWidth : 60; b.x += b.v * dt; if (b.x > G.IW + 40) b.x = -w - 40; });
       /* halak: időnként egy hal lassan átúszik a víz alatti átlátszó sávon */
       sc.fishT -= dt;
-      if (sc.fishT <= 0 && sc.fish.length < 2) {
+      if (sc.fishT <= 0 && sc.fish.length < 3) {
         const [x0, x1, y0, y1] = D.fish, f = PZ_FISH[Math.floor(Math.random() * PZ_FISH.length)], dir = Math.random() < .5 ? -1 : 1;
-        const w = (x1 - x0) * f[1] * gmRnd(.22, .3);
+        const w = (x1 - x0) * f[1] * gmRnd(.22, .3) * (G.k === "allo" ? 1.7 : 1);
         sc.fish.push({ n: f[0], dir, w, x: dir > 0 ? x0 - w : x1 + w, y: gmRnd(y0 + w * .2, y1 - w * .2), v: gmRnd(14, 26) * (G.k === "fekvo" ? 1 : .7), ph: Math.random() * 6, a: 0, turn: 0 });
-        sc.fishT = gmRnd(7, 16);
+        sc.fishT = gmRnd(3.5, 8);
       }
       sc.fish.forEach((f) => { f.ph += dt; f.x += f.dir * f.v * (.75 + .25 * Math.sin(f.ph * .9)) * dt; f.y += Math.sin(f.ph * .6) * 3 * dt; });
       sc.fish = sc.fish.filter((f) => f.x > D.fish[0] - f.w * 1.5 && f.x < D.fish[1] + f.w * 1.5);
@@ -14322,6 +14392,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       iconBtn(g, W / 2 + d * .85, ry, d, null, "album", "kartya_hat");
       pzText(g, "Rekordok", W / 2 - d * .85, ry + d / 2 + 14, 15, "#fff", "center", 900, "rgba(0,0,0,.55)");
       pzText(g, "Madaraim", W / 2 + d * .85, ry + d / 2 + 14, 15, "#fff", "center", 900, "rgba(0,0,0,.55)");
+      { const sd = Math.min(54, W * .12), lift = 0; sndBtns(g, W - 14 - sd / 2, H - 14 - lift - sd / 2, sd); const bw = Math.min(200, W * .3); brand(g, 14 + bw / 2, H - 14 - lift - (bw * .3 + 30) / 2, bw); }
       const best = D.rec.length ? D.rec[0].s : 0, nAlb = Object.keys(D.album).length;
       if (best || nAlb) pzText(g, (best ? `Legjobb: ${best} pont` : "") + (best && nAlb ? "   ·   " : "") + (nAlb ? `${nAlb} / ${PZ_BIRDS.length} madár` : ""), W / 2, by - bh / 2 - 22, 16, "#fff", "center", 800, "rgba(0,0,0,.6)");
     }
@@ -14331,12 +14402,12 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       const p = bird2screen(C, b); if (!p) return;
       if (b.dive && b.dive.st === "under") { b.sx = null; return; }
       const wade = !!b.sp.wade, w = b.sp.L * PZ_SC * p.s * (wade ? 1.12 : 1.45);
-      const eat = b.eat > 0 || b.peck > 0, im = pzImg(spriteOf(b, eat)); if (!im) return;
+      const eat = (b.eat > 0 && Math.sin(t * 7.5 + b.bob) > -.35) || b.peck > 0, im = pzImg(spriteOf(b, eat)); if (!im) return;   /* evés közben csipeget: lehajol, felemeli a fejét */
       const h = w * im.naturalHeight / im.naturalWidth;
       /* fordulás: a madár nem egyik pillanatról a másikra fordul meg, hanem a kép lassan „átfordul” */
       const fc = b.dir, sxs = -fc;
       const aw = w * Math.abs(sxs);
-      const bob = wade ? (b.ws === "walk" ? Math.abs(Math.sin(b.stepPh || 0)) * h * .012 : 0) : Math.sin(t * 1.5 + b.bob) * Math.max(.4, h * .012);
+      const bob = wade ? (b.ws === "walk" ? Math.abs(Math.sin(b.stepPh || 0)) * h * .012 : 0) : Math.sin(t * 2.6 + b.ph) * Math.max(.3, h * .008) + Math.sin(t * .9 + b.bob) * Math.max(.2, h * .005);
       const wy = p.y;                                   /* a vízvonal */
       const dk = b.dive && b.dive.st !== "up" ? Math.min(1, Math.max(0, b.dive.k)) : 0;   /* lebukás / felbukkanás */
       const sink = h * ((wade ? .015 : (b.sp.sink || .085)) + dk * .95);   /* ennyi van a víz alatt a képből */
@@ -14361,7 +14432,9 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       gr.addColorStop(0, "rgba(30,105,140,0)"); gr.addColorStop(.75, "rgba(30,105,140,.32)"); gr.addColorStop(1, "rgba(22,92,128,.62)");
       ox.globalCompositeOperation = "source-atop"; ox.fillStyle = gr; ox.fillRect(0, 0, cw, ch); ox.globalCompositeOperation = "source-over";
       g.save(); g.beginPath(); g.rect(p.x - w, wy - h * 1.6, w * 2, h * 1.6 + .5); g.clip();
-      g.translate(p.x, wy + sink - bob); if (dk) g.rotate((fc > 0 ? 1 : -1) * dk * .3); g.scale(sxs, 1);
+      g.translate(p.x, wy + sink - bob); if (dk) g.rotate((fc > 0 ? 1 : -1) * dk * .3);
+      if (!wade) g.rotate(fc * (Math.sin(t * 2.6 + b.ph + .8) * .012 + Math.sin(t * .7 + b.bob) * .008));   /* a test finoman ring a lábtempó ütemére */
+      g.scale(sxs, 1);
       g.drawImage(pzOC, 0, 0, cw, ch, -w / 2 - 1, -h - 1, cw, ch); g.restore();
       /* 4) a vízvonal: a test körül a víz kicsit megemelkedik – lágy, világos fodor, elöl és hátul apró hullámívek */
       if (dk < .95) {
@@ -14389,6 +14462,14 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
           const k = Math.min(1, p.t / p.fl), X = p.sx + (p.X - p.sx) * k, Z = 2.2 + (p.Z - 2.2) * k, Y = 1.4 + Math.sin(k * Math.PI) * (1.2 + p.Z * .09) - 1.4 * k;
           const q = proj(C, X, Y, Z); if (!q) return; const d = Math.max(16, .34 * PZ_SC * q.s);
           g.save(); g.translate(q.x, q.y); g.rotate(p.rot + p.t * 9); pzDraw(g, "pz_repulo", 0, 0, d, false, 1, "c"); g.restore();
+        } else if (p.st === "eaten") {
+          const q = proj(C, p.X, 0, p.Z), b = p.eater; if (!q || !b) return; const k = Math.max(0, Math.min(1, b.eat / p.dur));
+          const d = Math.max(10, .34 * PZ_SC * q.s) * (.25 + .75 * k), bob = Math.sin(t * 9 + b.bob) * .8;
+          if (k > .04) pzDraw(g, "pz_uszo", q.x, q.y + d * .12 + bob, d, false, Math.min(1, k * 3));
+          for (let i = 0; i < 5; i++) {   /* apró morzsák úsznak szét */
+            const a = i * 1.3 + b.bob, r = (1 - k) * .34 * PZ_SC * q.s * (.4 + i * .12), x = q.x + Math.cos(a) * r, y = q.y + Math.sin(a) * r * .25;
+            g.save(); g.globalAlpha = .7 * k; g.fillStyle = i % 2 ? "#e9b56a" : "#c9502e"; g.beginPath(); g.ellipse(x, y, Math.max(1, q.s * .012), Math.max(.7, q.s * .006), 0, 0, 7); g.fill(); g.restore();
+          }
         } else if (p.st === "float") {
           const q = proj(C, p.X, 0, p.Z); if (!q) return; const d = Math.max(12, .34 * PZ_SC * q.s), bob = Math.sin(t * 3 + p.rot) * 1.2;
           pzDraw(g, "pz_uszo", q.x, q.y + d * .12 + bob, d, false, Math.min(1, 3.2 - p.life));
@@ -14449,6 +14530,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       if (S.streak >= 3) pzText(g, `Sorozat: ${S.streak}  ×${mul}`, W / 2, byy + 26, 16, "#ffe066", "center", 900, "rgba(0,0,0,.6)");
       /* szünet gomb lent jobbra (nem takarja a vizet) */
       const d = Math.min(58, W * .13); iconBtn(g, W - 14 - d / 2, H - 14 - d / 2, d, S.pause ? "ui_ik_play" : "ui_ik_szunet", "pause");
+      sndBtns(g, W - 14 - d * 1.5 - 10, H - 14 - d / 2, d);
       iconBtn(g, 14 + d / 2, H - 14 - d / 2, d, "ui_ik_vissza", "menu");
       /* üzenetek */
       S.msgs.forEach((m, i) => { const a = Math.min(1, m.t / .4, (m.d - m.t + .3) / .3); g.save(); g.globalAlpha = Math.max(0, a); pzText(g, m.s, W / 2, H * .36 + i * 34, Math.min(24, W / 18), m.col, "center", 900, "rgba(4,18,38,.85)"); g.restore(); });
@@ -14462,7 +14544,8 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       dim(g, W, H, .5);
       const w = Math.min(W - 30, 420), bw = Math.min(w - 60, 290), bh = bw * .313, x = W / 2 - w / 2;
       if (!over) {
-        const h = 210 + bh + 30, y = Math.max(GM_TOP + 10, H / 2 - h / 2); panel(g, W, H, x, y, w, h);
+        const h = 210 + bh + 30 + 78, y = Math.max(GM_TOP + 10, H / 2 - h / 2); panel(g, W, H, x, y, w, h);
+        brand(g, W / 2, y + h - 48, Math.min(190, w * .55));
         pzDraw(g, "fx_csillag", W / 2, y + 60, 86, false, 1, "c");
         pzText(g, `${S.lv}. szint teljesítve!`, W / 2, y + 124, pzFit(g, `${S.lv}. szint teljesítve!`, w - 40, 27), "#ffd978");
         pzText(g, `${S.score} pont ebben a szintben`, W / 2, y + 160, 18, "#fff", "center", 800);
@@ -14471,8 +14554,10 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
         return;
       }
       const m = pzMedal(S.total), top10 = S.rank >= 0 && S.rank < 10, gold = m && m[1] === "arany";
-      const h = 100 + (m ? 150 : 46) + (top10 ? 32 : 0) + (gold ? bh + 12 : 0) + bh + 12 + 78, y = Math.max(GM_TOP + 6, H / 2 - h / 2);
+      const h = 100 + (m ? 150 : 46) + (top10 ? 32 : 0) + (gold ? bh + 12 : 0) + bh + 12 + 78 + 82, y = Math.max(GM_TOP + 6, H / 2 - h / 2);
       panel(g, W, H, x, y, w, h);
+      brand(g, W / 2, y + h - 58, Math.min(170, w * .5), true);
+      pzText(g, "A Zephyr Apartmanház játéka · Zamárdi", W / 2, y + h - 12, pzFit(g, "A Zephyr Apartmanház játéka · Zamárdi", w - 40, 12, 800), "#ffd978", "center", 800);
       pzText(g, "Vége a játéknak", W / 2, y + 40, 26, "#ffd978");
       const l2 = `${S.total} pont · ${S.lv}. szintig jutottál`; pzText(g, l2, W / 2, y + 76, pzFit(g, l2, w - 40, 19, 800), "#fff", "center", 800);
       let yy = y + 100;
@@ -14485,7 +14570,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     }
     function drawRec(g, W, H, t) {
       const bg = pzImg("nyitokep"); if (bg) cover(g, bg, W, H, .55); dim(g, W, H, .45);
-      const tb = pzImg("ui_tabla"), top = GM_TOP + 46, avail = H - top - 90;
+      const tb = pzImg("ui_tabla"), top = GM_TOP + 46, nar = W < 600, avail = H - top - (nar ? 150 : 90);
       let w = Math.min(W - 20, 470), h = tb ? w * tb.naturalHeight / tb.naturalWidth : avail; if (h > avail) { h = avail; w = tb ? h * tb.naturalWidth / tb.naturalHeight : w; }
       const x = W / 2 - w / 2, y = top;
       if (tb) g.drawImage(tb, x, y, w, h); else panel(g, W, H, x, y, w, h);
@@ -14502,9 +14587,10 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
         pzText(g, nm, ix + fs * 3.6, cy, pzFit(g, nm, iw * .5, fs, 800), wkBest === e ? "#a8650c" : "#3b2a14", "left", 800);
         pzText(g, String(e.s), ix + iw - 6, cy, fs, "#123a73", "right", 900);
       });
-      const fy = y + h + 18;
-      if (wkBest) pzText(g, `★ A hét bajnoka: ${wkBest.n} – ${wkBest.s} pont`, W / 2, fy, pzFit(g, `★ A hét bajnoka: ${wkBest.n} – ${wkBest.s} pont`, W - 30, 16, 800), "#ffd978", "center", 800, "rgba(0,0,0,.6)");
-      pzText(g, "Bronz 300 · Ezüst 700 · Arany 1200 pont", W / 2, fy + 24, 13, "#fff", "center", 700, "rgba(0,0,0,.6)");
+      const fy = y + h + 18, rbw = Math.min(180, W * .36), tcx = nar ? W / 2 : (86 + (W - rbw - 20)) / 2;
+      if (wkBest) pzText(g, `★ A hét bajnoka: ${wkBest.n} – ${wkBest.s} pont`, tcx, fy, pzFit(g, `★ A hét bajnoka: ${wkBest.n} – ${wkBest.s} pont`, nar ? W - 30 : W - rbw - 120, 16, 800), "#ffd978", "center", 800, "rgba(0,0,0,.6)");
+      pzText(g, "Bronz 300 · Ezüst 700 · Arany 1200 pont", tcx, fy + 24, pzFit(g, "Bronz 300 · Ezüst 700 · Arany 1200 pont", nar ? W - 30 : W - rbw - 120, 13, 700), "#fff", "center", 700, "rgba(0,0,0,.6)");
+      if (nar) brand(g, W / 2 + 36, H - 14 - (rbw * .3 + 30) / 2, rbw); else brand(g, W - 14 - rbw / 2, H - 14 - (rbw * .3 + 30) / 2, rbw);
       iconBtn(g, 14 + 29, H - 14 - 29, 58, "ui_ik_vissza", "back");
     }
     function albumLayout(W, H) {
@@ -14517,7 +14603,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       const n = Object.keys(D.album).length;
       pzText(g, `Madaraim: ${n} / ${PZ_BIRDS.length}`, W / 2, GM_TOP + 22, 22, "#ffd978", "center", 900, "rgba(0,0,0,.6)");
       const A = albumLayout(W, H), sc = S.albScroll || 0;
-      g.save(); g.beginPath(); g.rect(0, A.top - 4, W, H - A.top - 80); g.clip();
+      g.save(); g.beginPath(); g.rect(0, A.top - 4, W, H - A.top - 128); g.clip();
       PZ_BIRDS.forEach((b, i) => {
         const cx = A.x0 + (i % A.cols) * (A.cw + A.gap), cy = A.top + Math.floor(i / A.cols) * (A.chh + A.gap) - sc, has = hasCard(b.id);
         const im = pzImg(has ? "kartya_elo" : "kartya_hat"); if (im) g.drawImage(im, cx, cy, A.cw, A.chh);
@@ -14530,8 +14616,9 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
         btn(cx, cy, A.cw, A.chh, "card:" + b.id);
       });
       g.restore();
-      const aTx = `Etess meg minden madarat, hogy mind a ${PZ_BIRDS.length} kártyád meglegyen!`; pzText(g, aTx, W / 2, H - 92, pzFit(g, aTx, W - 30, 14, 800), "#fff", "center", 800, "rgba(0,0,0,.6)");
+      const aTx = `Etess meg minden madarat, hogy mind a ${PZ_BIRDS.length} kártyád meglegyen!`, abw = Math.min(180, W * .36); pzText(g, aTx, W / 2, H - 112, pzFit(g, aTx, W - 30, 14, 800), "#fff", "center", 800, "rgba(0,0,0,.6)");
       iconBtn(g, 14 + 29, H - 14 - 29, 58, "ui_ik_vissza", "back");
+      { const bw = Math.min(180, W * .36); brand(g, W - 14 - bw / 2, H - 14 - (bw * .3 + 30) / 2, bw); }
     }
     function drawCard(g, W, H, id, k) {   /* nagy kártya: a madár képe, neve, pontja, két mondat */
       const b = PZ_BY[id], has = hasCard(id); dim(g, W, H, .55 * k);
@@ -14550,8 +14637,11 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       g.restore();
     }
 
+    PZ_SNDS.forEach((n) => pzBuf(n));
+    function ambSync() { const on = S.scr === "play" && !S.pause; if (on !== pzAmb.on) { pzAmb.on = on; pzAmb(); pzMusic(); } }
     return {
       title: "Pizza a kacsáknak",
+      close() { pzAmb.on = false; pzAmb(); pzMusic(); },
       down(x, y, W, H) {
         if (document.querySelector(".pz-name")) return;
         const hitB = S.btns.slice().reverse().find((q) => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h);
@@ -14566,6 +14656,8 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
           else if (id === "back") S.scr = S.from === "over" ? "over" : "menu";
           else if (id === "menu") { if (S.scr === "play" && S.total > 0) saveRecord(); S.scr = "menu"; }
           else if (id === "pause") S.pause = !S.pause;
+          else if (id === "snd") pzSoundOn(!pzSet.snd);
+          else if (id === "mus") { pzMusic(!pzSet.mus); if (pzSet.mus && !pzAmb.on && S.scr === "menu") { pzAmb.on = true; pzMusic(); pzAmb.on = false; } }
           else if (id === "cert") certificate();
           else if (id.startsWith("card:")) { S.card = { id: id.slice(5), t: 0 }; }
           return;
@@ -14602,7 +14694,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
         const C = cam(S.W, S.H);
         S.time -= dt; if (S.time <= 0 || (S.left <= 0 && !S.pz.some((p) => p.st !== "gone") && !S.gulls.length)) { S.time = Math.max(0, S.time); endLevel(); return; }
         S.fx.forEach((f) => { f.t += dt; }); S.fx = S.fx.filter((f) => f.t < f.life);
-        S.pz.forEach((p) => { p.t += dt; if (p.st === "fly" && p.tb && !p.tb.gone) { p.X = p.tb.X; p.Z = p.tb.Z; } if (p.st === "fly" && p.t >= p.fl) land(p, C); else if (p.st === "float") { p.life += dt; if (p.life > 3.2) { p.st = "gone"; if (p.claim) p.claim.tgt = null; } } });
+        S.pz.forEach((p) => { p.t += dt; if (p.st === "eaten") { const b = p.eater; if (!b || b.gone || b.eat <= 0) p.st = "gone"; else { p.X += (b.X + b.dir * b.sp.L * PZ_SC * .42 - p.X) * Math.min(1, dt * 4); } return; } if (p.st === "fly" && p.tb && !p.tb.gone) { p.X = p.tb.X; p.Z = p.tb.Z; } if (p.st === "fly" && p.t >= p.fl) land(p, C); else if (p.st === "float") { p.life += dt; if (p.life > 3.2) { p.st = "gone"; if (p.claim) p.claim.tgt = null; } } });
         S.pz = S.pz.filter((p) => p.st !== "gone" || p.t < 0);
         /* madarak */
         const hvF = (Z) => viewHalf(C, Z), G = sceneOf(S.W, S.H), spdL = LV(S.lv).speed;
@@ -14611,7 +14703,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
         S.birds.forEach((b) => {
           b.face = b.dir;   /* a madarak nem fordulnak meg: amerre úsznak, arra hagyják el a képet */
           if (b.peck > 0) b.peck -= dt;
-          if (b.eat > 0) { b.eat -= dt; b.happy -= dt; b.trail -= dt; if (b.trail <= 0 && !b.sp.wade) { ring(b.X + b.dir * b.sp.L * .5, b.Z, 1.6, .06, .3, .35); b.trail = .45; } return; }
+          if (b.eat > 0) { b.eat -= dt; b.happy -= dt; b.trail -= dt; if (b.trail <= 0) { ring(b.X + b.dir * b.sp.L * PZ_SC * .42, b.Z, 1.5, .04, .28, .45); b.trail = 2 * Math.PI / 7.5; } return; }
           if (b.dive && !b.tgt) { const d = b.dive; d.t -= dt;
             if (d.st === "up" && d.t <= 0) { d.st = "down"; d.k = 0; ring(b.X, b.Z, 2.4, .15, .45, .55); ring(b.X, b.Z, 1.8, .05, .3, .4); }
             else if (d.st === "down") { d.k += dt / .6; if (d.k >= 1) { d.st = "under"; d.t = gmRnd(b.sp.dv[0], b.sp.dv[1]); d.dx = gmRnd(-1.2, 1.2); } }
@@ -14642,7 +14734,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
             const dx = p.X - b.X, dz = p.Z - b.Z, d = Math.hypot(dx, dz), vt = b.sp.sp * 2.2 * spdL;
             if (dx * b.dir < -b.sp.L * .4) { b.tgt = null; p.claim = null; return; }   /* mögé került: nem fordul érte */
             const v0 = Math.abs(b.v || 0); b.v = b.dir * (v0 + (vt - v0) * Math.min(1, dt * 1.8)); const v = Math.abs(b.v);
-            if (d < Math.max(.5, b.sp.L * .9)) { p.st = "gone"; b.tgt = null; b.eat = 1.3; b.happy = 1.3; score(b, false); ring(p.X, p.Z, 2, .08, .35, .5); S.gulls.forEach((q) => { if (q.p === p) { q.st = "out"; q.p = null; } }); }
+            if (d < Math.max(.5, b.sp.L * .9)) { eatPz(p, b, 1.9); score(b, false); ring(p.X, p.Z, 2, .08, .35, .5); S.gulls.forEach((q) => { if (q.p === p) { q.st = "out"; q.p = null; } }); }
             else {
               const nx = b.X + Math.max(0, dx * b.dir) * b.dir / d * v * dt, nz = Math.max(PZ_ZMIN, Math.min(PZ_ZMAX + 4, b.Z + dz / d * v * dt));
               if (blockedW(C, G, nx + Math.sign(dx) * b.sp.L * .6, nz)) { b.stuck = (b.stuck || 0) + dt; if (b.stuck > 1.2) { b.tgt = null; b.stuck = 0; } }
@@ -14660,7 +14752,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
             for (const dz of [1.5, -1.5, 3, -3, 4.5]) { const z = b.Z + dz; if (z < lo || z > PZ_ZMAX + 2) continue; if (!blockedW(C, G, b.X + look, z) && !blockedW(C, G, b.X + look * 2, z)) { b.zT = z; break; } }
             b.turnT = 2.2;
           }
-          b.X += b.v * dt;
+          b.X += b.v * dt * (1 + .16 * Math.sin(S.t * 2.6 + b.ph));   /* lábtempó: finom lökések */
           if (b.zT != null) { b.Z += (b.zT - b.Z) * Math.min(1, dt * .8); if (Math.abs(b.zT - b.Z) < .05) b.zT = null; }
           else b.Z += Math.sin(S.t * .3 + b.ph) * .05 * dt;
           b.trail -= dt; if (b.trail <= 0) { ring(b.X - b.dir * b.sp.L * .55, b.Z, 2.4, .08, .3 + Math.abs(b.v) * .15, .38); b.trail = .42 / Math.max(.6, Math.abs(b.v) * 1.4); }
@@ -14669,7 +14761,8 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
         /* aki kiúszott a képből, helyette új jön */
         const before = S.birds.length; S.birds = S.birds.filter((b) => !b.gone);
         let need = before - S.birds.length;
-        while (need-- > 0) { if (!S.birds.some((b) => b.id === "tojo")) { family(C); need -= 3; continue; } const sp = pickSpecies(); if (sp.wade && S.birds.filter((b) => b.sp.wade).length >= 2) { S.birds.push(spawn(PZ_BY.gacser, false, C)); continue; } S.birds.push(spawn(sp, false, C)); }
+        /* aki jön, mindig a kép széléről úszik be */
+        while (need-- > 0) { if (!S.birds.some((b) => b.id === "tojo")) { family(C, false); need -= 3; continue; } let sp = pickSpecies(), n2 = 0; while (sp.wade && n2++ < 20) sp = pickSpecies(); if (sp.wade) sp = PZ_BY.gacser; S.birds.push(spawn(sp, false, C)); }
         /* tolvaj sirályok */
         S.gulls.forEach((q) => {
           q.t += dt;
@@ -14714,10 +14807,10 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
         }
       },
       draw2(g, W, H, t) {
-        S.W = W; S.H = H; S.btns = [];
+        S.W = W; S.H = H; S.btns = []; ambSync();
         if (S.scr === "menu") { drawMenu(g, W, H, t); if (S.card) drawCard(g, W, H, S.card.id, S.card.t); return; }
         if (S.scr === "rec") { drawRec(g, W, H, t); return; }
-        if (S.scr === "album") { const A = albumLayout(W, H); S.albScroll = Math.min(S.albScroll || 0, Math.max(0, A.contentH - (H - A.top - 90))); drawAlbum(g, W, H, t); if (S.card) drawCard(g, W, H, S.card.id, S.card.t); return; }
+        if (S.scr === "album") { const A = albumLayout(W, H); S.albScroll = Math.min(S.albScroll || 0, Math.max(0, A.contentH - (H - A.top - 138))); drawAlbum(g, W, H, t); if (S.card) drawCard(g, W, H, S.card.id, S.card.t); return; }
         const C = cam(W, H), G = sceneOf(W, H);
         if (!lakeBg2(g, W, H, C, t)) panoBg(g, W, H, t);
         if (G) { if (!S.sc || S.sc.k !== G.k) sceneReset(G); drawFish(g, G, t); drawBoats(g, G, t); }
@@ -17440,7 +17533,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     if (gmMs >= GM_GOAL && !gmGiven() && !(window.ZephyrGame && window.ZephyrGame.discount()) && !gmEl.querySelector(".gm-reward")) { gmThanks(); return; }
     gmCloseNow();
   }
-  function gmCloseNow() { if (!gmEl) return; gmSave(gmMs); gmEl.classList.remove("on"); document.body.classList.remove("gm-on"); try { window.zvWake && window.zvWake(1500); } catch (e) {} cancelAnimationFrame(gmRaf); setTimeout(() => { if (gmEl) gmEl.hidden = true; }, 280); }
+  function gmCloseNow() { if (!gmEl) return; try { gmGame && gmGame.close && gmGame.close(); } catch (e) {} gmSave(gmMs); gmEl.classList.remove("on"); document.body.classList.remove("gm-on"); try { window.zvWake && window.zvWake(1500); } catch (e) {} cancelAnimationFrame(gmRaf); setTimeout(() => { if (gmEl) gmEl.hidden = true; }, 280); }
   /* a stégen megjelenő játékválasztó (dokk) – benne a nyerőautomata kiemelve */
   function stegDock(on) {
     if (!gmDock) {
