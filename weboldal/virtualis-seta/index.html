@@ -14164,13 +14164,11 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       });
     }
     /* szerény reklámtábla: a Zephyr Apartmanház logója és címe – a menüben, az eredményeknél, a rekordlistán, a gyűjteményben és az oklevélen (játék közben nem) */
-    const PZ_LOGO = new Image(); PZ_LOGO.src = "img/zephyr-logo-s.png";
-    function brand(g, cx, cy, w, small) {
-      const lg = PZ_LOGO.complete && PZ_LOGO.naturalWidth ? PZ_LOGO : null, lh = w * .3, h = lh + (small ? 14 : 30);
-      g.save(); g.globalAlpha = .93; g.fillStyle = "#fff8e6"; pzRound(g, cx - w / 2, cy - h / 2, w, h, 12); g.fill(); g.globalAlpha = 1;
-      g.strokeStyle = "rgba(216,169,59,.9)"; g.lineWidth = 1.5; pzRound(g, cx - w / 2 + 3, cy - h / 2 + 3, w - 6, h - 6, 9); g.stroke(); g.restore();
-      if (lg) g.drawImage(lg, cx - lh * lg.naturalWidth / lg.naturalHeight / 2, cy - h / 2 + 5, lh * lg.naturalWidth / lg.naturalHeight, lh);
-      if (!small) { const t = "Zamárdi · balatoni-udules.hu"; pzText(g, t, cx, cy + h / 2 - 12, pzFit(g, t, w - 20, 12, 800), "#123a73", "center", 800); }
+    const PZ_LOGO = new Image(); PZ_LOGO.src = "img/zephyr-logo-s.png";            /* eredeti (sötétkék–piros) – az oklevélre */
+    const PZ_LOGOW = new Image(); PZ_LOGOW.src = "img/zephyr-logo-feher.png";      /* fehér–piros – a képre, keret nélkül */
+    function brand(g, cx, cy, w) {
+      const lg = PZ_LOGOW.complete && PZ_LOGOW.naturalWidth ? PZ_LOGOW : null; if (!lg) return; const h = w * lg.naturalHeight / lg.naturalWidth;
+      g.save(); g.shadowColor = "rgba(0,20,40,.55)"; g.shadowBlur = 6; g.shadowOffsetY = 1; g.drawImage(lg, cx - w / 2, cy - h / 2, w, h); g.restore();
     }
     function iconBtn(g, cx, cy, d, icon, id, inner) {
       const im = pzImg(icon); if (im) g.drawImage(im, cx - d / 2, cy - d / 2, d, d);
@@ -14392,7 +14390,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       iconBtn(g, W / 2 + d * .85, ry, d, null, "album", "kartya_hat");
       pzText(g, "Rekordok", W / 2 - d * .85, ry + d / 2 + 14, 15, "#fff", "center", 900, "rgba(0,0,0,.55)");
       pzText(g, "Madaraim", W / 2 + d * .85, ry + d / 2 + 14, 15, "#fff", "center", 900, "rgba(0,0,0,.55)");
-      { const sd = Math.min(54, W * .12), lift = 0; sndBtns(g, W - 14 - sd / 2, H - 14 - lift - sd / 2, sd); const bw = Math.min(200, W * .3); brand(g, 14 + bw / 2, H - 14 - lift - (bw * .3 + 30) / 2, bw); }
+      { const sd = Math.min(54, W * .12); sndBtns(g, W - 14 - sd / 2, H - 14 - sd / 2, sd); const bw = Math.min(150, W * .28); brand(g, 14 + bw / 2, H - 16 - bw * .17, bw); }
       const best = D.rec.length ? D.rec[0].s : 0, nAlb = Object.keys(D.album).length;
       if (best || nAlb) pzText(g, (best ? `Legjobb: ${best} pont` : "") + (best && nAlb ? "   ·   " : "") + (nAlb ? `${nAlb} / ${PZ_BIRDS.length} madár` : ""), W / 2, by - bh / 2 - 22, 16, "#fff", "center", 800, "rgba(0,0,0,.6)");
     }
@@ -14590,7 +14588,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       const fy = y + h + 18, rbw = Math.min(180, W * .36), tcx = nar ? W / 2 : (86 + (W - rbw - 20)) / 2;
       if (wkBest) pzText(g, `★ A hét bajnoka: ${wkBest.n} – ${wkBest.s} pont`, tcx, fy, pzFit(g, `★ A hét bajnoka: ${wkBest.n} – ${wkBest.s} pont`, nar ? W - 30 : W - rbw - 120, 16, 800), "#ffd978", "center", 800, "rgba(0,0,0,.6)");
       pzText(g, "Bronz 300 · Ezüst 700 · Arany 1200 pont", tcx, fy + 24, pzFit(g, "Bronz 300 · Ezüst 700 · Arany 1200 pont", nar ? W - 30 : W - rbw - 120, 13, 700), "#fff", "center", 700, "rgba(0,0,0,.6)");
-      if (nar) brand(g, W / 2 + 36, H - 14 - (rbw * .3 + 30) / 2, rbw); else brand(g, W - 14 - rbw / 2, H - 14 - (rbw * .3 + 30) / 2, rbw);
+      if (nar) brand(g, W / 2 + 36, H - 18 - rbw * .17, rbw * .85); else brand(g, W - 14 - rbw / 2, H - 18 - rbw * .17, rbw * .85);
       iconBtn(g, 14 + 29, H - 14 - 29, 58, "ui_ik_vissza", "back");
     }
     function albumLayout(W, H) {
@@ -14618,7 +14616,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       g.restore();
       const aTx = `Etess meg minden madarat, hogy mind a ${PZ_BIRDS.length} kártyád meglegyen!`, abw = Math.min(180, W * .36); pzText(g, aTx, W / 2, H - 112, pzFit(g, aTx, W - 30, 14, 800), "#fff", "center", 800, "rgba(0,0,0,.6)");
       iconBtn(g, 14 + 29, H - 14 - 29, 58, "ui_ik_vissza", "back");
-      { const bw = Math.min(180, W * .36); brand(g, W - 14 - bw / 2, H - 14 - (bw * .3 + 30) / 2, bw); }
+      { const bw = Math.min(150, W * .3); brand(g, W - 14 - bw / 2, H - 18 - bw * .17, bw); }
     }
     function drawCard(g, W, H, id, k) {   /* nagy kártya: a madár képe, neve, pontja, két mondat */
       const b = PZ_BY[id], has = hasCard(id); dim(g, W, H, .55 * k);
