@@ -13185,6 +13185,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
   function goHome() {
     if (!/balatoni-udules\.hu$|github\.io$|^localhost$|^127\./.test(location.hostname)) {
       if (/seta\.html$/.test(location.pathname)) { location.href = "./"; return; }   /* a kezdőoldal bemutatójában külön oldalként fut: vissza a kezdőoldalra */
+      if (/\/virtualis-seta\/(index\.html)?$/.test(location.pathname)) { location.href = "../index.html"; return; }   /* 2026-12-18: a claude.ai-os bemutatóban a séta a kezdőlap mellett fut – vissza ugyanabban az ablakban a kezdőlapra (nem új lapon) */
       /* claude.ai bemutató: a kezdőoldal bemutatója új lapon */
       const w = window.open(HOME_PREVIEW, "_blank", "noopener"); if (!w) toast("A kezdőlap: " + HOME_PREVIEW, 5000); return; }
     /* 2026-12-18 javítás: telefonon a sétán belüli lépések (#utca stb.) is bekerülnek az előzménybe, így a „vissza” csak a séta elejére ugrott – ha fél másodperc múlva még itt vagyunk, a kezdőlapot nyitjuk meg */

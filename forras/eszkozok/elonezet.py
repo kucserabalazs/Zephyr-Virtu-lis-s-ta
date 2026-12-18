@@ -34,6 +34,12 @@ def seta(kimenet):
     s = open(os.path.join(ROOT, "weboldal", "virtualis-seta", "index.html"), encoding="utf-8").read()
     s, n = re.subn(r'<script src="\.\./foglalas/zephyr-foglalo\.js[^"]*"></script>', lambda m: "<script>\n" + foglalo("../") + "\n</script>", s); assert n == 1
     assert s.count('"../uj/"') == 3, s.count('"../uj/"'); s = s.replace('"../uj/"', '"../index.html"')
+    # 2026-12-18: a stégjáték-választó képei (img/jatekok/) nem férnek be külön fájlként az előnézetbe: beágyazva
+    J = os.path.join(ROOT, "weboldal", "virtualis-seta", "img", "jatekok")
+    kt = {f[:-5]: "data:image/webp;base64," + base64.b64encode(open(os.path.join(J, f), "rb").read()).decode() for f in sorted(os.listdir(J)) if f.endswith(".webp")}
+    s = re.sub(r'img/jatekok/([a-z0-9_]+)\.webp', lambda m: kt.get(m.group(1), m.group(0)), s)
+    s, n = re.subn(r'src="img/jatekok/\$\{q\.id\}\.webp"', 'src="${(window.ZS_IMG || {})[q.id] || ""}"', s); assert n == 1, "játékkártya képe"
+    s = s.replace("<head>", "<head>\n<script>window.ZS_IMG = " + json.dumps(kt) + ";</script>", 1)
     os.makedirs(os.path.dirname(kimenet), exist_ok=True); open(kimenet, "w", encoding="utf-8").write(s); print("séta:", len(s))
 
 def main(lista, kimenet):
