@@ -2829,6 +2829,33 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
 
 <div class="rope" aria-hidden="true"></div>
 
+<!--KALOZ:sarok:ELEJE-->
+<!-- ============ INFORMÁCIÓS PULT – a kapitány saját sarka (2026-12-18, Balázs): a programajánló alatt, a Helyi szépségek fölött; itt lakik a kérdező buborék, és a kalóz ide jön leülni a saját hordójára – forrás: forras/kaloz-szekcio ============ -->
+<section class="sec sec-dark zks" id="infopult" aria-labelledby="zksCim">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow"><svg><use href="#i-anchor"/></svg><span id="zksEy">Kérdések és válaszok</span></span>
+      <h2 id="zksCim">Információs <em>pult</em></h2>
+      <p class="lead" id="zksLead">Foglalás, érkezés, felszereltség, strand, környék: kérdezd a kapitányt! Ha leül a hordójára, mindenre válaszol.</p>
+    </div>
+    <div class="zks-szin">
+      <div class="zks-doboz">
+      <div class="zks-kep"><img src="img/kaloz/sarok.webp" srcset="img/kaloz/sarok-k.webp 960w, img/kaloz/sarok.webp 1672w" sizes="(max-width: 900px) 100vw, 1240px" alt="" width="1672" height="941" loading="lazy" decoding="async"></div>
+      <button type="button" class="zks-ulo" id="zksUlo" aria-label="Kérdezze a kapitányt" tabindex="-1">
+        <span class="zk-pb zk-ul" aria-hidden="true">
+          <img data-r="alkar" src="img/kaloz/alkar.webp" alt="" loading="lazy"><img data-r="kampo" src="img/kaloz/kampo.webp" alt="" loading="lazy">
+          <img class="zk-ulo" src="img/kaloz/ulo.webp" alt="" loading="lazy">
+          <span class="zk-head"><img src="img/kaloz/kaloz-fej.webp" alt="" loading="lazy"><img class="zk-lid" src="img/kaloz/kaloz-szemhej.webp" alt="" loading="lazy"></span>
+        </span>
+      </button>
+      </div>
+      <div class="zks-hely" id="zksHely"></div>
+    </div>
+  </div>
+</section>
+
+<div class="rope" aria-hidden="true"></div>
+<!--KALOZ:sarok:VEGE-->
 <!-- ============ LÁTNIVALÓK ============ -->
 <section class="sec" id="latnivalok">
   <div class="sbg sbg-szep" aria-hidden="true">
@@ -3061,6 +3088,37 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
 @media (max-width: 700px) and (max-height: 760px) { .zk-nyitva .zk-pirate, .zk-nyitva .zk-hordo, .zk-nyitva .zk-panel::after { display: none; } .zk-nyitva .zk-panel { bottom: 10px; max-height: calc(100dvh - 84px); } }
 .zk-bub.zk-sos .zk-act { order: 1; } .zk-bub.zk-sos p { order: 2; }   /* sürgős helyzetben a hívógombok a szöveg FÖLÖTT */
 @media (max-width: 700px) { .zk-bub.zk-sos .zk-act { gap: 7px; } .zk-bub.zk-sos .zk-act a { min-height: 44px; padding: 0 11px; font-size: 15px; } #kapitany:has(.zk-sos) .zk-apro { display: none; } }   /* sürgős helyzetben telefonon a lépéseké a hely */
+/* ===== INFORMÁCIÓS PULT – a kapitány saját sarka (2026-12-18, Balázs): a programajánló alatt; a kérdező buborék itt lakik, a kalóz ide jön leülni a saját hordójára ===== */
+.zks .sec-head { margin-bottom: clamp(56px, 7vw, 92px); }   /* a hordón ülő kapitány kalapja a kép fölé ér */
+.zks-szin { position: relative; }
+.zks-doboz { position: relative; aspect-ratio: 1672 / 941; }
+.zks-kep { position: absolute; inset: 0; border-radius: 26px; overflow: hidden; box-shadow: 0 0 0 2px rgba(201,154,74,.55), 0 24px 60px rgba(0,0,0,.45); }
+.zks-kep img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* a hordón ülő kapitány: a 595×1002-es keret 0,85-szörösen, a csípője a hordó tetején (a kép 29,1% / 43,6%-ánál) */
+.zks-ulo { all: unset; position: absolute; left: 14.08%; top: -9.35%; width: 30.25%; height: 90.5%; cursor: pointer; opacity: 0; transform: translateY(-5%) scale(.96); transform-origin: 50% 64%; transition: opacity .55s ease, transform .7s cubic-bezier(.2,.9,.3,1.25); pointer-events: none; filter: drop-shadow(0 8px 10px rgba(20,12,4,.35)); }
+.zks-ulo.itt { opacity: 1; transform: none; pointer-events: auto; }
+.zks-ulo .zk-pb { position: absolute; inset: 0; }
+.zks-ulo [data-r="alkar"] { transform: rotate(-26deg); } .zks-ulo [data-r="kampo"] { transform: rotate(30deg); }
+.zks-ulo:focus-visible { outline: 3px solid #ffd978; outline-offset: 4px; border-radius: 30px; }
+.zks-ulo.zk-talk .zk-head { animation: zkTalk .62s ease-in-out infinite; }
+/* a buborék otthon: a kép jobb, sötétebb oldalán áll */
+.zks-hely { position: absolute; right: 2.6%; top: 5%; bottom: 5%; width: min(41%, 480px); display: flex; }
+.zks-hely .zk-panel { position: relative; inset: auto; width: 100%; height: 100%; max-height: none; animation: none; }
+.zks-hely .zk-panel::after, .zks-hely .zk-fej { display: none; }
+.zks-hely .zk-gorg { padding-top: 18px; }
+@media (max-width: 1100px) { .zks-hely { width: 46%; } }
+/* gép kisebb képernyőn és telefonon: a kép fölül, a buborék alatta, teljes szélességben */
+@media (max-width: 900px) {
+  .zks .sec-head { margin-bottom: 44px; }
+  .zks-hely { position: static; width: auto; margin-top: 18px; }
+  .zks-hely .zk-panel { height: auto; max-height: 640px; }
+}
+@media (max-width: 700px) {
+  .zks .sec-head { margin-bottom: 34px; }
+  .zks-kep { border-radius: 18px; }
+  .zks-hely .zk-panel { left: auto; right: auto; bottom: auto; width: 100%; max-height: min(620px, 82dvh); border-radius: 20px; }
+}
+.zk-otthon .zk-el, .zk-otthon .zk-tip { display: none !important; }   /* amíg a kapitány a saját sarkában ül, a lebegő gombjai nem látszanak */
 </style><!--KALOZ:stilus:VEGE-->
 <!--KALOZ:szekcio:ELEJE-->
 <!-- ============ A KAPITÁNY – az oldalon járó kalóz, a bagoly mintájára (2026-12-17) – forrás: forras/kaloz-szekcio ============ -->
@@ -3090,6 +3148,11 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
   <button type="button" class="zk-hivo" id="zkHivo" aria-label="Kérdezze a kapitányt" title="Kérdezze a kapitányt" hidden><img src="img/kaloz/kaloz-fej.webp" alt=""></button>
 </aside>
 <!--KALOZ:szekcio:VEGE-->
+
+
+
+
+
 
 
 
@@ -8620,7 +8683,7 @@ ZephyrKapitany.gyakori({"cs":["a","i","je","jsou","jsem","jsme","jste","být","b
     o = o || {}; txt.dir = you.dir = ["ar", "ur"].includes(o.ny || lap) ? "rtl" : "ltr"; txt.textContent = t; you.hidden = !o.you; you.textContent = o.you || ""; act.textContent = "";
     (o.act || []).forEach(([l, u], i) => { let e; if (u === "book") { e = document.createElement("button"); e.type = "button"; e.setAttribute("data-book", ""); } else if (typeof u === "number") { e = document.createElement("button"); e.type = "button"; e.onclick = () => answer(u, "", null, o.ny); } else { e = document.createElement("a"); e.href = u; if (/^https/.test(u)) { e.target = "_blank"; e.rel = "noopener"; } } if (i || typeof u === "number") e.className = "alt"; e.textContent = FEL(l, o.ny || lap); act.appendChild(e); });
     bub.classList.toggle("zk-sos", !!o.sos); bub.classList.remove("pop"); void bub.offsetWidth; bub.classList.add("pop");
-    clearTimeout(talkT); if (!o.mute) { pir.classList.add("zk-talk"); talkT = setTimeout(() => pir.classList.remove("zk-talk"), Math.min(6500, 900 + t.length * 34)); }
+    clearTimeout(talkT); if (!o.mute) { const ki = [pir, document.getElementById("zksUlo")].filter(Boolean); ki.forEach((e) => e.classList.add("zk-talk")); talkT = setTimeout(() => ki.forEach((e) => e.classList.remove("zk-talk")), Math.min(6500, 900 + t.length * 34)); }
   }
   function bubView() { $("zkGorg").scrollTop = 0; nyit(); if (cur >= 0 || !calm) mutat(); }
   function answer(i, typed, meg, ny) { ny = ny || lap; const K = KER(i, ny); cur = i; const q = QA[i]; if (q[0] && q[0] !== cat) { cat = q[0]; paint(); } else mark(); say(K[1], { ny, you: typed || K[0], act: q[4].concat((meg || []).filter((k) => k in IDX && IDX[k] !== i).map((k) => [KER(IDX[k], ny)[0], IDX[k]])) }); bubView(); }
@@ -8712,21 +8775,25 @@ ZephyrKapitany.gyakori({"cs":["a","i","je","jsou","jsem","jsme","jste","být","b
   /* ================= VISELKEDÉS ================= */
   const tar = { get: (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) { /* privát mód */ } } };
   const panel = $("zkPanel"), tip = $("zkTip"), hivo = $("zkHivo"); let tipT = 0, utolso = 0, szakasz = "", lattam = new Set(), setak = 0, itt = false;
-  const nyitva = () => !panel.hidden;
-  function nyit(fokusz) { tipZar(); if (nyitva()) return; panel.hidden = false; K.classList.add("zk-nyitva"); if (itt && !F.ul && !calm) hazaMegy(); if (fokusz && innerWidth > 700) $("zkIn").focus({ preventScroll: true }); }
-  function csuk() { panel.hidden = true; K.classList.remove("zk-nyitva", "zk-bill"); }
+  /* ===== INFORMÁCIÓS PULT (2026-12-18, Balázs): a kérdező buborék otthon a szekcióban áll; ha a kalózra máshol kattintanak, mellé ugrik, bezáráskor visszatér ===== */
+  const S = document.getElementById("infopult"), hely = $("zksHely"), sUlo = $("zksUlo"); let otthon = false;
+  const sarokLatszik = () => { if (!S) return false; const r = S.getBoundingClientRect(); return r.top < innerHeight * .75 && r.bottom > innerHeight * .25; };
+  function panelHaza() { if (!hely) return; hely.appendChild(panel); panel.hidden = false; panel.style.bottom = panel.style.maxHeight = ""; K.classList.remove("zk-nyitva", "zk-bill"); }
+  const nyitva = () => !panel.hidden && panel.parentNode === K;
+  function nyit(fokusz) { tipZar(); if (nyitva()) return; if (hely && sarokLatszik()) { if (fokusz && innerWidth > 700) $("zkIn").focus({ preventScroll: true }); return; } if (hely) K.insertBefore(panel, K.firstChild); panel.hidden = false; K.classList.add("zk-nyitva"); if (itt && !F.ul && !calm) hazaMegy(); if (fokusz && innerWidth > 700) $("zkIn").focus({ preventScroll: true }); }
+  function csuk() { if (hely) { panelHaza(); return; } panel.hidden = true; K.classList.remove("zk-nyitva", "zk-bill"); }
   function tipZar() { clearTimeout(tipT); tip.hidden = true; }
-  function szol(t, ms) { if (nyitva() || !itt || !odaert()) return;   /* a nyitóképen nincs buborék (2026-12-18, 4. pont) */ tip.hidden = true; void tip.offsetWidth; tip.textContent = t; tip.hidden = false; utolso = Date.now(); pir.classList.add("zk-talk"); setTimeout(() => pir.classList.remove("zk-talk"), Math.min(3200, 600 + t.length * 45)); clearTimeout(tipT); tipT = setTimeout(tipZar, ms || 7000); }
+  function szol(t, ms) { if (nyitva() || !itt || otthon || !odaert()) return;   /* a nyitóképen nincs buborék (2026-12-18, 4. pont) */ tip.hidden = true; void tip.offsetWidth; tip.textContent = t; tip.hidden = false; utolso = Date.now(); pir.classList.add("zk-talk"); setTimeout(() => pir.classList.remove("zk-talk"), Math.min(3200, 600 + t.length * 45)); clearTimeout(tipT); tipT = setTimeout(tipZar, ms || 7000); }
   const hazaMegy = () => parancs(async (n) => { await valt({ y: 0, dol: 0, fal: 0, csi: 0, falr: 0, csir: 0 }, 120, n); await seta(haza, n); await leul(n); });
   /* időnként feláll, sétál egyet az oldal alján, körülnéz, majd visszaül */
   const korut = (mondat) => parancs(async (n) => { tipZar(); await felall(n); const bal = innerWidth * (innerWidth > 700 ? .46 : .34); await seta(bal, n); await valt({ al: 112 }, 300, n); for (let i = 0; i < 3; i++) { await valt({ al: 94 }, 170, n); await valt({ al: 118 }, 170, n); } await valt({ al: 0 }, 260, n); await var_(500, n); await seta(haza, n); await leul(n); if (mondat) szol(mondat); });
   async function bejon() {
-    K.hidden = false; itt = true; meret(); if (calm) { F.ul = true; pir.classList.add("zk-ul"); Object.assign(P, { y: .0858, al: -26, ka: 30 }); meret(); K.classList.add("zk-kesz"); return; }
+    K.hidden = false; itt = true; meret(); if (otthon) { pir.style.visibility = hordo.style.visibility = "hidden"; K.classList.add("zk-otthon"); return; }   /* már a saját sarkában ül */ if (calm) { F.ul = true; pir.classList.add("zk-ul"); Object.assign(P, { y: .0858, al: -26, ka: 30 }); meret(); K.classList.add("zk-kesz"); return; }
     P.x = -ph * .5; hordoX = P.x + ph * .36; hordoRajz(); rajz();
     await parancs(async (n) => { await var_(300, n); await seta(haza - ph * .36, n, true); hordoX = haza; hordoRajz(); await var_(250, n); await seta(haza, n); await leul(n); szol(NY(lap).sz.tip.be, 6500); });
   }
   function elbujik() { nemzedek++; F.dolog = 0; csuk(); tipZar(); itt = false; pir.hidden = hordo.hidden = $("zkEl").hidden = true; hivo.hidden = false; tar.set("zkEl", "1"); }
-  function elojon(nyisd) { hivo.hidden = true; pir.hidden = hordo.hidden = $("zkEl").hidden = false; tar.set("zkEl", ""); itt = true; K.hidden = false; F.ul = false; pir.classList.remove("zk-ul"); Object.assign(P, PIH); ph = 0; meret(); P.x = innerWidth + ph * .4; hordoX = haza; hordoRajz(); rajz(); if (calm) bejon(); else hazaMegy(); if (nyisd) nyit(true); }
+  function elojon(nyisd) { if (otthon) { hivo.hidden = true; tar.set("zkEl", ""); itt = true; K.hidden = false; pir.hidden = hordo.hidden = $("zkEl").hidden = false; if (nyisd) nyit(true); return; } hivo.hidden = true; pir.hidden = hordo.hidden = $("zkEl").hidden = false; tar.set("zkEl", ""); itt = true; K.hidden = false; F.ul = false; pir.classList.remove("zk-ul"); Object.assign(P, PIH); ph = 0; meret(); P.x = innerWidth + ph * .4; hordoX = haza; hordoRajz(); rajz(); if (calm) bejon(); else hazaMegy(); if (nyisd) nyit(true); }
   $("zkKat").onclick = () => nyitva() ? csuk() : nyit(true); tip.onclick = () => nyit(true); $("zkZar").onclick = csuk; $("zkEl").onclick = elbujik; hivo.onclick = () => elojon(true);
   addEventListener("keydown", (e) => { if (e.key === "Escape" && nyitva()) csuk(); });
   addEventListener("resize", () => { if (itt) meret(); });
@@ -8737,7 +8804,7 @@ ZephyrKapitany.gyakori({"cs":["a","i","je","jsou","jsem","jsme","jste","být","b
     if (!("IntersectionObserver" in window)) return; const o = new IntersectionObserver((l) => { l.forEach((x) => { if (x.isIntersecting) { szakasz = x.target.id; clearTimeout(figyel.t); figyel.t = setTimeout(szoljHa, 1300, x.target.id); } }); }, { rootMargin: "-45% 0px -45% 0px" });
     Object.keys(HUN.sz.tip).forEach((k) => { const e = k !== "be" && document.getElementById(k); if (e) o.observe(e); });
   }
-  function szoljHa(id) { if (id !== szakasz || lattam.has(id) || !itt || nyitva()) return; if (!F.ul || F.dolog || Date.now() - utolso < 9000) { figyel.t = setTimeout(szoljHa, 2500, id); return; } lattam.add(id); const m = NY(lap).sz.tip[id]; if (++setak % 2 === 0 && !calm) korut(m); else { szol(m); mutat(); } }
+  function szoljHa(id) { if (id !== szakasz || lattam.has(id) || !itt || otthon || nyitva()) return; if (!F.ul || F.dolog || Date.now() - utolso < 9000) { figyel.t = setTimeout(szoljHa, 2500, id); return; } lattam.add(id); const m = NY(lap).sz.tip[id]; if (++setak % 2 === 0 && !calm) korut(m); else { szol(m); mutat(); } }
 
   /* az oldal nyelvváltása: a buborék feliratai, gombjai és a köszöntés is vált; amíg egy nyelv szótára letöltődik, angolul szól */
   function nyelvre(k) {
@@ -8748,13 +8815,38 @@ ZephyrKapitany.gyakori({"cs":["a","i","je","jsou","jsem","jsme","jste","být","b
     cats.querySelectorAll("button").forEach((b) => { b.textContent = z.cats[b.dataset.c]; }); cur = -1; paint(); say(NY(lap).ui.hello[0], { mute: true });
   }
   addEventListener("zephyr-lang", (e) => nyelvre(e.detail.lang));
+  function sarokba() {
+    if (otthon || !sUlo) return; otthon = true; tipZar(); if (nyitva()) panelHaza();
+    const ul = () => { if (!otthon) return; pir.style.visibility = hordo.style.visibility = "hidden"; K.classList.add("zk-otthon"); sUlo.classList.add("itt"); };
+    if (!itt || K.hidden || pir.hidden || calm) { ul(); return; }
+    parancs(async (n) => { tipZar(); await felall(n); await seta(innerWidth + ph * 1.1, n, true); }).then(ul);   /* a hordóját maga előtt tolva kimegy, a saját sarkában leül */
+  }
+  function sarokbol() {
+    if (!otthon) return; otthon = false; sUlo.classList.remove("itt"); K.classList.remove("zk-otthon"); pir.style.visibility = hordo.style.visibility = "";
+    if (!itt || K.hidden || pir.hidden) return;
+    nemzedek++; F.dolog = 0; F.ul = false; pir.classList.remove("zk-ul"); K.classList.remove("zk-kesz"); Object.assign(P, PIH); meret(); hordoX = haza; hordoRajz();
+    if (calm) { F.ul = true; pir.classList.add("zk-ul"); Object.assign(P, { x: haza, y: .0858, al: -26, ka: 30 }); rajz(); K.classList.add("zk-kesz"); return; }
+    P.x = innerWidth + ph * .4; rajz(); hazaMegy();
+  }
+  if (S && sUlo && "IntersectionObserver" in window) {
+    panelHaza();
+    new IntersectionObserver((l) => { l.forEach((x) => { if (x.intersectionRatio >= .3) sarokba(); else if (!x.isIntersecting) sarokbol(); }); }, { threshold: [0, .3] }).observe(S);
+    sUlo.onclick = () => { const i = $("zkIn"); i.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" }); if (innerWidth > 700) i.focus({ preventScroll: true }); mutatS(); };
+  }
+  /* a sarokban ülő kapitány a nyelvvel együtt a szekció feliratait is váltja */
+  const PULT = { hu: ["Kérdések és válaszok", "Információs <em>pult</em>", "Foglalás, érkezés, felszereltség, strand, környék: kérdezd a kapitányt! Ha leül a hordójára, mindenre válaszol."],
+    en: ["Questions and answers", "Information <em>desk</em>", "Booking, arrival, equipment, beach, surroundings: ask the captain! Once he sits down on his barrel, he answers everything."],
+    de: ["Fragen und Antworten", "Info<em>schalter</em>", "Buchung, Anreise, Ausstattung, Strand, Umgebung: Fragen Sie den Kapitän! Sobald er auf seinem Fass sitzt, beantwortet er alles."] };
+  function pultNyelv(k) { const t = PULT[k] || PULT.en, e = (id) => document.getElementById(id); if (!e("zksCim")) return; e("zksEy").textContent = t[0]; e("zksCim").innerHTML = t[1]; e("zksLead").textContent = t[2]; if (sUlo) sUlo.setAttribute("aria-label", NY(lap).sz.cim); }
+  addEventListener("zephyr-lang", (e) => pultNyelv(e.detail.lang)); if (document.documentElement.lang !== "hu") pultNyelv(document.documentElement.lang);
+  function mutatS() { if (calm || !sUlo) return; const a = sUlo.querySelector('[data-r="alkar"]'); a.animate([{ transform: "rotate(-26deg)" }, { transform: "rotate(112deg)" }, { transform: "rotate(92deg)" }, { transform: "rotate(120deg)" }, { transform: "rotate(-26deg)" }], { duration: 1500, easing: "ease-in-out" }); }
   paint(); if (document.documentElement.lang !== "hu") nyelvre(document.documentElement.lang); else say(HELLO[0], { mute: true });
   /* 2026-12-17 (Balázs): a nyitóképnél nem zavar – csak akkor indul befelé, amikor a látogató az apartmankínálatig görgetett (a rész teteje a képernyő közepéig ért).
      Sima visszagörgetéskor a helyén marad; ha a fenti Zephyr feliratra kattintva újraindul a nyitóműsor, eltűnik, és a következő legörgetéskor jön be újra. */
   const apR = document.getElementById("apartmanok"), odaert = () => !apR || apR.getBoundingClientRect().top <= innerHeight / 2; let hivas = 0;
   const amig = (f) => new Promise((ok) => { if (f()) return ok(); const nez = () => { if (!f()) return; removeEventListener("scroll", nez); removeEventListener("resize", nez); ok(); }; addEventListener("scroll", nez, { passive: true }); addEventListener("resize", nez); });
   async function jojjon() { const n = ++hivas; await amig(odaert); if (n !== hivas) return; if (!figyel.be) { figyel.be = 1; figyel(); } if (tar.get("zkEl")) { K.hidden = false; elbujik(); } else bejon(); }
-  async function eltunik() { if (!figyel.kesz) return; const n = ++hivas; nemzedek++; F.dolog = 0; F.ul = false; itt = false; csuk(); tipZar(); K.hidden = true; pir.classList.remove("zk-ul"); K.classList.remove("zk-kesz"); Object.assign(P, PIH); await amig(() => !odaert()); if (n === hivas) jojjon(); }
+  async function eltunik() { if (!figyel.kesz) return; otthon = false; if (sUlo) sUlo.classList.remove("itt"); K.classList.remove("zk-otthon"); pir.style.visibility = hordo.style.visibility = ""; const n = ++hivas; nemzedek++; F.dolog = 0; F.ul = false; itt = false; csuk(); tipZar(); K.hidden = true; pir.classList.remove("zk-ul"); K.classList.remove("zk-kesz"); Object.assign(P, PIH); await amig(() => !odaert()); if (n === hivas) jojjon(); }
   addEventListener("scroll", () => { if (!tip.hidden && !odaert()) tipZar(); }, { passive: true });
   { const zf = document.querySelector(".nav-logo"); if (zf) zf.addEventListener("click", (e) => { if (!(e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0)) eltunik(); }); }
   /* indulás: a nyitóképernyő (intro) eltűnése és az apartmankínálathoz görgetés után; a képeket előbb megvárja, hogy ne darabokban jelenjen meg */

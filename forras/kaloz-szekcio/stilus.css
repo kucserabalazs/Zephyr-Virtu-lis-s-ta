@@ -62,3 +62,34 @@
 @media (max-width: 700px) and (max-height: 760px) { .zk-nyitva .zk-pirate, .zk-nyitva .zk-hordo, .zk-nyitva .zk-panel::after { display: none; } .zk-nyitva .zk-panel { bottom: 10px; max-height: calc(100dvh - 84px); } }
 .zk-bub.zk-sos .zk-act { order: 1; } .zk-bub.zk-sos p { order: 2; }   /* sürgős helyzetben a hívógombok a szöveg FÖLÖTT */
 @media (max-width: 700px) { .zk-bub.zk-sos .zk-act { gap: 7px; } .zk-bub.zk-sos .zk-act a { min-height: 44px; padding: 0 11px; font-size: 15px; } #kapitany:has(.zk-sos) .zk-apro { display: none; } }   /* sürgős helyzetben telefonon a lépéseké a hely */
+/* ===== INFORMÁCIÓS PULT – a kapitány saját sarka (2026-12-18, Balázs): a programajánló alatt; a kérdező buborék itt lakik, a kalóz ide jön leülni a saját hordójára ===== */
+.zks .sec-head { margin-bottom: clamp(56px, 7vw, 92px); }   /* a hordón ülő kapitány kalapja a kép fölé ér */
+.zks-szin { position: relative; }
+.zks-doboz { position: relative; aspect-ratio: 1672 / 941; }
+.zks-kep { position: absolute; inset: 0; border-radius: 26px; overflow: hidden; box-shadow: 0 0 0 2px rgba(201,154,74,.55), 0 24px 60px rgba(0,0,0,.45); }
+.zks-kep img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* a hordón ülő kapitány: a 595×1002-es keret 0,85-szörösen, a csípője a hordó tetején (a kép 29,1% / 43,6%-ánál) */
+.zks-ulo { all: unset; position: absolute; left: 14.08%; top: -9.35%; width: 30.25%; height: 90.5%; cursor: pointer; opacity: 0; transform: translateY(-5%) scale(.96); transform-origin: 50% 64%; transition: opacity .55s ease, transform .7s cubic-bezier(.2,.9,.3,1.25); pointer-events: none; filter: drop-shadow(0 8px 10px rgba(20,12,4,.35)); }
+.zks-ulo.itt { opacity: 1; transform: none; pointer-events: auto; }
+.zks-ulo .zk-pb { position: absolute; inset: 0; }
+.zks-ulo [data-r="alkar"] { transform: rotate(-26deg); } .zks-ulo [data-r="kampo"] { transform: rotate(30deg); }
+.zks-ulo:focus-visible { outline: 3px solid #ffd978; outline-offset: 4px; border-radius: 30px; }
+.zks-ulo.zk-talk .zk-head { animation: zkTalk .62s ease-in-out infinite; }
+/* a buborék otthon: a kép jobb, sötétebb oldalán áll */
+.zks-hely { position: absolute; right: 2.6%; top: 5%; bottom: 5%; width: min(41%, 480px); display: flex; }
+.zks-hely .zk-panel { position: relative; inset: auto; width: 100%; height: 100%; max-height: none; animation: none; }
+.zks-hely .zk-panel::after, .zks-hely .zk-fej { display: none; }
+.zks-hely .zk-gorg { padding-top: 18px; }
+@media (max-width: 1100px) { .zks-hely { width: 46%; } }
+/* gép kisebb képernyőn és telefonon: a kép fölül, a buborék alatta, teljes szélességben */
+@media (max-width: 900px) {
+  .zks .sec-head { margin-bottom: 44px; }
+  .zks-hely { position: static; width: auto; margin-top: 18px; }
+  .zks-hely .zk-panel { height: auto; max-height: 640px; }
+}
+@media (max-width: 700px) {
+  .zks .sec-head { margin-bottom: 34px; }
+  .zks-kep { border-radius: 18px; }
+  .zks-hely .zk-panel { left: auto; right: auto; bottom: auto; width: 100%; max-height: min(620px, 82dvh); border-radius: 20px; }
+}
+.zk-otthon .zk-el, .zk-otthon .zk-tip { display: none !important; }   /* amíg a kapitány a saját sarkában ül, a lebegő gombjai nem látszanak */
