@@ -88,7 +88,7 @@
   ];
   const AGY = window.ZephyrKapitany, IDX = {}; QA.forEach((q, i) => { IDX[q[3]] = i; });   /* a kérdést a bagoly programja érti meg (agy.js) */
   /* több nyelv: az oldal nyelvén szólnak a gombok; a beírt kérdésre azon a nyelven válaszol, amelyiken írták (nyelvek/*.js) */
-  const HUN = { sz: { cim: "Kérdezze a kapitányt", mezo: "Írja be a kérdését…", gomb: "Kérdezek", apro: document.querySelector("#kapitany .zk-apro").textContent, zar: "Bezárás", el: "A kapitány elrejtése", cats: Object.fromEntries(CATS),
+  const HUN = { sz: { cim: "Kérdezze a kapitányt", mezo: "Írja ide a kérdését…", gomb: "Kérdezek", apro: document.querySelector("#kapitany .zk-apro").textContent, zar: "Bezárás", el: "A kapitány elrejtése", cats: Object.fromEntries(CATS),
     tip: { be: "Ahoj! Ha kérdése van, koppintson rám!", apartmanok: "Öt apartman várja. Segítsek választani?", szolgaltatasok: "Kerékpár, SUP, grillező: mind ingyen használható!", rendezvenyek: "Itt a friss programok! Merre induljunk?", latnivalok: "Tihanyba biciklivel is átjuthat. Elmondjam, hogyan?", biztonsag: "Előbb a mellény, aztán a csobbanás!" } } };
   let lap = "hu"; const NY = (k) => k !== "hu" && AGY.NYELV[k] || HUN, KER = (i, k) => (NY(k).QA && NY(k).QA[QA[i][3]]) || [QA[i][1], QA[i][2]], FEL = (l, k) => (NY(k).gomb && NY(k).gomb[l]) || l;
   const TELV = "A szállásadót telefonon éri el a legbiztosabban. Szívesen segít Önnek!";
@@ -204,13 +204,19 @@
   const panel = $("zkPanel"), tip = $("zkTip"), hivo = $("zkHivo"); let tipT = 0, utolso = 0, szakasz = "", lattam = new Set(), setak = 0, itt = false;
   /* ===== INFORMÁCIÓS PULT (2026-12-18, Balázs): a kérdező buborék otthon a szekcióban áll; ha a kalózra máshol kattintanak, mellé ugrik, bezáráskor visszatér ===== */
   const S = document.getElementById("infopult"), hely = $("zksHely"), doboz = S && S.querySelector(".zks-doboz"); let otthon = false, jelenet = false;
-  const ULY = -.0188, ulX = () => doboz.clientWidth * .2913;   /* a sarok hordója: a kép szélességének 29,1%-ánál; a csípő a hordó tetején */
+  /* a sarok képe (1672×941): a hordó közepe x = 485 (29,0%), a teteje y ≈ 412, a talpa y ≈ 775. A kalóz a hordó ELŐTT jár a deszkán (talpa y = 835),
+     a hordóhoz érve egyet hátralép (y = 790), majd felugrik, és úgy ül le, hogy a csípője a hordó tetejére kerüljön (a keret teteje y = -86 → P.y = -0,081) */
+  const ULY = -.081, HATRA = -.053, ulX = () => doboz.clientWidth * .2901;
   function jelenetbe() { if (jelenet) return; doboz.appendChild(pir); pir.classList.add("zks-benn"); jelenet = true; ph = pir.offsetHeight; }
   function jelenetbol() { if (!jelenet) return; K.insertBefore(pir, hordo.nextSibling); pir.classList.remove("zks-benn"); jelenet = false; ph = pir.offsetHeight; }
   const sarokLatszik = () => { if (!S) return false; const r = S.getBoundingClientRect(); return r.top < innerHeight * .75 && r.bottom > innerHeight * .25; };
-  function panelHaza() { if (!hely) return; hely.appendChild(panel); panel.hidden = false; panel.style.bottom = panel.style.maxHeight = ""; K.classList.remove("zk-nyitva", "zk-bill"); }
+  /* a pergamentekercs: kinyitás / feltekerés (a magasságát a rúd mozgásához figyeljük) */
+  function tekercs(nyit) { panel.classList.toggle("zk-tekert", !nyit); $("zkRud").setAttribute("aria-expanded", nyit ? "true" : "false"); }
+  if ("ResizeObserver" in window) new ResizeObserver(() => panel.style.setProperty("--zh", panel.offsetHeight + "px")).observe(panel);
+  $("zkRud").onclick = () => { const ny = panel.classList.contains("zk-tekert"); tekercs(ny); if (ny && innerWidth > 700) setTimeout(() => $("zkIn").focus({ preventScroll: true }), 700); };
+  function panelHaza() { if (!hely) return; hely.appendChild(panel); tekercs(otthon && (F.ul || !jelenet || pir.hidden)); panel.hidden = false; panel.style.bottom = panel.style.maxHeight = ""; K.classList.remove("zk-nyitva", "zk-bill"); }
   const nyitva = () => !panel.hidden && panel.parentNode === K;
-  function nyit(fokusz) { tipZar(); if (nyitva()) return; if (hely && sarokLatszik()) { if (fokusz && innerWidth > 700) $("zkIn").focus({ preventScroll: true }); return; } if (hely) K.insertBefore(panel, K.firstChild); panel.hidden = false; K.classList.add("zk-nyitva"); if (itt && !F.ul && !calm) hazaMegy(); if (fokusz && innerWidth > 700) $("zkIn").focus({ preventScroll: true }); }
+  function nyit(fokusz) { tipZar(); if (nyitva()) return; if (hely && sarokLatszik()) { if (fokusz && innerWidth > 700) $("zkIn").focus({ preventScroll: true }); return; } if (hely) K.insertBefore(panel, K.firstChild); tekercs(true); panel.hidden = false; K.classList.add("zk-nyitva"); if (itt && !F.ul && !calm) hazaMegy(); if (fokusz && innerWidth > 700) $("zkIn").focus({ preventScroll: true }); }
   function csuk() { if (hely) { panelHaza(); return; } panel.hidden = true; K.classList.remove("zk-nyitva", "zk-bill"); }
   function tipZar() { clearTimeout(tipT); tip.hidden = true; }
   function szol(t, ms) { if (nyitva() || !itt || otthon || !odaert()) return;   /* a nyitóképen nincs buborék (2026-12-18, 4. pont) */ tip.hidden = true; void tip.offsetWidth; tip.textContent = t; tip.hidden = false; utolso = Date.now(); pir.classList.add("zk-talk"); setTimeout(() => pir.classList.remove("zk-talk"), Math.min(3200, 600 + t.length * 45)); clearTimeout(tipT); tipT = setTimeout(tipZar, ms || 7000); }
@@ -246,16 +252,26 @@
   }
   addEventListener("zephyr-lang", (e) => nyelvre(e.detail.lang));
   /* a saját sarkába: kisétál az oldal aljáról (a hordóját maga előtt tolva), majd a kép bal széléről besétál a sarkába, és felül a nagy hordóra */
-  const beSarok = async (n) => { jelenetbe(); pir.style.visibility = ""; F.ul = false; pir.classList.remove("zk-ul"); Object.assign(P, PIH); P.x = -ph * .45; rajz(); await var_(200, n); await seta(ulX(), n); await valt({ y: 0, dol: 0 }, 120, n); await leul(n, ULY); };
+  const beSarok = async (n) => {
+    jelenetbe(); pir.style.visibility = ""; F.ul = false; pir.classList.remove("zk-ul"); Object.assign(P, PIH); P.x = -ph * .45; rajz(); await var_(200, n);
+    await seta(ulX(), n); await valt({ y: 0, dol: 0 }, 140, n);
+    /* egy lépés hátra (a hordó felé): a faláb, majd a csizma emelkedik, a test kicsit hátradől */
+    await valt({ fal: .03, falr: 6, dol: -2.5, y: HATRA * .5 }, 230, n); await valt({ fal: 0, falr: 0, csi: .03, csir: -6, y: HATRA }, 230, n); await valt({ csi: 0, csir: 0, dol: 0 }, 150, n);
+    /* nekiguggol, felugrik, és ráül a hordóra */
+    await valt({ y: HATRA + .022, al: -18, ka: 18, dol: 1.5 }, 200, n);
+    await valt({ y: ULY - .085, al: 40, ka: -30, dol: -1 }, 260, n); pir.classList.add("zk-ul"); F.ul = true;
+    await valt({ y: ULY, al: -26, ka: 30, dol: 0 }, 240, n); await valt({ y: ULY + .006 }, 90, n); await valt({ y: ULY }, 120, n);
+    if (panel.parentNode === hely) tekercs(true);
+  };
   function sarokba() {
     if (otthon || !doboz) return; otthon = true; tipZar(); if (nyitva()) panelHaza(); K.classList.add("zk-otthon");
-    if (pir.hidden) { jelenetbe(); return; }   /* elrejtette a látogató: nem erőltetjük */
-    if (calm) { hordo.style.visibility = "hidden"; jelenetbe(); F.ul = true; pir.classList.add("zk-ul"); Object.assign(P, PIH, { x: ulX(), y: ULY, al: -26, ka: 30 }); rajz(); return; }
+    if (pir.hidden) { jelenetbe(); tekercs(true); return; }   /* elrejtette a látogató: nem erőltetjük */
+    if (calm) { hordo.style.visibility = "hidden"; jelenetbe(); F.ul = true; pir.classList.add("zk-ul"); Object.assign(P, PIH, { x: ulX(), y: ULY, al: -26, ka: 30 }); rajz(); tekercs(true); return; }
     if (!itt || K.hidden || jelenet) { hordo.style.visibility = "hidden"; parancs(beSarok); return; }
     parancs(async (n) => { await felall(n); await seta(innerWidth + ph * 1.1, n, true); hordo.style.visibility = "hidden"; await beSarok(n); });
   }
   function sarokbol() {
-    if (!otthon) return; otthon = false; K.classList.remove("zk-otthon"); nemzedek++; F.dolog = 0; jelenetbol(); hordo.style.visibility = pir.style.visibility = "";
+    if (!otthon) return; otthon = false; K.classList.remove("zk-otthon"); if (panel.parentNode === hely) tekercs(false); nemzedek++; F.dolog = 0; jelenetbol(); hordo.style.visibility = pir.style.visibility = "";
     F.ul = false; pir.classList.remove("zk-ul"); K.classList.remove("zk-kesz"); Object.assign(P, PIH);
     if (!itt || K.hidden || pir.hidden) { P.x = -9999; rajz(); return; }
     meret(); hordoX = haza; hordoRajz();
@@ -263,14 +279,15 @@
     P.x = innerWidth + ph * .4; rajz(); hazaMegy();
   }
   if (S && doboz && "IntersectionObserver" in window) {
-    panelHaza();
+    panelHaza(); tekercs(false);   /* amíg a kapitány nem ül a hordóján, a tekercs fel van tekerve */
     new IntersectionObserver((l) => { l.forEach((x) => { if (x.intersectionRatio >= .3) sarokba(); else if (!x.isIntersecting) sarokbol(); }); }, { threshold: [0, .3] }).observe(S);
   }
   /* a sarokban ülő kapitány a nyelvvel együtt a szekció feliratait is váltja */
   const PULT = { hu: ["Kérdések és válaszok", "Információs <em>pult</em>", "Foglalás, érkezés, felszereltség, strand, környék: kérdezd a kapitányt! Ha leül a hordójára, mindenre válaszol."],
     en: ["Questions and answers", "Information <em>desk</em>", "Booking, arrival, equipment, beach, surroundings: ask the captain! Once he sits down on his barrel, he answers everything."],
     de: ["Fragen und Antworten", "Info<em>schalter</em>", "Buchung, Anreise, Ausstattung, Strand, Umgebung: Fragen Sie den Kapitän! Sobald er auf seinem Fass sitzt, beantwortet er alles."] };
-  function pultNyelv(k) { const t = PULT[k] || PULT.en, e = (id) => document.getElementById(id); if (!e("zksCim")) return; e("zksEy").textContent = t[0]; e("zksCim").innerHTML = t[1]; e("zksLead").textContent = t[2]; }
+  const HIVAS = { hu: "Kérdezzen bátran – a kapitány mindenre válaszol!", en: "Ask away – the captain answers everything!", de: "Fragen Sie ruhig – der Kapitän beantwortet alles!" };
+  function pultNyelv(k) { const t = PULT[k] || PULT.en, e = (id) => document.getElementById(id); $("zkHivas").textContent = HIVAS[k] || HIVAS.en; if (!e("zksCim")) return; e("zksEy").textContent = t[0]; e("zksCim").innerHTML = t[1]; e("zksLead").textContent = t[2]; }
   addEventListener("zephyr-lang", (e) => pultNyelv(e.detail.lang)); if (document.documentElement.lang !== "hu") pultNyelv(document.documentElement.lang);
   paint(); if (document.documentElement.lang !== "hu") nyelvre(document.documentElement.lang); else say(HELLO[0], { mute: true });
   /* 2026-12-17 (Balázs): a nyitóképnél nem zavar – csak akkor indul befelé, amikor a látogató az apartmankínálatig görgetett (a rész teteje a képernyő közepéig ért).

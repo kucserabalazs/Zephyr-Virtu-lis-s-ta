@@ -70,8 +70,8 @@
 .zks-doboz { margin-inline: calc(50% - 50vw); overflow-x: clip; }
 .zks-kep { position: absolute; inset: 0; overflow: hidden; box-shadow: 0 -2px 0 rgba(201,154,74,.6), 0 2px 0 rgba(201,154,74,.6), 0 24px 60px rgba(0,0,0,.4); }
 .zks-kep img { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* a kalóz a képben: a keret a kép magasságának 90,5%-a, a talpa a stég deszkáján (a kép aljától 17,1%) */
-.zk-pirate.zks-benn { position: absolute; left: 0; bottom: 17.1%; height: 90.5%; z-index: 2; filter: drop-shadow(0 8px 10px rgba(20,12,4,.38)); }
+/* a kalóz a képben: a keret a kép magasságának 90,5%-a, a talpa a stég deszkáján, a hordó előtt (a kép aljától 11,3%) */
+.zk-pirate.zks-benn { position: absolute; left: 0; bottom: 11.3%; height: 90.5%; z-index: 2; filter: drop-shadow(0 8px 10px rgba(20,12,4,.38)); }
 /* a buborék otthon: a kép jobb, sötétebb oldalán áll */
 .zks-hely { position: absolute; z-index: 3; right: 0; top: 5%; bottom: 5%; width: min(41%, 480px); display: flex; }
 .zks-hely .zk-panel { position: relative; inset: auto; width: 100%; height: 100%; max-height: none; animation: none; }
@@ -89,3 +89,45 @@
   .zks-hely .zk-panel { left: auto; right: auto; bottom: auto; width: 100%; max-height: min(620px, 82dvh); border-radius: 20px; }
 }
 .zk-otthon .zk-el, .zk-otthon .zk-tip { display: none !important; }   /* amíg a kapitány a saját sarkában ül, a lebegő gombjai nem látszanak */
+/* ===== A KAPITÁNY TÁBLÁJA: RÉGI PERGAMENTEKERCS (2026-12-18, Balázs) – fa rudakon, kinyílik és feltekerhető; a képek ChatGPT-vel készültek (img/kaloz/rud-fel, rud-le, pergamen) =====
+   A méretek a tekercs saját szélességéhez igazodnak (cqw): a felső rúd 190/1024, az alsó 166/1024 része a szélességnek. */
+.zk-panel { container-type: inline-size; background: none; border: 0; border-radius: 0; box-shadow: none; filter: drop-shadow(0 18px 26px rgba(30,16,4,.45)); --zh: 600px; }
+.zk-panel::after { display: none; }
+.zk-lap { position: absolute; left: 1.5cqw; right: 1.5cqw; top: 14.2cqw; bottom: 11.5cqw; display: flex; flex-direction: column; gap: 10px; padding: 7cqw 10cqw 3cqw;
+  background: url(img/kaloz/pergamen.webp) center / 100% 100% no-repeat; color: #3a2412; clip-path: inset(0 0 0 0); transition: clip-path 1s cubic-bezier(.55,.05,.3,1); }
+.zk-rud { position: absolute; left: 0; right: 0; z-index: 2; background: center / 100% 100% no-repeat; }
+.zk-rud-fel { all: unset; box-sizing: border-box; position: absolute; left: 0; right: 0; top: 0; z-index: 2; aspect-ratio: 1024 / 190; cursor: pointer; background: url(img/kaloz/rud-fel.webp) center / 100% 100% no-repeat; }
+.zk-rud-fel:focus-visible { outline: 3px solid #ffd978; outline-offset: 2px; border-radius: 12px; }
+.zk-rud-le { bottom: 0; aspect-ratio: 1024 / 166; background-image: url(img/kaloz/rud-le.webp); pointer-events: none; transition: transform 1s cubic-bezier(.55,.05,.3,1); }
+/* feltekerve: a lap eltűnik a felső rúd alá, az alsó rúd felszalad hozzá */
+.zk-tekert .zk-lap { clip-path: inset(0 0 100% 0); }
+.zk-tekert .zk-rud-le { transform: translateY(calc(-1 * var(--zh) + 29cqw)); }
+.zk-tekert .zk-rud-fel::after { content: "Kattintson, és kinyílik!"; position: absolute; left: 50%; top: 100%; transform: translate(-50%, 34cqw); white-space: nowrap; padding: 8px 16px; border-radius: 999px; font: 800 15px/1 var(--body); color: #3a2412; background: #ffe7a8; box-shadow: 0 6px 16px rgba(0,0,0,.3); }
+/* a tartalom a pergamenen: barna „tinta” */
+.zk-lap .zk-fej { padding: 0; } .zk-lap .zk-fej b { color: #5a2d0c; }
+.zk-lap .zk-gorg { flex: 1; min-height: 0; padding: 0 2px 6px; }
+.zk-lap .zk-bub p { color: #2e1c0e; }
+.zk-lap .zk-you { background: #7a3b12; }
+.zk-lap .zk-cats { margin-inline: 0; padding-inline: 0; }
+.zk-lap .zk-cats button { color: #5a2d0c; background: rgba(255,248,228,.7); box-shadow: inset 0 0 0 1.5px rgba(122,59,18,.45); }
+.zk-lap .zk-cats button[aria-selected="true"] { color: #fff8e6; background: #7a3b12; box-shadow: none; }
+.zk-lap .zk-qs button { color: #2e1c0e; background: rgba(255,250,236,.72); box-shadow: 0 0 0 1.5px rgba(160,104,40,.5); }
+.zk-lap .zk-qs button:hover, .zk-lap .zk-qs button.on { background: #ffe9b8; box-shadow: 0 0 0 2px #a8681f; }
+.zk-lap .zk-apro { padding: 0; color: #6b4a2c; font-size: 12px; }
+/* a kérdező mező: felül, feltűnő, hívogató */
+.zk-kerd { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px 12px 14px; border-radius: 16px; background: rgba(255,244,214,.78); box-shadow: inset 0 0 0 2px rgba(168,104,31,.55); }
+.zk-hivas { margin: 0; font: 900 clamp(19px, 5.2cqw, 24px)/1.2 var(--display); letter-spacing: .01em; color: #7a1f12; text-align: center; }
+.zk-lap .zk-ask { padding: 0; border: 0; gap: 8px; }
+.zk-lap .zk-ask input { height: 54px; border: 2.5px solid #c99a4a; background: #fffdf6; font-size: 17.5px; box-shadow: 0 0 0 0 rgba(201,154,74,.55); animation: zkHiv 2.6s ease-in-out infinite; }
+.zk-lap .zk-ask input:focus { border-color: #7a3b12; box-shadow: 0 0 0 5px rgba(201,154,74,.35); animation: none; }
+.zk-lap .zk-ask input::placeholder { color: #8a6a48; font-style: italic; }
+@keyframes zkHiv { 0%, 100% { box-shadow: 0 0 0 0 rgba(201,154,74,.0); } 50% { box-shadow: 0 0 0 7px rgba(201,154,74,.38); } }
+@media (prefers-reduced-motion: reduce) { .zk-lap, .zk-rud-le { transition: none; } .zk-lap .zk-ask input { animation: none; } }
+/* lebegő módban (máshol kattintottak a kalózra) is tekercs: rögzített magasság */
+.zk .zk-panel { height: min(640px, calc(100dvh - 110px)); max-height: none; }
+@media (max-width: 700px) { .zk .zk-panel { height: calc(100dvh - var(--ph) - 92px); } .zk-lap { padding: 6cqw 8cqw 3cqw; } .zk-hivas { font-size: 19px; } }
+/* otthon, az Információs pultban */
+.zks-hely .zk-panel { height: 100%; }
+@media (max-width: 900px) { .zks-hely .zk-panel { height: min(700px, 88dvh); max-height: none; } }
+.zk-lap .zk-ask input { width: 100%; min-width: 0; } .zk-lap .zk-ask .btn { flex: none; }
+@media (max-width: 700px) { .zk-lap .zk-ask { flex-wrap: wrap; } .zk-lap .zk-ask input { flex: 1 1 100%; } .zk-lap .zk-ask .btn { flex: 1 1 100%; min-height: 48px; } }   /* telefonon a mező teljes szélességű, a gomb alatta */
