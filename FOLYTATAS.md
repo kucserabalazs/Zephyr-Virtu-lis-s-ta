@@ -1939,3 +1939,9 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 - Balázs döntése: marad a 2D séta, a VR-séta + VR-foglalás, a ház makettje (VR-ben is) és mind a 6 stégjáték; ami nem kell, mehet. Egy ablakban dolgozik (nincs párhuzamos ablak).
 - **KÖVETKEZŐ (Balázs választására vár):** élesítés most (1), vagy előbb a független teszt 37 javítási döntése (`JAVITASI-DONTESEK-2026-12-17.md`), előnézet, „mehet”, utána élesítés (2). Utána: 317 nem hivatkozott fájl (81,7 MB) egyenkénti ellenőrzése/törlése; később VR-foglalás a 2D-vel azonosan, saját 3D-elemekkel.
 - Nyitott hiba: Balázs a jobb oldali előnézetben kétszer jelezte, hogy a Pizza „Játék indítása” nem indul; a próbagépen indul. A játék hiba esetén most kiírja: „Hiba: …”.
+
+## 2026-12-18 15:15 – 3D KALÓZFIGURA: állás Ver 1.7
+- Legutolsó verzió: **Ver 1.7** (Mac: BALATONI_UDULES.hu/kaloz-mesterlap/ujalap/kaloz-ujalap-Ver1.7_2026-12-18.glb, web: kaloz-ujalap-Ver1.7-web_2026-12-18.glb 4,80 MB, meshopt-tömörített).
+- Kész: kalap (fejcsont), kampó (BAL alkar), faláb (JOBB lábszár) – TRELLIS, ingyenes; javított állkapocs-súlyok, áll alatti textúra, nyak simítás, járásnál a csizma nem megy a talajba. 14 mozdulat, minden képkocka mérve: 0 hiba.
+- Ismert kisebb hiba: nevetéskor oldalról enyhe törés az állkapocs szögénél; széken ülve a bal csizmatalp 12 mm-t süllyed.
+- Weboldalba építéshez: three.js GLTFLoader + MeshoptDecoder (three/addons/libs/meshopt_decoder.module.js); a Szek klip LoopOnce + clampWhenFinished. Élesre csak Balázs „mehet”-je után; a weboldal fájljaihoz és a vendegkezeles ághoz nem nyúltam.
