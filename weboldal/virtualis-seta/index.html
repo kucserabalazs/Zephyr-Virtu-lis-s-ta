@@ -13853,6 +13853,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
      Nyitóképernyő, 17 balatoni vízimadár (úszók + gázlók), pizzadobás ívben, tolvaj dankasirály (elhessegethető),
      szintek, sorozatszorzó, madárgyűjtemény kártyákkal, rekordlista érmekkel, aranyérmesnek letölthető oklevél.
      Képek: img/pizza/ (a Mac-en: BALATONI_UDULES.hu/PIZZA_A_KACSAKNAK_kepek_2026-12-18). */
+  const lgr = (g, x0, y0, x1, y1, stops) => { const gr = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, c]) => gr.addColorStop(o, c)); return gr; };   /* színátmenet – a regatta hajói használják */
   const PZ_DIR = "img/pizza/";
   const PZ_IMG = {};
   function pzImg(n) {
