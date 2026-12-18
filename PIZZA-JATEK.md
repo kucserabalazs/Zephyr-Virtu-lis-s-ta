@@ -6,3 +6,11 @@
 - Előnézet: https://claude.ai/artifact/VSfpPnNYQJdQ4862DVZpqP (a séta lapja a játékkal; csak a játék képei vannak benne). Az oklevél letöltése az előnézetben nem megy (a claude.ai tiltja), az élő oldalon igen.
 - Próba: `?pzteszt=1` → `window.__pz`.
 - Összefésülés a `vendegkezeles`-be: csak Balázs szavára (a független teszt javításai a közös ágon futnak).
+
+## 2026-12-18 01:10 – állás (ág: `takaritas`, a `pizza-jatek` utódja; minden itt van)
+- Pizza a kacsáknak: búbos vöcsök és szárcsa az 1. szinttől; minden szinten minden elérhető úszó faj jelen van; bukó madarak (búbos és kis vöcsök, szárcsa, kárókatona, üstökös- és cigányréce) időnként a víz alá buknak (1,5–8 mp), ilyenkor nem etethetők; hattyú L = 0,82, legalább 13 m-re úszik; hiba esetén „Hiba: …” sor a képen (Balázs a jobb oldali előnézetben kétszer jelezte, hogy a „Játék indítása” nem indít – nálunk indul, az oka nincs meg).
+- Hibafotózó eszköz (📷/🖼, VR alkar- és tenyérgomb) teljesen törölve a sétából, a VR-ből, a stégjátékokból és a régi forrásból.
+- Kódtisztítás: 57 sehonnan nem hívott függvény/változó törölve (séta 1, főoldal 4, foglaló 1, uzemeltetes.php 2, forras/vilag 49).
+- Weboldal vilag.js: CSAK a ház makettje (12 modul). Előállítás: `NODE_PATH=… python3 forras/tools/vilag_web.py` (+ `vilag_gyomlalo.js`, kell: npm i acorn eslint-scope), utána `python3 forras/tools/foglalo_verzio.py`. 2 673 897 → 421 727 karakter. A forras/vilag VR-forrás teljes, érintetlen.
+- Balázs döntései (01:00–01:03): marad a 2D séta, a VR-séta a VR-foglalással, a ház makettje (VR-ben is, később szépíteni) és mind a 6 stégjáték; minden más, ami nem kell, mehet.
+- HÁTRA VAN (Balázs szavára): 317 név szerint nem hivatkozott fájl (81,7 MB) egyenkénti ellenőrzése és törlése (a nagy film a „Zephyr Apartman Kellékek” mappában: a kezdőkép vágott videója külön fájl, a nagy film a Mac-en / külső lemezen megmarad); a `takaritas` összefésülése a `vendegkezeles`-be a független teszt javításaival együtt; élesítés csak „mehet” után. Később: VR-foglalás ugyanúgy, mint a 2D (saját 3D-elemekkel).
