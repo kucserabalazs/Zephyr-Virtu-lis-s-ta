@@ -13868,6 +13868,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     { id: "gacser", n: "Tőkés réce (gácsér)", L: .62, pts: 10, lv: 1, sp: .6, d: "A hím fényes zöld fejéről és keskeny fehér nyakgyűrűjéről ismerhető fel. A Balaton leggyakoribb récéje." },
     { id: "tojo", n: "Tőkés réce (tojó)", L: .58, pts: 10, lv: 1, sp: .6, d: "Barna, pettyes tollruhája elrejti a fészken a nádasban. A kiskacsákat egyedül neveli." },
     { id: "kiskacsa", n: "Kiskacsák", L: .26, pts: 15, lv: 1, sp: .6, d: "A tőkés réce fiókái a kikelés után néhány órával már úsznak. Az anyjuk nyomában maradnak, és maguk csipegetik az élelmet." },
+    { id: "hattyufioka", n: "Hattyúfiókák", L: .34, pts: 20, lv: 2, sp: .5, d: "A bütykös hattyú fiókái szürkésbarna pehelyben kelnek ki, és csak egyéves korukra fehérednek ki. A két szülő együtt vezeti és védi őket, a kicsik néha a hátukon is utaznak." },
     { id: "szarcsa", n: "Szárcsa", L: .4, pts: 15, lv: 1, sp: .7, dv: [1.5, 3], d: "Fekete madár fehér csőrrel és fehér homlokpajzzsal. Lebenyes ujjaival jól úszik és bukik, a nádas szélén gyakori." },
     { id: "danka", n: "Dankasirály", L: .4, pts: 20, lv: 2, sp: .8, d: "Nyáron csokoládébarna „csuklyát” visel, télen ez eltűnik. Ügyes és szemtelen: a levegőből is elkapja az élelmet." },
     { id: "sargalabu", n: "Sárgalábú sirály", L: .6, pts: 20, lv: 2, sp: .7, d: "A Balaton legnagyobb sirálya, sárga csőrén piros folt van. A kikötőkben és a strandokon gyakran várja a maradékot." },
@@ -13934,7 +13935,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
   const PZ_SDIR = "snd/pz/", PZ_SBUF = {}, PZ_SLOAD = {};
   const PZ_CALL = { gacser: ["rece_a", 1], tojo: ["rece_b", 1], kiskacsa: ["kiskacsa", 1], kendermagos: ["rece_a", .9], futyulo: ["csorgo", 1.1], csorgo: ["csorgo", 1], bojti: ["csorgo", .95],
     barat: ["bukorece", 1], kontyos: ["bukorece", 1.05], cigany: ["bukorece", 1.1], ustokos: ["bukorece", .95], kerce: ["bukorece", .9], nagybuko: ["bukorece", .85], kisbuko: ["bukorece", 1.15],
-    lud: ["lud", 1], hattyu: ["szarny", .85], danka: ["siraly_a", 1.1], sargalabu: ["siraly_b", .9], szerecsen: ["siraly_a", 1], szarcsa: ["szarcsa", 1], vizityuk: ["szarcsa", 1.1], vizicsibe: ["szarcsa", 1.25],
+    lud: ["lud", 1], hattyu: ["szarny", .85], hattyufioka: ["kiskacsa", .8], danka: ["siraly_a", 1.1], sargalabu: ["siraly_b", .9], szerecsen: ["siraly_a", 1], szarcsa: ["szarcsa", 1], vizityuk: ["szarcsa", 1.1], vizicsibe: ["szarcsa", 1.25],
     vocsok: ["szarcsa", .9], kisvocsok: ["szarcsa", 1.2], vorosnyaku: ["szarcsa", .85], feketenyaku: ["szarcsa", 1.1], kormoran: ["karokatona", 1], kiskarokatona: ["karokatona", 1.15],
     kocsag: ["gem", 1], gem: ["gem", .9], kiskocsag: ["gem", 1.15], vorosgem: ["gem", .95], ustokosgem: ["gem", 1.1], bakcso: ["gem", 1.05], bolombika: ["gem", .8], torpegem: ["gem", 1.25], kanalas: ["gem", 1],
     feherg: ["golya", 1], feketeg: ["golya", .9] };
@@ -14031,7 +14032,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
 
   function gameDuck() {
     const D = pzLoad();
-    ["nyitokep", "hatter-fekvo", "hatter-allo", "logo", "pizza", "pz_repulo", "pz_uszo", "fx_sziv", "fx_szivek", "fx_csillag", "fx_csobbanas", "fx_gyuru", "fx_toll", "fx_serleg",
+    ["nyitokep", "kartya_hatter", "hatter-fekvo", "hatter-allo", "logo", "pizza", "pz_repulo", "pz_uszo", "fx_sziv", "fx_szivek", "fx_csillag", "fx_csobbanas", "fx_gyuru", "fx_toll", "fx_serleg",
       "ui_gomb_nagy", "ui_gomb_kerek", "ui_tabla", "ui_pont_tabla", "ui_ido_tabla", "ui_ik_szunet", "ui_ik_play", "ui_ik_vissza", "ui_erem_arany", "ui_erem_ezust", "ui_erem_bronz",
       "kartya_elo", "kartya_hat", "repsiraly1", "repsiraly2", "repsiraly3", "repsiraly4", "oklevel",
       "hatter-fekvo-elo", "hatter-allo-elo", "hajo1_fekvo", "hajo2_fekvo", "hajo1_allo", "hajo2_allo", "teknos_ki", "teknos_be", "vizicsibe_jar", "vizicsibe_csip",
@@ -14050,29 +14051,40 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       const s = Math.max(W / im.naturalWidth, H / im.naturalHeight), y0 = (H - im.naturalHeight * s) / 2 + B.hf * im.naturalHeight * s, f = Math.max(W * .55, H * .62);
       return camOf(W, H, { pitch: Math.atan((H / 2 - y0) / f) * 180 / Math.PI }); };
     const cardSp = (id) => id === "kiskacsa" ? "kiskacsa1_usz" : id === "vizicsibe" ? "vizicsibe_jar" : PZ_BY[id] && PZ_BY[id].wade ? id + "_kartya" : id + "_usz";
-    /* madár a kártyán: a gázló teljes lábbal áll a sekély vízben, az úszó madár a vízen ül, a vízicsibe tavirózsa-levélen – sehol sem lóg a levegőben */
-    function cardBird(g, id, im, x, y, w, h) {
-      const sp = PZ_BY[id] || {}, kind = id === "vizicsibe" ? "lap" : sp.wade ? "gazlo" : "uszo";
-      const wl = kind === "gazlo" ? y + h * .955 : kind === "lap" ? y + h * .97 : y + h * .93, cx = x + w / 2, rx = w * .6, ry = Math.max(4, w * .085);
-      g.save();
-      if (kind === "lap") {   /* tavirózsa-levél */
-        const gr = g.createRadialGradient(cx, wl, 2, cx, wl, rx); gr.addColorStop(0, "#9ccf4a"); gr.addColorStop(.85, "#5f9a2c"); gr.addColorStop(1, "#3f6e1d");
-        g.fillStyle = "rgba(40,110,150,.85)"; g.beginPath(); g.ellipse(cx, wl + ry * .2, rx * 1.12, ry * 1.4, 0, 0, 7); g.fill();
-        g.fillStyle = gr; g.beginPath(); g.ellipse(cx, wl, rx * .8, ry, 0, .12, Math.PI * 2 - .12); g.lineTo(cx, wl); g.closePath(); g.fill();
-      } else {   /* víztükör a madár alatt */
-        const gr = g.createRadialGradient(cx, wl, 2, cx, wl, rx); gr.addColorStop(0, "rgba(92,170,205,.95)"); gr.addColorStop(.7, "rgba(46,118,160,.85)"); gr.addColorStop(1, "rgba(30,90,130,0)");
-        g.fillStyle = gr; g.beginPath(); g.ellipse(cx, wl, rx, ry * 1.5, 0, 0, 7); g.fill();
+    /* kártyakép: a keret ablakában világos balatoni háttér (ChatGPT-kép), előtte a madár nagyban – a gázló teljes lábbal a sekély vízben,
+       az úszó madár a vízen ül (a teste alja a vízbe merül), a vízicsibe tavirózsa-levélen; sehol sem lóg a levegőben */
+    function cardPic(g, id, x, y, cw, ch) {
+      const wx = x + cw * .085, wy = y + ch * .105, ww = cw * .83, wh = ch * .46, r = cw * .07;
+      const sp = PZ_BY[id] || {}, kind = id === "vizicsibe" ? "lap" : sp.wade ? "gazlo" : "uszo", im = pzImg(cardSp(id));
+      g.save(); g.beginPath(); g.roundRect(wx, wy, ww, wh, r); g.clip();
+      const bg = pzImg("kartya_hatter");
+      if (bg && bg.naturalWidth) { const k = Math.max(ww / bg.naturalWidth, wh / bg.naturalHeight), bw = bg.naturalWidth * k, bh = bg.naturalHeight * k; g.drawImage(bg, wx + ww / 2 - bw / 2, wy + wh * .52 - bh / 2, bw, bh); }
+      else { g.fillStyle = "#8fd0ea"; g.fillRect(wx, wy, ww, wh); }
+      if (im && im.naturalWidth) {
+        const iw = im.naturalWidth, ih = im.naturalHeight;
+        const wl = wy + wh * (kind === "gazlo" ? .9 : kind === "lap" ? .86 : .8);           /* a vízfelszín, ahol a madár ül / áll */
+        const maxW = ww * (kind === "gazlo" ? .72 : kind === "lap" ? .56 : .8), maxH = (wl - wy) * (kind === "gazlo" ? .92 : kind === "lap" ? .7 : .86) / (kind === "uszo" ? .92 : 1);
+        const k = Math.min(maxW / iw, maxH / ih), bw = iw * k, bh = ih * k, cx = wx + ww / 2, rx = bw * .55, ry = Math.max(3, bw * .06);
+        g.save(); const sh = g.createRadialGradient(cx, wl, 1, cx, wl, rx); sh.addColorStop(0, "rgba(10,60,90,.32)"); sh.addColorStop(1, "rgba(10,60,90,0)");
+        g.fillStyle = sh; g.beginPath(); g.ellipse(cx, wl, rx, ry * 1.3, 0, 0, 7); g.fill(); g.restore();   /* lágy árnyék a víztükrön */
+        if (kind === "lap") {   /* tavirózsa-levél */
+          const gr = g.createRadialGradient(cx, wl, 2, cx, wl, rx); gr.addColorStop(0, "#a6d652"); gr.addColorStop(.85, "#5f9a2c"); gr.addColorStop(1, "#3f6e1d");
+          g.fillStyle = gr; g.beginPath(); g.ellipse(cx, wl, rx * .85, ry * 1.1, 0, .12, Math.PI * 2 - .12); g.lineTo(cx, wl); g.closePath(); g.fill();
+          g.drawImage(im, cx - bw / 2, wl - bh, bw, bh);
+        } else {
+          const sink = kind === "uszo" ? .08 : 0;   /* az úszó madár teste alja a vízbe merül */
+          g.save(); g.beginPath(); g.rect(wx, wy, ww, wl - wy); g.clip(); g.drawImage(im, cx - bw / 2, wl - bh * (1 - sink), bw, bh); g.restore();
+          g.save(); g.globalAlpha = kind === "uszo" ? .28 : .22; g.beginPath(); g.rect(wx, wl, ww, wh); g.clip(); g.translate(0, wl * 2); g.scale(1, -1);   /* tükörkép */
+          g.drawImage(im, cx - bw / 2, wl - bh * (1 - sink), bw, bh); g.restore();
+          g.save(); g.strokeStyle = "rgba(245,252,255,.8)"; g.lineWidth = Math.max(1, bw * .012); g.lineCap = "round";   /* fodros vízperem */
+          const hw = kind === "gazlo" ? bw * .18 : bw * .42;
+          g.beginPath(); g.ellipse(cx + (kind === "gazlo" ? bw * .03 : 0), wl, hw, ry * .45, 0, .2, Math.PI - .2); g.stroke();
+          g.globalAlpha = .45; g.beginPath(); g.ellipse(cx, wl + ry * .6, hw * 1.25, ry * .75, 0, .3, Math.PI - .3); g.stroke(); g.restore();
+        }
       }
+      const vg = g.createLinearGradient(0, wy, 0, wy + wh); vg.addColorStop(0, "rgba(0,20,40,.18)"); vg.addColorStop(.12, "rgba(0,20,40,0)"); vg.addColorStop(.9, "rgba(0,20,40,0)"); vg.addColorStop(1, "rgba(0,20,40,.2)");
+      g.fillStyle = vg; g.fillRect(wx, wy, ww, wh);   /* a kép a keretbe süllyed */
       g.restore();
-      if (kind === "uszo") {   /* a test alja a vízbe merül */
-        g.save(); g.beginPath(); g.rect(x - w, y - h, w * 3, wl - y + h); g.clip(); g.drawImage(im, x, y + h * .07, w, h); g.restore();
-      } else g.drawImage(im, x, y, w, h);
-      if (kind !== "lap") {   /* elöl a víz: fodros perem a test, illetve a lábak körül */
-        g.save(); g.strokeStyle = "rgba(240,250,255,.85)"; g.lineWidth = Math.max(1, w * .012); g.lineCap = "round";
-        const hw = kind === "gazlo" ? w * .2 : w * .44;
-        g.beginPath(); g.ellipse(cx + (kind === "gazlo" ? w * .03 : 0), wl, hw, ry * .45, 0, .2, Math.PI - .2); g.stroke();
-        g.globalAlpha = .5; g.beginPath(); g.ellipse(cx, wl + ry * .5, hw * 1.25, ry * .7, 0, .3, Math.PI - .3); g.stroke(); g.restore();
-      }
     }
     function hasCard(id) { return !!D.album[id]; }
     function spawn(sp, first, C) {
@@ -14102,16 +14114,23 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       const hen = spawn(PZ_BY.tojo, !!inside, C); hen.fam = []; S.birds.push(hen);
       for (let i = 0; i < 3; i++) { const k = spawn(PZ_BY.kiskacsa, true, C); k.vr = i + 1; k.mom = hen; k.k = i; k.Z = hen.Z + .05 * i; k.X = hen.X - hen.dir * (.75 + i * .45); k.dir = hen.dir; S.birds.push(k); }
     }
+    function swanFamily(C, inside) {   /* hattyúcsalád: elöl az egyik szülő, mögötte 3 szürke fióka, a sor végén a másik szülő vigyáz rájuk */
+      const pen = spawn(PZ_BY.hattyu, !!inside, C); pen.sfam = true; S.birds.push(pen);
+      for (let i = 0; i < 4; i++) {
+        const adult = i === 3, k = spawn(adult ? PZ_BY.hattyu : PZ_BY.hattyufioka, true, C);
+        k.mom = pen; k.k = adult ? 7 : 1.2 + i * 1.25; k.Z = pen.Z + .06 * i; k.dir = pen.dir; k.X = pen.X - pen.dir * (.75 + k.k * .45) * (pen.sp.L * PZ_SC / 1.2); if (k.dive) k.dive = null; S.birds.push(k);
+      }
+    }
     function pickSpecies() {
-      const pool = PZ_BIRDS.filter((b) => b.lv <= S.lv && !b.spec && b.id !== "kiskacsa" && b.id !== "tojo");
+      const pool = PZ_BIRDS.filter((b) => b.lv <= S.lv && !b.spec && b.id !== "kiskacsa" && b.id !== "tojo" && b.id !== "hattyufioka");
       /* a még be nem gyűjtött fajok kicsit gyakrabban jönnek, hogy legyen esély rájuk */
       const w = pool.map((b) => (hasCard(b.id) ? 1 : 1.8) * (b.wade ? .45 : 1) * (b.id === "gacser" ? 1.4 : 1));
       let r = Math.random() * w.reduce((a, c) => a + c, 0); for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) return pool[i]; } return pool[0];
     }
     function startLevel(W, H) {
       const C = cam(W, H), L = LV(S.lv); S.scr = "play"; S.time = L.time; S.left = L.pizzas; S.score = 0; S.streak = 0; S.birds = []; S.pz = []; S.gulls = []; S.fx = []; S.msgs = []; S.pause = false;
-      family(C, true);
-      PZ_BIRDS.filter((b) => b.lv <= S.lv && !b.wade && !b.spec && b.id !== "tojo" && b.id !== "kiskacsa").sort(() => Math.random() - .5).slice(0, L.count).forEach((sp) => S.birds.push(spawn(sp, true, C)));
+      family(C, true); if (S.lv >= 2) swanFamily(C, true);
+      PZ_BIRDS.filter((b) => b.lv <= S.lv && !b.wade && !b.spec && b.id !== "tojo" && b.id !== "kiskacsa" && b.id !== "hattyufioka").sort(() => Math.random() - .5).slice(0, L.count).forEach((sp) => S.birds.push(spawn(sp, true, C)));
       /* gázlók: csak a szint elején állnak a vízben (játék közben nem bukkanhatnak fel a semmiből) */
       const wd = PZ_BIRDS.filter((b) => b.lv <= S.lv && b.wade).sort(() => Math.random() - .5).slice(0, S.lv >= 5 ? 2 : S.lv >= 3 ? 1 : 0);
       wd.forEach((sp) => S.birds.push(spawn(sp, true, C)));
@@ -14519,7 +14538,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     function bird2screen(C, b) { return proj(C, b.X, 0, b.Z); }
     const pzOC = document.createElement("canvas"), pzOX = pzOC.getContext("2d");
     /* ===== mozdulatsorok: 6 kockás evés (lehajol – csipeget – felemeli a fejét) és a gázlók 6 kockás lépésciklusa ===== */
-    const PZ_ANIM = {"gacser":{"ev":[330,178],"bw":313.2,"ax":329.3,"ay":177.6},"tojo":{"ev":[330,182],"bw":330.0,"ax":329.3,"ay":181.3},"kiskacsa":{"ev":[330,190],"bw":311.6,"ax":329.3,"ay":189.8},"hattyu":{"ev":[330,213],"bw":315.0,"ax":329.3,"ay":212.0},"lud":{"ev":[330,178],"bw":320.4,"ax":329.3,"ay":176.3},"szarcsa":{"ev":[330,174],"bw":306.2,"ax":329.3,"ay":173.3},"danka":{"ev":[330,155],"bw":327.9,"ax":327.9,"ay":153.7},"sargalabu":{"ev":[330,161],"bw":318.5,"ax":329.3,"ay":160.6},"szerecsen":{"ev":[330,160],"bw":323.1,"ax":329.3,"ay":156.1},"vocsok":{"ev":[330,208],"bw":328.6,"ax":327.2,"ay":207.6},"kisvocsok":{"ev":[330,186],"bw":313.6,"ax":328.6,"ay":184.3},"vorosnyaku":{"ev":[330,184],"bw":313.1,"ax":323.9,"ay":183.0},"feketenyaku":{"ev":[330,192],"bw":319.6,"ax":327.9,"ay":190.3},"kormoran":{"ev":[330,150],"bw":307.9,"ax":321.3,"ay":136.8},"kiskarokatona":{"ev":[330,128],"bw":311.9,"ax":324.6,"ay":127.0},"ustokos":{"ev":[330,185],"bw":318.8,"ax":329.3,"ay":183.8},"cigany":{"ev":[330,178],"bw":319.5,"ax":329.3,"ay":177.2},"csorgo":{"ev":[330,179],"bw":328.6,"ax":329.3,"ay":178.8},"kendermagos":{"ev":[330,175],"bw":324.5,"ax":329.3,"ay":174.3},"vizityuk":{"ev":[330,157],"bw":317.0,"ax":322.8,"ay":156.4},"futyulo":{"ev":[330,174],"bw":320.0,"ax":329.3,"ay":173.3},"bojti":{"ev":[330,156],"bw":322.7,"ax":329.3,"ay":154.0},"barat":{"ev":[330,176],"bw":326.0,"ax":329.3,"ay":174.9},"kontyos":{"ev":[330,202],"bw":317.5,"ax":323.4,"ay":201.2},"kerce":{"ev":[330,173],"bw":313.9,"ax":324.0,"ay":170.7},"nagybuko":{"ev":[330,149],"bw":324.0,"ax":329.3,"ay":148.7},"kisbuko":{"ev":[330,196],"bw":318.8,"ax":316.8,"ay":195.8},"kocsag":{"ev":[300,270],"bw":258.1,"ax":245.3,"ay":270.3,"jr":[295,243],"jax":286.5,"jay":243.0},"gem":{"ev":[291,269],"bw":268.8,"ax":237.6,"ay":269.5,"jr":[300,232],"jax":292.0,"jay":232.0},"kiskocsag":{"ev":[271,262],"bw":243.1,"ax":239.6,"ay":262.1,"jr":[300,197],"jax":299.3,"jay":197.0},"vorosgem":{"ev":[289,261],"bw":257.8,"ax":238.7,"ay":261.1,"jr":[300,212],"jax":278.2,"jay":212.0},"ustokosgem":{"ev":[287,254],"bw":260.5,"ax":217.3,"ay":253.7,"jr":[300,200],"jax":295.0,"jay":200.0},"bakcso":{"ev":[293,238],"bw":268.8,"ax":237.0,"ay":237.6,"jr":[300,198],"jax":296.3,"jay":198.0},"feherg":{"ev":[300,273],"bw":271.0,"ax":219.1,"ay":273.0,"jr":[298,237],"jax":293.3,"jay":237.0},"kanalas":{"ev":[300,230],"bw":258.8,"ax":210.9,"ay":230.3,"jr":[276,193],"jax":268.5,"jay":193.0},"torpegem":{"ev":[251,257],"bw":233.1,"ax":199.4,"ay":256.9,"jr":[300,142],"jax":291.9,"jay":142.0},"bolombika":{"ev":[300,256],"bw":255.6,"ax":235.5,"ay":255.6,"jr":[296,165],"jax":293.3,"jay":165.0},"feketeg":{"ev":[295,271],"bw":277.0,"ax":245.7,"ay":271.5,"jr":[300,226],"jax":293.0,"jay":226.0}};
+    const PZ_ANIM = {"gacser":{"ev":[330,178],"bw":313.2,"ax":329.3,"ay":177.6},"tojo":{"ev":[330,182],"bw":330.0,"ax":329.3,"ay":181.3},"kiskacsa":{"ev":[330,190],"bw":311.6,"ax":329.3,"ay":189.8},"hattyu":{"ev":[330,213],"bw":315.0,"ax":329.3,"ay":212.0},"lud":{"ev":[330,178],"bw":320.4,"ax":329.3,"ay":176.3},"szarcsa":{"ev":[330,174],"bw":306.2,"ax":329.3,"ay":173.3},"danka":{"ev":[330,155],"bw":327.9,"ax":327.9,"ay":153.7},"sargalabu":{"ev":[330,161],"bw":318.5,"ax":329.3,"ay":160.6},"szerecsen":{"ev":[330,160],"bw":323.1,"ax":329.3,"ay":156.1},"vocsok":{"ev":[330,208],"bw":328.6,"ax":327.2,"ay":207.6},"kisvocsok":{"ev":[330,186],"bw":313.6,"ax":328.6,"ay":184.3},"vorosnyaku":{"ev":[330,184],"bw":313.1,"ax":323.9,"ay":183.0},"feketenyaku":{"ev":[330,192],"bw":319.6,"ax":327.9,"ay":190.3},"kormoran":{"ev":[330,150],"bw":307.9,"ax":321.3,"ay":136.8},"kiskarokatona":{"ev":[330,128],"bw":311.9,"ax":324.6,"ay":127.0},"ustokos":{"ev":[330,185],"bw":318.8,"ax":329.3,"ay":183.8},"cigany":{"ev":[330,178],"bw":319.5,"ax":329.3,"ay":177.2},"csorgo":{"ev":[330,179],"bw":328.6,"ax":329.3,"ay":178.8},"kendermagos":{"ev":[330,175],"bw":324.5,"ax":329.3,"ay":174.3},"vizityuk":{"ev":[330,157],"bw":317.0,"ax":322.8,"ay":156.4},"futyulo":{"ev":[330,174],"bw":320.0,"ax":329.3,"ay":173.3},"bojti":{"ev":[330,156],"bw":322.7,"ax":329.3,"ay":154.0},"barat":{"ev":[330,176],"bw":326.0,"ax":329.3,"ay":174.9},"kontyos":{"ev":[330,202],"bw":317.5,"ax":323.4,"ay":201.2},"kerce":{"ev":[330,173],"bw":313.9,"ax":324.0,"ay":170.7},"nagybuko":{"ev":[330,149],"bw":324.0,"ax":329.3,"ay":148.7},"kisbuko":{"ev":[330,196],"bw":318.8,"ax":316.8,"ay":195.8},"kocsag":{"ev":[300,270],"bw":258.1,"ax":245.3,"ay":270.3,"jr":[295,243],"jax":286.5,"jay":243.0},"gem":{"ev":[291,269],"bw":268.8,"ax":237.6,"ay":269.5,"jr":[300,232],"jax":292.0,"jay":232.0},"kiskocsag":{"ev":[271,262],"bw":243.1,"ax":239.6,"ay":262.1,"jr":[300,197],"jax":299.3,"jay":197.0},"vorosgem":{"ev":[289,261],"bw":257.8,"ax":238.7,"ay":261.1,"jr":[300,212],"jax":278.2,"jay":212.0},"ustokosgem":{"ev":[287,254],"bw":260.5,"ax":217.3,"ay":253.7,"jr":[300,200],"jax":295.0,"jay":200.0},"bakcso":{"ev":[293,238],"bw":268.8,"ax":237.0,"ay":237.6,"jr":[300,198],"jax":296.3,"jay":198.0},"feherg":{"ev":[300,273],"bw":271.0,"ax":219.1,"ay":273.0,"jr":[298,237],"jax":293.3,"jay":237.0},"kanalas":{"ev":[300,230],"bw":258.8,"ax":210.9,"ay":230.3,"jr":[276,193],"jax":268.5,"jay":193.0},"torpegem":{"ev":[251,257],"bw":233.1,"ax":199.4,"ay":256.9,"jr":[300,142],"jax":291.9,"jay":142.0},"bolombika":{"ev":[300,256],"bw":255.6,"ax":235.5,"ay":255.6,"jr":[296,165],"jax":293.3,"jay":165.0},"feketeg":{"ev":[295,271],"bw":277.0,"ax":245.7,"ay":271.5,"jr":[300,226],"jax":293.0,"jay":226.0},"hattyufioka":{"ev":[330,233],"bw":318.7,"ax":329.3,"ay":232.2}};
     const pzEase = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
     /* egy csipegetés: lassan lehajol (0→5), a víznél kicsit elidőzik, majd felemeli a fejét (5→0) */
     const eatPos = (ph) => ph < .44 ? 5 * pzEase(ph / .44) : ph < .6 ? 5 : 5 * (1 - pzEase((ph - .6) / .4));
@@ -14750,10 +14769,9 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       g.save(); g.beginPath(); g.rect(0, A.top - 4, W, H - A.top - 128); g.clip();
       PZ_BIRDS.forEach((b, i) => {
         const cx = A.x0 + (i % A.cols) * (A.cw + A.gap), cy = A.top + Math.floor(i / A.cols) * (A.chh + A.gap) - sc, has = hasCard(b.id);
+        if (has) cardPic(g, b.id, cx, cy, A.cw, A.chh);
         const im = pzImg(has ? "kartya_elo" : "kartya_hat"); if (im) g.drawImage(im, cx, cy, A.cw, A.chh);
         if (has) {
-          const sp = cardSp(b.id), bi = pzImg(sp);
-          if (bi) { const bw = A.cw * .7, bh = bw * bi.naturalHeight / bi.naturalWidth, mh = A.chh * .36, k = Math.min(1, mh / bh); cardBird(g, b.id, bi, cx + A.cw / 2 - bw * k / 2, cy + A.chh * .1 + (mh - bh * k) / 2 + A.chh * .02, bw * k, bh * k); }
           const fs = pzFit(g, b.n, A.cw * .74, Math.max(9, A.cw * .1), 900); pzText(g, b.n, cx + A.cw / 2, cy + A.chh * .63, fs, "#fff8e6", "center", 900);
           pzText(g, b.pts + " pont", cx + A.cw / 2, cy + A.chh * .8, Math.max(9, A.cw * .1), "#3b2a14", "center", 900);
         } else pzText(g, "?", cx + A.cw / 2, cy + A.chh * .82, Math.max(12, A.cw * .16), "#ffd978", "center", 900, "rgba(0,0,0,.4)");
@@ -14768,10 +14786,9 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       const b = PZ_BY[id], has = hasCard(id); dim(g, W, H, .55 * k);
       const ch = Math.min(H - GM_TOP - 40, (W - 40) * 1.42, 640), cw = ch / 1.42, x = W / 2 - cw / 2, y = GM_TOP + 14 + (H - GM_TOP - 14 - ch) / 2;
       g.save(); const sc = .6 + .4 * k; g.translate(W / 2, y + ch / 2); g.scale(sc, sc); g.translate(-W / 2, -(y + ch / 2)); g.globalAlpha = k;
+      if (has) cardPic(g, id, x, y, cw, ch);
       const im = pzImg(has ? "kartya_elo" : "kartya_hat"); if (im) g.drawImage(im, x, y, cw, ch);
       if (has) {
-        const sp = cardSp(id), bi = pzImg(sp);
-        if (bi) { const mw = cw * .7, mh = ch * .38, s2 = Math.min(mw / bi.naturalWidth, mh / bi.naturalHeight); cardBird(g, id, bi, W / 2 - bi.naturalWidth * s2 / 2, y + ch * .1 + (mh - bi.naturalHeight * s2) / 2 + ch * .03, bi.naturalWidth * s2, bi.naturalHeight * s2); }
         pzText(g, b.n, W / 2, y + ch * .628, pzFit(g, b.n, cw * .7, Math.round(cw * .085)), "#fff8e6", "center", 900);
         let fs = Math.round(cw * .05), lines; for (;;) { g.font = `700 ${fs}px Manrope, Arial, sans-serif`; lines = pzWrap(g, b.d, cw * .72); if (lines.length * fs * 1.22 <= ch * .17 || fs <= 10) break; fs--; }
         const lh = fs * 1.22, y0 = y + ch * .7 + (ch * .17 - lines.length * lh) / 2 + lh / 2;
@@ -14907,7 +14924,8 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
         const before = S.birds.length; S.birds = S.birds.filter((b) => !b.gone);
         let need = before - S.birds.length;
         /* aki jön, mindig a kép széléről úszik be */
-        while (need-- > 0) { if (!S.birds.some((b) => b.id === "tojo")) { family(C, false); need -= 3; continue; } let sp = pickSpecies(), n2 = 0; while (sp.wade && n2++ < 20) sp = pickSpecies(); if (sp.wade) sp = PZ_BY.gacser; S.birds.push(spawn(sp, false, C)); }
+        while (need-- > 0) { if (!S.birds.some((b) => b.id === "tojo")) { family(C, false); need -= 3; continue; }
+          if (S.lv >= 2 && !S.birds.some((b) => b.sfam) && Math.random() < .25) { swanFamily(C, false); need -= 4; continue; } let sp = pickSpecies(), n2 = 0; while (sp.wade && n2++ < 20) sp = pickSpecies(); if (sp.wade) sp = PZ_BY.gacser; S.birds.push(spawn(sp, false, C)); }
         /* tolvaj sirályok */
         S.gulls.forEach((q) => {
           q.t += dt;
@@ -14976,9 +14994,8 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
           if (S.newCard) {   /* új madár került a gyűjteménybe: kis kártya beúszik */
             const k = Math.min(1, S.newCard.t * 3, (3.2 - S.newCard.t) * 3), b = PZ_BY[S.newCard.id], cw = Math.min(150, W * .32), ch = cw * 1.42, x = 14 - (1 - k) * (cw + 30), y = H * .4 - ch / 2;
             g.save(); g.globalAlpha = Math.max(0, k);
+            cardPic(g, b.id, x, y, cw, ch);
             const im = pzImg("kartya_elo"); if (im) g.drawImage(im, x, y, cw, ch);
-            const sp = cardSp(b.id), bi = pzImg(sp);
-            if (bi) { const mw = cw * .7, mh = ch * .36, s2 = Math.min(mw / bi.naturalWidth, mh / bi.naturalHeight); cardBird(g, b.id, bi, x + cw / 2 - bi.naturalWidth * s2 / 2, y + ch * .12 + (mh - bi.naturalHeight * s2) / 2, bi.naturalWidth * s2, bi.naturalHeight * s2); }
             pzText(g, b.n, x + cw / 2, y + ch * .63, pzFit(g, b.n, cw * .72, 14), "#fff8e6", "center", 900);
             pzText(g, "Új kártya!", x + cw / 2, y + ch * .8, 14, "#a8650c", "center", 900);
             g.restore();
