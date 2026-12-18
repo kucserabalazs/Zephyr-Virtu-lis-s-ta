@@ -13944,7 +13944,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
   function pzBuses() { const a = ac(); if (!a) return null; if (!pzBus) { pzBus = a.createGain(); pzBus.gain.value = pzSet.snd ? 1 : 0; pzBus.connect(a.destination); pzMusBus = a.createGain(); pzMusBus.gain.value = 0; pzMusBus.connect(a.destination); } return a; }
   function pzBuf(n) {
     const a = pzBuses(); if (!a) return null; if (PZ_SBUF[n]) return PZ_SBUF[n];
-    if (!PZ_SLOAD[n]) PZ_SLOAD[n] = fetch(PZ_SDIR + n + ".mp3").then((r) => r.arrayBuffer()).then((ab) => new Promise((ok, no) => a.decodeAudioData(ab, ok, no))).then((b) => { PZ_SBUF[n] = b; return b; }).catch(() => null);
+    if (!PZ_SLOAD[n]) PZ_SLOAD[n] = fetch(PZ_SDIR + n + ".mp3").then((r) => r.arrayBuffer()).then((ab) => new Promise((ok, no) => { const pr = a.decodeAudioData(ab, ok, no); if (pr && pr.catch) pr.catch(no); })).then((b) => { PZ_SBUF[n] = b; return b; }).catch(() => null);
     return null;
   }
   function pzPlay(n, rate, vol, bus) {
@@ -13985,7 +13985,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       "kartya_elo", "kartya_hat", "repsiraly1", "repsiraly2", "repsiraly3", "repsiraly4", "oklevel",
       "hatter-fekvo-elo", "hatter-allo-elo", "hajo1_fekvo", "hajo2_fekvo", "hajo1_allo", "hajo2_allo", "teknos_ki", "teknos_be", "vizicsibe_jar", "vizicsibe_csip",
       "hal_ponty", "hal_sullo", "hal_csuka", "hal_dever", "hal_balin", "hal_compo"].forEach(pzImg);
-    PZ_BIRDS.forEach((b) => { if (b.spec) return; if (b.id === "kiskacsa") [1, 2, 3].forEach((i) => { pzImg("kiskacsa" + i + "_usz"); pzImg("kiskacsa" + i + "_eszik"); }); else { pzImg(b.id + "_usz"); pzImg(b.id + "_eszik"); } });
+    PZ_BIRDS.forEach((b) => { if (b.wade) pzImg(b.id + "_kartya"); if (b.spec) return; if (b.id === "kiskacsa") [1, 2, 3].forEach((i) => { pzImg("kiskacsa" + i + "_usz"); pzImg("kiskacsa" + i + "_eszik"); }); else { pzImg(b.id + "_usz"); pzImg(b.id + "_eszik"); } });
     const S = {
       scr: "menu",            /* menu | play | lvl (szint vége) | over | rec | album | card */
       t: 0, lv: 1, score: 0, total: 0, time: 60, left: 30, streak: 0, best: 0,
@@ -13998,7 +13998,31 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     const cam = (W, H) => { const B = W > H ? PZ_BG.fekvo : PZ_BG.allo, im = pzImg(B.n); if (!im) return camOf(W, H);
       const s = Math.max(W / im.naturalWidth, H / im.naturalHeight), y0 = (H - im.naturalHeight * s) / 2 + B.hf * im.naturalHeight * s, f = Math.max(W * .55, H * .62);
       return camOf(W, H, { pitch: Math.atan((H / 2 - y0) / f) * 180 / Math.PI }); };
-    const cardSp = (id) => id === "kiskacsa" ? "kiskacsa1_usz" : id === "vizicsibe" ? "vizicsibe_jar" : id + "_usz";
+    const cardSp = (id) => id === "kiskacsa" ? "kiskacsa1_usz" : id === "vizicsibe" ? "vizicsibe_jar" : PZ_BY[id] && PZ_BY[id].wade ? id + "_kartya" : id + "_usz";
+    /* madár a kártyán: a gázló teljes lábbal áll a sekély vízben, az úszó madár a vízen ül, a vízicsibe tavirózsa-levélen – sehol sem lóg a levegőben */
+    function cardBird(g, id, im, x, y, w, h) {
+      const sp = PZ_BY[id] || {}, kind = id === "vizicsibe" ? "lap" : sp.wade ? "gazlo" : "uszo";
+      const wl = kind === "gazlo" ? y + h * .955 : kind === "lap" ? y + h * .97 : y + h * .93, cx = x + w / 2, rx = w * .6, ry = Math.max(4, w * .085);
+      g.save();
+      if (kind === "lap") {   /* tavirózsa-levél */
+        const gr = g.createRadialGradient(cx, wl, 2, cx, wl, rx); gr.addColorStop(0, "#9ccf4a"); gr.addColorStop(.85, "#5f9a2c"); gr.addColorStop(1, "#3f6e1d");
+        g.fillStyle = "rgba(40,110,150,.85)"; g.beginPath(); g.ellipse(cx, wl + ry * .2, rx * 1.12, ry * 1.4, 0, 0, 7); g.fill();
+        g.fillStyle = gr; g.beginPath(); g.ellipse(cx, wl, rx * .8, ry, 0, .12, Math.PI * 2 - .12); g.lineTo(cx, wl); g.closePath(); g.fill();
+      } else {   /* víztükör a madár alatt */
+        const gr = g.createRadialGradient(cx, wl, 2, cx, wl, rx); gr.addColorStop(0, "rgba(92,170,205,.95)"); gr.addColorStop(.7, "rgba(46,118,160,.85)"); gr.addColorStop(1, "rgba(30,90,130,0)");
+        g.fillStyle = gr; g.beginPath(); g.ellipse(cx, wl, rx, ry * 1.5, 0, 0, 7); g.fill();
+      }
+      g.restore();
+      if (kind === "uszo") {   /* a test alja a vízbe merül */
+        g.save(); g.beginPath(); g.rect(x - w, y - h, w * 3, wl - y + h); g.clip(); g.drawImage(im, x, y + h * .07, w, h); g.restore();
+      } else g.drawImage(im, x, y, w, h);
+      if (kind !== "lap") {   /* elöl a víz: fodros perem a test, illetve a lábak körül */
+        g.save(); g.strokeStyle = "rgba(240,250,255,.85)"; g.lineWidth = Math.max(1, w * .012); g.lineCap = "round";
+        const hw = kind === "gazlo" ? w * .2 : w * .44;
+        g.beginPath(); g.ellipse(cx + (kind === "gazlo" ? w * .03 : 0), wl, hw, ry * .45, 0, .2, Math.PI - .2); g.stroke();
+        g.globalAlpha = .5; g.beginPath(); g.ellipse(cx, wl + ry * .5, hw * 1.25, ry * .7, 0, .3, Math.PI - .3); g.stroke(); g.restore();
+      }
+    }
     function hasCard(id) { return !!D.album[id]; }
     function spriteOf(b, eat) { return b.id === "kiskacsa" ? "kiskacsa" + b.v + (eat ? "_eszik" : "_usz") : b.id + (eat ? "_eszik" : "_usz"); }
     function spawn(sp, first, C) {
@@ -14607,7 +14631,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
         const im = pzImg(has ? "kartya_elo" : "kartya_hat"); if (im) g.drawImage(im, cx, cy, A.cw, A.chh);
         if (has) {
           const sp = cardSp(b.id), bi = pzImg(sp);
-          if (bi) { const bw = A.cw * .7, bh = bw * bi.naturalHeight / bi.naturalWidth, mh = A.chh * .36, k = Math.min(1, mh / bh); g.drawImage(bi, cx + A.cw / 2 - bw * k / 2, cy + A.chh * .1 + (mh - bh * k) / 2 + A.chh * .02, bw * k, bh * k); }
+          if (bi) { const bw = A.cw * .7, bh = bw * bi.naturalHeight / bi.naturalWidth, mh = A.chh * .36, k = Math.min(1, mh / bh); cardBird(g, b.id, bi, cx + A.cw / 2 - bw * k / 2, cy + A.chh * .1 + (mh - bh * k) / 2 + A.chh * .02, bw * k, bh * k); }
           const fs = pzFit(g, b.n, A.cw * .74, Math.max(9, A.cw * .1), 900); pzText(g, b.n, cx + A.cw / 2, cy + A.chh * .63, fs, "#fff8e6", "center", 900);
           pzText(g, b.pts + " pont", cx + A.cw / 2, cy + A.chh * .8, Math.max(9, A.cw * .1), "#3b2a14", "center", 900);
         } else pzText(g, "?", cx + A.cw / 2, cy + A.chh * .82, Math.max(12, A.cw * .16), "#ffd978", "center", 900, "rgba(0,0,0,.4)");
@@ -14625,12 +14649,12 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       const im = pzImg(has ? "kartya_elo" : "kartya_hat"); if (im) g.drawImage(im, x, y, cw, ch);
       if (has) {
         const sp = cardSp(id), bi = pzImg(sp);
-        if (bi) { const mw = cw * .7, mh = ch * .38, s2 = Math.min(mw / bi.naturalWidth, mh / bi.naturalHeight); g.drawImage(bi, W / 2 - bi.naturalWidth * s2 / 2, y + ch * .1 + (mh - bi.naturalHeight * s2) / 2 + ch * .03, bi.naturalWidth * s2, bi.naturalHeight * s2); }
+        if (bi) { const mw = cw * .7, mh = ch * .38, s2 = Math.min(mw / bi.naturalWidth, mh / bi.naturalHeight); cardBird(g, id, bi, W / 2 - bi.naturalWidth * s2 / 2, y + ch * .1 + (mh - bi.naturalHeight * s2) / 2 + ch * .03, bi.naturalWidth * s2, bi.naturalHeight * s2); }
         pzText(g, b.n, W / 2, y + ch * .628, pzFit(g, b.n, cw * .7, Math.round(cw * .085)), "#fff8e6", "center", 900);
         let fs = Math.round(cw * .05), lines; for (;;) { g.font = `700 ${fs}px Manrope, Arial, sans-serif`; lines = pzWrap(g, b.d, cw * .72); if (lines.length * fs * 1.22 <= ch * .17 || fs <= 10) break; fs--; }
         const lh = fs * 1.22, y0 = y + ch * .7 + (ch * .17 - lines.length * lh) / 2 + lh / 2;
         lines.forEach((l, i) => pzText(g, l, W / 2, y0 + i * lh, fs, "#3b2a14", "center", 700));
-        pzText(g, `${b.pts} pont · ${b.spec ? "a tavirózsán lépked" : b.wade ? "gázló" : "úszó"} madár`, W / 2, y + ch * .9, Math.round(cw * .043), "#a8650c", "center", 900);
+        { const lt = `${b.pts} pont · ${b.spec ? "levélen lépkedő" : b.wade ? "gázló" : "úszó"} madár`; pzText(g, lt, W / 2, y + ch * .9, pzFit(g, lt, cw * .66, Math.round(cw * .043), 900), "#a8650c", "center", 900); }
       } else pzText(g, "Még nem etetted meg", W / 2, y + ch * .86, Math.round(cw * .06), "#ffd978", "center", 900);
       g.restore();
     }
@@ -14830,7 +14854,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
             g.save(); g.globalAlpha = Math.max(0, k);
             const im = pzImg("kartya_elo"); if (im) g.drawImage(im, x, y, cw, ch);
             const sp = cardSp(b.id), bi = pzImg(sp);
-            if (bi) { const mw = cw * .7, mh = ch * .36, s2 = Math.min(mw / bi.naturalWidth, mh / bi.naturalHeight); g.drawImage(bi, x + cw / 2 - bi.naturalWidth * s2 / 2, y + ch * .12 + (mh - bi.naturalHeight * s2) / 2, bi.naturalWidth * s2, bi.naturalHeight * s2); }
+            if (bi) { const mw = cw * .7, mh = ch * .36, s2 = Math.min(mw / bi.naturalWidth, mh / bi.naturalHeight); cardBird(g, b.id, bi, x + cw / 2 - bi.naturalWidth * s2 / 2, y + ch * .12 + (mh - bi.naturalHeight * s2) / 2, bi.naturalWidth * s2, bi.naturalHeight * s2); }
             pzText(g, b.n, x + cw / 2, y + ch * .63, pzFit(g, b.n, cw * .72, 14), "#fff8e6", "center", 900);
             pzText(g, "Új kártya!", x + cw / 2, y + ch * .8, 14, "#a8650c", "center", 900);
             g.restore();
