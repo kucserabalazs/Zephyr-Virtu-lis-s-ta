@@ -13978,13 +13978,64 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
   } catch (e) {} }
   const PZ_SNDS = ["rece_a", "rece_b", "kiskacsa", "csorgo", "bukorece", "lud", "szarny", "siraly_a", "siraly_b", "szarcsa", "karokatona", "gem", "golya", "dobas", "csobbanas", "uj_kartya", "gomb", "szint_vege", "to_hatter", "zene"];
 
+  /* ---------- saját arckép (minden stégjátékhoz közös) ----------
+     A játékos egyszer tölti fel / készíti el a fényképét; csak az ő eszközén marad (helyi tárhely), a weboldalra nem kerül fel.
+     A képet körbe vágjuk: húzással mozgatható, csúszkával nagyítható, hogy az arc a kör közepén legyen. */
+  const ZArc = (() => {
+    const KEY = "zephyr-arckep"; let url = null, img = null, subs = [];
+    try { url = localStorage.getItem(KEY); } catch (e) {}
+    const mk = () => { img = null; if (!url) return; const i = new Image(); i.onload = () => { img = i; subs.forEach((f) => f()); }; i.src = url; };
+    mk();
+    function set(u) { url = u; try { if (u) localStorage.setItem(KEY, u); else localStorage.removeItem(KEY); } catch (e) {} mk(); if (!u) subs.forEach((f) => f()); }
+    function thumb(n) { if (!img) return null; const c = document.createElement("canvas"); c.width = c.height = n || 64; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", .8); }
+    function editor(done) {
+      if (document.querySelector(".zarc")) return;
+      const box = document.createElement("div"); box.className = "zarc";
+      box.style.cssText = "position:fixed;inset:0;z-index:2147483001;display:flex;align-items:center;justify-content:center;background:rgba(4,20,40,.66);font-family:Manrope,Arial,sans-serif";
+      box.innerHTML = `<div style="background:#0d2a52;border:3px solid #d8a93b;border-radius:22px;padding:18px;width:min(94vw,380px);box-shadow:0 12px 40px rgba(0,0,0,.5);text-align:center;color:#fff">
+        <div style="color:#ffd978;font-weight:900;font-size:21px;margin-bottom:4px">Saját arckép</div>
+        <div style="font-weight:700;font-size:14px;margin-bottom:10px;opacity:.9">A kép csak ezen a készüléken marad.</div>
+        <canvas width="560" height="560" style="width:min(70vw,260px);height:min(70vw,260px);border-radius:50%;background:#123a73;touch-action:none;cursor:grab;border:3px solid #d8a93b"></canvas>
+        <input type="range" min="1" max="4" step=".01" value="1" style="width:80%;margin:12px 0 4px;accent-color:#d8a93b">
+        <div style="font-size:12.5px;opacity:.85;margin-bottom:10px">Húzd az arcod a kör közepére, a csúszkával nagyíts.</div>
+        <label style="display:block;margin:0 0 10px;padding:12px;border-radius:999px;border:2px solid #d8a93b;background:#123a73;font-weight:900;font-size:17px;cursor:pointer">📷 Fénykép választása / készítése<input type="file" accept="image/*" style="display:none"></label>
+        <div style="display:flex;gap:8px"><button data-a="save" style="flex:1;font-size:18px;font-weight:900;padding:12px;border-radius:999px;border:3px solid #d8a93b;background:#d8a93b;color:#0d2a52">Mentés</button>
+        <button data-a="del" style="flex:none;font-size:15px;font-weight:800;padding:12px 14px;border-radius:999px;border:2px solid rgba(255,255,255,.4);background:none;color:#fff">Törlés</button>
+        <button data-a="x" style="flex:none;font-size:15px;font-weight:800;padding:12px 14px;border-radius:999px;border:2px solid rgba(255,255,255,.4);background:none;color:#fff">Mégse</button></div></div>`;
+      document.body.appendChild(box);
+      ["pointerdown", "pointermove", "pointerup", "keydown", "keyup", "touchstart", "touchmove", "wheel"].forEach((n) => box.addEventListener(n, (e) => e.stopPropagation()));
+      const cv = box.querySelector("canvas"), g = cv.getContext("2d"), rg = box.querySelector("input[type=range]"), fi = box.querySelector("input[type=file]");
+      let src = img, ox = 0, oy = 0, z = 1, drag = null;
+      function draw() {
+        g.clearRect(0, 0, 560, 560); g.fillStyle = "#123a73"; g.fillRect(0, 0, 560, 560);
+        if (!src) { g.fillStyle = "#fff"; g.font = "900 120px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("🙂", 280, 290); return; }
+        const b = 560 / Math.min(src.naturalWidth || src.width, src.naturalHeight || src.height) * z, w = (src.naturalWidth || src.width) * b, h = (src.naturalHeight || src.height) * b;
+        g.drawImage(src, 280 - w / 2 + ox, 280 - h / 2 + oy, w, h);
+      }
+      draw();
+      fi.addEventListener("change", () => { const f = fi.files && fi.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const i = new Image(); i.onload = () => { src = i; ox = oy = 0; z = 1; rg.value = 1; draw(); }; i.src = r.result; }; r.readAsDataURL(f); });
+      rg.addEventListener("input", () => { z = +rg.value; draw(); });
+      cv.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, ox, oy }; cv.setPointerCapture(e.pointerId); });
+      cv.addEventListener("pointermove", (e) => { if (!drag) return; const k = 560 / cv.clientWidth; ox = drag.ox + (e.clientX - drag.x) * k; oy = drag.oy + (e.clientY - drag.y) * k; draw(); });
+      cv.addEventListener("pointerup", () => { drag = null; });
+      box.addEventListener("click", (e) => {
+        const a = e.target.closest("button") && e.target.closest("button").dataset.a; if (!a) return;
+        if (a === "save" && src) { const c = document.createElement("canvas"); c.width = c.height = 320; c.getContext("2d").drawImage(cv, 0, 0, 320, 320); set(c.toDataURL("image/jpeg", .86)); }
+        if (a === "del") set(null);
+        box.remove(); done && done();
+      });
+    }
+    return { get img() { return img; }, get has() { return !!url; }, thumb, editor, on(f) { subs.push(f); } };
+  })();
+  window.ZephyrArc = ZArc;
+
   function gameDuck() {
     const D = pzLoad();
     ["nyitokep", "hatter-fekvo", "hatter-allo", "logo", "pizza", "pz_repulo", "pz_uszo", "fx_sziv", "fx_szivek", "fx_csillag", "fx_csobbanas", "fx_gyuru", "fx_toll", "fx_serleg",
       "ui_gomb_nagy", "ui_gomb_kerek", "ui_tabla", "ui_pont_tabla", "ui_ido_tabla", "ui_ik_szunet", "ui_ik_play", "ui_ik_vissza", "ui_erem_arany", "ui_erem_ezust", "ui_erem_bronz",
       "kartya_elo", "kartya_hat", "repsiraly1", "repsiraly2", "repsiraly3", "repsiraly4", "oklevel",
       "hatter-fekvo-elo", "hatter-allo-elo", "hajo1_fekvo", "hajo2_fekvo", "hajo1_allo", "hajo2_allo", "teknos_ki", "teknos_be", "vizicsibe_jar", "vizicsibe_csip",
-      "hal_ponty", "hal_sullo", "hal_csuka", "hal_dever", "hal_balin", "hal_compo"].forEach(pzImg);
+      "hal_ponty", "hal_sullo", "hal_csuka", "hal_dever", "hal_balin", "hal_compo", "arc_kapucni", "arc_csor", "arc_kacsatest", "arc_sapka", "arc_hattyutest"].forEach(pzImg);
     PZ_BIRDS.forEach((b) => { if (b.wade) pzImg(b.id + "_kartya"); if (b.spec) return; if (b.id === "kiskacsa") [1, 2, 3].forEach((i) => { pzImg("kiskacsa" + i + "_usz"); pzImg("kiskacsa" + i + "_eszik"); }); else { pzImg(b.id + "_usz"); pzImg(b.id + "_eszik"); } });
     const S = {
       scr: "menu",            /* menu | play | lvl (szint vége) | over | rec | album | card */
@@ -14123,7 +14174,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       }
     }
     function saveRecord() {
-      const e = { n: D.name || "Játékos", s: S.total, lv: S.lv, d: Date.now() };
+      const e = { n: D.name || "Játékos", s: S.total, lv: S.lv, d: Date.now() }; const th = ZArc.thumb(56); if (th) e.a = th;   /* a játékos kis arcképe a rekordlistára */
       D.rec.push(e); D.rec.sort((a, b) => b.s - a.s || a.d - b.d); D.rec = D.rec.slice(0, 50); pzStore(D);
       S.rank = D.rec.slice(0, 10).indexOf(e);
     }
@@ -14140,7 +14191,30 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       ["pointerdown", "keydown", "keyup", "touchstart"].forEach((n) => box.addEventListener(n, (e) => e.stopPropagation()));
       box.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); const v = inp.value.trim().slice(0, 16); D.name = v || "Játékos"; pzStore(D); box.remove(); cb(); });
     }
+    /* vicces arckép az oklevélre: a játékos arca kacsajelmezben, kacsatesten csőrrel, kapitánysapkában vagy hattyúként.
+       A kellékképek 1254×1254-esek; a számok az arc helye és mérete ezeken a képeken. */
+    const ARC_VAR = [
+      { t: "Tiszteletbeli plüsskacsa", f: [626, 763, 318], top: ["arc_kapucni"] },
+      { t: "Tiszteletbeli tőkés réce", under: ["arc_kacsatest"], f: [625, 430, 215], beak: 1 },
+      { t: "Kacsakapitány", under: ["arc_kacsatest"], f: [625, 430, 215], beak: 1, cap: 1 },
+      { t: "Balatoni hattyú", under: ["arc_hattyutest"], f: [498, 318, 165], beak: 1 }
+    ];
+    function funnyFace() {
+      const fi = ZArc.img; if (!fi) return null; const v = ARC_VAR[Math.floor(Math.random() * ARC_VAR.length)];
+      const need = [...(v.under || []), ...(v.top || []), ...(v.beak ? ["arc_csor"] : []), ...(v.cap ? ["arc_sapka"] : [])];
+      if (need.some((n) => !pzImg(n))) return null;
+      const c = document.createElement("canvas"); c.width = c.height = 1254; const g = c.getContext("2d");
+      (v.under || []).forEach((n) => g.drawImage(pzImg(n), 0, 0, 1254, 1254));
+      const [fx, fy, fr] = v.f, tilt = (Math.random() - .5) * .22;
+      g.save(); g.translate(fx, fy); g.rotate(tilt); g.beginPath(); g.ellipse(0, 0, fr, fr * 1.06, 0, 0, 7); g.clip(); g.drawImage(fi, -fr, -fr * 1.06, fr * 2, fr * 2.12); g.restore();
+      if (!v.top) { g.save(); g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 8; g.beginPath(); g.ellipse(fx, fy, fr, fr * 1.06, tilt, 0, 7); g.stroke(); g.restore(); }
+      (v.top || []).forEach((n) => g.drawImage(pzImg(n), 0, 0, 1254, 1254));
+      if (v.beak) { const b = pzImg("arc_csor"), bw = fr * 1.25, bh = bw * 638 / 948; g.save(); g.translate(fx, fy + fr * .42); g.rotate(tilt); g.drawImage(b, 154, 330, 948, 638, -bw / 2, -bh / 2, bw, bh); g.restore(); }
+      if (v.cap) { const k = pzImg("arc_sapka"), cw = fr * 2.35, ch = cw * 820 / 1178; g.save(); g.translate(fx, fy - fr * .55); g.rotate(tilt - .08); g.drawImage(k, 38, 222, 1178, 820, -cw / 2, -ch * .78, cw, ch); g.restore(); }
+      return { c, t: v.t };
+    }
     function certificate() {   /* aranyérmes oklevél PNG-ben */
+      if (!ZArc.has && !certificate.asked) { certificate.asked = true; ZArc.editor(() => certificate()); return; }   /* először kérjük az arcképet – a vicces oklevélhez */
       const bg = pzImg("oklevel"); if (!bg) return;
       const c = document.createElement("canvas"); c.width = bg.naturalWidth; c.height = bg.naturalHeight; const g = c.getContext("2d"), W = c.width, H = c.height;
       g.drawImage(bg, 0, 0); g.textAlign = "center"; g.textBaseline = "middle";
@@ -14154,6 +14228,11 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       g.font = "800 44px Georgia, 'Times New Roman', serif"; g.fillText(`${S.total} pont · ${S.lv}. szint · ${Object.keys(D.album).length} / ${PZ_BIRDS.length} madár a gyűjteményében`, W / 2, H * .68);
       g.font = "600 34px Georgia, 'Times New Roman', serif"; g.fillText(new Date().toLocaleDateString("hu-HU") + "  ·  balatoni-udules.hu", W / 2, H * .76);
       const m = pzImg("ui_erem_arany"); if (m) g.drawImage(m, W * .5 - 70, H * .79, 140, 140 * m.naturalHeight / m.naturalWidth);
+      const ff = funnyFace();
+      if (ff) {   /* a játékos vicces képe a jobb alsó sarokban, a nád előtt, alatta a „címe” */
+        const sz = H * .36; g.drawImage(ff.c, W * .835 - sz / 2, H * .5, sz, sz);
+        g.fillStyle = "#a87412"; g.font = "italic 800 30px Georgia, 'Times New Roman', serif"; g.fillText(ff.t, W * .835, H * .5 + sz + 6);
+      }
       c.toBlob((b) => { if (!b) return; const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "Madarbarat-oklevel.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, "image/png");
     }
     function endLevel() {
@@ -14591,6 +14670,8 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       bigBtn(g, W / 2, yy + bh / 2 + 4, bw, "Új játék", "again", true); yy += bh + 12;
       const d = 54, iy = yy + 34; iconBtn(g, W / 2 - 74, iy, d, null, "rec", "fx_serleg"); iconBtn(g, W / 2, iy, d, "ui_ik_vissza", "menu"); iconBtn(g, W / 2 + 74, iy, d, null, "album", "kartya_hat");
     }
+    const REC_AV = {};
+    function recAv(u) { let i = REC_AV[u]; if (!i) { i = REC_AV[u] = new Image(); i.src = u; } return i.complete && i.naturalWidth ? i : null; }
     function drawRec(g, W, H, t) {
       const bg = pzImg("nyitokep"); if (bg) cover(g, bg, W, H, .55); dim(g, W, H, .45);
       const tb = pzImg("ui_tabla"), top = GM_TOP + 46, nar = W < 600, avail = H - top - (nar ? 150 : 90);
@@ -14606,6 +14687,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
         const cy = iy + rh * i + rh / 2, fs = Math.max(11, Math.min(17, rh * .42)), m = pzMedal(e.s);
         pzText(g, (i + 1) + ".", ix + 6, cy, fs, "#5a3b1a", "left", 900);
         if (m) pzDraw(g, "ui_erem_" + m[1], ix + fs * 2.6, cy, rh * .62, false, 1, "c");
+        if (e.a) { const ai = recAv(e.a); if (ai) { const r = rh * .36, ax = ix + iw - fs * 3.4; g.save(); g.beginPath(); g.arc(ax, cy, r, 0, 7); g.clip(); g.drawImage(ai, ax - r, cy - r, r * 2, r * 2); g.restore(); g.strokeStyle = "#d8a93b"; g.lineWidth = 1.5; g.beginPath(); g.arc(ax, cy, r, 0, 7); g.stroke(); } }
         const nm = e.n + (wkBest === e ? "  ★" : "");
         pzText(g, nm, ix + fs * 3.6, cy, pzFit(g, nm, iw * .5, fs, 800), wkBest === e ? "#a8650c" : "#3b2a14", "left", 800);
         pzText(g, String(e.s), ix + iw - 6, cy, fs, "#123a73", "right", 900);
@@ -17493,7 +17575,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
   function gmOpen(id) {
     if (!gmEl) {
       gmEl = document.createElement("div"); gmEl.className = "gm-wrap"; gmEl.setAttribute("role", "dialog"); gmEl.setAttribute("aria-label", "Stégjátékok"); gmEl.tabIndex = -1;
-      gmEl.innerHTML = `<canvas class="gm-cv"></canvas><header class="gm-hd min"><button type="button" class="gm-cur" aria-expanded="false" aria-label="Játékválasztó"><span class="gm-dot"><svg viewBox="0 0 24 24" fill="#fff"><rect x="3" y="5" width="18" height="2.6" rx="1.3"/><rect x="3" y="10.7" width="18" height="2.6" rx="1.3"/><rect x="3" y="16.4" width="18" height="2.6" rx="1.3"/></svg></span><b></b><i>▾</i></button><div class="gm-tabs"></div><button type="button" class="gm-pn" aria-label="Táblák elrejtése / mutatása" title="Táblák elrejtése / mutatása">🪧</button><button type="button" class="gm-x" aria-label="Bezárás">×</button></header><p class="gm-help"></p>`;
+      gmEl.innerHTML = `<canvas class="gm-cv"></canvas><header class="gm-hd min"><button type="button" class="gm-cur" aria-expanded="false" aria-label="Játékválasztó"><span class="gm-dot"><svg viewBox="0 0 24 24" fill="#fff"><rect x="3" y="5" width="18" height="2.6" rx="1.3"/><rect x="3" y="10.7" width="18" height="2.6" rx="1.3"/><rect x="3" y="16.4" width="18" height="2.6" rx="1.3"/></svg></span><b></b><i>▾</i></button><div class="gm-tabs"></div><button type="button" class="gm-pn gm-arc" aria-label="Saját arckép" title="Saját arckép">🙂</button><button type="button" class="gm-pn" aria-label="Táblák elrejtése / mutatása" title="Táblák elrejtése / mutatása">🪧</button><button type="button" class="gm-x" aria-label="Bezárás">×</button></header><p class="gm-help"></p>`;
       document.body.appendChild(gmEl);
       gmEl.querySelector(".gm-tabs").innerHTML = GM_LIST.map((q) => `<button type="button" data-gm="${q.id}" style="--gc:${q.c}">${q.n}</button>`).join("");
       gmCv = gmEl.querySelector(".gm-cv"); gmG = gmCv.getContext("2d");
@@ -17503,7 +17585,9 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
         gmG.fillText = (s, x, y, m) => (m == null ? ft(tx(s), x, y) : ft(tx(s), x, y, m)); gmG.strokeText = (s, x, y, m) => (m == null ? sk(tx(s), x, y) : sk(tx(s), x, y, m)); gmG.measureText = (s) => mt(tx(s)); }
       gmEl.querySelector(".gm-x").addEventListener("click", gmClose);
       /* 🪧: minden tájékoztató tábla (pontsáv, jelmagyarázat, térkép, állapotsor, üzenetek) egy gombnyomással eltűnik / visszajön */
-      { const pn = gmEl.querySelector(".gm-pn"), upd = () => { pn.classList.toggle("off", GM_PANELS_OFF); pn.textContent = GM_PANELS_OFF ? "🪧 Táblák" : "🪧"; };
+      { const ab = gmEl.querySelector(".gm-arc"), aup = () => { ab.innerHTML = ZArc.has ? `<img src="${ZArc.thumb(64) || ""}" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover;display:block">` : "🙂"; };
+        ab.addEventListener("click", (e) => { e.stopPropagation(); ZArc.editor(aup); }); ZArc.on(aup); aup(); }
+      { const pn = gmEl.querySelector(".gm-pn:not(.gm-arc)"), upd = () => { pn.classList.toggle("off", GM_PANELS_OFF); pn.textContent = GM_PANELS_OFF ? "🪧 Táblák" : "🪧"; };
         pn.addEventListener("click", (e) => { e.stopPropagation(); GM_PANELS_OFF = !GM_PANELS_OFF; try { localStorage.setItem("zephyr-stegjatek-tablak", GM_PANELS_OFF ? "0" : "1"); } catch (x) {} upd(); }); upd(); }
       gmEl.querySelector(".gm-tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-gm]"); if (b) { gmStart(b.dataset.gm); gmMenu(false); } });
       gmEl.querySelector(".gm-cur").addEventListener("click", () => gmMenu(gmEl.querySelector(".gm-hd").classList.contains("min")));
