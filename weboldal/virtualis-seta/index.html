@@ -908,6 +908,57 @@ body.world-on #stage { visibility: visible !important; }
 .set-dev.on { background: linear-gradient(180deg, rgba(242,178,51,.35), rgba(242,178,51,.15)); box-shadow: inset 0 0 0 1.5px #f2b233; color: #ffe39a; }
 .set-book { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: block; margin-top: 14px; padding: 13px; border-radius: 999px; text-align: center; font: 800 15px/1 var(--body); color: #14202a; background: linear-gradient(180deg, #ffd978, #f2b233); box-shadow: 0 8px 20px rgba(242,178,51,.35), inset 0 1px 0 rgba(255,255,255,.6); }
 
+
+/* ---- Stégjátékok VÁLASZTÓ (2026-12-18): a ChatGPT-vel tervezett háttér, kártyakeret, gomb és címszalag; minden játék innen indul, kilépéskor ide tér vissza ---- */
+.zgv { position: fixed; inset: 0; z-index: 74; overflow-y: auto; overscroll-behavior: contain; opacity: 0; transition: opacity .3s; color: #fff; -webkit-overflow-scrolling: touch; }
+.zgv.on { opacity: 1; }
+.zgv-bg { position: fixed; inset: 0; background: #0b2f5e url(img/jatekok/hatter_fekvo.webp) center / cover no-repeat; }
+.zgv-bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 45%, rgba(6,22,46,.18), rgba(6,22,46,.62)); }
+@media (max-aspect-ratio: 4/5) { .zgv-bg { background-image: url(img/jatekok/hatter_allo.webp); } }
+.zgv-in { position: relative; max-width: 1180px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top, 0px)) 18px calc(28px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 18px; }
+.zslot.zgv-slot { --zs-w: 190px; position: absolute; right: 6px; top: calc(14px + env(safe-area-inset-top, 0px)); z-index: 2; }
+@media (max-width: 900px) { .zslot.zgv-slot { position: relative; right: auto; top: auto; justify-self: center; --zs-w: 132px; margin-top: 8px; } }
+.zgv-cim { position: relative; justify-self: center; width: min(640px, 100%); aspect-ratio: 900 / 244; display: grid; place-items: center; text-align: center;
+  background: url(img/jatekok/szalag.webp) center / contain no-repeat; filter: drop-shadow(0 10px 18px rgba(0,0,0,.4)); }
+.zgv-cim h2 { margin: 0; transform: translateY(4%); font: 900 clamp(30px, 6.4vw, 58px)/1 var(--display, "Big Shoulders Display", sans-serif); letter-spacing: .04em; text-transform: uppercase;
+  background: linear-gradient(180deg, #fff6d2, #ffd978 55%, #d9a13c); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+.zgv-lead { margin: -6px auto 0; max-width: 640px; text-align: center; font: 700 clamp(15px, 2.2vw, 18px)/1.45 var(--body, Manrope, sans-serif); color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.7); }
+.zgv-grid { --g: clamp(14px, 2.2vw, 26px); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--g); } .zgv-grid > .zgv-card { flex: 0 0 calc((100% - 2 * var(--g)) / 3); }
+@media (max-width: 900px) { .zgv-grid > .zgv-card { flex-basis: calc((100% - var(--g)) / 2); } }
+@media (max-width: 560px) { .zgv-grid > .zgv-card { flex-basis: 100%; } .zgv-grid { max-width: 400px; margin: 0 auto; width: 100%; } }
+.zgv-card { all: unset; box-sizing: border-box; cursor: pointer; position: relative; aspect-ratio: 700 / 1057; display: block; container-type: inline-size; --wx:3.6%;--wy:7.5%;--ww:92.8%;--wh:50.2%;--tp:61%;
+  filter: drop-shadow(0 14px 22px rgba(0,0,0,.45)); transition: transform .25s cubic-bezier(.2,.8,.3,1.3), filter .25s; }
+.zgv-card:hover, .zgv-card:focus-visible { transform: translateY(-6px) scale(1.02); filter: drop-shadow(0 22px 30px rgba(0,0,0,.55)) drop-shadow(0 0 14px rgba(255,217,120,.45)); }
+.zgv-pic { position: absolute; left: var(--wx); top: var(--wy); width: var(--ww); height: var(--wh); object-fit: cover; border-radius: 6%; transition: transform .5s; }
+.zgv-card:hover .zgv-pic { transform: scale(1.03); }
+.zgv-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.zgv-txt { position: absolute; left: 12%; right: 12%; top: var(--tp); bottom: 6.5%; display: grid; align-content: start; justify-items: center; gap: 1.5cqw; text-align: center; }
+.zgv-txt h3 { margin: 0; font: 900 7.2cqw/1 var(--display, "Big Shoulders Display", sans-serif); letter-spacing: .03em; text-transform: uppercase; color: #ffd978; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
+.zgv-txt p { margin: 0; font: 600 4.15cqw/1.34 var(--body, Manrope, sans-serif); color: #eef5fb; }
+.zgv-txt small { display: block; font: 800 3.7cqw/1.25 var(--body, Manrope, sans-serif); color: #ffd978; }
+.zgv-go { margin-top: auto; justify-self: center; width: 58%; aspect-ratio: 600 / 123; flex: none; display: grid; place-items: center; background: url(img/jatekok/gomb.webp) center / 100% 100% no-repeat;
+  font: 900 4.8cqw/1 var(--display, "Big Shoulders Display", sans-serif); letter-spacing: .08em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.6); }
+.zgv-txt { display: flex; flex-direction: column; align-items: center; }
+.zgv-ft { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 4px; }
+.zgv-btn { all: unset; cursor: pointer; box-sizing: border-box; width: min(400px, 92vw); aspect-ratio: 600 / 123; height: auto; padding: 0; white-space: nowrap; display: grid; place-items: center; background: url(img/jatekok/gomb.webp) center / 100% 100% no-repeat;
+  font: 900 clamp(14px, 4vw, 17px)/1 var(--display, "Big Shoulders Display", sans-serif); letter-spacing: .03em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.6); filter: drop-shadow(0 8px 14px rgba(0,0,0,.45)); transition: transform .2s; }
+.zgv-btn:hover, .zgv-btn:focus-visible { transform: translateY(-3px) scale(1.03); }
+.zgv-logo { justify-self: center; width: 150px; opacity: .95; filter: drop-shadow(0 3px 8px rgba(0,0,0,.6)); }
+/* ---- kis nyerőautomata-dísz (2026-12-18, ChatGPT-vel tervezett gép, kar és jelek): húzható kar, pörgő hengerek – nem játék ---- */
+.zslot { position: relative; width: var(--zs-w, 160px); cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.zs-gep { position: relative; width: 84%; aspect-ratio: 988 / 1465; filter: drop-shadow(0 12px 18px rgba(0,0,0,.5)); }
+.zs-ablak { position: absolute; overflow: hidden; background: linear-gradient(180deg, #c9b98f, #fffaf0 22%, #fffdf7 50%, #fffaf0 78%, #c9b98f); }
+.zs-ablak::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.35), transparent 26%, transparent 74%, rgba(0,0,0,.35)); pointer-events: none; }
+.zs-ablak::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: rgba(226,72,61,.55); z-index: 1; pointer-events: none; }
+.zs-szalag { will-change: transform; }
+.zs-szalag img { display: block; width: 100%; height: var(--h, 40px); object-fit: contain; padding: 6% 8%; box-sizing: border-box; pointer-events: none; }
+.zs-ablak.zs-koppan { animation: zsKop .26s ease-out; } @keyframes zsKop { 30% { transform: translateY(3%); } }
+.zs-test { position: absolute; inset: 0; width: 100%; height: 100%; }
+.zs-kar { position: absolute; left: 97%; top: 20%; height: 44%; width: auto; transform-origin: 50% 94%; transform: scaleY(calc(1 - var(--k, 0) * 1.45)); touch-action: none; cursor: grab; filter: drop-shadow(0 6px 8px rgba(0,0,0,.45)); }
+.zs-kar.le { animation: zsKar .42s cubic-bezier(.3,.7,.4,1); } @keyframes zsKar { 45% { transform: scaleY(-.45); } 100% { transform: scaleY(1); } }
+.zs-uz { position: absolute; left: 42%; top: 100%; transform: translate(-50%, 6px); white-space: nowrap; font: 900 15px/1 "Big Shoulders Display", "Arial Narrow", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #ffd978; text-shadow: 0 2px 6px rgba(0,0,0,.8); pointer-events: none; }
+.zslot.zs-nyer .zs-gep { animation: zsNyer 1.2s ease-in-out 2; } @keyframes zsNyer { 50% { filter: drop-shadow(0 0 18px rgba(255,217,120,.95)) drop-shadow(0 12px 18px rgba(0,0,0,.5)); } }
+.zslot:focus-visible .zs-gep { outline: 3px solid #ffd978; outline-offset: 4px; border-radius: 12px; }
 /* ---- Stégjátékok ---- */
 .gm-dock { position: fixed; z-index: 6; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(76px + env(safe-area-inset-top, 0px)); display: flex; gap: 10px; align-items: flex-start; }
 .gm-slotcard { all: unset; cursor: pointer; display: grid; justify-items: center; padding: 8px 8px 10px; border-radius: 20px; background: linear-gradient(160deg, rgba(40,86,150,.55), rgba(8,24,50,.7)); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 0 0 1px rgba(255,255,255,.16), 0 16px 34px rgba(0,0,0,.35); color: #fff; transition: transform .2s; }
@@ -8667,9 +8718,9 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     if ($("btnWorld")) return;
     const b = document.createElement("button"); b.type = "button"; b.id = "btnWorld"; b.className = "vr-btn world-btn";
     b.innerHTML = `<svg viewBox="0 0 48 30" aria-hidden="true"><path d="M24 2v22M24 3l13 19H24M24 7 12 22h12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M4 25c5 3 10 3 15 0s10-3 15 0 8 3 11 1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>Stégjátékok</span>`;
-    b.title = "Stégjátékok: nyerőautomata, kacsaetetés, mentőöv-dobás, regatta, mahjong, sakk"; b.setAttribute("aria-label", "Stégjátékok");
+    b.title = "Stégjátékok: kacsaetetés, mentőöv-dobás, regatta, mahjong, sakk"; b.setAttribute("aria-label", "Stégjátékok");
     /* 2026-11-15: a VR játékok külön oldalra költöztek (VR Zephyr Games) – a helyükön a stégjátékok, a választó nyitva */
-    b.addEventListener("click", () => { if (walking) { stopWalk(); return; } if (!busy) { gmOpen(); setTimeout(() => gmMenu(true), 60); } });
+    b.addEventListener("click", () => { if (walking) { stopWalk(); return; } if (!busy) zgvOpen(); });
     document.body.appendChild(b);
   }
   /* =====================================================================================================
@@ -11918,9 +11969,11 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       const bkFn = () => { if (way) location.href = way; else if (typeof goHome === "function") goHome(); else location.href = "../uj/"; };
       const tryOpen = (n) => { try { openBinder(GROUPS.some((q) => q.id === m[1]) ? m[1] : "korvett", bk ? bkFn : undefined, bk ? "‹ Vissza a foglaláshoz" : ""); } catch (e) { if (n < 40) setTimeout(() => tryOpen(n + 1), 400); } }; setTimeout(() => tryOpen(0), 2500); } }
   /* 2026-12-16: a fejléc „Stégjátékok” gombja ezt hívja (a fejléc kódja külön blokkban van, ezért kell a közös belépő) */
-  window.zStegJatek = () => { try { if (walking) { stopWalk(); return; } if (busy) return; } catch (e) {} gmOpen(); setTimeout(() => gmMenu(true), 60); };
+  window.zStegJatek = () => { try { if (walking) { stopWalk(); return; } if (busy) return; } catch (e) {} zgvOpen(); };
   /* a kezdőlap „Stégjátékok” gombja: #jatekok – a séta betöltése után rögtön a stégjátékok választója nyílik (2026-12-09) */
-  if (/#jatekok\b/.test(location.hash)) { const tryG = (n) => { try { gmOpen(); setTimeout(() => gmMenu(true), 60); } catch (e) { if (n < 40) setTimeout(() => tryG(n + 1), 400); } }; setTimeout(() => tryG(0), 2500); }
+  if (/#jatekok\b/.test(location.hash)) { const tryG = (n) => { try { zgvOpen(); } catch (e) { if (n < 40) setTimeout(() => tryG(n + 1), 400); } }; setTimeout(() => tryG(0), 600); }
+  /* a kezdőlap Stégjátékok szakaszának kártyái: #jatek=<azonosító> – az adott játék rögtön indul (kilépéskor a választóra jut) */
+  { const m = /#jatek=(\w+)/.exec(location.hash); if (m && GM_LIST.some((q) => q.id === m[1])) { const tryJ = (n) => { try { gmOpen(m[1]); } catch (e) { if (n < 40) setTimeout(() => tryJ(n + 1), 400); } }; setTimeout(() => tryJ(0), 600); } }
   /* ---- „ÚJ VÁLTOZAT” GOMB (2026-11-11, tulajdonos a szemüvegből: „nagyon nehezen tudom az új oldalt megnyitni” – a Quest böngészője a régit mutatja) ----
      Az oldal betöltés után (és 3 percenként, valamint visszatéréskor) megnézi a verzio.json-t; ha a szerveren újabb változat van, nagy arany gomb jelenik meg:
      egy koppintás, és a legfrissebb oldal töltődik be – címet gépelni nem kell. */
@@ -13629,7 +13682,6 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
      A játékok tét nélküliek (nem szerencsejáték): a nyerőautomata csak pontokat számol. */
   const GM_GOAL = 10 * 60 * 1000, GM_KEY = "zephyr-jatekido";
   const GM_LIST = [
-    { id: "slot", n: "Zephyr nyerőautomata", d: "Húzd meg a kart – horgony, vitorlás, mentőöv, és a nagy Z!", c: "#e2483d" },
     { id: "duck", n: "Pizza a kacsáknak", d: "Dobj pici pizzát a vízimadaraknak – megeszik, örülnek, és pontot érnek!", c: "#2a86ad" },
     { id: "ring", n: "Mentőöv-célbadobás", d: "Dobd a mentőövet a sodródó bójákra!", c: "#f2b233" },
     { id: "race", n: "Vitorlás-regatta", d: "Versenyezz 3 hajóval a Balatonon, a stég előtt!", c: "#6a1b9a" },
@@ -13733,9 +13785,8 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
   }
   let GM_PANELS_OFF = (() => { try { return localStorage.getItem("zephyr-stegjatek-tablak") === "0"; } catch (e) { return false; } })();
 
-  /* ---------------- 1. Nyerőautomata ---------------- */
+  /* ---------------- a nyerőautomata jelei (a régi nyerőautomata-játék 2026-12-18-án megszűnt: a jelek a dokk díszében és más játékokban élnek tovább) ---------------- */
   const SLOT_SYM = ["anchor", "boat", "buoy", "fish", "star", "seven", "zeta"];
-  const SLOT_PAY = { zeta: 200, seven: 80, star: 40, boat: 25, anchor: 20, buoy: 15, fish: 10 };
   function slotIcon(g, k, x, y, r) {
     g.save(); g.translate(x, y); g.lineCap = "round"; g.lineJoin = "round";
     if (k === "anchor") { g.strokeStyle = "#0b2f5e"; g.lineWidth = r * .16; g.beginPath(); g.arc(0, -r * .62, r * .16, 0, 7); g.moveTo(0, -r * .46); g.lineTo(0, r * .62); g.moveTo(-r * .36, -r * .28); g.lineTo(r * .36, -r * .28); g.moveTo(-r * .62, r * .2); g.quadraticCurveTo(-r * .5, r * .66, 0, r * .66); g.quadraticCurveTo(r * .5, r * .66, r * .62, r * .2); g.stroke(); }
@@ -13747,91 +13798,6 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     else if (k === "zeta") { const gr = g.createLinearGradient(0, -r, 0, r); gr.addColorStop(0, "#f7e19a"); gr.addColorStop(.5, "#c9a03c"); gr.addColorStop(1, "#f2d27a"); g.fillStyle = "#0b2f5e"; g.beginPath(); g.arc(0, 0, r * .72, 0, 7); g.fill(); g.font = `900 ${r * 1.05}px Georgia, serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = gr; g.fillText("Z", 0, r * .05); g.strokeStyle = gr; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, r * .72, 0, 7); g.stroke(); }
     g.restore();
   }
-  function gameSlot() {
-    const S = { credit: 100, bet: 5, reels: [0, 0, 0].map(() => ({ pos: Math.random() * 7, v: 0, stopAt: null, done: true })), spinning: false, lever: 0, drag: null, msg: "Húzd meg a kart (vagy nyomj a SPIN gombra)!", win: 0, flash: 0, coins: [], best: 0 };
-    const strip = [...SLOT_SYM, ...SLOT_SYM, "zeta", "seven", "star"];   /* a szimbólumszalag */
-    const pick = () => Math.floor(Math.random() * strip.length);
-    function spin() {
-      if (S.spinning) return; if (S.credit < S.bet) { S.credit = 100; S.msg = "Új 100 pont – csak játékpénz, jó szórakozást!"; }
-      S.credit -= S.bet; S.spinning = true; S.win = 0; S.msg = "Pörög …"; gmSnd.thunk();
-      S.reels.forEach((r, i) => { r.v = 16 + i * 2; r.done = false; r.stopAt = performance.now() + 1100 + i * 520; r.target = pick(); });
-    }
-    let L = {};
-    return {
-      title: "Zephyr nyerőautomata",
-      down(x, y) { if (Math.hypot(x - L.kx, y - L.ky) < L.kr * 1.6) S.drag = { y0: y, l0: S.lever }; else if (x > L.bx && x < L.bx + L.bw && y > L.by && y < L.by + L.bh) spin(); },
-      move(x, y) { if (S.drag) S.lever = gmClamp(S.drag.l0 + (y - S.drag.y0) / (L.kr * 6), 0, 1); },
-      up() { if (S.drag) { if (S.lever > .7) spin(); S.drag = null; } },
-      key(k) { if (k === " " || k === "Enter") spin(); },
-      step(dt, now) {
-        if (!S.drag) S.lever += (0 - S.lever) * Math.min(1, dt * 8);
-        S.reels.forEach((r, i) => {
-          if (r.done) return;
-          r.pos = (r.pos + r.v * dt) % strip.length; if (Math.random() < .3) gmSnd.reel();
-          if (now >= r.stopAt) { r.v *= .86; if (r.v < 2.2) { r.pos = r.target; r.v = 0; r.done = true; gmSnd.click(); } }
-        });
-        if (S.spinning && S.reels.every((r) => r.done)) {
-          S.spinning = false;
-          const k = S.reels.map((r) => strip[Math.round(r.pos) % strip.length]);
-          if (k[0] === k[1] && k[1] === k[2]) { S.win = SLOT_PAY[k[0]] * S.bet / 5; S.msg = k[0] === "zeta" ? "JACKPOT! Zephyr Z-Z-Z!" : "Három egyforma – nyertél!"; gmSnd.win(); S.flash = 2.2; for (let n = 0; n < 40; n++) S.coins.push({ x: 0, y: 0, vx: gmRnd(-4, 4), vy: gmRnd(-9, -3), r: gmRnd(5, 9), a: 1 }); }
-          else if (k[0] === k[1] || k[1] === k[2] || k[0] === k[2]) { S.win = S.bet; S.msg = "Két egyforma – visszakapod a tétet."; gmSnd.coin(); }
-          else S.msg = "Most nem jött össze – próbáld újra!";
-          S.credit += S.win; S.best = Math.max(S.best, S.credit);
-        }
-        S.flash = Math.max(0, S.flash - dt);
-      },
-      draw(g, W, H, t) {
-        panoBg(g, W, H, t);
-        const cw = Math.min(W * .86, 520), ch = Math.min(H * .78, cw * 1.25), cx = W / 2 - cw * .04, top = H * .5 - ch / 2 + 10;
-        /* árnyék és szekrény */
-        g.fillStyle = "rgba(0,0,0,.3)"; g.beginPath(); g.ellipse(cx, top + ch + 6, cw * .55, 18, 0, 0, 7); g.fill();
-        const body = g.createLinearGradient(cx - cw / 2, 0, cx + cw / 2, 0); body.addColorStop(0, "#7a0f0a"); body.addColorStop(.18, "#d7261e"); body.addColorStop(.5, "#ff5243"); body.addColorStop(.82, "#c41a12"); body.addColorStop(1, "#6e0c08");
-        const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); };
-        rr(cx - cw / 2, top + ch * .14, cw, ch * .86, 26); g.fillStyle = body; g.fill();
-        g.strokeStyle = "#f2d27a"; g.lineWidth = 5; g.stroke();
-        /* fejrész (marquee) futófényekkel */
-        const mt = top, mh = ch * .2; rr(cx - cw * .46, mt, cw * .92, mh, 40); const mg = g.createLinearGradient(0, mt, 0, mt + mh); mg.addColorStop(0, "#123c6e"); mg.addColorStop(1, "#071d3a"); g.fillStyle = mg; g.fill();
-        g.lineWidth = 6; const gold = g.createLinearGradient(cx - cw / 2, 0, cx + cw / 2, 0); gold.addColorStop(0, "#8a6630"); gold.addColorStop(.5, "#f7e19a"); gold.addColorStop(1, "#8a6630"); g.strokeStyle = gold; g.stroke();
-        const nb = 22; for (let i = 0; i < nb; i++) { const a = i / nb, px = cx - cw * .44 + a * cw * .88, on = (Math.floor(t * 8) + i) % 3 === 0 || S.flash > 0 && Math.floor(t * 12) % 2; g.fillStyle = on ? "#fff3a8" : "#7a6420"; g.beginPath(); g.arc(px, mt + 9, 4.5, 0, 7); g.fill(); g.beginPath(); g.arc(px, mt + mh - 9, 4.5, 0, 7); g.fill(); if (on) { g.fillStyle = "rgba(255,240,160,.35)"; g.beginPath(); g.arc(px, mt + 9, 10, 0, 7); g.fill(); } }
-        let fsz = mh * .42; g.font = `900 ${fsz}px Georgia, serif`; while (fsz > 10 && g.measureText("ZEPHYR JACKPOT").width > cw * .78) { fsz -= 1; g.font = `900 ${fsz}px Georgia, serif`; } g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = gold; g.fillText("ZEPHYR JACKPOT", cx, mt + mh * .5);
-        /* tárcsák */
-        const rw = cw * .24, rh = ch * .34, ry = top + ch * .28, gap = cw * .03, rx0 = cx - (rw * 3 + gap * 2) / 2;
-        rr(rx0 - 14, ry - 14, rw * 3 + gap * 2 + 28, rh + 28, 18); g.fillStyle = "#2a0503"; g.fill(); g.strokeStyle = gold; g.lineWidth = 4; g.stroke();
-        S.reels.forEach((r, i) => {
-          const x = rx0 + i * (rw + gap);
-          g.save(); rr(x, ry, rw, rh, 10); g.clip();
-          const rg = g.createLinearGradient(0, ry, 0, ry + rh); rg.addColorStop(0, "#c9c2b0"); rg.addColorStop(.2, "#fffdf6"); rg.addColorStop(.8, "#fffdf6"); rg.addColorStop(1, "#c9c2b0"); g.fillStyle = rg; g.fillRect(x, ry, rw, rh);
-          const cell = rh / 2.2, frac = r.pos - Math.floor(r.pos);
-          for (let k = -2; k <= 2; k++) { const idx = ((Math.floor(r.pos) + k) % strip.length + strip.length) % strip.length, yy = ry + rh / 2 + (k - frac) * cell; if (r.v > 8) g.globalAlpha = .55; slotIcon(g, strip[idx], x + rw / 2, yy, cell * .42); g.globalAlpha = 1; }
-          const sh = g.createLinearGradient(0, ry, 0, ry + rh); sh.addColorStop(0, "rgba(0,0,0,.45)"); sh.addColorStop(.25, "rgba(0,0,0,0)"); sh.addColorStop(.75, "rgba(0,0,0,0)"); sh.addColorStop(1, "rgba(0,0,0,.45)"); g.fillStyle = sh; g.fillRect(x, ry, rw, rh);
-          g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(x + 6, ry, 6, rh);
-          g.restore();
-        });
-        g.strokeStyle = S.flash > 0 ? "#fff3a8" : "rgba(255,210,90,.75)"; g.lineWidth = 3; g.beginPath(); g.moveTo(rx0 - 8, ry + rh / 2); g.lineTo(rx0 + rw * 3 + gap * 2 + 8, ry + rh / 2); g.stroke();
-        /* kijelző: pontok, nyeremény */
-        const dy = ry + rh + 26; rr(cx - cw * .4, dy, cw * .8, ch * .09, 10); g.fillStyle = "#071d3a"; g.fill(); g.strokeStyle = gold; g.lineWidth = 2; g.stroke();
-        g.font = `800 ${ch * .036}px Manrope, Arial, sans-serif`; g.fillStyle = "#7fffd4"; g.textAlign = "left"; g.fillText("PONT " + S.credit, cx - cw * .37, dy + ch * .045); g.textAlign = "right"; g.fillStyle = "#ffd978"; g.fillText(S.win ? "+" + S.win : "TÉT " + S.bet, cx + cw * .37, dy + ch * .045);
-        g.font = `700 ${ch * .028}px Manrope, Arial, sans-serif`; g.fillStyle = "#fff"; g.textAlign = "center"; g.fillText(S.msg, cx, dy + ch * .14);
-        /* SPIN gomb */
-        L.bw = cw * .34; L.bh = ch * .085; L.bx = cx - L.bw / 2; L.by = dy + ch * .18;
-        rr(L.bx, L.by, L.bw, L.bh, L.bh / 2); const bg2 = g.createLinearGradient(0, L.by, 0, L.by + L.bh); bg2.addColorStop(0, "#ffe08a"); bg2.addColorStop(1, "#f2a20f"); g.fillStyle = bg2; g.fill(); g.strokeStyle = "#7a5000"; g.lineWidth = 2; g.stroke();
-        g.font = `900 ${L.bh * .5}px Manrope, Arial, sans-serif`; g.fillStyle = "#3a2600"; g.fillText(S.spinning ? "…" : "SPIN", cx, L.by + L.bh * .54);
-        /* kar a jobb oldalon */
-        const ax = cx + cw / 2 + 8, ay = top + ch * .52; L.kr = Math.max(16, cw * .045);
-        const ang = -1.1 + S.lever * 2.0, len = ch * .3; L.kx = ax + Math.cos(ang) * len * .15 + 18; L.ky = ay - len + S.lever * len * 1.4;
-        g.fillStyle = gold; rr(ax - 4, ay - 26, 26, 52, 10); g.fill();
-        g.strokeStyle = "#cfd6de"; g.lineWidth = 12; g.lineCap = "round"; g.beginPath(); g.moveTo(ax + 18, ay); g.lineTo(L.kx, L.ky); g.stroke(); g.strokeStyle = "#fff"; g.lineWidth = 3; g.beginPath(); g.moveTo(ax + 16, ay - 2); g.lineTo(L.kx - 2, L.ky - 2); g.stroke();
-        const kg = g.createRadialGradient(L.kx - 6, L.ky - 6, 2, L.kx, L.ky, L.kr); kg.addColorStop(0, "#ff8a7f"); kg.addColorStop(.6, "#e2261e"); kg.addColorStop(1, "#7a0f0a"); g.fillStyle = kg; g.beginPath(); g.arc(L.kx, L.ky, L.kr, 0, 7); g.fill();
-        /* érmék */
-        S.coins.forEach((c) => { c.x += c.vx; c.y += c.vy; c.vy += .35; c.a -= .008; });
-        S.coins = S.coins.filter((c) => c.a > 0);
-        S.coins.forEach((c) => { g.globalAlpha = c.a; const px = cx + c.x * 6, py = dy + c.y * 6; const cg = g.createRadialGradient(px - 2, py - 2, 1, px, py, c.r); cg.addColorStop(0, "#fff3a8"); cg.addColorStop(1, "#c9a03c"); g.fillStyle = cg; g.beginPath(); g.ellipse(px, py, c.r, c.r * .8, 0, 0, 7); g.fill(); g.globalAlpha = 1; });
-        if (S.flash > 0) { g.fillStyle = `rgba(255,240,160,${.15 * Math.sin(t * 20) + .1})`; g.fillRect(0, 0, W, H); }
-      },
-      help: "Húzd le a piros gombos kart, vagy nyomj a SPIN-re (szóköz). Csak játékpontok – nincs tét."
-    };
-  }
-
   function gmText(g, W, msg, sub) {
     g.textAlign = "center"; g.textBaseline = "middle";
     const top = GM_TOP;
@@ -17616,7 +17582,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     };
   }
 
-  const GM_MAKE = { slot: gameSlot, duck: gameDuck, ring: gameRing, race: gameRace, mahj: gameMahj, chess: gameChess };
+  const GM_MAKE = { duck: gameDuck, ring: gameRing, race: gameRace, mahj: gameMahj, chess: gameChess };
   function gmFmt(ms) { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
   function gmHud() {}
   /* kilépéskor: ha elérte a rejtett játékidőt, megköszönjük, és ekkor kapja meg az ajándékot */
@@ -17627,14 +17593,13 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     gmEl.appendChild(r); gmSnd.win();
     const fin = () => { r.remove(); gmCloseNow(); };
     r.querySelector(".gm-rw-x").addEventListener("click", fin);
-    r.querySelector(".gm-rw-book").addEventListener("click", () => { const last = gmGame && gmGame.id; fin(); setTimeout(() => window.ZephyrBooking && ZephyrBooking.open({ back: () => gmOpen(last) }), 250); });
+    r.querySelector(".gm-rw-book").addEventListener("click", () => { const last = gmGame && gmGame.id; gmToPick = false; fin(); setTimeout(() => window.ZephyrBooking && ZephyrBooking.open({ back: () => gmOpen(last) }), 250); });
   }
   function gmOpen(id) {
     if (!gmEl) {
       gmEl = document.createElement("div"); gmEl.className = "gm-wrap"; gmEl.setAttribute("role", "dialog"); gmEl.setAttribute("aria-label", "Stégjátékok"); gmEl.tabIndex = -1;
       gmEl.innerHTML = `<canvas class="gm-cv"></canvas><header class="gm-hd min"><button type="button" class="gm-cur" aria-expanded="false" aria-label="Játékválasztó"><span class="gm-dot"><svg viewBox="0 0 24 24" fill="#fff"><rect x="3" y="5" width="18" height="2.6" rx="1.3"/><rect x="3" y="10.7" width="18" height="2.6" rx="1.3"/><rect x="3" y="16.4" width="18" height="2.6" rx="1.3"/></svg></span><b></b><i>▾</i></button><div class="gm-tabs"></div><button type="button" class="gm-pn gm-arc" aria-label="Saját arckép" title="Saját arckép">🙂</button><button type="button" class="gm-pn" aria-label="Táblák elrejtése / mutatása" title="Táblák elrejtése / mutatása">🪧</button><button type="button" class="gm-x" aria-label="Bezárás">×</button></header><p class="gm-help"></p>`;
       document.body.appendChild(gmEl);
-      gmEl.querySelector(".gm-tabs").innerHTML = GM_LIST.map((q) => `<button type="button" data-gm="${q.id}" style="--gc:${q.c}">${q.n}</button>`).join("");
       gmCv = gmEl.querySelector(".gm-cv"); gmG = gmCv.getContext("2d");
       /* a játékok vászonra írt feliratai is a választott nyelven: a fillText/strokeText/measureText a szótárból fordít (számok: {#}) */
       { const cache = new Map(), tx = (s) => { if (typeof s !== "string" || !window.ZI18N || ZI18N.lang === "hu" || !/\p{L}/u.test(s)) return s; const k = ZI18N.lang + "|" + s; let o = cache.get(k); if (o == null) { o = ZI18N.t(s); if (cache.size > 3000) cache.clear(); cache.set(k, o); } return o; };
@@ -17646,8 +17611,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
         ab.addEventListener("click", (e) => { e.stopPropagation(); ZArc.editor(aup); }); ZArc.on(aup); aup(); }
       { const pn = gmEl.querySelector(".gm-pn:not(.gm-arc)"), upd = () => { pn.classList.toggle("off", GM_PANELS_OFF); pn.textContent = GM_PANELS_OFF ? "🪧 Táblák" : "🪧"; };
         pn.addEventListener("click", (e) => { e.stopPropagation(); GM_PANELS_OFF = !GM_PANELS_OFF; try { localStorage.setItem("zephyr-stegjatek-tablak", GM_PANELS_OFF ? "0" : "1"); } catch (x) {} upd(); }); upd(); }
-      gmEl.querySelector(".gm-tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-gm]"); if (b) { gmStart(b.dataset.gm); gmMenu(false); } });
-      gmEl.querySelector(".gm-cur").addEventListener("click", () => gmMenu(gmEl.querySelector(".gm-hd").classList.contains("min")));
+      gmEl.querySelector(".gm-cur").addEventListener("click", () => gmClose());   /* a régi lenyíló fülsor helyett: vissza a választóra */
       const pos = (e) => { const r = gmCv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
       /* iOS: a nyomva tartás ne indítson szövegkijelölést, nagyítót vagy helyi menüt a játék fölött */
       ["touchstart", "touchmove"].forEach((n) => gmCv.addEventListener(n, (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false }));
@@ -17661,7 +17625,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       gmEl.addEventListener("keyup", (e) => { if (gmGame && gmGame.key) gmGame.key(e.key, false); e.stopPropagation(); });
     }
     gmEl.hidden = false; document.body.classList.add("gm-on"); requestAnimationFrame(() => gmEl.classList.add("on")); gmEl.focus();
-    gmStart(id || "slot"); gmMenu(false); gmInput = performance.now(); gmLast = performance.now();
+    gmStart(id || "duck"); gmMenu(false); gmInput = performance.now(); gmLast = performance.now();
     cancelAnimationFrame(gmRaf); gmRaf = requestAnimationFrame(gmFrame);
   }
   /* a játékválasztó kinyitása / összecsukása */
@@ -17674,7 +17638,6 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
   function gmStart(id) {
     gmGame = GM_MAKE[id](); gmGame.id = id; gmEl.dataset.game = id;
     { const q = GM_LIST.find((x) => x.id === id), cur = gmEl.querySelector(".gm-cur"); if (q && cur) { cur.querySelector("b").textContent = q.n; cur.style.setProperty("--gc", q.c); } }
-    gmEl.querySelectorAll(".gm-tabs button").forEach((b) => b.classList.toggle("on", b.dataset.gm === id));
     const hp = gmEl.querySelector(".gm-help"); hp.textContent = gmGame.help || ""; hp.classList.remove("show"); void hp.offsetWidth; hp.classList.add("show"); gmInput = performance.now(); gmHud();
   }
   function gmFrame(now) {
@@ -17698,15 +17661,103 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     if (gmMs >= GM_GOAL && !gmGiven() && !(window.ZephyrGame && window.ZephyrGame.discount()) && !gmEl.querySelector(".gm-reward")) { gmThanks(); return; }
     gmCloseNow();
   }
-  function gmCloseNow() { if (!gmEl) return; try { gmGame && gmGame.close && gmGame.close(); } catch (e) {} gmSave(gmMs); gmEl.classList.remove("on"); document.body.classList.remove("gm-on"); try { window.zvWake && window.zvWake(1500); } catch (e) {} cancelAnimationFrame(gmRaf); setTimeout(() => { if (gmEl) gmEl.hidden = true; }, 280); }
+  function gmCloseNow() { if (!gmEl) return; try { gmGame && gmGame.close && gmGame.close(); } catch (e) {} gmSave(gmMs); gmEl.classList.remove("on"); document.body.classList.remove("gm-on"); if (gmToPick) zgvOpen(); gmToPick = true; try { window.zvWake && window.zvWake(1500); } catch (e) {} cancelAnimationFrame(gmRaf); setTimeout(() => { if (gmEl) gmEl.hidden = true; }, 280); }
+
+  /* ===== kis nyerőautomata-dísz (2026-12-18): a karját meg lehet húzni, a három henger pörög; nem játék, nincs pont, nincs tét ===== */
+  (function () {
+    const SYM = ["horgony", "vitorlas", "mentoov", "kormany", "siraly", "csillag"];
+    const N = SYM.length, LEN = 36;
+    function mount(el) {
+      if (el.dataset.kesz) return; el.dataset.kesz = "1";
+      const base = el.dataset.base || "img/jatekok/", W = JSON.parse(el.dataset.ablak), src = (k) => (window.ZS_IMG && window.ZS_IMG[k]) || base + k + ".webp";   /* a három ablak helye a gép képén, %-ban: [x, y, szél, mag] */
+      el.innerHTML = `<div class="zs-gep">${W.map((w) => `<div class="zs-ablak" style="left:${w[0]}%;top:${w[1]}%;width:${w[2]}%;height:${w[3]}%"><div class="zs-szalag">${Array.from({ length: LEN }, (_, i) => `<img src="${src("nyero_" + SYM[i % N])}" alt="">`).join("")}</div></div>`).join("")}
+        <img class="zs-test" src="${src("nyero_test")}" alt="Zephyr nyerőautomata – húzd meg a karját!"><img class="zs-kar" src="${src("nyero_kar")}" alt="" draggable="false"><span class="zs-uz" aria-live="polite"></span></div>`;
+      const reels = [...el.querySelectorAll(".zs-szalag")].map((s) => ({ s, pos: Math.floor(Math.random() * N) + N, v: 0, stop: 0, tgt: 0, done: true, b: 0 }));
+      const kar = el.querySelector(".zs-kar"), uz = el.querySelector(".zs-uz");
+      let spinning = false, raf = 0, last = 0, drag = null;
+          function place(r) { const wh = r.s.parentNode.clientHeight, h = wh / 2.1; r.s.style.setProperty("--h", h + "px"); r.s.style.transform = `translateY(${-(r.pos * h) + (wh - h) / 2}px)`; r.s.style.filter = r.v > 6 ? `blur(${Math.min(3, r.v / 10)}px)` : ""; }
+      reels.forEach(place); try { new ResizeObserver(() => reels.forEach(place)).observe(el); } catch (e) { window.addEventListener("resize", () => reels.forEach(place)); }
+      function frame(now) {
+        const dt = Math.min(.05, (now - last) / 1000); last = now; let busy = false;
+        reels.forEach((r) => {
+          if (r.done) return; busy = true;
+          if (now < r.stop) { r.v = Math.min(26, r.v + dt * 60); r.pos += r.v * dt; if (r.pos > LEN - N) { r.pos -= N * 4; } }
+          else { /* fékez, a célra áll, kicsit visszaránt */
+            if (r.tgt < r.pos) r.tgt += N * Math.ceil((r.pos - r.tgt) / N) + N;
+            const d = r.tgt - r.pos; r.v = Math.max(2.2, Math.min(r.v, d * 4)); r.pos += r.v * dt;
+            if (r.pos >= r.tgt) { r.pos = r.tgt; r.v = 0; r.done = true; r.b = 1; r.s.parentNode.classList.add("zs-koppan"); setTimeout(() => r.s.parentNode.classList.remove("zs-koppan"), 260); }
+          }
+          if (r.pos > LEN - 3) { r.pos -= N * 4; r.tgt -= N * 4; }
+          place(r);
+        });
+        if (busy) raf = requestAnimationFrame(frame); else { spinning = false; result(); }
+      }
+      function result() {
+        const k = reels.map((r) => Math.round(r.pos) % N);
+        el.classList.remove("zs-nyer", "zs-ket");
+        if (k[0] === k[1] && k[1] === k[2]) { el.classList.add("zs-nyer"); uz.textContent = "Telitalálat!"; }
+        else if (k[0] === k[1] || k[1] === k[2] || k[0] === k[2]) { el.classList.add("zs-ket"); uz.textContent = "Majdnem!"; }
+        else uz.textContent = "";
+      }
+      function spin() {
+        if (spinning) return; spinning = true; el.classList.remove("zs-nyer", "zs-ket"); uz.textContent = "";
+        const now = performance.now(), lucky = Math.random() < .14, t0 = Math.floor(Math.random() * N);
+        reels.forEach((r, i) => { r.done = false; r.v = 4; r.stop = now + 900 + i * 450; r.tgt = Math.floor(r.pos) + N * (4 + i) + ((lucky ? t0 : Math.floor(Math.random() * N)) - (Math.floor(r.pos) % N) + N) % N; });
+        last = now; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+      }
+      /* a kar: lehúzható (egérrel, ujjal), vagy egy koppintás a gépre is meghúzza */
+      function pull() { kar.classList.add("le"); setTimeout(() => kar.classList.remove("le"), 380); spin(); }
+      kar.addEventListener("pointerdown", (e) => { drag = { y: e.clientY }; try { kar.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); });
+      kar.addEventListener("pointermove", (e) => { if (!drag) return; const k = Math.max(0, Math.min(1, (e.clientY - drag.y) / (kar.clientHeight * .7))); kar.style.setProperty("--k", k); });
+      kar.addEventListener("pointerup", (e) => { if (!drag) return; const k = parseFloat(kar.style.getPropertyValue("--k") || "0"); drag = null; kar.style.removeProperty("--k"); pull(); });   /* lehúzva vagy csak megérintve is meghúzza */
+      el.querySelector(".zs-test").addEventListener("click", pull);
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { pull(); e.preventDefault(); } });
+    }
+    window.zSlotMount = mount;
+    const go = () => document.querySelectorAll(".zslot").forEach(mount);
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+  })();
+  /* ===== STÉGJÁTÉKOK VÁLASZTÓ (2026-12-18) – minden játék innen indul; a játékból kilépve ide jutunk; innen „Vissza a weboldalra” a kezdőlapra visz ===== */
+  const ZGV_INFO = {
+    duck: ["Dobj pizzát a Balaton vízimadarainak! 40 gyűjthető madárkártya, rekordlista és vicces oklevél.", "Gyerekeknek, családoknak · 1 játékos · 5–10 perc"],
+    ring: ["Célozz pontosan, és dobd a mentőövet a vízen sodródó bójákra!", "Ügyességi játék · 1 játékos · 3–5 perc"],
+    race: ["Vitorlásverseny a stég előtt: rajt, fordulóbóják, szél és befutó – két ellenfél ellen.", "Vitorlázóknak, versenyzőknek · 1 játékos · 5–10 perc"],
+    mahj: ["Párosítsd az egyforma vitorlás lapokat! A nem illő lap a felső tárolóba kerül – ha megtelik, vége.", "Nyugodt fejtörő · 1 játékos · 5–15 perc"],
+    chess: ["Tengerészeti sakk ezüst és arany figurákkal: világítótorony, csikóhal, kormánykerék. A gép ellen vagy ketten.", "Sakkozóknak · 1–2 játékos · 15–40 perc"]
+  };
+  let zgvEl = null, gmToPick = true;
+  function zgvOpen() {
+    if (!zgvEl) {
+      zgvEl = document.createElement("div"); zgvEl.className = "zgv"; zgvEl.setAttribute("role", "dialog"); zgvEl.setAttribute("aria-label", "Stégjátékok"); zgvEl.hidden = true;
+      zgvEl.innerHTML = `<div class="zgv-bg" aria-hidden="true"></div><div class="zgv-in">
+        <div class="zgv-cim"><h2>Stégjátékok</h2></div>
+        <div class="zslot zgv-slot" tabindex="0" role="button" aria-label="Kis nyerőautomata – húzd meg a karját!" data-base="img/jatekok/" data-ablak='[[7.09, 36.25, 26.42, 33.99], [36.74, 36.25, 26.32, 33.99], [66.4, 36.25, 26.42, 33.99]]'></div>
+        <p class="zgv-lead">Válassz játékot a Zephyr stégjén! Mindegyik ingyenes, telefonon és számítógépen is játszható.</p>
+        <div class="zgv-grid">${GM_LIST.map((q) => { const i = ZGV_INFO[q.id] || [q.d, ""]; return `<button type="button" class="zgv-card" data-gm="${q.id}" aria-label="${q.n} – játék indítása">
+          <img class="zgv-pic" src="img/jatekok/${q.id}.webp" alt="" loading="lazy"><img class="zgv-frame" src="img/jatekok/keret.webp" alt="">
+          <span class="zgv-txt"><h3>${q.n}</h3><p>${i[0]}</p><small>${i[1]}</small><span class="zgv-go">Játék</span></span></button>`; }).join("")}</div>
+        <div class="zgv-ft"><button type="button" class="zgv-btn zgv-home">‹ Vissza a weboldalra</button>${fromHome ? "" : `<button type="button" class="zgv-btn zgv-tour">Vissza a sétába</button>`}</div>
+        <img class="zgv-logo" src="img/zephyr-logo-feher.png" alt="Zephyr Apartman">
+      </div>`;
+      document.body.appendChild(zgvEl); try { window.zSlotMount(zgvEl.querySelector(".zslot")); } catch (e) {}
+      zgvEl.addEventListener("click", (e) => {
+        const c = e.target.closest("[data-gm]"); if (c) { zgvClose(); gmOpen(c.dataset.gm); return; }
+        if (e.target.closest(".zgv-home")) { goHome(); return; }
+        if (e.target.closest(".zgv-tour")) zgvClose();
+      });
+      zgvEl.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (fromHome) goHome(); else zgvClose(); } e.stopPropagation(); });
+    }
+    zgvEl.hidden = false; zgvEl.scrollTop = 0; document.body.classList.add("gm-on"); requestAnimationFrame(() => zgvEl.classList.add("on")); zgvEl.tabIndex = -1; zgvEl.focus();
+  }
+  function zgvClose() { if (!zgvEl) return; zgvEl.classList.remove("on"); if (!gmEl || gmEl.hidden) document.body.classList.remove("gm-on"); setTimeout(() => { if (zgvEl && !zgvEl.classList.contains("on")) zgvEl.hidden = true; }, 300); }
+  window.zgvOpen = zgvOpen;
   /* a stégen megjelenő játékválasztó (dokk) – benne a nyerőautomata kiemelve */
   function stegDock(on) {
     if (!gmDock) {
       gmDock = document.createElement("div"); gmDock.className = "gm-dock"; gmDock.hidden = true;
-      gmDock.innerHTML = `<button type="button" class="gm-slotcard" data-gm="slot" aria-label="Zephyr nyerőautomata"><canvas width="220" height="260"></canvas><span><b>Nyerőautomata</b><small>és stégjátékok</small></span></button>
-        <div class="gm-list"><h4>Stégjátékok</h4>${GM_LIST.slice(1).map((q) => `<button type="button" data-gm="${q.id}" style="--gc:${q.c}"><b>${q.n}</b><small>${q.d}</small></button>`).join("")}</div>`;
+      gmDock.innerHTML = `<button type="button" class="gm-slotcard" data-zgv="1" aria-label="Stégjátékok – játékválasztó"><canvas width="220" height="260"></canvas><span><b>Stégjátékok</b><small>válassz játékot</small></span></button>`;
       document.body.appendChild(gmDock);
-      gmDock.addEventListener("click", (e) => { const b = e.target.closest("[data-gm]"); if (b) gmOpen(b.dataset.gm); });
+      gmDock.addEventListener("click", (e) => { if (e.target.closest("[data-zgv]")) zgvOpen(); });
       const c = gmDock.querySelector("canvas"), g = c.getContext("2d"); let t0 = performance.now();
       (function mini(now) { if (!gmDock.hidden) { g.clearRect(0, 0, 220, 260); const s = slotMini(g, (now - t0) / 1000); } requestAnimationFrame(mini); })(t0);
     }
@@ -17970,7 +18021,7 @@ html.zi-rtl body { text-align: start; }`;
        választóját nyitja (nyerőautomata, kacsaetetés, mentőöv-dobás, regatta, mahjong, sakk). A séta VR-nézete a Menüben marad (VR szemüvegben). */
     const vrh = document.createElement("button"); vrh.type = "button"; vrh.id = "zxVR"; vrh.className = "zx-btn zx-vr";
     vrh.innerHTML = `<svg viewBox="0 0 48 30" aria-hidden="true"><path d="M24 2v22M24 3l13 19H24M24 7 12 22h12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M4 25c5 3 10 3 15 0s10-3 15 0 8 3 11 1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span class="zx-t">Stégjátékok</span>`;
-    vrh.title = "Stégjátékok: nyerőautomata, kacsaetetés, mentőöv-dobás, regatta, mahjong, sakk"; vrh.setAttribute("aria-label", "Stégjátékok");
+    vrh.title = "Stégjátékok: kacsaetetés, mentőöv-dobás, regatta, mahjong, sakk"; vrh.setAttribute("aria-label", "Stégjátékok");
     vrh.addEventListener("click", (ev) => { ev.stopPropagation(); if (window.zStegJatek) window.zStegJatek(); });
     $("zxRight").insertBefore(vrh, book.nextSibling);
     try { if (window.ZI18N && ZI18N.lang !== "hu") vrh.querySelector(".zx-t").textContent = ZI18N.t("Stégjátékok"); } catch (e) {}
