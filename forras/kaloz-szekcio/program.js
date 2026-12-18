@@ -3,7 +3,7 @@
   const $ = (i) => document.getElementById(i), sec = $("kapitany"); if (!sec) return;
   const CATS = [["fogl", "Foglalás"], ["fiz", "Fizetés"], ["erk", "Érkezés"], ["apt", "Apartmanok"], ["baba", "Gyerekekkel"], ["part", "Strand, kert"], ["korny", "Környék"], ["jatek", "Séta, játékok"]];
   /* gombok a válasz alatt */
-  const B = ["Foglalás megnyitása", "book"], TEL = ["+36 20 536 3120", "tel:+36205363120"], INV = ["Mi van az apartmanban?", "../virtualis-seta/?honnan=kezdolap#leltar"], SETA = ["Virtuális séta", "../virtualis-seta/?honnan=kezdolap"], JAT = ["Játékok", "../virtualis-seta/?honnan=kezdolap#jatekok"], PROG = ["Programajánló", "#rendezvenyek"], LAT = ["Látnivalók", "#latnivalok"], BIZT = ["Biztonság", "#biztonsag"], APT = ["Apartmanok", "#apartmanok"];
+  const B = ["Foglalás megnyitása", "book"], TEL = ["+36 20 536 3120", "tel:+36205363120"], INV = ["Mi van az apartmanban?", "../virtualis-seta/?honnan=kezdolap#leltar"], SETA = ["Virtuális séta", "../virtualis-seta/?honnan=kezdolap"], JAT = ["Játékok", "../virtualis-seta/stegjatekok.html"], PROG = ["Programajánló", "#rendezvenyek"], LAT = ["Látnivalók", "#latnivalok"], BIZT = ["Biztonság", "#biztonsag"], APT = ["Apartmanok", "#apartmanok"];
   const TERK = (nev, mit) => [nev, "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(mit)], U1830 = ["1830 – orvosi ügyelet", "tel:1830"];
   /* [téma, kérdés, válasz, azonosító (a szótár erre mutat, lásd agy.js), gombok] */
   const QA = [
@@ -84,11 +84,11 @@
 
     ["jatek", "Megnézhetem előre az apartmanokat?", "Igen, a virtuális sétában valódi fotókon járhatja be a házat, az apartmanokat és a kertet, egészen a napozóstégig. Telefonon és számítógépen egyaránt működik. Ehhez még faláb sem kell!", "seta", [SETA]],
     ["jatek", "Működik VR-szemüveggel?", "Igen, a virtuális séta Meta Quest szemüvegben is bejárható. Ott a legszebb az élmény, és még a falábam sem nyikorog közben!", "vr", [SETA]],
-    ["jatek", "Milyen játékok vannak?", "Vitorlásverseny, vitorlás sakk, Balatoni Vitorlás Mahjong, pizza a kacsáknak és mentőövdobás. Kis és nagy matrózoknak egyaránt jut kihívás!", "jatekok", [JAT]]
+    ["jatek", "Milyen játékok vannak?", "Vitorlásverseny, vitorlás sakk, Balatoni Vitorlás Mahjong és pizza a kacsáknak. Kis és nagy matrózoknak egyaránt jut kihívás!", "jatekok", [JAT]]
   ];
   const AGY = window.ZephyrKapitany, IDX = {}; QA.forEach((q, i) => { IDX[q[3]] = i; });   /* a kérdést a bagoly programja érti meg (agy.js) */
   /* több nyelv: az oldal nyelvén szólnak a gombok; a beírt kérdésre azon a nyelven válaszol, amelyiken írták (nyelvek/*.js) */
-  const HUN = { sz: { cim: "Kérdezze a kapitányt", mezo: "Írja ide a kérdését…", gomb: "Kérdezek", apro: document.querySelector("#kapitany .zk-apro").textContent, zar: "Bezárás", el: "A kapitány elrejtése", cats: Object.fromEntries(CATS),
+  const HUN = { sz: { cim: "Kérdezze a kapitányt", mezo: "Írja ide a kérdését…", gomb: "Kérdezek", apro: document.querySelector(".zk-apro").textContent, zar: "Bezárás", el: "A kapitány elrejtése", cats: Object.fromEntries(CATS),
     tip: { be: "Ahoj! Ha kérdése van, koppintson rám!", apartmanok: "Öt apartman várja. Segítsek választani?", szolgaltatasok: "Kerékpár, SUP, grillező: mind ingyen használható!", rendezvenyek: "Itt a friss programok! Merre induljunk?", latnivalok: "Tihanyba biciklivel is átjuthat. Elmondjam, hogyan?", biztonsag: "Előbb a mellény, aztán a csobbanás!" } } };
   let lap = "hu"; const NY = (k) => k !== "hu" && AGY.NYELV[k] || HUN, KER = (i, k) => (NY(k).QA && NY(k).QA[QA[i][3]]) || [QA[i][1], QA[i][2]], FEL = (l, k) => (NY(k).gomb && NY(k).gomb[l]) || l;
   const TELV = "A szállásadót telefonon éri el a legbiztosabban. Szívesen segít Önnek!";
@@ -261,7 +261,7 @@
   function nyelvre(k) {
     valasztott = k; if (kell(k)) csomagot(k).then((ok) => { if (ok && valasztott === k) nyelvre(k); });
     lap = k === "hu" || AGY.NYELV[k] ? k : AGY.NYELV.en ? "en" : "hu"; const z = NY(lap).sz, ir = (id, t) => { $(id).textContent = t; }; tipZar();
-    ir("zkCim", z.cim); $("zkIn").placeholder = z.mezo; $("zkIn").setAttribute("aria-label", z.mezo); $("zkAsk").querySelector("button").textContent = z.gomb; K.querySelector(".zk-apro").textContent = z.apro; K.setAttribute("aria-label", z.cim);
+    ir("zkCim", z.cim); $("zkIn").placeholder = z.mezo; $("zkIn").setAttribute("aria-label", z.mezo); $("zkAsk").querySelector("button").textContent = z.gomb; document.querySelector(".zk-apro").textContent = z.apro;   /* a tábla az Információs pultba költözhet: nem a K alatt keressük */ K.setAttribute("aria-label", z.cim);
     for (const [id, t] of [["zkKat", z.cim], ["zkHivo", z.cim], ["zkZar", z.zar], ["zkEl", z.el]]) { $(id).setAttribute("aria-label", t); if (id !== "zkKat") $(id).title = t; }
     cats.querySelectorAll("button").forEach((b) => { b.textContent = z.cats[b.dataset.c]; }); cur = -1; paint(); say(NY(lap).ui.hello[0], { mute: true });
   }

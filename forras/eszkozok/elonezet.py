@@ -5,13 +5,13 @@ Használat (a repó gyökeréből):
     python3 -I forras/eszkozok/elonezet.py <az előnézet fájllistája.txt> <kimenet/index.html>
 
 A fájllista: az előnézetben már meglévő fájlok útvonalai soronként (list_files kimenetéből).
-Az előnézet legfeljebb 512 fájlt tarthat (most 511), ezért új fájl nem kerülhet bele:
+Az előnézet legfeljebb 512 fájlt tarthat (2026-12-18 óta 512: a virtualis-seta/stegjatekok.html volt az utolsó hely), ezért új fájl nem kerülhet bele:
   - a weboldal/uj/index.html-ben hivatkozott, de az előnézetben nem szereplő képek
     data: URI-ként beágyazódnak (csak a szó szerint kiírt útvonalak!);
   - a ../foglalas/zephyr-foglalo.js beágyazódik a lapba;
   - a ../virtualis-seta/ hivatkozások virtualis-seta/-ra változnak (az előnézetben a séta
     a kezdőoldal mellett van, nem eggyel feljebb).
-Csak az index.html-t kell közzétenni (publish_files, a többi fájl marad).
+Közzétenni: index.html, virtualis-seta/index.html és virtualis-seta/stegjatekok.html (publish_files, a többi fájl marad).
 """
 import base64, json, mimetypes, os, re, sys
 
@@ -34,7 +34,13 @@ def seta(kimenet):
     s = open(os.path.join(ROOT, "weboldal", "virtualis-seta", "index.html"), encoding="utf-8").read()
     s, n = re.subn(r'<script src="\.\./foglalas/zephyr-foglalo\.js[^"]*"></script>', lambda m: "<script>\n" + foglalo("../") + "\n</script>", s); assert n == 1
     assert s.count('"../uj/"') == 3, s.count('"../uj/"'); s = s.replace('"../uj/"', '"../index.html"')
-    # 2026-12-18: a stégjáték-választó képei (img/jatekok/) nem férnek be külön fájlként az előnézetbe: beágyazva
+    os.makedirs(os.path.dirname(kimenet), exist_ok=True); open(kimenet, "w", encoding="utf-8").write(s); print("séta:", len(s))
+
+def jatekok(kimenet):
+    """2026-12-18: a stégjátékok külön oldala az előnézethez (virtualis-seta/stegjatekok.html) – a játékok már nem a sétában vannak.
+    Az előnézet 512 fájlos korlátja miatt ez az egyetlen új fájl; a képei és hangjai beágyazva."""
+    s = open(os.path.join(ROOT, "weboldal", "virtualis-seta", "stegjatekok.html"), encoding="utf-8").read()
+    # a stégjáték-választó képei (img/jatekok/) nem férnek be külön fájlként az előnézetbe: beágyazva
     J = os.path.join(ROOT, "weboldal", "virtualis-seta", "img", "jatekok")
     kt = {f[:-5]: "data:image/webp;base64," + base64.b64encode(open(os.path.join(J, f), "rb").read()).decode() for f in sorted(os.listdir(J)) if f.endswith(".webp")}
     s = re.sub(r'img/jatekok/([a-z0-9_]+)\.webp', lambda m: kt.get(m.group(1), m.group(0)), s)
@@ -48,7 +54,7 @@ def seta(kimenet):
             zpv[d + "/" + f] = "data:%s;base64,%s" % (m, base64.b64encode(open(p, "rb").read()).decode())
     lg = os.path.join(V, "img", "zephyr-logo-feher.png"); s = s.replace("img/zephyr-logo-feher.png", "data:image/png;base64," + base64.b64encode(open(lg, "rb").read()).decode())
     s = s.replace("<head>", "<head>\n<script>window.ZPV = " + json.dumps(zpv) + ";</script>", 1)
-    os.makedirs(os.path.dirname(kimenet), exist_ok=True); open(kimenet, "w", encoding="utf-8").write(s); print("séta:", len(s))
+    open(kimenet, "w", encoding="utf-8").write(s); print("stégjátékok:", len(s))
 
 def main(lista, kimenet):
     art = set(x.strip() for x in open(lista, encoding="utf-8") if x.strip())
@@ -91,4 +97,5 @@ def main(lista, kimenet):
     print("méret:", os.path.getsize(kimenet), "bájt ->", kimenet)
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2]); seta(os.path.join(os.path.dirname(os.path.abspath(sys.argv[2])), "virtualis-seta", "index.html"))
+    D = os.path.join(os.path.dirname(os.path.abspath(sys.argv[2])), "virtualis-seta")
+    main(sys.argv[1], sys.argv[2]); seta(os.path.join(D, "index.html")); jatekok(os.path.join(D, "stegjatekok.html"))
