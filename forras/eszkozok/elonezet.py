@@ -40,6 +40,14 @@ def seta(kimenet):
     s = re.sub(r'img/jatekok/([a-z0-9_]+)\.webp', lambda m: kt.get(m.group(1), m.group(0)), s)
     s, n = re.subn(r'src="img/jatekok/\$\{q\.id\}\.webp"', 'src="${(window.ZS_IMG || {})[q.id] || ""}"', s); assert n == 1, "játékkártya képe"
     s = s.replace("<head>", "<head>\n<script>window.ZS_IMG = " + json.dumps(kt) + ";</script>", 1)
+    # 2026-12-18: a Pizza a kacsáknak képei és hangjai (img/pizza, snd/pz) sem férnek be külön fájlként: beágyazva (window.ZPV), a játék a pzSrc()-n át veszi őket
+    V = os.path.join(ROOT, "weboldal", "virtualis-seta"); zpv = {}
+    for d, mime in (("img/pizza", None), ("snd/pz", "audio/mpeg")):
+        for f in sorted(os.listdir(os.path.join(V, d))):
+            p = os.path.join(V, d, f); m = mime or mimetypes.guess_type(p)[0] or "application/octet-stream"
+            zpv[d + "/" + f] = "data:%s;base64,%s" % (m, base64.b64encode(open(p, "rb").read()).decode())
+    lg = os.path.join(V, "img", "zephyr-logo-feher.png"); s = s.replace("img/zephyr-logo-feher.png", "data:image/png;base64," + base64.b64encode(open(lg, "rb").read()).decode())
+    s = s.replace("<head>", "<head>\n<script>window.ZPV = " + json.dumps(zpv) + ";</script>", 1)
     os.makedirs(os.path.dirname(kimenet), exist_ok=True); open(kimenet, "w", encoding="utf-8").write(s); print("séta:", len(s))
 
 def main(lista, kimenet):
@@ -54,6 +62,12 @@ def main(lista, kimenet):
 
     # 2. a séta útvonala
     s = s.replace("../virtualis-seta/", "virtualis-seta/")
+
+    # 2b. 2026-12-18: a Stégjátékok szakasz képei (virtualis-seta/img/jatekok) beágyazva; a nyerőautomata-dísz a window.ZS_IMG-ből veszi a jeleit
+    J = os.path.join(ROOT, "weboldal", "virtualis-seta", "img", "jatekok")
+    kt = {f[:-5]: "data:image/webp;base64," + base64.b64encode(open(os.path.join(J, f), "rb").read()).decode() for f in sorted(os.listdir(J)) if f.endswith(".webp")}
+    s = re.sub(r'virtualis-seta/img/jatekok/([a-z0-9_]+)\.webp', lambda m: kt.get(m.group(1), m.group(0)), s)
+    s = s.replace("<head>", "<head>\n<script>window.ZS_IMG = " + json.dumps({k: v for k, v in kt.items() if k.startswith("nyero_")}) + ";</script>", 1)
 
     # 3. hiányzó képek beágyazása
     beagyazva, hianyzik = [], []

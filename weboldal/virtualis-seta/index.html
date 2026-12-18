@@ -1,6 +1,10 @@
 <!doctype html>
 <html lang="hu">
 <head>
+<script>/* 2026-12-18: a kezdőlap Stégjátékok gombjáról / kártyájáról érkezve nem a séta töltődik be láthatóan, hanem rögtön a játékválasztó háttere, majd a választó vagy a játék kezdőképernyője */
+if (/#jatek(ok\b|=)/.test(location.hash)) { document.documentElement.classList.add("zgv-boot"); document.write('<style>html.zgv-boot{background:#0b2f5e url(img/jatekok/hatter_fekvo.webp) center/cover no-repeat}@media (max-aspect-ratio:4/5){html.zgv-boot{background-image:url(img/jatekok/hatter_allo.webp)}}html.zgv-boot body>*:not(.zgv):not(.gm-wrap){visibility:hidden!important}html.zgv-boot body{background:transparent!important}</style>'); }
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="../Zephyr%20Apartman%20Kell%C3%A9kek/favicon.ico" sizes="any">
@@ -11969,12 +11973,12 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       const bkFn = () => { if (way) location.href = way; else if (typeof goHome === "function") goHome(); else location.href = "../uj/"; };
       const tryOpen = (n) => { try { openBinder(GROUPS.some((q) => q.id === m[1]) ? m[1] : "korvett", bk ? bkFn : undefined, bk ? "‹ Vissza a foglaláshoz" : ""); } catch (e) { if (n < 40) setTimeout(() => tryOpen(n + 1), 400); } }; setTimeout(() => tryOpen(0), 2500); } }
   /* 2026-12-16: a fejléc „Stégjátékok” gombja ezt hívja (a fejléc kódja külön blokkban van, ezért kell a közös belépő) */
-  window.zStegJatek = () => { try { if (walking) { stopWalk(); return; } if (busy) return; } catch (e) {} zgvOpen(); };
+  window.zStegJatek = () => { try { if (walking) stopWalk(); } catch (e) {} zgvOpen(); };   /* 2026-12-18: betöltés közben is nyílik (a választó a séta fölé kerül) */
   /* a kezdőlap „Stégjátékok” gombja: #jatekok – a séta betöltése után rögtön a stégjátékok választója nyílik (2026-12-09) */
-  if (/#jatekok\b/.test(location.hash)) { const tryG = (n) => { try { zgvOpen(); } catch (e) { if (n < 40) setTimeout(() => tryG(n + 1), 400); } }; setTimeout(() => tryG(0), 600); }
+  if (/#jatekok\b/.test(location.hash)) { const tryG = (n) => { try { zgvOpen(); } catch (e) { if (n < 60) setTimeout(() => tryG(n + 1), 150); } }; setTimeout(() => tryG(0), 0); }
   /* a kezdőlap Stégjátékok szakaszának kártyái: #jatek=<azonosító> – az adott játék rögtön indul (kilépéskor a választóra jut) */
   /* 2026-12-18 javítás: a GM_LIST itt még nem létezik (később jön létre a kódban) – a régi sor hibát dobott, ezért a játék nem nyílt meg; az ellenőrzés most a késleltetett indításban van */
-  { const m = /#jatek=(\w+)/.exec(location.hash); if (m) { const tryJ = (n) => { try { if (!GM_LIST.some((q) => q.id === m[1])) return; gmOpen(m[1]); window.zGmFromHome = true; } catch (e) { if (n < 40) setTimeout(() => tryJ(n + 1), 400); } }; setTimeout(() => tryJ(0), 600); } }
+  { const m = /#jatek=(\w+)/.exec(location.hash); if (m) { const tryJ = (n) => { try { if (!GM_LIST.some((q) => q.id === m[1])) return; gmOpen(m[1]); window.zGmFromHome = true; } catch (e) { if (n < 60) setTimeout(() => tryJ(n + 1), 150); } }; setTimeout(() => tryJ(0), 0); } }
   /* ---- „ÚJ VÁLTOZAT” GOMB (2026-11-11, tulajdonos a szemüvegből: „nagyon nehezen tudom az új oldalt megnyitni” – a Quest böngészője a régit mutatja) ----
      Az oldal betöltés után (és 3 percenként, valamint visszatéréskor) megnézi a verzio.json-t; ha a szerveren újabb változat van, nagy arany gomb jelenik meg:
      egy koppintás, és a legfrissebb oldal töltődik be – címet gépelni nem kell. */
@@ -13824,10 +13828,11 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
      Képek: img/pizza/ (a Mac-en: BALATONI_UDULES.hu/PIZZA_A_KACSAKNAK_kepek_2026-12-18). */
   const lgr = (g, x0, y0, x1, y1, stops) => { const gr = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, c]) => gr.addColorStop(o, c)); return gr; };   /* színátmenet – a regatta hajói használják */
   const PZ_DIR = "img/pizza/";
+  const pzSrc = (p) => (window.ZPV && window.ZPV[p]) || p;   /* a claude.ai-os bemutatóban a képek és hangok beágyazva érkeznek (window.ZPV), a weboldalon a fájlokból */
   const PZ_IMG = {};
   function pzImg(n) {
     let o = PZ_IMG[n];
-    if (!o) { o = PZ_IMG[n] = new Image(); o.decoding = "async"; o.src = PZ_DIR + n + (n === "nyitokep" ? ".webp" : (n === "oklevel" || n === "oklevel2") ? ".jpg" : ".webp"); }
+    if (!o) { o = PZ_IMG[n] = new Image(); o.decoding = "async"; o.src = pzSrc(PZ_DIR + n + (n === "nyitokep" ? ".webp" : (n === "oklevel" || n === "oklevel2") ? ".jpg" : ".webp")); }
     return o.complete && o.naturalWidth ? o : null;
   }
   /* k: képnév-előtag; L: testhossz (m); pts: pont; lv: ettől a szinttől jelenik meg; sp: úszási sebesség (m/s);
@@ -13914,7 +13919,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
   function pzBuses() { const a = ac(); if (!a) return null; if (!pzBus) { pzBus = a.createGain(); pzBus.gain.value = pzSet.snd ? 1 : 0; pzBus.connect(a.destination); pzMusBus = a.createGain(); pzMusBus.gain.value = 0; pzMusBus.connect(a.destination); } return a; }
   function pzBuf(n) {
     const a = pzBuses(); if (!a) return null; if (PZ_SBUF[n]) return PZ_SBUF[n];
-    if (!PZ_SLOAD[n]) PZ_SLOAD[n] = fetch(PZ_SDIR + n + ".mp3").then((r) => r.arrayBuffer()).then((ab) => new Promise((ok, no) => { const pr = a.decodeAudioData(ab, ok, no); if (pr && pr.catch) pr.catch(no); })).then((b) => { PZ_SBUF[n] = b; return b; }).catch(() => null);
+    if (!PZ_SLOAD[n]) PZ_SLOAD[n] = fetch(pzSrc(PZ_SDIR + n + ".mp3")).then((r) => r.arrayBuffer()).then((ab) => new Promise((ok, no) => { const pr = a.decodeAudioData(ab, ok, no); if (pr && pr.catch) pr.catch(no); })).then((b) => { PZ_SBUF[n] = b; return b; }).catch(() => null);
     return null;
   }
   function pzPlay(n, rate, vol, bus) {
@@ -17627,7 +17632,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       gmEl.addEventListener("keydown", (e) => { if (e.key === "Escape") return gmClose(); gmInput = performance.now(); if (gmGame && gmGame.key) { gmGame.key(e.key, true); if (e.key.startsWith("Arrow") || e.key === " ") e.preventDefault(); } e.stopPropagation(); });
       gmEl.addEventListener("keyup", (e) => { if (gmGame && gmGame.key) gmGame.key(e.key, false); e.stopPropagation(); });
     }
-    gmEl.hidden = false; document.body.classList.add("gm-on"); requestAnimationFrame(() => gmEl.classList.add("on")); gmEl.focus();
+    document.documentElement.classList.remove("zgv-boot"); gmEl.hidden = false; document.body.classList.add("gm-on"); requestAnimationFrame(() => gmEl.classList.add("on")); gmEl.focus();
     gmStart(id || "duck"); gmMenu(false); gmInput = performance.now(); gmLast = performance.now();
     cancelAnimationFrame(gmRaf); gmRaf = requestAnimationFrame(gmFrame);
   }
@@ -17750,7 +17755,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       });
       zgvEl.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (fromHome) goHome(); else zgvClose(); } e.stopPropagation(); });
     }
-    zgvEl.hidden = false; zgvEl.scrollTop = 0; document.body.classList.add("gm-on"); requestAnimationFrame(() => zgvEl.classList.add("on")); zgvEl.tabIndex = -1; zgvEl.focus();
+    document.documentElement.classList.remove("zgv-boot"); zgvEl.hidden = false; zgvEl.scrollTop = 0; document.body.classList.add("gm-on"); requestAnimationFrame(() => zgvEl.classList.add("on")); zgvEl.tabIndex = -1; zgvEl.focus();
   }
   function zgvClose() { if (!zgvEl) return; zgvEl.classList.remove("on"); if (!gmEl || gmEl.hidden) document.body.classList.remove("gm-on"); setTimeout(() => { if (zgvEl && !zgvEl.classList.contains("on")) zgvEl.hidden = true; }, 300); }
   window.zgvOpen = zgvOpen;
