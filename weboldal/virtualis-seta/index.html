@@ -14219,9 +14219,9 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
         fish: [330, 1300, 800, 925] },
       allo: { objs: [{"n":"nadB","bb":[0,320,335,450],"by":760,"base":[[0,705],[320,700],[320,745],[0,760]]},{"n":"nadJ","bb":[740,590,201,230],"by":815,"base":[[750,760],[941,770],[941,815],[750,800]]},{"n":"rozsa","bb":[505,1120,436,180],"by":1290,"base":[[510,1205],[640,1140],[840,1125],[941,1150],[941,1290],[680,1290],[515,1225]]},{"n":"ko","bb":[0,1390,320,282],"by":1672,"base":[[0,1440],[110,1400],[230,1450],[310,1580],[300,1672],[0,1672]]},{"n":"fuB","bb":[0,1040,150,632],"by":1000000000.0},{"n":"fuJ","bb":[620,980,321,692],"by":1000000000.0}],
         boats: [{ n: "hajo1_allo", x: 553, y: 511, v: 3.8 }, { n: "hajo2_allo", x: 823, y: 508, v: 2.6 }],
-        tek: { x: 165, y: 1444, w: 120 }, vcw: 44,
+        tek: { x: 172, y: 1442, w: 138 }, vcw: 44,
         vcPath: [[955, 1166], [885, 1160], [782, 1147], [690, 1160], [577, 1205, 1]],
-        fish: [230, 640, 1340, 1620] }
+        fish: [250, 640, 1330, 1470] }
     };
     function sceneOf(W, H) {
       const k = W > H ? "fekvo" : "allo", B = PZ_BG[k], im = pzImg(B.n); if (!im) return null;
@@ -14274,7 +14274,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     function fishImg(n) {   /* a hal a víz alatt: kékeszöld fátyol a képen */
       if (fishTint[n]) return fishTint[n]; const im = pzImg(n); if (!im) return null;
       const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext("2d");
-      x.drawImage(im, 0, 0); x.globalCompositeOperation = "source-atop"; x.fillStyle = "rgba(24,96,122,.42)"; x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(im, 0, 0); x.globalCompositeOperation = "source-atop"; x.fillStyle = "rgba(24,96,122,.26)"; x.fillRect(0, 0, c.width, c.height);
       return (fishTint[n] = c);
     }
     function sceneReset(G) {
@@ -14292,7 +14292,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       sc.fishT -= dt;
       if (sc.fishT <= 0 && sc.fish.length < 3) {
         const [x0, x1, y0, y1] = D.fish, f = PZ_FISH[Math.floor(Math.random() * PZ_FISH.length)], dir = Math.random() < .5 ? -1 : 1;
-        const w = (x1 - x0) * f[1] * gmRnd(.22, .3) * (G.k === "allo" ? 1.7 : 1);
+        const w = (x1 - x0) * f[1] * gmRnd(.22, .3) * (G.k === "allo" ? 2.1 : 1);
         sc.fish.push({ n: f[0], dir, w, x: dir > 0 ? x0 - w : x1 + w, y: gmRnd(y0 + w * .2, y1 - w * .2), v: gmRnd(14, 26) * (G.k === "fekvo" ? 1 : .7), ph: Math.random() * 6, a: 0, turn: 0 });
         sc.fishT = gmRnd(3.5, 8);
       }
@@ -14349,7 +14349,8 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
         const c = fishImg(f.n); if (!c) return;
         const edge = Math.min(1, (f.x - (x0 - f.w)) / (f.w * 1.2), ((x1 + f.w) - f.x) / (f.w * 1.2));
         const w = f.w * G.s, h = w * c.height / c.width, x = G.x0 + f.x * G.s, y = G.y0 + f.y * G.s;
-        g.save(); g.globalAlpha = .5 * Math.max(0, Math.min(1, edge)); g.translate(x, y); g.scale(f.dir > 0 ? -1 : 1, 1);
+        g.save(); g.globalAlpha = .22 * Math.max(0, Math.min(1, edge)); g.fillStyle = "#06263a"; g.beginPath(); g.ellipse(x, y + h * .55, w * .42, h * .14, 0, 0, 7); g.fill(); g.restore();   /* árnyéka a mederfenéken */
+        g.save(); g.globalAlpha = .82 * Math.max(0, Math.min(1, edge)); g.translate(x, y); g.scale(f.dir > 0 ? -1 : 1, 1);
         /* farokcsapás: a hal hátsó fele kicsit kileng */
         const sw = Math.sin(f.ph * 5) * .05;
         g.drawImage(c, 0, 0, c.width * .55, c.height, -w / 2, -h / 2, w * .55, h);
@@ -14835,7 +14836,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
         if (S.scr === "album") { const A = albumLayout(W, H); S.albScroll = Math.min(S.albScroll || 0, Math.max(0, A.contentH - (H - A.top - 138))); drawAlbum(g, W, H, t); if (S.card) drawCard(g, W, H, S.card.id, S.card.t); return; }
         const C = cam(W, H), G = sceneOf(W, H);
         if (!lakeBg2(g, W, H, C, t)) panoBg(g, W, H, t);
-        if (G) { if (!S.sc || S.sc.k !== G.k) sceneReset(G); drawFish(g, G, t); drawBoats(g, G, t); }
+        if (G) { if (!S.sc || S.sc.k !== G.k) sceneReset(G); drawBoats(g, G, t); }
         drawRings(g, C);
         /* rajzolási sorrend a vízvonal szerint: ami hátrébb van, az kerül alulra; a nád, a kő, a tavirózsa a saját helyén takar */
         const items = S.birds.map((b) => { const q = bird2screen(C, b); return { y: q ? q.y : -1e9, f: () => drawBird(g, C, b, t) }; });
@@ -14844,6 +14845,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
           if (o.n === "ko") items.push({ y: y + .5, f: () => drawTek(g, G) });
           if (o.n === "rozsa") items.push({ y: y + .5, f: () => drawVc(g, G, t) });
         });
+        if (G) items.push({ y: 1e9 - 1, f: () => drawFish(g, G, t) });   /* a halak a víz alatti sávban: a kövek (és a víz alatti kavicsok) fölött, az előtérfű mögött */
         items.sort((a, b) => a.y - b.y).forEach((it) => it.f());
         drawPizzas(g, C, t); drawFx(g, C); drawGulls(g, C, t);
         if (S.scr === "play") {
