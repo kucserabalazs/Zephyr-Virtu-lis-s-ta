@@ -11924,7 +11924,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
   /* ---- „ÚJ VÁLTOZAT” GOMB (2026-11-11, tulajdonos a szemüvegből: „nagyon nehezen tudom az új oldalt megnyitni” – a Quest böngészője a régit mutatja) ----
      Az oldal betöltés után (és 3 percenként, valamint visszatéréskor) megnézi a verzio.json-t; ha a szerveren újabb változat van, nagy arany gomb jelenik meg:
      egy koppintás, és a legfrissebb oldal töltődik be – címet gépelni nem kell. */
-  { const BV = "c3c6315b07"; let shown = false; window.ZEPHYR_BV = BV;
+  { const BV = "4d867beb3c"; let shown = false; window.ZEPHYR_BV = BV;
     /* 2026-11-12 01:04: a tulajdonos a szemüvegben órákig a RÉGI változatot látta (VR-ben a gomb nem jelenik meg, és az oldalt nem töltötte újra).
        A TESZTOLDALON (github.io) ezért az oldal MAGÁTÓL frissül, ha a szerveren újabb változat van – VR-en kívül, betöltéskor, visszatéréskor és VR-ből kilépve.
        Az éles oldalon marad a gomb (ott egy vendég foglalás közben lehet). A VR játékok panelje kiírja a futó változat jelét. */
@@ -11958,7 +11958,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     vrClose();
     const run = () => window.ZephyrWorld && ZephyrWorld.open(kind);
     if (window.ZephyrWorld) return run();
-    if (!worldLoading) worldLoading = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "vilag.js?v=" + (window.ZEPHYR_WORLD_V || "082a20a733"); s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+    if (!worldLoading) worldLoading = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "vilag.js?v=" + (window.ZEPHYR_WORLD_V || "c4399507dc"); s.onload = res; s.onerror = rej; document.head.appendChild(s); });
     worldLoading.then(run).catch(() => { worldLoading = null; });
   }
 
@@ -14340,6 +14340,12 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
         S.gulls = S.gulls.filter((q) => q.st !== "out" || (Math.abs(q.X) < viewHalf(C, q.Z) + 6 && q.Y < 14));
       },
       draw(g, W, H, t) {
+        try { this.draw2(g, W, H, t); } catch (e) {   /* hiba esetén ne maradjon üres a kép: kiírjuk, mi történt */
+          g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "rgba(4,18,38,.85)"; g.fillRect(0, H * .4, W * 3, 90);
+          pzText(g, "Hiba: " + (e && e.message || e), W / 2, H * .4 + 45, 16, "#ffb4a8", "center", 800); console.warn(e);
+        }
+      },
+      draw2(g, W, H, t) {
         S.W = W; S.H = H; S.btns = [];
         if (S.scr === "menu") { drawMenu(g, W, H, t); if (S.card) drawCard(g, W, H, S.card.id, S.card.t); return; }
         if (S.scr === "rec") { drawRec(g, W, H, t); return; }
