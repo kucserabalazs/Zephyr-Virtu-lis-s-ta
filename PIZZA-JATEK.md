@@ -14,3 +14,7 @@
 - Weboldal vilag.js: CSAK a ház makettje (12 modul). Előállítás: `NODE_PATH=… python3 forras/tools/vilag_web.py` (+ `vilag_gyomlalo.js`, kell: npm i acorn eslint-scope), utána `python3 forras/tools/foglalo_verzio.py`. 2 673 897 → 421 727 karakter. A forras/vilag VR-forrás teljes, érintetlen.
 - Balázs döntései (01:00–01:03): marad a 2D séta, a VR-séta a VR-foglalással, a ház makettje (VR-ben is, később szépíteni) és mind a 6 stégjáték; minden más, ami nem kell, mehet.
 - HÁTRA VAN (Balázs szavára): 317 név szerint nem hivatkozott fájl (81,7 MB) egyenkénti ellenőrzése és törlése (a nagy film a „Zephyr Apartman Kellékek” mappában: a kezdőkép vágott videója külön fájl, a nagy film a Mac-en / külső lemezen megmarad); a `takaritas` összefésülése a `vendegkezeles`-be a független teszt javításaival együtt; élesítés csak „mehet” után. Később: VR-foglalás ugyanúgy, mint a 2D (saját 3D-elemekkel).
+
+## 2026-12-18 reggel
+- Javítva: a regatta `lgr` segédje (a Pizza-átírásnál kikerült) – 7d3c5f2.
+- Fájltakarítás (177f2f7): 117 fájl törölve, 60 666 181 bájt (Zamárdi film mp4, kit/ 3D-kellékek, tex/, p2p.js, melleny/, hero2.jpg, kapitanyi-hatter.jpg, favicon-48, 1024 px-es kép, 7 nem használt pizzás kép); a teszt/ és a FEJLEC-BEALLITASOK.md → forras/teszt-etalonok. A többi gyanús fájl (eszközjegyzék, kapuk, galéria/szolgáltatás bélyegképek, kalóz-nyelvi fájlok) használatban van – a kód menet közben rakja össze a nevüket.
