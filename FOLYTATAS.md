@@ -1962,3 +1962,12 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 - Részletes hátralévő lista: a Mac-en lévő BALATONI_UDULES.hu/FOLYTATAS.md, „ÁTADÁS ÚJ ABLAKNAK” szakasz.
 - TÖRVÉNY: minden mozdulat előtt ChatGPT-képsorozat (ChatGPT-beszélgetés: „Kalózfigura rajzolása”).
 - Legutolsó kint lévő verzió: **Ver 1.9.1**
+
+## ÁLLÁS 2026-12-18 19:15 (vendegkezeles ág, b32b4f3) – innen folytatjuk
+- Stégjátékok KÜLÖN oldalon: weboldal/virtualis-seta/stegjatekok.html (Pizza a kacsáknak, Vitorlás-regatta, Mahjong, Vitorlás sakk), saját hangerővel – a 3D bejáráshoz nincs kötve.
+- Elérés: a 3D bejárás fejlécének „Stégjátékok” gombja; a főoldal Stégjátékok szakasza (kártyák, „Összes játék”). A választóban két gomb: „Vissza a weboldalra”, „Vissza a 3D bejárásba”; a bal felső nyíl oda visz, ahonnan jött.
+- A mentőöv-célbadobás TÖRÖLVE mindenhonnan (kód, kép, főoldal, szótárak, kapitány válaszai 23 nyelven).
+- ETALON: Pizza a kacsáknak – csak Balázs külön engedélyével; mentés: ág etalon-pizza-a-kacsaknak-2026-12-18-1840, Mac: BALATONI_UDULES.hu/ETALONOK/.
+- Szóhasználat: „séta” helyett „3D bejárás”.
+- Előnézet (claude.ai/artifact/WehAkHNWGr8toMUp1vQyPJ): 512/512 fájl, új fájl nem fér bele; építés: forras/eszkozok/elonezet.py (index.html + virtualis-seta/index.html + virtualis-seta/stegjatekok.html), majd elonezet_kaloz.py.
+- Élesre (ELIN) semmi nem került ki; a kapitány még fejlesztés alatt, élesre csak nélküle.
