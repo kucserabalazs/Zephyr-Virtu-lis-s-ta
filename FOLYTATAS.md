@@ -1930,3 +1930,12 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 - Próbák: kapitány 0 hamis; próbafoglalás a fizetős ablak jóváhagyott képeihez mérve csak a törölt sorban tér el (új mintaképek mentve, a próbaprogram javítva); fizetőfelület 24 nyelv × 4 méret 0 hiba; órák 14 szélességen egyformák; a kapitány nem takarja a foglalót. A PHP csak szintaktikailag ellenőrizve.
 - Előnézet építése: `elonezet.py` (beágyazza a fizetési képeket is, és a séta lapját is elkészíti) → `elonezet_kaloz.py` → nyelv/hu,en,de másolása.
 - Nyitott: Barion-kulcs az adminba (Balázs) + próbafizetés, UTÁNA a kapitány fizetési válaszába beírni az online bankkártyát; elsősegély-szövegek orvosi átnézése; „mehet” → új feltöltőcsomag az összefésült változatból, előtte az élő fájlok összevetése b4f490b-vel és visszaállító csomag.
+
+## 2026-12-18 01:15 – TELJES MENTÉS (Balázs kérése: „mára befejezzük, innen folytatjuk”)
+- **Közös ág: `vendegkezeles` = adb9878** (a `takaritas` ág gyorsan előretekerve; a `pizza-jatek` ág ennek része). Élesre SEMMI nem került.
+- Mac: `BALATONI_UDULES.hu/Zephyr_weboldal_TELJES_mentes_2026-12-18_0115_adb9878.zip` (526 155 757 bájt, 1845 fájl, ellenőrizve). A 2026-12-17 22:58-as teljes mentés átkerült a VIDEO 640GB lemezre (Weboldal_mentesek); a mappában a 2 legújabb maradt.
+- Részletes állás és döntések: `PIZZA-JATEK.md` (a vendegkezeles ág gyökerében).
+- Kész ma éjjel: Pizza a kacsáknak teljesen új (ChatGPT-képek: Mac `BALATONI_UDULES.hu/PIZZA_A_KACSAKNAK_kepek_2026-12-18`, 26 PNG; weben `weboldal/virtualis-seta/img/pizza/`, 76 kép); hibafotózó eszköz (📷/🖼) teljesen törölve; 57 nem használt függvény/változó törölve; a weboldal vilag.js-e csak a makett (2 673 897 → 421 727 karakter; előállítás: `forras/tools/vilag_web.py`, a forras/vilag VR-forrás érintetlen).
+- Balázs döntése: marad a 2D séta, a VR-séta + VR-foglalás, a ház makettje (VR-ben is) és mind a 6 stégjáték; ami nem kell, mehet. Egy ablakban dolgozik (nincs párhuzamos ablak).
+- **KÖVETKEZŐ (Balázs választására vár):** élesítés most (1), vagy előbb a független teszt 37 javítási döntése (`JAVITASI-DONTESEK-2026-12-17.md`), előnézet, „mehet”, utána élesítés (2). Utána: 317 nem hivatkozott fájl (81,7 MB) egyenkénti ellenőrzése/törlése; később VR-foglalás a 2D-vel azonosan, saját 3D-elemekkel.
+- Nyitott hiba: Balázs a jobb oldali előnézetben kétszer jelezte, hogy a Pizza „Játék indítása” nem indul; a próbagépen indul. A játék hiba esetén most kiírja: „Hiba: …”.
