@@ -14036,7 +14036,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       "kartya_elo", "kartya_hat", "repsiraly1", "repsiraly2", "repsiraly3", "repsiraly4", "oklevel",
       "hatter-fekvo-elo", "hatter-allo-elo", "hajo1_fekvo", "hajo2_fekvo", "hajo1_allo", "hajo2_allo", "teknos_ki", "teknos_be", "vizicsibe_jar", "vizicsibe_csip",
       "hal_ponty", "hal_sullo", "hal_csuka", "hal_dever", "hal_balin", "hal_compo", "arc_kapucni", "arc_csor", "arc_kacsatest", "arc_sapka", "arc_hattyutest", "oklevel2"].forEach(pzImg);
-    PZ_BIRDS.forEach((b) => { if (b.wade) pzImg(b.id + "_kartya"); if (b.spec) return; if (b.id === "kiskacsa") [1, 2, 3].forEach((i) => { pzImg("kiskacsa" + i + "_usz"); pzImg("kiskacsa" + i + "_eszik"); }); else { pzImg(b.id + "_usz"); pzImg(b.id + "_eszik"); } });
+    PZ_BIRDS.forEach((b) => { if (b.wade) pzImg(b.id + "_kartya"); if (b.spec) return; pzImg(b.id + "_ev"); if (b.wade) pzImg(b.id + "_jr"); });
     const S = {
       scr: "menu",            /* menu | play | lvl (szint vége) | over | rec | album | card */
       t: 0, lv: 1, score: 0, total: 0, time: 60, left: 30, streak: 0, best: 0,
@@ -14075,7 +14075,6 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       }
     }
     function hasCard(id) { return !!D.album[id]; }
-    function spriteOf(b, eat) { return b.id === "kiskacsa" ? "kiskacsa" + b.v + (eat ? "_eszik" : "_usz") : b.id + (eat ? "_eszik" : "_usz"); }
     function spawn(sp, first, C) {
       /* hely keresése: a nagytestű madár csak hátul (12 m-nél messzebb); nádba, tavirózsára, kőre nem kerülhet,
          és a beúszás útja sem vezethet át rajtuk */
@@ -14092,7 +14091,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
         if (sp.wade && ok) ok = !blockedW(C, G, b.X - hv * .12, b.Z) && !blockedW(C, G, b.X + hv * .12, b.Z);
         if (ok) break;
       }
-      if (sp.wade) { b.vx = 0; b.v = 0; b.ws = "stand"; b.wt = gmRnd(2, 5); b.stepPh = 0; }
+      if (sp.wade) { b.vx = 0; b.v = 0; b.ws = "stand"; b.wt = gmRnd(2, 5); b.wph = 0; }
       else { b.vx = b.dir * sp.sp * gmRnd(.8, 1.2) * LV(S.lv).speed; b.v = first ? b.vx : b.vx; }
       b.face = b.dir;
       if (sp.dv) b.dive = { st: "up", t: gmRnd(3, 9), k: 0 };   /* bukó madár: időnként a víz alá bukik */
@@ -14101,7 +14100,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     const under = (b) => b.dive && b.dive.st !== "up";   /* víz alatt (vagy épp bukik / bukkan fel): nem lehet megetetni */
     function family(C, inside) {   /* tojó + 3 kiskacsa egymás mögött; játék közben a kép széléről úsznak be */
       const hen = spawn(PZ_BY.tojo, !!inside, C); hen.fam = []; S.birds.push(hen);
-      for (let i = 0; i < 3; i++) { const k = spawn(PZ_BY.kiskacsa, true, C); k.v = i + 1; k.mom = hen; k.k = i; k.Z = hen.Z + .05 * i; k.X = hen.X - hen.dir * (.75 + i * .45); k.dir = hen.dir; S.birds.push(k); }
+      for (let i = 0; i < 3; i++) { const k = spawn(PZ_BY.kiskacsa, true, C); k.vr = i + 1; k.mom = hen; k.k = i; k.Z = hen.Z + .05 * i; k.X = hen.X - hen.dir * (.75 + i * .45); k.dir = hen.dir; S.birds.push(k); }
     }
     function pickSpecies() {
       const pool = PZ_BIRDS.filter((b) => b.lv <= S.lv && !b.spec && b.id !== "kiskacsa" && b.id !== "tojo");
@@ -14519,16 +14518,37 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     }
     function bird2screen(C, b) { return proj(C, b.X, 0, b.Z); }
     const pzOC = document.createElement("canvas"), pzOX = pzOC.getContext("2d");
+    /* ===== mozdulatsorok: 6 kockás evés (lehajol – csipeget – felemeli a fejét) és a gázlók 6 kockás lépésciklusa ===== */
+    const PZ_ANIM = {"gacser":{"ev":[330,178],"bw":313.2,"ax":329.3,"ay":177.6},"tojo":{"ev":[330,182],"bw":330.0,"ax":329.3,"ay":181.3},"kiskacsa":{"ev":[330,190],"bw":311.6,"ax":329.3,"ay":189.8},"hattyu":{"ev":[330,213],"bw":315.0,"ax":329.3,"ay":212.0},"lud":{"ev":[330,178],"bw":320.4,"ax":329.3,"ay":176.3},"szarcsa":{"ev":[330,174],"bw":306.2,"ax":329.3,"ay":173.3},"danka":{"ev":[330,155],"bw":327.9,"ax":327.9,"ay":153.7},"sargalabu":{"ev":[330,161],"bw":318.5,"ax":329.3,"ay":160.6},"szerecsen":{"ev":[330,160],"bw":323.1,"ax":329.3,"ay":156.1},"vocsok":{"ev":[330,208],"bw":328.6,"ax":327.2,"ay":207.6},"kisvocsok":{"ev":[330,186],"bw":313.6,"ax":328.6,"ay":184.3},"vorosnyaku":{"ev":[330,184],"bw":313.1,"ax":323.9,"ay":183.0},"feketenyaku":{"ev":[330,192],"bw":319.6,"ax":327.9,"ay":190.3},"kormoran":{"ev":[330,150],"bw":307.9,"ax":321.3,"ay":136.8},"kiskarokatona":{"ev":[330,128],"bw":311.9,"ax":324.6,"ay":127.0},"ustokos":{"ev":[330,185],"bw":318.8,"ax":329.3,"ay":183.8},"cigany":{"ev":[330,178],"bw":319.5,"ax":329.3,"ay":177.2},"csorgo":{"ev":[330,179],"bw":328.6,"ax":329.3,"ay":178.8},"kendermagos":{"ev":[330,175],"bw":324.5,"ax":329.3,"ay":174.3},"vizityuk":{"ev":[330,157],"bw":317.0,"ax":322.8,"ay":156.4},"futyulo":{"ev":[330,174],"bw":320.0,"ax":329.3,"ay":173.3},"bojti":{"ev":[330,156],"bw":322.7,"ax":329.3,"ay":154.0},"barat":{"ev":[330,176],"bw":326.0,"ax":329.3,"ay":174.9},"kontyos":{"ev":[330,202],"bw":317.5,"ax":323.4,"ay":201.2},"kerce":{"ev":[330,173],"bw":313.9,"ax":324.0,"ay":170.7},"nagybuko":{"ev":[330,149],"bw":324.0,"ax":329.3,"ay":148.7},"kisbuko":{"ev":[330,196],"bw":318.8,"ax":316.8,"ay":195.8},"kocsag":{"ev":[300,270],"bw":258.1,"ax":245.3,"ay":270.3,"jr":[295,243],"jax":286.5,"jay":243.0},"gem":{"ev":[291,269],"bw":268.8,"ax":237.6,"ay":269.5,"jr":[300,232],"jax":292.0,"jay":232.0},"kiskocsag":{"ev":[271,262],"bw":243.1,"ax":239.6,"ay":262.1,"jr":[300,197],"jax":299.3,"jay":197.0},"vorosgem":{"ev":[289,261],"bw":257.8,"ax":238.7,"ay":261.1,"jr":[300,212],"jax":278.2,"jay":212.0},"ustokosgem":{"ev":[287,254],"bw":260.5,"ax":217.3,"ay":253.7,"jr":[300,200],"jax":295.0,"jay":200.0},"bakcso":{"ev":[293,238],"bw":268.8,"ax":237.0,"ay":237.6,"jr":[300,198],"jax":296.3,"jay":198.0},"feherg":{"ev":[300,273],"bw":271.0,"ax":219.1,"ay":273.0,"jr":[298,237],"jax":293.3,"jay":237.0},"kanalas":{"ev":[300,230],"bw":258.8,"ax":210.9,"ay":230.3,"jr":[276,193],"jax":268.5,"jay":193.0},"torpegem":{"ev":[251,257],"bw":233.1,"ax":199.4,"ay":256.9,"jr":[300,142],"jax":291.9,"jay":142.0},"bolombika":{"ev":[300,256],"bw":255.6,"ax":235.5,"ay":255.6,"jr":[296,165],"jax":293.3,"jay":165.0},"feketeg":{"ev":[295,271],"bw":277.0,"ax":245.7,"ay":271.5,"jr":[300,226],"jax":293.0,"jay":226.0}};
+    const pzEase = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    /* egy csipegetés: lassan lehajol (0→5), a víznél kicsit elidőzik, majd felemeli a fejét (5→0) */
+    const eatPos = (ph) => ph < .44 ? 5 * pzEase(ph / .44) : ph < .6 ? 5 : 5 * (1 - pzEase((ph - .6) / .4));
+    /* lépésciklus: a talpra érkezésnél (1. és 5. kocka) hosszabban áll, a lendítés gyorsabb – mint a lesben lépkedő gém */
+    const WALK_W = [.24, .13, .12, .13, .24, .14], WALK_C = WALK_W.map((v, i) => WALK_W.slice(0, i + 1).reduce((a, c) => a + c, 0));
+    const walkIdx = (ph) => { const u = ph - Math.floor(ph); for (let i = 0; i < 6; i++) if (u < WALK_C[i]) return i; return 5; };
+    function birdFrame(b, t) {
+      const A = PZ_ANIM[b.id]; if (!A) return null;
+      const dt = Math.min(.1, Math.max(0, t - (b.lt == null ? t : b.lt))); b.lt = t;
+      const wade = !!b.sp.wade, want = b.eat > 0 || b.peck > 0, per = wade ? 1.6 : (b.sp.L >= .75 ? 1.25 : 1);
+      if (want || b.eph > 0) { const e0 = b.eph || 0; b.eph = e0 + dt / per; if (e0 < .44 && b.eph >= .44 && S.rings) ring(b.X + b.dir * b.sp.L * (wade ? .35 : PZ_SC * .42), b.Z, 1.6, .04, .28, .45);   /* a csőr a vízhez ér: apró gyűrű */
+        if (b.eph >= 1) b.eph = want ? b.eph - 1 + 1e-4 : 0; }
+      let key = b.id + "_ev", fw = A.ev[0], fh = A.ev[1], ax = A.ax, ay = A.ay, fi = 0;
+      if (b.eph > 0) fi = Math.round(eatPos(b.eph));
+      else if (wade && b.ws === "walk") { key = b.id + "_jr"; fw = A.jr[0]; fh = A.jr[1]; ax = A.jax; ay = A.jay; fi = walkIdx(b.wph || 0); }
+      const im = pzImg(key); if (!im || !im.naturalWidth) return null;
+      return { im, fi, fw, fh, ax, ay, bw: A.bw };
+    }
+    function pzFrame(g, F, x, y, ks) { g.drawImage(F.im, F.fi * F.fw, 0, F.fw, F.fh, x, y, F.fw * ks, F.fh * ks); }
     function drawBird(g, C, b, t) {
       const p = bird2screen(C, b); if (!p) return;
       if (b.dive && b.dive.st === "under") { b.sx = null; return; }
       const wade = !!b.sp.wade, w = b.sp.L * PZ_SC * p.s * (wade ? 1.12 : 1.45);
-      const eat = (b.eat > 0 && Math.sin(t * 7.5 + b.bob) > -.35) || b.peck > 0, im = pzImg(spriteOf(b, eat)); if (!im) return;   /* evés közben csipeget: lehajol, felemeli a fejét */
-      const h = w * im.naturalHeight / im.naturalWidth;
+      const F = birdFrame(b, t); if (!F) return;   /* a mozdulatsor aktuális kockája (evés / járás) */
+      const im = F.im, ks = w / F.bw, fwS = F.fw * ks, h = F.ay * ks;   /* h: a vízvonal fölötti rész magassága */
       /* fordulás: a madár nem egyik pillanatról a másikra fordul meg, hanem a kép lassan „átfordul” */
       const fc = b.dir, sxs = -fc;
       const aw = w * Math.abs(sxs);
-      const bob = wade ? (b.ws === "walk" ? Math.abs(Math.sin(b.stepPh || 0)) * h * .012 : 0) : Math.sin(t * 2.6 + b.ph) * Math.max(.3, h * .008) + Math.sin(t * .9 + b.bob) * Math.max(.2, h * .005);
+      const bob = wade ? (b.ws === "walk" && !(b.eph > 0) ? Math.abs(Math.sin((b.wph || 0) * Math.PI * 2)) * h * .006 : 0) : Math.sin(t * 2.6 + b.ph) * Math.max(.3, h * .008) + Math.sin(t * .9 + b.bob) * Math.max(.2, h * .005);
       const wy = p.y;                                   /* a vízvonal */
       const dk = b.dive && b.dive.st !== "up" ? Math.min(1, Math.max(0, b.dive.k)) : 0;   /* lebukás / felbukkanás */
       const sink = h * ((wade ? .015 : (b.sp.sink || .085)) + dk * .95);   /* ennyi van a víz alatt a képből */
@@ -14541,14 +14561,14 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
         const band = 6, vis = h - sink;
         for (let i = 0; i < band; i++) {
           const y0 = -vis + vis * i / band; g.save(); g.beginPath(); g.rect(-w, y0, w * 2, vis / band + .6); g.clip();
-          g.drawImage(im, -w / 2 + Math.sin(t * 2.3 + i * 1.4 + b.bob) * w * .012 * (1 + i * .3), -h + sink, w, h); g.restore();
+          pzFrame(g, F, w / 2 - F.ax * ks + Math.sin(t * 2.3 + i * 1.4 + b.bob) * w * .012 * (1 + i * .3), -h + sink, ks); g.restore();
         }
         g.restore();
       }
       /* 3) maga a madár: a test alja a víz alatt van (a vízvonalnál levágva) */
       /* a test alsó része a víz színébe olvad (mintha a víz alól látszana) */
-      const cw = Math.ceil(w) + 2, ch = Math.ceil(h) + 2; if (pzOC.width < cw) pzOC.width = cw; if (pzOC.height < ch) pzOC.height = ch;
-      const ox = pzOX; ox.clearRect(0, 0, cw, ch); ox.globalCompositeOperation = "source-over"; ox.drawImage(im, 1, 1, w, h);
+      const cw = Math.ceil(fwS) + 2, ch = Math.ceil(F.fh * ks) + 2; if (pzOC.width < cw) pzOC.width = cw; if (pzOC.height < ch) pzOC.height = ch;
+      const ox = pzOX; ox.clearRect(0, 0, cw, ch); ox.globalCompositeOperation = "source-over"; pzFrame(ox, F, 1, 1, ks);
       const wl = 1 + h - sink + bob, gr = ox.createLinearGradient(0, wl - h * .2, 0, wl);
       gr.addColorStop(0, "rgba(30,105,140,0)"); gr.addColorStop(.75, "rgba(30,105,140,.32)"); gr.addColorStop(1, "rgba(22,92,128,.62)");
       ox.globalCompositeOperation = "source-atop"; ox.fillStyle = gr; ox.fillRect(0, 0, cw, ch); ox.globalCompositeOperation = "source-over";
@@ -14556,7 +14576,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       g.translate(p.x, wy + sink - bob); if (dk) g.rotate((fc > 0 ? 1 : -1) * dk * .3);
       if (!wade) g.rotate(fc * (Math.sin(t * 2.6 + b.ph + .8) * .012 + Math.sin(t * .7 + b.bob) * .008));   /* a test finoman ring a lábtempó ütemére */
       g.scale(sxs, 1);
-      g.drawImage(pzOC, 0, 0, cw, ch, -w / 2 - 1, -h - 1, cw, ch); g.restore();
+      g.drawImage(pzOC, 0, 0, cw, ch, w / 2 - F.ax * ks - 1, -h - 1, cw, ch); g.restore();
       /* 4) a vízvonal: a test körül a víz kicsit megemelkedik – lágy, világos fodor, elöl és hátul apró hullámívek */
       if (dk < .95) {
         const hw = wade ? w * .1 : aw * .5 + w * .02, amp = Math.max(.4, h * .01), A = 1 - dk;
@@ -14827,7 +14847,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
         S.birds.forEach((b) => {
           b.face = b.dir;   /* a madarak nem fordulnak meg: amerre úsznak, arra hagyják el a képet */
           if (b.peck > 0) b.peck -= dt;
-          if (b.eat > 0) { b.eat -= dt; b.happy -= dt; b.trail -= dt; if (b.trail <= 0) { ring(b.X + b.dir * b.sp.L * PZ_SC * .42, b.Z, 1.5, .04, .28, .45); b.trail = 2 * Math.PI / 7.5; } return; }
+          if (b.eat > 0) { b.eat -= dt; b.happy -= dt; b.trail -= dt;  return; }
           if (b.dive && !b.tgt) { const d = b.dive; d.t -= dt;
             if (d.st === "up" && d.t <= 0) { d.st = "down"; d.k = 0; ring(b.X, b.Z, 2.4, .15, .45, .55); ring(b.X, b.Z, 1.8, .05, .3, .4); }
             else if (d.st === "down") { d.k += dt / .6; if (d.k >= 1) { d.st = "under"; d.t = gmRnd(b.sp.dv[0], b.sp.dv[1]); d.dx = gmRnd(-1.2, 1.2); } }
@@ -14836,14 +14856,15 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
           if (b.sp.wade) {   /* gázló: lassan lépked a sekély vízben, megáll, les, néha lecsap a csőrével */
             b.wt -= dt; const hv = hvF(b.Z);
             if (b.ws === "walk") {
-              b.stepPh += dt * 3.4; const v = (.1 + b.sp.L * .08) * (.35 + .65 * Math.abs(Math.sin(b.stepPh)));
-              const nx = b.X + b.dir * v * dt;
+              /* egy lépésciklus ~1,7 s; a test a láb lépésével arányosan halad előre (a talp nem csúszik) */
+              const per = 1.5 + b.sp.L * .35, stride = b.sp.L * PZ_SC * .34, p0 = b.wph || 0; b.wph = p0 + dt / per;
+              const nx = b.X + b.dir * stride * dt / per;
               if (blockedW(C, G, nx + b.dir * b.sp.L * .8, b.Z) || Math.abs(nx) > hv * .9) { b.ws = "stand"; b.wt = 1e9; }   /* nem fordul: megáll és les */
-              else { b.X = nx; if (Math.floor(b.stepPh / Math.PI) !== Math.floor((b.stepPh - dt * 3.4) / Math.PI)) ring(b.X, b.Z, 2, .05, .22, .4); }
+              else { b.X = nx; if (walkIdx(p0) !== 4 && walkIdx(b.wph) === 4) ring(b.X + b.dir * b.sp.L * .25, b.Z, 2, .05, .22, .4); }   /* a lábat leteszi: apró gyűrű */
               if (b.wt <= 0) { b.ws = "stand"; b.wt = gmRnd(3, 7); }
             } else {
               if (b.peck <= 0 && Math.random() < dt * .18) { b.peck = gmRnd(1.2, 2.2); ring(b.X + b.dir * b.sp.L * .35, b.Z, 1.8, .04, .25, .45); }
-              if (b.wt <= 0 && b.peck <= 0) { b.ws = "walk"; b.wt = gmRnd(2, 4.5); }
+              if (b.wt <= 0 && b.peck <= 0 && !(b.eph > 0)) { b.ws = "walk"; b.wt = gmRnd(2, 4.5); b.wph = 0; }
             }
             return;
           }
