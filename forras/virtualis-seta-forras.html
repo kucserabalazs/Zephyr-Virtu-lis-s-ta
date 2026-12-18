@@ -997,14 +997,7 @@ body.walk-on .gm-dock { display: none; }
 .gm-pn:hover { background: rgba(255,255,255,.26); } .gm-pn.off { background: #f2b233; color: #14202a; }
 .gm-help.show { animation: gmHelp 7s ease forwards; } @keyframes gmHelp { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 .gm-help { opacity: 0; position: absolute; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); margin: 0; max-width: min(640px, calc(100% - 24px)); padding: 8px 14px; border-radius: 12px; font: 600 12.5px/1.35 var(--body); color: #fff; background: rgba(7,29,56,.6); backdrop-filter: blur(6px); text-align: center; pointer-events: none; }
-.gm-reward { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(4,14,30,.45); padding: 16px; }
-.gm-rw-card { width: min(420px, 100%); text-align: center; color: #fff; padding: 26px 22px 20px; border-radius: 26px; background: linear-gradient(160deg, rgba(40,86,150,.75), rgba(8,24,50,.86)); backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 30px 60px rgba(0,0,0,.45); animation: gmPop .5s cubic-bezier(.2,1.4,.4,1); }
 @keyframes gmPop { from { transform: scale(.6); opacity: 0; } }
-.gm-rw-badge { width: 92px; height: 92px; margin: -64px auto 8px; border-radius: 50%; display: grid; place-items: center; font: 900 34px/1 var(--display); color: #3a2600; background: radial-gradient(circle at 35% 30%, #fff1c2, #f2b233 55%, #b67d12); box-shadow: 0 0 0 5px #fff, 0 12px 26px rgba(0,0,0,.4); }
-.gm-rw-card h3 { margin: 0 0 6px; font: 900 30px/1 var(--display); text-transform: uppercase; } .gm-rw-card p { margin: 0 0 8px; font: 600 14.5px/1.45 var(--body); color: #dbe8f4; } .gm-rw-card small { color: #a9c3da; font: 700 11.5px/1 var(--body); }
-.gm-rw-acts { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
-.gm-rw-acts button { all: unset; cursor: pointer; padding: 12px 18px; border-radius: 999px; font: 800 14px/1 var(--body); }
-.gm-rw-acts .gm-rw-book { background: linear-gradient(180deg, #ffd978, #f2b233); color: #14202a; box-shadow: 0 8px 18px rgba(242,178,51,.35); } .gm-rw-acts .gm-rw-x { background: rgba(255,255,255,.14); color: #fff; }
 @media (max-width: 600px) { .gm-hd { flex-wrap: wrap; } .gm-tabs { order: 3; flex: 1 0 100%; } }
 
 /* ---- Foglalás gomb ---- */
@@ -1324,7 +1317,7 @@ html.zfb-lock, html.zfb-lock body { overflow: hidden; }
 .zfb-sum { border-top: 2px dashed var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .zfb-row b { white-space: nowrap; }
 .zfb-done-sum .zfb-apt-chip { border-radius: 16px; }
-/* több apartman egy foglalásban + stégjáték-kedvezmény */
+/* több apartman egy foglalásban */
 .zfb-multi-tip { margin: -6px 0 14px; font: 600 13.5px/1.4 Manrope, sans-serif; color: #4a5660; }
 .zfb-apt.sel { border-color: var(--ac); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac) 30%, transparent), 0 12px 26px rgba(20,32,42,.12); background: linear-gradient(180deg, #fff, color-mix(in srgb, var(--ac) 8%, #fff)); }
 .zfb-check { position: absolute; right: 12px; top: 12px; width: 26px; height: 26px; border-radius: 8px; border: 2px solid #cfd6de; background: #fff; display: grid; place-items: center; }
@@ -1424,7 +1417,6 @@ html.zfb-lock, html.zfb-lock body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .zfx-panel *, .zfx-open * { animation: none !important; } }
 .zfb-chip-more { all: unset; cursor: pointer; font: 800 12.5px/1 Manrope, sans-serif; color: var(--navy); text-decoration: underline; padding: 8px 4px; }
 .zfb-row.sub span { padding-left: 14px; font-size: 13px; }
-.zfb-row.disc { color: #1e7a3c; } .zfb-row.disc b { color: #1e7a3c; } .zfb-row.disc small { display: block; color: #4a7a5a; font-weight: 600; }
 
 .zfb-row { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
 .zfb-row span small { display: block; color: #8a949c; font-size: 11.5px; }
@@ -11674,7 +11666,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     const names = B.sel.map((id) => (c.apartments.find((a) => a.id === id) || {}).name).join(" + ");
     const L = [["Időszak", `${vHu(B.ci)} → ${vHu(B.co)} (${vT(p.n + " éj")})`], ["Apartman", names], ["Vendégek", `${B.adults} felnőtt${B.children ? ", " + B.children + " gyermek" : ""}`], ["Foglaló", `${B.form.name} · ${B.form.email}`]];
     L.forEach(([k, v], i) => { txt(g, k, 60, 222 + i * 50, { fs: 26, w: 600, c: "rgba(255,255,255,.65)" }); txt(g, v, 300, 222 + i * 50, { fs: 30, w: 700 }); });
-    const P = [["Szállásdíj", p.acc]]; if (p.disc) P.push([`Játék-kedvezmény (${p.discPct}%)`, -p.disc]);
+    const P = [["Szállásdíj", p.acc]];
     P.push([`Idegenforgalmi adó (${B.adults} fő × ${p.n} éj × ${vMoney(p.taxPer)})`, p.tax]);
     const y0 = 430; rr(g, 40, y0 - 18, VW - 80, 52 * P.length + 150, 22); g.fillStyle = "rgba(255,255,255,.07)"; g.fill();
     P.forEach(([k, v], i) => { txt(g, k, 70, y0 + 16 + i * 52, { fs: 27, w: 500 }); txt(g, vMoney(v), VW - 70, y0 + 16 + i * 52, { a: "right", fs: 29, w: 700 }); });
@@ -15376,10 +15368,7 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
   }
 
   /* ================= Stégjátékok: a napozóstégen választható játékok a víz fölött + félkarú rabló =================
-     Rejtett ajándék: aki összesen legalább 10 percet játszik, kilépéskor köszönetet és 5% kedvezményt kap a szállásdíjból
-     (az IFA-t nem érinti), 24 óráig, egy foglalásra. Nincs kijelzett számláló, nincs előzetes figyelmeztetés.
      A játékok tét nélküliek (nem szerencsejáték): a nyerőautomata csak pontokat számol. */
-  const GM_GOAL = 10 * 60 * 1000, GM_KEY = "zephyr-jatekido";
   const GM_LIST = [
     { id: "slot", n: "Zephyr nyerőautomata", d: "Húzd meg a kart – horgony, vitorlás, mentőöv, és a nagy Z!", c: "#e2483d" },
     { id: "duck", n: "Pizza a kacsáknak", d: "Dobj pici pizzát a vízimadaraknak – megeszik, örülnek, és pontot érnek!", c: "#2a86ad" },
@@ -15389,10 +15378,6 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     { id: "chess", n: "Vitorlás sakk", d: "Luxus tengerészeti sakk: ezüst és arany figurák – kikötőbak, csikóhal, kormánykerék, világítótorony, királynő, kapitány – a gép ellen vagy ketten!", c: "#1f5fa8" }
   ];
   let gmEl = null, gmCv = null, gmG = null, gmRaf = 0, gmGame = null, gmLast = 0, gmInput = 0, gmDock = null;
-  const gmGiven = () => { try { const v = JSON.parse(localStorage.getItem(GM_KEY) || "null"); return !!(v && v.d === new Date().toDateString() && v.given); } catch (e) { return false; } };
-  const gmTime = () => { try { const v = JSON.parse(localStorage.getItem(GM_KEY) || "null"); return v && v.d === new Date().toDateString() ? v.ms : 0; } catch (e) { return 0; } };
-  const gmSave = (ms, given) => { try { localStorage.setItem(GM_KEY, JSON.stringify({ d: new Date().toDateString(), ms, given: given || gmGiven() })); } catch (e) {} };
-  let gmMs = gmTime();
   const gmClamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const gmRnd = (a, b) => a + Math.random() * (b - a);
   const gmSnd = { pop() { fxTone(520, 980, .09, .05, "sine"); }, click() { fxBurst(2600, .04, .06, "bandpass", 5); }, win() { [660, 880, 1175, 1568].forEach((f, i) => setTimeout(() => fxTone(f, f, .35, .05, "triangle"), i * 110)); },
@@ -18720,16 +18705,6 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
   const GM_MAKE = { slot: gameSlot, duck: gameDuck, ring: gameRing, race: gameRace, mahj: gameMahj, chess: gameChess };
   function gmFmt(ms) { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
   function gmHud() {}
-  /* kilépéskor: ha elérte a rejtett játékidőt, megköszönjük, és ekkor kapja meg az ajándékot */
-  function gmThanks() {
-    const c = window.ZephyrGame.earn(); gmSave(gmMs, true);
-    const r = document.createElement("div"); r.className = "gm-reward";
-    r.innerHTML = `<div class="gm-rw-card"><div class="gm-rw-badge">5%</div><h3>Köszönjük, hogy játszottál!</h3><p>Jó volt veled a stégen. Ha 24 órán belül foglalsz, köszönetképpen <b>5% kedvezményt</b> adunk a szállásdíjból. A kedvezmény az idegenforgalmi adóra nem vonatkozik; a foglalásnál automatikusan levonjuk.</p><div class="gm-rw-acts"><button type="button" class="gm-rw-book">Foglalok most</button><button type="button" class="gm-rw-x">Köszönöm, bezárom</button></div></div>`;
-    gmEl.appendChild(r); gmSnd.win();
-    const fin = () => { r.remove(); gmCloseNow(); };
-    r.querySelector(".gm-rw-x").addEventListener("click", fin);
-    r.querySelector(".gm-rw-book").addEventListener("click", () => { const last = gmGame && gmGame.id; fin(); setTimeout(() => window.ZephyrBooking && ZephyrBooking.open({ back: () => gmOpen(last) }), 250); });
-  }
   function gmOpen(id) {
     if (!gmEl) {
       gmEl = document.createElement("div"); gmEl.className = "gm-wrap"; gmEl.setAttribute("role", "dialog"); gmEl.setAttribute("aria-label", "Stégjátékok"); gmEl.tabIndex = -1;
@@ -18781,10 +18756,6 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     const dpr = Math.min(2, window.devicePixelRatio || 1), W = gmCv.clientWidth, H = gmCv.clientHeight;
     if (gmCv.width !== Math.round(W * dpr) || gmCv.height !== Math.round(H * dpr)) { gmCv.width = Math.round(W * dpr); gmCv.height = Math.round(H * dpr); }
     const dt = Math.min(.05, (now - gmLast) / 1000); gmLast = now;
-    /* játékidő: csak ha az oldal látszik, és az utolsó 20 mp-ben volt mozdulat */
-    if (!document.hidden && now - gmInput < 20000 && !(window.ZephyrGame && window.ZephyrGame.discount())) {
-      gmMs += dt * 1000; if (Math.floor(gmMs / 5000) !== Math.floor((gmMs - dt * 1000) / 5000)) gmSave(gmMs);
-    }
     { const hd = gmEl.querySelector(".gm-hd"); if (hd) { const r = hd.getBoundingClientRect(), c = gmCv.getBoundingClientRect();
         GM_HD = { top: r.top - c.top, bottom: r.bottom - c.top, right: r.right - c.left, min: hd.classList.contains("min") };
         if (GM_HD.min) GM_TOP = Math.round(GM_HD.bottom + 10); } }   /* a játékok a becsukott fejléchez igazodnak – a lenyitott menü csak átmenetileg takar */
@@ -18793,11 +18764,10 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
     gmRaf = requestAnimationFrame(gmFrame);
   }
   function gmClose() {
-    if (!gmEl || gmEl.hidden) return; gmSave(gmMs);
-    if (gmMs >= GM_GOAL && !gmGiven() && !(window.ZephyrGame && window.ZephyrGame.discount()) && !gmEl.querySelector(".gm-reward")) { gmThanks(); return; }
+    if (!gmEl || gmEl.hidden) return;
     gmCloseNow();
   }
-  function gmCloseNow() { if (!gmEl) return; gmSave(gmMs); gmEl.classList.remove("on"); cancelAnimationFrame(gmRaf); setTimeout(() => { if (gmEl) gmEl.hidden = true; }, 280); }
+  function gmCloseNow() { if (!gmEl) return; gmEl.classList.remove("on"); cancelAnimationFrame(gmRaf); setTimeout(() => { if (gmEl) gmEl.hidden = true; }, 280); }
   /* a stégen megjelenő játékválasztó (dokk) – benne a nyerőautomata kiemelve */
   function stegDock(on) {
     if (!gmDock) {

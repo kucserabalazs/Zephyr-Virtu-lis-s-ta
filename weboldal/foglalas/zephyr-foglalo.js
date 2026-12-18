@@ -110,13 +110,21 @@
     const url = apiUrl(path); if (!url) throw Object.assign(new Error("nincs API"), { offline: true });
     opt = opt || {};
     let r;
-    try { r = await fetch(url, { method: opt.method || "GET", headers: { "Content-Type": "application/json" }, body: opt.body ? JSON.stringify(opt.body) : undefined, cache: "no-store" }); }
-    catch (e) { throw Object.assign(new Error("A foglalási rendszer most nem érhető el."), { offline: true }); }
+    const ac = window.AbortController ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), opt.method === "POST" ? 30000 : 15000) : 0;
+    try { r = await fetch(url, { method: opt.method || "GET", headers: { "Content-Type": "application/json" }, body: opt.body ? JSON.stringify(opt.body) : undefined, cache: "no-store", signal: ac ? ac.signal : undefined }); }
+    catch (e) { throw Object.assign(new Error(NEM_ELERHETO()), { offline: true }); }
+    finally { clearTimeout(tm); }
+    if (r.status >= 500) throw Object.assign(new Error(NEM_ELERHETO()), { offline: true });
     let j = null; try { j = await r.json(); } catch (e) {}
     if (!r.ok) throw Object.assign(new Error((j && j.message) || "Hiba történt (" + r.status + ")."), { field: (j && j.field) || "" });
     return j;
   }
-  /* ---------- bemutató adatok (ha nincs szerver) ---------- */
+  const NEM_ELERHETO = () => "A foglalás most nem elérhető, kérjük, hívjon minket: " + ((cfg && cfg.phone) || "+36 20 536 3120");
+  function nemElerheto() {
+    const tel = (cfg && cfg.phone) || "+36 20 536 3120";
+    paint(`<div class="zfb-off"><p class="zfb-err">${esc(NEM_ELERHETO())}</p><a class="zfb-btn" href="tel:${esc(tel.replace(/[^+\d]/g, ""))}">📞 ${esc(tel)}</a><button type="button" class="zfb-btn ghost" data-close="1">Bezárás</button></div>`);
+  }
+  /* ---------- bemutató adatok: csak ha egyáltalán nincs szerver (a claude.ai-előnézet), az éles oldalon soha ---------- */
   function demoConfig() {
     const t = new Date(); const today = ymd(t);
     return { demo: true, today, season_from: "05-15", season_to: "10-15", tax: 600, deposit_pct: 30, min_nights: 1, max_nights: 30, lead_days: 3, horizon_days: 400, checkin: "15:00", checkout: "10:00", phone: "+36 20 536 3120", email: "info@balatoni-udules.hu", address: "8621 Zamárdi, Gáspár András utca 58.", rules_url: "../Zephyr%20Apartman%20Kell%C3%A9kek/hazirend.pdf", privacy_url: "../Zephyr%20Apartman%20Kell%C3%A9kek/adatkezelesi-tajekoztato.pdf", ntak: "MA22033593 / MA22033128", szep: ["OTP", "MBH", "K&H"], card: true, intl: true,
@@ -150,20 +158,12 @@
     return out;
   }
 
-  /* ---------- stégjáték-kedvezmény (5% a szállásdíjból, 24 óráig, egyszer) ----------
-     A stégjátékok rejtett ajándéka (10 perc játék után, kilépéskor) a ZephyrGame.earn()-nel kerül ide; a kezdőoldalon is érvényes. */
-  if (!window.ZephyrGame) window.ZephyrGame = (function () {
-    const K = "zephyr-jatek", DAY = 864e5, PCT = 5;
-    const read = () => { try { return JSON.parse(localStorage.getItem(K) || "null"); } catch (e) { return null; } };
-    const write = (v) => { try { v ? localStorage.setItem(K, JSON.stringify(v)) : localStorage.removeItem(K); } catch (e) {} };
-    return {
-      pct: PCT,
-      earn() { const c = read(); if (c && !c.used && Date.now() - c.t < DAY) return c; const n = { t: Date.now(), code: "STEG-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase(), used: false }; write(n); return n; },
-      discount() { const c = read(); if (!c || c.used || Date.now() - c.t >= DAY) return null; return { pct: PCT, code: c.code, until: c.t + DAY }; },
-      used() { const c = read(); if (c) { c.used = true; write(c); } }
-    };
-  })();
-
+  /* előleg: a szerverrel azonosan apartmanonként számolva és kerekítve, majd összeadva (2026-12-18, 7. pont) – előbb minden apartmanba egy felnőtt, a többi sorban */
+  function depSum(byApt, ids, adults, n) {
+    const pct = (cfg && cfg.deposit_pct) || 0, tx = (cfg && cfg.tax) || 0, ad = ids.map(() => 1); let rest = adults - ids.length;
+    for (let i = 0; rest > 0 && ids.length; i = (i + 1) % ids.length) { const a = (cfg.apartments || []).find((x) => x.id === ids[i]) || {}; if (ad[i] < (a.cap || 99)) { ad[i]++; rest--; } else if (ad.every((v, k) => v >= (((cfg.apartments || []).find((x) => x.id === ids[k]) || {}).cap || 99))) break; }
+    return ids.reduce((c, id, i) => c + Math.round(((byApt[id] || 0) + ad[i] * n * tx) * pct / 100 / 100) * 100, 0);
+  }
   /* ---------- állapot ---------- */
   let el = null, cfg = null, st = null;
   /* menet: 1. időpont és létszám (a vendég szabadsága fix) → 2. az abban az időszakban szabad apartmanok → 3. adatok → 4. kész */
@@ -190,7 +190,7 @@
     document.documentElement.classList.add("zfb-lock");
     if (!cfg) {
       paint(`<div class="zfb-loading"><i></i><span>Betöltés…</span></div>`);
-      try { cfg = await api("/config"); if (!cfg || !Array.isArray(cfg.apartments)) throw 0; } catch (e) { cfg = demoConfig(); }
+      try { cfg = await api("/config"); if (!cfg || !Array.isArray(cfg.apartments)) throw 0; } catch (e) { if (apiBase()) { cfg = null; nemElerheto(); return; } cfg = demoConfig(); }
     }
     el.querySelector(".zfb-ntak").innerHTML = `<span>Zephyr Apartmanház · ${esc(cfg.address || "")}</span>` + (cfg.ntak ? `<span>NTAK regisztrációs szám: <b>${esc(cfg.ntak)}</b></span>` : "");
     const pre = opts.apt && cfg.apartments.find((a) => a.id === opts.apt);
@@ -214,7 +214,7 @@
   /* VR-es ajánlatkérés: a megadott időszakra minden apartman szabad-e, és mennyibe kerül (a felület megnyitása nélkül) */
   let qMaps = null, qAt = 0;
   async function vrReady(force) {
-    if (!cfg) { try { cfg = await api("/config"); if (!cfg || !Array.isArray(cfg.apartments)) throw 0; } catch (e) { cfg = demoConfig(); } }
+    if (!cfg) { try { cfg = await api("/config"); if (!cfg || !Array.isArray(cfg.apartments)) throw 0; } catch (e) { if (apiBase()) { cfg = null; throw new Error(NEM_ELERHETO()); } cfg = demoConfig(); } }
     if (force || !qMaps || Date.now() - qAt > 120000) {
       const to = addD(cfg.today, Math.min(420, (cfg.horizon_days || 400) + 1)), ids = cfg.apartments.map((a) => a.id);
       const res = await Promise.all(ids.map((id) => cfg.demo ? Promise.resolve({ days: demoDays(cfg, id) }) : api("/availability?apt=" + id + "&from=" + cfg.today + "&to=" + to)));
@@ -235,10 +235,8 @@
     if (!cfg || !qMaps || !q || !q.ci || !q.co) return null;
     const n = diff(q.ci, q.co); let acc = 0; const byApt = {};
     for (let d = q.ci; d < q.co; d = addD(d, 1)) (q.apts || []).forEach((id) => { const a = cfg.apartments.find((x) => x.id === id) || {}; const p = ((qMaps[id] || {})[d] || {}).p || a.price || 0; byApt[id] = (byApt[id] || 0) + p; acc += p; });
-    const g = window.ZephyrGame && window.ZephyrGame.discount ? window.ZephyrGame.discount() : null;
-    const disc = g ? Math.round(acc * g.pct / 100 / 100) * 100 : 0;
-    const tax = (q.adults || 0) * n * (cfg.tax || 0), total = acc - disc + tax, dep = Math.round(total * (cfg.deposit_pct || 0) / 100 / 100) * 100;
-    return { n, acc, byApt, disc, discPct: g ? g.pct : 0, tax, total, dep, rest: total - dep, taxPer: cfg.tax || 0, depPct: cfg.deposit_pct || 0 };
+    const tax = (q.adults || 0) * n * (cfg.tax || 0), total = acc + tax, dep = depSum(byApt, q.apts || [], q.adults || 0, n);
+    return { n, acc, byApt, tax, total, dep, rest: total - dep, taxPer: cfg.tax || 0, depPct: cfg.deposit_pct || 0 };
   }
   /* a 2D űrlappal azonos ellenőrzés; hiba esetén a mező neve is visszajön, hogy a VR-panel oda ugorjon */
   function vrCheck(F, q) {
@@ -268,14 +266,12 @@
     /* előbb minden apartmanba egy felnőtt, utána a többi vendég */
     out.forEach((o) => { if (q.adults > out.reduce((c, x) => c + x.adults, 0)) o.adults++; });
     put("adults", q.adults - out.reduce((c, x) => c + x.adults, 0)); put("children", q.children || 0);
-    const g = window.ZephyrGame && window.ZephyrGame.discount ? window.ZephyrGame.discount() : null;
     const body = { apt: q.apts[0], checkin: q.ci, checkout: q.co, adults: q.adults, children: q.children || 0, name: String(F.name).trim(), phone: String(F.phone).trim(), email: String(F.email).trim(),
       bill: { name: String(F.name).trim(), zip: String(F.bill_zip).trim(), city: String(F.bill_city).trim(), addr: String(F.bill_addr).trim(), country: "Magyarország", company: 0, cname: "", tax: "" }, note: (F.note || "") + (F.note ? " " : "") + "[VR-ben foglalva]", accept: true, website: "" };
     if (out.length > 1) body.apts = out.map((o) => ({ apt: o.apt, adults: o.adults, children: o.children }));
-    if (g) body.game = g.code; try { body.lang = (localStorage.getItem("zephyr-lang") || document.documentElement.lang || "hu").slice(0, 5); } catch (e) { body.lang = "hu"; }
+    try { body.lang = (localStorage.getItem("zephyr-lang") || document.documentElement.lang || "hu").slice(0, 5); } catch (e) { body.lang = "hu"; }
     try {
       const r = await api("/book", { method: "POST", body });
-      if (g && window.ZephyrGame.used) window.ZephyrGame.used();
       qMaps = null;
       return { ok: true, ref: r && r.ref, demo: false, instant: !!(r && r.instant) };
     } catch (e) { return { err: e.message || "Hiba történt a küldéskor.", field: null }; }
@@ -390,7 +386,7 @@
       const res = await Promise.all(ids.map((id) => cfg.demo ? Promise.resolve({ days: demoDays(cfg, id) }) : api("/availability?apt=" + id + "&from=" + cfg.today + "&to=" + to)));
       st.maps = {}; ids.forEach((id, k) => { const m = {}; res[k].days.forEach((d) => (m[d.d] = d)); st.maps[id] = m; });
       buildMap();
-    } catch (e) { st.err = e.message; }
+    } catch (e) { st.err = e.offline ? NEM_ELERHETO() : e.message; st.off = !!e.offline; }
     render();
   }
   /* a naptár egy napja akkor szabad, ha legalább egy (vagy az előre kiválasztott) apartman szabad; ár: a legolcsóbb szabad */
@@ -543,10 +539,8 @@
       let p = 0; st.apts.forEach((id) => { const a = cfg.apartments.find((x) => x.id === id), q = ((st.maps[id] || {})[d] || {}).p || a.price; byApt[id] = (byApt[id] || 0) + q; p += q; });
       acc += p; per.push([d, p]);
     }
-    const g = window.ZephyrGame && window.ZephyrGame.discount ? window.ZephyrGame.discount() : null;   /* stégjáték-kedvezmény: csak a szállásdíjból, az adót nem érinti */
-    const disc = g ? Math.round(acc * g.pct / 100 / 100) * 100 : 0;
-    const tax = st.adults * n * cfg.tax, total = acc - disc + tax, dep = Math.round(total * cfg.deposit_pct / 100 / 100) * 100;
-    return { n, per, acc, byApt, disc, discPct: g ? g.pct : 0, tax, total, dep, rest: total - dep };
+    const tax = st.adults * n * cfg.tax, total = acc + tax, dep = depSum(byApt, st.apts, st.adults, n);
+    return { n, per, acc, byApt, tax, total, dep, rest: total - dep };
   }
   function selError() {
     if (!st.ci) return "Válassza ki az érkezés napját a naptárban.";
@@ -626,7 +620,6 @@
       <div class="zfb-row"><span>Szállásdíj · ${q.n} éjszaka${st.apts.length > 1 ? ` · ${st.apts.length} apartman` : ""}</span><b>${money(q.acc)}</b></div>
       ${st.apts.length > 1 ? st.apts.map((id) => { const a = cfg.apartments.find((x) => x.id === id); return `<div class="zfb-row muted sub"><span>${a.no} · ${esc(a.name)}</span><b>${money(q.byApt[id])}</b></div>`; }).join("") : ""}
       <details class="zfb-nights"${compact ? "" : ""}><summary>Napi bontás</summary>${nights}</details>
-      ${q.disc ? `<div class="zfb-row disc"><span>Stégjáték-kedvezmény −${q.discPct}%<small>a szállásdíjból · az idegenforgalmi adót nem érinti</small></span><b>−${money(q.disc)}</b></div>` : ""}
       <div class="zfb-row"><span>Idegenforgalmi adó<small>${st.adults} fő (18+) × ${q.n} éj × ${money(cfg.tax)}</small></span><b>${money(q.tax)}</b></div>
       ${st.children ? `<div class="zfb-row muted"><span>${st.children} gyermek (18 év alatt) – adómentes</span><b>0 Ft</b></div>` : ""}
       <div class="zfb-row total"><span>Végösszeg</span><b>${money(q.total)}</b></div>
@@ -843,7 +836,7 @@
   }
   function viewCal() {
     const pa = st.pre && cfg.apartments.find((a) => a.id === st.pre), cap = cfg.apartments.reduce((c, a) => c + a.cap, 0);
-    if (st.err) return `<p class="zfb-err">${esc(st.err)}</p><button type="button" class="zfb-btn ghost" data-close="1">Bezárás</button>`;
+    if (st.err) return `<p class="zfb-err">${esc(st.err)}</p>${st.off ? `<a class="zfb-btn" href="tel:${esc(String(cfg.phone || "+36205363120").replace(/[^+\d]/g, ""))}">📞 ${esc(cfg.phone || "+36 20 536 3120")}</a>` : ""}<button type="button" class="zfb-btn ghost" data-close="1">Bezárás</button>`;
     if (!st.days) return `<div class="zfb-loading"><i></i><span>Szabad napok betöltése…</span></div>`;
     const base = pd(cfg.today), months = [];
     const per = window.innerWidth < 760 ? 1 : 2;
@@ -933,7 +926,7 @@
         ${fzRow("Kedvezményezett", tr.holder || (demo ? "Kucsera Balázs" : ""), tr.holder || (demo ? "Kucsera Balázs" : ""))}
         ${tr.account ? fzRow("Számlaszám", tr.account, tr.account) : demo ? fzRow("Számlaszám", "(bemutató)") : ""}${tr.bank ? `<div class="fz-r"><span>Bank</span><b data-noi18n>${esc(tr.bank)}</b></div>` : ""}
         ${tr.iban ? fzRow("IBAN", tr.iban, tr.iban) + (tr.swift ? fzRow("SWIFT/BIC", tr.swift, tr.swift) : "") : ""}
-        ${fzRow("Határidő", tr.deadline ? huDate(tr.deadline) : (cfg.pay_days ? cfg.pay_days + " napon belül" : ""), "", "due")}</div>`,
+        ${fzRow("Határidő", tr.deadline ? huDate(tr.deadline) + (tr.deadline_hm ? " " + tr.deadline_hm : "") : (cfg.pay_days ? cfg.pay_days + " napon belül" : ""), "", "due")}</div>`,
       szep: () => `${otp ? `<ol class="fz-way">
           <li><img src="${FZ}lepes-1.webp" alt="" width="150" height="150"><b>Megnyílik az oldalunk az OTP-nél</b><small>Nyomja meg ott az „Előlegfizetés” gombot, és lépjen be.</small></li>
           <li><img src="${FZ}lepes-2.webp" alt="" width="150" height="150"><b>Írja be az összeget</b><small>Utána a kártyája hátulján lévő 3 számjegyű kódot.</small></li>
@@ -1089,15 +1082,13 @@
     try {
       if (cfg.demo) { await new Promise((r) => setTimeout(r, 700)); st.result = { ref: "ZEPHYR-DEMO" }; }
       else {
-        const g = window.ZephyrGame && window.ZephyrGame.discount ? window.ZephyrGame.discount() : null;
-        const body = { apt: st.apt, checkin: st.ci, checkout: st.co, adults: st.adults, children: st.children, name: F.name.trim(), phone: F.phone.trim(), email: F.email.trim(), note: F.note || "", accept: true, website: F.website || "",
+            const body = { apt: st.apt, checkin: st.ci, checkout: st.co, adults: st.adults, children: st.children, name: F.name.trim(), phone: F.phone.trim(), email: F.email.trim(), note: F.note || "", accept: true, website: F.website || "",
           bill: { name: tv("bill_name"), zip: tv("bill_zip"), city: tv("bill_city"), addr: tv("bill_addr"), country: tv("bill_country"), company: F.bill_company ? 1 : 0, cname: F.bill_company ? tv("bill_cname") : "", tax: F.bill_company ? tv("bill_tax") : "" } };
         if (st.apts.length > 1) body.apts = distrib().map((o) => ({ apt: o.apt, adults: o.adults, children: o.children }));
         if (PROBA) body.proba = PROBA;
-        if (g) body.game = g.code; try { body.lang = (localStorage.getItem("zephyr-lang") || document.documentElement.lang || "hu").slice(0, 5); } catch (e) { body.lang = "hu"; }
+        try { body.lang = (localStorage.getItem("zephyr-lang") || document.documentElement.lang || "hu").slice(0, 5); } catch (e) { body.lang = "hu"; }
         st.result = await api("/book", { method: "POST", body });
-        if (g && window.ZephyrGame.used) window.ZephyrGame.used();
-      }
+        }
       st.step = 4;
     } catch (e) { st.err = e.message; st.errField = e.field || ""; }
     st.loading = false; render();

@@ -205,7 +205,7 @@
   function nyit(fokusz) { tipZar(); if (nyitva()) return; panel.hidden = false; K.classList.add("zk-nyitva"); if (itt && !F.ul && !calm) hazaMegy(); if (fokusz && innerWidth > 700) $("zkIn").focus({ preventScroll: true }); }
   function csuk() { panel.hidden = true; K.classList.remove("zk-nyitva", "zk-bill"); }
   function tipZar() { clearTimeout(tipT); tip.hidden = true; }
-  function szol(t, ms) { if (nyitva() || !itt) return; tip.hidden = true; void tip.offsetWidth; tip.textContent = t; tip.hidden = false; utolso = Date.now(); pir.classList.add("zk-talk"); setTimeout(() => pir.classList.remove("zk-talk"), Math.min(3200, 600 + t.length * 45)); clearTimeout(tipT); tipT = setTimeout(tipZar, ms || 7000); }
+  function szol(t, ms) { if (nyitva() || !itt || !odaert()) return;   /* a nyitóképen nincs buborék (2026-12-18, 4. pont) */ tip.hidden = true; void tip.offsetWidth; tip.textContent = t; tip.hidden = false; utolso = Date.now(); pir.classList.add("zk-talk"); setTimeout(() => pir.classList.remove("zk-talk"), Math.min(3200, 600 + t.length * 45)); clearTimeout(tipT); tipT = setTimeout(tipZar, ms || 7000); }
   const hazaMegy = () => parancs(async (n) => { await valt({ y: 0, dol: 0, fal: 0, csi: 0, falr: 0, csir: 0 }, 120, n); await seta(haza, n); await leul(n); });
   /* időnként feláll, sétál egyet az oldal alján, körülnéz, majd visszaül */
   const korut = (mondat) => parancs(async (n) => { tipZar(); await felall(n); const bal = innerWidth * (innerWidth > 700 ? .46 : .34); await seta(bal, n); await valt({ al: 112 }, 300, n); for (let i = 0; i < 3; i++) { await valt({ al: 94 }, 170, n); await valt({ al: 118 }, 170, n); } await valt({ al: 0 }, 260, n); await var_(500, n); await seta(haza, n); await leul(n); if (mondat) szol(mondat); });
@@ -244,6 +244,7 @@
   const amig = (f) => new Promise((ok) => { if (f()) return ok(); const nez = () => { if (!f()) return; removeEventListener("scroll", nez); removeEventListener("resize", nez); ok(); }; addEventListener("scroll", nez, { passive: true }); addEventListener("resize", nez); });
   async function jojjon() { const n = ++hivas; await amig(odaert); if (n !== hivas) return; if (!figyel.be) { figyel.be = 1; figyel(); } if (tar.get("zkEl")) { K.hidden = false; elbujik(); } else bejon(); }
   async function eltunik() { if (!figyel.kesz) return; const n = ++hivas; nemzedek++; F.dolog = 0; F.ul = false; itt = false; csuk(); tipZar(); K.hidden = true; pir.classList.remove("zk-ul"); K.classList.remove("zk-kesz"); Object.assign(P, PIH); await amig(() => !odaert()); if (n === hivas) jojjon(); }
+  addEventListener("scroll", () => { if (!tip.hidden && !odaert()) tipZar(); }, { passive: true });
   { const zf = document.querySelector(".nav-logo"); if (zf) zf.addEventListener("click", (e) => { if (!(e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0)) eltunik(); }); }
   /* indulás: a nyitóképernyő (intro) eltűnése és az apartmankínálathoz görgetés után; a képeket előbb megvárja, hogy ne darabokban jelenjen meg */
   (async () => {

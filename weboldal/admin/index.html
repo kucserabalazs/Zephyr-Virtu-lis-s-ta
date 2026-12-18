@@ -1863,7 +1863,6 @@ button.uzus { cursor: pointer; } .uzus > span { flex: 1; min-width: 0; } .uzus b
         ${kv("Nyelv", b.lang && VKL[b.lang] ? esc(VKL[b.lang]) : "")}
         ${kv(rk ? "Összeg" : "Végösszeg", +b.total ? money(b.total) + (+b.tax ? ` <span class="mut sm">(ebből IFA ${money(b.tax)})</span>` : "") : "")}
         ${kv("Előleg", +b.deposit ? money(b.deposit) : "")}
-        ${b.discount ? kv("Kedvezmény", "-" + money(b.discount) + ` (${b.discount_pct}%)`) : ""}
         ${kv("Születési hely, idő", [b.birth_place, b.birth_date].filter(Boolean).map(esc).join(", "))}
         ${kv("Okmány", esc(b.id_doc))}
         ${kv("Vendég üzenete", esc(b.note))}
