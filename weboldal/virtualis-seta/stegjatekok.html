@@ -4310,7 +4310,7 @@ html.zi-rtl body { text-align: start; }`;
     if (!gmEl || gmEl.hidden) return;
     gmCloseNow();
   }
-  function gmCloseNow() { if (!gmEl) return; try { gmGame && gmGame.close && gmGame.close(); } catch (e) {} gmEl.classList.remove("on"); document.body.classList.remove("gm-on"); if (window.zGmFromHome) { window.zGmFromHome = false; goHome(); return; } if (gmToPick) zgvOpen(); gmToPick = true;   /* 2026-12-18, tulajdonos: az út mindig játék → (Vissza) → játékválasztó → (Vissza) → weboldal */ cancelAnimationFrame(gmRaf); setTimeout(() => { if (gmEl) gmEl.hidden = true; }, 280); }
+  function gmCloseNow() { if (!gmEl) return; try { gmGame && gmGame.close && gmGame.close(); } catch (e) {} gmEl.classList.remove("on"); document.body.classList.remove("gm-on"); zgvOpen();   /* 2026-12-19, tulajdonos: a játékból MINDIG a jóváhagyott játékválasztóba lépünk vissza (a kezdőlapról indított játékból is); onnan a Vissza visz a weboldalra */ cancelAnimationFrame(gmRaf); setTimeout(() => { if (gmEl) gmEl.hidden = true; }, 280); }
 
   /* ===== kis nyerőautomata-dísz (2026-12-18): a karját meg lehet húzni, a három henger pörög; nem játék, nincs pont, nincs tét ===== */
   (function () {
@@ -4373,7 +4373,7 @@ html.zi-rtl body { text-align: start; }`;
     mahj: ["Párosítsd az egyforma vitorlás lapokat! A nem illő lap a felső tárolóba kerül – ha megtelik, vége.", "Nyugodt fejtörő · 1 játékos · 5–15 perc"],
     chess: ["Tengerészeti sakk ezüst és arany figurákkal: világítótorony, csikóhal, kormánykerék. A gép ellen vagy ketten.", "Sakkozóknak · 1–2 játékos · 15–40 perc"]
   };
-  let zgvEl = null, gmToPick = true;
+  let zgvEl = null;
   function zgvOpen() {
     if (!zgvEl) {
       zgvEl = document.createElement("div"); zgvEl.className = "zgv"; zgvEl.setAttribute("role", "dialog"); zgvEl.setAttribute("aria-label", "Stégjátékok"); zgvEl.hidden = true;
@@ -4404,7 +4404,7 @@ html.zi-rtl body { text-align: start; }`;
 
   /* indulás: #jatek=<azonosító> → az adott játék rögtön indul (kilépéskor vissza oda, ahonnan jött); különben a játékválasztó */
   const m = /#jatek=(\w+)/.exec(location.hash);
-  if (m && GM_LIST.some((q) => q.id === m[1])) { window.zGmFromHome = true; gmOpen(m[1]); } else zgvOpen();
+  if (m && GM_LIST.some((q) => q.id === m[1])) gmOpen(m[1]); else zgvOpen();
 })();
 </script>
 </body>
