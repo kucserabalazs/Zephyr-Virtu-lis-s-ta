@@ -1956,3 +1956,9 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 - Mérés: 20 mozdulat, minden képkocka, 0 hiba. Mac: kaloz-mesterlap/ujalap/kaloz-ujalap-Ver1.9.1-web_2026-12-18.glb (5,57 MB).
 - A weboldalba építéskor a mozdulatonkénti rejtés (Kez_L, Labszar_R, K_hordo, kellékek) és a Belepo1→Belepo2 láncolás kell. Élesre semmi nem ment, a weboldalhoz és a vendegkezeles ághoz nem nyúltam.
 - Legutolsó verzió: **Ver 1.9.1**
+
+## 2026-12-18 18:55 – 3D KALÓZFIGURA: átadás új ablaknak (Ver 1.9.2 félkész)
+- Kint: Ver 1.9.1. A Ver 1.9.2 javításai a szkriptekben (Mac: kaloz-mesterlap/ujalap/szkriptek/kaloz-szkriptek-Ver1.9.2-folyamatban_2026-12-18.zip), újraépítés még nincs.
+- Részletes hátralévő lista: a Mac-en lévő BALATONI_UDULES.hu/FOLYTATAS.md, „ÁTADÁS ÚJ ABLAKNAK” szakasz.
+- TÖRVÉNY: minden mozdulat előtt ChatGPT-képsorozat (ChatGPT-beszélgetés: „Kalózfigura rajzolása”).
+- Legutolsó kint lévő verzió: **Ver 1.9.1**
