@@ -1945,3 +1945,8 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 - Kész: kalap (fejcsont), kampó (BAL alkar), faláb (JOBB lábszár) – TRELLIS, ingyenes; javított állkapocs-súlyok, áll alatti textúra, nyak simítás, járásnál a csizma nem megy a talajba. 14 mozdulat, minden képkocka mérve: 0 hiba.
 - Ismert kisebb hiba: nevetéskor oldalról enyhe törés az állkapocs szögénél; széken ülve a bal csizmatalp 12 mm-t süllyed.
 - Weboldalba építéshez: three.js GLTFLoader + MeshoptDecoder (three/addons/libs/meshopt_decoder.module.js); a Szek klip LoopOnce + clampWhenFinished. Élesre csak Balázs „mehet”-je után; a weboldal fájljaihoz és a vendegkezeles ághoz nem nyúltam.
+
+## 2026-12-18 15:35 – 3D KALÓZFIGURA: Ver 1.8
+- Szemkötő (jobb szem), aranyfog, napbarnított bőr, a faláb tokja a nadrágszárra illesztve. 14 mozdulat, minden képkocka: 0 hiba.
+- Mac: BALATONI_UDULES.hu/kaloz-mesterlap/ujalap/kaloz-ujalap-Ver1.8-web_2026-12-18.glb (4,90 MB, meshopt).
+- Legutolsó verzió: **Ver 1.8**. Weboldalhoz és a vendegkezeles ághoz nem nyúltam, élesre semmi nem ment.
