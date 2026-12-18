@@ -368,6 +368,8 @@ html.zi-rtl body { text-align: start; }`;
     try { const r = document.referrer && new URL(document.referrer); if (r && r.host === location.host && history.length > 1) { history.back(); setTimeout(() => { location.href = SITE_HOME; }, 600); return; } } catch (e) {}
     location.href = SITE_HOME;
   }
+  /* „Vissza a weboldalra” gomb: mindig a kezdőlapra (a bemutatóban a ../index.html) */
+  function toSite() { location.href = /balatoni-udules\.hu$|github\.io$|^localhost$|^127\./.test(location.hostname) ? SITE_HOME : "../index.html"; }
 
   /* ================= Stégjátékok: a napozóstégen választható játékok a víz fölött + félkarú rabló =================
      A játékok tét nélküliek (nem szerencsejáték): a nyerőautomata csak pontokat számol. */
@@ -4383,13 +4385,15 @@ html.zi-rtl body { text-align: start; }`;
         <div class="zgv-grid">${GM_LIST.map((q) => { const i = ZGV_INFO[q.id] || [q.d, ""]; return `<button type="button" class="zgv-card" data-gm="${q.id}" aria-label="${q.n} – játék indítása">
           <img class="zgv-pic" src="img/jatekok/${q.id}.webp" alt="" loading="lazy"><img class="zgv-frame" src="img/jatekok/keret.webp" alt="">
           <span class="zgv-txt"><h3>${q.n}</h3><p>${i[0]}</p><small>${i[1]}</small><span class="zgv-go">Játék</span></span></button>`; }).join("")}</div>
-        <div class="zgv-ft"><button type="button" class="zgv-btn zgv-home">‹ Vissza a weboldalra</button></div>
+        <div class="zgv-ft"><button type="button" class="zgv-btn zgv-site">‹ Vissza a weboldalra</button><button type="button" class="zgv-btn zgv-tour">Vissza a 3D bejárásba</button></div>
         <img class="zgv-logo" src="img/zephyr-logo-feher.png" alt="Zephyr Apartman">
       </div>`;
       document.body.appendChild(zgvEl); try { window.zSlotMount(zgvEl.querySelector(".zslot")); } catch (e) {}
       zgvEl.addEventListener("click", (e) => {
         const c = e.target.closest("[data-gm]"); if (c) { zgvClose(); gmOpen(c.dataset.gm); return; }
-        if (e.target.closest(".zgv-home")) { goHome(); return; }
+        if (e.target.closest(".zgv-home")) { goHome(); return; }   /* bal felső nyíl: oda, ahonnan jött */
+        if (e.target.closest(".zgv-site")) { toSite(); return; }
+        if (e.target.closest(".zgv-tour")) { location.href = "index.html"; return; }   /* a 3D séta ugyanebben a mappában */
       });
       zgvEl.addEventListener("keydown", (e) => { if (e.key === "Escape") goHome(); e.stopPropagation(); });
     }
