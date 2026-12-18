@@ -1950,3 +1950,9 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 - Szemkötő (jobb szem), aranyfog, napbarnított bőr, a faláb tokja a nadrágszárra illesztve. 14 mozdulat, minden képkocka: 0 hiba.
 - Mac: BALATONI_UDULES.hu/kaloz-mesterlap/ujalap/kaloz-ujalap-Ver1.8-web_2026-12-18.glb (4,90 MB, meshopt).
 - Legutolsó verzió: **Ver 1.8**. Weboldalhoz és a vendegkezeles ághoz nem nyúltam, élesre semmi nem ment.
+
+## 2026-12-18 18:35 – 3D KALÓZFIGURA: Ver 1.9.1
+- Új: belépő jelenet két részben (Belepo1 kellékek nélkül részegen, Belepo2 hordóval, leeső faláb, ráül a hordóra), szablya az övön + kihúzás, üveg az övön (ivásnál leveszi/visszateszi), felhajtható szemkötő, leeső kampó és faláb visszarakással.
+- Mérés: 20 mozdulat, minden képkocka, 0 hiba. Mac: kaloz-mesterlap/ujalap/kaloz-ujalap-Ver1.9.1-web_2026-12-18.glb (5,57 MB).
+- A weboldalba építéskor a mozdulatonkénti rejtés (Kez_L, Labszar_R, K_hordo, kellékek) és a Belepo1→Belepo2 láncolás kell. Élesre semmi nem ment, a weboldalhoz és a vendegkezeles ághoz nem nyúltam.
+- Legutolsó verzió: **Ver 1.9.1**
