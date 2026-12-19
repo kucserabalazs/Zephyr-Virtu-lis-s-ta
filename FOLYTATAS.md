@@ -2004,3 +2004,5 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 6. ELIN-feltöltés csak „mehet” után (FileZilla: fw.elin.hu, 2101-es kapu, web10918_balaton, /web; a jelszót Balázs írja be).
 
 **Szabályok, amik ide tartoznak:** a Pizza a kacsáknak etalon – nem nyúlunk hozzá; megjelenésen kérdés nélkül semmi nem változik; előbb bemutatás az előnézetben, csak utána élesítés.
+
+**2026-12-19 03:56 – ÉLESÍTVE:** Balázs „mehet” szavára a 3276324 állapot (új Vitorlás-regatta: stegjatekok/index.html, regatta.js, img/regatta/ – 66 fájl) feltöltve az ELIN-re (FileZilla: 66 sikeres átvitel, 0 hibás). Élő ellenőrzés: 0 JS-hiba, 0 hiányzó fájl, gépi futam végigment, a Vissza a játékválasztóba visz. Mac: BALATONI_UDULES.hu/ELIN_feltoltes_2026-12-19_regatta/.
