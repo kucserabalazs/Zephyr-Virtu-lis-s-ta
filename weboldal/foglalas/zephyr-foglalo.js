@@ -330,6 +330,7 @@
     el.querySelector(".zfb-back").addEventListener("click", () => { if (st && st.step === 2 && !direct) toLake(); else close(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && el && !el.hidden) close(); });
     el.addEventListener("click", onClick); el.addEventListener("submit", (e) => { e.preventDefault(); submit(); }); el.addEventListener("input", onInput); el.addEventListener("change", onInput);
+    cimBind();
   }
   function paint(html) { const nt = el.querySelector(".zfb-ntak"); el.querySelector(".zfb-body").innerHTML = html + (nt && nt.innerHTML ? `<div class="zfb-ntak-in">${nt.innerHTML}</div>` : ""); }
   /* 20. pont: a naptár csak a nyitvatartási hónapokat mutatja (season_from / season_to: „HH-NN”, az admin Beállításaiból) */
@@ -862,6 +863,123 @@
         ${st.ci ? `<button type="button" class="zfb-link" data-clear="1">dátumok törlése</button>` : ""}
       </aside></div>` + lakeHtml();
   }
+  /* ---- Magyar címjavaslat a számlázási címhez (Balázs, 2026-12-19) – ugyanaz, mint a vendég-adatlapon:
+     irányítószám → település és település → irányítószám magától; a 6 nagyvárosban (Budapest, Debrecen, Győr, Miskolc, Pécs,
+     Szeged) az utca első betűire lenyíló utcalista. CSAK JAVASOL: a kézzel beírt szöveg (pl. „Darázs dűlő 22/1.”) mindig marad,
+     átírható, és így is elfogadjuk; amit a vendég maga írt be, azt soha nem írjuk felül. Adat: api/index.php?r=irsz (Posta-lista). */
+  const CIM_MEZOK = ["bill_zip", "bill_city", "bill_addr", "bill_country"];
+  function cimS() { return cimS.s || (cimS.s = { T: null, Tw: null, U: {}, Uw: {}, BIG: { budapest: 1, debrecen: 1, gyor: 1, miskolc: 1, pecs: 1, szeged: 1 } }); }
+  function cimNz(s) { s = String(s || "").toLowerCase().trim(); try { s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {} return s; }
+  function cimGet(f) {
+    const u = apiUrl("/irsz?f=" + f); if (!u) return Promise.resolve(null);
+    return fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  }
+  function cimT() {   /* településlista: irányítószám → települések, település → irányítószámok */
+    const S = cimS(); if (S.T) return Promise.resolve(S.T);
+    if (!S.Tw) S.Tw = cimGet("t").then((a) => {
+      if (!Array.isArray(a)) { S.Tw = null; return null; }
+      const bz = {}, bc = {}, names = [];
+      for (const r of a) { const z = String(r[0]), c = r[1], k = cimNz(c); (bz[z] = bz[z] || []).push(c); if (!bc[k]) { bc[k] = []; names.push(c); } bc[k].push(z); }
+      return (S.T = { bz, bc, names });
+    });
+    return S.Tw;
+  }
+  function cimU(k) {   /* egy nagyváros utcái: név → irányítószámok */
+    const S = cimS(); if (S.U[k]) return Promise.resolve(S.U[k]);
+    if (!S.Uw[k]) S.Uw[k] = cimGet(k).then((a) => {
+      if (!Array.isArray(a)) { delete S.Uw[k]; return null; }
+      const m = {}, names = [];
+      for (const r of a) { const kk = cimNz(r[0]); if (!m[kk]) { m[kk] = { n: r[0], z: [] }; names.push(m[kk]); } if (m[kk].z.indexOf(String(r[1])) < 0) m[kk].z.push(String(r[1])); }
+      return (S.U[k] = { m, names });
+    });
+    return S.Uw[k];
+  }
+  function cimF(n) { return el && el.querySelector(`.zfb-form [name="${n}"]`); }
+  function cimHU() { const v = cimNz(cimF("bill_country") && cimF("bill_country").value); return !v || /^(magyar|hungar|ungarn|hongrie|ungheria|hungria|wegry|venger|macar)/.test(v) || v === "hu" || v === "h"; }
+  function cimBigKey() { const k = cimNz(cimF("bill_city") && cimF("bill_city").value).replace(/[^a-z]/g, ""); return cimS().BIG[k] ? k : ""; }
+  /* magától csak üres, vagy általunk kitöltött mezőbe írunk – a vendég saját szövegét nem bántjuk */
+  function cimPut(inp, v) {
+    if (!inp || (inp.value && inp.dataset.auto !== "1")) return;
+    inp.value = v; inp.dataset.auto = "1"; st.form[inp.name] = v;
+    const l = inp.closest("label"); if (l) { l.classList.remove("bad"); const er = l.querySelector(".zfb-ferr"); if (er) er.remove(); }
+  }
+  function cimList(inp, vals) { if (!inp) return; inp._o = vals.slice(0, 40); if (document.activeElement === inp) cimShow(inp); else cimHide(inp); }
+  function cimHide(inp) { const l = inp && inp.closest && inp.closest("label"), S = l && l.querySelector(".zfb-sug"); if (S) S.remove(); }
+  function cimShow(inp) {
+    const o = inp._o || [], l = inp.closest("label"); if (!l) return;
+    let S = l.querySelector(".zfb-sug"); if (!o.length) { cimHide(inp); return; }
+    if (!S) { S = document.createElement("div"); S.className = "zfb-sug"; S.setAttribute("role", "listbox"); S.addEventListener("mousedown", (e) => e.preventDefault()); l.appendChild(S); }
+    S.innerHTML = o.map((x) => { const v = typeof x === "string" ? x : x[0], lb = typeof x === "string" ? "" : x[1]; return `<button type="button" role="option" data-sv="${esc(v)}">${esc(v)}${lb ? `<small>${esc(lb)}</small>` : ""}</button>`; }).join("");
+  }
+  function cimPick(inp, v) {
+    inp.value = inp.name === "bill_addr" ? v + " " : v; delete inp.dataset.auto; st.form[inp.name] = inp.value;
+    const l = inp.closest("label"); if (l) l.classList.remove("bad");
+    cimHide(inp); inp._o = [];
+    cimIn(inp, true, false);
+    if (inp.name === "bill_addr") { try { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) {} }   /* jöhet a házszám */
+  }
+  function cimStreet(fill) {
+    const k = cimBigKey(), a = cimF("bill_addr"); if (!k || !a) { if (a) cimList(a, []); return; }
+    cimU(k).then((U) => {
+      if (!U) return;
+      const q = cimNz(a.value), out = [];
+      if (q.length >= 1) for (const s of U.names) {
+        if (out.length >= 40) break;
+        const sn = cimNz(s.n);
+        if (sn.indexOf(q) === 0 || (q.length >= 3 && sn.indexOf(" " + q) > 0)) out.push([s.n, s.z.length === 1 ? s.z[0] : s.z.slice(0, 3).join(", ") + (s.z.length > 3 ? "…" : "")]);
+      }
+      if (out.length === 1 && cimNz(out[0][0]) === q) out.length = 0;   /* már pontosan be van írva */
+      cimList(a, out);
+      if (fill) {   /* az utcához tartozó irányítószám, ha egyértelmű */
+        let best = null; for (const kk in U.m) if (q.indexOf(kk) === 0 && (!best || kk.length > best.length)) best = kk;
+        if (best) { const z = U.m[best].z; if (z.length === 1) cimPut(cimF("bill_zip"), z[0]); }
+      }
+    });
+  }
+  function cimIn(t, fin, byUser) {
+    if (byUser && !fin) delete t.dataset.auto;   /* amit a vendég maga írt, az az övé */
+    if (t.name === "bill_country") { if (!cimHU()) ["bill_zip", "bill_city", "bill_addr"].forEach((n) => { const f = cimF(n); if (f) { cimHide(f); f._o = []; } }); return; }
+    if (!cimHU()) return;
+    if (t.name === "bill_zip") {
+      const z = t.value.replace(/\D/g, "");
+      if (z.length !== 4) return;
+      cimT().then((T) => { if (!T) return; const cs = T.bz[z]; if (!cs) return; const ci = cimF("bill_city"); if (cs.length === 1) cimPut(ci, cs[0]); else cimList(ci, cs); cimStreet(false); });
+    } else if (t.name === "bill_city") {
+      cimT().then((T) => {
+        if (!T) return;
+        const q = cimNz(t.value);
+        if (q.length >= 2 && !fin) {
+          const raw = t.value.toLowerCase().trim(), hit = [];
+          for (const nm of T.names) if (cimNz(nm).indexOf(q) === 0) hit.push([nm.toLowerCase().indexOf(raw) === 0 ? (nm.toLowerCase() === raw ? 0 : 1) : 2, nm]);
+          hit.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1], "hu"));
+          const out = hit.slice(0, 40).map((h) => { const zz = T.bc[cimNz(h[1])]; return [h[1], zz.length === 1 ? zz[0] : zz.length + " irányítószám"]; });
+          if (out.length === 1 && cimNz(out[0][0]) === q) out.length = 0;
+          cimList(t, out);
+        } else if (q.length < 2) cimList(t, []);
+        const zs = T.bc[q], zi = cimF("bill_zip");
+        if (zs && zi) { if (zs.length === 1) cimPut(zi, zs[0]); else if (!zi.value || zi.dataset.auto === "1" || zs.indexOf(zi.value.replace(/\D/g, "")) < 0) cimList(zi, zs); }
+        if (cimBigKey()) cimU(cimBigKey());   /* a nagyváros utcái előre betöltődnek */
+      });
+    } else if (t.name === "bill_addr") cimStreet(fin);
+  }
+  function cimBind() {
+    if (!document.getElementById("zfb-sug-css")) {   /* a lenyíló lista kinézete a foglaló mezőihez igazítva; telefonon nagyobb betű */
+      const s = document.createElement("style"); s.id = "zfb-sug-css";
+      s.textContent = ".zfb-form .zfb-f{position:relative}" +
+        ".zfb-sug{position:absolute;left:0;right:0;top:100%;z-index:40;margin-top:4px;background:#fff;border:2px solid #cfd6de;border-radius:12px;box-shadow:0 12px 28px rgba(11,47,94,.18);max-height:264px;overflow:auto;-webkit-overflow-scrolling:touch}" +
+        ".zfb-sug button{all:unset;display:block;width:100%;box-sizing:border-box;padding:11px 12px;font:600 15px/1.3 Manrope,sans-serif;color:#14202a;cursor:pointer;border-bottom:1px solid #eef1f4}" +
+        ".zfb-sug button:last-child{border-bottom:0}.zfb-sug button:hover,.zfb-sug button:focus{background:#f2f6fb}" +
+        ".zfb-f .zfb-sug small{display:inline;font:600 13px/1.3 Manrope,sans-serif;color:#66727b;margin-left:8px}" +
+        "@media (max-width:700px){.zfb-sug button{font-size:17px;padding:13px 14px}.zfb-f .zfb-sug small{font-size:14px}}";
+      document.head.appendChild(s);
+    }
+    el.addEventListener("focusin", (e) => { const t = e.target; if (CIM_MEZOK.indexOf(t.name) < 0) return; if (cimHU()) cimT(); if (t._o && t._o.length) cimShow(t); });
+    el.addEventListener("focusout", (e) => { const t = e.target; if (CIM_MEZOK.indexOf(t.name) < 0) return; setTimeout(() => { if (document.activeElement !== t) cimHide(t); }, 250); });
+    el.addEventListener("keydown", (e) => {   /* Esc: csak a lista csukódik be, a foglalás nem */
+      if (e.key !== "Escape") return; const S = e.target.closest && e.target.closest("label") && e.target.closest("label").querySelector(".zfb-sug");
+      if (S) { S.remove(); e.target._o = []; e.stopPropagation(); }
+    });
+  }
   const FFIELDS = ["name", "phone", "email", "bill_name", "bill_zip", "bill_city", "bill_addr", "bill_country", "bill_cname", "bill_tax"];
   function inp(k, label, type, attrs, help) {
     const v = st.form[k] == null ? "" : st.form[k];
@@ -987,6 +1105,7 @@
     if (t.name === "bill_name") st.billOwn = !!t.value;
     if (t.name === "name" && !st.billOwn) { st.form.bill_name = t.value; const bn = el.querySelector('[name="bill_name"]'); if (bn) bn.value = t.value; }
     if (t.name === "bill_company") { render(); const cn = el.querySelector('[name="bill_cname"]'); if (cn) cn.focus(); }
+    if (CIM_MEZOK.indexOf(t.name) >= 0) cimIn(t, e.type === "change", e.isTrusted !== false);
   }
   /* a kiválasztás igazítása: ami elsüllyedt, kikerül; az előre megnyitott apartman magától kijelölődik, ha szabad */
   function fixSel() {
@@ -998,6 +1117,8 @@
     st.apt = st.apts[0] || null;
   }
   async function onClick(e) {
+    const sv = e.target.closest(".zfb-sug [data-sv]");
+    if (sv) { const inp = sv.closest("label").querySelector("input"); if (inp) cimPick(inp, sv.dataset.sv); return; }
     const cp = e.target.closest("[data-copy]");
     if (cp) {
       const v = cp.dataset.copy; let ok = false;
