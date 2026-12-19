@@ -579,14 +579,14 @@
 
   /* ---------- megjelenítés ---------- */
   const DRAFT = "zephyr-bk-draft";
-  function draftSave() { try { if (!st || !cfg || !st.ready || st.step === 4) return; const f = Object.assign({}, st.form); delete f.accept; delete f.website; localStorage.setItem(DRAFT, JSON.stringify({ t: Date.now(), ci: st.ci, co: st.co, apts: st.apts, adults: st.adults, children: st.children, step: st.step === 3 ? 3 : 1, billOwn: !!st.billOwn, form: f })); } catch (e) {} }
+  function draftSave() { try { if (!st || !cfg || !st.ready || st.step === 4) return; const f = Object.assign({}, st.form); delete f.accept; delete f.website; localStorage.setItem(DRAFT, JSON.stringify({ t: Date.now(), ci: st.ci, co: st.co, apts: st.apts, adults: st.adults, children: st.children, paxOk: !!st.paxOk, step: st.step === 3 ? 3 : 1, billOwn: !!st.billOwn, form: f })); } catch (e) {} }
   function draftClear() { try { localStorage.removeItem(DRAFT); } catch (e) {} }
   function draftLoad(formOnly) {
     try {
       const d = JSON.parse(localStorage.getItem(DRAFT) || "null"); if (!d || Date.now() - d.t > 7 * 864e5) return draftClear();
       if (d.form && typeof d.form === "object") { st.form = Object.assign({}, d.form, st.form); st.billOwn = !!d.billOwn; }
       if (formOnly) return;
-      st.adults = Math.max(1, +d.adults || st.adults); st.children = Math.max(0, +d.children || 0);
+      st.adults = Math.max(1, +d.adults || st.adults); st.children = Math.max(0, +d.children || 0); st.paxOk = !!d.paxOk;
       if (d.ci && d.co && d.ci >= addD(cfg.today, cfg.lead_days || 0) && rangeOk(d.ci, d.co)) {
         st.ci = d.ci; st.co = d.co; st.apts = (d.apts || []).filter(aptFree); sortApts(); st.apt = st.apts[0] || null;
         const m0 = pd(cfg.today), m1 = pd(d.ci); st.month = Math.max(0, (m1.getFullYear() - m0.getFullYear()) * 12 + m1.getMonth() - m0.getMonth());
