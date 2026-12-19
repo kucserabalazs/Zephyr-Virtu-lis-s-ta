@@ -962,7 +962,24 @@ html.zi-rtl body { text-align: start; }`;
       g.strokeStyle = "#7a5a2a"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(940, 832); g.lineTo(1160, 832); g.stroke();
       g.font = "italic 700 22px Georgia, 'Times New Roman', serif"; g.fillText("Zephyr Apartmanház", 1050, 860);
       g.font = "600 18px Georgia, 'Times New Roman', serif"; g.fillText("balatoni-udules.hu", 1050, 886);
-      c.toBlob((b) => { if (!b) return; const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "Madarbarat-lovagkereszt.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, "image/png");
+      c.toBlob((b) => { if (b) certView(b); }, "image/png");
+    }
+    /* 2026-12-19 (Balázs): az elkészült oklevelet a játék előbb nagyban megmutatja; letölteni csak akkor kell, ha a játékos szeretné */
+    function certView(blob) {
+      if (document.querySelector(".pz-okl")) return;
+      const url = URL.createObjectURL(blob), box = document.createElement("div"); box.className = "pz-okl";
+      box.style.cssText = "position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;box-sizing:border-box;background:rgba(4,20,40,.86);font-family:Manrope,Arial,sans-serif";
+      box.innerHTML = `<div style="color:#ffd978;font-weight:900;font-size:clamp(20px,5vw,28px);text-align:center;text-shadow:0 2px 6px rgba(0,0,0,.5)">Elkészült az okleveled!</div>
+        <img alt="Oklevél" style="display:block;max-width:min(96vw,1100px);max-height:calc(100vh - 190px);width:auto;height:auto;border:3px solid #d8a93b;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.6);background:#f3e7cc">
+        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+          <button type="button" class="pz-okl-le" style="font-family:inherit;font-size:20px;font-weight:900;padding:13px 26px;border-radius:999px;border:3px solid #fff3c4;background:linear-gradient(#ffe08a,#e3ae3c 50%,#b9811c);color:#0d2a52;cursor:pointer">Letöltés</button>
+          <button type="button" class="pz-okl-x" style="font-family:inherit;font-size:20px;font-weight:900;padding:13px 26px;border-radius:999px;border:3px solid #d8a93b;background:#123a73;color:#fff;cursor:pointer">Bezárás</button></div>`;
+      box.querySelector("img").src = url; document.body.appendChild(box);
+      ["pointerdown", "pointerup", "keydown", "keyup", "touchstart", "touchend", "wheel"].forEach((n) => box.addEventListener(n, (e) => e.stopPropagation()));
+      const close = () => { box.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); };
+      box.querySelector(".pz-okl-x").addEventListener("click", close);
+      box.addEventListener("click", (e) => { if (e.target === box) close(); });
+      box.querySelector(".pz-okl-le").addEventListener("click", () => { const a = document.createElement("a"); a.href = url; a.download = "Madarbarat-lovagkereszt.png"; document.body.appendChild(a); a.click(); a.remove(); });
     }
     function endLevel() {
       const L = LV(S.lv); S.pz.forEach((p) => { p.st = "gone"; }); S.gulls = [];
@@ -1416,7 +1433,7 @@ html.zi-rtl body { text-align: start; }`;
       if (m) { pzDraw(g, "ui_erem_" + m[1], W / 2, yy + 60, 90, false, 1, "c"); pzText(g, m[2] + "!", W / 2, yy + 126, 21, "#ffd978"); yy += 150; }
       else { const l3 = `Bronzéremhez ${PZ_MEDAL[2][0]} pont kell – próbáld újra!`; pzText(g, l3, W / 2, yy + 20, pzFit(g, l3, w - 40, 16, 800), "#fff", "center", 800); yy += 46; }
       if (top10) { pzText(g, `${S.rank + 1}. hely a rekordlistán!`, W / 2, yy + 8, 18, "#7be07b", "center", 900); yy += 32; }
-      if (gold) { bigBtn(g, W / 2, yy + bh / 2 + 4, bw, "Oklevél letöltése", "cert", true); yy += bh + 12; }
+      if (gold) { bigBtn(g, W / 2, yy + bh / 2 + 4, bw, "Oklevél megtekintése", "cert", true); yy += bh + 12; }
       bigBtn(g, W / 2, yy + bh / 2 + 4, bw, "Új játék", "again", true); yy += bh + 12;
       const d = 54, iy = yy + 34; iconBtn(g, W / 2 - 74, iy, d, null, "rec", "fx_serleg"); iconBtn(g, W / 2, iy, d, "ui_ik_vissza", "menu"); iconBtn(g, W / 2 + 74, iy, d, null, "album", "kartya_hat");
     }
