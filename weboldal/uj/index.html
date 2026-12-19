@@ -193,7 +193,7 @@ html.intro-on body { overflow: hidden; }
   background: url("img/hatter/kotel.webp") repeat-x 0 50% / auto 36px; filter: drop-shadow(0 7px 6px rgba(10,22,36,.38)) drop-shadow(0 1px 1px rgba(10,22,36,.35)); }
 /* ---- Stégjátékok szakasz (2026-12-18): ugyanazok a ChatGPT-vel tervezett kártyák, mint a séta játékválasztójában ---- */
 .sj { color: #fff; background: #0b2f5e; isolation: isolate; }
-.sj-bg { position: absolute; inset: 0; z-index: -1; background: url(../virtualis-seta/img/jatekok/hatter_fekvo.webp) center / cover no-repeat; }
+.sj-bg { position: absolute; inset: 0; z-index: -1; background: url(../stegjatekok/img/jatekok/hatter_fekvo.webp) center / cover no-repeat; }
 .sj-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,22,46,.82), rgba(6,22,46,.45) 30%, rgba(6,22,46,.55) 75%, rgba(6,22,46,.85)); }
 .sj .sec-head h2 { color: #fff; } .sj .sec-head h2 em { color: #ffd978; } .sj .eyebrow { color: #ffd978; } .sj .lead { color: #e3edf6; }
 .sj-grid { --g: clamp(14px, 2.2vw, 28px); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--g); } .sj-grid > * { flex: 0 0 calc((100% - 2 * var(--g)) / 3); }
@@ -208,9 +208,9 @@ html.intro-on body { overflow: hidden; }
 .sj-txt h3 { margin: 0; font: 900 7.2cqw/1 var(--display); letter-spacing: .03em; text-transform: uppercase; color: #ffd978; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
 .sj-txt p { margin: 0; font: 600 4.15cqw/1.34 var(--body); color: #eef5fb; }
 .sj-txt small { display: block; font: 800 3.7cqw/1.25 var(--body); color: #ffd978; }
-.sj-go { margin-top: auto; width: 58%; aspect-ratio: 600 / 123; flex: none; display: grid; place-items: center; background: url(../virtualis-seta/img/jatekok/gomb.webp) center / 100% 100% no-repeat; font: 900 4.8cqw/1 var(--display); letter-spacing: .08em; text-transform: uppercase; text-shadow: 0 2px 4px rgba(0,0,0,.6); }
+.sj-go { margin-top: auto; width: 58%; aspect-ratio: 600 / 123; flex: none; display: grid; place-items: center; background: url(../stegjatekok/img/jatekok/gomb.webp) center / 100% 100% no-repeat; font: 900 4.8cqw/1 var(--display); letter-spacing: .08em; text-transform: uppercase; text-shadow: 0 2px 4px rgba(0,0,0,.6); }
 .sj-ft { display: flex; justify-content: center; margin-top: 30px; }
-.sj-btn { width: min(400px, 92vw); aspect-ratio: 600 / 123; padding: 0; box-sizing: border-box; white-space: nowrap; display: grid; place-items: center; background: url(../virtualis-seta/img/jatekok/gomb.webp) center / 100% 100% no-repeat; color: #fff; text-decoration: none;
+.sj-btn { width: min(400px, 92vw); aspect-ratio: 600 / 123; padding: 0; box-sizing: border-box; white-space: nowrap; display: grid; place-items: center; background: url(../stegjatekok/img/jatekok/gomb.webp) center / 100% 100% no-repeat; color: #fff; text-decoration: none;
   font: 900 22px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 2px 4px rgba(0,0,0,.6); filter: drop-shadow(0 8px 14px rgba(0,0,0,.45)); transition: transform .2s; }
 .sj-btn:hover, .sj-btn:focus-visible { transform: translateY(-3px) scale(1.03); }
 /* ---- kis nyerőautomata-dísz (2026-12-18, ChatGPT-vel tervezett gép, kar és jelek): húzható kar, pörgő hengerek – nem játék ---- */
@@ -2723,7 +2723,7 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
       <a class="btn btn-gold" href="#apartmanok"><svg><use href="#i-anchor"/></svg>Apartmanjaink<i class="buoy-wet" aria-hidden="true"></i></a>
       <button type="button" class="btn btn-red" data-book=""><svg><use href="#i-cal"/></svg>Apartman foglalás<i class="buoy-wet" aria-hidden="true"></i></button>
       <a class="btn btn-navy" data-tour="" href="../virtualis-seta/?honnan=kezdolap"><svg><use href="#i-360"/></svg>Virtuális séta<i class="buoy-wet" aria-hidden="true"></i></a>
-      <a class="btn btn-teal" data-tour-games="" href="../virtualis-seta/stegjatekok.html"><svg><use href="#i-wheel"/></svg>Stégjátékok<i class="buoy-wet" aria-hidden="true"></i></a>
+      <a class="btn btn-teal" data-tour-games="" href="../stegjatekok/"><svg><use href="#i-wheel"/></svg>Stégjátékok<i class="buoy-wet" aria-hidden="true"></i></a>
     </div>
   </div>
   <a class="hero-cue" href="#apartmanok" aria-label="Görgess lejjebb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.2"/><path d="M12 7.2V20M7.5 10.5h9M5 14c.8 3.5 3.6 6 7 6s6.2-2.5 7-6"/></svg>Görgess</a>
@@ -3246,26 +3246,26 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
       <h2>Stégjátékok <em>kicsiknek és nagyoknak</em></h2>
       <p class="lead">Négy ingyenes játék a Zephyr stégjéről – telefonon és számítógépen is. Válassz egyet, vagy nyisd meg az összeset a játékválasztóban!</p>
     </div>
-    <div class="zslot sj-slot" tabindex="0" role="button" aria-label="Kis nyerőautomata – húzd meg a karját!" data-base="../virtualis-seta/img/jatekok/" data-ablak='[[7.09, 36.25, 26.42, 33.99], [36.74, 36.25, 26.32, 33.99], [66.4, 36.25, 26.42, 33.99]]'></div>
+    <div class="zslot sj-slot" tabindex="0" role="button" aria-label="Kis nyerőautomata – húzd meg a karját!" data-base="../stegjatekok/img/jatekok/" data-ablak='[[7.09, 36.25, 26.42, 33.99], [36.74, 36.25, 26.32, 33.99], [66.4, 36.25, 26.42, 33.99]]'></div>
     <div class="sj-grid">
-      <a class="sj-card" data-jatek="duck" href="../virtualis-seta/stegjatekok.html#jatek=duck" aria-label="Pizza a kacsáknak – játék indítása">
-        <img class="sj-pic" src="../virtualis-seta/img/jatekok/duck.webp" alt="" loading="lazy" width="512" height="512"><img class="sj-frame" src="../virtualis-seta/img/jatekok/keret.webp" alt="" loading="lazy">
+      <a class="sj-card" data-jatek="duck" href="../stegjatekok/#jatek=duck" aria-label="Pizza a kacsáknak – játék indítása">
+        <img class="sj-pic" src="../stegjatekok/img/jatekok/duck.webp" alt="" loading="lazy" width="512" height="512"><img class="sj-frame" src="../stegjatekok/img/jatekok/keret.webp" alt="" loading="lazy">
         <span class="sj-txt"><h3>Pizza a kacsáknak</h3><p>Dobj pizzát a Balaton vízimadarainak! 40 gyűjthető madárkártya, rekordlista és vicces oklevél.</p><small>Gyerekeknek, családoknak · 1 játékos · 5–10 perc</small><span class="sj-go">Játék</span></span>
       </a>
-      <a class="sj-card" data-jatek="race" href="../virtualis-seta/stegjatekok.html#jatek=race" aria-label="Vitorlás-regatta – játék indítása">
-        <img class="sj-pic" src="../virtualis-seta/img/jatekok/race.webp" alt="" loading="lazy" width="512" height="512"><img class="sj-frame" src="../virtualis-seta/img/jatekok/keret.webp" alt="" loading="lazy">
+      <a class="sj-card" data-jatek="race" href="../stegjatekok/#jatek=race" aria-label="Vitorlás-regatta – játék indítása">
+        <img class="sj-pic" src="../stegjatekok/img/jatekok/race.webp" alt="" loading="lazy" width="512" height="512"><img class="sj-frame" src="../stegjatekok/img/jatekok/keret.webp" alt="" loading="lazy">
         <span class="sj-txt"><h3>Vitorlás-regatta</h3><p>Vitorlásverseny a stég előtt: rajt, fordulóbóják, szél és befutó – két ellenfél ellen.</p><small>Vitorlázóknak, versenyzőknek · 1 játékos · 5–10 perc</small><span class="sj-go">Játék</span></span>
       </a>
-      <a class="sj-card" data-jatek="mahj" href="../virtualis-seta/stegjatekok.html#jatek=mahj" aria-label="Balatoni Vitorlás Mahjong – játék indítása">
-        <img class="sj-pic" src="../virtualis-seta/img/jatekok/mahj.webp" alt="" loading="lazy" width="512" height="512"><img class="sj-frame" src="../virtualis-seta/img/jatekok/keret.webp" alt="" loading="lazy">
+      <a class="sj-card" data-jatek="mahj" href="../stegjatekok/#jatek=mahj" aria-label="Balatoni Vitorlás Mahjong – játék indítása">
+        <img class="sj-pic" src="../stegjatekok/img/jatekok/mahj.webp" alt="" loading="lazy" width="512" height="512"><img class="sj-frame" src="../stegjatekok/img/jatekok/keret.webp" alt="" loading="lazy">
         <span class="sj-txt"><h3>Balatoni Vitorlás Mahjong</h3><p>Párosítsd az egyforma vitorlás lapokat! A nem illő lap a felső tárolóba kerül – ha megtelik, vége.</p><small>Nyugodt fejtörő · 1 játékos · 5–15 perc</small><span class="sj-go">Játék</span></span>
       </a>
-      <a class="sj-card" data-jatek="chess" href="../virtualis-seta/stegjatekok.html#jatek=chess" aria-label="Vitorlás sakk – játék indítása">
-        <img class="sj-pic" src="../virtualis-seta/img/jatekok/chess.webp" alt="" loading="lazy" width="512" height="512"><img class="sj-frame" src="../virtualis-seta/img/jatekok/keret.webp" alt="" loading="lazy">
+      <a class="sj-card" data-jatek="chess" href="../stegjatekok/#jatek=chess" aria-label="Vitorlás sakk – játék indítása">
+        <img class="sj-pic" src="../stegjatekok/img/jatekok/chess.webp" alt="" loading="lazy" width="512" height="512"><img class="sj-frame" src="../stegjatekok/img/jatekok/keret.webp" alt="" loading="lazy">
         <span class="sj-txt"><h3>Vitorlás sakk</h3><p>Tengerészeti sakk ezüst és arany figurákkal: világítótorony, csikóhal, kormánykerék. A gép ellen vagy ketten.</p><small>Sakkozóknak · 1–2 játékos · 15–40 perc</small><span class="sj-go">Játék</span></span>
       </a>
     </div>
-    <div class="sj-ft"><a class="sj-btn" data-tour-games="" href="../virtualis-seta/stegjatekok.html">Összes játék</a></div>
+    <div class="sj-ft"><a class="sj-btn" data-tour-games="" href="../stegjatekok/">Összes játék</a></div>
   </div>
 </section>
 
@@ -3443,7 +3443,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   $("year").textContent = new Date().getFullYear();
   document.querySelectorAll("[data-tour]").forEach((a) => (a.href = tourUrl("")));
   /* 2026-12-18: a stégjátékok külön oldalon vannak (nem a sétában): a gomb a választót, a kártyák az adott játékot nyitják */
-  const GAMES = "../virtualis-seta/stegjatekok.html";
+  const GAMES = "../stegjatekok/";
   document.querySelectorAll("[data-tour-games]").forEach((a) => (a.href = GAMES));
   document.querySelectorAll("[data-jatek]").forEach((a) => (a.href = GAMES + "#jatek=" + a.dataset.jatek));
 
@@ -8628,7 +8628,7 @@ ZephyrKapitany.gyakori({"cs":["a","i","je","jsou","jsem","jsme","jste","být","b
   const $ = (i) => document.getElementById(i), sec = $("kapitany"); if (!sec) return;
   const CATS = [["fogl", "Foglalás"], ["fiz", "Fizetés"], ["erk", "Érkezés"], ["apt", "Apartmanok"], ["baba", "Gyerekekkel"], ["part", "Strand, kert"], ["korny", "Környék"], ["jatek", "Séta, játékok"]];
   /* gombok a válasz alatt */
-  const B = ["Foglalás megnyitása", "book"], TEL = ["+36 20 536 3120", "tel:+36205363120"], INV = ["Mi van az apartmanban?", "../virtualis-seta/?honnan=kezdolap#leltar"], SETA = ["Virtuális séta", "../virtualis-seta/?honnan=kezdolap"], JAT = ["Játékok", "../virtualis-seta/stegjatekok.html"], PROG = ["Programajánló", "#rendezvenyek"], LAT = ["Látnivalók", "#latnivalok"], BIZT = ["Biztonság", "#biztonsag"], APT = ["Apartmanok", "#apartmanok"];
+  const B = ["Foglalás megnyitása", "book"], TEL = ["+36 20 536 3120", "tel:+36205363120"], INV = ["Mi van az apartmanban?", "../virtualis-seta/?honnan=kezdolap#leltar"], SETA = ["Virtuális séta", "../virtualis-seta/?honnan=kezdolap"], JAT = ["Játékok", "../stegjatekok/"], PROG = ["Programajánló", "#rendezvenyek"], LAT = ["Látnivalók", "#latnivalok"], BIZT = ["Biztonság", "#biztonsag"], APT = ["Apartmanok", "#apartmanok"];
   const TERK = (nev, mit) => [nev, "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(mit)], U1830 = ["1830 – orvosi ügyelet", "tel:1830"];
   /* [téma, kérdés, válasz, azonosító (a szótár erre mutat, lásd agy.js), gombok] */
   const QA = [

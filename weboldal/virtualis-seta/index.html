@@ -11883,9 +11883,9 @@ void main(){ vec2 p = gl_PointCoord * 2. - 1.; float d = dot(p, p); gl_FragColor
       const tryOpen = (n) => { try { openBinder(GROUPS.some((q) => q.id === m[1]) ? m[1] : "korvett", bk ? bkFn : undefined, bk ? "‹ Vissza a foglaláshoz" : ""); } catch (e) { if (n < 40) setTimeout(() => tryOpen(n + 1), 400); } }; setTimeout(() => tryOpen(0), 2500); } }
   /* 2026-12-16: a fejléc „Stégjátékok” gombja ezt hívja (a fejléc kódja külön blokkban van, ezért kell a közös belépő) */
   /* 2026-12-18 (Balázs): a játékok kikerültek a 3D sétából, saját oldaluk van: stegjatekok.html – a séta gombja oda visz */
-  window.zStegJatek = () => { location.href = "stegjatekok.html"; };
+  window.zStegJatek = () => { location.href = "../stegjatekok/"; };
   /* régi hivatkozások (#jatekok, #jatek=…): átirányítás a játékoldalra */
-  { const m = /#jatek(ok\b|=\w+)/.exec(location.hash); if (m) location.replace("stegjatekok.html" + (m[1].charAt(0) === "=" ? "#jatek" + m[1] : "")); }
+  { const m = /#jatek(ok\b|=\w+)/.exec(location.hash); if (m) location.replace("../stegjatekok/" + (m[1].charAt(0) === "=" ? "#jatek" + m[1] : "")); }
   /* ---- „ÚJ VÁLTOZAT” GOMB (2026-11-11, tulajdonos a szemüvegből: „nagyon nehezen tudom az új oldalt megnyitni” – a Quest böngészője a régit mutatja) ----
      Az oldal betöltés után (és 3 percenként, valamint visszatéréskor) megnézi a verzio.json-t; ha a szerveren újabb változat van, nagy arany gomb jelenik meg:
      egy koppintás, és a legfrissebb oldal töltődik be – címet gépelni nem kell. */

@@ -11,7 +11,9 @@ Az előnézet legfeljebb 512 fájlt tarthat (2026-12-18 óta 512: a virtualis-se
   - a ../foglalas/zephyr-foglalo.js beágyazódik a lapba;
   - a ../virtualis-seta/ hivatkozások virtualis-seta/-ra változnak (az előnézetben a séta
     a kezdőoldal mellett van, nem eggyel feljebb).
-Közzétenni: index.html, virtualis-seta/index.html és virtualis-seta/stegjatekok.html (publish_files, a többi fájl marad).
+Közzétenni: index.html, virtualis-seta/index.html és stegjatekok/index.html (publish_files, a többi fájl marad).
+2026-12-19: a stégjátékok saját mappába költöztek (weboldal/stegjatekok/); az előnézetben a régi virtualis-seta/stegjatekok.html helyére
+lép a stegjatekok/index.html (remove + új fájl, így a fájlszám nem nő).
 """
 import base64, json, mimetypes, os, re, sys
 
@@ -39,15 +41,21 @@ def seta(kimenet):
 def jatekok(kimenet):
     """2026-12-18: a stégjátékok külön oldala az előnézethez (virtualis-seta/stegjatekok.html) – a játékok már nem a sétában vannak.
     Az előnézet 512 fájlos korlátja miatt ez az egyetlen új fájl; a képei és hangjai beágyazva."""
-    s = open(os.path.join(ROOT, "weboldal", "virtualis-seta", "stegjatekok.html"), encoding="utf-8").read()
+    G = os.path.join(ROOT, "weboldal", "stegjatekok")
+    s = open(os.path.join(G, "index.html"), encoding="utf-8").read()
+    # 2026-12-19: a regatta háttere, a mahjong képei és a kis logó az előnézetben a 3D bejárás mappájában vannak meg (új fájl nem fér be)
+    for k in ("steg.jpg", "mahjong-balaton.webp", "mahjong-kezdokep.webp", "mahjong-kezdokep-mobil.webp", "zephyr-logo-s.png"):
+        n0 = s.count('"img/' + k); s = s.replace('"img/' + k, '"../virtualis-seta/img/' + k)
+    s, n = re.subn(r"`img/\$\{", "`../virtualis-seta/img/${", s); assert n == 1, "regatta háttér"
+    s = s.replace("<head>", "<head>\n<script>window.ZEPHYR_I18N_BASE = '../nyelv/';</script>", 1)
     # a stégjáték-választó képei (img/jatekok/) nem férnek be külön fájlként az előnézetbe: beágyazva
-    J = os.path.join(ROOT, "weboldal", "virtualis-seta", "img", "jatekok")
+    J = os.path.join(G, "img", "jatekok")
     kt = {f[:-5]: "data:image/webp;base64," + base64.b64encode(open(os.path.join(J, f), "rb").read()).decode() for f in sorted(os.listdir(J)) if f.endswith(".webp")}
     s = re.sub(r'img/jatekok/([a-z0-9_]+)\.webp', lambda m: kt.get(m.group(1), m.group(0)), s)
     s, n = re.subn(r'src="img/jatekok/\$\{q\.id\}\.webp"', 'src="${(window.ZS_IMG || {})[q.id] || ""}"', s); assert n == 1, "játékkártya képe"
     s = s.replace("<head>", "<head>\n<script>window.ZS_IMG = " + json.dumps(kt) + ";</script>", 1)
     # 2026-12-18: a Pizza a kacsáknak képei és hangjai (img/pizza, snd/pz) sem férnek be külön fájlként: beágyazva (window.ZPV), a játék a pzSrc()-n át veszi őket
-    V = os.path.join(ROOT, "weboldal", "virtualis-seta"); zpv = {}
+    V = G; zpv = {}
     for d, mime in (("img/pizza", None), ("snd/pz", "audio/mpeg")):
         for f in sorted(os.listdir(os.path.join(V, d))):
             p = os.path.join(V, d, f); m = mime or mimetypes.guess_type(p)[0] or "application/octet-stream"
@@ -70,9 +78,10 @@ def main(lista, kimenet):
     s = s.replace("../virtualis-seta/", "virtualis-seta/")
 
     # 2b. 2026-12-18: a Stégjátékok szakasz képei (virtualis-seta/img/jatekok) beágyazva; a nyerőautomata-dísz a window.ZS_IMG-ből veszi a jeleit
-    J = os.path.join(ROOT, "weboldal", "virtualis-seta", "img", "jatekok")
+    s = s.replace("../stegjatekok/", "stegjatekok/")   # 2026-12-19: a játékok saját mappája
+    J = os.path.join(ROOT, "weboldal", "stegjatekok", "img", "jatekok")
     kt = {f[:-5]: "data:image/webp;base64," + base64.b64encode(open(os.path.join(J, f), "rb").read()).decode() for f in sorted(os.listdir(J)) if f.endswith(".webp")}
-    s = re.sub(r'virtualis-seta/img/jatekok/([a-z0-9_]+)\.webp', lambda m: kt.get(m.group(1), m.group(0)), s)
+    s = re.sub(r'stegjatekok/img/jatekok/([a-z0-9_]+)\.webp', lambda m: kt.get(m.group(1), m.group(0)), s)
     s = s.replace("<head>", "<head>\n<script>window.ZS_IMG = " + json.dumps({k: v for k, v in kt.items() if k.startswith("nyero_")}) + ";</script>", 1)
 
     # 3. hiányzó képek beágyazása
@@ -98,4 +107,4 @@ def main(lista, kimenet):
 
 if __name__ == "__main__":
     D = os.path.join(os.path.dirname(os.path.abspath(sys.argv[2])), "virtualis-seta")
-    main(sys.argv[1], sys.argv[2]); seta(os.path.join(D, "index.html")); jatekok(os.path.join(D, "stegjatekok.html"))
+    main(sys.argv[1], sys.argv[2]); seta(os.path.join(D, "index.html")); G = os.path.join(os.path.dirname(os.path.abspath(sys.argv[2])), "stegjatekok"); os.makedirs(G, exist_ok=True); jatekok(os.path.join(G, "index.html"))
