@@ -167,7 +167,7 @@
   /* ---------- állapot ---------- */
   let el = null, cfg = null, st = null;
   /* menet: 1. időpont és létszám (a vendég szabadsága fix) → 2. az abban az időszakban szabad apartmanok → 3. adatok → 4. kész */
-  function reset(apt) { st = { step: 1, pre: apt || null, apt: null, apts: [], maps: {}, days: null, map: {}, ci: null, co: null, adults: 2, children: 0, month: 0, form: {}, result: null, loading: false, err: "", view: "list" }; }   /* 2026-12-10 (23. pont): egy összevont nézet – fotós kártya, a sarkában a kis hajóval */
+  function reset(apt) { st = { step: 1, pre: apt || null, apt: null, apts: [], maps: {}, days: null, map: {}, ci: null, co: null, adults: 2, children: 0, paxOk: false, month: 0, form: {}, result: null, loading: false, err: "", view: "list" }; }   /* 2026-12-10 (23. pont): egy összevont nézet – fotós kártya, a sarkában a kis hajóval */
 
   /* visszalépés: bármelyik lépésből vissza oda, ahonnan a foglalást megnyitották (séta, játék, beállítások, kezdőoldal) */
   let backTo = null, histPushed = false, ignorePop = false;
@@ -552,7 +552,21 @@
     if (!rangeOk(st.ci, st.co)) return st.pre ? "Ebben az időszakban ez az apartman már foglalt – válasszon másik időpontot, vagy nézze meg a többi apartmant." : "Ebben az időszakban sajnos nincs szabad apartman.";
     const fa = freeApts(), cap = fa.reduce((c, a) => c + a.cap, 0);
     if (st.adults + st.children > cap) return `Ebben az időszakban legfeljebb ${cap} főnek van szabad helyünk.`;
+    if (!st.paxOk) return "Kérjük, állítsa be, hányan érkeznek, és nyomja meg a „Létszám jóváhagyása” gombot.";
     return "";
+  }
+  /* Balázs, 2026-12-19: a létszámot is jóvá kell hagyni (nem elég a beállított 2 fő) – továbblépni csak a dátum ÉS a létszám
+     jóváhagyása után lehet; ami elmaradt, azt pirosan bekarikázzuk, rövid magyarázattal */
+  function paxBox(adMax, chMax) {
+    const need = st.ci && st.co && !st.paxOk;
+    return `<div class="zfb-pax${need ? " zfb-need" : ""}">${need ? `<p class="zfb-needmsg" role="alert">Hányan érkeznek? Állítsa be, majd hagyja jóvá!</p>` : ""}
+        ${stepper("adults", st.adults, 1, adMax, "Felnőtt", "18 év felett")}
+        ${stepper("children", st.children, 0, chMax, "Gyermek", "18 év alatt")}
+        <button type="button" class="zfb-paxok${st.paxOk ? " on" : ""}" data-paxok="1">${st.paxOk ? `✓ Létszám jóváhagyva: ${st.adults} felnőtt${st.children ? ", " + st.children + " gyermek" : ""}` : "Létszám jóváhagyása"}</button></div>`;
+  }
+  function datesBox() {
+    const need = st.paxOk && !(st.ci && st.co);
+    return `<div class="zfb-dwrap${need ? " zfb-need" : ""}">${need ? `<p class="zfb-needmsg" role="alert">${st.ci ? "Válassza ki a távozás napját a naptárban!" : "Válassza ki az érkezés és a távozás napját a naptárban!"}</p>` : ""}<div class="zfb-dates"><div><small>Érkezés</small><b>${st.ci ? huDate(st.ci) : "–"}</b><em>${esc(cfg.checkin)}-tól</em></div><div><small>Távozás</small><b>${st.co ? huDate(st.co) : "–"}</b><em>${esc(cfg.checkout)}-ig</em></div></div></div>`;
   }
   /* az apartmanválasztás hibája (2. lépés) */
   function aptError() {
@@ -827,9 +841,8 @@
         <div class="zfb-legend"><span><i class="lf"></i>szabad (ár / éj, ezer Ft)</span><span><i class="lb"></i>foglalt</span><span><i class="ls"></i>kiválasztva</span><span><i class="lo"></i>távozási nap – ${esc(cfg.checkin || "15:00")}-tól szabad</span></div>
       </div>
       <aside class="zfb-side">
-        <div class="zfb-dates"><div><small>Érkezés</small><b>${st.ci ? huDate(st.ci) : "–"}</b><em>${esc(cfg.checkin)}-tól</em></div><div><small>Távozás</small><b>${st.co ? huDate(st.co) : "–"}</b><em>${esc(cfg.checkout)}-ig</em></div></div>
-        ${stepper("adults", st.adults, 1, a.cap - st.children, "Felnőtt", "18 év felett")}
-        ${stepper("children", st.children, 0, a.cap - st.adults, "Gyermek", "18 év alatt")}
+        ${datesBox()}
+        ${paxBox(a.cap - st.children, a.cap - st.adults)}
         ${err ? `<p class="zfb-tip">${esc(err)}</p>${near ? `<button type="button" class="zfb-near" data-near="${near.ci}|${near.co}">Legközelebbi szabad időszak: <b>${huDate(near.ci)} – ${huDate(near.co)}</b> ›</button>` : ""}` : breakdown(q)}
         <button type="button" class="zfb-btn" data-next="3" ${err ? "disabled" : ""}>Tovább az adatokhoz ›</button>
         ${st.ci ? `<button type="button" class="zfb-link" data-clear="1">dátumok törlése</button>` : ""}
@@ -855,9 +868,8 @@
         <div class="zfb-legend"><span><i class="lf"></i>${pa ? "szabad (ár / éj, ezer Ft)" : "van szabad apartman (legkedvezőbb ár / éj, ezer Ft)"}</span><span><i class="lb"></i>${pa ? "foglalt" : "minden apartman foglalt"}</span><span><i class="ls"></i>kiválasztva</span><span><i class="lo"></i>távozási nap – ${esc(cfg.checkin || "15:00")}-tól szabad</span></div>
       </div>
       <aside class="zfb-side">
-        <div class="zfb-dates"><div><small>Érkezés</small><b>${st.ci ? huDate(st.ci) : "–"}</b><em>${esc(cfg.checkin)}-tól</em></div><div><small>Távozás</small><b>${st.co ? huDate(st.co) : "–"}</b><em>${esc(cfg.checkout)}-ig</em></div></div>
-        ${stepper("adults", st.adults, 1, cap - st.children, "Felnőtt", "18 év felett")}
-        ${stepper("children", st.children, 0, cap - st.adults, "Gyermek", "18 év alatt")}
+        ${datesBox()}
+        ${paxBox(cap - st.children, cap - st.adults)}
         ${err ? `<p class="zfb-tip">${esc(err)}</p>${near ? `<button type="button" class="zfb-near" data-near="${near.ci}|${near.co}">Legközelebbi szabad időszak: <b>${huDate(near.ci)} – ${huDate(near.co)}</b> ›</button>` : ""}` : `<p class="zfb-ok">✓ ${fa.length} apartman szabad erre az időszakra</p>`}
         ${wantHtml()}
         ${st.ci ? `<button type="button" class="zfb-link" data-clear="1">dátumok törlése</button>` : ""}
@@ -970,7 +982,16 @@
         ".zfb-sug button{all:unset;display:block;width:100%;box-sizing:border-box;padding:11px 12px;font:600 15px/1.3 Manrope,sans-serif;color:#14202a;cursor:pointer;border-bottom:1px solid #eef1f4}" +
         ".zfb-sug button:last-child{border-bottom:0}.zfb-sug button:hover,.zfb-sug button:focus{background:#f2f6fb}" +
         ".zfb-f .zfb-sug small{display:inline;font:600 13px/1.3 Manrope,sans-serif;color:#66727b;margin-left:8px}" +
-        "@media (max-width:700px){.zfb-sug button{font-size:17px;padding:13px 14px}.zfb-f .zfb-sug small{font-size:14px}}";
+        "@media (max-width:700px){.zfb-sug button{font-size:17px;padding:13px 14px}.zfb-f .zfb-sug small{font-size:14px}}" +
+        /* létszám-jóváhagyás és a piros bekarikázás */
+        ".zfb-pax,.zfb-dwrap{border-radius:16px;transition:box-shadow .25s,background .25s}" +
+        ".zfb-pax{display:flex;flex-direction:column;gap:10px}" +
+        ".zfb-need{box-shadow:0 0 0 3px #c62828,0 0 0 8px rgba(198,40,40,.14);background:#fff5f5;padding:10px;animation:zfbNeed 1.6s ease-in-out 2}" +
+        "@keyframes zfbNeed{50%{box-shadow:0 0 0 4px #c62828,0 0 0 12px rgba(198,40,40,.22)}}" +
+        ".zfb-needmsg{margin:0;font:800 14px/1.35 Manrope,sans-serif;color:#c62828}" +
+        ".zfb-paxok{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;padding:11px 12px;border-radius:12px;border:2px solid #0b2f5e;color:#0b2f5e;background:#fff;font:800 14.5px/1.3 Manrope,sans-serif;cursor:pointer}" +
+        ".zfb-paxok:hover{background:#f2f6fb}.zfb-paxok.on{border-color:#2e7d4f;color:#2e7d4f;background:#eef8f1}" +
+        "@media (max-width:700px){.zfb-needmsg{font-size:16px}.zfb-paxok{font-size:16.5px;padding:13px 14px}}";
       document.head.appendChild(s);
     }
     el.addEventListener("focusin", (e) => { const t = e.target; if (CIM_MEZOK.indexOf(t.name) < 0) return; if (cimHU()) cimT(); if (t._o && t._o.length) cimShow(t); });
@@ -1164,6 +1185,12 @@
     if (b.dataset.m) { const os = openOffs(), nx = +b.dataset.m > 0 ? os.find((o) => o > st.month) : os.filter((o) => o < st.month).pop(); if (nx != null) st.month = nx; return render(); }
     if (b.dataset.clear) { st.ci = st.co = null; st.apts = []; st.want = null; st.common = false; buildMap(); return render(); }
     if (b.dataset.common) { st.common = b.dataset.common === "1"; if (st.common) { st.ci = st.co = null; if (st.want && !st.apts.includes(st.want)) { st.apts.push(st.want); sortApts(); } st.want = null; } buildMap(); if (st.common) firstFreeMonth(); render(); el.querySelector(".zfb-body").scrollTop = 0; return; }
+    if (b.dataset.paxok) {
+      st.paxOk = true; fixSel(); render();
+      if (st.step === 1 && st.ci && st.co && !selError()) { const tg = el.querySelector(".zbl, .zfl-lake"); if (tg) setTimeout(() => tg.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }), 280); }
+      else if (!(st.ci && st.co)) { const dw = el.querySelector(".zfb-dwrap"); if (dw) dw.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+      return;
+    }
     if (b.dataset.st) { const k = b.dataset.st, pa = st.pre && cfg.apartments.find((a) => a.id === st.pre), cap = st.step === 3 ? capTotal() : pa ? pa.cap : cfg.apartments.reduce((c, a) => c + a.cap, 0); st[k] = Math.max(k === "adults" ? 1 : 0, Math.min(cap - (k === "adults" ? st.children : st.adults), st[k] + +b.dataset.v)); fixSel(); return render(); }
     if (b.dataset.day) {
       const d = b.dataset.day;
@@ -1172,6 +1199,7 @@
       else if (st.map[d] && st.map[d].free) { st.ci = d; st.co = null; }
       st.want = null; fixSel(); render();
       if (st.step === 1 && st.ci && st.co && !selError()) { const tg = el.querySelector(".zbl, .zfl-lake"); if (tg) setTimeout(() => tg.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }), 280); }
+      else if (st.ci && st.co && !st.paxOk) { const px = el.querySelector(".zfb-pax"); if (px) setTimeout(() => px.scrollIntoView({ block: "nearest", behavior: "smooth" }), 120); }
       return;
     }
     if (b.dataset.next) {
