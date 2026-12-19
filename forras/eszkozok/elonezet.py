@@ -56,12 +56,15 @@ def jatekok(kimenet):
     s = s.replace("<head>", "<head>\n<script>window.ZS_IMG = " + json.dumps(kt) + ";</script>", 1)
     # 2026-12-18: a Pizza a kacsáknak képei és hangjai (img/pizza, snd/pz) sem férnek be külön fájlként: beágyazva (window.ZPV), a játék a pzSrc()-n át veszi őket
     V = G; zpv = {}
-    for d, mime in (("img/pizza", None), ("snd/pz", "audio/mpeg")):
+    for d, mime in (("img/pizza", None), ("snd/pz", "audio/mpeg"), ("img/regatta", "image/webp")):   # 2026-12-19: az új regatta képei is beágyazva
         for f in sorted(os.listdir(os.path.join(V, d))):
             p = os.path.join(V, d, f); m = mime or mimetypes.guess_type(p)[0] or "application/octet-stream"
             zpv[d + "/" + f] = "data:%s;base64,%s" % (m, base64.b64encode(open(p, "rb").read()).decode())
     lg = os.path.join(V, "img", "zephyr-logo-feher.png"); s = s.replace("img/zephyr-logo-feher.png", "data:image/png;base64," + base64.b64encode(open(lg, "rb").read()).decode())
     s = s.replace("<head>", "<head>\n<script>window.ZPV = " + json.dumps(zpv) + ";</script>", 1)
+    # 2026-12-19: az új regatta külön fájlja (regatta.js) az előnézetben beágyazva (új fájl nem fér be)
+    rj = open(os.path.join(G, "regatta.js"), encoding="utf-8").read()
+    s, n = re.subn(r'<script src="regatta\.js[^"]*"></script>', lambda m: "<script>\n" + rj.replace("</script", "<\\/script") + "\n</script>", s); assert n == 1, "regatta.js"
     open(kimenet, "w", encoding="utf-8").write(s); print("stégjátékok:", len(s))
 
 def main(lista, kimenet):
