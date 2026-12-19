@@ -1971,3 +1971,36 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 - Szóhasználat: „séta” helyett „3D bejárás”.
 - Előnézet (claude.ai/artifact/WehAkHNWGr8toMUp1vQyPJ): 512/512 fájl, új fájl nem fér bele; építés: forras/eszkozok/elonezet.py (index.html + virtualis-seta/index.html + virtualis-seta/stegjatekok.html), majd elonezet_kaloz.py.
 - Élesre (ELIN) semmi nem került ki; a kapitány még fejlesztés alatt, élesre csak nélküle.
+
+
+## ÁLLÁS 2026-12-19 03:52 – Stégjátékok saját mappában, új Vitorlás-regatta
+
+**Ág:** `vendegkezeles`, állapot: `3276324`. Előnézet: https://claude.ai/artifact/WehAkHNWGr8toMUp1vQyPJ (verzió 1797648493-32eb).
+
+**Élesen (ELIN) ami kint van:** a 8d0af93 állapot (kapitánnyal; a stégjátékok saját mappában: `/stegjatekok/`; a játékból a Vissza a játékválasztóba visz). Az új regatta NINCS élesen – csak Balázs „mehet” szavára tölthető fel.
+
+**2026-12-19-i munka:**
+- 8f3b3d9: a játékból a Vissza mindig a jóváhagyott játékválasztóba visz.
+- 8d0af93: a stégjátékok saját mappája: `weboldal/stegjatekok/` (index.html, img/, snd/); a régi `virtualis-seta/stegjatekok.html` átirányít.
+- 3276324: a Vitorlás-regatta teljes újraírása külön fájlban: `weboldal/stegjatekok/regatta.js` (74 KB), képek: `weboldal/stegjatekok/img/regatta/` (64 db webp, 4,6 MB). Az index.html-ben csak egy burkoló maradt: `function gameRace() { return window.ZRegatta({...}) }`. Az előnézet-építő (`forras/eszkozok/elonezet.py`) a regatta.js-t és a képeket beágyazza.
+
+**A regatta felépítése (regatta.js):**
+- Módok: `title` (belépő kép) → `sel` (pályaválasztó) → `brief` (pályabemutató) → `count` (20 mp visszaszámlálás) → `race` → `done` (eredmény).
+- 20 pálya (`COURSES`), 10 nappali + 10 esti/éjszakai; pályatípusok: A fel-le, B terelőbójás, C kétkörös, D háromszög, E hosszú.
+- Háttér: a helyszín ChatGPT-képének felső sávja (`hNNf` fekvő, `hNNa` álló), alatta saját rajzolt víz (a kép vízszíneiből, `BG` adat a fájl elején).
+- Bójakerülés: a bója „külső” félegyenesének átlépése a kerülés irányában (számláló); a gépi hajó a bója körül körpályán megy.
+- Gépi kitérés: `mkSim` 6 mp-re előre „lejátssza” a lehetséges irányokat; `keepClear` = útjog; `clearFor` = fordulás előtt körülnéz.
+- Próbához: `window.__zreg._dbg` (build(i), S.auto = 1: a saját hajót is gép vezeti).
+- Gépi próba (40 futam): elakadt hajó 0, korai rajt 0, hajó–hajó összeérés futamonként 2,45, bójaérintés 8.
+
+**A képek forrása a Mac-en:** `BALATONI_UDULES.hu/REGATTA_KEPEK_2026-12-19/` (48 eredeti ChatGPT-kép, `web/` = a weboldalra kerülő változatok, `elavult/` = nem használt képek). ChatGPT-beszélgetés: „Vitorlás regatta képernyő”.
+
+**Hátravan a regattánál:**
+1. Balázs kipróbálja az előnézetben, visszajelzés.
+2. 4. szakasz: ranglista névbeírással (mint a Pizzánál), élethű hangok és zene, külön kapcsolóval.
+3. 5. szakasz: díjátadás + letölthető vicces oklevél (feltöltött arc kapitánysapkával) – a díjról ELŐBB közös döntés (3–4 ötletet kell mutatni).
+4. A játék feliratainak fordítása (nyelv/*.json).
+5. A játékválasztó kártyaszövege még a régi („Versenyezz 3 hajóval…”) – Balázs döntése kell, kérdés nélkül nem változtatható.
+6. ELIN-feltöltés csak „mehet” után (FileZilla: fw.elin.hu, 2101-es kapu, web10918_balaton, /web; a jelszót Balázs írja be).
+
+**Szabályok, amik ide tartoznak:** a Pizza a kacsáknak etalon – nem nyúlunk hozzá; megjelenésen kérdés nélkül semmi nem változik; előbb bemutatás az előnézetben, csak utána élesítés.
