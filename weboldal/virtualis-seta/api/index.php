@@ -259,8 +259,21 @@ function eff_status($s, $b) {
     return $b['status'];
 }
 /* a lejárt, ki nem fizetett azonnali foglalások lezárása és a vendég értesítése (egyszer); true, ha változott valami */
+/* NYILVÁNOS TESZTLINK (2026-12-20, Balázs): idegenek a ?teszt=<kód> linkkel végigpróbálhatják a foglalást.
+   A tesztfoglalás nem zár le napot, nem megy ki a Szállás.hu / Airbnb felé, nem fizethető, levelet csak a tesztelő kap,
+   és 24 óra múlva magától törlődik. Itt csak a kód lenyomata van; élesítéskor ezt a sort ki kell törölni (üres = kikapcsolva). */
+const ZB_TESZT_H = '13d07f9d9aa678819d8f4ab1929a72c478a37797075f61f0a62a3cc1853f72df';
+const ZB_TESZT_ORA = 24;
+function teszt_ok($kod) {
+    $kod = preg_replace('/[^a-f0-9]/', '', (string) $kod);
+    return ZB_TESZT_H !== '' && $kod !== '' && hash_equals(ZB_TESZT_H, hash('sha256', $kod));
+}
 function expire_run(&$db) {
     $s = $db['settings']; $ch = false; $done = array();
+    /* a 24 óránál régebbi nyilvános tesztfoglalások törlése */
+    $n0 = count($db['bookings']);
+    $db['bookings'] = array_values(array_filter($db['bookings'], function ($b) { return empty($b['pub_test']) || (int) $b['created'] > time() - ZB_TESZT_ORA * 3600; }));
+    if (count($db['bookings']) !== $n0) { $ch = true; }
     foreach ($db['bookings'] as $i => $b) {
         if ($b['status'] !== 'approved' || empty($b['instant']) || eff_status($s, $b) !== 'expired') { continue; }
         $kartya = !empty($b['card_t']) && (int) $b['card_t'] + ZB_CARD_MIN * 60 <= (int) $b['created'] + ZB_UNPAID_HOURS * 3600;
@@ -771,6 +784,11 @@ function ical_export($db, $apt, $for, $detail) {
 
 /* ---------------------------------------------------------------- e-mail */
 function send_mail($s, $to, $subject, $body, $html = '') {
+    if (!empty($GLOBALS['ZB_TESZT_LEVEL'])) {   /* nyilvános tesztfoglalás levele: jól látható TESZT jelölés */
+        $tz = 'TESZTFOGLALÁS – ez nem valódi foglalás: nem kell fizetni, a napok nem lettek lefoglalva, és ' . ZB_TESZT_ORA . ' óra múlva magától törlődik. Köszönjük, hogy kipróbálta!';
+        $subject = '[TESZT] ' . $subject; $body = $tz . "\n\n" . $body;
+        if ($html) { $html = preg_replace('/<body([^>]*)>/i', '<body$1><div style="background:#B3261E;color:#FFFFFF;font:700 16px/1.45 Arial,sans-serif;padding:14px 18px;text-align:center;">' . htmlspecialchars($tz, ENT_QUOTES, 'UTF-8') . '</div>', $html, 1, $cnt); if (!$cnt) { $html = '<div style="background:#B3261E;color:#FFFFFF;font:700 16px/1.45 Arial,sans-serif;padding:14px 18px;text-align:center;">' . htmlspecialchars($tz, ENT_QUOTES, 'UTF-8') . '</div>' . $html; } }
+    }
     if (defined('ZB_TEST')) { $GLOBALS['ZB_MAILS'][] = $subject; $GLOBALS['ZB_BODIES'][] = $body; $GLOBALS['ZB_HTMLS'][] = $html; return true; }
     if (!$to || !filter_var($to, FILTER_VALIDATE_EMAIL)) { return false; }
     $host = isset($_SERVER['HTTP_HOST']) ? preg_replace('/[^a-z0-9.-]/i', '', $_SERVER['HTTP_HOST']) : 'balatoni-udules.hu';
@@ -783,8 +801,19 @@ function send_mail($s, $to, $subject, $body, $html = '') {
     if ($html) {   /* szép HTML + sima szöveg együtt: a levelező a neki valót mutatja */
         $bd = 'zb' . bin2hex(random_bytes(8));
         $headers = preg_replace('/Content-Type: text\/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n/', "Content-Type: multipart/alternative; boundary=\"{$bd}\"\r\n", $headers);
+        $hp = "Content-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html));
+        /* a levél képei (cid:név@zephyr – vendeglevel.php) a levélhez csatolva mennek: a HTML rész ilyenkor multipart/related */
+        $parts = function_exists('lv_parts') ? lv_parts($html) : array();
+        if ($parts) {
+            $br = 'zr' . bin2hex(random_bytes(8)); $inl = '';
+            foreach ($parts as $pt) {
+                $inl .= "--{$br}\r\nContent-Type: {$pt[1]}; name=\"{$pt[0]}.{$pt[3]}\"\r\nContent-Transfer-Encoding: base64\r\nContent-ID: <{$pt[0]}@zephyr>\r\nContent-Disposition: inline; filename=\"{$pt[0]}.{$pt[3]}\"\r\n\r\n"
+                    . chunk_split(base64_encode((string) file_get_contents($pt[2])));
+            }
+            $hp = "Content-Type: multipart/related; boundary=\"{$br}\"; type=\"text/html\"\r\n\r\n--{$br}\r\n" . $hp . $inl . "--{$br}--\r\n";
+        }
         $msg = "--{$bd}\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($body))
-            . "--{$bd}\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html)) . "--{$bd}--\r\n";
+            . "--{$bd}\r\n" . $hp . "--{$bd}--\r\n";
         return @mail($to, $subj, $msg, $headers, '-f' . $from);
     }
     return @mail($to, $subj, chunk_split(base64_encode($body)), $headers, '-f' . $from);
@@ -826,65 +855,9 @@ function pay_text($s, $b) {
    A vendég szép, „hajójegy” stílusú levelet kap; mellette mindig ott a sima szöveges változat (multipart/alternative),
    így minden levelezőben olvasható. Csak táblázatos elrendezés és beágyazott stílus – a levelezők így jelenítik meg megbízhatóan. */
 function eh($t) { return htmlspecialchars((string) $t, ENT_QUOTES, 'UTF-8'); }
-function email_html($s, $b, $o) {
-    $aps = apartments($s); $apt = isset($aps[$b['apt']]) ? $aps[$b['apt']]['name'] : $b['apt']; $no = isset($aps[$b['apt']]['no']) ? $aps[$b['apt']]['no'] : '';
-    $st = array('wait' => array('#FFF4D6', '#8A5D0C', 'Jóváhagyásra vár'), 'pay' => array('#FFF4D6', '#8A5D0C', 'Jóváhagyva – előlegre vár'), 'rec' => array('#FFF4D6', '#8A5D0C', 'Rögzítve – előlegre vár'),
-        'ok' => array('#E3F5EA', '#1D7446', 'Visszaigazolva'), 'no' => array('#FDE7E7', '#9B1C1C', 'Nem tudtuk elfogadni'), 'del' => array('#FDE7E7', '#9B1C1C', 'Törölve'));
-    $c = $st[$o['state']];
-    $nn = nights($b['checkin'], $b['checkout']);
-    $guests = (int) $b['adults'] . ' felnőtt' . ((int) $b['children'] ? ', ' . (int) $b['children'] . ' gyermek' : '');
-    $row = function ($k, $v, $strong = false) { return '<tr><td style="padding:7px 0;color:#5B6B7C;font-size:15px;">' . eh($k) . '</td><td style="padding:7px 0;text-align:right;color:#07182C;font-size:16px;' . ($strong ? 'font-weight:800;' : 'font-weight:600;') . '">' . eh($v) . '</td></tr>'; };
-    $tulip = '<span style="font-size:28px;color:#D4A13A;">&#10047;</span>';   /* virágmotívum – szövegként, mert a Gmail az SVG-t kiszűri */
-    $h = '<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . eh($o['title']) . '</title></head>'
-        . '<body style="margin:0;padding:0;background:#EEF2F7;font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;">'
-        . '<div style="display:none;max-height:0;overflow:hidden;">' . eh($o['pre']) . '</div>'
-        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF2F7;"><tr><td align="center" style="padding:24px 12px;">'
-        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFFFF;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(11,47,94,.12);">'
-        /* fejléc */
-        . '<tr><td style="background:#0B2F5E;padding:22px 28px;border-bottom:4px solid #D4A13A;"><table role="presentation" width="100%"><tr>'
-        . '<td style="color:#FFFFFF;"><div style="font-size:24px;font-weight:800;letter-spacing:5px;color:#E4BB63;">ZEPHYR</div><div style="font-size:12px;letter-spacing:3px;color:#DDE8F2;">APARTMANHÁZ · ZAMÁRDI · BALATON</div></td>'
-        . '<td align="right" style="font-size:30px;color:#E4BB63;">&#9973;</td></tr></table></td></tr>'
-        /* cím + állapot */
-        . '<tr><td style="padding:28px 28px 8px;"><div style="display:inline-block;padding:7px 14px;border-radius:999px;background:' . $c[0] . ';color:' . $c[1] . ';font-size:14px;font-weight:700;">' . eh($c[2]) . '</div>'
-        . '<h1 style="margin:14px 0 6px;font-size:26px;line-height:1.25;color:#0B2F5E;">' . eh($o['title']) . '</h1>'
-        . '<p style="margin:0 0 6px;font-size:17px;line-height:1.55;color:#22313F;">Kedves ' . eh($b['name']) . '!</p>'
-        . '<p style="margin:0;font-size:17px;line-height:1.55;color:#22313F;">' . $o['lead'] . '</p></td></tr>'
-        /* hajójegy */
-        . '<tr><td style="padding:18px 28px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:2px solid #D4A13A;border-radius:16px;background:#F7F9FC;">'
-        . '<tr><td style="padding:14px 18px;border-bottom:2px dashed #D9C9A0;"><table role="presentation" width="100%"><tr><td><div style="font-size:12px;letter-spacing:3px;color:#8A5D0C;font-weight:700;">HAJÓJEGY · ' . eh($b['ref']) . '</div>'
-        . '<div style="font-size:22px;font-weight:800;color:#0B2F5E;margin-top:4px;">' . eh(($no ? $no . ' · ' : '') . $apt) . ' apartman</div></td><td align="right">' . $tulip . '</td></tr></table></td></tr>'
-        . '<tr><td style="padding:14px 18px;"><table role="presentation" width="100%"><tr>'
-        . '<td width="50%" style="vertical-align:top;"><div style="font-size:12px;letter-spacing:2px;color:#5B6B7C;">ÉRKEZÉS</div><div style="font-size:18px;font-weight:800;color:#07182C;">' . eh(hu_date($b['checkin'])) . '</div><div style="font-size:14px;color:#5B6B7C;">' . eh($s['checkin']) . '-tól</div></td>'
-        . '<td width="50%" style="vertical-align:top;text-align:right;"><div style="font-size:12px;letter-spacing:2px;color:#5B6B7C;">TÁVOZÁS</div><div style="font-size:18px;font-weight:800;color:#07182C;">' . eh(hu_date($b['checkout'])) . '</div><div style="font-size:14px;color:#5B6B7C;">' . eh($s['checkout']) . '-ig</div></td>'
-        . '</tr></table><table role="presentation" width="100%" style="margin-top:10px;border-top:1px solid #E1E8F0;">'
-        . $row('Éjszakák', $nn . ' éj') . $row('Vendégek', $guests)
-        . (!empty($b['group']) ? $row('Csoportos foglalás', $b['group'] . ' (' . (int) $b['group_size'] . ' apartman)') : '')
-        . $row('Végösszeg (idegenforgalmi adóval)', money($b['total']), true) . $row('Előleg', money($b['deposit']))
-        . (isset($o['due']) ? $row('Érkezéskor fizetendő', money($o['due']), true) : '')
-        . '</table></td></tr></table></td></tr>'
-        . (!empty($o['extra']) ? '<tr><td style="padding:4px 28px 8px;">' . $o['extra'] . '</td></tr>' : '')
-        /* „Foglalásom” – egy link: állapot, fizetés, vendégbejelentő lap, felszerelési jegyzék (foglalasom.php) */
-        . (in_array($o['state'], array('wait', 'pay', 'ok'), true) ? '<tr><td style="padding:4px 28px 8px;">' . my_html($b) . '</td></tr>' : '')
-        /* tudnivalók */
-        . '<tr><td style="padding:10px 28px 22px;"><table role="presentation" width="100%" style="background:#EAF0F6;border-radius:14px;"><tr><td style="padding:14px 18px;font-size:15px;line-height:1.6;color:#22313F;">'
-        . '&#128337; Érkezés ' . eh($s['checkin']) . '-tól, távozás ' . eh($s['checkout']) . '-ig<br>&#128179; SZÉP-kártyát is elfogadunk<br>&#9875; Saját napozóstég, ingyenes SUP és kerékpár</td></tr></table></td></tr>'
-        /* lábléc */
-        . '<tr><td style="background:#07182C;padding:20px 28px;color:#DDE8F2;font-size:14px;line-height:1.6;">'
-        . '<b style="color:#E4BB63;">Zephyr Apartmanház</b><br>' . eh($s['address']) . '<br>Tel.: <a href="tel:' . eh(preg_replace('/[^+0-9]/', '', $s['phone'])) . '" style="color:#FFFFFF;">' . eh($s['phone']) . '</a> · <a href="mailto:' . eh($s['email']) . '" style="color:#FFFFFF;">' . eh($s['email']) . '</a>'
-        . ($s['ntak'] ? '<br><span style="color:#8FA3B8;font-size:12px;">NTAK regisztrációs szám: ' . eh($s['ntak']) . '</span>' : '') . '</td></tr>'
-        . '</table></td></tr></table></body></html>';
-    return $h;
-}
-function pay_html($s, $b, $deadline) {
-    $box = function ($t, $body) { return '<table role="presentation" width="100%" style="margin:8px 0;border:1px solid #E1E8F0;border-radius:12px;"><tr><td style="padding:12px 16px;font-size:15px;line-height:1.6;color:#22313F;"><div style="font-size:12px;letter-spacing:2px;font-weight:700;color:#0B2F5E;margin-bottom:4px;">' . $t . '</div>' . $body . '</td></tr></table>'; };
-    $h = '<div style="font-size:17px;font-weight:800;color:#0B2F5E;margin:6px 0;">Előleg: ' . eh(money($b['deposit'])) . ' · határidő: ' . eh(rtrim($deadline, '.')) . '</div>'
-        . '<div style="font-size:15px;color:#22313F;margin-bottom:6px;">Közlemény: <b>' . eh($b['ref']) . '</b></div>';
-    if ($s['bank_holder'] || $s['bank_account']) { $h .= $box('BELFÖLDI ÁTUTALÁS', 'Kedvezményezett: <b>' . eh($s['bank_holder']) . '</b>' . ($s['bank_name'] ? '<br>Bank: ' . eh($s['bank_name']) : '') . ($s['bank_account'] ? '<br>Számlaszám: <b>' . eh($s['bank_account']) . '</b>' : '')); }
-    if ($s['bank_iban']) { $h .= $box('KÜLFÖLDI ÁTUTALÁS / INTERNATIONAL', 'IBAN: <b>' . eh($s['bank_iban']) . '</b>' . ($s['bank_swift'] ? '<br>SWIFT/BIC: ' . eh($s['bank_swift']) : '') . '<br>Reference: ' . eh($b['ref'])); }
-    $sz = szep_list($s);
-    if ($sz) { $t = 'Az előleget SZÉP-kártyáról is elutalhatja a kibocsátó online felületén, vagy érkezéskor a helyszínen is fizethet vele:'; foreach ($sz as $x) { $t .= '<br>– ' . eh($x[0]) . ': ' . eh($x[1]) . ' <b>' . eh($x[2]) . '</b>'; } $h .= $box('SZÉP-KÁRTYA (szállás alszámla)', $t); }
-    return $h;
-}
+/* 2026-12-20 (Balázs): a vendéglevelek új, prémium megjelenése és az érkezési kalauz a vendeglevel.php-ben van (lv_html).
+   $o['bs']: csoportos foglalásnál a csoport összes foglalása – így a csoport is képes (HTML) levelet kap. */
+function email_html($s, $b, $o) { return lv_html($s, !empty($o['bs']) ? $o['bs'] : array($b), $o); }
 /* „Mi következik?” – ugyanez a 4 lépés áll a foglaló „kész” oldalán is */
 function dep_how($s) { return barion_ready($s) ? 'bankkártyával online vagy átutalással' : 'átutalással'; }
 function next_steps($s) {
@@ -928,7 +901,9 @@ function mail_received_group($s, $bs) {
     send_mail($s, $b['email'], 'Foglalási kérés megérkezett – ' . $b['group'] . ' – Zephyr Apartmanház',
         "Kedves {$b['name']}!\n\nKöszönjük foglalási kérését, megkaptuk. A kiválasztott apartmanokat ideiglenesen lefoglaltuk.\n"
         . "\n" . next_steps_text($s)
-        . group_summary($s, $bs) . "\n" . my_text($b) . footer($s));
+        . group_summary($s, $bs) . "\n" . my_text($b) . footer($s),
+        email_html($s, $b, array('state' => 'wait', 'bs' => $bs, 'title' => 'Foglalási kérelmét megkaptuk!', 'pre' => 'Az apartmanokat ideiglenesen lefoglaltuk – hamarosan jelentkezünk.',
+            'lead' => 'Köszönjük, hogy a Zephyr Apartmanházat választotta. A kiválasztott apartmanokat ideiglenesen lefoglaltuk. <b>A foglalás a szállásadó visszaigazolásával válik érvényessé – 24 órán belül válaszolunk.</b>' . next_steps_html($s))));
 }
 function mail_admin_new_group($s, $bs) {
     $b = $bs[0];
@@ -940,23 +915,17 @@ function mail_admin_new_group($s, $bs) {
 }
 function mail_approved($s, $b) {
     $deadline = hu_date(date('Y-m-d', time() + max(1, (int) $s['pay_days']) * 86400));
-    $card = barion_ready($s);   /* online kártyás fizetés (Barion): gomb a levél elején, az átutalás marad lehetőségnek */
-    $cardh = $card ? '<table role="presentation" width="100%" style="margin:6px 0 14px;"><tr><td align="center" style="padding:16px;background:#F2F6FB;border:2px solid #0B2F5E;border-radius:14px;">'
-        . '<div style="font-size:16px;font-weight:800;color:#0B2F5E;margin-bottom:10px;">Fizessen most bankkártyával, Apple Pay-jel vagy Google Pay-jel</div>'
-        . '<a href="' . eh(pay_link($b)) . '" style="display:inline-block;background:#0B2F5E;color:#FFFFFF;text-decoration:none;font-size:18px;font-weight:800;padding:15px 26px;border-radius:12px;border-bottom:4px solid #D4A13A;">Fizetés online &rarr;</a>'
-        . '<div style="font-size:14px;color:#5B6B7C;margin-top:10px;">Választható: előleg (' . eh(money($b['deposit'])) . ') vagy a teljes összeg (' . eh(money($b['total'])) . '). Biztonságos fizetés a Barion oldalán.</div>'
-        . '</td></tr></table><div style="font-size:14px;color:#5B6B7C;margin:0 0 6px;">Vagy fizessen átutalással:</div>' : '';
+    $card = barion_ready($s);   /* online kártyás fizetés (Barion): a levél fő gombja; az átutalás adatai alatta maradnak */
     return send_mail($s, $b['email'], 'Foglalás jóváhagyva – előleg ' . ($card ? 'fizetése' : 'utalása') . ' – ' . $b['ref'],
         "Kedves {$b['name']}!\n\nÖrömmel értesítjük, hogy foglalási kérését jóváhagytuk.\n"
         . ($card ? "\nFIZETÉS ONLINE (bankkártya, Apple Pay, Google Pay) – előleg (" . money($b['deposit']) . ") vagy a teljes összeg:\n" . pay_link($b) . "\n\nVagy átutalással:\n" : '')
         . "A foglalás véglegesítéséhez kérjük, utalja át az előleget " . rtrim($deadline, ".") . "-ig az alábbi adatokkal:\n\n"
         . 'Összeg: ' . money($b['deposit']) . "\nKözlemény: {$b['ref']}\n\n" . pay_text($s, $b) . "\n"
         . "Az előleg beérkezése után visszaigazoló e-mailt küldünk. A fennmaradó összeget érkezéskor kell rendezni" . (szep_list($s) ? ' (SZÉP-kártyát is elfogadunk)' : '') . ".\n\n"
-        . summary($s, $b) . "\n" . my_text($b) . footer($s),
-        email_html($s, $b, array('state' => 'pay', 'title' => 'Örömmel jóváhagytuk foglalását!', 'pre' => 'Az előleg utalásával a foglalás végleges lesz.',
-            'lead' => $card ? 'Foglalási kérését jóváhagytuk. A véglegesítéshez kérjük, fizesse meg az előleget (vagy akár a teljes összeget) online, bankkártyával, Apple Pay-jel vagy Google Pay-jel – vagy utalja át az alábbi adatokkal. A fizetés után visszaigazoló levelet küldünk.'
-                : 'Foglalási kérését jóváhagytuk. A véglegesítéshez kérjük, utalja át az előleget az alábbi adatokkal. Az előleg beérkezése után visszaigazoló levelet küldünk; a fennmaradó összeget érkezéskor kell rendezni.',
-            'extra' => $cardh . pay_html($s, $b, $deadline))));
+        . summary($s, $b) . "\n" . my_text($b) . lv_guide_text($s, array($b)) . footer($s),
+        email_html($s, $b, array('state' => 'pay', 'title' => 'Örömmel jóváhagytuk foglalását!', 'pre' => 'Már csak az előleg van hátra: ' . money($b['deposit']) . ', határidő: ' . rtrim($deadline, '.') . '.',
+            'lead' => 'Foglalási kérését jóváhagytuk: <b>' . eh(lv_apt($s, $b)['title']) . ', ' . eh(lv_range($b['checkin'], $b['checkout'])) . '</b> Már csak az előleg befizetése van hátra – utána foglalása végleges.',
+            'pay' => array('deposit' => (int) $b['deposit'], 'total' => (int) $b['total'], 'ref' => $b['ref'], 'deadline' => rtrim($deadline, '.') . '.', 'card' => $card), 'guide' => 1)));
 }
 /* 2026-12-15 (Balázs): azonnali foglalás – a vendég rögtön visszaigazolást és fizetési lehetőséget kap (online: bankkártya, Apple Pay,
    Google Pay; átutalás; SZÉP-kártya a kibocsátó felületén vagy a helyszínen). Csoportnál egy levél, összesített előleggel és a csoport-azonosítóval. */
@@ -965,25 +934,21 @@ function mail_instant($s, $bs) {
     if ($grp) { $pb['ref'] = $b['group']; $pb['deposit'] = array_sum(array_map(function ($x) { return (int) $x['deposit']; }, $bs)); $pb['total'] = array_sum(array_map(function ($x) { return (int) $x['total']; }, $bs)); }
     $dl = unpaid_deadline($b); $deadline = rtrim(hu_date(date('Y-m-d', $dl)), '.') . '. ' . date('H:i', $dl);   /* 48 óra (2026-12-18) */
     $card = barion_ready($s);
-    $cardh = $card ? '<table role="presentation" width="100%" style="margin:6px 0 14px;"><tr><td align="center" style="padding:16px;background:#F2F6FB;border:2px solid #0B2F5E;border-radius:14px;">'
-        . '<div style="font-size:16px;font-weight:800;color:#0B2F5E;margin-bottom:10px;">Fizessen most bankkártyával, Apple Pay-jel vagy Google Pay-jel</div>'
-        . '<a href="' . eh(pay_link($b)) . '" style="display:inline-block;background:#0B2F5E;color:#FFFFFF;text-decoration:none;font-size:18px;font-weight:800;padding:15px 26px;border-radius:12px;border-bottom:4px solid #D4A13A;">Fizetés online &rarr;</a>'
-        . '<div style="font-size:14px;color:#5B6B7C;margin-top:10px;">Választható: előleg (' . eh(money($pb['deposit'])) . ') vagy a teljes összeg (' . eh(money($pb['total'])) . '). Biztonságos fizetés a Barion oldalán. Ha a kártyás fizetést elkezdi, ' . ZB_CARD_MIN . ' percen belül fejezze be, különben a foglalás törlődik.</div>'
-        . '</td></tr></table><div style="font-size:14px;color:#5B6B7C;margin:0 0 6px;">Vagy fizessen átutalással:</div>' : '';
-    $txt = "Kedves {$b['name']}!\n\nKöszönjük foglalását, " . ($grp ? 'az apartmanokat' : 'az apartmant') . " lefoglaltuk az Ön részére.\n"
+    $dlt = rtrim(hu_date(date('Y-m-d', $dl)), '.') . '. (' . hu_day(date('Y-m-d', $dl)) . ') ' . date('H:i', $dl);   /* a levélben a hét napjával: 2026. december 22. (kedd) 14:53 */
+    $txt ="Kedves {$b['name']}!\n\nKöszönjük foglalását, " . ($grp ? 'az apartmanokat' : 'az apartmant') . " lefoglaltuk az Ön részére.\n"
         . ($card ? "\nFIZETÉS ONLINE (bankkártya, Apple Pay, Google Pay) – előleg (" . money($pb['deposit']) . ") vagy a teljes összeg (" . money($pb['total']) . "):\n" . pay_link($b) . "\n\nVagy átutalással:\n" : '')
         . "Kérjük, az előleget " . rtrim($deadline, ".") . "-ig fizesse meg. Ha eddig nem érkezik meg, a foglalás automatikusan törlődik, és a napok felszabadulnak."
         . ($card ? " Ha a kártyás fizetést elkezdi, " . ZB_CARD_MIN . " percen belül fejezze be." : '') . "\n\n"
         . 'Összeg: ' . money($pb['deposit']) . "\nKözlemény: {$pb['ref']}\n\n" . pay_text($s, $pb) . "\n"
         . "A befizetés után visszaigazoló e-mailt küldünk. A fennmaradó összeget érkezéskor kell rendezni" . (szep_list($s) ? ' (SZÉP-kártyát is elfogadunk)' : '') . ".\n\n"
-        . ($grp ? group_summary($s, $bs) : summary($s, $b)) . "\n" . my_text($b) . footer($s);
+        . ($grp ? group_summary($s, $bs) : summary($s, $b)) . "\n" . my_text($b) . lv_guide_text($s, $bs) . footer($s);
     $subj = 'Foglalás visszaigazolva – előleg fizetése – ' . $pb['ref'] . ' – Zephyr Apartmanház';
-    if ($grp) { return send_mail($s, $b['email'], $subj, $txt); }
+    /* a levél eleje egy mondatban megmondja, mit foglalt (ez érdekli a vendéget a legjobban), utána jön az egyetlen teendő: az előleg */
+    $mit = $grp ? count($bs) . ' apartman, ' . lv_range($b['checkin'], $b['checkout']) : lv_apt($s, $b)['title'] . ', ' . lv_range($b['checkin'], $b['checkout']);
     return send_mail($s, $b['email'], $subj, $txt,
-        email_html($s, $b, array('state' => 'rec', 'title' => 'Foglalását visszaigazoltuk!', 'pre' => 'Az előleg befizetésével minden rendben lesz.',
-            'lead' => 'Köszönjük foglalását, az apartmant lefoglaltuk az Ön részére. Kérjük, fizesse meg az előleget (vagy akár a teljes összeget) '
-                . ($card ? 'online, bankkártyával, Apple Pay-jel vagy Google Pay-jel – vagy utalja át az alábbi adatokkal.' : 'átutalással, az alábbi adatokkal.') . ' A befizetés után visszaigazoló levelet küldünk; a fennmaradó összeget érkezéskor kell rendezni.',
-            'extra' => $cardh . pay_html($s, $b, $deadline))));
+        email_html($s, $b, array('state' => 'rec', 'bs' => $bs, 'title' => 'Foglalását visszaigazoltuk!', 'pre' => 'Már csak az előleg van hátra: ' . money($pb['deposit']) . ', határidő: ' . $dlt . '.',
+            'lead' => 'Köszönjük, hogy a Zephyr Apartmanházat választotta! ' . ($grp ? 'Az apartmanokat' : 'Az apartmant') . ' lefoglaltuk Önnek: <b>' . eh($mit) . '</b> Már csak az előleg befizetése van hátra – utána foglalása végleges.',
+            'pay' => array('deposit' => (int) $pb['deposit'], 'total' => (int) $pb['total'], 'ref' => $pb['ref'], 'deadline' => $dlt, 'card' => $card, 'auto' => 1, 'card_min' => ZB_CARD_MIN), 'guide' => 1)));
 }
 /* 2026-12-18 (Balázs): nagy foglalás (legalább 3 apartman vagy 14 éjszakánál hosszabb) – a tulajdonosi levél tárgya feltűnő jelzéssel kezdődik */
 function nagy_jel($bs) { $b = $bs[0]; return (count($bs) >= 3 || nights($b['checkin'], $b['checkout']) > 14) ? 'NAGY FOGLALÁS – ' : ''; }
@@ -1002,9 +967,9 @@ function mail_paid($s, $b) {
     $what = $due === 0 ? 'A teljes szállásdíjat' : 'Az előleget';
     return send_mail($s, $b['email'], 'Foglalás visszaigazolva – ' . $b['ref'] . ' – Zephyr Apartmanház',
         "Kedves {$b['name']}!\n\n{$what} megkaptuk, foglalása ezzel végleges. Szeretettel várjuk!\n\n"
-        . summary($s, $b) . 'Érkezéskor fizetendő: ' . money($due) . "\n\n" . my_text($b) . footer($s),
+        . summary($s, $b) . 'Érkezéskor fizetendő: ' . money($due) . "\n\n" . my_text($b) . lv_guide_text($s, array($b)) . footer($s),
         email_html($s, $b, array('state' => 'ok', 'title' => 'Foglalása végleges – szeretettel várjuk!', 'pre' => $what . ' megkaptuk. Jó készülődést a Balatonra!',
-            'lead' => $what . ' megkaptuk, foglalása ezzel végleges. Szeretettel várjuk Zamárdiban! Ha bármi kérdése van az érkezés előtt, írjon vagy hívjon bátran.', 'due' => $due)));
+            'lead' => $what . ' megkaptuk, foglalása ezzel végleges: <b>' . eh(lv_apt($s, $b)['title']) . ', ' . eh(lv_range($b['checkin'], $b['checkout'])) . '</b> Szeretettel várjuk Zamárdiban!', 'due' => $due, 'guide' => 1)));
 }
 function mail_rejected($s, $b, $reason) {
     send_mail($s, $b['email'], 'Foglalási kérés – ' . $b['ref'] . ' – Zephyr Apartmanház',
@@ -1117,6 +1082,7 @@ function guest_ev_run(&$db) {
         if (!in_array($st, array('paid', 'approved'), true) || ($st === 'approved' && empty($s['guest_ev_approved']))) { continue; }
         if (empty($b['email']) || !empty($b['ev_sent']) || !empty($b['ev_optout']) || $b['checkin'] <= today() || $b['checkin'] > $lim) { continue; }
         if (!empty($b['rokon'])) { continue; }   /* rokon / ismerős: nem kap automatikus levelet (kézzel küldhető) */
+        if (!empty($b['pub_test'])) { continue; }   /* nyilvános tesztfoglalás: nem kap időzített levelet */
         if (!empty($b['group']) && guest_group_done($db, $b)) { $db['bookings'][$i]['ev_sent'] = today(); continue; }
         list($ok, $msg) = mail_guest_programs($db, $b);
         if ($ok) { $db['bookings'][$i]['ev_sent'] = today(); $db['bookings'][$i]['log'][] = array('t' => time(), 's' => $b['status'], 'u' => 'rendszer', 'x' => 'Programlevél elküldve'); }   /* ha még nincs program, holnap újra megnézi */
@@ -1581,6 +1547,8 @@ require_once __DIR__ . '/balaton.php';
 require_once __DIR__ . '/programok.php';
 /* Ünnepi üdvözlőlap-levelező a volt vendégeknek (címlista, lapok, adagolt küldés, leiratkozás) – 2026-12-16 */
 require_once __DIR__ . '/levelezo.php';
+/* A vendégnek menő levelek prémium megjelenése + érkezési kalauz (a vendégtájékoztató az apartmanra szabva) – 2026-12-20 */
+require_once __DIR__ . '/vendeglevel.php';
 /* „Kérdezze a kapitányt”: a megválaszolatlan vendégkérdések gyűjtése név nélkül (kerdes_…) – 2026-12-17 */
 if (is_file(__DIR__ . '/kerdesek.php')) { require_once __DIR__ . '/kerdesek.php'; }
 
@@ -1731,7 +1699,14 @@ case 'book':
        de a foglalás nem zár le napot, nem megy ki a platformok felé, nincs számla és VENDÉGEM-teendő; az adminban PRÓBA jelet kap, egy koppintással törölhető */
     $proba = false; $pk = isset($P['proba']) ? preg_replace('/[^a-f0-9]/', '', (string) $P['proba']) : '';
     if ($pk !== '' && !empty($db['proba']['h']) && (int) $db['proba']['exp'] > time() && hash_equals((string) $db['proba']['h'], hash('sha256', $pk))) { $proba = true; }
-    if (!$proba && !rate_hit($db, 'book', 6, 3600)) { db_save($db); fail('Túl sok foglalási kérés érkezett erről a címről. Kérjük, hívjon minket: ' . $s['phone'], 429); }
+    /* nyilvános tesztlink: hibás vagy lejárt kóddal SOHA nem lesz belőle valódi foglalás */
+    $teszt = false;
+    if (isset($P['teszt']) && (string) $P['teszt'] !== '') {
+        if (!teszt_ok($P['teszt'])) { fail('A tesztlink nem érvényes vagy már lejárt. Valódi foglalás nem történt.'); }
+        $teszt = true;
+        if (!rate_hit($db, 'book_teszt', 30, 3600)) { db_save($db); fail('Túl sok tesztfoglalás érkezett erről a címről. Kérjük, próbálja újra egy óra múlva.', 429); }
+    }
+    if (!$proba && !$teszt && !rate_hit($db, 'book', 6, 3600)) { db_save($db); fail('Túl sok foglalási kérés érkezett erről a címről. Kérjük, hívjon minket: ' . $s['phone'], 429); }
     $aps = apartments($s, true);
     /* egy vagy több apartman ugyanarra az időszakra: apts = [{apt, adults, children}, …] */
     $items = array();
@@ -1805,7 +1780,8 @@ case 'book':
             'label' => '', 'admin_note' => '', 'status' => 'pending', 'log' => array(), 'ip' => client_ip());
         if ($bill) { $b['bill'] = $bill; }
         if ($proba) { $b['test'] = 1; $b['label'] = 'PRÓBA'; }
-        if ($instant && !$proba) { $b['instant'] = 1; }   /* fizetés nélkül 48 óra (kártyánál 30 perc) után felszabadul – 2026-12-18 */
+        if ($teszt) { $b['test'] = 1; $b['pub_test'] = 1; $b['label'] = 'TESZT'; $b['admin_note'] = 'Nyilvános tesztlinkről – ' . ZB_TESZT_ORA . ' óra múlva magától törlődik.'; }
+        if ($instant && !$proba && !$teszt) { $b['instant'] = 1; }   /* fizetés nélkül 48 óra (kártyánál 30 perc) után felszabadul – 2026-12-18 */
         if ($instant) {   /* azonnali foglalás: jóváhagyás nélkül érvényes, a vendég rögtön fizethet */
             set_status($b, 'approved', ($proba ? 'PRÓBAFOGLALÁS – ' : '') . 'Online foglalás – azonnal visszaigazolva (jóváhagyás nélküli mód)' . ($group ? ', csoportos: ' . $group : '')
                 . ($fresh_ok ? ' · a platformnaptárak frissen ellenőrizve' : ' · FIGYELEM: friss naptár nem jött le: ' . implode(', ', $fresh_bad) . ' – a legutóbbi szinkron alapján'), 'vendég');
@@ -1815,11 +1791,16 @@ case 'book':
         $db['bookings'][] = $b; $made[] = $b; $sum_total += $q['total']; $sum_dep += $q['deposit'];
     }
     db_save($db);
-    if ($instant) { mail_instant($s, $made); mail_admin_instant($s, $made, $fresh_bad); }
+    if ($teszt) {   /* tesztfoglalás: csak a tesztelő kap levelet, [TESZT] jelöléssel; a tulajdonos nem kap értesítést */
+        $GLOBALS['ZB_TESZT_LEVEL'] = true;
+        if ($instant) { mail_instant($s, $made); } elseif (count($made) === 1) { mail_received($s, $made[0]); } else { mail_received_group($s, $made); }
+        unset($GLOBALS['ZB_TESZT_LEVEL']);
+    }
+    elseif ($instant) { mail_instant($s, $made); mail_admin_instant($s, $made, $fresh_bad); }
     elseif (count($made) === 1) { mail_received($s, $made[0]); mail_admin_new($s, $made[0]); }
     else { mail_received_group($s, $made); mail_admin_new_group($s, $made); }
     $payref = $group ? $group : $made[0]['ref'];
-    out(array('ok' => true, 'instant' => $instant, 'pay' => $instant && barion_ready($s) ? pay_link($made[0]) : '',
+    out(array('ok' => true, 'teszt' => $teszt, 'instant' => $instant, 'pay' => $instant && !$teszt && barion_ready($s) ? pay_link($made[0]) : '',
         'transfer' => $instant ? array('holder' => $s['bank_holder'], 'bank' => $s['bank_name'], 'account' => $s['bank_account'], 'iban' => $s['bank_iban'], 'swift' => $s['bank_swift'],
             'ref' => $payref, 'deadline' => date('Y-m-d', unpaid_deadline($made[0])), 'deadline_hm' => date('H:i', unpaid_deadline($made[0])), 'hours' => ZB_UNPAID_HOURS, 'card_min' => ZB_CARD_MIN) : null,
         'ref' => $payref, 'refs' => array_map(function ($b) { return $b['ref']; }, $made), 'total' => $sum_total, 'deposit' => $sum_dep,
@@ -2374,11 +2355,13 @@ case 'foglalasom':   /* vendég: állapot, fizetés, vendégbejelentő lap, fels
 /* ------------------------------ 2026-12-07: ONLINE FIZETÉS (Barion) – részletek: fizetes.php */
 case 'fizetes':   /* vendég: fizetőoldal a jóváhagyó levél linkjéről (előleg / teljes összeg + számlázási adatok) */
     $db = db_load(); $b = pay_guest_booking($db);
+    if (!empty($b['pub_test'])) { echo pay_page_shell($db['settings'], 'Fizetés', '<div class="test">TESZTFOGLALÁS</div><h1>Itt lenne a fizetés</h1><p>Ez tesztfoglalás, ezért nem kell és nem is lehet fizetni. Egy valódi foglalásnál ezen az oldalon választhatná ki az előleget vagy a teljes összeget, és fizethetne bankkártyával, Apple Pay-jel vagy Google Pay-jel.</p><p>Köszönjük, hogy kipróbálta a foglalást!</p>'); exit; }
     echo pay_page($db, $b); exit;
 
 case 'fizetes_indit':   /* vendég: űrlap elküldése → Barion fizetőoldal */
     if ($method !== 'POST') { fail('POST kell.', 405); }
     $db = db_load(); $b = pay_guest_booking($db);
+    if (!empty($b['pub_test'])) { fail('Tesztfoglalás – nem fizethető.'); }
     $mode = isset($_POST['mod']) ? preg_replace('/[^a-z]/', '', (string) $_POST['mod']) : '';
     $bill = array('name' => clean(isset($_POST['nm']) ? $_POST['nm'] : '', 120), 'zip' => clean(isset($_POST['zp']) ? $_POST['zp'] : '', 10), 'city' => clean(isset($_POST['ct']) ? $_POST['ct'] : '', 80),
         'addr' => clean(isset($_POST['ad']) ? $_POST['ad'] : '', 120), 'tax' => preg_replace('/[^0-9A-Za-z-]/', '', clean(isset($_POST['tx']) ? $_POST['tx'] : '', 20)));

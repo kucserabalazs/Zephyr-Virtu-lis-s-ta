@@ -413,7 +413,7 @@ function vk_daily(&$db) {
     foreach ($db['bookings'] as $i => $b) {
         /* a vendégadatok NEM törlődnek maguktól (Balázs, 2026-12-09) – az adminban, a foglalás adatlapján kézzel törölhetők */
         /* kiküldés és emlékeztetők: visszaigazolt vagy jóváhagyott foglalás, van e-mail, még nincs adat, az érkezés a jövőben */
-        if (empty($s['adat_auto']) || !empty($b['adat_at']) || empty($b['email']) || $b['checkin'] <= $t || vk_rokon($b)) { continue; }   /* rokon / ismerős: nincs vendégbejelentő lap */
+        if (empty($s['adat_auto']) || !empty($b['pub_test']) || !empty($b['adat_at']) || empty($b['email']) || $b['checkin'] <= $t || vk_rokon($b)) { continue; }   /* rokon / ismerős: nincs vendégbejelentő lap */
         $st = eff_status($s, $b);
         if (!in_array($st, array('approved', 'paid'), true) && !(is_ext($b) && $st === 'block' && empty($b['closed']))) { continue; }
         $sent = isset($b['adat_sent']) ? (array) $b['adat_sent'] : array();

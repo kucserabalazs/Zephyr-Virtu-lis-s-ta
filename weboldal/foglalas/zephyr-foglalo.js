@@ -603,7 +603,10 @@
     if (st.step === 4) return paint(viewDone());
   }
   const PROBA = (() => { try { return (new URLSearchParams(location.search).get("proba") || "").replace(/[^a-f0-9]/g, ""); } catch (e) { return ""; } })();
-  function demoNote() { if (PROBA && !cfg.demo) return `<p class="zfb-demo" data-noi18n><b>PRÓBAFOGLALÁS</b> – a tulajdonos próbája. Minden levél kimegy a megadott címre, de a foglalás nem zár le napot.</p>`; return cfg.demo ? `<p class="zfb-demo">Bemutató mód – a foglalási rendszer a weboldalra feltöltve, élő naptárral működik. Itt az árak és a foglaltság csak minták.</p>` : ""; }
+  /* NYILVÁNOS TESZTLINK (2026-12-20): ?teszt=<kód> – idegenek végigpróbálhatják a foglalást; valódi foglalás nem jön létre (a szerver ellenőrzi a kódot) */
+  const TESZT = (() => { try { return (new URLSearchParams(location.search).get("teszt") || "").replace(/[^a-f0-9]/g, ""); } catch (e) { return ""; } })();
+  const TESZT_SAV = `<p class="zfb-demo zfb-teszt" style="background:#B3261E;color:#fff;border:0;font-weight:700"><b>TESZTFOGLALÁS</b> – nyugodtan próbálja ki a foglalást! Valódi foglalás nem jön létre, a napok szabadok maradnak, nem kell fizetni, és a visszaigazoló levelet csak Ön kapja meg.</p>`;
+  function demoNote() { if (TESZT && !cfg.demo) return TESZT_SAV; if (PROBA && !cfg.demo) return `<p class="zfb-demo" data-noi18n><b>PRÓBAFOGLALÁS</b> – a tulajdonos próbája. Minden levél kimegy a megadott címre, de a foglalás nem zár le napot.</p>`; return cfg.demo ? `<p class="zfb-demo">Bemutató mód – a foglalási rendszer a weboldalra feltöltve, élő naptárral működik. Itt az árak és a foglaltság csak minták.</p>` : ""; }
   function monthGrid(y, m) {
     const first = new Date(y, m, 1), start = (first.getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
     let html = `<div class="zfb-month"><h4>${y}. ${HU_M[m]}</h4><div class="zfb-wd">${HU_WD.map((w) => `<span data-i18n="nap:${w}">${w}</span>`).join("")}</div><div class="zfb-days">`;
@@ -1050,8 +1053,9 @@
   const fzCopy = (v) => `<button type="button" class="fz-copy" data-copy="${esc(v)}">Másolás</button>`;
   const fzRow = (k, v, raw, cls) => v ? `<div class="fz-r${cls ? " " + cls : ""}"><span>${k}</span><b${raw ? " data-noi18n" : ""}>${esc(v)}</b>${raw ? fzCopy(raw) : ""}</div>` : "";
   function payBox(r, q) {
-    const tr = (r && r.transfer) || {}, dep = q ? q.dep : (r && r.deposit) || 0, tot = q ? q.total : (r && r.total) || 0;
-    const ref = tr.ref || (r && r.ref) || "", demo = !!cfg.demo, hu = (document.documentElement.lang || "hu").slice(0, 2) === "hu";
+    const teszt = !!(r && r.teszt), tr0 = (r && r.transfer) || {}, tr = teszt ? { ref: tr0.ref, deadline: tr0.deadline, deadline_hm: tr0.deadline_hm } : tr0, dep = q ? q.dep : (r && r.deposit) || 0, tot = q ? q.total : (r && r.total) || 0;
+    const nemMegy = teszt ? "Tesztfoglalásnál nem kell fizetni – ez a gomb most nem indít fizetést." : "Bemutató módban ez a gomb nem működik.";
+    const ref = tr.ref || (r && r.ref) || "", demo = !!cfg.demo || teszt, hu = (document.documentElement.lang || "hu").slice(0, 2) === "hu";
     const list = cfg.szep || [], otp = list.includes("OTP"), rest = list.filter((x) => x !== "OTP");
     const ways = []; if (demo || (r && r.pay)) ways.push("kartya"); ways.push("utalas"); if (hu && list.length) ways.push("szep");
     if (!ways.includes(st.fz)) st.fz = ways[0];
@@ -1059,11 +1063,11 @@
     const P = {
       kartya: () => `<div class="fz-kartya"><img class="fz-big" src="${FZ}kartya.webp" alt="" width="220" height="220">
         <div><p class="fz-txt">Bankkártya, Apple Pay, Google Pay – biztonságos fizetés a Barion oldalán. Választható: előleg vagy a teljes összeg.</p>
-        ${demo ? `<button type="button" class="zfb-btn fz-go" data-fzdemo="1">Fizetés online ›</button><p class="fz-demo" hidden>Bemutató módban ez a gomb nem működik.</p>` : `<a class="zfb-btn fz-go" href="${esc(r.pay)}" target="_blank" rel="noopener">Fizetés online ›</a>`}</div></div>`,
+        ${demo ? `<button type="button" class="zfb-btn fz-go" data-fzdemo="1">Fizetés online ›</button><p class="fz-demo" hidden>${nemMegy}</p>` : `<a class="zfb-btn fz-go" href="${esc(r.pay)}" target="_blank" rel="noopener">Fizetés online ›</a>`}</div></div>`,
       utalas: () => `<div class="fz-slip"><h4><span>Átutalási adatok</span></h4>
         ${fzRow("Összeg (előleg)", money(dep), String(Math.round(dep)), "sum")}${fzRow("Közlemény", ref, ref)}
         ${fzRow("Kedvezményezett", tr.holder || (demo ? "Kucsera Balázs" : ""), tr.holder || (demo ? "Kucsera Balázs" : ""))}
-        ${tr.account ? fzRow("Számlaszám", tr.account, tr.account) : demo ? fzRow("Számlaszám", "(bemutató)") : ""}${tr.bank ? `<div class="fz-r"><span>Bank</span><b data-noi18n>${esc(tr.bank)}</b></div>` : ""}
+        ${tr.account ? fzRow("Számlaszám", tr.account, tr.account) : demo ? fzRow("Számlaszám", teszt ? "(teszt – ne utaljon)" : "(bemutató)") : ""}${tr.bank ? `<div class="fz-r"><span>Bank</span><b data-noi18n>${esc(tr.bank)}</b></div>` : ""}
         ${tr.iban ? fzRow("IBAN", tr.iban, tr.iban) + (tr.swift ? fzRow("SWIFT/BIC", tr.swift, tr.swift) : "") : ""}
         ${fzRow("Határidő", tr.deadline ? huDate(tr.deadline) + (tr.deadline_hm ? " " + tr.deadline_hm : "") : (cfg.pay_days ? cfg.pay_days + " napon belül" : ""), "", "due")}</div>`,
       szep: () => `${otp ? `<ol class="fz-way">
@@ -1071,7 +1075,7 @@
           <li><img src="${FZ}lepes-2.webp" alt="" width="150" height="150"><b>Írja be az összeget</b><small>Utána a kártyája hátulján lévő 3 számjegyű kódot.</small></li>
           <li><img src="${FZ}lepes-3.webp" alt="" width="150" height="150"><b>Küldje el a visszaigazolást</b><small>A „Visszaigazolás küldése” gombbal mi is értesülünk a fizetésről.</small></li></ol>
         <div class="fz-slip kis"><h4><span>Ezt kell beírnia</span></h4>${fzRow("Összeg (előleg)", money(dep), String(Math.round(dep)), "sum")}${fzRow("Megjegyzésbe a foglalási szám", ref, ref)}</div>
-        <a class="zfb-btn fz-go" href="${SZEP_OTP_URL}" target="_blank" rel="noopener">Fizetés OTP SZÉP-kártyával ›</a>
+        ${teszt ? `<button type="button" class="zfb-btn fz-go" data-fzdemo="1">Fizetés OTP SZÉP-kártyával ›</button><p class="fz-demo" hidden>${nemMegy}</p>` : `<a class="zfb-btn fz-go" href="${SZEP_OTP_URL}" target="_blank" rel="noopener">Fizetés OTP SZÉP-kártyával ›</a>`}
         <p class="fz-note">A befizetést személyesen ellenőrizzük, utána küldjük a visszaigazoló levelet.</p>` : ""}
         ${rest.length ? `<p class="fz-more"><b>${esc(rest.join(" és "))} SZÉP-kártya:</b> érkezéskor, a helyszínen fizethet vele.</p>` : ""}`
     };
@@ -1101,7 +1105,7 @@
     const jegy = `<section class="dn-jegy"><div class="dn-fej">${st.apts.map((id) => { const x = cfg.apartments.find((z) => z.id === id) || {}; return `<figure style="--ac:${x.color || "#c9a25a"}">${kep(id) ? `<img src="${kep(id)}" alt="">` : ""}<figcaption><i>${x.no || ""}</i><b data-noi18n>${esc(x.name || id)}</b></figcaption></figure>`; }).join("")}</div>
         <div class="dn-ido">${day("Érkezés", st.ci, esc(cfg.checkin) + "-tól")}<span class="dn-ej"><span>${q ? q.n : ""} éjszaka</span></span>${day("Távozás", st.co, esc(cfg.checkout) + "-ig")}</div>
         <div class="dn-ar">${breakdown(q)}</div></section>`;
-    return `<div class="zfb-done dn">
+    return `<div class="zfb-done dn">${r && r.teszt ? TESZT_SAV.replace("nyugodtan próbálja ki a foglalást! ", "köszönjük, hogy kipróbálta! ") : ""}
       <section class="dn-top"><img src="${FZ}${inst ? "pecset" : "lepes-3"}.webp" alt="" width="190" height="190"><div>
         <h2>${inst ? (demo ? "Így nézne ki a visszaigazolt foglalás" : "Foglalását visszaigazoltuk!") : demo ? "Így nézne ki az elküldött kérelem" : "Foglalási kérelmét megkaptuk!"}</h2>
         ${inst ? `<p class="zfb-status ok"><i></i><span>Állapot: <b>lefoglalva</b> – az előleg befizetésével minden rendben lesz.</span></p>` : `<p class="zfb-status"><i></i><span>Állapot: <b>jóváhagyásra vár</b> – a szállásadó ellenőrzi, és e-mailben értesíti a döntésről.</span></p>`}
@@ -1235,6 +1239,7 @@
           bill: { name: tv("bill_name"), zip: tv("bill_zip"), city: tv("bill_city"), addr: tv("bill_addr"), country: tv("bill_country"), company: F.bill_company ? 1 : 0, cname: F.bill_company ? tv("bill_cname") : "", tax: F.bill_company ? tv("bill_tax") : "" } };
         if (st.apts.length > 1) body.apts = distrib().map((o) => ({ apt: o.apt, adults: o.adults, children: o.children }));
         if (PROBA) body.proba = PROBA;
+        if (TESZT) body.teszt = TESZT;
         try { body.lang = (localStorage.getItem("zephyr-lang") || document.documentElement.lang || "hu").slice(0, 5); } catch (e) { body.lang = "hu"; }
         st.result = await api("/book", { method: "POST", body });
         }
@@ -1245,7 +1250,7 @@
     if (st.step === 4) draftClear();
   }
 
-  if (PROBA) setTimeout(() => { if (!isOpen()) open({}); }, 900);
+  if (PROBA || TESZT) setTimeout(() => { if (!isOpen()) open({}); }, 900);
   window.ZephyrBooking = { open, close, isOpen, apiUrl, quote: vrQuote, reset: () => { cfg = null; qMaps = null; },
     vr: { ready: vrReady, night: vrNight, price: vrPrice, check: vrCheck, submit: vrSubmit, cfg: () => cfg, free: (id, d) => !!(qMaps && qMaps[id] && qMaps[id][d] && qMaps[id][d].free), docs: () => cfg ? { rules: cfg.rules_url, privacy: cfg.privacy_url } : {} } };
 })();

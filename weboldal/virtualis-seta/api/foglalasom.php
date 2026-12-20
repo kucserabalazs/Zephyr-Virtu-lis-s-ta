@@ -5,7 +5,7 @@
  * egy helyen – a vendég nyelvén (24 nyelv; a szövegek a foglalasom-nyelv.php fájlban: FG_KEYS / FG_TR).
  *
  * Végpont:  ?r=foglalasom&b=<foglalás>&k=<aláírás>[&l=<nyelv>]     (az aláírás ugyanaz, mint a fizetőoldalé: guest_key)
- * A levelekbe és a foglaló „kész” oldalára a my_link() / my_text() / my_html() teszi be a linket.
+ * A levelekbe és a foglaló „kész” oldalára a my_link() / my_text() teszi be a linket (a képes levélben: vendeglevel.php).
  * A vendég személyes adataiból az oldal csak a nevet és a saját kérését mutatja (cím, telefon, okmányadat nem jelenik meg).
  */
 require_once __DIR__ . '/foglalasom-nyelv.php';
@@ -14,16 +14,10 @@ function my_link($b, $l = '') { return api_self_url() . '?r=foglalasom&b=' . raw
 /* „Mi van az apartmanban?” – az apartman felszerelési jegyzéke a virtuális sétában (…/virtualis-seta/#leltar-<apartman>) */
 function inv_link($apt, $l = '') { return preg_replace('#api/[^/]*$#', '', api_self_url()) . ($l ? '?lang=' . $l : '') . '#leltar-' . preg_replace('/[^a-z]/', '', (string) $apt); }
 
-/* a levelekbe: a „Foglalásom” link szövegesen és gombként (a levelek magyar nyelvűek) */
+/* a levelek sima szöveges változatába: a „Foglalásom” link (a képes levélben a vendeglevel.php teszi ki; a levelek magyar nyelvűek) */
 function my_text($b) {
     return "FOGLALÁSOM – a foglalás állapota, a fizetés, a vendégbejelentő lap és a felszerelési jegyzék egy helyen:\n" . my_link($b) . "\n"
         . "Mi van az apartmanban? (az apartman felszerelési jegyzéke):\n" . inv_link($b['apt']) . "\n\n";
-}
-function my_html($b) {
-    return '<table role="presentation" width="100%" style="margin:4px 0 6px;"><tr><td align="center" style="padding:16px;background:#F7F9FC;border:1px solid #D7E0EA;border-radius:14px;">'
-        . '<a href="' . eh(my_link($b)) . '" style="display:inline-block;background:#FFFFFF;color:#0B2F5E;text-decoration:none;font-size:17px;font-weight:800;padding:13px 24px;border-radius:12px;border:2px solid #0B2F5E;">Foglalásom megnyitása &rarr;</a>'
-        . '<div style="font-size:14px;line-height:1.5;color:#5B6B7C;margin-top:10px;">Egy helyen: a foglalás állapota, a fizetés, a vendégbejelentő lap és a felszerelési jegyzék.</div>'
-        . '<div style="font-size:15px;margin-top:8px;"><a href="' . eh(inv_link($b['apt'])) . '" style="color:#0B2F5E;font-weight:700;">Mi van az apartmanban? &rsaquo;</a></div></td></tr></table>';
 }
 
 function fg_t($l, $k) {
@@ -53,6 +47,7 @@ const FG_CSS = '.fgl{text-align:right;margin:-8px 0 4px;font-size:14px;color:#5B
 /* a fizetés adatai (összeg, határidő, gombok, átutalás); csoportnál egyszer, a közös összeggel és a csoport-azonosítóval (2026-12-18, 14. pont) */
 function fg_pay($db, $xs, $l) {
     $s = $db['settings']; $T = function ($k) use ($l) { return eh(fg_t($l, $k)); }; $x = $xs[0];
+    if (!empty($x['pub_test'])) { return '<div class="fgs"><h3>' . $T('h_pay') . '</h3><p>TESZTFOGLALÁS – itt lenne a fizetés: előleg vagy a teljes összeg, bankkártyával, átutalással vagy SZÉP-kártyával. Tesztfoglalásnál nem kell és nem is lehet fizetni.</p></div>'; }
     $row = function ($k, $v, $m = false) { return '<div class="row"><span>' . $k . '</span><b' . ($m ? ' class="m"' : '') . '><bdi>' . $v . '</bdi></b></div>'; };
     $ar = isset(VK_RTL[$l]) ? ' &larr;' : ' &rarr;';
     $dep = 0; $paid = 0; $due = 0; foreach ($xs as $y) { $dep += (int) $y['deposit']; $p = paid_amt($y); $paid += $p; $due += max(0, (int) $y['total'] - $p); }
@@ -125,7 +120,8 @@ function fg_page($db, $b, $l) {
     $langs = ''; foreach (VK_LANG_NAMES as $c => $nm) { $langs .= '<option value="' . $c . '"' . ($c === $l ? ' selected' : '') . '>' . eh($nm) . '</option>'; }
     $h = '<div class="fgl"><label>' . $T('lang') . ': <select onchange="var u=new URL(location.href);u.searchParams.set(\'l\',this.value);location.href=u.toString()">' . $langs . '</select></label></div>'
         . '<h1>' . $T('title') . '</h1><p>' . eh(sprintf(fg_t($l, 'hello'), $b['name'])) . ' ' . $T('lead') . '</p>';
-    if (!empty($b['test'])) { $h .= '<div class="test">PRÓBAFOGLALÁS – a tulajdonos próbája; nem foglal le napot.</div>'; }
+    if (!empty($b['pub_test'])) { $h .= '<div class="test">TESZTFOGLALÁS – ez nem valódi foglalás: nem kell fizetni, a napok nem lettek lefoglalva, és ' . ZB_TESZT_ORA . ' óra múlva magától törlődik.</div>'; }
+    elseif (!empty($b['test'])) { $h .= '<div class="test">PRÓBAFOGLALÁS – a tulajdonos próbája; nem foglal le napot.</div>'; }
     $grp = count($list) > 1;
     if ($grp) {
         $h .= '<p><b>' . eh(sprintf(fg_t($l, 'group'), count($list))) . '</b></p>';
