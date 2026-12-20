@@ -2017,3 +2017,29 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 - **Mac-mentés:** `BALATONI_UDULES.hu/Foglalo_mentes_2026-12-19_1420_cimjavaslat_letszam_bfca314/`
 
 **2026-12-19 14:35 – ÉLESÍTVE:** Balázs „töltsd is fel” szavára a `cimjavaslat-2026-12-19` (bfca314) átvezetve a `vendegkezeles` ágra (fast-forward, bfca314), és FileZillával feltöltve az ELIN-re (fw.elin.hu:2101, web10918_balaton, /web): foglalas/zephyr-foglalo.js, uj/index.html, virtualis-seta/index.html, virtualis-seta/verzio.json – 4 sikeres átvitel, 0 hibás. Feltöltés előtt az élő 4 fájl ujjlenyomata egyezett a 9495b99 állapottal (nem írtunk felül más módosítást); utána az élő 4 fájl ujjlenyomata egyezik a bfca314-gyel. Élő próba (friss betöltéssel): a létszám piros bekarikázása megjelenik, jóváhagyás nélkül a Tovább tiltva; 7634 → Pécs; „Dar” → Daru dűlő / Darázs dűlő / Dárda utca; 0 JS-hiba; a séta is az új foglalót (v=00f5472f4a) tölti be. Mac: BALATONI_UDULES.hu/ELIN_feltoltes_2026-12-19_foglalo/.
+
+---
+
+## MENTÉS – 2026-12-20 15:30 (a keret 99%-on, folytatás kedden) – ÚJ VENDÉGLEVÉL + NYILVÁNOS TESZTLINK
+
+**Ág:** `munka-level-es-tesztlink-2026-12-20` (commit 8280b0a), a `vendegkezeles` (bfca314 = az élő állapot) ágból. **ÉLESÍTVE SEMMI, az ELIN-re semmi nem ment fel.**
+
+### 1. Nyilvános tesztlink a foglaláshoz (Balázs „mehet”: 12-20 14:39)
+- Idegenek kipróbálhatják a foglalást: `…/uj/?teszt=67ea60f108d1ee9ca906` (a kód sha256-ja: `ZB_TESZT_H` az index.php-ben; 24 óra után a tesztfoglalás magától törlődik: `ZB_TESZT_ORA`).
+- Tesztfoglalás: piros TESZT-sáv, a napok szabadok maradnak, nem megy a portálokra, nincs valódi fizetés, levél csak a tesztelőnek ([TESZT] tárgy), admin nem kap levelet.
+- Szerveroldali próbák: rendben (hibás kód, érvényes kód, naptár szabad marad, 1 levél, Foglalásom- és fizetőoldal tesztszöveggel, 24 órás törlés).
+- **Hátravan:** böngészős végigpróba gépen és 390×844-en (a próbaszkriptben a „Tovább az adatokhoz” gomb tiltva maradt: dátum + létszám jóváhagyása + apartmanválasztás kell – a szkriptet kell javítani, nem a kódot), feltöltés az ELIN-re (FileZilla, a jelszót Balázs írja be: fw.elin.hu:2101, web10918_balaton), élő ellenőrzés, a link átadása Balázsnak **másolhatóan**. Élesítéskor a `ZB_TESZT_H` legyen üres.
+- Balázs kérése: az admin Próbafoglalás gombját NE említsem neki többet.
+
+### 2. Új, prémium vendéglevél érkezési kalauzzal (Balázs: 12-20 14:57)
+- Kérés: „nagyon jól kezelhető, átlátható”, pszichológiai és használhatósági kutatásokra épülő levél, prémium látványelemekkel, ChatGPT-vel; benne a személyre és lakásra szabott vendégtájékoztató (eredetije: Mac, BALATONI_UDULES.hu/VENDEGTAJEKOZTATO/).
+- Kész: `weboldal/virtualis-seta/api/vendeglevel.php` (lv_html – a levél; lv_guide – a kalauz pontjai; lv_pay_html; lv_ticket_html; lv_tracker), képek: `api/level-kepek/` (a levélhez csatolva mennek: cid, a send_mail multipart/related részt épít). Az `email_html()` már ezt hívja, így mind a 6 vendéglevél az új külsőt kapja; a kalauz a visszaigazoló (rec), a jóváhagyó (pay) és a fizetés utáni (ok) levélben van; a csoportos foglalás is képes levelet kap. A régi email_html/pay_html/my_html törölve.
+- ChatGPT-vel készült (Balázs Chrome-jában, „Nautical Icon Generation” beszélgetés): 11 új ikon a meglévő sárgaréz–sötétkék készlet stílusában (parkoló, klíma, napozóstég a valódi fotó alapján, kerékpár+SUP, kőgrill a valódi fotó alapján, strand, hajóóra 10:00, iránytű, horgony kulcstartó) és a naplementés fejléckép (Tihany, piros nagyvitorlás hajó). Források a Mac-en: `BALATONI_UDULES.hu/LEVEL-KEPEK-2026-12-20/`.
+- A levél felépítése (kutatások: NN/g tranzakciós levelek, Hick-törvény, cél-gradiens hatás): fejléc → mi történt + egy mondatban mit foglalt → 4 lépéses haladásjelző → EGY fő gomb (előleg) + átutalás adatai + SZÉP → hajójegy az apartman fotójával → érkezési kalauz (10 pont, a stég valódi fotójával) → elérhetőség → búcsú.
+- **ÁLLAPOT: a kód hibátlanul lefut, egy próbalevél elkészült (578 KB, 21 kép, HTML 42 KB) – DE A MEGJELENÉSÉT MÉG NEM NÉZTEM MEG, Balázs sem látta.**
+- **Hátravan:** megnézni 720 és 390 px-en (a munkaterületen: pw/levelnez.py + pw/kep.js), javítani; a képek összméretét csökkenteni (cél kb. 350 KB); próba: csoportos, fizetés utáni, jóváhagyásos, elutasító, törlő változat, Barion-os gomb, TESZT-sáv; valódi Gmail-próba; bemutatás Balázsnak; „mehet” után feltöltés.
+- Balázsnak szólni kell: a tájékoztató szövegén 3 apró változtatás van – (1) az elején az adatkérő bekezdés helyett az online vendégbejelentő lap gombja, a papír lap tartaléknak megmaradt; (2) magázó egyes szám („találja”, „tegye vissza”); (3) rövid, címmel ellátott pontokra bontva. A levelek továbbra is csak magyarul mennek.
+- Javítottam egy korábbi téves állításomat: a régi visszaigazoló levélben NEM volt „Foglalásom” gomb (csak a sima szöveges változatban volt link).
+
+### 3. Függőben
+- ELIN-levél (zamardifelsoert.hu és zamardikikoto.hu „Igényelt” állapot, hiányzó névszerverek): piszkozat Balázs Gmailjében (címzett: info@elin.hu), a küldéshez Balázs igenje kell. A két domain 12-20 14:06-kor még „Igényelt”.
