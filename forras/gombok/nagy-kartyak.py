@@ -15,7 +15,9 @@ for k,(a,b) in T.items():
     s,n=re.subn(r'(\{ id: "%s", no: \d, name: "[^"]+", type: "[^"]+", cap: \d, where: "[^"]+",)'%k,r'\1 tud: ["%s", "%s"],'%(a,b),s); assert n==1,k
 i=s.index('  $("apts").innerHTML = APTS.map'); j=s.index('  /* ---------------------------------------------------------------- szolgáltatások */',i)
 s=s[:i]+r'''  /* 2026-12-23 (Balázs): nagy, széles apartmankártyák – érmés felszereltség, magától váltó képek, ár */
-  const EREM = (k, t) => `<li><img src="img/kartya/erem-${k}.webp" alt="" width="120" height="120" loading="lazy"><span>${t}</span></li>`;
+  const EREMK = { agy: "img/kartya/erem-agy.webp", kanape: "img/kartya/erem-kanape.webp", terasz: "img/kartya/erem-terasz.webp", klima: "img/kartya/erem-klima.webp", parkolo: "img/kartya/erem-parkolo.webp" };
+  const KORK = { korvett: "img/korkep/korvett.webp", dingi: "img/korkep/dingi.webp", fregatt: "img/korkep/fregatt.webp", kaloz: "img/korkep/kaloz.webp", schooner: "img/korkep/schooner.webp" };
+  const EREM = (k, t) => `<li><img src="${EREMK[k]}" alt="" width="120" height="120" loading="lazy"><span>${t}</span></li>`;
   const HELY = { korvett: "Nappali · Konyha és étkező · Hálószoba · Fürdőszoba · Saját terasz", dingi: "Szoba · Konyhasarok · Reggelizősarok · Fürdőszoba · Előtér · Fedett terasz", fregatt: "Nappali · Konyha és étkező · Hálószoba · Fürdőszoba · Erkély", kaloz: "Szoba · Konyhasarok · Fürdőszoba · Emeleti terasz", schooner: "Nappali · Konyha · Étkező · Hálószoba · Fürdőszoba · Fedett terasz", kadett: "Nappali · Konyha · Étkező · Hálószoba · Fürdőszoba · Emeleti terasz" };
   const leltar = (id) => (PREVIEW ? TOUR_PREVIEW : TOUR) + "#leltar-" + id;
   const KEPN = (p) => p.th.replace("-k.jpg", ".jpg");
@@ -44,7 +46,7 @@ s=s[:i]+r'''  /* 2026-12-23 (Balázs): nagy, széles apartmankártyák – érm�
           <button type="button" class="apt-g g-kepek" data-gal="${a.id}"><span>Képek</span></button>
           <a class="apt-g g-jegyzek" href="${leltar(a.id)}"><span>Felszerelési jegyzék</span></a></div>
       </div>
-      ${!a.off && APT_ORB[a.id] ? `<a class="apt-kor" href="${tourUrl(APT_ORB[a.id])}" aria-label="${esc(a.name)} – körülnézek 360°-ban"><i style="background-image:url('img/korkep/${a.id}.webp')"></i><b>Virtuális séta</b><span>Megnézem 360°-ban</span><em><svg><use href="#i-360"/></svg></em></a>` : ""}
+      ${!a.off && APT_ORB[a.id] ? `<a class="apt-kor" href="${tourUrl(APT_ORB[a.id])}" aria-label="${esc(a.name)} – körülnézek 360°-ban"><i style="background-image:url('${KORK[a.id]}')"></i><b>Virtuális séta</b><span>Megnézem 360°-ban</span><em><svg><use href="#i-360"/></svg></em></a>` : ""}
     </article>`).join("");
   /* a nagy kép 5 másodpercenként magától vált, az alsó képsor vele lép */
   { const nyugi = matchMedia("(prefers-reduced-motion: reduce)").matches;
