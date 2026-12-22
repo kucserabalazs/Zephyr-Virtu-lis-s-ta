@@ -28,4 +28,16 @@ cs('''    <div class="sbg-stage">
     <div class="sbg-l sbg-pier sbg-pier-l">''', '    <div class="sbg-l sbg-pier sbg-pier-l">')
 a = s.index("/* Szolgáltatások: holdfényes"); b = s.index("/* 2026-12-10 (Balázs): a szekció aljára ültetett", a); s = s[:a] + s[b:]
 s = re.sub(r'@keyframes sbg(Twinkle|Anchor) \{[^\n]*\}\n', '', s); cs(".sbg-szolg .sbg-far { background-position: 12% 0; } ", ""); s = re.sub(r'  \.sbg-szolg \.sbg-boats \{[^\n]*\n', '', s)
+# 2026-12-22 (Balázs): a Kadett kártyája ugyanolyan, mint a többi (adottságai a Schoonerével egyeznek), csak nem kiadó
+cs('color: "#f08a24", off: true,', 'color: "#f08a24", off: true, cover: "kadett-terasz", tud: ["Hálószoba", "Emeleti terasz"],')
+cs('<article class="apt${a.off ? " off" : ""}"', '<article class="apt"')
+cs('      ${a.off ? `<span class="apt-badge">Jelenleg nem kiadó</span>` : ""}\n', '')
+cs('        ${a.tud ? `<ul class="apt-tud">', '        <ul class="apt-tud">')
+cs("""        <div class="apt-ar" data-ar="${a.id}" hidden><b></b><small>/ éj</small></div>` : ""}""", """        ${a.off ? `<div class="apt-ar apt-nk"><b>Jelenleg nem kiadó</b></div>` : `<div class="apt-ar" data-ar="${a.id}" hidden><b></b><small>/ éj</small></div>`}""")
+cs("""${a.off ? `<span class="btn btn-line btn-sm" style="opacity:.6;cursor:default">Saját használatú – hamarosan</span>` : `""", """${a.off ? `
+          <button type="button" class="btn btn-gold btn-sm" data-gal="${a.id}"><svg><use href="#i-photo"/></svg>Képek</button>
+          <span class="btn btn-sm apt-sajat">Saját használatú – hamarosan</span>
+          <a class="apt-inv" href="${invHref(a.id)}">Mi van az apartmanban? ›</a>` : `""")
+cs('openLb(a.name + " apartman", a.pics, +g.dataset.i || 0, a.id)', 'openLb(a.name + " apartman", a.pics, +g.dataset.i || 0, a.off ? "" : a.id)')   # a nem kiadó Kadett galériájából általános foglalás nyílik
+s = re.sub(r'\.apt\.off [^\n]*\n', '', s); s = re.sub(r'\.apt-badge \{[^\n]*\n', '', s)
 open(f, "w", encoding="utf-8").write(s); print("kész", len(s))
