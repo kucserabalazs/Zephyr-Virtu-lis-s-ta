@@ -2643,5 +2643,10 @@
  "Segélyhívás lépései": "Comment appeler les secours",
  "Orvosi ügyelet, gyógyszertár": "Médecin de garde, pharmacie",
  "{#}. május {#}., zárva": "{#} mai {#}, fermé",
- "{#}. október {#}., zárva": "{#} octobre {#}, fermé"
+ "{#}. október {#}., zárva": "{#} octobre {#}, fermé",
+ "{#} fős családi apartman": "Appartement familial pour {#} personnes",
+ "{#} fős stúdió apartman": "Studio pour {#} personnes",
+ "Földszinti apartman": "Appartement au rez-de-chaussée",
+ "Emeleti apartman": "Appartement à l’étage",
+ "{#}. apartman": "Appartement {#}"
 }

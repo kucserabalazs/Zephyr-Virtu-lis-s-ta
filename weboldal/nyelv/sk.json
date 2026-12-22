@@ -2643,5 +2643,10 @@
  "Segélyhívás lépései": "Ako privolať pomoc",
  "Orvosi ügyelet, gyógyszertár": "Lekárska pohotovosť, lekáreň",
  "{#}. május {#}., zárva": "{#}. mája {#}, zatvorené",
- "{#}. október {#}., zárva": "{#}. októbra {#}, zatvorené"
+ "{#}. október {#}., zárva": "{#}. októbra {#}, zatvorené",
+ "{#} fős családi apartman": "Rodinný apartmán pre {#} osoby",
+ "{#} fős stúdió apartman": "Štúdiový apartmán pre {#} osoby",
+ "Földszinti apartman": "Apartmán na prízemí",
+ "Emeleti apartman": "Apartmán na poschodí",
+ "{#}. apartman": "{#}. apartmán"
 }

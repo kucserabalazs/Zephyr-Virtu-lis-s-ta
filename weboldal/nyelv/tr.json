@@ -2641,5 +2641,10 @@
  "Segélyhívás lépései": "Nasıl yardım çağrılır",
  "Orvosi ügyelet, gyógyszertár": "Nöbetçi doktor, eczane",
  "{#}. május {#}., zárva": "{#} Mayıs {#}, kapalı",
- "{#}. október {#}., zárva": "{#} Ekim {#}, kapalı"
+ "{#}. október {#}., zárva": "{#} Ekim {#}, kapalı",
+ "{#} fős családi apartman": "{#} kişilik aile dairesi",
+ "{#} fős stúdió apartman": "{#} kişilik stüdyo daire",
+ "Földszinti apartman": "Zemin kat dairesi",
+ "Emeleti apartman": "Üst kat dairesi",
+ "{#}. apartman": "{#}. daire"
 }

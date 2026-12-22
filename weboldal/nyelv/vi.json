@@ -2641,5 +2641,10 @@
  "Segélyhívás lépései": "Cách gọi cứu trợ",
  "Orvosi ügyelet, gyógyszertár": "Bác sĩ trực, nhà thuốc",
  "{#}. május {#}., zárva": "năm {#}, ngày {#} tháng 5, đóng cửa",
- "{#}. október {#}., zárva": "năm {#}, ngày {#} tháng 10, đóng cửa"
+ "{#}. október {#}., zárva": "năm {#}, ngày {#} tháng 10, đóng cửa",
+ "{#} fős családi apartman": "Căn hộ gia đình cho {#} người",
+ "{#} fős stúdió apartman": "Căn hộ studio cho {#} người",
+ "Földszinti apartman": "Căn hộ tầng trệt",
+ "Emeleti apartman": "Căn hộ tầng trên",
+ "{#}. apartman": "Căn hộ số {#}"
 }

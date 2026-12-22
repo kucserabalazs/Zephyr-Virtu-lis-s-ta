@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Luxus arculat beépítése: python3 -I forras/lux-terv/beepit.py <uj mappa> (Balázs jóváhagyása előtt csak másolaton!)
-A fejléchez és a nyitóképhez nem nyúl."""
+A fejléchez, a nyitóképhez és a szakaszok rajzolt háttérképeihez nem nyúl."""
 import os, re, shutil, sys
 D = os.path.dirname(os.path.abspath(__file__)); U = sys.argv[1]; f = U + "/index.html"; s = open(f, encoding="utf-8").read()
 def cs(a, b, n=1):
@@ -17,52 +17,71 @@ UR = {"cyrillic-ext": "U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+
       "vietnamese": "U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB",
       "latin-ext": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF",
       "latin": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"}
-ff = "\n".join("@font-face{font-family:'Cormorant Garamond';font-style:%s;font-display:swap;font-weight:%s;src:url(fonts/cormorant-garamond-%s-%s-%s.woff2) format('woff2');unicode-range:%s;}" % (st, w, k, w, st, r) for w, st in ((500, "normal"), (600, "normal"), (500, "italic")) for k, r in UR.items())
-css = "\n".join('[data-k="%s"] { --hajo: url("img/lux/hajo-%s.webp"); }' % (a, a) for a in AP)
+ff = "\n".join("@font-face{font-family:'Cormorant Garamond';font-style:%s;font-display:swap;font-weight:%s;src:url(fonts/cormorant-garamond-%s-%s-%s.woff2) format('woff2');unicode-range:%s;}" % (st, w, k, w, st, r) for w, st in ((500, "normal"), (600, "normal"), (700, "normal"), (500, "italic")) for k, r in UR.items())
+css = "\n".join('[data-k="%s"] { --hajo: url("img/lux/hajo-%s.webp"); --artabla: url("img/lux/tabla-ar-%s.webp"); }' % (a, a, a) for a in AP)
 i = s.index("/* ===== 2026-12-22 – Balázs által jóváhagyott"); j = s.index("</style>", i)
-s = s[:j] + "</style>\n<style>\n" + ff + "\n" + open(D + "/lux.css", encoding="utf-8").read() + css + "\n" + s[j:]
-
-# ---- a régi, rajzolt szakaszhátterek kikerülnek a kódból
-for nev in ("apt", "szolg", "rend", "szep", "bizt", "kapcs"):
-    i = s.index('<div class="sbg sbg-%s"' % nev); k = i; m = 0
-    for t in re.finditer(r"<(/?)div\b", s[i:]):
-        m += -1 if t.group(1) else 1
-        if m == 0: k = i + s[i + t.start():].index(">") + 1 + t.start(); break
-    s = s[:i].rstrip(" ") + s[k:].lstrip("\n")
-s = re.sub(r'  <svg class="compass-wm"[^\n]*\n', "", s)
+s = s[:j] + "</style>\n<style>\n" + ff + "\n" + open(D + "/lux.css", encoding="utf-8").read() + open(D + "/apartman.css", encoding="utf-8").read() + css + "\n" + s[j:]
 
 # ---- apartmanok
 cs('    <div class="apts" id="apts"></div>\n', '    <nav class="terv" id="terv" aria-label="Apartmanok"></nav>\n    <div class="apts" id="apts"></div>\n')
 cs('color: "#f08a24", off: true,', 'color: "#f08a24", off: true, cover: "kadett-terasz", tud: ["Hálószoba", "Emeleti terasz"],')
-ki("  const TUD = {", '  $("apts").innerHTML', r'''  const TUD = { u: '<circle cx="9" cy="8" r="3.4"/><path d="M2.8 20c.4-3.8 2.8-6 6.2-6s5.8 2.2 6.2 6M15.4 4.9a3.4 3.4 0 0 1 0 6.3M17.6 14.4c2.100.8 3.4 2.700 3.600 5.600"/>', f: '<path d="M12 21.200s6.600-6 6.600-11.200a6.600 6.600 0 0 0-13.200 0c0 5.200 6.600 11.200 6.600 11.200z"/><circle cx="12" cy="10" r="2.400"/>',
-    h: '<path d="M3 19v-9M3 15h18v4M21 15v-2a3 3 0 0 0-3-3H9v5"/><circle cx="6" cy="11.6" r="1.6"/>', t: '<path d="M6.500 11h11M12 11v8M9.500 19h5M3 7l1.300 7h2.900M4.300 14l-.8 5M7.200 14l.8 5M21 7l-1.300 7h-2.900M19.700 14l.8 5M16.800 14l-.8 5"/>',
-    k: '<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.800 4.600 12 6.800l2.200-2.200M9.800 19.400 12 17.200l2.200 2.200"/>', p: '<rect x="4" y="3.5" width="16" height="17"/><path d="M10 17V7.5h3a2.8 2.8 0 0 1 0 5.6h-3"/>' };
-  const tudS = (k, t) => `<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TUD[k]}</svg><span>${t}</span></li>`;
-  /* áttekintő sor: hajó, név, férőhely, ár – kattintásra a lakáshoz görget */
-  $("terv").innerHTML = APTS.map((a) => `<a href="#lakas-${a.id}" data-k="${a.id}"><i class="hajo" aria-hidden="true"></i><b>${esc(a.name)}</b><span>legfeljebb ${a.cap} fő</span>${a.off ? `<strong>Jelenleg nem kiadó</strong>` : `<strong data-ar="${a.id}" hidden><b></b></strong>`}</a>`).join("");
+ki('  const TUD = {', '  $("apts").innerHTML', r'''  /* áttekintő sor: hajó, név, férőhely, szint, ár – kattintásra a lakáshoz görget */
+  const fosA = (a) => `${a.cap} fős ${esc(a.type)}`;
+  $("terv").innerHTML = APTS.map((a) => `<a href="#lakas-${a.id}" data-k="${a.id}"><i class="hajo" aria-hidden="true"></i><b>${esc(a.name)}</b><span>${fosA(a)}</span><span>${esc(a.where)}</span>${a.off ? `<strong>Jelenleg nem kiadó</strong>` : `<strong data-ar="${a.id}" hidden><b></b></strong>`}</a>`).join("");
 ''')
-ki('  $("apts").innerHTML', "  /* ---------------------------------------------------------------- szolgáltatások */", r'''  $("apts").innerHTML = APTS.map((a) => {
-    const c = covI(a), film = a.pics.map((p, i) => [p, i]).filter(([, i]) => i !== c).slice(0, 4), tobb = a.pics.length - 5;
-    return `
+ki('  $("apts").innerHTML', "  /* ---------------------------------------------------------------- szolgáltatások */", r'''  const EREM = (k, t) => `<li><img src="img/lux/erem-${k}.webp" alt="" width="200" height="200" loading="lazy"><span>${t}</span></li>`;
+  const KNAGY = (p) => `src="${p.th.replace("-k.jpg", ".jpg")}" srcset="${p.th.replace("-k.jpg", ".jpg")} 1280w, ${p.src} 2560w" sizes="(max-width: 960px) 100vw, 860px"`;
+  $("apts").innerHTML = APTS.map((a, n) => {
+    const c = covI(a);
+    return `${n ? `<div class="oszto" aria-hidden="true"><i></i></div>` : ""}
     <article class="lak" id="lakas-${a.id}" data-k="${a.id}">
-      <div class="lak-kep">
-        <button type="button" class="lak-fo" data-gal="${a.id}" data-i="${c}" aria-label="${esc(a.name)} – képek megnézése"><img src="${a.pics[c].src}" srcset="${a.pics[c].th.replace("-k.jpg", ".jpg")} 1280w, ${a.pics[c].src} 2560w" sizes="(max-width: 960px) 100vw, 900px" alt="${esc(a.name)} apartman – ${esc(a.pics[c].cap)}" loading="lazy"></button>
-        <div class="lak-film">${film.map(([p, i], n) => `<button type="button" data-gal="${a.id}" data-i="${i}" aria-label="${esc(a.name)} – ${esc(p.cap)}"><img src="${p.th}" alt="${esc(p.cap)}" loading="lazy">${n === 3 && tobb > 0 ? `<span class="tobb">+${tobb} kép</span>` : ""}</button>`).join("")}</div>
-        ${!a.off && APT_ORB[a.id] ? `<a class="apt-orb" href="${tourUrl(APT_ORB[a.id])}" aria-label="${esc(a.name)} – körülnézek 360°-ban" title="Körülnézek 360°-ban"><span class="apt-orb-in" style="background-image:url('../virtualis-seta/img/${APT_ORB[a.id]}-g.jpg')"></span><span class="apt-orb-gl"></span><em>360°</em></a>` : ""}
-      </div>
-      <div class="lak-szov">
-        <div class="lak-cim"><i class="hajo" aria-hidden="true"></i><h3>${esc(a.name)}</h3><p>${a.no}. apartman · ${esc(a.type)}</p></div>
-        <ul class="lak-adat">${tudS("u", `legfeljebb ${a.cap} fő`) + tudS("f", esc(a.where)) + tudS("h", a.tud[0]) + tudS("t", a.tud[1]) + tudS("k", "Klíma") + tudS("p", "Parkoló")}</ul>
-        ${a.off ? `<div class="apt-ar"><b>Jelenleg nem kiadó</b></div>` : `<div class="apt-ar" data-ar="${a.id}" hidden><b></b><small>/ éj</small></div>`}
-        <div class="lak-gomb">${a.off ? `
-          <button type="button" class="btn btn-sea szel" data-gal="${a.id}"><svg><use href="#i-photo"/></svg>Képek</button>` : `
-          <button type="button" class="btn btn-red szel" data-book="${a.id}"><svg><use href="#i-cal"/></svg>Foglalás</button>
-          <a class="btn btn-sea" href="${tourUrl(a.entry)}"><svg><use href="#i-360"/></svg>Virtuális séta</a>
-          <button type="button" class="btn btn-gold" data-gal="${a.id}"><svg><use href="#i-photo"/></svg>Képek</button>`}
+      <div class="lak-bal">
+        <div class="lak-szin">
+          <button type="button" class="lak-fo" data-gal="${a.id}" data-i="${c}" aria-label="${esc(a.name)} – képek megnézése"><img ${KNAGY(a.pics[c])} alt="${esc(a.name)} apartman – ${esc(a.pics[c].cap)}" loading="lazy"></button>
+          <div class="lak-fel"><button type="button" class="lak-szunet" aria-label="Lejátszás vagy szünet"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="sz" d="M7 5h3.600v14H7zM13.400 5H17v14h-3.600z"/><path class="le" d="M8 5v14l11-7z"/></svg></button><span>${esc(a.pics[c].cap)}</span></div>
+          ${!a.off && APT_ORB[a.id] ? `<a class="apt-orb" href="${tourUrl(APT_ORB[a.id])}" aria-label="${esc(a.name)} – körülnézek 360°-ban" title="Körülnézek 360°-ban"><span class="apt-orb-in" style="background-image:url('../virtualis-seta/img/${APT_ORB[a.id]}-g.jpg')"></span><span class="apt-orb-gl"></span><i class="gyuru" aria-hidden="true"></i><em>360°</em></a>` : ""}
         </div>
+        <div class="lak-sor">
+          <button type="button" class="lak-nyil bal" aria-label="Előző kép"><img src="img/lux/nyil-bal.webp" alt="" width="128" height="130"></button>
+          <div class="lak-film">${a.pics.map((p, i) => `<button type="button" data-n="${i}"${i === c ? ` class="on" aria-current="true"` : ""} aria-label="${esc(a.name)} – ${esc(p.cap)}"><span class="kk"><img src="${p.th}" alt="" loading="lazy"></span><em>${esc(p.cap)}</em></button>`).join("")}</div>
+          <button type="button" class="lak-nyil jobb" aria-label="Következő kép"><img src="img/lux/nyil-jobb.webp" alt="" width="128" height="130"></button>
+        </div>
+      </div>
+      <div class="lak-jobb">
+        <i class="hajo" aria-hidden="true"></i>
+        <h3 class="lak-nev"><span>${esc(a.name)}</span></h3>
+        <p class="lak-tip"><b>${fosA(a)}</b><span>${esc(a.where)}</span></p>
+        <ul class="lak-erem">${EREM("agy", a.tud[0]) + EREM("terasz", a.tud[1]) + EREM("klima", "Klíma") + EREM("parkolo", "Parkoló")}</ul>
+        ${a.off ? `<div class="apt-ar off"><b>Jelenleg nem kiadó</b></div>` : `<div class="apt-ar" data-ar="${a.id}" hidden><b></b><small>/ éj</small></div>
+        <button type="button" class="lak-fogl" data-book="${a.id}"><svg aria-hidden="true"><use href="#i-cal"/></svg><span>Foglalás</span></button>`}
+        <div class="lak-ket">${a.off ? "" : `<a class="lak-kek" href="${tourUrl(a.entry)}"><svg aria-hidden="true"><use href="#i-360"/></svg><span>Virtuális séta</span></a>`}
+          <button type="button" class="lak-kek" data-gal="${a.id}"><svg aria-hidden="true"><use href="#i-photo"/></svg><span>Képek</span></button></div>
         <a class="lak-inv" href="${invHref(a.id)}">Mi van az apartmanban? ›</a>
       </div>
     </article>`; }).join("");
+  /* a nagy kép magától vált (5 mp), az alsó képsor vele lép; szünetel: szünet gombra, az alsó soron tartott egérre, ha nem látszik, vagy csökkentett mozgásnál */
+  { const nyugi = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelectorAll(".lak").forEach((l) => {
+      const a = APTS.find((x) => x.id === l.dataset.k), fo = l.querySelector(".lak-fo"), sor = l.querySelector(".lak-film"), kis = [...sor.children], fel = l.querySelector(".lak-fel span"), sz = l.querySelector(".lak-szunet");
+      let i = covI(a), lat = false, all = nyugi, tart = false, t = 0, kul = 0;
+      const all_ = () => l.classList.toggle("all", all);
+      const mutat = (n) => {
+        i = (n + a.pics.length) % a.pics.length; const p = a.pics[i], en = ++kul, k = new Image();
+        k.alt = a.name + " apartman – " + p.cap; k.sizes = "(max-width: 960px) 100vw, 860px"; k.srcset = p.th.replace("-k.jpg", ".jpg") + " 1280w, " + p.src + " 2560w"; k.src = p.th.replace("-k.jpg", ".jpg");
+        const kesz = () => { if (en !== kul) return; const regi = [...fo.children]; k.className = "uj"; fo.append(k); fo.dataset.i = i; setTimeout(() => regi.forEach((r) => r.remove()), nyugi ? 0 : 1500);
+          fel.textContent = p.cap; kis.forEach((b, x) => { b.classList.toggle("on", x === i); x === i ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"); }); gorget(true); };
+        (k.decode ? k.decode() : Promise.resolve()).then(kesz, kesz);
+      };
+      const gorget = (s) => { const b = kis[i]; sor.scrollTo({ left: b.offsetLeft - (sor.clientWidth - b.offsetWidth) / 2, behavior: s && !nyugi ? "smooth" : "auto" }); };
+      const ora = () => { clearInterval(t); t = setInterval(() => { if (lat && !all && !tart && !document.hidden && !/(^| )(lb|zfb)-lock( |$)/.test(document.documentElement.className)) mutat(i + 1); }, 5000); };
+      kis.forEach((b, x) => b.addEventListener("click", () => { mutat(x); ora(); }));
+      l.querySelector(".bal").addEventListener("click", () => { mutat(i - 1); ora(); }); l.querySelector(".jobb").addEventListener("click", () => { mutat(i + 1); ora(); });
+      sz.addEventListener("click", () => { all = !all; all_(); if (!all) mutat(i + 1); ora(); });
+      sor.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") tart = true; }); sor.addEventListener("pointerleave", () => { tart = false; });
+      new IntersectionObserver((e) => { lat = e[0].isIntersecting; l.classList.toggle("lat", lat); }, { threshold: .4 }).observe(l.querySelector(".lak-szin"));
+      let x0 = null; fo.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true }); fo.addEventListener("touchend", (e) => { if (x0 == null) return; const d = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(d) > 45) { mutat(i + (d < 0 ? 1 : -1)); ora(); } }, { passive: true });
+      all_(); requestAnimationFrame(() => gorget(false)); ora();
+    }); }
   $("terv").addEventListener("click", (e) => { const a = e.target.closest("a"); if (!a) return; const l = document.getElementById(a.getAttribute("href").slice(1)); if (!l) return; e.preventDefault(); l.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
 
 ''')
@@ -72,7 +91,7 @@ cs('openLb(a.name + " apartman", a.pics, +g.dataset.i || 0, a.id)', 'openLb(a.na
 cs('querySelectorAll(".sec-head, .apt")', 'querySelectorAll(".sec-head")'); cs('querySelectorAll(".apt, .svc, .sight,', 'querySelectorAll(".lak, .terv, .sight,')
 
 # élő körkép a sétabemutatóban: a saját napozóstég 360°-os felvétele lassan körbefordul
-i = s.index('      <div class="tb-img">'); j = s.index('\n', i); s = s[:i] + '      <div class="tb-img"><i class="tb-kor" aria-hidden="true"></i><span class="tb-hol">Napozóstég · 360°</span></div>' + s[j:]
+i = s.index('      <div class="tb-img">'); j = s.index('\n', i); s = s[:i] + '      <div class="tb-img"><i class="tb-kor" aria-hidden="true"></i><span class="tb-hol">Napozóstég</span></div>' + s[j:]
 
 # ---- szolgáltatások: négy nyíló képtábla
 ki('  $("svcs").innerHTML', "  /* ---------------------------------------------------------------- galéria */", r'''  const SVC_KEP = { kerekpar: "img/szolg/kerekpar0.jpg", sup: "img/szolg/szolg-sup-naplemente-xl.jpg", grill: "img/szolg/grill1.jpg", steg: "img/szolg/steg2.jpg" };
@@ -94,7 +113,4 @@ ki('  $("svcs").innerHTML', "  /* ----------------------------------------------
     const cim = () => { const t = T.find((x) => "#" + x.id === location.hash); if (t) nyit(t); }; addEventListener("hashchange", cim); cim(); }
 
 ''')
-# panoráma-metszet a szolgáltatások és a lábléc hátterében
-cs('<section class="sec sec-dark" id="szolgaltatasok">\n', '<section class="sec sec-dark" id="szolgaltatasok">\n  <div class="metszet" aria-hidden="true"></div>\n')
-cs('<footer class="foot" id="kapcsolat">\n', '<footer class="foot" id="kapcsolat">\n  <div class="metszet" aria-hidden="true"></div>\n')
 open(f, "w", encoding="utf-8").write(s); print("kész", len(s))

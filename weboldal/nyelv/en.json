@@ -2643,5 +2643,10 @@
  "Segélyhívás lépései": "How to call for help",
  "Orvosi ügyelet, gyógyszertár": "Doctor on duty, pharmacy",
  "{#}. május {#}., zárva": "{#}, May {#} – closed",
- "{#}. október {#}., zárva": "{#}, October {#} – closed"
+ "{#}. október {#}., zárva": "{#}, October {#} – closed",
+ "{#} fős családi apartman": "Family apartment for {#}",
+ "{#} fős stúdió apartman": "Studio apartment for {#}",
+ "Földszinti apartman": "Ground-floor apartment",
+ "Emeleti apartman": "Upstairs apartment",
+ "{#}. apartman": "Apartment {#}"
 }

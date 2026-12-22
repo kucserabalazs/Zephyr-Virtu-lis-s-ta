@@ -2641,5 +2641,10 @@
  "Segélyhívás lépései": "救助の呼び方",
  "Orvosi ügyelet, gyógyszertár": "当番医・薬局",
  "{#}. május {#}., zárva": "{#}年5月{#}日、休業",
- "{#}. október {#}., zárva": "{#}年10月{#}日、休業"
+ "{#}. október {#}., zárva": "{#}年10月{#}日、休業",
+ "{#} fős családi apartman": "{#}名用ファミリーアパートメント",
+ "{#} fős stúdió apartman": "{#}名用スタジオアパートメント",
+ "Földszinti apartman": "1階のアパートメント",
+ "Emeleti apartman": "2階のアパートメント",
+ "{#}. apartman": "アパートメント{#}"
 }

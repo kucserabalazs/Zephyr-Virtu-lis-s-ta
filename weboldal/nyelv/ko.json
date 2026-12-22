@@ -2641,5 +2641,10 @@
  "Segélyhívás lépései": "구조 요청 방법",
  "Orvosi ügyelet, gyógyszertár": "당직 의사, 약국",
  "{#}. május {#}., zárva": "{#}년 5월 {#}일, 휴무",
- "{#}. október {#}., zárva": "{#}년 10월 {#}일, 휴무"
+ "{#}. október {#}., zárva": "{#}년 10월 {#}일, 휴무",
+ "{#} fős családi apartman": "{#}인용 가족 아파트먼트",
+ "{#} fős stúdió apartman": "{#}인용 스튜디오 아파트먼트",
+ "Földszinti apartman": "1층 아파트먼트",
+ "Emeleti apartman": "2층 아파트먼트",
+ "{#}. apartman": "{#}번 아파트먼트"
 }
