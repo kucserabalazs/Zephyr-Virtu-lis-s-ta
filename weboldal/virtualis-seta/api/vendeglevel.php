@@ -57,6 +57,7 @@ function lv_range($a, $b) {
     return hu_date($a) . ' – ' . hu_date($b);
 }
 function lv_day_short($ymd) { if (!valid_date($ymd)) { return $ymd; } list($y, $m, $d) = array_map('intval', explode('-', $ymd)); return lv_mon_short($m) . ' ' . $d . '.'; }
+function lv_md($ymd) { if (!valid_date($ymd)) { return $ymd; } list(, $m, $d) = array_map('intval', explode('-', $ymd)); return lv_mon($m) . ' ' . $d . '.'; }
 function lv_guests($b) { return (int) $b['adults'] . ' felnőtt' . ((int) $b['children'] ? ', ' . (int) $b['children'] . ' gyermek' : ''); }
 
 /* ---- gombok ---- */
@@ -64,7 +65,7 @@ function lv_btn($href, $label, $kind = 'gold') {
     $c = array('gold' => array('#E4BB63', '#0B2F5E', 'border-bottom:4px solid #B8862B;'), 'navy' => array('#0B2F5E', '#FFFFFF', 'border-bottom:4px solid #D4A13A;'), 'line' => array('#FFFFFF', '#0B2F5E', 'border:2px solid #0B2F5E;'));
     $k = $c[$kind];
     return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;"><tr><td align="center" bgcolor="' . $k[0] . '" style="background:' . $k[0] . ';border-radius:12px;' . $k[2] . '">'
-        . '<a href="' . eh($href) . '" style="display:block;padding:15px 26px;' . LV_FF . 'font-size:18px;line-height:22px;font-weight:800;color:' . $k[1] . ';text-decoration:none;">' . $label . ' &rarr;</a></td></tr></table>';
+        . '<a class="btn" href="' . eh($href) . '" style="display:block;padding:15px 26px;' . LV_FF . 'font-size:18px;line-height:22px;font-weight:800;color:' . $k[1] . ';text-decoration:none;">' . $label . '&nbsp;&rarr;</a></td></tr></table>';
 }
 
 /* ---- a 4 lépés: kész (zöld pipa) – most (arany) – hátravan (szürke); a lépéseket vonal köti össze ---- */
@@ -113,7 +114,7 @@ function lv_guide($s, $bs) {
         'Az épületből az utcára kilépve <b>jobbra</b> egy csendes kis strandot talál. A strand végén sétáljon végig a stégen, majd a vízben továbbhaladva, <b>a nádas fölött bal kézre</b> látja a nagy napozóstéget. Az ülőrésze felhajtható: napernyők és további kényelmi eszközök vannak benne.',
         "Az épületből az utcára kilépve jobbra egy csendes kis strandot talál. A strand végén sétáljon végig a stégen, majd a vízben továbbhaladva, a nádas fölött bal kézre látja a nagy napozóstéget. Az ülőrésze felhajtható: napernyők és további kényelmi eszközök vannak benne.\nA stég kulcsa: az épület közepén lévő lépcsőház földszintjén, a horgony alakú kulcstartón. Használat után kérjük, mindig tegye vissza.", 0,
         '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top:12px;"><tr><td bgcolor="#FBF7EE" style="background:#FBF7EE;border:1px solid #E8DFCB;border-radius:12px;padding:10px 12px;">'
-        . '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td width="44" valign="top">' . lv_img('ikon-kulcstarto', 36, 36, '') . '</td>'
+        . '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td width="58" valign="top" style="width:58px;">' . lv_img('ikon-kulcstarto', 52, 52, '') . '</td>'
         . '<td valign="top" style="' . LV_FF . 'font-size:16px;line-height:24px;color:#1B2A3A;"><b style="color:#0B2F5E;">A stég kulcsa:</b> az épület közepén lévő lépcsőház földszintjén, a <b>horgony alakú kulcstartón</b>. Használat után kérjük, mindig tegye vissza.</td></tr></table></td></tr></table>'
         . (lv_file('steg-foto') ? '<div style="padding-top:12px;">' . lv_img('steg-foto', 464, 0, 'A Zephyr Apartmanház privát napozóstége a Balatonban', 'width:100%;max-width:464px;border-radius:12px;') . '</div>'
             . '<div style="' . LV_FF . 'font-size:14px;line-height:20px;color:#5B6B7C;padding-top:6px;">Ezt keresse: a privát napozóstég a vízben áll.</div>' : ''));
@@ -132,6 +133,15 @@ function lv_guide($s, $bs) {
     $g[] = array('lada', 'Mi van az apartmanban?',
         'Nézze meg előre, mi várja az apartmanban, és mi áll a rendelkezésére:<br>' . $inv,
         "Az apartman felszerelési jegyzéke:\n" . trim($invt), 0, '');
+    /* nyilvános tesztlink: idegenek nem kapják meg, hol vannak a kulcsok (sem a képes, sem a szöveges levélben) */
+    if (!empty($GLOBALS['ZB_TESZT_LEVEL'])) {
+        $hid = 'A valódi levélben itt olvasható, hol találja a kulcsot és hogyan jut be.';
+        foreach ($g as $k => $x) {
+            if ($x[0] === 'kulcs') { $g[$k][2] = $listb . '.<br><i>' . $hid . '</i>'; $g[$k][3] = $list . ".\n" . $hid; }
+            if ($x[0] === 'steg') { $g[$k][3] = preg_replace('/A stég kulcsa:.*/su', 'A stég kulcsa: ' . $hid, $x[3]); $g[$k][5] = preg_replace('/az épület közepén lévő.*?tegye vissza\./su', '<i>a valódi levélben itt olvasható, hol találja.</i>', $x[5]); }
+            if ($x[0] === 'ora10') { $g[$k][2] = str_replace('<b>tegye vissza a fogasra</b>', 'tegye vissza a helyére', $x[2]); $g[$k][3] = str_replace('a fogasra', 'a helyére', $x[3]); }
+        }
+    }
     foreach ($g as $k => $x) { $g[$k][0] = strpos($x[0], 'ikon-') === 0 ? $x[0] : 'ikon-' . $x[0]; }
     return $g;
 }
@@ -144,7 +154,7 @@ function lv_guide_html($s, $bs) {
     $h = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">'
         . '<tr><td align="center" style="padding:6px 0 4px;">' . lv_img('ikon-iranytu', 64, 64, '', 'margin:0 auto;') . '</td></tr>'
         . '<tr><td align="center" style="' . LV_FF . 'font-size:26px;line-height:32px;font-weight:800;color:#0B2F5E;padding:6px 0 4px;">Érkezési kalauz</td></tr>'
-        . '<tr><td align="center" style="' . LV_FF . 'font-size:16px;line-height:24px;color:#5B6B7C;padding:0 6px 14px;">Minden, amit az érkezéshez tudnia kell. Érdemes megőrizni ezt a levelet!</td></tr></table>';
+        . '<tr><td align="center" style="' . LV_FF . 'font-size:16px;line-height:24px;color:#5B6B7C;padding:0 6px 14px;">Minden, amit az érkezéshez tudnia kell – érdemes megőrizni.</td></tr></table>';
     foreach (lv_guide($s, $bs) as $x) {
         $hl = !empty($x[4]);
         $h .= '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom:10px;"><tr><td bgcolor="' . ($hl ? '#FFF8E6' : '#FFFFFF') . '" style="background:' . ($hl ? '#FFF8E6' : '#FFFFFF') . ';border:' . ($hl ? '2px solid #D4A13A' : '1px solid #DCE4EE') . ';border-radius:14px;padding:14px 14px 14px 12px;">'
@@ -164,21 +174,21 @@ function lv_pay_html($s, $b, $p) {
         . '<div style="' . LV_FF . 'font-size:13px;line-height:18px;font-weight:800;letter-spacing:2px;color:#E4BB63;">KÖVETKEZŐ LÉPÉS</div>'
         . '<div style="' . LV_FF . 'font-size:22px;line-height:28px;font-weight:800;color:#FFFFFF;padding-top:2px;">Az előleg befizetése</div>'
         . '<div class="amt" style="' . LV_FF . 'font-size:40px;line-height:48px;font-weight:800;color:#FFFFFF;padding:10px 0 2px;white-space:nowrap;">' . eh(money($p['deposit'])) . '</div>'
-        . ($p['deadline'] !== '' ? '<div style="' . LV_FF . 'font-size:16px;line-height:24px;color:#DDE8F2;padding-bottom:16px;">Fizetési határidő: <b style="color:#FFFFFF;white-space:nowrap;">' . eh($p['deadline']) . '</b></div>' : '<div style="padding-bottom:14px;"></div>')
+        . ($p['deadline'] !== '' ? '<div style="' . LV_FF . 'font-size:16px;line-height:24px;color:#DDE8F2;padding-bottom:16px;">Fizetési határidő: <b style="color:#FFFFFF;">' . eh($p['deadline']) . '</b></div>' : '<div style="padding-bottom:14px;"></div>')
         . lv_btn($card ? pay_link($b) : my_link($b), $card ? 'Fizetek bankkártyával' : 'Foglalásom és a fizetés', 'gold')
         . '<div style="' . LV_FF . 'font-size:14px;line-height:21px;color:#C9D6E4;padding-top:12px;">'
         . ($card ? 'Bankkártya, Apple Pay vagy Google Pay – az előleget (' . eh(money($p['deposit'])) . ') vagy a teljes összeget (' . eh(money($p['total'])) . ') is kifizetheti. Biztonságos fizetés a Barion oldalán.'
                 . (!empty($p['card_min']) ? ' Ha a kártyás fizetést elkezdi, ' . (int) $p['card_min'] . ' percen belül fejezze be, különben a foglalás törlődik.' : '')
             : 'A gomb a weboldalon nyitja meg a foglalását: ott látja az állapotát és a fizetés módjait. Az előleg helyett a teljes összeget (' . eh(money($p['total'])) . ') is befizetheti.') . '</div>'
         . '</td></tr></table>';
-    $row = function ($k, $v, $big = false) { return '<tr><td valign="top" style="' . LV_FF . 'font-size:14px;line-height:20px;color:#5B6B7C;padding:8px 8px 8px 0;border-top:1px solid #E6ECF3;">' . $k . '</td><td align="right" valign="top" style="' . LV_FF . 'font-size:' . ($big ? '18' : '16') . 'px;line-height:22px;font-weight:800;color:#0B2F5E;padding:8px 0;border-top:1px solid #E6ECF3;">' . $v . '</td></tr>'; };
+    $row = function ($k, $v, $big = false) { return '<tr><td valign="top" style="' . LV_FF . 'font-size:14px;line-height:20px;color:#5B6B7C;padding:8px 8px 8px 0;border-top:1px solid #E6ECF3;">' . $k . '</td><td class="v" align="right" valign="top" style="' . LV_FF . 'font-size:' . ($big ? '18' : '16') . 'px;line-height:22px;font-weight:800;color:#0B2F5E;padding:8px 0;border-top:1px solid #E6ECF3;">' . $v . '</td></tr>'; };
     $box = function ($ic, $title, $inner) { return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top:12px;"><tr><td bgcolor="#F7F9FC" style="background:#F7F9FC;border:1px solid #DCE4EE;border-radius:14px;padding:14px 16px 10px;">'
         . '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td width="56" valign="middle" style="width:56px;padding-right:10px;">' . lv_img($ic, 48, 48, '') . '</td><td valign="middle" style="' . LV_FF . 'font-size:19px;line-height:25px;font-weight:800;color:#0B2F5E;">' . $title . '</td></tr></table>' . $inner . '</td></tr></table>'; };
     if ($s['bank_holder'] || $s['bank_account']) {
         $h .= $box('ikon-utalas', $card ? 'Vagy fizessen átutalással' : 'Fizetés átutalással',
             '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top:10px;">'
             . ($s['bank_holder'] ? $row('Kedvezményezett', eh($s['bank_holder'])) : '') . ($s['bank_name'] ? $row('Bank', eh($s['bank_name'])) : '')
-            . ($s['bank_account'] ? $row('Számlaszám', '<span style="white-space:nowrap;">' . str_replace('-', '-</span><span style="white-space:nowrap;">', eh($s['bank_account'])) . '</span>', true) : '')
+            . ($s['bank_account'] ? $row('Számlaszám', '<span style="white-space:nowrap;">' . str_replace('-', '-</span><wbr><span style="white-space:nowrap;">', eh($s['bank_account'])) . '</span>', true) : '')
             . $row('Összeg', '<span style="white-space:nowrap;">' . eh(money($p['deposit'])) . '</span>', true) . $row('Közlemény', '<span style="background:#FFF1C9;border-radius:6px;padding:2px 8px;white-space:nowrap;">' . eh($p['ref']) . '</span>', true)
             . '</table>');
     }
@@ -204,12 +214,13 @@ function lv_ticket_html($s, $bs, $o) {
     $b = $bs[0]; $grp = count($bs) > 1; $a = lv_apt($s, $b); $nn = nights($b['checkin'], $b['checkout']);
     $tot = 0; $dep = 0; foreach ($bs as $x) { $tot += (int) $x['total']; $dep += (int) $x['deposit']; }
     $ref = $grp && !empty($b['group']) ? $b['group'] : $b['ref'];
-    $row = function ($k, $v, $strong = false) { return '<tr><td valign="top" style="' . LV_FF . 'font-size:15px;line-height:22px;color:#5B6B7C;padding:8px 8px 8px 0;border-top:1px solid #EFE7D6;">' . $k . '</td><td align="right" valign="top" style="' . LV_FF . 'font-size:' . ($strong ? '18' : '16') . 'px;line-height:22px;font-weight:' . ($strong ? '800' : '700') . ';color:#0B2F5E;padding:8px 0;border-top:1px solid #EFE7D6;white-space:nowrap;">' . $v . '</td></tr>'; };
-    $photo = !$grp && lv_file('apt-' . $b['apt']) ? '<tr><td style="font-size:0;line-height:0;">' . lv_img('apt-' . $b['apt'], 548, 0, $a['name'] . ' apartman – Zephyr Apartmanház', 'width:100%;max-width:548px;border-radius:14px 14px 0 0;') . '</td></tr>' : '';
+    $row = function ($k, $v, $strong = false) { return '<tr><td valign="top" style="' . LV_FF . 'font-size:15px;line-height:22px;color:#5B6B7C;padding:8px 8px 8px 0;border-top:1px solid #EFE7D6;">' . $k . '</td><td align="right" valign="top" style="' . LV_FF . 'font-size:' . ($strong ? '18' : '16') . 'px;line-height:22px;font-weight:' . ($strong ? '800' : '700') . ';color:#0B2F5E;padding:8px 0;border-top:1px solid #EFE7D6;">' . $v . '</td></tr>'; };
+    $off = in_array($o['state'], array('no', 'del'), true);
+    $photo = !$off && !$grp && lv_file('apt-' . $b['apt']) ? '<tr><td style="font-size:0;line-height:0;">' . lv_img('apt-' . $b['apt'], 548, 0, $a['name'] . ' apartman – Zephyr Apartmanház', 'width:100%;max-width:548px;border-radius:14px 14px 0 0;') . '</td></tr>' : '';
     $h = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td bgcolor="#FBF7EE" style="background:#FBF7EE;border:2px solid #D4A13A;border-radius:16px;">'
         . '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">' . $photo
         . '<tr><td style="padding:16px 18px 12px;border-bottom:2px dashed #D9C9A0;">'
-        . '<div style="' . LV_FF . 'font-size:12px;line-height:18px;font-weight:800;letter-spacing:2px;color:#8A5D0C;">HAJÓJEGY &nbsp;·&nbsp; <span style="white-space:nowrap;">' . eh($ref) . '</span></div>';
+        . '<div style="' . LV_FF . 'font-size:12px;line-height:18px;font-weight:800;letter-spacing:2px;color:#8A5D0C;">' . ($off ? 'FOGLALÁS' : 'HAJÓJEGY') . ' &nbsp;·&nbsp; <span style="white-space:nowrap;">' . eh($ref) . '</span></div>';
     if ($grp) {
         $h .= '<div style="' . LV_FF . 'font-size:22px;line-height:28px;font-weight:800;color:#0B2F5E;padding-top:2px;">' . count($bs) . ' apartman</div>';
         foreach ($bs as $x) { $ax = lv_apt($s, $x); $h .= '<div style="' . LV_FF . 'font-size:16px;line-height:24px;color:#1B2A3A;padding-top:4px;"><b style="color:#0B2F5E;">' . eh($ax['title']) . '</b>' . ($ax['floor'] ? ' · ' . eh($ax['floor']) : '') . ' · ' . eh(lv_guests($x)) . ' · <span style="white-space:nowrap;">' . eh(money($x['total'])) . '</span></div>'; }
@@ -219,13 +230,13 @@ function lv_ticket_html($s, $bs, $o) {
     }
     $h .= '</td></tr><tr><td style="padding:14px 18px 10px;">'
         . '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>'
-        . '<td width="50%" valign="top" style="padding-right:6px;"><div style="' . LV_FF . 'font-size:12px;line-height:18px;font-weight:800;letter-spacing:2px;color:#5B6B7C;">ÉRKEZÉS</div><div style="' . LV_FF . 'font-size:18px;line-height:24px;font-weight:800;color:#0B2F5E;">' . eh(hu_date($b['checkin'])) . '</div><div style="' . LV_FF . 'font-size:15px;line-height:22px;color:#5B6B7C;">' . eh(hu_day($b['checkin'])) . ' · ' . eh($s['checkin']) . '-tól</div></td>'
-        . '<td width="50%" valign="top" align="right" style="padding-left:6px;"><div style="' . LV_FF . 'font-size:12px;line-height:18px;font-weight:800;letter-spacing:2px;color:#5B6B7C;">TÁVOZÁS</div><div style="' . LV_FF . 'font-size:18px;line-height:24px;font-weight:800;color:#0B2F5E;">' . eh(hu_date($b['checkout'])) . '</div><div style="' . LV_FF . 'font-size:15px;line-height:22px;color:#5B6B7C;">' . eh(hu_day($b['checkout'])) . ' · ' . eh($s['checkout']) . '-ig</div></td>'
+        . '<td width="50%" valign="top" style="padding-right:6px;"><div style="' . LV_FF . 'font-size:12px;line-height:18px;font-weight:800;letter-spacing:2px;color:#5B6B7C;">ÉRKEZÉS</div><div style="' . LV_FF . 'font-size:18px;line-height:24px;font-weight:800;color:#0B2F5E;white-space:nowrap;">' . eh(lv_md($b['checkin'])) . '</div><div style="' . LV_FF . 'font-size:15px;line-height:22px;color:#5B6B7C;">' . eh(substr($b['checkin'], 0, 4)) . '., ' . eh(hu_day($b['checkin'])) . '<br><b style="color:#0B2F5E;">' . eh($s['checkin']) . '-tól</b></div></td>'
+        . '<td width="50%" valign="top" align="right" style="padding-left:6px;"><div style="' . LV_FF . 'font-size:12px;line-height:18px;font-weight:800;letter-spacing:2px;color:#5B6B7C;">TÁVOZÁS</div><div style="' . LV_FF . 'font-size:18px;line-height:24px;font-weight:800;color:#0B2F5E;white-space:nowrap;">' . eh(lv_md($b['checkout'])) . '</div><div style="' . LV_FF . 'font-size:15px;line-height:22px;color:#5B6B7C;">' . eh(substr($b['checkout'], 0, 4)) . '., ' . eh(hu_day($b['checkout'])) . '<br><b style="color:#0B2F5E;">' . eh($s['checkout']) . '-ig</b></div></td>'
         . '</tr></table>'
         . '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top:12px;">'
-        . $row('Éjszakák', $nn . ' éj') . ($grp ? '' : $row('Vendégek', eh(lv_guests($b))))
-        . $row('Végösszeg<br><span style="font-size:13px;">idegenforgalmi adóval</span>', eh(money($tot)), true) . $row('Előleg', eh(money($dep)))
-        . $row('Érkezéskor fizetendő', eh(money(isset($o['due']) ? $o['due'] : max(0, $tot - $dep))), isset($o['due']))
+        . $row('Éjszakák', $nn . '&nbsp;éj') . ($grp ? '' : $row('Vendégek', eh(lv_guests($b))))
+        . ($off ? '' : $row('Végösszeg<br><span style="font-size:13px;">idegenforgalmi adóval</span>', eh(money($tot)), true) . $row('Előleg', eh(money($dep)))
+        . $row('Érkezéskor fizetendő', eh(money(isset($o['due']) ? $o['due'] : max(0, $tot - $dep))), isset($o['due'])))
         . '</table></td></tr></table></td></tr></table>';
     return $h;
 }
@@ -249,7 +260,7 @@ function lv_html($s, $bs, $o) {
     $tel = preg_replace('/[^+0-9]/', '', $s['phone']);
 
     $h = '<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">'
-        . '<title>' . eh($o['title']) . '</title><style>body{margin:0;padding:0}img{-ms-interpolation-mode:bicubic}a{color:#0B2F5E}@media only screen and (max-width:480px){.out{padding:0!important}.box{border-radius:0!important}.px{padding-left:16px!important;padding-right:16px!important}.h1{font-size:25px!important;line-height:31px!important}.amt{font-size:36px!important}}</style></head>'
+        . '<title>' . eh($o['title']) . '</title><style>body{margin:0;padding:0}img{-ms-interpolation-mode:bicubic}a{color:#0B2F5E}@media only screen and (max-width:480px){.out{padding:0!important}.box{border-radius:0!important}.px{padding-left:16px!important;padding-right:16px!important}.h1{font-size:25px!important;line-height:31px!important}.amt{font-size:36px!important}.btn{padding-left:14px!important;padding-right:14px!important}}@media only screen and (max-width:374px){.px{padding-left:8px!important;padding-right:8px!important}.v{font-size:14px!important}}</style></head>'
         . '<body style="margin:0;padding:0;background:#EFEAE0;">'
         . '<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;height:0;width:0;">' . eh($o['pre']) . str_repeat('&nbsp;&zwnj;', 60) . '</div>'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EFEAE0" style="background:#EFEAE0;"><tr><td class="out" align="center" style="padding:20px 10px;">'

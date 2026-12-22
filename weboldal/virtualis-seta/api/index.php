@@ -935,7 +935,7 @@ function mail_instant($s, $bs) {
     $dl = unpaid_deadline($b); $deadline = rtrim(hu_date(date('Y-m-d', $dl)), '.') . '. ' . date('H:i', $dl);   /* 48 óra (2026-12-18) */
     $card = barion_ready($s);
     $dlt = rtrim(hu_date(date('Y-m-d', $dl)), '.') . '. (' . hu_day(date('Y-m-d', $dl)) . ') ' . date('H:i', $dl);   /* a levélben a hét napjával: 2026. december 22. (kedd) 14:53 */
-    $txt ="Kedves {$b['name']}!\n\nKöszönjük foglalását, " . ($grp ? 'az apartmanokat' : 'az apartmant') . " lefoglaltuk az Ön részére.\n"
+    $txt = "Kedves {$b['name']}!\n\nKöszönjük foglalását, " . ($grp ? 'az apartmanokat' : 'az apartmant') . " lefoglaltuk az Ön részére.\n"
         . ($card ? "\nFIZETÉS ONLINE (bankkártya, Apple Pay, Google Pay) – előleg (" . money($pb['deposit']) . ") vagy a teljes összeg (" . money($pb['total']) . "):\n" . pay_link($b) . "\n\nVagy átutalással:\n" : '')
         . "Kérjük, az előleget " . rtrim($deadline, ".") . "-ig fizesse meg. Ha eddig nem érkezik meg, a foglalás automatikusan törlődik, és a napok felszabadulnak."
         . ($card ? " Ha a kártyás fizetést elkezdi, " . ZB_CARD_MIN . " percen belül fejezze be." : '') . "\n\n"
@@ -1793,6 +1793,7 @@ case 'book':
     db_save($db);
     if ($teszt) {   /* tesztfoglalás: csak a tesztelő kap levelet, [TESZT] jelöléssel; a tulajdonos nem kap értesítést */
         $GLOBALS['ZB_TESZT_LEVEL'] = true;
+        foreach (array('bank_account', 'bank_iban') as $k) { if (!empty($s[$k])) { $s[$k] = '(teszt – ne utaljon)'; } }   /* tesztelő ne tudjon véletlenül utalni */
         if ($instant) { mail_instant($s, $made); } elseif (count($made) === 1) { mail_received($s, $made[0]); } else { mail_received_group($s, $made); }
         unset($GLOBALS['ZB_TESZT_LEVEL']);
     }
