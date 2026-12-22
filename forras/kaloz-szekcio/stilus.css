@@ -138,3 +138,9 @@
 .zk-sav i { position: absolute; left: 0; right: 0; border-radius: 8px; background: linear-gradient(90deg, #e0283f, #b00d26); box-shadow: 0 0 0 2px rgba(255,244,214,.95), 0 2px 6px rgba(80,10,10,.35); cursor: grab; }
 .zk-sav i:active { cursor: grabbing; }
 @media (max-width: 700px) { .zk-sav { width: 14px; } .zk-lap .zk-gorg { padding-right: 24px; } }
+/* 2026-12-22: kis arckép – telefonon és táblagépen koppintásig csak ez látszik */
+.zk-kicsi .zk-hivo { right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: 60px; height: 60px; }
+.zk-kicsi .zk-hivo img { width: 102px; left: -22px; }
+/* a megszólalás a feje fölött, a margón marad – nem takar kártyát, segélyhívó számot */
+@media (min-width: 1101px) { .zk-tip { right: 8px; bottom: calc(var(--ph) + 14px); max-width: var(--tipw, 240px); border-radius: 20px 20px 20px 4px; } }
+@media (max-width: 700px) { .zk-lap { padding-bottom: 9cqw; } }

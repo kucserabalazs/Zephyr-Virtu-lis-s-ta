@@ -212,7 +212,7 @@
     }
   }
   /* VR-es ajánlatkérés: a megadott időszakra minden apartman szabad-e, és mennyibe kerül (a felület megnyitása nélkül) */
-  let qMaps = null, qAt = 0;
+  let qMaps = null, qAt = 0, eloW = null;
   async function vrReady(force) {
     if (!cfg) { try { cfg = await api("/config"); if (!cfg || !Array.isArray(cfg.apartments)) throw 0; } catch (e) { if (apiBase()) { cfg = null; throw new Error(NEM_ELERHETO()); } cfg = demoConfig(); } }
     if (force || !qMaps || Date.now() - qAt > 120000) {
@@ -271,7 +271,7 @@
     if (out.length > 1) body.apts = out.map((o) => ({ apt: o.apt, adults: o.adults, children: o.children }));
     try { body.lang = (localStorage.getItem("zephyr-lang") || document.documentElement.lang || "hu").slice(0, 5); } catch (e) { body.lang = "hu"; }
     try {
-      const r = await api("/book", { method: "POST", body });
+      const r = await kuld(body);
       qMaps = null;
       return { ok: true, ref: r && r.ref, demo: false, instant: !!(r && r.instant) };
     } catch (e) { return { err: e.message || "Hiba történt a küldéskor.", field: null }; }
@@ -339,6 +339,8 @@
     const a = String(m + 1).padStart(2, "0") + "-01", z = String(m + 1).padStart(2, "0") + "-31";
     return f <= t ? !(z < f || a > t) : !(z < f && a > t);
   }
+  /* szezonon kívüli nap: a ház zárva van (nem foglalt) */
+  function zarva(ds) { const f = cfg.season_from, t = cfg.season_to, x = ds.slice(5); if (!f || !t) return false; return f <= t ? x < f || x > t : x < f && x > t; }
   function openOffs() { const b = pd(cfg.today), o = []; for (let i = 0; i <= 13; i++) { const d = new Date(b.getFullYear(), b.getMonth() + i, 1); if (monthOpen(d.getFullYear(), d.getMonth())) o.push(i); } return o.length ? o : [0]; }
   function openLine() {
     if (!cfg.season_from || !cfg.season_to) return "";
@@ -383,9 +385,9 @@
   async function loadAll() {
     st.days = null; st.err = ""; render();
     try {
-      const to = addD(cfg.today, Math.min(420, (cfg.horizon_days || 400) + 1)), ids = cfg.apartments.map((a) => a.id);
-      const res = await Promise.all(ids.map((id) => cfg.demo ? Promise.resolve({ days: demoDays(cfg, id) }) : api("/availability?apt=" + id + "&from=" + cfg.today + "&to=" + to)));
-      st.maps = {}; ids.forEach((id, k) => { const m = {}; res[k].days.forEach((d) => (m[d.d] = d)); st.maps[id] = m; });
+      /* a szabad napok az oldalon előre betöltődnek (vrReady gyorstára, 2 percig friss); küldés előtt a szerver úgyis újra ellenőrzi */
+      const w = eloW; if (w) await w.catch(() => {});
+      const q = await vrReady(); st.maps = Object.assign({}, q.maps);
       buildMap();
     } catch (e) { st.err = e.offline ? NEM_ELERHETO() : e.message; st.off = !!e.offline; }
     render();
@@ -586,8 +588,9 @@
       const d = JSON.parse(localStorage.getItem(DRAFT) || "null"); if (!d || Date.now() - d.t > 7 * 864e5) return draftClear();
       if (d.form && typeof d.form === "object") { st.form = Object.assign({}, d.form, st.form); st.billOwn = !!d.billOwn; }
       if (formOnly) return;
-      st.adults = Math.max(1, +d.adults || st.adults); st.children = Math.max(0, +d.children || 0); st.paxOk = !!d.paxOk;
+      st.adults = Math.max(1, +d.adults || st.adults); st.children = Math.max(0, +d.children || 0);
       if (d.ci && d.co && d.ci >= addD(cfg.today, cfg.lead_days || 0) && rangeOk(d.ci, d.co)) {
+        st.paxOk = !!d.paxOk;   /* a jóváhagyás csak a hozzá tartozó dátummal együtt él tovább */
         st.ci = d.ci; st.co = d.co; st.apts = (d.apts || []).filter(aptFree); sortApts(); st.apt = st.apts[0] || null;
         const m0 = pd(cfg.today), m1 = pd(d.ci); st.month = Math.max(0, (m1.getFullYear() - m0.getFullYear()) * 12 + m1.getMonth() - m0.getMonth());
         if (d.step === 3 && st.apts.length && capTotal() >= st.adults + st.children) { st.back = 1; st.step = 3; }
@@ -615,7 +618,7 @@
       const ds = ymd(new Date(y, m, d)), x = st.map[ds], prev = st.map[addD(ds, -1)];
       const free = x && x.free, past = ds < cfg.today, coOk = st.ci && !st.co && ds > st.ci && rangeOk(st.ci, ds);
       let cls = "zfb-d", dis = false;
-      if (past || !x) { cls += " off"; dis = !(coOk); }
+      if (past || !x || (!free && zarva(ds) && !coOk)) { cls += " off"; dis = !(coOk); }
       else if (!free) { cls += " busy"; dis = !coOk; if (prev && prev.free && !(st.ci && !st.co)) cls += " half"; }
       else if (prev && !prev.free && prev.d >= cfg.today && !(st.ci && !st.co)) cls += " outday";   /* távozási nap: délelőtt még az előző vendég, 15:00-tól újra szabad */
       if (st.ci === ds) cls += " ci"; if (st.co === ds) cls += " co";
@@ -624,7 +627,7 @@
       if (ds === cfg.today) cls += " today";
       if (st.ci && !st.co && ds > st.ci && !coOk) dis = !free;
       const price = x && free ? `<small>${Math.round(x.p / 1000)}e</small>` : "";
-      html += `<button type="button" class="${cls}" data-day="${ds}"${dis ? " disabled" : ""}${/ outday/.test(cls) ? ` title="Távozási nap: ${esc(cfg.checkin || "15:00")}-tól újra foglalható"` : ""} aria-label="${huDate(ds)}${free ? ", szabad" + (/ outday/.test(cls) ? " (távozási nap, " + (cfg.checkin || "15:00") + "-tól)" : "") + ", " + money(x.p) : ", foglalt"}"><b>${d}</b>${price}</button>`;
+      html += `<button type="button" class="${cls}" data-day="${ds}"${dis ? " disabled" : ""}${/ outday/.test(cls) ? ` title="Távozási nap: ${esc(cfg.checkin || "15:00")}-tól újra foglalható"` : ""} aria-label="${huDate(ds)}${free ? ", szabad" + (/ outday/.test(cls) ? " (távozási nap, " + (cfg.checkin || "15:00") + "-tól)" : "") + ", " + money(x.p) : !past && zarva(ds) ? ", zárva" : ", foglalt"}"><b>${d}</b>${price}</button>`;
     }
     return html + `</div></div>`;
   }
@@ -777,7 +780,7 @@
       /* LISTA (alapértelmezett, a ChatGPT-vel közös terv szerint): valódi szobafotó, nagy név, létszám, a választott időszak teljes ára, állapot */
       const order = cfg.apartments.slice().sort((x, y) => (dated ? (aptState(x).down ? 1 : 0) - (aptState(y).down ? 1 : 0) : 0));
       const cards = order.map((a) => { const s2 = aptState(a), on = st.apts.includes(a.id), ph = BK_PHOTO[a.id];
-        const price = dated && !s2.down ? `<b>${money(aptTotal(a.id))}</b><small>${n} éjszaka</small>` : `<b>${money(a.price)}-tól</b><small>/ éj</small>`;
+        const price = dated && !s2.down ? (need() <= a.cap ? `<b>${money(aptTotal(a.id) + st.adults * n * (cfg.tax || 0))}</b><small>${n} éjszaka, adóval</small>` : `<b>${money(aptTotal(a.id))}</b><small>${n} éjszaka</small>`) : `<b>${money(a.price)}-tól</b><small>/ éj</small>`;
         /* 3D-s üveggömb a szoba valódi 360°-os képével (mint a VR-foglalásban): lassan forog, rákattintva a sétában körülnézhetsz */
         const orb = ph ? `<button type="button" class="zbl-orb" data-pano="${ph}" aria-label="${esc(a.name)} – megnézem 360°-ban" title="Megnézem 360°-ban"><span class="zbl-orb-in" style="background-image:url('${bkImg()}${ph}-g.jpg')"></span><span class="zbl-orb-gl"></span><span class="zbl-orb-crk"></span><em>360°</em></button>` : "";
         const dn = s2.down && dated, el0 = dn && ZBL_SUNK.has(a.id) ? Date.now() - ZBL_SUNK.get(a.id) : -1, fin = el0 > 12500;
@@ -841,7 +844,7 @@
         <div class="zfa-sw"><span>Másik apartman:</span>${cfg.apartments.filter((x) => x.id !== a.id).map((x) => `<button type="button" data-goapt="${x.id}" style="--ac:${x.color}"><i>${x.no}</i>${esc(x.name)}</button>`).join("")}</div>
         ${openLine()}<div class="zfb-mnav"><button type="button" data-m="-1" ${!openOffs().some((o) => o < st.month) ? "disabled" : ""} aria-label="Előző hónap">‹</button><span>Válassza ki az érkezés, majd a távozás napját</span><button type="button" data-m="1" ${!openOffs().some((o) => o > st.month) ? "disabled" : ""} aria-label="Következő hónap">›</button></div>
         <div class="zfb-months">${months.join("")}</div>
-        <div class="zfb-legend"><span><i class="lf"></i>szabad (ár / éj, ezer Ft)</span><span><i class="lb"></i>foglalt</span><span><i class="ls"></i>kiválasztva</span><span><i class="lo"></i>távozási nap – ${esc(cfg.checkin || "15:00")}-tól szabad</span></div>
+        <div class="zfb-legend"><span><i class="lf"></i>szabad (ár / éj, ezer Ft)</span><span><i class="lb"></i>foglalt</span><span><i class="lz"></i>zárva</span><span><i class="ls"></i>kiválasztva</span><span><i class="lo"></i>távozási nap – ${esc(cfg.checkin || "15:00")}-tól szabad</span></div>
       </div>
       <aside class="zfb-side">
         ${datesBox()}
@@ -868,7 +871,7 @@
         <p class="zfb-multi-tip">${pa ? `A(z) <b>${esc(pa.name)}</b> apartman szabad napjait látja. <button type="button" class="zfb-link" data-allapt="1">összes apartman naptára</button>` : "Adja meg az érkezés és a távozás napját, valamint a létszámot – lent rögtön látja, melyik apartman szabad, elférnek-e benne, és mennyibe kerül."}</p>
         ${openLine()}${st.common ? `<p class="zfb-common"><span data-noi18n>${esc(zxT("Közös naptár: csak azok a napok szabadok, amikor {A} egyszerre szabad. Az ár a kiválasztott apartmanok együttes ára.", { A: st.apts.map((id) => (cfg.apartments.find((a) => a.id === id) || {}).name || id).join(" + ") }))}</span> <button type="button" class="zfb-link" data-common="0">vissza az összes apartman naptárához</button></p>` : ""}<div class="zfb-mnav"><button type="button" data-m="-1" ${!openOffs().some((o) => o < st.month) ? "disabled" : ""} aria-label="Előző hónap">‹</button><span>Válassza ki az érkezés, majd a távozás napját</span><button type="button" data-m="1" ${!openOffs().some((o) => o > st.month) ? "disabled" : ""} aria-label="Következő hónap">›</button></div>
         <div class="zfb-months">${months.join("")}</div>
-        <div class="zfb-legend"><span><i class="lf"></i>${pa ? "szabad (ár / éj, ezer Ft)" : "van szabad apartman (legkedvezőbb ár / éj, ezer Ft)"}</span><span><i class="lb"></i>${pa ? "foglalt" : "minden apartman foglalt"}</span><span><i class="ls"></i>kiválasztva</span><span><i class="lo"></i>távozási nap – ${esc(cfg.checkin || "15:00")}-tól szabad</span></div>
+        <div class="zfb-legend"><span><i class="lf"></i>${pa ? "szabad (ár / éj, ezer Ft)" : "van szabad apartman (legkedvezőbb ár / éj, ezer Ft)"}</span><span><i class="lb"></i>${pa ? "foglalt" : "minden apartman foglalt"}</span><span><i class="lz"></i>zárva</span><span><i class="ls"></i>kiválasztva</span><span><i class="lo"></i>távozási nap – ${esc(cfg.checkin || "15:00")}-tól szabad</span></div>
       </div>
       <aside class="zfb-side">
         ${datesBox()}
@@ -995,6 +998,10 @@
         ".zfb-paxok{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;padding:11px 12px;border-radius:12px;border:2px solid #0b2f5e;color:#0b2f5e;background:#fff;font:800 14.5px/1.3 Manrope,sans-serif;cursor:pointer}" +
         ".zfb-paxok:hover{background:#f2f6fb}.zfb-paxok.on{border-color:#2e7d4f;color:#2e7d4f;background:#eef8f1}" +
         "@media (max-width:700px){.zfb-needmsg{font-size:16px}.zfb-paxok{font-size:16.5px;padding:13px 14px}}";
+      /* 2026-12-22: a kis hajó a kártya jobb szélén áll, nem lóg rá az árra; „zárva” jel a naptár alatt */
+      s.textContent += ".zbl-act{position:relative}.zbl-act .zbl-pick{position:static}.zbl-sea{left:auto;right:6px;bottom:100%}" +
+        ".zbl-main .zbl-t{padding-inline-end:122px}.zbl-pr{flex-wrap:wrap;gap:3px 8px}.zbl-main .zbl-pr small{flex-basis:auto}" +
+        ".zfb-legend .lz{background:#e3e8ed!important;border:1.5px solid #cfd6de!important}";
       document.head.appendChild(s);
     }
     el.addEventListener("focusin", (e) => { const t = e.target; if (CIM_MEZOK.indexOf(t.name) < 0) return; if (cimHU()) cimT(); if (t._o && t._o.length) cimShow(t); });
@@ -1036,8 +1043,8 @@
       </div>
       <label class="zfb-acc"><input type="checkbox" name="accept" ${st.form.accept ? "checked" : ""}> <span>Elolvastam és elfogadom a ${rules} és az ${priv}. Tudomásul veszem, hogy érkezéskor minden vendégnek (gyermekeknek is) fényképes igazolvány szükséges.</span></label>
       ${st.err && !FFIELDS.includes(st.errField) ? `<p class="zfb-err">${esc(st.err)}</p>` : ""}
-      <div class="zfb-actions"><button type="button" class="zfb-btn ghost" data-go="${st.back || 1}">‹ Vissza</button><button type="submit" class="zfb-btn" ${st.loading ? "disabled" : ""}>${st.loading ? (INST() ? "Szabad napok ellenőrzése…" : "Küldés…") : (INST() ? "Foglalás" : "Foglalási kérés elküldése")}</button></div>
-      <p class="zfb-fine">${INST() ? `A „Foglalás” gomb megnyomásakor néhány másodperc alatt még egyszer ellenőrizzük, hogy a napok szabadok-e. Ha igen, a foglalás azonnal érvényes, és a következő oldalon rögtön fizetheti az előleget (${cfg.deposit_pct}%) vagy a teljes összeget – az adatokat e-mailben is elküldjük.` : `A foglalás elküldésével a napokat ideiglenesen lefoglaljuk. A foglalás a szállásadó visszaigazolásával válik érvényessé – 24 órán belül válaszolunk. Jóváhagyás után e-mailben küldjük az előleg (${cfg.deposit_pct}%) fizetéséhez szükséges adatokat.`}</p>
+      <div class="zfb-actions"><button type="button" class="zfb-btn ghost" data-go="${st.back || 1}">‹ Vissza</button><button type="submit" class="zfb-btn" ${st.loading ? "disabled" : ""}>${st.loading ? (INST() ? "Szabad napok ellenőrzése…" : "Küldés…") : (INST() ? "Foglalás fizetési kötelezettséggel" : "Foglalási kérés elküldése")}</button></div>
+      <p class="zfb-fine">${INST() ? `A „Foglalás fizetési kötelezettséggel” gomb megnyomásakor néhány másodperc alatt még egyszer ellenőrizzük, hogy a napok szabadok-e. Ha igen, a foglalás azonnal érvényes, és a következő oldalon rögtön fizetheti az előleget (${cfg.deposit_pct}%) vagy a teljes összeget – az adatokat e-mailben is elküldjük.` : `A foglalás elküldésével a napokat ideiglenesen lefoglaljuk. A foglalás a szállásadó visszaigazolásával válik érvényessé – 24 órán belül válaszolunk. Jóváhagyás után e-mailben küldjük az előleg (${cfg.deposit_pct}%) fizetéséhez szükséges adatokat.`}</p>
     </form>
     <aside class="zfb-side">${st.apts.length > 1 ? chips("", false, true) : `<div class="zfb-apt-chip" style="--ac:${a.color}"><span class="zfb-no">${a.no}</span><b>${esc(a.name)}</b><small>${st.adults} felnőtt${st.children ? ", " + st.children + " gyermek" : ""}</small></div>`}
       <div class="zfb-dates"><div><small>Érkezés</small><b>${huDate(st.ci, true)}</b><em>${esc(cfg.checkin)}-tól</em></div><div><small>Távozás</small><b>${huDate(st.co, true)}</b><em>${esc(cfg.checkout)}-ig</em></div></div>
@@ -1187,7 +1194,7 @@
     if (b.dataset.go) { st.step = +b.dataset.go; st.err = ""; st.addOpen = false; return render(); }
     if (b.dataset.close) return close();
     if (b.dataset.m) { const os = openOffs(), nx = +b.dataset.m > 0 ? os.find((o) => o > st.month) : os.filter((o) => o < st.month).pop(); if (nx != null) st.month = nx; return render(); }
-    if (b.dataset.clear) { st.ci = st.co = null; st.apts = []; st.want = null; st.common = false; buildMap(); return render(); }
+    if (b.dataset.clear) { st.paxOk = false; st.ci = st.co = null; st.apts = []; st.want = null; st.common = false; buildMap(); return render(); }
     if (b.dataset.common) { st.common = b.dataset.common === "1"; if (st.common) { st.ci = st.co = null; if (st.want && !st.apts.includes(st.want)) { st.apts.push(st.want); sortApts(); } st.want = null; } buildMap(); if (st.common) firstFreeMonth(); render(); el.querySelector(".zfb-body").scrollTop = 0; return; }
     if (b.dataset.paxok) {
       st.paxOk = true; fixSel(); render();
@@ -1241,7 +1248,7 @@
         if (PROBA) body.proba = PROBA;
         if (TESZT) body.teszt = TESZT;
         try { body.lang = (localStorage.getItem("zephyr-lang") || document.documentElement.lang || "hu").slice(0, 5); } catch (e) { body.lang = "hu"; }
-        st.result = await api("/book", { method: "POST", body });
+        st.result = await kuld(body);
         }
       st.step = 4;
     } catch (e) { st.err = e.message; st.errField = e.field || ""; }
@@ -1251,6 +1258,10 @@
   }
 
   if (PROBA || TESZT) setTimeout(() => { if (!isOpen()) open({}); }, 900);
-  window.ZephyrBooking = { open, close, isOpen, apiUrl, quote: vrQuote, reset: () => { cfg = null; qMaps = null; },
+  /* küldés után a gyorstár elévül: a következő naptár már a friss foglaltságot kéri le */
+  function kuld(body) { qMaps = null; return api("/book", { method: "POST", body }); }
+  const elore = () => (eloW = vrReady().finally(() => { eloW = null; }));
+  async function arak() { if (!cfg) { const c = await api("/config").catch(() => null); if (c && Array.isArray(c.apartments)) cfg = cfg || c; else if (!apiBase()) return demoConfig(); } return cfg; }
+  window.ZephyrBooking = { elore, arak, open, close, isOpen, apiUrl, quote: vrQuote, reset: () => { cfg = null; qMaps = null; },
     vr: { ready: vrReady, night: vrNight, price: vrPrice, check: vrCheck, submit: vrSubmit, cfg: () => cfg, free: (id, d) => !!(qMaps && qMaps[id] && qMaps[id][d] && qMaps[id][d].free), docs: () => cfg ? { rules: cfg.rules_url, privacy: cfg.privacy_url } : {} } };
 })();
