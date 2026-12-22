@@ -2050,3 +2050,7 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 - Tesztlink: gépen és 390×844-en végigpróbálva, hiba nélkül.
 - Hátravan: Balázs „mehet”-je → feltöltés az ELIN-re (index.php, vendeglevel.php, foglalasom.php, vendegkezeles.php, level-kepek/, zephyr-foglalo.js, uj/index.html, virtualis-seta/index.html) → élő próba → link átadása.
 - Döntésre vár: a kulcs helye már fizetés előtt is benne legyen-e a levélben.
+
+**2026-12-22 18:26 – ÉLESÍTVE:** Balázs „tetszik töltsd fel” szavára az új vendéglevél és a tesztlink (8512723) átvezetve a `vendegkezeles` ágra és FileZillával feltöltve (34 sikeres, 0 hibás). Feltöltés előtt az élő fájlok mérete egyezett a bfca314-gyel. Az élő JS/HTML ujjlenyomata egyezik. Élő tesztfoglalás végigment (ZB-261222-24B7, Balázs Gmailjére), 0 JS-hiba. Mac: BALATONI_UDULES.hu/ELIN-FELTOLTES-2026-12-22/.
+- **SÜRGŐS NYITOTT: az élő adminban a bankszámla-adatok ÜRESEK** (kedvezményezett, bank, számlaszám), a Barion sincs beállítva – a valódi vendég levelében nincs hová fizetni. Balázs írja be az admin Beállításokban.
+- Döntésre vár: a kulcsok helye fizetés előtt is a levélben legyen-e (most benne van).
