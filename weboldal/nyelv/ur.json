@@ -2628,5 +2628,18 @@
  "Átutalás": "بینک ٹرانسفر",
  "a saját bankjából": "آپ کے اپنے بینک سے",
  "Teljes összeg": "پوری رقم",
- "Átutalási adatok": "ٹرانسفر کی تفصیلات"
+ "Átutalási adatok": "ٹرانسفر کی تفصیلات",
+ "zárva": "بند",
+ "{#} éjszaka, adóval": "{#} راتیں، ٹیکس سمیت",
+ "Foglalás fizetési kötelezettséggel": "ادائیگی کی پابندی کے ساتھ بکنگ کریں",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "{#} سال سے زائد عمر پر فی کس فی رات {#} HUF سیاحتی ٹیکس شامل ہوتا ہے۔",
+ "Kiváló": "بہترین",
+ "több mint {#} vendégértékelés a Szállás.hu-n": "Szállás.hu پر {#} سے زائد مہمانوں کی آراء",
+ "Információs pult": "معلوماتی ڈیسک",
+ "Összes látnivaló": "تمام قابلِ دید مقامات",
+ "Nyári programok": "موسمِ گرما کی تقریبات",
+ "Segélyhívás lépései": "مدد کیسے بلائیں",
+ "Orvosi ügyelet, gyógyszertár": "ڈیوٹی ڈاکٹر، فارمیسی",
+ "{#}. május {#}., zárva": "{#} مئی {#}، بند",
+ "{#}. október {#}., zárva": "{#} اکتوبر {#}، بند"
 }

@@ -2630,5 +2630,18 @@
  "Átutalás": "Virement",
  "a saját bankjából": "depuis votre banque",
  "Teljes összeg": "Montant total",
- "Átutalási adatok": "Coordonnées de virement"
+ "Átutalási adatok": "Coordonnées de virement",
+ "zárva": "fermé",
+ "{#} éjszaka, adóval": "{#} nuits, taxe comprise",
+ "Foglalás fizetési kötelezettséggel": "Réserver avec obligation de paiement",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "À partir de {#} ans, une taxe de séjour de {#} HUF par personne et par nuit s'ajoute.",
+ "Kiváló": "Excellent",
+ "több mint {#} vendégértékelés a Szállás.hu-n": "plus de {#} avis de clients sur Szállás.hu",
+ "Információs pult": "Point d'information",
+ "Összes látnivaló": "Tous les sites",
+ "Nyári programok": "Événements d'été",
+ "Segélyhívás lépései": "Comment appeler les secours",
+ "Orvosi ügyelet, gyógyszertár": "Médecin de garde, pharmacie",
+ "{#}. május {#}., zárva": "{#} mai {#}, fermé",
+ "{#}. október {#}., zárva": "{#} octobre {#}, fermé"
 }

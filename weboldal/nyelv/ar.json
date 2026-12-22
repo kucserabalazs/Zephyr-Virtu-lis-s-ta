@@ -2628,5 +2628,18 @@
  "Átutalás": "تحويل مصرفي",
  "a saját bankjából": "من حسابكم المصرفي",
  "Teljes összeg": "المبلغ الكامل",
- "Átutalási adatok": "بيانات التحويل"
+ "Átutalási adatok": "بيانات التحويل",
+ "zárva": "مغلق",
+ "{#} éjszaka, adóval": "{#} ليالٍ، شاملة الضريبة",
+ "Foglalás fizetési kötelezettséggel": "احجز مع الالتزام بالدفع",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "ابتداءً من سن {#} تُضاف ضريبة سياحية قدرها {#} فورنت للشخص في الليلة.",
+ "Kiváló": "ممتاز",
+ "több mint {#} vendégértékelés a Szállás.hu-n": "أكثر من {#} تقييم من الضيوف على Szállás.hu",
+ "Információs pult": "مكتب المعلومات",
+ "Összes látnivaló": "جميع المعالم",
+ "Nyári programok": "فعاليات الصيف",
+ "Segélyhívás lépései": "كيفية طلب المساعدة",
+ "Orvosi ügyelet, gyógyszertár": "الطبيب المناوب والصيدلية",
+ "{#}. május {#}., zárva": "{#} مايو {#}، مغلق",
+ "{#}. október {#}., zárva": "{#} أكتوبر {#}، مغلق"
 }

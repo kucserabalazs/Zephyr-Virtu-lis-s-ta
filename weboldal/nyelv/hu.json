@@ -2630,5 +2630,18 @@
  "Átutalás": "Átutalás",
  "a saját bankjából": "a saját bankjából",
  "Teljes összeg": "Teljes összeg",
- "Átutalási adatok": "Átutalási adatok"
+ "Átutalási adatok": "Átutalási adatok",
+ "zárva": "zárva",
+ "{#} éjszaka, adóval": "{#} éjszaka, adóval",
+ "Foglalás fizetési kötelezettséggel": "Foglalás fizetési kötelezettséggel",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.",
+ "Kiváló": "Kiváló",
+ "több mint {#} vendégértékelés a Szállás.hu-n": "több mint {#} vendégértékelés a Szállás.hu-n",
+ "Információs pult": "Információs pult",
+ "Összes látnivaló": "Összes látnivaló",
+ "Nyári programok": "Nyári programok",
+ "Segélyhívás lépései": "Segélyhívás lépései",
+ "Orvosi ügyelet, gyógyszertár": "Orvosi ügyelet, gyógyszertár",
+ "{#}. május {#}., zárva": "{#}. május {#}., zárva",
+ "{#}. október {#}., zárva": "{#}. október {#}., zárva"
 }

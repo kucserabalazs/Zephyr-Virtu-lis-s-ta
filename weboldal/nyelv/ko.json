@@ -2628,5 +2628,18 @@
  "Átutalás": "계좌이체",
  "a saját bankjából": "이용 중인 은행에서",
  "Teljes összeg": "전액",
- "Átutalási adatok": "이체 정보"
+ "Átutalási adatok": "이체 정보",
+ "zárva": "휴무",
+ "{#} éjszaka, adóval": "{#}박, 세금 포함",
+ "Foglalás fizetési kötelezettséggel": "결제 의무가 있는 예약하기",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "{#}세 이상은 1인 1박당 관광세 {#} HUF가 추가됩니다.",
+ "Kiváló": "최고",
+ "több mint {#} vendégértékelés a Szállás.hu-n": "Szállás.hu 투숙객 후기 {#}개 이상",
+ "Információs pult": "안내 데스크",
+ "Összes látnivaló": "모든 명소",
+ "Nyári programok": "여름 행사",
+ "Segélyhívás lépései": "구조 요청 방법",
+ "Orvosi ügyelet, gyógyszertár": "당직 의사, 약국",
+ "{#}. május {#}., zárva": "{#}년 5월 {#}일, 휴무",
+ "{#}. október {#}., zárva": "{#}년 10월 {#}일, 휴무"
 }

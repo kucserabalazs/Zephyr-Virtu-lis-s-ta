@@ -2630,5 +2630,18 @@
  "Átutalás": "Transferência",
  "a saját bankjából": "a partir do seu banco",
  "Teljes összeg": "Valor total",
- "Átutalási adatok": "Dados da transferência"
+ "Átutalási adatok": "Dados da transferência",
+ "zárva": "fechado",
+ "{#} éjszaka, adóval": "{#} noites, taxa incluída",
+ "Foglalás fizetési kötelezettséggel": "Reservar com obrigação de pagamento",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "A partir dos {#} anos acresce a taxa turística de {#} HUF por pessoa e noite.",
+ "Kiváló": "Excelente",
+ "több mint {#} vendégértékelés a Szállás.hu-n": "mais de {#} avaliações de hóspedes no Szállás.hu",
+ "Információs pult": "Balcão de informações",
+ "Összes látnivaló": "Todas as atrações",
+ "Nyári programok": "Eventos de verão",
+ "Segélyhívás lépései": "Como pedir ajuda",
+ "Orvosi ügyelet, gyógyszertár": "Médico de serviço, farmácia",
+ "{#}. május {#}., zárva": "{#}, {#} de maio, fechado",
+ "{#}. október {#}., zárva": "{#}, {#} de outubro, fechado"
 }

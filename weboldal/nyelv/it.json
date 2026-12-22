@@ -2630,5 +2630,18 @@
  "Átutalás": "Bonifico",
  "a saját bankjából": "dalla tua banca",
  "Teljes összeg": "Importo totale",
- "Átutalási adatok": "Dati per il bonifico"
+ "Átutalási adatok": "Dati per il bonifico",
+ "zárva": "chiuso",
+ "{#} éjszaka, adóval": "{#} notti, tassa inclusa",
+ "Foglalás fizetési kötelezettséggel": "Prenota con obbligo di pagamento",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "Dai {#} anni si aggiunge la tassa di soggiorno di {#} HUF a persona per notte.",
+ "Kiváló": "Eccellente",
+ "több mint {#} vendégértékelés a Szállás.hu-n": "oltre {#} recensioni degli ospiti su Szállás.hu",
+ "Információs pult": "Punto informazioni",
+ "Összes látnivaló": "Tutte le attrazioni",
+ "Nyári programok": "Eventi estivi",
+ "Segélyhívás lépései": "Come chiamare i soccorsi",
+ "Orvosi ügyelet, gyógyszertár": "Guardia medica, farmacia",
+ "{#}. május {#}., zárva": "{#} maggio {#}, chiuso",
+ "{#}. október {#}., zárva": "{#} ottobre {#}, chiuso"
 }

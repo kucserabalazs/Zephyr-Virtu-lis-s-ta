@@ -2628,5 +2628,18 @@
  "Átutalás": "银行转账",
  "a saját bankjából": "通过您自己的银行",
  "Teljes összeg": "全额",
- "Átutalási adatok": "转账信息"
+ "Átutalási adatok": "转账信息",
+ "zárva": "不营业",
+ "{#} éjszaka, adóval": "{#} 晚，含税",
+ "Foglalás fizetési kötelezettséggel": "预订并承担付款义务",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "{#} 岁以上每人每晚另收旅游税 {#} 福林。",
+ "Kiváló": "极佳",
+ "több mint {#} vendégértékelés a Szállás.hu-n": "Szállás.hu 上超过 {#} 条住客评价",
+ "Információs pult": "咨询台",
+ "Összes látnivaló": "全部景点",
+ "Nyári programok": "夏季活动",
+ "Segélyhívás lépései": "如何呼救",
+ "Orvosi ügyelet, gyógyszertár": "值班医生、药房",
+ "{#}. május {#}., zárva": "{#}年5月{#}日，不营业",
+ "{#}. október {#}., zárva": "{#}年10月{#}日，不营业"
 }

@@ -2628,5 +2628,18 @@
  "Átutalás": "Chuyển khoản",
  "a saját bankjából": "từ ngân hàng của bạn",
  "Teljes összeg": "Toàn bộ số tiền",
- "Átutalási adatok": "Thông tin chuyển khoản"
+ "Átutalási adatok": "Thông tin chuyển khoản",
+ "zárva": "đóng cửa",
+ "{#} éjszaka, adóval": "{#} đêm, gồm thuế",
+ "Foglalás fizetési kötelezettséggel": "Đặt phòng kèm nghĩa vụ thanh toán",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "Từ {#} tuổi, thuế du lịch {#} HUF mỗi người mỗi đêm được cộng thêm.",
+ "Kiváló": "Tuyệt vời",
+ "több mint {#} vendégértékelés a Szállás.hu-n": "hơn {#} đánh giá của khách trên Szállás.hu",
+ "Információs pult": "Quầy thông tin",
+ "Összes látnivaló": "Tất cả điểm tham quan",
+ "Nyári programok": "Sự kiện mùa hè",
+ "Segélyhívás lépései": "Cách gọi cứu trợ",
+ "Orvosi ügyelet, gyógyszertár": "Bác sĩ trực, nhà thuốc",
+ "{#}. május {#}., zárva": "năm {#}, ngày {#} tháng 5, đóng cửa",
+ "{#}. október {#}., zárva": "năm {#}, ngày {#} tháng 10, đóng cửa"
 }

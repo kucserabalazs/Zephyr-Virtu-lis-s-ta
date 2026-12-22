@@ -2630,5 +2630,18 @@
  "Átutalás": "Bankovni prijenos",
  "a saját bankjából": "iz vaše banke",
  "Teljes összeg": "Puni iznos",
- "Átutalási adatok": "Podaci za uplatu"
+ "Átutalási adatok": "Podaci za uplatu",
+ "zárva": "zatvoreno",
+ "{#} éjszaka, adóval": "{#} noćenja, s pristojbom",
+ "Foglalás fizetési kötelezettséggel": "Rezerviraj uz obvezu plaćanja",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "Od {#} godina dodaje se boravišna pristojba {#} HUF po osobi i noći.",
+ "Kiváló": "Izvrsno",
+ "több mint {#} vendégértékelés a Szállás.hu-n": "više od {#} recenzija gostiju na Szállás.hu",
+ "Információs pult": "Informacijski pult",
+ "Összes látnivaló": "Sve znamenitosti",
+ "Nyári programok": "Ljetna događanja",
+ "Segélyhívás lépései": "Kako pozvati pomoć",
+ "Orvosi ügyelet, gyógyszertár": "Dežurni liječnik, ljekarna",
+ "{#}. május {#}., zárva": "{#}., {#}. svibnja, zatvoreno",
+ "{#}. október {#}., zárva": "{#}., {#}. listopada, zatvoreno"
 }

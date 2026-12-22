@@ -2628,5 +2628,18 @@
  "Átutalás": "Havale",
  "a saját bankjából": "kendi bankanızdan",
  "Teljes összeg": "Toplam tutar",
- "Átutalási adatok": "Havale bilgileri"
+ "Átutalási adatok": "Havale bilgileri",
+ "zárva": "kapalı",
+ "{#} éjszaka, adóval": "{#} gece, vergi dahil",
+ "Foglalás fizetési kötelezettséggel": "Ödeme yükümlülüğüyle rezervasyon yap",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "{#} yaşından itibaren kişi başı gecelik {#} HUF turizm vergisi eklenir.",
+ "Kiváló": "Mükemmel",
+ "több mint {#} vendégértékelés a Szállás.hu-n": "Szállás.hu'da {#} üzeri misafir yorumu",
+ "Információs pult": "Danışma",
+ "Összes látnivaló": "Tüm gezilecek yerler",
+ "Nyári programok": "Yaz etkinlikleri",
+ "Segélyhívás lépései": "Nasıl yardım çağrılır",
+ "Orvosi ügyelet, gyógyszertár": "Nöbetçi doktor, eczane",
+ "{#}. május {#}., zárva": "{#} Mayıs {#}, kapalı",
+ "{#}. október {#}., zárva": "{#} Ekim {#}, kapalı"
 }

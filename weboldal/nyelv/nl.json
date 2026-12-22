@@ -2630,5 +2630,18 @@
  "Átutalás": "Overschrijving",
  "a saját bankjából": "via je eigen bank",
  "Teljes összeg": "Volledig bedrag",
- "Átutalási adatok": "Overschrijvingsgegevens"
+ "Átutalási adatok": "Overschrijvingsgegevens",
+ "zárva": "gesloten",
+ "{#} éjszaka, adóval": "{#} nachten, incl. belasting",
+ "Foglalás fizetési kötelezettséggel": "Boeken met betalingsverplichting",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "Vanaf {#} jaar komt er {#} HUF toeristenbelasting per persoon per nacht bij.",
+ "Kiváló": "Uitstekend",
+ "több mint {#} vendégértékelés a Szállás.hu-n": "meer dan {#} gastbeoordelingen op Szállás.hu",
+ "Információs pult": "Informatiebalie",
+ "Összes látnivaló": "Alle bezienswaardigheden",
+ "Nyári programok": "Zomerprogramma",
+ "Segélyhívás lépései": "Zo roept u hulp in",
+ "Orvosi ügyelet, gyógyszertár": "Huisartsenpost, apotheek",
+ "{#}. május {#}., zárva": "{#}, {#} mei, gesloten",
+ "{#}. október {#}., zárva": "{#}, {#} oktober, gesloten"
 }

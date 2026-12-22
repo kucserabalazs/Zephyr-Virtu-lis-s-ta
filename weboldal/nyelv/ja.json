@@ -2628,5 +2628,18 @@
  "Átutalás": "銀行振込",
  "a saját bankjából": "ご利用の銀行から",
  "Teljes összeg": "全額",
- "Átutalási adatok": "振込先情報"
+ "Átutalási adatok": "振込先情報",
+ "zárva": "休業",
+ "{#} éjszaka, adóval": "{#} 泊、税込",
+ "Foglalás fizetési kötelezettséggel": "支払い義務を伴う予約をする",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "{#} 歳以上は1人1泊につき観光税 {#} HUFが加算されます。",
+ "Kiváló": "最高",
+ "több mint {#} vendégértékelés a Szállás.hu-n": "Szállás.hu に {#} 件以上の宿泊者レビュー",
+ "Információs pult": "案内所",
+ "Összes látnivaló": "すべての見どころ",
+ "Nyári programok": "夏のイベント",
+ "Segélyhívás lépései": "救助の呼び方",
+ "Orvosi ügyelet, gyógyszertár": "当番医・薬局",
+ "{#}. május {#}., zárva": "{#}年5月{#}日、休業",
+ "{#}. október {#}., zárva": "{#}年10月{#}日、休業"
 }

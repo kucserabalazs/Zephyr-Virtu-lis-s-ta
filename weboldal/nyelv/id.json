@@ -2628,5 +2628,18 @@
  "Átutalás": "Transfer bank",
  "a saját bankjából": "dari bank Anda sendiri",
  "Teljes összeg": "Jumlah penuh",
- "Átutalási adatok": "Detail transfer"
+ "Átutalási adatok": "Detail transfer",
+ "zárva": "tutup",
+ "{#} éjszaka, adóval": "{#} malam, termasuk pajak",
+ "Foglalás fizetési kötelezettséggel": "Pesan dengan kewajiban membayar",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "Mulai usia {#} tahun dikenakan pajak turis {#} HUF per orang per malam.",
+ "Kiváló": "Luar biasa",
+ "több mint {#} vendégértékelés a Szállás.hu-n": "lebih dari {#} ulasan tamu di Szállás.hu",
+ "Információs pult": "Meja informasi",
+ "Összes látnivaló": "Semua objek wisata",
+ "Nyári programok": "Acara musim panas",
+ "Segélyhívás lépései": "Cara meminta bantuan",
+ "Orvosi ügyelet, gyógyszertár": "Dokter jaga, apotek",
+ "{#}. május {#}., zárva": "{#} Mei {#}, tutup",
+ "{#}. október {#}., zárva": "{#} Oktober {#}, tutup"
 }
