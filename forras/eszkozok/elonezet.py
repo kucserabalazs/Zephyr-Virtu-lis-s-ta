@@ -87,6 +87,9 @@ def main(lista, kimenet):
     s = re.sub(r'stegjatekok/img/jatekok/([a-z0-9_]+)\.webp', lambda m: kt.get(m.group(1), m.group(0)), s)
     s = s.replace("<head>", "<head>\n<script>window.ZS_IMG = " + json.dumps({k: v for k, v in kt.items() if k.startswith("nyero_")}) + ";</script>", 1)
 
+    # 2c. 2026-12-22: az előnézetben nem szereplő betűkészletek beágyazva
+    s = re.sub(r"url\((fonts/[a-z0-9-]+\.woff2)\)", lambda m: m.group(0) if m.group(1) in art else "url(data:font/woff2;base64,%s)" % base64.b64encode(open(os.path.join(UJ, m.group(1)), "rb").read()).decode(), s)
+
     # 3. hiányzó képek beágyazása
     beagyazva, hianyzik = [], []
     minta = re.compile(r'(?<![\w/.\-])((?:img|video)/[A-Za-z0-9_\-./]+\.(?:webp|jpg|jpeg|png|svg|gif))')
