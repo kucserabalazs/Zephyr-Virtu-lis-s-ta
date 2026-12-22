@@ -2630,5 +2630,10 @@
  "Átutalás": "Átutalás",
  "a saját bankjából": "a saját bankjából",
  "Teljes összeg": "Teljes összeg",
- "Átutalási adatok": "Átutalási adatok"
+ "Átutalási adatok": "Átutalási adatok",
+ "{#} fős családi apartman": "{#} fős családi apartman",
+ "{#} fős stúdió apartman": "{#} fős stúdió apartman",
+ "Földszinti apartman": "Földszinti apartman",
+ "Emeleti apartman": "Emeleti apartman",
+ "{#}. apartman": "{#}. apartman"
 }

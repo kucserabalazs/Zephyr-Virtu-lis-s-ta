@@ -2628,5 +2628,10 @@
  "Átutalás": "تحويل مصرفي",
  "a saját bankjából": "من حسابكم المصرفي",
  "Teljes összeg": "المبلغ الكامل",
- "Átutalási adatok": "بيانات التحويل"
+ "Átutalási adatok": "بيانات التحويل",
+ "{#} fős családi apartman": "شقة عائلية تتسع لـ {#} أشخاص",
+ "{#} fős stúdió apartman": "شقة استوديو لعدد {#} من الأشخاص",
+ "Földszinti apartman": "شقة في الطابق الأرضي",
+ "Emeleti apartman": "شقة في الطابق العلوي",
+ "{#}. apartman": "الشقة {#}"
 }

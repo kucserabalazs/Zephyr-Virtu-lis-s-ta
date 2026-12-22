@@ -2630,5 +2630,10 @@
  "Átutalás": "Overschrijving",
  "a saját bankjából": "via je eigen bank",
  "Teljes összeg": "Volledig bedrag",
- "Átutalási adatok": "Overschrijvingsgegevens"
+ "Átutalási adatok": "Overschrijvingsgegevens",
+ "{#} fős családi apartman": "Familieappartement voor {#} personen",
+ "{#} fős stúdió apartman": "Studio-appartement voor {#} personen",
+ "Földszinti apartman": "Appartement op de begane grond",
+ "Emeleti apartman": "Appartement op de verdieping",
+ "{#}. apartman": "Appartement {#}"
 }

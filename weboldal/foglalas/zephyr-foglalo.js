@@ -89,6 +89,7 @@
   const addD = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return ymd(d); };
   const diff = (a, b) => Math.round((pd(b) - pd(a)) / 864e5);
   const huDate = (s, wd) => { const d = pd(s); return d.getFullYear() + ". " + HU_M[d.getMonth()] + " " + d.getDate() + "." + (wd ? " (" + ["vasárnap", "hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat"][d.getDay()] + ")" : ""); };
+  const capT = (a) => a.cap + " fős " + (a.cap > 2 ? "családi" : "stúdió") + " apartman";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   /* A foglalási program a séta mappájában: api/index.php (a weboldalra feltöltve). A claude.ai előnézetben bemutató mód. */
   function apiBase() {
@@ -496,12 +497,12 @@
     const art = (a) => `<span class="zfx-art" style="--ac:${a.color}">${shipArt(a.id, a.color, "")}</span>`;
     const card = (a) => {
       if (aptFree(a.id)) { const tot = aptTotal(a.id);
-        return `<div class="zfx-apt ok" style="--ac:${a.color}">${art(a)}<div class="zfx-t"><b>${esc(a.name)}</b><small>legfeljebb ${a.cap} fő · szabad a választott időszakban</small><em>${money(tot)} · ${n} éj</em></div><button type="button" class="zfx-btn" data-addapt="${a.id}">+ Hozzáadom</button></div>`; }
+        return `<div class="zfx-apt ok" style="--ac:${a.color}">${art(a)}<div class="zfx-t"><b>${esc(a.name)}</b><small>${capT(a)} · szabad a választott időszakban</small><em>${money(tot)} · ${n} éj</em></div><button type="button" class="zfx-btn" data-addapt="${a.id}">+ Hozzáadom</button></div>`; }
       const w = st.sw[a.id] || SW0, sh = shiftFor(a.id, w), ids = st.apts.concat(a.id);
       const chip = `<span class="zfx-chip" data-noi18n><i class="zfx-radar" aria-hidden="true"></i>${esc(zxT("Keresési sáv: ±{N} nap", { N: w }))}</span>`;
       if (!sh) {
         const nw = Math.min(SWMAX, w + n), can = w < SWMAX;
-        return `<div class="zfx-apt na" style="--ac:${a.color}">${art(a)}<div class="zfx-t"><div class="zfx-top"><b>${esc(a.name)}</b>${chip}</div><small>legfeljebb ${a.cap} fő · ebben az időszakban foglalt</small>
+        return `<div class="zfx-apt na" style="--ac:${a.color}">${art(a)}<div class="zfx-t"><div class="zfx-top"><b>${esc(a.name)}</b>${chip}</div><small>${capT(a)} · ebben az időszakban foglalt</small>
           <p class="zfx-opt none" data-noi18n><span class="zfx-ic" aria-hidden="true">🔎</span><span>${esc(zxT(st.apts.length > 1 ? "±{N} napon belül nincs olyan időszak, amikor a választott apartmanokkal együtt szabad lenne." : "±{N} napon belül nincs olyan időszak, amikor a választott apartmannal együtt szabad lenne.", { N: w }))}</span></p>
           ${zxTimeline(ids, null, Math.min(w, 10))}
           ${can ? `<button type="button" class="zfx-widen" data-widen="${a.id}" data-noi18n><span class="zfx-wi" aria-hidden="true"><i></i><i></i><i></i></span><span><b>${esc(zxT("Keresés kiterjesztése ±{N} napra", { N: nw }))}</b><small>${esc(zxT("+{N} nappal bővítve – ennyi éjszakára foglalsz", { N: nw - w }))}</small></span></button>`
@@ -515,7 +516,7 @@
       const when = days === 1 && window.ZI18N && ZI18N.t(k1) !== k1 ? ZI18N.t(k1) : zxT(sh.k < 0 ? "({N} nappal korábban)" : "({N} nappal később)", { N: days });
       const all = sh.n === 2 ? zxT("mindkét apartman szabad:") : zxT("mind a {N} apartman szabad:", { N: sh.n });
       const tot = st.apts.concat(a.id).reduce((t, id) => { let x = 0; for (let d = sh.ci; d < sh.co; d = addD(d, 1)) x += ((st.maps[id] || {})[d] || {}).p || 0; return t + x; }, 0);
-      return `<div class="zfx-apt na found" style="--ac:${a.color}">${art(a)}<div class="zfx-t"><div class="zfx-top"><b>${esc(a.name)}</b>${w > SW0 ? chip : ""}</div><small>legfeljebb ${a.cap} fő · a választott időszakban foglalt</small>
+      return `<div class="zfx-apt na found" style="--ac:${a.color}">${art(a)}<div class="zfx-t"><div class="zfx-top"><b>${esc(a.name)}</b>${w > SW0 ? chip : ""}</div><small>${capT(a)} · a választott időszakban foglalt</small>
         <p class="zfx-opt" data-noi18n><span class="zfx-ic" aria-hidden="true">✨</span><span><b>${esc(how)}</b> ${esc(when)} ${esc(all)} <b>${esc(zxD(sh.ci))} – ${esc(zxD(sh.co))}</b>, ${esc(zxT("ugyanúgy {N} éj.", { N: diff(sh.ci, sh.co) }))}</span></p>
         ${zxTimeline(ids, sh)}
         <div class="zfx-sum"><span>${esc(zxT("Szállásdíj az új időszakra"))}</span><b>${money(tot)}</b></div>
@@ -646,7 +647,7 @@
     </div>`;
   }
   function chips(extra, btn, rm) {
-    return `<div class="zfb-chips">` + distrib().map((o) => `<div class="zfb-apt-chip${rm && st.apts.length > 1 ? " has-rm" : ""}" style="--ac:${o.a.color}"><span class="zfb-no">${o.a.no}</span><b>${esc(o.a.name)}</b><small>${extra ? extra : "legfeljebb " + o.a.cap + " fő"}${st.apts.length > 1 ? ` · ${o.adults} felnőtt${o.children ? ", " + o.children + " gyermek" : ""}` : ""}</small>${rm && st.apts.length > 1 ? `<button type="button" class="zfx-rm" data-rmapt="${o.apt}" aria-label="${esc(o.a.name)} eltávolítása">×</button>` : ""}</div>`).join("")
+    return `<div class="zfb-chips">` + distrib().map((o) => `<div class="zfb-apt-chip${rm && st.apts.length > 1 ? " has-rm" : ""}" style="--ac:${o.a.color}"><span class="zfb-no">${o.a.no}</span><b>${esc(o.a.name)}</b><small>${extra ? extra : capT(o.a)}${st.apts.length > 1 ? ` · ${o.adults} felnőtt${o.children ? ", " + o.children + " gyermek" : ""}` : ""}</small>${rm && st.apts.length > 1 ? `<button type="button" class="zfx-rm" data-rmapt="${o.apt}" aria-label="${esc(o.a.name)} eltávolítása">×</button>` : ""}</div>`).join("")
       + (btn ? `<button type="button" class="zfb-chip-more" data-go="2">${st.apts.length > 1 ? "apartmanok módosítása" : "+ apartman hozzáadása / másik"}</button>` : "") + `</div>`;
   }
   /* ---------- a tó: felfújt, lebegő apartman-csónakok; ami nem felel meg az időpontnak / létszámnak, elsüllyed ---------- */
@@ -789,12 +790,12 @@
         return `<div class="zbl-c${on ? " sel" : ""}${fin ? " down sunk" : ""}${rising ? " rise" : ""}"${dn ? ` data-zdn="${a.id}"` : ""} style="--ac:${a.color}${zo ? `;--zo:-${(zo / 1000).toFixed(2)}s` : ""}">${orb}
           <button type="button" class="zbl-main" data-float="${a.id}" data-down="${s2.down ? 1 : ""}" aria-label="${esc(a.name)} – naptár és részletek">
             <span class="zbl-ph"${bkPic(a.id) ? ` style="background-image:url('${bkPic(a.id)}')"` : ""}><i class="zbl-no">${a.no}</i>${s2.down && dated ? `<em class="zbl-tag">${esc(s2.why)}</em>` : on ? `<em class="zbl-tag ok">✓ Kiválasztva</em>` : ""}</span>
-            <span class="zbl-t"><b class="zbl-nm">${esc(a.name)}</b><span class="zbl-cap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.2 5 2.4 5 5.8"/></svg>legfeljebb ${a.cap} fő</span><span class="zbl-pr">${price}</span></span></button>
+            <span class="zbl-t"><b class="zbl-nm">${esc(a.name)}</b><span class="zbl-cap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.2 5 2.4 5 5.8"/></svg>${capT(a)}</span><span class="zbl-pr">${price}</span></span></button>
           <div class="zbl-act">${ph ? `<button type="button" class="zbl-360" data-pano="${ph}">Megnézem 360°-ban</button>` : ""}${!s2.down && dated ? `<button type="button" class="zbl-pick" data-float="${a.id}" data-pick="1" aria-pressed="${on}"><span class="zbl-sea" aria-hidden="true"><span class="zbl-boat">${shipArt(a.id, a.color, "")}</span>${dn || rising ? HAND : ""}<i class="zbl-wv"></i><b class="zbl-bub"><i></i><i></i><i></i><i></i></b></span>${on ? "✓ Kiválasztva" : "Kiválasztom"}</button><button type="button" class="zbl-more" data-goapt="${a.id}">Naptár és részletek ›</button>` : `<button type="button" class="zbl-pick ghost" data-float="${a.id}"><span class="zbl-sea" aria-hidden="true"><span class="zbl-boat">${shipArt(a.id, a.color, "")}</span>${dn || rising ? HAND : ""}<i class="zbl-wv"></i><b class="zbl-bub"><i></i><i></i><i></i><i></i></b></span>${dated ? "Mikor szabad? ›" : "Szabad napok ›"}</button>`}<button type="button" class="zbl-more zbl-inv" data-jegyzek="${a.id}">Mi van az apartmanban? ›</button></div></div>`; }).join("");
       return `<section class="zbl"><div class="zbl-hd"><div><h3 class="zfl-h">Apartmanjaink</h3><p class="zbl-tip">${dated ? "Felül azok, amelyek erre az időszakra szabadok. Koppintson egy kártyára a kiválasztáshoz – nagyobb társaság több apartmant is kijelölhet." : "Adja meg az időpontot – utána a teljes árat látja. Egy kártyára koppintva az apartman saját naptára nyílik."}</p></div></div>
         <div class="zbl-grid">${cards}${cfg.apartments.some((a) => a.id === "kadett") ? "" : `<div class="zbl-c priv" style="--ac:#f08a24" aria-disabled="true" title="A Kadett saját használatú – nem foglalható, nem látogatható">
           <span class="zbl-ph zbl-ph-priv"><i class="zbl-no">6</i><svg class="zbl-lock" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 22v-6a9 9 0 0 1 18 0v6"/><rect x="11" y="22" width="26" height="19" rx="4"/><circle cx="24" cy="31" r="2.6"/></svg><em class="zbl-tag">Privát</em></span>
-          <span class="zbl-t"><b class="zbl-nm">Kadett</b><span class="zbl-cap">Hátsó, emelet · legfeljebb 4 fő</span><span class="zbl-pr"><small>Saját használatú lakás – nem foglalható, és a sétában sem látogatható.</small></span></span></div>`}</div></section>
+          <span class="zbl-t"><b class="zbl-nm">Kadett</b><span class="zbl-cap">4 fős családi apartman · Emeleti apartman</span><span class="zbl-pr"><small>Saját használatú lakás – nem foglalható, és a sétában sem látogatható.</small></span></span></div>`}</div></section>
       <div class="zfb-selbar${sel.length ? " on" : ""}"><span>${sel.length ? `<b>${sel.length} apartman</b> · ${sel.map((a) => esc(a.name)).join(" + ")} · ${capTotal()} férőhely / ${need()} fő${!err && quote() ? ` · <b class="zfb-selpr">${money(quote().total)}</b>` : ""}${err ? `<br><small class="zfb-selerr">${esc(err)}</small>` : ""}` : dated ? "Jelöljön ki egy vagy több apartmant" : "Előbb adja meg az időpontot"}</span><button type="button" class="zfb-btn" data-next="3" ${!sel.length || err ? "disabled" : ""}>Tovább az adatokhoz ›</button></div>`;
     }
   }
@@ -836,7 +837,7 @@
     return demoNote() + `<div class="zfb-cal-wrap">
       <div class="zfb-cal">
         ${direct ? `<button type="button" class="zfa-back" data-closeback="1"><span>‹</span> Vissza a képekhez</button>` : `<button type="button" class="zfa-back" data-lake="1"><span>‹</span> Vissza a tóhoz – másik apartman</button>`}
-        <div class="zfa-ban" style="--ac:${a.color}"><div class="zfa-boat">${shipArt(a.id, a.color, "")}</div><div class="zfa-t"><small>Most itt jár:</small><b>${esc(a.name)} apartman</b><span>${a.no}. apartman · legfeljebb ${a.cap} fő · ${money(a.price)}-tól / éj</span></div></div>
+        <div class="zfa-ban" style="--ac:${a.color}"><div class="zfa-boat">${shipArt(a.id, a.color, "")}</div><div class="zfa-t"><small>Most itt jár:</small><b>${esc(a.name)} apartman</b><span>${a.no}. apartman · ${capT(a)} · ${money(a.price)}-tól / éj</span></div></div>
         <p class="zfa-inv"><button type="button" class="zfb-link" data-jegyzek="${a.id}">Mi van az apartmanban? ›</button></p>
         <div class="zfa-sw"><span>Másik apartman:</span>${cfg.apartments.filter((x) => x.id !== a.id).map((x) => `<button type="button" data-goapt="${x.id}" style="--ac:${x.color}"><i>${x.no}</i>${esc(x.name)}</button>`).join("")}</div>
         ${openLine()}<div class="zfb-mnav"><button type="button" data-m="-1" ${!openOffs().some((o) => o < st.month) ? "disabled" : ""} aria-label="Előző hónap">‹</button><span>Válassza ki az érkezés, majd a távozás napját</span><button type="button" data-m="1" ${!openOffs().some((o) => o > st.month) ? "disabled" : ""} aria-label="Következő hónap">›</button></div>

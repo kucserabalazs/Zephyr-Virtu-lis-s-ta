@@ -2630,5 +2630,10 @@
  "Átutalás": "Transferência",
  "a saját bankjából": "a partir do seu banco",
  "Teljes összeg": "Valor total",
- "Átutalási adatok": "Dados da transferência"
+ "Átutalási adatok": "Dados da transferência",
+ "{#} fős családi apartman": "Apartamento familiar para {#} pessoas",
+ "{#} fős stúdió apartman": "Apartamento estúdio para {#} pessoas",
+ "Földszinti apartman": "Apartamento no rés-do-chão",
+ "Emeleti apartman": "Apartamento no piso superior",
+ "{#}. apartman": "Apartamento {#}"
 }

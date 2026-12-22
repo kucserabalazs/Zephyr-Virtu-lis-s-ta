@@ -2628,5 +2628,10 @@
  "Átutalás": "Transfer bank",
  "a saját bankjából": "dari bank Anda sendiri",
  "Teljes összeg": "Jumlah penuh",
- "Átutalási adatok": "Detail transfer"
+ "Átutalási adatok": "Detail transfer",
+ "{#} fős családi apartman": "Apartemen keluarga untuk {#} orang",
+ "{#} fős stúdió apartman": "Apartemen studio untuk {#} orang",
+ "Földszinti apartman": "Apartemen lantai dasar",
+ "Emeleti apartman": "Apartemen lantai atas",
+ "{#}. apartman": "Apartemen {#}"
 }

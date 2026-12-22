@@ -2628,5 +2628,10 @@
  "Átutalás": "بینک ٹرانسفر",
  "a saját bankjából": "آپ کے اپنے بینک سے",
  "Teljes összeg": "پوری رقم",
- "Átutalási adatok": "ٹرانسفر کی تفصیلات"
+ "Átutalási adatok": "ٹرانسفر کی تفصیلات",
+ "{#} fős családi apartman": "{#} افراد کا خاندانی اپارٹمنٹ",
+ "{#} fős stúdió apartman": "{#} افراد کا اسٹوڈیو اپارٹمنٹ",
+ "Földszinti apartman": "زمینی منزل کا اپارٹمنٹ",
+ "Emeleti apartman": "اوپری منزل کا اپارٹمنٹ",
+ "{#}. apartman": "اپارٹمنٹ نمبر {#}"
 }

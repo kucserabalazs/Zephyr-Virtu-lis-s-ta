@@ -2630,5 +2630,10 @@
  "Átutalás": "Bankovni prijenos",
  "a saját bankjából": "iz vaše banke",
  "Teljes összeg": "Puni iznos",
- "Átutalási adatok": "Podaci za uplatu"
+ "Átutalási adatok": "Podaci za uplatu",
+ "{#} fős családi apartman": "Obiteljski apartman za {#} osobe",
+ "{#} fős stúdió apartman": "Studio apartman za {#} osobe",
+ "Földszinti apartman": "Apartman u prizemlju",
+ "Emeleti apartman": "Apartman na katu",
+ "{#}. apartman": "{#}. apartman"
 }

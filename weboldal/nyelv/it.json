@@ -2630,5 +2630,10 @@
  "Átutalás": "Bonifico",
  "a saját bankjából": "dalla tua banca",
  "Teljes összeg": "Importo totale",
- "Átutalási adatok": "Dati per il bonifico"
+ "Átutalási adatok": "Dati per il bonifico",
+ "{#} fős családi apartman": "Appartamento familiare per {#} persone",
+ "{#} fős stúdió apartman": "Monolocale per {#} persone",
+ "Földszinti apartman": "Appartamento al piano terra",
+ "Emeleti apartman": "Appartamento al piano superiore",
+ "{#}. apartman": "Appartamento {#}"
 }

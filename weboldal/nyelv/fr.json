@@ -2630,5 +2630,10 @@
  "Átutalás": "Virement",
  "a saját bankjából": "depuis votre banque",
  "Teljes összeg": "Montant total",
- "Átutalási adatok": "Coordonnées de virement"
+ "Átutalási adatok": "Coordonnées de virement",
+ "{#} fős családi apartman": "Appartement familial pour {#} personnes",
+ "{#} fős stúdió apartman": "Studio pour {#} personnes",
+ "Földszinti apartman": "Appartement au rez-de-chaussée",
+ "Emeleti apartman": "Appartement à l’étage",
+ "{#}. apartman": "Appartement {#}"
 }

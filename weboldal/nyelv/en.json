@@ -2630,5 +2630,10 @@
  "Átutalás": "Bank transfer",
  "a saját bankjából": "from your own bank",
  "Teljes összeg": "Full amount",
- "Átutalási adatok": "Transfer details"
+ "Átutalási adatok": "Transfer details",
+ "{#} fős családi apartman": "Family apartment for {#}",
+ "{#} fős stúdió apartman": "Studio apartment for {#}",
+ "Földszinti apartman": "Ground-floor apartment",
+ "Emeleti apartman": "Upstairs apartment",
+ "{#}. apartman": "Apartment {#}"
 }

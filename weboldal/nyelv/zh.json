@@ -2628,5 +2628,10 @@
  "Átutalás": "银行转账",
  "a saját bankjából": "通过您自己的银行",
  "Teljes összeg": "全额",
- "Átutalási adatok": "转账信息"
+ "Átutalási adatok": "转账信息",
+ "{#} fős családi apartman": "{#}人家庭公寓",
+ "{#} fős stúdió apartman": "{#}人开间公寓",
+ "Földszinti apartman": "一楼公寓",
+ "Emeleti apartman": "楼上公寓",
+ "{#}. apartman": "{#}号公寓"
 }

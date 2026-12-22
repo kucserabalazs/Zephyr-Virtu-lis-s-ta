@@ -798,9 +798,9 @@ body { background-image: var(--grain); }
 .apt-body h3 small::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--ac) 45%, transparent); transform: scaleX(0); transform-origin: left; transition: transform .9s .2s cubic-bezier(.65,0,.25,1); }
 .apt.ul .apt-body h3 small::after, .no-io .apt-body h3 small::after { transform: scaleX(1); }
 .apt-body h3 small::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ac); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac) 18%, transparent); }
-.apt-meta { flex-wrap: nowrap; gap: 8px; min-width: 0; }
-.apt-meta span { padding: 5px 11px 5px 8px; border-radius: 999px; background: var(--sail); box-shadow: inset 0 0 0 1px rgba(201,162,90,.22); white-space: nowrap; font-size: 13px; min-width: 0; }
-.apt-meta span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.apt-meta { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 7px; min-width: 0; }
+.apt-meta span { padding: 5px 11px 5px 8px; border-radius: 999px; background: var(--sail); box-shadow: inset 0 0 0 1px rgba(201,162,90,.22); white-space: nowrap; font-size: 14px; min-width: 0; }
+.apt-meta span:last-child { overflow: visible; }
 .apt-meta svg { width: 15px; height: 15px; flex: none; }
 .apt-acts { align-self: end; margin-top: 2px; padding-top: 14px; border-top: 1px dashed rgba(201,162,90,.4); }
 /* 2026-12-17 (Balázs): a „Képek” gomb ugyanolyan kidolgozott, mint mellette a Virtuális séta és a Foglalás */
@@ -3342,17 +3342,17 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   /* képek: id-xl.jpg (2560 px, nagyítva) · id.jpg (1280 px, kártya) · id-k.jpg (480×320, bélyegkép) – a mesterfotókból (Névtelen meghajtó, ZEPHIR KÉPEK TELJES) */
   const G = (id, n, sc) => ({ src: "img/galeria/" + id + "-xl.jpg", th: "img/galeria/" + id + "-k.jpg", cap: n, scene: sc === undefined ? id : sc });
   const APTS = [
-    { id: "korvett", no: 1, name: "Korvett", type: "családi apartman", cap: 4, where: "első, földszint", color: "#e2483d", cover: "korvett-nappali", entry: "korvett-eloszoba",
+    { id: "korvett", no: 1, name: "Korvett", type: "családi apartman", cap: 4, where: "Földszinti apartman", color: "#e2483d", cover: "korvett-nappali", entry: "korvett-eloszoba",
       pics: [["korvett-nappali", "Nappali", "korvett-nappali"], ["korvett-nappali-etkezo", "Nappali és étkező", "korvett-nappali"], ["korvett-konyha", "Konyha és étkező", "korvett-konyha"], ["korvett-konyhasarok", "Konyhasarok", "korvett-konyha"], ["korvett-halo", "Hálószoba", "korvett-halo"], ["korvett-halo-szekreny", "Hálószoba · gardróbszekrény", "korvett-halo2"], ["korvett-nappali-halo", "Nappali · a hálószoba felé", "korvett-nappali"], ["korvett-furdo", "Fürdőszoba", "korvett-furdo"], ["korvett-terasz", "Saját terasz", "korvett-terasz"]] },
-    { id: "dingi", no: 2, name: "Dingi", type: "stúdió apartman", cap: 2, where: "középső, földszint", color: "#3fb37f", cover: "dingi-szoba", entry: "dingi-eloter",
+    { id: "dingi", no: 2, name: "Dingi", type: "stúdió apartman", cap: 2, where: "Földszinti apartman", color: "#3fb37f", cover: "dingi-szoba", entry: "dingi-eloter",
       pics: [["dingi-szoba", "Szoba · kanapé", "dingi-ulosarok"], ["dingi-szoba-agy", "Szoba · kinyitott ággyal", "dingi-ulosarok"], ["dingi-szoba-fotel", "Szoba · ágy és fotel", "dingi-ablak"], ["dingi-szekreny", "Szoba · szekrény és asztalka", "dingi-ablak"], ["dingi-konyha", "Konyhasarok", "dingi-konyha"], ["dingi-reggelizo", "Reggelizősarok", "dingi-konyha"], ["dingi-terasz", "Fedett terasz", "fedett-bejaro"], ["dingi-eloter", "Előtér", "dingi-eloter"], ["dingi-furdo", "Fürdőszoba", "dingi-furdo"]] },
-    { id: "fregatt", no: 3, name: "Fregatt", type: "családi apartman", cap: 4, where: "első, emelet", color: "#3d8fe2", cover: "fregatt-nappali", entry: "fregatt-bejarat",
+    { id: "fregatt", no: 3, name: "Fregatt", type: "családi apartman", cap: 4, where: "Emeleti apartman", color: "#3d8fe2", cover: "fregatt-nappali", entry: "fregatt-bejarat",
       pics: [["fregatt-nappali", "Nappali", "fregatt-nappali"], ["fregatt-nappali2", "Nappali · kanapé", "fregatt-nappali"], ["fregatt-etkezo", "Étkező", "fregatt-konyha"], ["fregatt-konyha", "Konyha és étkező", "fregatt-konyha"], ["fregatt-halo", "Hálószoba", "fregatt-halo"], ["fregatt-halo-szekreny", "Hálószoba · szekrény", "fregatt-halo2"], ["fregatt-halo-agy", "Hálószoba · franciaágy", "fregatt-halo"], ["fregatt-erkely", "Erkély a hálószobából", "fregatt-erkely-halo"], ["fregatt-furdo", "Fürdőszoba", "fregatt-furdo"]] },
-    { id: "kaloz", no: 4, name: "Kalóz", type: "stúdió apartman", cap: 2, where: "középső, emelet", color: "#9b6be2", cover: "kaloz-szoba", entry: "kaloz-bejarat",
+    { id: "kaloz", no: 4, name: "Kalóz", type: "stúdió apartman", cap: 2, where: "Emeleti apartman", color: "#9b6be2", cover: "kaloz-szoba", entry: "kaloz-bejarat",
       pics: [["kaloz-szoba", "Szoba · kanapé", "kaloz-szoba"], ["kaloz-ulosarok", "Szoba · ülősarok", "kaloz-szoba"], ["kaloz-szekreny", "Szoba · szekrény és asztal", "kaloz-asztal"], ["kaloz-agy", "Szoba · kinyitott ággyal", "kaloz-szoba"], ["kaloz-konyha", "Konyhasarok", "kaloz-konyha"], ["kaloz-furdo", "Fürdőszoba", "kaloz-furdo"], ["kaloz-bejarat", "Bejárat · fedett terasz", "kaloz-bejarat"], ["kaloz-terasz", "Emeleti terasz · kilátás a kertre", "emeleti-terasz"]] },
-    { id: "schooner", no: 5, name: "Schooner", type: "családi apartman", cap: 4, where: "hátsó, földszint", color: "#2bb3c0", cover: "schooner-szoba", entry: "schooner-eloter",
+    { id: "schooner", no: 5, name: "Schooner", type: "családi apartman", cap: 4, where: "Földszinti apartman", color: "#2bb3c0", cover: "schooner-szoba", entry: "schooner-eloter",
       pics: [["schooner-szoba", "Nappali · kanapé", "schooner-nappali2"], ["schooner-konyhasarok", "Nappali és konyhasarok", "schooner-nappali"], ["schooner-konyha", "Konyha", "schooner-konyha"], ["schooner-etkezo", "Étkező", "schooner-nappali2"], ["schooner-halo", "Hálószoba", "schooner-halo"], ["schooner-halo2", "Hálószoba · Balaton-térkép", "schooner-halo"], ["schooner-szekreny", "Tolóajtós gardróbszekrény", "schooner-haloajto"], ["schooner-furdo", "Fürdőszoba", "schooner-furdo"], ["schooner-terasz", "Fedett terasz", "schooner-terasz2"]] },
-    { id: "kadett", no: 6, name: "Kadett", type: "családi apartman", cap: 4, where: "hátsó, emelet", color: "#f08a24", off: true, pics: [["kadett-nappali", "Nappali", ""], ["kadett-nappali-etkezo", "Nappali és étkező", ""], ["kadett-konyha", "Konyha és étkező", ""], ["kadett-konyhasarok", "Konyhasarok", ""], ["kadett-halo", "Hálószoba", ""], ["kadett-halo-szekreny", "Hálószoba · szekrény", ""], ["kadett-paravan", "Paravánnal leválasztott hálórész", ""], ["kadett-terasz", "Terasz", ""], ["kadett-terasz2", "Terasz · kert", ""]] }
+    { id: "kadett", no: 6, name: "Kadett", type: "családi apartman", cap: 4, where: "Emeleti apartman", color: "#f08a24", off: true, pics: [["kadett-nappali", "Nappali", ""], ["kadett-nappali-etkezo", "Nappali és étkező", ""], ["kadett-konyha", "Konyha és étkező", ""], ["kadett-konyhasarok", "Konyhasarok", ""], ["kadett-halo", "Hálószoba", ""], ["kadett-halo-szekreny", "Hálószoba · szekrény", ""], ["kadett-paravan", "Paravánnal leválasztott hálórész", ""], ["kadett-terasz", "Terasz", ""], ["kadett-terasz2", "Terasz · kert", ""]] }
   ];
   APTS.forEach((a) => (a.pics = a.pics.map(([id, n, sc]) => G(id, n, sc))));
 
@@ -3526,8 +3526,8 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       <span class="apt-flag" aria-hidden="true">${a.no}</span>
       ${a.off ? `<span class="apt-badge">Jelenleg nem kiadó</span>` : ""}
       <div class="apt-body">
-        <h3>${esc(a.name)} <small>${a.no}. apartman · ${esc(a.type)}</small></h3>
-        <div class="apt-meta"><span><svg><use href="#i-users"/></svg>legfeljebb ${a.cap} fő</span><span><svg><use href="#i-pin"/></svg>${esc(a.where)}</span></div>
+        <h3>${esc(a.name)} <small>${a.no}. apartman</small></h3>
+        <div class="apt-meta"><span><svg><use href="#i-users"/></svg>${a.cap} fős ${esc(a.type)}</span><span><svg><use href="#i-pin"/></svg>${esc(a.where)}</span></div>
         <div class="apt-acts">${a.off ? `<span class="btn btn-line btn-sm" style="opacity:.6;cursor:default">Saját használatú – hamarosan</span>` : `
           <button type="button" class="btn btn-line btn-sm" data-gal="${a.id}"><svg><use href="#i-photo"/></svg>Képek</button>
           <a class="btn btn-sea btn-sm" href="${tourUrl(a.entry)}"><svg><use href="#i-360"/></svg>Virtuális séta</a>
@@ -5724,7 +5724,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
 })();
 
 </script>
-<script src="../foglalas/zephyr-foglalo.js?v=062d842adf"></script>
+<script src="../foglalas/zephyr-foglalo.js?v=db03d67150"></script>
 <script>
 /* Zephyr – vitorlásverseny a kezdőoldalon (a virtuális séta regatta-animációja, hang nélkül) */
 function zephyrRegatta(CID, MODE) {   /* egy program, három vászon: kezdőoldal ("home"), programajánló fejléce ("evp"), nagyító ("lb") – 2026-12-10: a 3 példány összevonva */

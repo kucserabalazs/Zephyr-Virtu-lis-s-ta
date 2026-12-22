@@ -2628,5 +2628,10 @@
  "Átutalás": "Chuyển khoản",
  "a saját bankjából": "từ ngân hàng của bạn",
  "Teljes összeg": "Toàn bộ số tiền",
- "Átutalási adatok": "Thông tin chuyển khoản"
+ "Átutalási adatok": "Thông tin chuyển khoản",
+ "{#} fős családi apartman": "Căn hộ gia đình cho {#} người",
+ "{#} fős stúdió apartman": "Căn hộ studio cho {#} người",
+ "Földszinti apartman": "Căn hộ tầng trệt",
+ "Emeleti apartman": "Căn hộ tầng trên",
+ "{#}. apartman": "Căn hộ số {#}"
 }

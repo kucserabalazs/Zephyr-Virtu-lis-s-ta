@@ -2628,5 +2628,10 @@
  "Átutalás": "계좌이체",
  "a saját bankjából": "이용 중인 은행에서",
  "Teljes összeg": "전액",
- "Átutalási adatok": "이체 정보"
+ "Átutalási adatok": "이체 정보",
+ "{#} fős családi apartman": "{#}인용 가족 아파트먼트",
+ "{#} fős stúdió apartman": "{#}인용 스튜디오 아파트먼트",
+ "Földszinti apartman": "1층 아파트먼트",
+ "Emeleti apartman": "2층 아파트먼트",
+ "{#}. apartman": "{#}번 아파트먼트"
 }

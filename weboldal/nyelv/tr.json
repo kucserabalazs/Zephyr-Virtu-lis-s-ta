@@ -2628,5 +2628,10 @@
  "Átutalás": "Havale",
  "a saját bankjából": "kendi bankanızdan",
  "Teljes összeg": "Toplam tutar",
- "Átutalási adatok": "Havale bilgileri"
+ "Átutalási adatok": "Havale bilgileri",
+ "{#} fős családi apartman": "{#} kişilik aile dairesi",
+ "{#} fős stúdió apartman": "{#} kişilik stüdyo daire",
+ "Földszinti apartman": "Zemin kat dairesi",
+ "Emeleti apartman": "Üst kat dairesi",
+ "{#}. apartman": "{#}. daire"
 }
