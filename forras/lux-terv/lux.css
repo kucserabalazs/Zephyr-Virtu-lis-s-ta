@@ -194,3 +194,4 @@
 .foot .metszet { top: auto; bottom: 0; height: 100%; background-position: 50% 0; opacity: .2; }
 .sight-img img[src*="kalandpark"] { object-position: 0 100%; }
 #biztonsag .storm .storm-wh, #biztonsag .storm .fc-obs .fc-obs-h { font: 600 26px/1.1 var(--lx-serif); letter-spacing: 0; text-transform: none; }
+@media (min-width: 961px) and (max-width: 1240px) { .lak-fo { aspect-ratio: 1 / 1.12; } .lak-gomb .btn { min-height: 54px; } .lak-szov { gap: 20px; } }
