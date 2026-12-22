@@ -108,13 +108,10 @@ h1, h2, h3, h4 { text-wrap: balance; margin: 0; }
 .nav-links { display: flex; gap: 4px; margin-left: auto; list-style: none; padding: 0; margin-block: 0; }
 .nav-links a { display: block; padding: 9px 12px; border-radius: 999px; color: #fff; text-decoration: none; font: 700 14px/1 var(--body); letter-spacing: .02em; }
 .nav-links a:hover { background: rgba(255,255,255,.14); }
-.nav .btn { padding: 10px 17px; font-size: 14px; flex: none; white-space: nowrap; }
-@media (min-width: 1181px) { .nav-links a { padding: 9px 8px; font-size: 13.5px; white-space: nowrap; } .nav .wrap { gap: 12px; } }
-@media (min-width: 1500px) { .nav .wrap { max-width: 1330px; } }
-@media (min-width: 1181px) and (max-width: 1499px) { .nav-links .nx { display: none; } }
+.nav .btn { padding: 10px 17px; font-size: 14px; }
 .nav-burger { all: unset; display: none; cursor: pointer; width: 44px; height: 44px; border-radius: 50%; place-items: center; color: #fff; background: rgba(255,255,255,.12); }
 .nav-burger svg { width: 22px; height: 22px; }
-@media (max-width: 1180px) {
+@media (max-width: 980px) {
   .nav-links { position: fixed; inset: calc(64px + env(safe-area-inset-top, 0px)) 0 auto 0; flex-direction: column; gap: 2px; background: rgba(7,29,56,.98); padding: 10px var(--gutR) 18px var(--gut); transform: translateY(-12px); opacity: 0; pointer-events: none; transition: .25s; box-shadow: 0 20px 40px rgba(0,0,0,.35); }
   .nav-links a { padding: 13px 12px; font-size: 16px; }
   .nav.open .nav-links { transform: none; opacity: 1; pointer-events: auto; }
@@ -2670,9 +2667,6 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
 .mny, .s-mind { display: none; }
 /* ===== TELEFON (≤700 px) – KÜLÖN SZABÁLYCSOPORT (2026-12-22) ===== */
 @media (max-width: 700px) {
-  .nav .wrap { gap: 8px; } .nav .btn b { display: inline; } .nav .btn { padding: 12px 13px; font-size: 15px; gap: 6px; min-height: 44px; margin-left: 0; } .nav-logo img { height: 29px; }
-  .nav .zi-btn > span:nth-child(2) { display: none; } .nav .zi-btn { padding: 0 9px; height: 44px; gap: 5px; }
-  .nav-links a { font-size: 18px; padding: 14px 12px; }
   .ert { display: flex; margin: -14px 0 24px; } .ert small { font-size: 16px; }
   .apt-acts .btn, .svc .btn-sm, .foot .btn-sm { min-height: 48px; font-size: 16px; }
   .apt-body h3 small { font-size: 16px; } .apt-meta { flex-wrap: wrap; } .apt-meta span { font-size: 15.5px; } .apt-tud { font-size: 16.5px; gap: 10px; } .apt-cnt { font-size: 14.5px; }
@@ -2730,17 +2724,14 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
     <a class="nav-logo" href="#top" aria-label="Zephyr Apartman – kezdőlap"><img src="img/zephyr-logo-s.png" alt="Zephyr Apartman Zamárdi" width="600" height="206"></a>
     <ul class="nav-links" id="navLinks">
       <li><a href="#apartmanok">Apartmanok</a></li>
-      <li><a data-tour="" href="../virtualis-seta/?honnan=kezdolap">Virtuális séta</a></li>
       <li><a href="#szolgaltatasok">Szolgáltatások</a></li>
-      <li><a href="#rendezvenyek">Programajánló</a></li>
-      <li class="nx"><a href="#infopult">Információs pult</a></li>
-      <li><a href="#latnivalok">Helyi szépségek</a></li>
+      <li><a href="#rendezvenyek">Rendezvények</a></li>
+      <li><a href="#latnivalok">Programajánló</a></li>
       <li><a href="#biztonsag">Biztonság</a></li>
-      <li><a href="#stegjatekok">Stégjátékok</a></li>
-      <li class="nx"><a href="#kapcsolat">Kapcsolat</a></li>
+      <li><a href="#kapcsolat">Kapcsolat</a></li>
     </ul>
     <button type="button" class="nav-burger" id="burger" aria-label="Menü" aria-expanded="false" aria-controls="navLinks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <button type="button" class="btn btn-red" data-book=""><svg><use href="#i-cal"/></svg><b>Foglalás</b></button>
+    <button type="button" class="btn btn-gold" data-book=""><svg><use href="#i-cal"/></svg><b>Foglalás</b></button>
   </div>
 </header>
 
