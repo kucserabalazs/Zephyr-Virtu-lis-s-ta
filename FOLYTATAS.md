@@ -2043,3 +2043,10 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 
 ### 3. Függőben
 - ELIN-levél (zamardifelsoert.hu és zamardikikoto.hu „Igényelt” állapot, hiányzó névszerverek): piszkozat Balázs Gmailjében (címzett: info@elin.hu), a küldéshez Balázs igenje kell. A két domain 12-20 14:06-kor még „Igényelt”.
+
+## ÁLLÁS – 2026-12-22 18:30 – új vendéglevél és tesztlink KÉSZ, élesítés előtt (ág: munka-level-es-tesztlink-2026-12-20, 8512723)
+- Levél: 8 változat megnézve (visszaigazoló, jóváhagyó, kérés, csoportos, kifizetve, elutasító, törlő, teszt), 720/390/360 px-en semmi nem lóg ki; elutasító/törlő levélben nincs fizetendő összeg; képek összmérete csökkentve (teljes levél 441 KB).
+- Tesztlevél: idegen nem kapja meg a számlaszámot és a kulcsok helyét.
+- Tesztlink: gépen és 390×844-en végigpróbálva, hiba nélkül.
+- Hátravan: Balázs „mehet”-je → feltöltés az ELIN-re (index.php, vendeglevel.php, foglalasom.php, vendegkezeles.php, level-kepek/, zephyr-foglalo.js, uj/index.html, virtualis-seta/index.html) → élő próba → link átadása.
+- Döntésre vár: a kulcs helye már fizetés előtt is benne legyen-e a levélben.
