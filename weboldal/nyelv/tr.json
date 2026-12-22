@@ -2631,7 +2631,9 @@
  "Átutalási adatok": "Havale bilgileri",
  "{#} fős családi apartman": "{#} kişilik aile dairesi",
  "{#} fős stúdió apartman": "{#} kişilik stüdyo daire",
- "Földszinti apartman": "Zemin kat dairesi",
- "Emeleti apartman": "Üst kat dairesi",
- "{#}. apartman": "{#}. daire"
+ "{#}. apartman": "{#}. daire",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "{#} yaşından itibaren kişi başı gecelik {#} HUF turizm vergisi eklenir.",
+ "Földszint": "Zemin kat",
+ "Emelet": "Üst kat",
+ "Felszerelési jegyzék": "Demirbaş listesi"
 }

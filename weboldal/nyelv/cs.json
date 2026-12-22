@@ -2633,7 +2633,9 @@
  "Átutalási adatok": "Údaje k převodu",
  "{#} fős családi apartman": "Rodinný apartmán pro {#} osoby",
  "{#} fős stúdió apartman": "Studiový apartmán pro {#} osoby",
- "Földszinti apartman": "Apartmán v přízemí",
- "Emeleti apartman": "Apartmán v patře",
- "{#}. apartman": "{#}. apartmán"
+ "{#}. apartman": "{#}. apartmán",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "Od {#} let se připočítává pobytový poplatek {#} HUF za osobu a noc.",
+ "Földszint": "Přízemí",
+ "Emelet": "Patro",
+ "Felszerelési jegyzék": "Seznam vybavení"
 }

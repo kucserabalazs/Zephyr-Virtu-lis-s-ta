@@ -2633,7 +2633,9 @@
  "Átutalási adatok": "Date pentru transfer",
  "{#} fős családi apartman": "Apartament familial pentru {#} persoane",
  "{#} fős stúdió apartman": "Apartament studio pentru {#} persoane",
- "Földszinti apartman": "Apartament la parter",
- "Emeleti apartman": "Apartament la etaj",
- "{#}. apartman": "Apartamentul {#}"
+ "{#}. apartman": "Apartamentul {#}",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "De la {#} ani se adaugă taxa turistică de {#} HUF de persoană pe noapte.",
+ "Földszint": "Parter",
+ "Emelet": "Etaj",
+ "Felszerelési jegyzék": "Inventar"
 }

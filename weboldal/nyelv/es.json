@@ -2633,7 +2633,9 @@
  "Átutalási adatok": "Datos de la transferencia",
  "{#} fős családi apartman": "Apartamento familiar para {#} personas",
  "{#} fős stúdió apartman": "Apartamento estudio para {#} personas",
- "Földszinti apartman": "Apartamento en planta baja",
- "Emeleti apartman": "Apartamento en la planta alta",
- "{#}. apartman": "Apartamento {#}"
+ "{#}. apartman": "Apartamento {#}",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "A partir de {#} años se añade la tasa turística de {#} HUF por persona y noche.",
+ "Földszint": "Planta baja",
+ "Emelet": "Planta alta",
+ "Felszerelési jegyzék": "Inventario"
 }

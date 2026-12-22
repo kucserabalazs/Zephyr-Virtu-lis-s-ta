@@ -2631,7 +2631,9 @@
  "Átutalási adatok": "بيانات التحويل",
  "{#} fős családi apartman": "شقة عائلية تتسع لـ {#} أشخاص",
  "{#} fős stúdió apartman": "شقة استوديو لعدد {#} من الأشخاص",
- "Földszinti apartman": "شقة في الطابق الأرضي",
- "Emeleti apartman": "شقة في الطابق العلوي",
- "{#}. apartman": "الشقة {#}"
+ "{#}. apartman": "الشقة {#}",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "ابتداءً من سن {#} تُضاف ضريبة سياحية قدرها {#} فورنت للشخص في الليلة.",
+ "Földszint": "الطابق الأرضي",
+ "Emelet": "الطابق العلوي",
+ "Felszerelési jegyzék": "قائمة المحتويات"
 }

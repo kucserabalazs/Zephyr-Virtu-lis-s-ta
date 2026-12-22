@@ -795,7 +795,7 @@
       return `<section class="zbl"><div class="zbl-hd"><div><h3 class="zfl-h">Apartmanjaink</h3><p class="zbl-tip">${dated ? "Felül azok, amelyek erre az időszakra szabadok. Koppintson egy kártyára a kiválasztáshoz – nagyobb társaság több apartmant is kijelölhet." : "Adja meg az időpontot – utána a teljes árat látja. Egy kártyára koppintva az apartman saját naptára nyílik."}</p></div></div>
         <div class="zbl-grid">${cards}${cfg.apartments.some((a) => a.id === "kadett") ? "" : `<div class="zbl-c priv" style="--ac:#f08a24" aria-disabled="true" title="A Kadett saját használatú – nem foglalható, nem látogatható">
           <span class="zbl-ph zbl-ph-priv"><i class="zbl-no">6</i><svg class="zbl-lock" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 22v-6a9 9 0 0 1 18 0v6"/><rect x="11" y="22" width="26" height="19" rx="4"/><circle cx="24" cy="31" r="2.6"/></svg><em class="zbl-tag">Privát</em></span>
-          <span class="zbl-t"><b class="zbl-nm">Kadett</b><span class="zbl-cap">4 fős családi apartman · Emeleti apartman</span><span class="zbl-pr"><small>Saját használatú lakás – nem foglalható, és a sétában sem látogatható.</small></span></span></div>`}</div></section>
+          <span class="zbl-t"><b class="zbl-nm">Kadett</b><span class="zbl-cap">4 fős családi apartman · Emelet</span><span class="zbl-pr"><small>Saját használatú lakás – nem foglalható, és a sétában sem látogatható.</small></span></span></div>`}</div></section>
       <div class="zfb-selbar${sel.length ? " on" : ""}"><span>${sel.length ? `<b>${sel.length} apartman</b> · ${sel.map((a) => esc(a.name)).join(" + ")} · ${capTotal()} férőhely / ${need()} fő${!err && quote() ? ` · <b class="zfb-selpr">${money(quote().total)}</b>` : ""}${err ? `<br><small class="zfb-selerr">${esc(err)}</small>` : ""}` : dated ? "Jelöljön ki egy vagy több apartmant" : "Előbb adja meg az időpontot"}</span><button type="button" class="zfb-btn" data-next="3" ${!sel.length || err ? "disabled" : ""}>Tovább az adatokhoz ›</button></div>`;
     }
   }
@@ -1252,6 +1252,8 @@
   }
 
   if (PROBA || TESZT) setTimeout(() => { if (!isOpen()) open({}); }, 900);
-  window.ZephyrBooking = { open, close, isOpen, apiUrl, quote: vrQuote, reset: () => { cfg = null; qMaps = null; },
+  /* „…-tól” árak az apartmankártyákhoz; hiba esetén a kártyán nincs ár */
+  async function arak() { if (!cfg) { const c = await api("/config").catch(() => null); if (c && Array.isArray(c.apartments)) cfg = cfg || c; else if (!apiBase()) return demoConfig(); } return cfg; }
+  window.ZephyrBooking = { arak, open, close, isOpen, apiUrl, quote: vrQuote, reset: () => { cfg = null; qMaps = null; },
     vr: { ready: vrReady, night: vrNight, price: vrPrice, check: vrCheck, submit: vrSubmit, cfg: () => cfg, free: (id, d) => !!(qMaps && qMaps[id] && qMaps[id][d] && qMaps[id][d].free), docs: () => cfg ? { rules: cfg.rules_url, privacy: cfg.privacy_url } : {} } };
 })();

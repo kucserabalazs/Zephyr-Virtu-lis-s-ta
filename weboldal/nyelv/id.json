@@ -2631,7 +2631,9 @@
  "Átutalási adatok": "Detail transfer",
  "{#} fős családi apartman": "Apartemen keluarga untuk {#} orang",
  "{#} fős stúdió apartman": "Apartemen studio untuk {#} orang",
- "Földszinti apartman": "Apartemen lantai dasar",
- "Emeleti apartman": "Apartemen lantai atas",
- "{#}. apartman": "Apartemen {#}"
+ "{#}. apartman": "Apartemen {#}",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "Mulai usia {#} tahun dikenakan pajak turis {#} HUF per orang per malam.",
+ "Földszint": "Lantai dasar",
+ "Emelet": "Lantai atas",
+ "Felszerelési jegyzék": "Daftar inventaris"
 }

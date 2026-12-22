@@ -2631,7 +2631,9 @@
  "Átutalási adatok": "Thông tin chuyển khoản",
  "{#} fős családi apartman": "Căn hộ gia đình cho {#} người",
  "{#} fős stúdió apartman": "Căn hộ studio cho {#} người",
- "Földszinti apartman": "Căn hộ tầng trệt",
- "Emeleti apartman": "Căn hộ tầng trên",
- "{#}. apartman": "Căn hộ số {#}"
+ "{#}. apartman": "Căn hộ số {#}",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "Từ {#} tuổi, thuế du lịch {#} HUF mỗi người mỗi đêm được cộng thêm.",
+ "Földszint": "Tầng trệt",
+ "Emelet": "Tầng trên",
+ "Felszerelési jegyzék": "Danh mục đồ dùng"
 }

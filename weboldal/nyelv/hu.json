@@ -2633,7 +2633,9 @@
  "Átutalási adatok": "Átutalási adatok",
  "{#} fős családi apartman": "{#} fős családi apartman",
  "{#} fős stúdió apartman": "{#} fős stúdió apartman",
- "Földszinti apartman": "Földszinti apartman",
- "Emeleti apartman": "Emeleti apartman",
- "{#}. apartman": "{#}. apartman"
+ "{#}. apartman": "{#}. apartman",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.",
+ "Földszint": "Földszint",
+ "Emelet": "Emelet",
+ "Felszerelési jegyzék": "Felszerelési jegyzék"
 }

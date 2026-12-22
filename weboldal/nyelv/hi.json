@@ -2631,7 +2631,9 @@
  "Átutalási adatok": "ट्रांसफ़र की जानकारी",
  "{#} fős családi apartman": "{#} व्यक्तियों का पारिवारिक अपार्टमेंट",
  "{#} fős stúdió apartman": "{#} व्यक्तियों का स्टूडियो अपार्टमेंट",
- "Földszinti apartman": "भूतल का अपार्टमेंट",
- "Emeleti apartman": "ऊपरी मंज़िल का अपार्टमेंट",
- "{#}. apartman": "अपार्टमेंट {#}"
+ "{#}. apartman": "अपार्टमेंट {#}",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "{#} वर्ष से अधिक आयु पर प्रति व्यक्ति प्रति रात {#} HUF पर्यटन कर जुड़ता है।",
+ "Földszint": "भूतल",
+ "Emelet": "ऊपरी मंज़िल",
+ "Felszerelési jegyzék": "सामान सूची"
 }

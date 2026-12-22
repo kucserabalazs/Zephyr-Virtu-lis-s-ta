@@ -2633,7 +2633,9 @@
  "Átutalási adatok": "Coordonnées de virement",
  "{#} fős családi apartman": "Appartement familial pour {#} personnes",
  "{#} fős stúdió apartman": "Studio pour {#} personnes",
- "Földszinti apartman": "Appartement au rez-de-chaussée",
- "Emeleti apartman": "Appartement à l’étage",
- "{#}. apartman": "Appartement {#}"
+ "{#}. apartman": "Appartement {#}",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "À partir de {#} ans, une taxe de séjour de {#} HUF par personne et par nuit s'ajoute.",
+ "Földszint": "Rez-de-chaussée",
+ "Emelet": "Étage",
+ "Felszerelési jegyzék": "Inventaire"
 }

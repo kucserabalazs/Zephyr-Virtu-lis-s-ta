@@ -2631,7 +2631,9 @@
  "Átutalási adatok": "振込先情報",
  "{#} fős családi apartman": "{#}名用ファミリーアパートメント",
  "{#} fős stúdió apartman": "{#}名用スタジオアパートメント",
- "Földszinti apartman": "1階のアパートメント",
- "Emeleti apartman": "2階のアパートメント",
- "{#}. apartman": "アパートメント{#}"
+ "{#}. apartman": "アパートメント{#}",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "{#} 歳以上は1人1泊につき観光税 {#} HUFが加算されます。",
+ "Földszint": "1階",
+ "Emelet": "2階",
+ "Felszerelési jegyzék": "備品リスト"
 }

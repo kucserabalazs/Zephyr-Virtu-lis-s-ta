@@ -2631,7 +2631,9 @@
  "Átutalási adatok": "이체 정보",
  "{#} fős családi apartman": "{#}인용 가족 아파트먼트",
  "{#} fős stúdió apartman": "{#}인용 스튜디오 아파트먼트",
- "Földszinti apartman": "1층 아파트먼트",
- "Emeleti apartman": "2층 아파트먼트",
- "{#}. apartman": "{#}번 아파트먼트"
+ "{#}. apartman": "{#}번 아파트먼트",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "{#}세 이상은 1인 1박당 관광세 {#} HUF가 추가됩니다.",
+ "Földszint": "1층",
+ "Emelet": "2층",
+ "Felszerelési jegyzék": "비품 목록"
 }

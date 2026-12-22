@@ -2633,7 +2633,9 @@
  "Átutalási adatok": "Podaci za uplatu",
  "{#} fős családi apartman": "Obiteljski apartman za {#} osobe",
  "{#} fős stúdió apartman": "Studio apartman za {#} osobe",
- "Földszinti apartman": "Apartman u prizemlju",
- "Emeleti apartman": "Apartman na katu",
- "{#}. apartman": "{#}. apartman"
+ "{#}. apartman": "{#}. apartman",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "Od {#} godina dodaje se boravišna pristojba {#} HUF po osobi i noći.",
+ "Földszint": "Prizemlje",
+ "Emelet": "Kat",
+ "Felszerelési jegyzék": "Popis opreme"
 }

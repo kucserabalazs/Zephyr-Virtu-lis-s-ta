@@ -2631,7 +2631,9 @@
  "Átutalási adatok": "ٹرانسفر کی تفصیلات",
  "{#} fős családi apartman": "{#} افراد کا خاندانی اپارٹمنٹ",
  "{#} fős stúdió apartman": "{#} افراد کا اسٹوڈیو اپارٹمنٹ",
- "Földszinti apartman": "زمینی منزل کا اپارٹمنٹ",
- "Emeleti apartman": "اوپری منزل کا اپارٹمنٹ",
- "{#}. apartman": "اپارٹمنٹ نمبر {#}"
+ "{#}. apartman": "اپارٹمنٹ نمبر {#}",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "{#} سال سے زائد عمر پر فی کس فی رات {#} HUF سیاحتی ٹیکس شامل ہوتا ہے۔",
+ "Földszint": "زمینی منزل",
+ "Emelet": "اوپری منزل",
+ "Felszerelési jegyzék": "سامان کی فہرست"
 }

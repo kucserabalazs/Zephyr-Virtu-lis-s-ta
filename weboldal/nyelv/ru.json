@@ -2633,7 +2633,9 @@
  "Átutalási adatok": "Реквизиты для перевода",
  "{#} fős családi apartman": "Семейный апартамент на {#} чел.",
  "{#} fős stúdió apartman": "Апартамент-студия на {#} чел.",
- "Földszinti apartman": "Апартамент на первом этаже",
- "Emeleti apartman": "Апартамент на верхнем этаже",
- "{#}. apartman": "Апартамент {#}"
+ "{#}. apartman": "Апартамент {#}",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "С {#} лет добавляется туристический налог {#} HUF с человека за ночь.",
+ "Földszint": "Первый этаж",
+ "Emelet": "Второй этаж",
+ "Felszerelési jegyzék": "Опись имущества"
 }

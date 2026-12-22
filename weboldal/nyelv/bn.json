@@ -2631,7 +2631,9 @@
  "Átutalási adatok": "ট্রান্সফারের তথ্য",
  "{#} fős családi apartman": "{#} জনের পারিবারিক অ্যাপার্টমেন্ট",
  "{#} fős stúdió apartman": "{#} জনের স্টুডিও অ্যাপার্টমেন্ট",
- "Földszinti apartman": "নিচতলার অ্যাপার্টমেন্ট",
- "Emeleti apartman": "ওপরতলার অ্যাপার্টমেন্ট",
- "{#}. apartman": "{#} নং অ্যাপার্টমেন্ট"
+ "{#}. apartman": "{#} নং অ্যাপার্টমেন্ট",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "{#} বছরের বেশি বয়সে জনপ্রতি প্রতি রাতে {#} HUF পর্যটন কর যোগ হয়।",
+ "Földszint": "নিচতলা",
+ "Emelet": "ওপরতলা",
+ "Felszerelési jegyzék": "জিনিসপত্রের তালিকা"
 }

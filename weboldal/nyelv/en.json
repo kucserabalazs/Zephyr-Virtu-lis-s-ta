@@ -2633,7 +2633,9 @@
  "Átutalási adatok": "Transfer details",
  "{#} fős családi apartman": "Family apartment for {#}",
  "{#} fős stúdió apartman": "Studio apartment for {#}",
- "Földszinti apartman": "Ground-floor apartment",
- "Emeleti apartman": "Upstairs apartment",
- "{#}. apartman": "Apartment {#}"
+ "{#}. apartman": "Apartment {#}",
+ "Az árhoz {#} év felett {#} Ft/fő/éj idegenforgalmi adó jön.": "From age {#}, a tourist tax of {#} HUF per person per night applies.",
+ "Földszint": "Ground floor",
+ "Emelet": "Upstairs",
+ "Felszerelési jegyzék": "Inventory"
 }
