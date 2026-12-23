@@ -38,7 +38,7 @@ export class Vilag {
   /* 0: takarékos, 1: közepes, 2: legszebb */
   minoseg(q) { this.q = q; const s = [1024, 1536, 2048][q]; if (this.nap.shadow.mapSize.x !== s) { this.nap.shadow.mapSize.set(s, s); if (this.nap.shadow.map) { this.nap.shadow.map.dispose(); this.nap.shadow.map = null; } } this.tukorBe = q > 0; this.bT.uTukE.value = this.tukorBe ? 1 : 0; if (this.W) this.meret(this.W, this.H, this.dpr0); }
   meret(W, H, dpr) {
-    this.W = W; this.H = H; this.dpr0 = dpr; const q = this.q, d = Math.min(dpr, [1.25, 1.6, 2][q]); let w = Math.round(W * d), h = Math.round(H * d); const mx = [1.3e6, 2.3e6, 3.4e6][q], k = Math.min(1, Math.sqrt(mx / (w * h))); w = Math.max(8, Math.round(w * k)); h = Math.max(8, Math.round(h * k)); this.pw = w; this.ph = h;
+    this.W = W; this.H = H; this.dpr0 = dpr; const q = this.q, d = Math.min(dpr, [1.5, 2, 2][q]); let w = Math.round(W * d), h = Math.round(H * d); const mx = [1.3e6, 2.3e6, 3.4e6][q], k = Math.min(1, Math.sqrt(mx / (w * h))); w = Math.max(8, Math.round(w * k)); h = Math.max(8, Math.round(h * k)); this.pw = w; this.ph = h;
     this.R.setPixelRatio(1); this.R.setSize(w, h, false); this.cam.aspect = w / h; const T = this.hdr ? THREE.HalfFloatType : THREE.UnsignedByteType; const ms = this.msTilt ? 0 : [2, 4, 4][q];
     if (this.rt) { this.rt.dispose(); this.rtT.dispose(); this.bl.forEach((b) => b.dispose()); this.rtD.dispose(); }
     this.rt = new THREE.WebGLRenderTarget(w, h, { type: T, samples: ms, depthBuffer: true, stencilBuffer: false, resolveDepthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
@@ -166,7 +166,7 @@ vec4 diffuseColor=vec4(bc,1.);`)
 vec3 aces(vec3 c){ const mat3 a=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777); const mat3 o=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602); c=a*c; vec3 x=c*(c+.0245786)-.000090537,y=c*(.983729*c+.4329510)+.238081; return clamp(o*(x/y),0.,1.); }
 void main(){ vec2 u=v; if(uD>0.) u+=(texture2D(d,v).rg)*uD; vec3 c;
   if(uSu.z>0.){ vec2 q=(u-uSu.xy); c=vec3(0.); for(int i=0;i<8;i++) c+=texture2D(t,uSu.xy+q*(1.-uSu.z*float(i)/8.)).rgb; c/=8.; } else c=texture2D(t,u).rgb;
-  c+=texture2D(b,u).rgb*uB; c*=uSz*uEx; float l=dot(c,vec3(.2126,.7152,.0722)); c=max(mix(vec3(l),c,uSa),0.); vec2 q=(v-.5)*vec2(min(uAsp,1.25),1.); c*=1.-uV*smoothstep(.22,.95,length(q)*1.35); c*=1.+uFe.rgb*uFe.a*2.6; c=aces(c*1.18); c=mix(c,uFe.rgb,uFe.a*uFe.a); c=pow(c,vec3(1./2.2)); c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233))+uT)*43758.5)-.5)/255.; gl_FragColor=vec4(c,1.); }`);
+  c+=texture2D(b,u).rgb*uB; c*=uSz*uEx; float l=dot(c,vec3(.2126,.7152,.0722)); c=max(mix(vec3(l),c,uSa),0.); vec2 q=(v-.5)*vec2(min(uAsp,1.25),1.); c*=1.-uV*smoothstep(.22,.95,length(q)*1.35); float fv=clamp(uFe.a,0.,1.); c*=1.+uFe.rgb*fv*2.6; c=aces(c*1.18); c=mix(c,min(uFe.rgb,vec3(1.)),fv*fv); c=pow(c,vec3(1./2.2)); c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233))+uT)*43758.5)-.5)/255.; gl_FragColor=vec4(c,1.); }`);
   }
   #pass(m, cel) { this.fq.material = m; this.R.setRenderTarget(cel); this.R.render(this.fs, this.fc); }
   kamera() {
