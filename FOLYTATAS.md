@@ -3,6 +3,13 @@
 Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelző, visszajátszás-javítás – lásd a legfelső pontot); előtte reggel (etalon-mentés, egyetlen Szünet gomb, bemérés csak egyszer, a házak bővítése – lásd a legfelső pontot; a Magyar Ízek Háza és a Természetvédelmi ház valódi fotókkal, a fotórendszer leírása ugyanott); előtte hajnalban (hajómozgás, fotók Claude-hoz); előtte 2026. november 15. este (Balaton Sailing VR verseny-fejlesztés); korábban 2026. november 9. (VR 2.0 – lásd a 0. pontot); korábban: 2026. november 6. hajnal (a `main` ágon; lásd a 23. pontot – VR-javítások, forgás kézzel, teljes foglalás a VR-ben) · Ezt a fájlt olvasd el először egy új munkamenet elején.
 
 
+## 2026-12-23 23:53 – FEJLÉC Ver 1.2: ÉLES (Balázs: „Mehet”)
+- Egyetlen élő fájl változott: `/web/uj/index.html` (1 373 160 bájt, sha256 bf33d9ae3605425b…). Alapja a foglalás-szépítés 23:47-kor feltöltött változata (7bbeb7d), azzal összefésülve.
+- Tartalma: a „Foglalás” gomb nem nyomódik össze keskeny ablakban; a betöltéskor látszó három kis hajó (`heroBoats`) törölve.
+- `vendegkezeles` ág: c13de44 = az élő állapot; minden új munka ebből induljon. Régebbi `uj/index.html`-t tartalmazó csomagot (FEJLEC-2026-12-23, FOGLALAS-*, 2026-12-23) már NEM szabad feltölteni.
+- Visszaállítás: Mac `ELIN-FELTOLTES-FEJLEC-Ver-1-2-2026-12-23/VISSZAALLITO/uj/index.html` → `/web/uj/`.
+- Nyitott, régi hiba (nem javítva, Balázs dönt): arab és urdu nyelven, 1240 képpontnál szélesebb ablakban a „Foglalás” gomb rátakar a fejléc kis logójára.
+
 ## 2026-12-23 23:30 – ÚJ FEJLÉC Ver 1.1: ÉLES (Balázs „Mehet a feltöltés”, a Ver 1.1-et választotta)
 - Feltöltve: `/web/uj/index.html` (1 374 954 bájt, sha256 1a6df7c6527fa26b…) és `/web/uj/img/fejlec/` (16 kép). Más élő fájl nem változott. Ellenőrizve az élő oldalon gépen és telefonméretben.
 - `vendegkezeles` ág: 0f5380b (előtte 4bff042) = az élő állapot. Visszaállítás: Mac `ELIN-FELTOLTES-FEJLEC-2026-12-23/VISSZAALLITO/uj/index.html` → `/web/uj/`.
