@@ -16,6 +16,9 @@ const hs = (z) => z > CZ ? CW : z > -2.12 ? lerp(.80, .40, Math.pow((CZ - z) / (
 const ch = (z) => z > CZ ? 0 : .37 * Math.pow(clamp((z + 2.16) / (CZ + 2.16), 0, 1), .62);                    /* a kabin magassága a fedélzet fölött */
 const dy = (x, s) => { const b = Math.max(.05, beam(s)); return sheer(s) + .045 * (1 - (x * x) / (b * b)); };
 export const deckY = (x, z) => dy(x, sz(z));
+/* a járható felület magassága: kokpitpadló, kabintető vagy fedélzet */
+export const topY = (x, z) => { const a = Math.abs(x); if (z > CZ && a < CW - .02) return CF; if (z <= CZ && z > -2.12) { const w = hs(z); if (a < w) return dy(x, sz(z)) + ch(z) * Math.pow(Math.max(0, 1 - Math.pow(a / w, 3.2)), .42); } return dy(x, sz(z)); };
+export const roofW = (z) => hs(z), edge = (z) => beam(sz(z)) - .085;                     /* a kabin fél szélessége; meddig lehet a fedélzeten lépni */
 export function hullGeo(lo) {
   const g = new Geo(), q = lo ? .5 : 1, N = (n) => Math.max(3, Math.round(n * q));
   /* hajótest két oldala */
@@ -24,6 +27,8 @@ export function hullGeo(lo) {
   { g.zone(1, .22); const s0 = 0, sec = []; for (let k = 0; k <= 14; k++) sec.push(section(s0, k / 14, 1)); for (const sd of [1, -1]) { const inn = (y) => y < CF ? 0 : CW - .05 + .07 * Math.pow(clamp((y - CF) / (sheer(0) - CF), 0, 1), 2); g.grid((u, v) => { const k = Math.min(13, Math.floor(v * 14)), f = v * 14 - k, a = sec[k], b = sec[k + 1], X = lerp(a[0], b[0], f), Y = lerp(a[1], b[1], f), I = Math.min(X, inn(Y)); return [sd * lerp(I, X, u), Y, D.stern + .001 + (Y > CF ? .10 * (Y - CF) * (1 - u) * 0 : 0)]; }, 4, 14, { flip: sd < 0 }); } }
   /* fedélzet */
   { for (const sd of [1, -1]) { g.zone(5, .82); g.grid((u, v) => { const z = lerp(D.stern, D.bow + .02, v), s = sz(z), b = beam(s) - .035, i = Math.min(hs(z), b); const x = lerp(i, b, u); return [sd * x, dy(x, s) - .004, z]; }, 5, N(54), { flip: sd < 0 }); }
+    /* a kabin orra alatt is fedélzet van, hogy sehol ne maradjon rés */
+    g.zone(5, .82); g.grid((u, v) => { const x = lerp(-.50, .50, u), z = lerp(-1.84, -2.40, v); return [x, dy(x, sz(z)) - .0055, z]; }, 6, 5, { flip: false });
     /* fehér perem a fedélzet szélén + lábléc */
     for (const sd of [1, -1]) { g.zone(1, .3); const P = []; for (let i = 0; i <= N(34); i++) { const s = i / N(34), z = zs(s), b = beam(s); P.push([sd * (b - .02), sheer(s) + .012, z]); } g.tube(P, .026, lo ? 5 : 8); if (!lo) { g.color("#b9bdc2", .35, .9); const Q = P.slice(6, 33).map((p) => [p[0] - sd * .028, p[1] + .034, p[2]]); g.tube(Q, .011, 6); } } }
   /* kokpit */

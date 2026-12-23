@@ -4,7 +4,7 @@ import { D, deckY } from "./boatgeo.js";
 import { TOP, NU, NV } from "./cloth.js";
 import { Geo } from "./geo.js";
 import { lerp, sstep } from "../util.js";
-const V = THREE.Vector3, PER = 46;
+const V = THREE.Vector3, PER = 58;
 export class Ropes {
   constructor(E, boats, n) {
     this.b = boats; this.n = n; const N = this.N = n * PER, g = new THREE.CylinderGeometry(1, 1, 1, 6, 1, true); g.translate(0, .5, 0); this.mat = new THREE.MeshStandardMaterial({ roughness: .85, metalness: 0 }); this.m = new THREE.InstancedMesh(g, this.mat, N); this.m.frustumCulled = false; this.m.castShadow = false; this.m.receiveShadow = !!E.Q.shadow; this.m.count = 0; this.m.renderOrder = -19; const w = new THREE.Color(1, 1, 1); for (let i = 0; i < N; i++) this.m.setColorAt(i, w);
@@ -18,6 +18,7 @@ export class Ropes {
       /* grósz szkóta: kocsi → csiga a bumm alatt */ { const z = 2.62, s = Math.sin(b.boom), k = Math.cos(b.boom), bx = -s * z, bz = D.gooZ + k * z, by = D.boomY - .14; for (const o of [-1, 1]) this.seg(b, [o * .022, D.travY + .11, D.travZ], [bx + k * o * .02, by, bz + s * o * .02], .0062, c.sz); }
       /* fock sarka: ugyanaz a képlet, mint a vitorla árnyalójában; leengedve a fedélzeten fekvő vitorla végétől lazán */ const h = v.jh, L = D.J + .05, a = v.ja, T = D.jibTack, e = -Math.sign(v.cs || 1), y = deckY(.86, -.05) + .09; if (h > .985) { const C = [T[0] - Math.sin(a) * L, T[1] + .16, T[2] + Math.cos(a) * L]; this.seg(b, C, [e * .86, y, -.1], .0068, c.j); this.seg(b, C, [-e * .10, 1.32, D.mastZ - .24], .0064, c.l); this.seg(b, [-e * .10, 1.32, D.mastZ - .24], [-e * .52, 1.14, -.62], .0064, c.l); this.seg(b, [-e * .52, 1.14, -.62], [-e * .86, y, -.1], .0064, c.l); } else if (h < .4) { const C = [e * .10, 1.02, -1.70]; for (const s of [-1, 1]) this.rope(b, C, [s * .86, y, -.1], .02, 3, .0064, s === e ? c.j : c.l); }
       const s = b.spi; if (s && s.vis) this.spin(b, s, c, t);
+      /* kormánytoldás a kormányos kezéig, a nagyvitorla-kezelő kötele */ const M = b.crew; if (M && M[3].h) { const H = M[3].h[M[3].hh || 0]; this.seg(b, [b.tipx, .80, b.tipz], H, .0125, c.t); const g = M[2], G = g.h, q = g.gs > 0 ? 1 : 0; if (G && !g.path.length) { if (s && s.vis) { const l = -g.gs; this.rope(b, [l * .93, deckY(.93, 1.3) + .10, 1.36], G[q], .10, 4, .0062, c.s); } else this.rope(b, [0, .60, D.travZ], G[q], .05, 3, .0062, c.sz); this.seg(b, G[q], G[1 - q], .0062, s && s.vis ? c.s : c.sz); } }
     } this.m.count = this.k; this.m.instanceMatrix.needsUpdate = true; if (this.m.instanceColor) this.m.instanceColor.needsUpdate = true;
   }
   spin(b, s, c, t) {

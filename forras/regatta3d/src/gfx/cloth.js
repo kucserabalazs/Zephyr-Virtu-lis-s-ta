@@ -20,7 +20,7 @@ function crossAt(X, k, o) { const i = k % NU, j = (k - i) / NU, a = (i ? k - 1 :
 export const LUFF = (() => { let s = 0; for (let j = 0; j < NV - 1; j++) s += RV[j * NU]; return s; })();
 export const GIRTH = GW;
 /* helyek a hajón: zsák a fedélzeten, a spinakkerhúzó csigája az árbóccsúcsnál, árbócgyűrű a rúdnak */
-export const BAG = [0, deckY(0, -2.72) + .30, -2.72], TOP = [0, D.spHead[1] + .12, D.spHead[2] - .02], RING = [0, D.poleY, D.poleZ - .06];
+export const BAG = [0, deckY(0, -2.72) + .30, -2.72], TOP = [0, D.spHead[1] + .12, D.spHead[2] - .02], RING = [0, D.poleY, D.poleZ - .01];
 export const stayZ = (y) => lerp(-4.05, -.98, clamp((y - 1) / 8.42, 0, 1));
 const TA = [0, 0, 0], TB = [0, 0, 0];
 /* a spinakkerrúd vége és a szkótasarok helye adott látszólagos szélnél (oldal: a szél felőli oldal, + = jobb) */
