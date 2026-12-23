@@ -4,6 +4,8 @@
 Etalon: a GitHubon a `vendegkezeles` ág `bf38517` mentése (a program állapota). Ehhez bármikor pontosan vissza lehet térni: `git checkout bf38517 -- weboldal/uj/index.html`.
 Mintaképek mind a 13 képernyőméretre: `teszt/fejlec-etalon/*.jpg`. A mért helyek: `teszt/fejlec-etalon/meretek.jsonl`.
 
+**2026-12-23 – a jelenetek teljes újrakidolgozása** (térbeli modellekből készült járművek, valódi vízfelület, hab, csobbanás, füst, selyemzászló). A méretek, a helyek, a jelenetek és az időrend változatlanok, az alábbi szabályok mind érvényesek. Leírás, modellek, ellenőrző szkriptek: `forras/fejlec-3d/README.md`. Az átdolgozás előtti állapot: `4bff042`.
+
 Fájl: `uj/index.html`. A jelenet programja a `heroLogo()` rész, a stílus a „fejléc” szabályoknál van.
 
 ---
