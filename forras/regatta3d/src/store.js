@@ -1,7 +1,7 @@
 /* Mentett adatok ezen a készüléken: név, beállítások, pályacsúcsok, érmek, kupa */
-const KEY = "zephyr-regatta3d"; const D0 = { v: 1, name: "", set: { lv: "sz", n: 12, tod: "palya", snd: 1, mus: 1, help: 1, q: "auto", hgt: .30 }, best: {}, med: {}, cup: {}, rec: [], last: 0, runs: 0 };
+const KEY = "zephyr-regatta3d"; const D0 = { v: 1, name: "", set: { lv: "sz", n: 12, tod: "palya", snd: 1, sv: .7, mus: 0, mv: .5, trk: "zephyr", help: 1, q: "auto", hgt: .30 }, best: {}, med: {}, cup: {}, rec: [], last: 0, runs: 0 };
 export class Store {
-  constructor() { let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} this.d = Object.assign({}, D0, d || {}); this.d.set = Object.assign({}, D0.set, this.d.set || {}); }
+  constructor() { let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} this.d = Object.assign({}, D0, d || {}); const o = this.d.set || {}; this.d.set = Object.assign({}, D0.set, o); if (o.sv == null) { this.d.set.mus = 0; this.d.set.snd = 1; } }
   save() { try { localStorage.setItem(KEY, JSON.stringify(this.d)); } catch (e) { try { this.d.rec.forEach((r) => delete r.a); localStorage.setItem(KEY, JSON.stringify(this.d)); } catch (x) {} } }
   /* egy befutott futam bejegyzése; vissza: { rekord, helyezés a pálya ranglistáján, új érem } */
   add(r) {
