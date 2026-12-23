@@ -246,21 +246,6 @@ html.intro-on body { overflow: hidden; }
 .compass-wm { position: absolute; width: 460px; height: 460px; right: -120px; top: 40px; opacity: .06; pointer-events: none; }
 
 /* ---------- apartmanok ---------- */
-.apts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
-.apt { position: relative; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 2px 0 var(--line), 0 14px 34px rgba(20,32,42,.08); display: grid; grid-template-rows: auto 1fr; transition: transform .25s, box-shadow .25s; }
-.apt:hover { transform: translateY(-6px); box-shadow: 0 2px 0 var(--line), 0 26px 50px rgba(20,32,42,.16); }
-.apt-img { all: unset; cursor: pointer; position: relative; display: block; aspect-ratio: 3 / 2; overflow: hidden; background: var(--sea); }
-.apt-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.2,.8,.2,1); }
-.apt:hover .apt-img img { transform: scale(1.07); }
-.apt-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(7,29,56,.65)); }
-.apt-flag { position: absolute; z-index: 1; left: 14px; top: 0; width: 46px; padding: 10px 0 14px; text-align: center; color: #fff; font: 900 24px/1 var(--display); background: var(--ac); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); box-shadow: 0 4px 10px rgba(0,0,0,.3); }
-.apt-body { padding: 18px 20px 20px; display: grid; gap: 10px; align-content: start; }
-.apt-body h3 { font: 900 34px/.95 var(--display); text-transform: uppercase; letter-spacing: .03em; color: var(--sea); display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.apt-body h3 small { font: 700 13px/1 var(--body); letter-spacing: .04em; text-transform: none; color: var(--ac); }
-.apt-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13.5px; color: var(--ink-2); font-weight: 600; }
-.apt-meta span { display: inline-flex; align-items: center; gap: 6px; } .apt-meta svg { width: 16px; height: 16px; color: var(--rope-d); }
-.apt-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-.apt-acts .btn { flex: 1 1 auto; }
 
 /* ---------- szolgáltatások ---------- */
 .svc { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 46px; align-items: center; padding-block: 34px; }
@@ -755,28 +740,6 @@ body { background-image: var(--grain); }
 /* virtuális séta szalag: fényes keret, lüktető 360° jelvény */
 
 /* apartmankártyák: varrott zászló, belső vászonkeret, színes alsó perem, képfelirat csúszása */
-.apt { box-shadow: 0 2px 0 var(--line), 0 14px 34px rgba(20,32,42,.08), inset 0 -4px 0 var(--ac); }
-.apt:hover { box-shadow: 0 2px 0 var(--line), 0 26px 50px rgba(20,32,42,.16), inset 0 -4px 0 var(--ac); }
-.apt-flag { background: linear-gradient(180deg, rgba(255,255,255,.22), transparent 40%), var(--ac); text-shadow: 0 2px 3px rgba(0,0,0,.3); }
-.apt-flag::after { content: ""; position: absolute; left: 5px; right: 5px; top: 4px; bottom: 12px; border: 1px dashed rgba(255,255,255,.55); border-bottom: 0; pointer-events: none; }
-.apt:hover .apt-flag { animation: flagWave 1.2s ease-in-out; transform-origin: top center; }
-@keyframes flagWave { 25% { transform: skewX(4deg) scaleY(1.04); } 60% { transform: skewX(-3deg); } }
-.apt-img::after { transition: background .4s; }
-.apt:hover .apt-img::after { background: linear-gradient(180deg, transparent 35%, rgba(7,29,56,.72)); }
-.apt-body { grid-template-rows: auto auto 1fr; gap: 12px; }
-.apt-body h3 { text-shadow: 0 1px 0 #fff; display: grid; justify-items: start; gap: 9px; }
-.apt-body h3 small { position: relative; display: inline-flex; align-items: center; gap: 7px; padding: 0 0 5px; }
-.apt-body h3 small::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--ac) 45%, transparent); transform: scaleX(0); transform-origin: left; transition: transform .9s .2s cubic-bezier(.65,0,.25,1); }
-.apt.ul .apt-body h3 small::after, .no-io .apt-body h3 small::after { transform: scaleX(1); }
-.apt-body h3 small::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ac); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac) 18%, transparent); }
-.apt-meta { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 7px; min-width: 0; }
-.apt-meta span { padding: 5px 11px 5px 8px; border-radius: 999px; background: var(--sail); box-shadow: inset 0 0 0 1px rgba(201,162,90,.22); white-space: nowrap; font-size: 14px; min-width: 0; }
-.apt-meta span:last-child { overflow: visible; }
-.apt-meta svg { width: 15px; height: 15px; flex: none; }
-.apt-acts { align-self: end; margin-top: 2px; padding-top: 14px; border-top: 1px dashed rgba(201,162,90,.4); }
-/* 2026-12-17 (Balázs): a „Képek” gomb ugyanolyan kidolgozott, mint mellette a Virtuális séta és a Foglalás */
-.apt-acts button.btn-line { border: 0; color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.3); background: linear-gradient(180deg, #14857b, #0a5f59); box-shadow: 0 8px 22px rgba(10,95,89,.32), inset 0 1px 0 rgba(255,255,255,.32), inset 0 -2px 0 rgba(0,0,0,.25); }
-.apt-acts button.btn-line:hover { background: linear-gradient(180deg, #179388, #0b6a63); }
 @keyframes wheelTurn { to { transform: rotate(360deg); } }
 
 /* szolgáltatások: képfelirat rácsúszik, ikon ringatózik, tételek finoman beúsznak */
@@ -1505,24 +1468,6 @@ html.logo-anim.la-sink .hero-cta .btn .buoy-wet { animation: none; opacity: 0; }
    /* telefonon a vitorlások a bevezető szöveg mögé esnek: halványabbak */
 @media (prefers-reduced-motion: reduce) { .sbg-l > i, .sbg-gulls svg { animation: none !important; } }
 
-/* 360°-os üveggömb az apartmankártyákon (nov. 9.) */
-.apt { position: relative; }
-.apt-orb { position: absolute; z-index: 3; top: 12px; right: 12px; width: 96px; height: 96px; border-radius: 50%; display: block;
-  box-shadow: 0 10px 24px rgba(7,24,44,.45), 0 0 0 3px rgba(255,255,255,.85), 0 0 0 5px rgba(212,161,58,.9); transition: transform .35s cubic-bezier(.2,.8,.2,1.2), box-shadow .3s; animation: aptOrbBob 4.5s ease-in-out infinite; }
-.apt:nth-child(2n) .apt-orb { animation-delay: -1.6s; } .apt:nth-child(3n) .apt-orb { animation-delay: -3s; }
-.apt-orb-in { position: absolute; inset: 0; border-radius: 50%; background-repeat: repeat-x; background-size: 300% 150%; background-position: 0 55%; animation: aptOrbSpin 30s linear infinite; }
-.apt-orb-gl { position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.85) 0 7%, rgba(255,255,255,.25) 13%, rgba(255,255,255,0) 30%),
-              radial-gradient(circle at 70% 82%, rgba(255,255,255,.22) 0 8%, rgba(255,255,255,0) 22%),
-              radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 52%, rgba(7,24,44,.55) 100%);
-  box-shadow: inset 0 -8px 16px rgba(7,24,44,.45), inset 0 6px 10px rgba(255,255,255,.35); }
-.apt-orb em { position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%); padding: 3px 9px; border-radius: 999px; background: #0B2F5E; color: #E4BB63; font: 800 12px/1.2 var(--body, sans-serif); font-style: normal; letter-spacing: .04em; box-shadow: 0 0 0 2px #D4A13A; white-space: nowrap; }
-.apt-orb:hover, .apt-orb:focus-visible { transform: scale(1.18) translateY(-2px); box-shadow: 0 16px 32px rgba(7,24,44,.5), 0 0 0 3px #fff, 0 0 0 6px #D4A13A, 0 0 24px 6px rgba(228,187,99,.55); animation-play-state: paused; outline: none; }
-.apt-orb:hover .apt-orb-in { animation-duration: 9s; }
-@keyframes aptOrbSpin { from { background-position: 0 55%; } to { background-position: -300% 55%; } }
-@keyframes aptOrbBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-@media (prefers-reduced-motion: reduce) { .apt-orb, .apt-orb-in { animation: none; } }
-@media (max-width: 600px) { .apt-orb { width: 80px; height: 80px; } }
 /* ===== 2026-12-23 (Balázs): Nézz körül nálunk – élő körkép, útvonal, három lépés (ChatGPT látványterve és festménye) ===== */
 .nezz { position: relative; margin-bottom: 52px; padding: 0 34px 40px; border-radius: 26px; overflow: hidden; color: #0b2347; background: url("img/nezz/fej.webp") 50% 0 / 100% 364px no-repeat, url("img/nezz/lab.webp") 50% 100% / 100% 168px no-repeat, #f8ecd8 url("img/nezz/papir.webp") 50% 50% / 100% 100% no-repeat; box-shadow: inset 0 0 0 2px #d4a13a, 0 24px 60px rgba(7,29,56,.3); }
 .nezz::after { content: ""; position: absolute; z-index: 5; inset: 0; border-radius: 26px; box-shadow: inset 0 0 0 2px #d4a13a; pointer-events: none; }
@@ -1555,72 +1500,61 @@ html[dir="rtl"] .nz-fej { margin-inline-start: auto; }
   .nz-ut { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 6px; margin-top: 34px; } .nz-ut > svg { display: none; } .nz-ut .kor { width: min(100px, 100%); box-sizing: border-box; } .nz-ut em { font-size: 15px; letter-spacing: -.01em; padding: 7px 8px 8px; margin-top: -13px; }
   .nz-lep { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 28px; } .nz-lep li { padding: 9px 14px; border-radius: 40px; background: linear-gradient(180deg, rgba(255,251,241,.94), rgba(245,230,196,.92)); box-shadow: inset 0 0 0 1.500px #cfa04a; font-size: 20px; } .nz-lep li + li::before { display: none; } .nz-lep svg { width: 42px; height: 42px; } .nz-be { --h: 82px; font-size: 25px; margin-top: 24px; } }
 @media (prefers-reduced-motion: reduce) { .nz-kez svg, .nz-ut .on::before, .nincs-gl .nz-ablak canvas, .nz-foto img { animation: none; } }
-/* ===== 2026-12-23 (Balázs): nagy apartmankártyák – ugyanaz a stílus, széles elrendezés ===== */
-#apts { grid-template-columns: minmax(0, 1fr); gap: 46px; }
-#apts .apt { grid-template: none; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); border-radius: 26px; box-shadow: 0 2px 0 var(--line), 0 22px 50px rgba(20,32,42,.16), inset 0 -6px 0 var(--ac); }
-#apts .apt:hover { transform: none; box-shadow: 0 2px 0 var(--line), 0 28px 60px rgba(20,32,42,.22), inset 0 -6px 0 var(--ac); }
-.apt-bal { min-width: 0; display: flex; flex-direction: column; background: var(--sea); }
-.apt-szin { position: relative; flex: 1 1 auto; min-height: 440px; overflow: hidden; }
-#apts .apt-img { position: absolute; inset: 0; aspect-ratio: auto; cursor: zoom-in; } #apts .apt-img:focus-visible { outline: 4px solid #ffd978; outline-offset: -6px; }
-#apts .apt-img img { position: absolute; inset: 0; transition: none; animation: aptNagy 7s linear both; } #apts .apt:hover .apt-img img { transform: none; } #apts .apt-img img.uj { animation: aptBe 1.1s ease both, aptNagy 7s linear both; }
-#apts .apt-img::after { z-index: 1; background: linear-gradient(180deg, transparent 62%, rgba(7,29,56,.62)); }
-@keyframes aptBe { from { opacity: 0; } to { opacity: 1; } } @keyframes aptNagy { from { transform: scale(1); } to { transform: scale(1.05); } }
-#apts .apt-flag { left: 26px; z-index: 2; width: 62px; padding: 15px 0 21px; font-size: 34px; }
-#apts .apt-orb { top: 20px; right: 20px; width: 140px; height: 140px; } #apts .apt-orb em { font-size: 16px; padding: 5px 13px; bottom: -14px; }
-.apt-fel { position: absolute; z-index: 2; left: 20px; bottom: 18px; max-width: calc(100% - 170px); display: flex; align-items: center; gap: 4px; padding: 4px 20px 4px 5px; border-radius: 999px; background: rgba(255,255,255,.94); color: var(--sea); font: 800 17px/1.2 var(--body); box-shadow: 0 4px 12px rgba(0,0,0,.25); }
-.apt-szunet { all: unset; cursor: pointer; flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; } .apt-szunet svg { width: 22px; height: 22px; } .apt-szunet:hover { background: rgba(11,47,94,.1); } .apt-szunet:focus-visible { outline: 3px solid var(--sea); } .apt-szunet .le, .apt.all .apt-szunet .sz { display: none; } .apt.all .apt-szunet .le { display: block; }
-.apt-ny { all: unset; cursor: pointer; position: absolute; z-index: 2; bottom: 18px; right: 20px; width: 50px; height: 50px; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.94); color: var(--sea); box-shadow: 0 4px 12px rgba(0,0,0,.25); transition: background .2s, color .2s; } .apt-ny.bal { right: 80px; } .apt-ny svg { width: 26px; height: 26px; } .apt-ny:hover { background: var(--sea); color: #fff; } .apt-ny:focus-visible { outline: 3px solid #ffd978; outline-offset: 2px; }
-.apt-film { --kn: 6; position: relative; direction: ltr; overflow: hidden; padding: 14px 0 15px; background: linear-gradient(180deg, #0e3a72, #082448); box-shadow: inset 0 2px 0 #d4a13a, inset 0 12px 18px -10px rgba(0,0,0,.5); touch-action: pan-y; cursor: grab; container-type: inline-size; -webkit-user-select: none; user-select: none; } .apt-film:active { cursor: grabbing; }
-.apt-film::after { content: ""; position: absolute; z-index: 2; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(8,36,72,.92), transparent 11%, transparent 89%, rgba(8,36,72,.92)); }
-.apt-sav { display: flex; gap: 11px; width: max-content; will-change: transform; }
-.apt-film button { all: unset; box-sizing: border-box; cursor: pointer; position: relative; flex: none; width: calc((100cqw - 5 * 11px) / var(--kn)); aspect-ratio: 3 / 2; border-radius: 10px; overflow: hidden; opacity: .66; transition: opacity .7s; } .apt-film img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.apt-film button::before, .apt-film button::after { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: 10px; box-shadow: inset 0 0 0 1.500px rgba(230,196,120,.7); } .apt-film button::after { box-shadow: inset 0 0 0 4px #f7c04a, inset 0 0 14px 4px rgba(255,214,120,.45); opacity: 0; transition: opacity .7s; } .apt-film button:hover { opacity: 1; } .apt-film .on { opacity: 1; } .apt-film .on::after { opacity: 1; } .apt-film button:focus-visible { outline: 3px solid #fff; outline-offset: 1px; opacity: 1; }
-#apts .apt-body { padding: 28px 32px 30px; grid-template-rows: none; align-content: space-between; gap: 17px; }
-#apts .apt-body h3 { font-size: 62px; line-height: .9; gap: 11px; } #apts .apt-body h3 small { font-size: 18px; }
-#apts .apt-meta { flex-direction: row; flex-wrap: wrap; gap: 9px; } #apts .apt-meta span { max-width: 100%; white-space: normal; box-sizing: border-box; font-size: 17px; padding: 8px 15px 8px 11px; gap: 9px; color: var(--ink); } #apts .apt-meta svg { width: 21px; height: 21px; }
-.apt-hely { margin: 0; font: 600 17px/1.5 var(--body); color: var(--ink); text-wrap: pretty; }
-/* minden apartmanban megtalálható felszereltség – külön sor a kártyán */
-.apt-minden { grid-column: 1 / -1; position: relative; padding: 17px 26px 22px; color: #0b2347; background: linear-gradient(180deg, rgba(255,250,240,.35), rgba(243,226,188,.55)), #f6eedd url("img/nezz/papir.webp") 50% 50% / cover no-repeat; box-shadow: inset 0 2px 0 #d4a13a, inset 0 -2px 0 #d4a13a; }
-.apt-minden h4 { display: flex; align-items: center; gap: 18px; margin: 0 0 14px; font: 900 25px/1 var(--display); text-transform: uppercase; letter-spacing: .04em; text-align: center; } .apt-minden h4::before, .apt-minden h4::after { content: ""; flex: 1; height: 2px; background: linear-gradient(90deg, transparent, #c9973a); } .apt-minden h4::after { transform: scaleX(-1); }
-.apt-minden ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, .96fr) minmax(0, 1.36fr) minmax(0, .92fr) minmax(0, .72fr) minmax(0, 1.04fr) minmax(0, 1.26fr); gap: 12px; } .apt-minden li { display: flex; align-items: center; gap: 11px; min-width: 0; font: 800 16px/1.2 var(--body); } .apt-minden img { flex: none; width: 66px; height: 66px; filter: drop-shadow(0 4px 5px rgba(20,32,42,.32)); } .apt-minden span { display: block; min-width: 0; hyphens: auto; } .apt-minden span::first-letter { text-transform: uppercase; }
-@media (max-width: 1180px) { .apt-minden ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } .apt-minden li { font-size: 17px; } }
-@media (max-width: 700px) { .apt-minden { padding: 18px 16px 20px; } .apt-minden h4 { font-size: 23px; gap: 12px; } .apt-minden ul { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 13px 6px; } .apt-minden li { gap: 7px; font-size: 15px; } .apt-minden img { width: 46px; height: 46px; } }
-@media (max-width: 374px) { .apt-minden li { font-size: 14px; gap: 5px; } .apt-minden img { width: 40px; height: 40px; } }
-/* élő 360°-os sáv: a lakás saját gömbfotója lassan körbefordul */
-.apt-kor { grid-column: 1 / -1; position: relative; display: grid; align-content: center; justify-items: start; gap: 9px; height: 168px; margin-bottom: 6px; padding: 0 130px 0 34px; overflow: hidden; color: #fff; text-decoration: none; background: var(--sea); }
-.apt-kor i { position: absolute; top: 0; left: 0; height: 100%; aspect-ratio: 13.890 / 1; background-size: 50% 100%; background-repeat: repeat-x; animation: aptKor 70s linear infinite; } @keyframes aptKor { to { transform: translateX(-50%); } } .apt-kor:hover i { animation-duration: 70s; filter: brightness(1.08); }
-.apt-kor::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(90deg, rgba(7,29,56,.9), rgba(7,29,56,.72) 30%, rgba(7,29,56,0) 58%); } .apt-kor b, .apt-kor span, .apt-kor em { position: relative; z-index: 2; }
-.apt-kor b { font: 900 42px/.95 var(--display); text-transform: uppercase; letter-spacing: .02em; } .apt-kor span { font: 700 18px/1.2 var(--body); color: #ffd978; }
-.apt-kor em { position: absolute; right: 32px; top: 50%; width: 76px; height: 76px; margin-top: -38px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(180deg, #ffd873, #f0ac2f); color: var(--sea); box-shadow: 0 6px 16px rgba(0,0,0,.4); transition: transform .25s; } .apt-kor em svg { width: 42px; height: 42px; } .apt-kor:hover em { transform: scale(1.1); } .apt-kor:focus-visible { outline: 4px solid #ffd978; outline-offset: -5px; }
-.apt-erem { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; } .apt-erem li { display: flex; align-items: center; gap: 12px; min-width: 0; font: 800 17px/1.2 var(--body); color: var(--sea); } .apt-erem span { min-width: 0; hyphens: auto; } .apt-erem img { flex: none; width: 62px; height: 62px; filter: drop-shadow(0 4px 5px rgba(20,32,42,.32)); }
-.apt-ar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 9px; padding-top: 18px; border-top: 1px dashed rgba(201,162,90,.6); } .apt-ar[hidden] { display: none; } .apt-ar b { font: 900 42px/1 var(--display); letter-spacing: .01em; color: var(--sea); } .apt-ar small { font: 700 19px/1 var(--body); color: var(--ink-2); }
-#apts .apt-acts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; padding-top: 0; border-top: 0; margin: 0; }
+/* ===== 2026-12-23 (Balázs): apartmandobozok a „Nézz körül nálunk” mintájára – élő körkép, gömbképek, minden korábbi adat ===== */
+.apts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 52px; }
+.apt.nezz { margin: 0; padding-bottom: 122px; }
+.apt .nz-fej { grid-template-columns: 178px minmax(0, 1fr); gap: 30px; width: min(66%, 860px); }
+.ap-medal { position: relative; width: 170px; height: 222px; }
+.ap-medal > span { position: absolute; z-index: 1; inset: 0 0 auto; height: 170px; box-sizing: border-box; display: grid; place-items: center; border-radius: 50%; border: 7px solid transparent; background: radial-gradient(circle at 40% 30%, #fffdf6, #f4e2ba 78%, #dcbf83) padding-box, linear-gradient(160deg, #fff0bd, #c48c31 28%, #f7d98c 52%, #a87722 76%, #f3cf78) border-box; box-shadow: inset 0 0 0 2px #b27f2a, inset 0 0 18px rgba(130,88,20,.35), 0 10px 20px rgba(0,0,0,.45); }
+.ap-medal img { width: 122px; height: 110px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(90,60,10,.35)); }
+.ap-medal b { position: absolute; left: 50%; bottom: 0; width: 60px; height: 82px; margin-left: -30px; box-sizing: border-box; padding-top: 40px; text-align: center; color: #fff; font: 900 32px/1 var(--display); text-shadow: 0 2px 3px rgba(0,0,0,.35); background: linear-gradient(180deg, rgba(0,0,0,.3), transparent 45%), var(--ac); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); }
+.apt .nz-fej h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 20px; margin: 0 0 12px; font-size: clamp(52px, 5.4vw, 78px); line-height: 1; }
+.apt .nz-fej h3 small { font: 800 21px/1.2 var(--body); letter-spacing: .02em; text-transform: none; color: #ffe3a0; -webkit-text-fill-color: #ffe3a0; }
+.apt-meta { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 13px; } .apt-meta span { display: inline-flex; align-items: center; gap: 9px; padding: 8px 17px 9px 12px; border-radius: 99px; color: #0b2347; background: linear-gradient(180deg, #fffaf0, #f3e0b8); box-shadow: inset 0 0 0 2px #cfa04a, 0 5px 10px rgba(0,0,0,.28); font: 800 18px/1.2 var(--body); } .apt-meta svg { flex: none; width: 22px; height: 22px; color: #a87722; }
+.apt .nz-fej p { font-size: 17.500px; }
+.apt .nz-ablak { height: clamp(440px, 41vw, 600px); }
+.apt .nz-foto { all: unset; position: absolute; z-index: 0; inset: 0; opacity: 0; transition: opacity 1s; pointer-events: none; } .apt.foto .nz-foto { opacity: 1; pointer-events: auto; cursor: zoom-in; } .apt .nz-foto:focus-visible { outline: 4px solid #ffd978; outline-offset: -7px; border-radius: 41px; } .apt .nz-foto img { object-position: 50% 62%; }
+.ap-szunet { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; z-index: 3; right: 22px; top: 22px; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(180deg, #14437f, #0a2a55); color: #ffe3a0; box-shadow: inset 0 0 0 3px #d4a13a, 0 6px 14px rgba(0,0,0,.45); } .ap-szunet svg { width: 26px; height: 26px; } .ap-szunet:focus-visible { outline: 3px solid #fff; outline-offset: 2px; } .ap-szunet .le, .apt.all .ap-szunet .sz { display: none; } .apt.all .ap-szunet .le { display: block; }
+/* a gömbképek: valódi 360°-os fotók üveggömbben, lassan forognak */
+.apt .nz-ut { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin-top: 34px; } .apt .nz-ut > svg { top: 36px; }
+.apt .nz-ut .kor { width: min(200px, 100%); box-sizing: border-box; border-width: 6px; box-shadow: 0 16px 22px -6px rgba(60,40,8,.5), 0 0 0 1px rgba(120,80,20,.45), inset 0 0 0 2px #fff; animation: apLebeg 4.500s ease-in-out infinite; } @keyframes apLebeg { 50% { translate: 0 -6px; } } .apt .nz-ut button:nth-of-type(2n) .kor { animation-delay: -1.600s; } .apt .nz-ut button:nth-of-type(3n) .kor { animation-delay: -3s; } .apt .nz-ut .kor::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #0b2f5e; }
+.ap-gomb { position: relative; display: block; width: 100%; aspect-ratio: 1; border-radius: 50%; } .nincs-gl .ap-gomb { background: 0 50% / auto 150% repeat-x; box-shadow: inset 0 0 26px rgba(4,20,46,.8); animation: nzPasz 90s linear infinite; }
+.apt .nz-ut em { font-size: 19px; } .apt .nz-ut .on .kor { box-shadow: 0 0 0 4px rgba(255,217,120,.8), 0 0 32px 10px rgba(255,196,64,.8); }
+/* a fényképek sora: egyenletesen csúszik, bármelyik kép a nagy ablakba kattintható */
+.apt-film { --kn: 7.400; position: relative; direction: ltr; overflow: hidden; margin-top: 30px; padding: 13px 0 14px; border-radius: 24px; border: 4px solid transparent; background: linear-gradient(180deg, #0e3a72, #082448) padding-box, linear-gradient(160deg, #fff0bd, #c48c31 28%, #f7d98c 52%, #a87722 76%, #f3cf78) border-box; box-shadow: 0 12px 24px rgba(7,29,56,.3); touch-action: pan-y; cursor: grab; container-type: inline-size; -webkit-user-select: none; user-select: none; } .apt-film:active { cursor: grabbing; }
+.apt-film::after { content: ""; position: absolute; z-index: 2; inset: 0; border-radius: 20px; pointer-events: none; background: linear-gradient(90deg, rgba(8,36,72,.92), transparent 8%, transparent 92%, rgba(8,36,72,.92)); }
+.apt-sav { display: flex; gap: 12px; width: max-content; will-change: transform; }
+.apt-film button { all: unset; box-sizing: border-box; cursor: pointer; position: relative; flex: none; width: calc((100cqw - 6 * 12px) / var(--kn)); aspect-ratio: 3 / 2; border-radius: 12px; overflow: hidden; } .apt-film img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s; } .apt-film button:hover img { transform: scale(1.06); }
+.apt-film button::after { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: 12px; box-shadow: inset 0 0 0 2px rgba(230,196,120,.8); } .apt-film .on::after { box-shadow: inset 0 0 0 5px #f7c04a, inset 0 0 16px 5px rgba(255,214,120,.5); } .apt-film button:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+/* adatok és gombok */
+.ap-also { display: grid; grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr); gap: 40px; align-items: stretch; margin-top: 32px; } .ap-adat { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-width: 0; }
+.apt-erem { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 14px; } .apt-erem li { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 6px 14px 6px 6px; border-radius: 44px; background: linear-gradient(180deg, rgba(255,251,241,.95), rgba(245,230,196,.93)); box-shadow: inset 0 0 0 2px #cfa04a, 0 4px 9px rgba(90,64,16,.15); font: 800 20px/1.2 var(--body); } .apt-erem img { flex: none; width: 66px; height: 66px; filter: drop-shadow(0 4px 5px rgba(20,32,42,.32)); } .apt-erem span, .apt-minden span { min-width: 0; hyphens: auto; overflow-wrap: break-word; }
+.apt-minden h4 { display: flex; align-items: center; gap: 18px; margin: 0 0 15px; font: 900 27px/1.05 var(--display); text-transform: uppercase; letter-spacing: .03em; text-align: center; } .apt-minden h4::before, .apt-minden h4::after { content: ""; flex: 1; height: 2px; background: linear-gradient(90deg, transparent, #c9973a); } .apt-minden h4::after { transform: scaleX(-1); }
+.apt-minden ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px 14px; } .apt-minden li { display: flex; align-items: center; gap: 12px; min-width: 0; font: 800 17.500px/1.2 var(--body); } .apt-minden img { flex: none; width: 64px; height: 64px; filter: drop-shadow(0 4px 5px rgba(20,32,42,.32)); } .apt-minden span::first-letter { text-transform: uppercase; }
+.ap-vesz { display: flex; flex-direction: column; justify-content: space-between; gap: 11px; min-width: 0; }
+[data-k="kadett"] .ap-vesz { justify-content: center; gap: 20px; } [data-k="kadett"] .apt-acts { gap: 18px; } [data-k="kadett"] .apt-g { --h: 72px; font-size: 25px; }
+.apt-ar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 10px; padding: 14px 18px 15px; border-radius: 20px; background: linear-gradient(180deg, #123f7a, #0a2a55); box-shadow: inset 0 0 0 2px #d4a13a, inset 0 0 0 5px #0b2f5e, inset 0 0 0 6px rgba(230,196,120,.5), 0 8px 16px rgba(10,34,66,.28); } .apt-ar[hidden] { display: none; } .apt-ar b { font: 900 46px/1 var(--display); letter-spacing: .01em; color: #ffe3a0; text-shadow: 0 2px 2px rgba(0,0,0,.45); } .apt-ar small { font: 700 20px/1 var(--body); color: #f3e6c9; }
+.apt-acts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px; }
 /* a ChatGPT-vel rajzolt gombok: a bal vég a rajz, a közepe nyúlik, a felirat élő szöveg */
 .apt-g { all: unset; --h: 56px; box-sizing: border-box; cursor: pointer; position: relative; isolation: isolate; height: var(--h); display: grid; align-items: center; padding: 0 calc(var(--h) * .3) 2px calc(var(--h) * 1.8); font: 800 20px/1.12 var(--body); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.55); transition: transform .2s, filter .2s; }
 .apt-g::before { content: ""; position: absolute; z-index: -1; inset: 0; border: 0 solid transparent; border-image: var(--g) 0 87 0 264 fill / 0 calc(var(--h) * .5437) 0 calc(var(--h) * 1.65) stretch; filter: drop-shadow(0 5px 6px rgba(20,32,42,.3)); pointer-events: none; }
 .apt-g span { min-width: 0; hyphens: auto; overflow-wrap: break-word; } .apt-g:hover { transform: translateY(-3px); filter: brightness(1.07) saturate(1.05); } .apt-g:active { transform: translateY(1px); } .apt-g:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; border-radius: 99px; }
 .g-foglalas { --g: url("img/gomb/foglalas.webp"); --h: 74px; font-size: 27px; color: #0b2347; text-shadow: 0 1px 0 rgba(255,240,180,.8); } .g-seta { --g: url("img/gomb/seta.webp"); --h: 62px; font-size: 22px; } .g-kepek { --g: url("img/gomb/kepek.webp"); } .g-jegyzek { --g: url("img/gomb/jegyzek.webp"); color: #0b2347; text-shadow: 0 1px 0 #fff; }
 .apts-ado { width: fit-content; max-width: 100%; margin: 26px auto 0; padding: 10px 20px; border-radius: 22px; background: rgba(255,255,255,.9); font-size: 16px; font-weight: 600; text-align: center; color: var(--ink); } .apts-ado[hidden] { display: none; }
-/* festett lap a sima fehér helyett (ChatGPT-akvarell), halvány hajórajzzal és aranyvonallal */
-#apts .apt, #apts .apt:hover { background: #f6eedd; border-bottom: 6px solid var(--ac); box-shadow: 0 0 0 1.500px rgba(190,142,52,.55), 0 22px 50px rgba(20,32,42,.2); } #apts .apt-kor { margin-bottom: 0; }
-#apts .apt-body { position: relative; isolation: isolate; overflow: hidden; background: #f6eedd url("img/kartya/lap.webp") 50% 100% / cover no-repeat; }
-#apts .apt-body::before { content: ""; position: absolute; z-index: -1; inset: 11px; border: 1.500px solid rgba(190,142,52,.62); border-radius: 17px; box-shadow: inset 0 0 0 4px rgba(255,251,240,.4), inset 0 0 0 5px rgba(190,142,52,.28); pointer-events: none; }
-#apts .apt-body::after { content: ""; position: absolute; z-index: -2; inset: 0; background: radial-gradient(90% 34% at 100% 0, color-mix(in srgb, var(--ac) 24%, transparent), transparent 75%); pointer-events: none; }
-.apt-hajo { position: absolute; z-index: -1; right: 26px; top: 20px; width: 150px; height: 118px; object-fit: contain; object-position: 100% 50%; opacity: .92; filter: drop-shadow(0 3px 3px rgba(90,60,10,.25)); }
-#apts .apt-body h3 { text-shadow: 0 1px 0 #fffaf0, 0 3px 6px rgba(120,84,20,.18); } #apts .apt-body h3 small { color: color-mix(in srgb, var(--ac) 72%, #0b2347); }
-#apts .apt-meta span { background: linear-gradient(180deg, #fffaf0, #f3e4c2); box-shadow: inset 0 0 0 1.500px #cfa04a, inset 0 0 0 4px rgba(255,252,243,.75), 0 3px 7px rgba(120,84,20,.16); font-weight: 700; } #apts .apt-meta svg { color: #a87722; }
-.apt-hely { padding-left: 14px; border-left: 4px solid var(--ac); font-weight: 700; }
-.apt-erem { gap: 10px; } .apt-erem li { padding: 6px 10px 6px 6px; border-radius: 40px; background: linear-gradient(180deg, rgba(255,251,241,.94), rgba(245,230,196,.92)); box-shadow: inset 0 0 0 1.500px #cfa04a, 0 4px 9px rgba(90,64,16,.15); }
-.apt-ar { justify-content: center; padding: 13px 18px 14px; border: 0; border-radius: 18px; background: linear-gradient(180deg, #123f7a, #0a2a55); box-shadow: inset 0 0 0 2px #d4a13a, inset 0 0 0 5px #0b2f5e, inset 0 0 0 6px rgba(230,196,120,.5), 0 8px 16px rgba(10,34,66,.28); } .apt-ar b { color: #ffe3a0; text-shadow: 0 2px 2px rgba(0,0,0,.45); } .apt-ar small { color: #f3e6c9; }
-.apt-fel, .apt-ny { background: linear-gradient(180deg, #14437f, #0a2a55); color: #ffe3a0; box-shadow: inset 0 0 0 2px #d4a13a, 0 5px 12px rgba(0,0,0,.35); } .apt-szunet:hover { background: rgba(255,227,160,.18); } .apt-szunet:focus-visible { outline-color: #ffe3a0; } .apt-ny:hover { background: linear-gradient(180deg, #ffd873, #f0ac2f); color: #0b2347; }
 .apts-ado { background: linear-gradient(180deg, #fffaf0, #f3e4c2); box-shadow: inset 0 0 0 1.500px #cfa04a, 0 5px 12px rgba(120,84,20,.16); }
-@media (max-width: 1180px) and (min-width: 961px) { #apts .apt-body { padding: 26px 24px 32px; } #apts .apt-body h3 { font-size: 52px; } .apt-hajo { width: 126px; height: 108px; } .apt-erem img { width: 54px; height: 54px; } .apt-erem li { font-size: 16px; gap: 9px; } .apt-ar b { font-size: 36px; } #apts .apt-meta span { font-size: 16.500px; } #apts .apt-orb { width: 118px; height: 118px; } }
-@media (max-width: 960px) { #apts .apt { grid-template-columns: minmax(0, 1fr); } .apt-szin { flex: none; min-height: 0; aspect-ratio: 3 / 2; } .apt-erem { grid-template-columns: repeat(4, minmax(0, 1fr)); } .apt-erem li { flex-direction: column; text-align: center; gap: 8px; } }
-/* ===== TELEFON (≤700 px) – KÜLÖN SZABÁLYCSOPORT ===== */
-@media (max-width: 700px) { #apts { gap: 34px; } .apt-szin { aspect-ratio: 1.12; } .apt-kor { height: 150px; padding: 0 88px 0 20px; } .apt-kor b { font-size: 29px; } .apt-kor em { right: 16px; width: 62px; height: 62px; margin-top: -31px; } .apt-kor em svg { width: 34px; height: 34px; } .apt-kor::before { background: linear-gradient(90deg, rgba(7,29,56,.86), rgba(7,29,56,.55) 65%, rgba(7,29,56,.1)); } #apts .apt-flag { left: 16px; width: 52px; font-size: 28px; padding: 12px 0 18px; } #apts .apt-orb { width: 104px; height: 104px; top: 14px; right: 14px; } .apt-fel { left: 12px; bottom: 12px; max-width: calc(100% - 134px); font-size: 16px; padding-right: 15px; } .apt-ny { right: 12px; bottom: 12px; width: 48px; height: 48px; } .apt-ny.bal { right: 66px; }
-  .apt-film { --kn: 3.300; } #apts .apt-body { padding: 24px 20px 30px; } #apts .apt-body h3 { font-size: 54px; } .apt-hajo { width: 118px; height: 104px; top: 22px; right: 22px; } #apts .apt-erem { gap: 9px 8px; } #apts .apt-erem li { padding: 5px; gap: 7px; font-size: 16px; } #apts .apt-erem img { width: 46px; height: 46px; } #apts .apt-body::before { inset: 7px; } .apt-ar { padding-inline: 12px; } [data-k="kadett"] .apt-ar b { font-size: 33px; } #apts .apt-meta span { font-size: 17.500px; } .apt-erem { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 8px; } .apt-erem li { flex-direction: row; text-align: start; gap: 10px; font-size: 17px; } .apt-erem img { width: 56px; height: 56px; } .apt-ar b { font-size: 40px; } }
-@media (max-width: 374px) { #apts .apt-erem li { font-size: 15px; gap: 5px; padding: 4px; } #apts .apt-erem img { width: 40px; height: 40px; } }
-@media (prefers-reduced-motion: reduce) { #apts .apt-img img, #apts .apt-img img.uj, .apt-kor i { animation: none; } }
+@media (max-width: 1180px) { .apt .nz-fej { width: 70%; grid-template-columns: 136px minmax(0, 1fr); gap: 22px; } .ap-medal { width: 134px; height: 180px; } .ap-medal > span { height: 134px; } .ap-medal img { width: 94px; height: 86px; } .ap-medal b { width: 50px; margin-left: -25px; height: 70px; padding-top: 36px; font-size: 25px; } .apt-meta span { font-size: 16.500px; } .apt .nz-ut > svg { top: 12px; } .apt .nz-ut em { font-size: 16.500px; padding-inline: 12px; } .apt-film { --kn: 5.400; } .ap-also { gap: 26px; } .apt-minden ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .apt-erem li { font-size: 17px; gap: 9px; } .apt-erem img { width: 56px; height: 56px; } .apt-minden img { width: 56px; height: 56px; } .apt-minden li { font-size: 16.500px; } .apt-ar b { font-size: 38px; } }
+@media (max-width: 1180px) and (min-width: 961px) { .ap-vesz { justify-content: flex-start; gap: 16px; } .apt-acts { gap: 16px; } .apt-acts .apt-g { --h: 66px; } .apt-acts .g-foglalas { --h: 78px; } .apt .nz-fej { width: 62%; } }
+@media (max-width: 960px) { .ap-also { grid-template-columns: minmax(0, 1fr); gap: 26px; } .apt-minden ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } .apt .nz-ut em { font-size: 14.500px; padding-inline: 8px; } }
+/* ===== TELEFON (≤760 px) – KÜLÖN SZABÁLYCSOPORT ===== */
+@media (max-width: 760px) { #apts { gap: 36px; } .apt.nezz { padding-bottom: 88px; } .apt .nz-fej { width: auto; grid-template-columns: 104px minmax(0, 1fr); gap: 12px 16px; } .apt .nz-fej > .ap-medal { display: block; width: 104px; height: 142px; grid-row: 1 / 3; } .ap-medal > span { height: 104px; border-width: 5px; } .ap-medal img { width: 74px; height: 66px; } .ap-medal b { width: 42px; margin-left: -21px; height: 60px; padding-top: 28px; font-size: 20px; }
+  .apt .nz-fej h3 { font-size: min(46px, 11.4vw); display: grid; gap: 4px; align-self: end; } .apt .nz-fej h3 small { font-size: 18px; } .apt-meta { margin: 0; gap: 8px; align-self: start; } .apt-meta span { padding: 6px 13px 7px 9px; font-size: 16.500px; gap: 7px; } .apt-meta svg { width: 19px; height: 19px; } .apt .nz-fej p { font-size: 17px; }
+  .apt .nz-ablak { height: 360px; } .ap-szunet { right: 12px; top: 12px; width: 50px; height: 50px; } .apt .nz-hol { max-width: calc(100% - 128px); } .apt .nz-hol b { font-size: 24px; } .apt .nz-foto:focus-visible { border-radius: 25px; }
+  .apt .nz-ut { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px 8px; } .apt .nz-ut button { width: calc((100% - 8px * (var(--t) - 1)) / var(--t) - .1px); } .apt .nz-ut .kor { width: min(var(--g), 100%); border-width: 5px; } .apt .nz-ut em { font-size: 16.500px; padding: 7px 11px 8px; } .apt-film { --kn: 3.200; border-radius: 20px; }
+  .apt-erem { gap: 10px 8px; } .apt-erem li { font-size: 16.500px; gap: 8px; padding: 5px 8px 5px 5px; } .apt-erem img { width: 48px; height: 48px; } .apt-minden h4 { font-size: 24px; } .apt-minden ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 8px; } .apt-minden li { font-size: 16px; gap: 8px; } .apt-minden img { width: 50px; height: 50px; } .apt-ar b { font-size: 42px; } [data-k="kadett"] .apt-ar b { font-size: 34px; } html[dir="rtl"] .apt-ar b { font-size: 31px; } }
+@media (max-width: 374px) { .apt-erem li, .apt-minden li { font-size: 14.500px; gap: 6px; } .apt-erem img, .apt-minden img { width: 42px; height: 42px; } }
+@media (prefers-reduced-motion: reduce) { .nincs-gl .ap-gomb, .apt .nz-ut .kor { animation: none; } }
+/* 2026-12-23 (Balázs): az oldal rendes, széles mérete nagy képernyőn (a fejléc és a nyitókép változatlan) */
+@media (min-width: 1280px) { main .sec > .wrap, #stegjatekok > .wrap, .foot > .wrap { max-width: min(1480px, 100% - 64px); } }
 </style>
 <style>
 /* foglalási ablak + tulajdonosi felület (a virtuális sétából) */
@@ -3623,85 +3557,151 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   })();
 
   /* ---------------------------------------------------------------- apartmanok */
-  /* forgó 360°-os üveggömb az apartmanképek jobb felső sarkában (ugyanaz, mint a foglalási listában – a tulajdonos kérése, nov. 9.) */
-  const APT_ORB = { korvett: "korvett-nappali", dingi: "dingi-ulosarok", fregatt: "fregatt-nappali", kaloz: "kaloz-szoba", schooner: "schooner-nappali" };
   /* 2026-12-23 (Balázs): nagy, széles apartmankártyák – érmés felszereltség, magától váltó képek, ár */
   const EREMK = { agy: "img/kartya/erem-agy.webp", kanape: "img/kartya/erem-kanape.webp", terasz: "img/kartya/erem-terasz.webp", klima: "img/kartya/erem-klima.webp", parkolo: "img/kartya/erem-parkolo.webp" };
   const MINDEN = [["img/kartya/erem-konyha.webp", "felszerelt konyha"], ["img/kartya/erem-kave.webp", "mikró, kávéfőző, vízforraló"], ["img/kartya/erem-tv.webp", "TV, 102 csatorna"], ["img/kartya/erem-wifi.webp", "Wi-Fi"], ["img/kartya/erem-fuzet.webp", "tájékoztató füzet"], ["img/kartya/erem-baba.webp", "babafelszerelés kérésre"]].map(([k, t]) => `<li><img src="${k}" alt="" width="132" height="132" loading="lazy"><span>${t}</span></li>`).join("");
   const HAJOK = { korvett: "img/kartya/hajo-korvett.webp", dingi: "img/kartya/hajo-dingi.webp", fregatt: "img/kartya/hajo-fregatt.webp", kaloz: "img/kartya/hajo-kaloz.webp", schooner: "img/kartya/hajo-schooner.webp", kadett: "img/kartya/hajo-kadett.webp" };
-  const KORK = { korvett: "img/korkep/korvett.webp", dingi: "img/korkep/dingi.webp", fregatt: "img/korkep/fregatt.webp", kaloz: "img/korkep/kaloz.webp", schooner: "img/korkep/schooner.webp" };
   const EREM = (k, t) => `<li><img src="${EREMK[k]}" alt="" width="120" height="120" loading="lazy"><span>${t}</span></li>`;
   const HELY = { korvett: "Nappali · Konyha és étkező · Hálószoba · Fürdőszoba · Saját terasz", dingi: "Szoba · Konyhasarok · Reggelizősarok · Fürdőszoba · Előtér · Fedett terasz", fregatt: "Nappali · Konyha és étkező · Hálószoba · Fürdőszoba · Erkély", kaloz: "Szoba · Konyhasarok · Fürdőszoba · Emeleti terasz", schooner: "Nappali · Konyha · Étkező · Hálószoba · Fürdőszoba · Fedett terasz", kadett: "Nappali · Konyha · Étkező · Hálószoba · Fürdőszoba · Emeleti terasz" };
   const leltar = (id) => (PREVIEW ? TOUR_PREVIEW : TOUR) + "#leltar-" + id;
   const KEPN = (p) => p.th.replace("-k.jpg", ".jpg");
-  $("apts").innerHTML = APTS.map((a) => `
-    <article class="apt" data-k="${a.id}" style="--ac:${a.color}">
-      <div class="apt-bal">
-        <div class="apt-szin">
-          <button type="button" class="apt-img" data-gal="${a.id}" data-i="0" aria-label="${esc(a.name)} – képek megnézése"><img src="${KEPN(a.pics[0])}" alt="${esc(a.name)} apartman – ${esc(a.pics[0].cap)}" loading="lazy"></button>
-          ${!a.off && APT_ORB[a.id] ? `<a class="apt-orb" href="${tourUrl(APT_ORB[a.id])}" aria-label="${esc(a.name)} – körülnézek 360°-ban" title="Körülnézek 360°-ban"><span class="apt-orb-in" style="background-image:url('../virtualis-seta/img/${APT_ORB[a.id]}-g.jpg')"></span><span class="apt-orb-gl"></span><em>360°</em></a>` : ""}
-          <span class="apt-flag" aria-hidden="true">${a.no}</span>
-          <div class="apt-fel"><button type="button" class="apt-szunet" aria-label="Lejátszás vagy szünet"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="sz" d="M7 5h3.600v14H7zM13.400 5H17v14h-3.600z"/><path class="le" d="M8 5v14l11-7z"/></svg></button><span>${esc(a.pics[0].cap)}</span></div>
-          <button type="button" class="apt-ny bal" aria-label="Előző kép"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <button type="button" class="apt-ny jobb" aria-label="Következő kép"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-        </div>
-        <div class="apt-film"><div class="apt-sav">${[0, 1, 2].map((m) => a.pics.map((p, i) => `<button type="button" data-n="${i}"${m === 1 ? ` aria-label="${esc(a.name)} – ${esc(p.cap)}"` : ` tabindex="-1" aria-hidden="true"`}><img src="${p.th}" alt="" draggable="false"></button>`).join("")).join("")}</div></div>
-      </div>
-      <div class="apt-body">
-        <img class="apt-hajo" src="${HAJOK[a.id]}" alt="" loading="lazy">
-        <h3>${esc(a.name)} <small>${a.no}. apartman</small></h3>
+  /* 2026-12-23 (Balázs): az apartmandobozok a „Nézz körül nálunk” formájára. Helyiségek: [felirat, 360°-os jelenet, irány, dőlés] – a Kadettről nincs 360°-os felvétel, ott a saját fényképei: [felirat, kép sorszáma] */
+  const HELYEK = {
+    korvett: [["Nappali", "korvett-nappali", .655, -13], ["Konyha és étkező", "korvett-konyha", .27, -8], ["Hálószoba", "korvett-halo", .575, -13], ["Fürdőszoba", "korvett-furdo", .27, -4], ["Saját terasz", "korvett-terasz", .33, -5]],
+    dingi: [["Szoba", "dingi-ulosarok", .74, -9], ["Konyhasarok", "dingi-konyha", .75, -9], ["Reggelizősarok", "dingi-ablak", .85, -9], ["Fürdőszoba", "dingi-furdo", .87, -7], ["Előtér", "dingi-eloter", .66, -8], ["Fedett terasz", "fedett-bejaro", .56, -5]],
+    fregatt: [["Nappali", "fregatt-nappali", .74, -9], ["Konyha és étkező", "fregatt-konyha", .3, -9], ["Hálószoba", "fregatt-halo2", .26, -9], ["Fürdőszoba", "fregatt-furdo", .6, -4], ["Erkély", "fregatt-erkely2", .72, -3]],
+    kaloz: [["Szoba", "kaloz-szoba", .27, -10], ["Konyhasarok", "kaloz-konyha", .235, -9], ["Fürdőszoba", "kaloz-furdo", .24, -6], ["Emeleti terasz", "emeleti-terasz", .5, -3]],
+    schooner: [["Nappali", "schooner-nappali2", .47, -9], ["Konyha", "schooner-konyha", .17, -10], ["Étkező", "schooner-nappali", .72, -8], ["Hálószoba", "schooner-halo", .7, -10], ["Fürdőszoba", "schooner-furdo", .84, -7], ["Fedett terasz", "schooner-terasz2", .33, -6]],
+    kadett: [["Nappali", 0], ["Konyha", 2], ["Étkező", 1], ["Hálószoba", 4], ["Emeleti terasz", 7]]
+  };
+  const GOMBK = { "dingi-ablak": "img/gomb360/dingi-ablak.webp", "dingi-eloter": "img/gomb360/dingi-eloter.webp", "dingi-furdo": "img/gomb360/dingi-furdo.webp", "dingi-konyha": "img/gomb360/dingi-konyha.webp", "dingi-ulosarok": "img/gomb360/dingi-ulosarok.webp", "emeleti-terasz": "img/gomb360/emeleti-terasz.webp", "fedett-bejaro": "img/gomb360/fedett-bejaro.webp", "fregatt-erkely2": "img/gomb360/fregatt-erkely2.webp", "fregatt-furdo": "img/gomb360/fregatt-furdo.webp", "fregatt-halo2": "img/gomb360/fregatt-halo2.webp", "fregatt-konyha": "img/gomb360/fregatt-konyha.webp", "fregatt-nappali": "img/gomb360/fregatt-nappali.webp", "kaloz-furdo": "img/gomb360/kaloz-furdo.webp", "kaloz-konyha": "img/gomb360/kaloz-konyha.webp", "kaloz-szoba": "img/gomb360/kaloz-szoba.webp", "korvett-furdo": "img/gomb360/korvett-furdo.webp", "korvett-halo": "img/gomb360/korvett-halo.webp", "korvett-konyha": "img/gomb360/korvett-konyha.webp", "korvett-nappali": "img/gomb360/korvett-nappali.webp", "korvett-terasz": "img/gomb360/korvett-terasz.webp", "schooner-furdo": "img/gomb360/schooner-furdo.webp", "schooner-halo": "img/gomb360/schooner-halo.webp", "schooner-konyha": "img/gomb360/schooner-konyha.webp", "schooner-nappali": "img/gomb360/schooner-nappali.webp", "schooner-nappali2": "img/gomb360/schooner-nappali2.webp", "schooner-terasz2": "img/gomb360/schooner-terasz2.webp" };
+  const utvonal = (n) => { const l = 1200 / n; let d = `M0 104C${l * .12} 62 ${l * .3} 60 ${l / 2} 75`; for (let i = 0; i < n - 1; i++) { const x = l * (i + .5), y = i % 2 ? 130 : 20; d += `S${x + l * .74} ${y} ${x + l} 75`; } return d + `S${1200 - l * .1} 112 1200 60`; };
+  $("apts").innerHTML = APTS.map((a) => { const R = HELYEK[a.id], elo = !a.off; return `
+    <article class="nezz apt${elo ? "" : " foto"}" data-k="${a.id}" style="--ac:${a.color}">
+      <div class="nz-fej"><div class="ap-medal" aria-hidden="true"><span><img src="${HAJOK[a.id]}" alt="" loading="lazy"></span><b>${a.no}</b></div>
+        <div><h3>${esc(a.name)} <small>${a.no}. apartman</small></h3>
         <div class="apt-meta"><span><svg><use href="#i-users"/></svg>${a.cap} fős ${esc(a.type)}</span><span><svg><use href="#i-pin"/></svg>${esc(a.where)}</span></div>
-        <p class="apt-hely">${HELY[a.id]}</p>
-        <ul class="apt-erem">${EREM(a.cap === 2 ? "kanape" : "agy", a.tud[0]) + EREM("terasz", a.tud[1]) + EREM("klima", "Klíma") + EREM("parkolo", "Parkoló")}</ul>
-        ${a.off ? `<div class="apt-ar"><b>Jelenleg nem kiadó</b></div>` : `<div class="apt-ar" data-ar="${a.id}" hidden><b></b><small>/ éj</small></div>`}
-        <div class="apt-acts">${a.off ? "" : `
-          <button type="button" class="apt-g g-foglalas" data-book="${a.id}"><span>Foglalás</span></button>
-          <a class="apt-g g-seta" href="${tourUrl(a.entry)}"><span>Virtuális séta</span></a>`}
-          <button type="button" class="apt-g g-kepek" data-gal="${a.id}"><span>Képek</span></button>
-          <a class="apt-g g-jegyzek" href="${leltar(a.id)}"><span>Felszerelési jegyzék</span></a></div>
+        <p>${HELY[a.id]}</p></div></div>
+      <div class="nz-ablak">
+        ${elo ? `<canvas class="ap-vaszon" tabindex="0" role="img" aria-label="Fogd és húzd a képet a körbenézéshez"></canvas>` : ""}
+        <button type="button" class="nz-foto" data-gal="${a.id}" data-i="0" aria-label="${esc(a.name)} – képek megnézése"${elo ? ` tabindex="-1"` : ""}></button>
+        <div class="nz-hol"><b>${R[0][0]}</b>${elo ? `<span>VALÓDI 360°-OS FÉNYKÉP</span>` : ""}</div>
+        ${elo ? `<div class="nz-kez" aria-hidden="true">${$("nezz").querySelector(".nz-kez").innerHTML}</div>` : ""}
+        <button type="button" class="ap-szunet" aria-label="Lejátszás vagy szünet"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="sz" d="M7 5h3.600v14H7zM13.400 5H17v14h-3.600z"/><path class="le" d="M8 5v14l11-7z"/></svg></button>
+        <button type="button" class="nz-ny bal" aria-label="Balra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" class="nz-ny jobb" aria-label="Jobbra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        ${elo ? `<div class="nz-skala" aria-hidden="true"><i></i></div>` : ""}
       </div>
-      <div class="apt-minden"><h4>Minden apartmanban</h4><ul>${MINDEN}</ul></div>
-      ${!a.off && APT_ORB[a.id] ? `<a class="apt-kor" href="${tourUrl(APT_ORB[a.id])}" aria-label="${esc(a.name)} – körülnézek 360°-ban"><i style="background-image:url('${KORK[a.id]}')"></i><b>Virtuális séta</b><span>Megnézem 360°-ban</span><em><svg><use href="#i-360"/></svg></em></a>` : ""}
-    </article>`).join("");
-  /* az alsó képsor egyenletesen, megállás nélkül csúszik; a nagy kép mindig az, ami a sor közepén jár (képenként 5 mp) */
-  { const nyugi = matchMedia("(prefers-reduced-motion: reduce)").matches, IDO = 5000;
+      <div class="nz-ut" style="--n:${R.length};--t:${R.length === 4 ? 2 : 3};--g:${R.length === 4 ? 148 : 112}px"><svg viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true"><path d="${utvonal(R.length)}"/></svg>
+        ${R.map((h, i) => `<button type="button" data-h="${i}"><span class="kor"><canvas class="ap-gomb"></canvas></span><em>${h[0]}</em></button>`).join("")}
+      </div>
+      <div class="apt-film"><div class="apt-sav">${[0, 1, 2].map((m) => a.pics.map((p, i) => `<button type="button" data-n="${i}"${m === 1 ? ` aria-label="${esc(a.name)} – ${esc(p.cap)}"` : ` tabindex="-1" aria-hidden="true"`}><img src="${p.th}" alt="" draggable="false" loading="lazy"></button>`).join("")).join("")}</div></div>
+      <div class="ap-also">
+        <div class="ap-adat">
+          <ul class="apt-erem">${EREM(a.cap === 2 ? "kanape" : "agy", a.tud[0]) + EREM("terasz", a.tud[1]) + EREM("klima", "Klíma") + EREM("parkolo", "Parkoló")}</ul>
+          <div class="apt-minden"><h4>Minden apartmanban</h4><ul>${MINDEN}</ul></div>
+        </div>
+        <div class="ap-vesz">
+          ${a.off ? `<div class="apt-ar"><b>Jelenleg nem kiadó</b></div>` : `<div class="apt-ar" data-ar="${a.id}" hidden><b></b><small>/ éj</small></div>`}
+          <div class="apt-acts">${a.off ? "" : `
+            <button type="button" class="apt-g g-foglalas" data-book="${a.id}"><span>Foglalás</span></button>
+            <a class="apt-g g-seta" href="${tourUrl(a.entry)}"><span>Virtuális séta</span></a>`}
+            <button type="button" class="apt-g g-kepek" data-gal="${a.id}"><span>Képek</span></button>
+            <a class="apt-g g-jegyzek" href="${leltar(a.id)}"><span>Felszerelési jegyzék</span></a></div>
+        </div>
+      </div>
+    </article>`; }).join("");
+
+  /* közös WebGL-rajzoló az összes doboznak (egyetlen rejtett vászon): alul a gömbök sora, fölötte a nagy körkép; onnan másolódik a látható vásznakra */
+  const KOR = (() => {
+    const c = document.createElement("canvas"), gl = c.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true }); if (!gl) return null;
+    const VS = "attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a,0.,1.);}", KI = "precision highp float;varying vec2 v;uniform sampler2D A,B;uniform float M;uniform vec4 C,V;vec4 k(sampler2D t,vec2 c,vec3 d){float s=sin(c.y),o=cos(c.y);d=vec3(d.x,d.y*o+d.z*s,d.z*o-d.y*s);return texture2D(t,vec2(fract(c.x+atan(d.x,d.z)/6.2831853),.5-asin(clamp(d.y,-1.,1.))/3.14159265));}";
+    const prog = (fs) => { const P = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(P, x); } gl.bindAttribLocation(P, 0, "a"); gl.linkProgram(P); gl.useProgram(P); const u = {}; for (const n of ["A", "B", "M", "C", "V"]) u[n] = gl.getUniformLocation(P, n); gl.uniform1i(u.A, 0); gl.uniform1i(u.B, 1); return { P, u }; };
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const nagy = prog(KI + "void main(){vec3 d=normalize(vec3(v*V.xy,1.));gl_FragColor=vec4(mix(k(A,C.xy,d).rgb,k(B,C.zw,d).rgb,M),1.);}");
+    /* üveggömb: halszem-nézet, sötétedő perem, ablakfény és alsó derengés; M=1: sima fénykép a gömbben (Kadett) */
+    const gomb = prog(KI + "void main(){float r=length(v);if(r>1.){gl_FragColor=vec4(0.);return;}float t=r*1.02+.42*pow(r,5.);vec3 d=vec3(v/max(r,1e-4)*sin(t),cos(t));vec3 c=M>.5?texture2D(A,vec2(.5+v.x*V.x*(.8+.2*r*r)+C.x,.5-v.y*V.y*(.8+.2*r*r))).rgb:k(A,C.xy,d).rgb;c*=1.06-.62*pow(r,7.)-.10*r*r;vec2 h=(v-vec2(-.36,.56))*mat2(.86,-.5,.5,.86);float f=smoothstep(1.,.25,length(h/vec2(.40,.17)));c=mix(c,vec3(1.),f*.40);c=mix(c,vec3(1.),.80*smoothstep(.17,.06,length(v-vec2(-.36,.48)))+.22*smoothstep(.42,.10,length(v-vec2(-.36,.48))));float a=smoothstep(.80,.97,r)*smoothstep(1.,.96,r)*smoothstep(.15,-.95,v.y);c+=vec3(.55,.68,.85)*a*.55;c+=vec3(1.,.95,.8)*.20*smoothstep(.90,1.,r)*smoothstep(.1,.9,v.y);gl_FragColor=vec4(c,1.);}");
+    const MAX = gl.getParameter(gl.MAX_TEXTURE_SIZE), T = new Map(), KERET = innerWidth < 900 ? 2 : 4; let elveszett = false;
+    c.addEventListener("webglcontextlost", (e) => { e.preventDefault(); elveszett = true; document.querySelectorAll(".apt").forEach((l) => l.classList.add("nincs-gl")); });
+    /* textúra kérése; a nagy (4096-os) képekből csak néhány marad a videómemóriában */
+    const kep = (src, nagyE, kesz) => { let t = T.get(src); if (t) { T.delete(src); T.set(src, t); if (t.ok) return t; if (kesz) t.var_.push(kesz); return t; }
+      t = { t: gl.createTexture(), ok: false, nagyE, var_: kesz ? [kesz] : [], ar: 1 }; T.set(src, t);
+      const i = new Image(); i.onload = async () => { try { await i.decode(); } catch (e) {} if (T.get(src) !== t || elveszett) return; let q = i; if (i.width > MAX) { q = document.createElement("canvas"); q.width = MAX; q.height = MAX / 2; q.getContext("2d").drawImage(i, 0, 0, MAX, MAX / 2); }
+        t.ar = i.width / i.height; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t.t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, q); for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b); t.ok = true; t.var_.splice(0).forEach((f) => f()); };
+      i.onerror = () => T.delete(src); i.src = src; return t; };
+    const hasznal = [];   /* minden doboz megmondja, melyik nagy képre van épp szüksége: azt soha nem törli */
+    const takarit = () => { const kell = new Set(hasznal.flatMap((f) => f())); for (const [s, t] of [...T].filter(([, t]) => t.nagyE && t.ok)) { if ([...T.values()].filter((x) => x.nagyE).length <= KERET) break; if (!kell.has(t)) { gl.deleteTexture(t.t); t.ok = false; t.torolt = true; T.delete(s); } } };
+    const kot = (n, t) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t); };
+    return { kep, takarit, hasznal, el: () => elveszett, c,
+      meret(w, h) { if (c.width < w) c.width = w; if (c.height < h) c.height = h; },
+      nagy(x, y, w, h, f, a, b, m) { gl.useProgram(nagy.P); gl.viewport(x, y, w, h); kot(0, a.t.t); kot(1, (b || a).t.t); const q = b || a, u = nagy.u; gl.uniform1f(u.M, b ? m : 0); gl.uniform4f(u.C, a.lon, a.lat * Math.PI / 180, q.lon, q.lat * Math.PI / 180); gl.uniform4f(u.V, f[0], f[1], 0, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); },
+      gomb(x, y, s, t, lon, lat, foto) { gl.useProgram(gomb.P); gl.viewport(x, y, s, s); kot(0, t.t); const u = gomb.u; gl.uniform1f(u.M, foto ? 1 : 0); gl.uniform4f(u.C, lon, lat * Math.PI / 180, 0, 0); gl.uniform4f(u.V, foto ? .5 / Math.max(1, t.ar) : 0, .5, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); } };
+  })();
+
+  { const nyugi = matchMedia("(prefers-reduced-motion: reduce)").matches, IDO = 5000, IMG = "../virtualis-seta/img/", dpr = () => Math.min(2, devicePixelRatio || 1);
     document.querySelectorAll(".apt").forEach((l) => {
-      const a = APTS.find((x) => x.id === l.dataset.k), N = a.pics.length, fo = l.querySelector(".apt-img"), sor = l.querySelector(".apt-film"), sav = l.querySelector(".apt-sav"), kis = [...sav.children], fel = l.querySelector(".apt-fel span");
-      let u = 0, cel = null, i = -1, lat = false, all = nyugi, elozo = 0, raf = 0, kul = 0, W = 0, lep = 1, huz = null, huzott = false, x0 = null, suhint = false;
-      const mod = (n) => ((n % N) + N) % N;
-      const mer = () => { W = sor.clientWidth; lep = kis[1].offsetLeft - kis[0].offsetLeft; rajz(); };
-      const rajz = () => { const f = mod(u); sav.style.transform = `translate3d(${(W / 2 - kis[0].offsetWidth / 2 - (f + N) * lep).toFixed(2)}px,0,0)`; };
-      const mutat = (n) => {
-        if (n === i) return; const elso = i < 0; i = n; const p = a.pics[n], en = ++kul;
-        kis.forEach((b) => { const m = +b.dataset.n === n; b.classList.toggle("on", m); m && b.hasAttribute("aria-label") ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"); });
-        fel.textContent = p.cap; fo.dataset.i = n; if (elso) return;
-        const k = new Image(); k.alt = a.name + " apartman – " + p.cap; k.src = KEPN(p);
-        k.decode().then(() => { if (en !== kul) return; const regi = [...fo.children]; k.className = "uj"; fo.append(k); setTimeout(() => regi.forEach((r) => r.remove()), nyugi ? 0 : 1200); }, () => {});
-      };
-      const megy = () => lat && !document.hidden && !/(^| )(lb|zfb)-lock( |$)/.test(document.documentElement.className);
-      const kep = (t) => {
-        raf = 0; const dt = Math.min(64, t - (elozo || t)); elozo = t;
-        if (!huz && megy()) {
-          if (cel != null) { const d = cel - u; u += d * (1 - Math.exp(-dt / 170)); if (Math.abs(d) < .004) { u = cel; cel = null; } }
-          else if (!all) u += dt / IDO;
+      const a = APTS.find((x) => x.id === l.dataset.k), R = HELYEK[a.id], elo = !a.off, q = (s) => l.querySelector(s), N = a.pics.length;
+      const cv = q(".ap-vaszon"), ctx = cv && cv.getContext("2d", { alpha: false }), D = q(".nz-foto"), hol = q(".nz-hol b"), sk = q(".nz-skala"), gombok = [...l.querySelectorAll(".nz-ut button")], gc = gombok.map((b) => b.querySelector("canvas")), g2 = gc.map((c) => c.getContext("2d")), sor = q(".apt-film"), sav = q(".apt-sav"), kis = [...sav.children];
+      const gsrc = R.map((h) => elo ? GOMBK[h[1]] : a.pics[h[1]].th), gt = [];
+      let W = 1, HH = 1, G = 1, most = -1, fi = -1, lon = R[0][2] || 0, lat = R[0][3] || 0, A = null, B = null, kev = 1, cel = null, lendit = 0, huz = null, kezi = false, all = nyugi, lat_ = false, raf = 0, elozo = 0, ota = 0, en = 0, ido = 0;
+      let kell = [], u = 0, lep = 1, SW = 0, fog = null, huzott = false;
+      if (!KOR) { l.classList.add("nincs-gl"); gc.forEach((c, i) => { c.style.backgroundImage = `url("${gsrc[i]}")`; }); }
+      if (KOR) KOR.hasznal.push(() => lat_ ? kell : []);
+      const mod = (n) => ((n % N) + N) % N, latoszog = () => { const r = W / HH, fy = r > 1.7 ? .6 : .68; return [fy * r, fy]; };
+      const mer = () => { const d = dpr(); if (cv) { W = Math.max(1, cv.clientWidth); HH = Math.max(1, cv.clientHeight); const w = Math.round(W * d), h = Math.round(HH * d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } } G = Math.max(2, Math.round(gc[0].clientWidth * d)); gc.forEach((c) => { if (c.width !== G) c.width = c.height = G; }); SW = sor.clientWidth; lep = kis[1].offsetLeft - kis[0].offsetLeft; indit(); };
+      const megy = () => lat_ && !document.hidden && !/(^| )(lb|zfb)-lock( |$)/.test(document.documentElement.className);
+      const rajz = () => {
+        sav.style.transform = `translate3d(${(SW / 2 - kis[0].offsetWidth / 2 - (mod(u) + N) * lep).toFixed(2)}px,0,0)`;
+        const f = latoszog(); if (sk) { sk.style.setProperty("--p", (((lon % 1) + 1) % 1 * 100).toFixed(2) + "%"); sk.style.setProperty("--w", (Math.atan(f[0]) / Math.PI * 100).toFixed(1) + "%"); }
+        if (!KOR || KOR.el()) return; const nagyE = elo && A && A.t.ok && (!B || B.t.ok) && (!l.classList.contains("foto") || B), w = cv ? cv.width : 0, h = cv ? cv.height : 0; KOR.meret(Math.max(w, G * gc.length), h + G);
+        gc.forEach((c, i) => { const t = gt[i]; if (t && t.ok) KOR.gomb(i * G, 0, G, t, elo ? R[i][2] + ido * .0000333 : Math.sin(ido / 2600 + i) * .035, elo ? R[i][3] * .5 : 0, !elo); });
+        if (nagyE) KOR.nagy(0, G, w, h, f, B ? A : { t: A.t, lon, lat }, B && { t: B.t, lon, lat }, kev);
+        const H = KOR.c.height; gc.forEach((c, i) => { if (gt[i] && gt[i].ok) g2[i].drawImage(KOR.c, i * G, H - G, G, G, 0, 0, G, G); }); if (nagyE) ctx.drawImage(KOR.c, 0, H - G - h, w, h, 0, 0, w, h); };
+      const kep = (t) => { raf = 0; const m = Math.min(1000, t - (elozo || t)), dt = Math.min(60, m); elozo = t; const jar = megy();
+        if (jar) {
+          if (B) { kev = Math.min(1, kev + dt / 1100); if (kev >= 1) { A = { t: B.t }; B = null; } }
+          if (!nyugi && !all) ido += dt;
+          if (cel != null) { const d = cel - lon; lon += d * (1 - Math.exp(-dt / 220)); if (Math.abs(d) < .0004) { lon = cel; cel = null; } }
+          else if (!huz) { if (Math.abs(lendit) > 1e-6) { lon += lendit * dt; lendit *= Math.exp(-dt / 420); } if (!all) lon += dt * .0000105; }
+          if (!all && !fog) u += dt / IDO; if (!all && !huz) ota += m;
+          if (!kezi && !all && ota > (elo ? 13000 : 6000)) valt((most + 1) % R.length);
         }
-        rajz(); mutat(mod(Math.round(cel != null ? cel : u)));
-        if (lat && (!all || cel != null || huz)) raf = requestAnimationFrame(kep); else elozo = 0;
-      };
+        rajz(); if (lat_) { if (!all || B || cel != null || huz || fog || Math.abs(lendit) > 1e-6) raf = requestAnimationFrame(kep); else elozo = 0; } else elozo = 0; };
       const indit = () => { if (!raf) { elozo = 0; raf = requestAnimationFrame(kep); } };
-      const ugrik = (n) => { let d = mod(n) - mod(u); if (d > N / 2) d -= N; if (d < -N / 2) d += N; cel = u + d; if (nyugi) { u = cel; cel = null; } indit(); };
-      sav.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || huzott) { huzott = false; return; } ugrik(+b.dataset.n); });
-      l.querySelector(".apt-ny.bal").addEventListener("click", () => ugrik(i - 1)); l.querySelector(".apt-ny.jobb").addEventListener("click", () => ugrik(i + 1));
-      l.querySelector(".apt-szunet").addEventListener("click", () => { all = !all; l.classList.toggle("all", all); if (all) ugrik(i); indit(); });
-      sor.addEventListener("pointerdown", (e) => { if (e.button) return; huz = { x: e.clientX, u, id: e.pointerId }; huzott = false; });
-      addEventListener("pointermove", (e) => { if (!huz || e.pointerId !== huz.id) return; const d = e.clientX - huz.x; if (Math.abs(d) > 6) { huzott = true; cel = null; } if (huzott) { u = huz.u - d / lep; indit(); } }, { passive: true });
-      const vege = (e) => { if (huz && e.pointerId === huz.id) { huz = null; if (huzott) { setTimeout(() => { huzott = false; }, 0); if (all) ugrik(Math.round(u)); } indit(); } }; addEventListener("pointerup", vege); addEventListener("pointercancel", vege);
-      sor.addEventListener("scroll", () => { sor.scrollLeft = 0; }); sav.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) ugrik(+e.target.dataset.n); });
-      fo.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
-      fo.addEventListener("touchend", (e) => { const d = e.changedTouches[0].clientX - x0; suhint = Math.abs(d) > 45; if (suhint) ugrik(i + (d < 0 ? 1 : -1)); }, { passive: true });
-      fo.addEventListener("click", (e) => { if (suhint) { suhint = false; e.stopPropagation(); } });
-      new IntersectionObserver((e) => { lat = e[0].isIntersecting; if (lat) indit(); }, { threshold: .15 }).observe(l.querySelector(".apt-bal"));
-      new ResizeObserver(mer).observe(sor); l.classList.toggle("all", all); mutat(0);
+      const jelol = (g, n) => { gombok.forEach((b, i) => { b.classList.toggle("on", i === g); i === g ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"); }); kis.forEach((b) => b.classList.toggle("on", +b.dataset.n === n)); };
+      /* sima fénykép a nagy ablakban (a képsorból választva; a Kadettnél mindig) */
+      const foto = async (n, g = -1) => { const k = ++en; ota = 0; fi = n; most = g; const p = a.pics[n], i = new Image(); i.alt = a.name + " apartman – " + p.cap; i.src = KEPN(p); jelol(g, n); hol.textContent = g < 0 ? p.cap : R[g][0]; D.dataset.i = n; try { await i.decode(); } catch (e) {} if (k !== en) return; const regi = [...D.children]; D.append(i); setTimeout(() => regi.forEach((x) => x.remove()), 1100); l.classList.add("foto"); D.tabIndex = 0; ota = 0; indit(); };
+      const valt = async (g) => { ota = 0; const h = R[g]; if (!elo) { foto(h[1], g); return; } if (g === most && !l.classList.contains("foto")) return;
+        const k = ++en; most = g; fi = -1; jelol(g, -1); hol.textContent = h[0]; sk.style.backgroundImage = `url("${IMG}${h[1]}-t.jpg")`;
+        const vege = () => { l.classList.remove("foto"); D.tabIndex = -1; setTimeout(() => { if (k === en) D.replaceChildren(); }, 1100); lon = h[2] - .055; lat = h[3]; cel = null; lendit = 0; ota = 0; indit(); };
+        if (!KOR || KOR.el()) { cv.style.backgroundImage = `url("${IMG}${h[1]}.jpg")`; vege(); return; }
+        /* amíg az éles kép megjön, a gömb kisebb képe látszik */
+        const src = IMG + h[1] + ".jpg", eles = await new Promise((jo) => { const t = KOR.kep(src, true, () => jo(t)); if (t.ok) jo(t); else setTimeout(() => jo(t), A ? 1500 : 250); }); if (k !== en) return;
+        let t = eles; if (!t.ok) { const s = KOR.kep(gsrc[g], false); if (!s.ok) await new Promise((jo) => { KOR.kep(gsrc[g], false, jo); }); if (k !== en) return; t = eles.ok ? eles : s; if (t === s) KOR.kep(src, true, () => { if (k !== en) return; if (B) B.t = eles; else if (A) A.t = eles; indit(); }); }
+        if (A && !l.classList.contains("foto")) { A = { t: (B || A).t, lon, lat }; B = { t }; kev = 0; } else { A = { t }; B = null; }
+        vege(); const kov = R[(g + 1) % R.length]; kell = [A.t, B && B.t, eles].filter(Boolean); KOR.takarit(); if (!all && !kezi) setTimeout(() => { if (k === en && lat_) KOR.kep(IMG + kov[1] + ".jpg", true); }, 5000); };
+      const fogta = () => { kezi = true; document.querySelectorAll(".apt").forEach((x) => x.classList.add("volt")); };
+      const lepj = (d) => { kezi = true; if (l.classList.contains("foto")) { const n = mod(fi + d), g = elo ? -1 : R.findIndex((h) => h[1] === n); foto(n, g); return; } fogta(); cel = (cel ?? lon) + d * .11; lendit = 0; indit(); };
+      /* ha a nagy ablak épp kilóg a képernyőből, odagördül, hogy a választott kép látsszon */
+      const oda = () => { const r = q(".nz-ablak").getBoundingClientRect(); if (r.top < 60) scrollTo({ top: scrollY + r.top - 84, behavior: nyugi ? "auto" : "smooth" }); };
+      gombok.forEach((b, i) => b.addEventListener("click", () => { kezi = true; valt(i); oda(); }));
+      q(".nz-ny.bal").addEventListener("click", () => lepj(-1)); q(".nz-ny.jobb").addEventListener("click", () => lepj(1));
+      q(".ap-szunet").addEventListener("click", () => { all = !all; if (!all) kezi = false; l.classList.toggle("all", all); indit(); });
+      if (cv) {
+        cv.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); lepj(e.key === "ArrowLeft" ? -.5 : .5); } });
+        cv.addEventListener("pointerdown", (e) => { if (e.button) return; huz = { x: e.clientX, y: e.clientY, t: performance.now(), v: 0, a: e.pointerType !== "touch" }; cel = null; lendit = 0; cv.setPointerCapture(e.pointerId); l.classList.add("fogja"); });
+        cv.addEventListener("pointermove", (e) => { if (!huz) return; const n = performance.now(), d = -(e.clientX - huz.x) * latoszog()[0] / Math.PI / W; if (Math.abs(e.clientX - huz.x) > 3) fogta(); lon += d; if (huz.a) lat = Math.max(-32, Math.min(30, lat + (e.clientY - huz.y) * .12)); huz.v = huz.v * .6 + d / Math.max(4, n - huz.t) * .4; huz.x = e.clientX; huz.y = e.clientY; huz.t = n; indit(); });
+        const el = () => { if (!huz) return; if (performance.now() - huz.t < 80) lendit = Math.max(-.0006, Math.min(.0006, huz.v)); huz = null; l.classList.remove("fogja"); indit(); }; cv.addEventListener("pointerup", el); cv.addEventListener("pointercancel", el);
+        sk.addEventListener("click", (e) => { const r = sk.getBoundingClientRect(); let d = (e.clientX - r.left) / r.width - ((lon % 1) + 1) % 1; if (d > .5) d--; if (d < -.5) d++; fogta(); cel = lon + d; lendit = 0; indit(); });
+      }
+      /* a képsor: magától csúszik, húzható; kattintásra a kép a nagy ablakba kerül */
+      sav.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || huzott) { huzott = false; return; } kezi = true; const n = +b.dataset.n; foto(n, elo ? -1 : R.findIndex((h) => h[1] === n)); oda(); });
+      sor.addEventListener("pointerdown", (e) => { if (e.button) return; fog = { x: e.clientX, u, id: e.pointerId }; huzott = false; });
+      addEventListener("pointermove", (e) => { if (!fog || e.pointerId !== fog.id) return; const d = e.clientX - fog.x; if (Math.abs(d) > 6) huzott = true; if (huzott) { u = fog.u - d / lep; indit(); } }, { passive: true });
+      const vege = (e) => { if (fog && e.pointerId === fog.id) { fog = null; if (huzott) setTimeout(() => { huzott = false; }, 0); indit(); } }; addEventListener("pointerup", vege); addEventListener("pointercancel", vege);
+      sor.addEventListener("scroll", () => { sor.scrollLeft = 0; }); sav.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) { u = +e.target.dataset.n; indit(); } });
+      new IntersectionObserver((e) => { lat_ = e[0].isIntersecting; if (!lat_) return; if (KOR) gsrc.forEach((s, i) => { gt[i] = KOR.kep(s, false, indit); }); if (most < 0 && fi < 0) valt(0); else if (elo && A && !B && A.t.torolt && most >= 0) { const m = most, t = KOR.kep(IMG + R[m][1] + ".jpg", true, () => { if (m === most && !B) { A = { t }; kell = [t]; KOR.takarit(); indit(); } }); A = { t: t.ok ? t : gt[m] }; kell = [t]; } indit(); }, { rootMargin: "120px" }).observe(l);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) indit(); }); const ro = new ResizeObserver(mer); ro.observe(sor); ro.observe(q(".nz-ablak")); l.classList.toggle("all", all);
     }); }
 
   /* ---------------------------------------------------------------- szolgáltatások */
@@ -9108,7 +9108,8 @@ ZephyrKapitany.gyakori({"cs":["a","i","je","jsou","jsem","jsme","jste","být","b
      Sima visszagörgetéskor a helyén marad; ha a fenti Zephyr feliratra kattintva újraindul a nyitóműsor, eltűnik, és a következő legörgetéskor jön be újra. */
   const apR = document.getElementById("apartmanok"), odaert = () => !apR || apR.getBoundingClientRect().top <= innerHeight / 2; let hivas = 0;
   const amig = (f) => new Promise((ok) => { if (f()) return ok(); const nez = () => { if (!f()) return; removeEventListener("scroll", nez); removeEventListener("resize", nez); ok(); }; addEventListener("scroll", nez, { passive: true }); addEventListener("resize", nez); });
-  async function jojjon() { const n = ++hivas; await amig(odaert); if (n !== hivas) return; if (!figyel.be) { figyel.be = 1; figyel(); } if (tar.get("zkEl")) { K.hidden = false; elbujik(); } else bejon(); }
+  /* 2026-12-23 (Balázs): egyelőre nem járkál végig az oldalon, csak a saját helyén, az Információs pultnál látható */
+  async function jojjon() {}
   async function eltunik() { if (!figyel.kesz) return; otthon = false; jelenetbol(); K.classList.remove("zk-otthon"); pir.style.visibility = hordo.style.visibility = ""; const n = ++hivas; nemzedek++; F.dolog = 0; F.ul = false; itt = false; csuk(); tipZar(); K.hidden = true; pir.classList.remove("zk-ul"); K.classList.remove("zk-kesz"); Object.assign(P, PIH); await amig(() => !odaert()); if (n === hivas) jojjon(); }
   addEventListener("scroll", () => { if (!tip.hidden && !odaert()) tipZar(); }, { passive: true });
   { const zf = document.querySelector(".nav-logo"); if (zf) zf.addEventListener("click", (e) => { if (!(e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0)) eltunik(); }); }

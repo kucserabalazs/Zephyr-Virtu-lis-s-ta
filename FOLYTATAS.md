@@ -3,6 +3,11 @@
 Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelző, visszajátszás-javítás – lásd a legfelső pontot); előtte reggel (etalon-mentés, egyetlen Szünet gomb, bemérés csak egyszer, a házak bővítése – lásd a legfelső pontot; a Magyar Ízek Háza és a Természetvédelmi ház valódi fotókkal, a fotórendszer leírása ugyanott); előtte hajnalban (hajómozgás, fotók Claude-hoz); előtte 2026. november 15. este (Balaton Sailing VR verseny-fejlesztés); korábban 2026. november 9. (VR 2.0 – lásd a 0. pontot); korábban: 2026. november 6. hajnal (a `main` ágon; lásd a 23. pontot – VR-javítások, forgás kézzel, teljes foglalás a VR-ben) · Ezt a fájlt olvasd el először egy új munkamenet elején.
 
 
+## 2026-12-23 délelőtt – apartmandobozok a „Nézz körül nálunk” mintájára (`regi-kinezet` ág, élesben NINCS)
+- Minden apartman teljes szélességű doboz: élő körkép csúszkával, alatta a helyiségek forgó 360°-os üveggömbökben, fényképsor, érmék, ár, gombok. A Kadettnél a saját fényképei (nincs róla 360°-os felvétel).
+- Forrás: `forras/apartman-dobozok/` (stilus.css, kisebb.css, dobozok.js; `beepit.py` az `5522f35` index.html-jére építi be; `gombkepek.py` a gömbök képei). Új mappa: `weboldal/uj/img/gomb360`; törölt: `img/korkep`.
+- A kalóz egyelőre csak az Információs pultnál látszik (`jojjon()` üres). Az oldal 1280 px fölött 1480 px széles (a fejléc és a nyitókép változatlan).
+
 ## 2026-12-23 01:35: APARTMANOS RÉSZ ÚJRATERVEZVE (ág: `regi-kinezet`; ÉLESÍTVE NINCS – Balázs „mehet”-jére vár)
 - **Alap:** a most élő oldal (`8512723`) kinézete. Külön félretéve a `javaslatok-2026-12-22` ágon (`a8295b3`): a 20 pontos javítások és a faragott aranykeretes „lux” terv – a faragott (blondel) keretet Balázs elvetette, NE kerüljön vissza.
 - **Apartmankártyák** (`forras/gombok/nagy-kartyak.py`, `festett-lap.py`, `felszereltseg.py` – ebben a sorrendben futottak a `weboldal/uj/index.html`-en): széles kártya, ChatGPT-lap és -gombok, hajórajz, folyamatosan csúszó képsor (5 mp/kép), ár, 360°-os sáv, felszerelési jegyzék gomb, „Minden apartmanban” érmékkel (a régi alsó lista törölve). A Kadett ugyanilyen, „Jelenleg nem kiadó”.
