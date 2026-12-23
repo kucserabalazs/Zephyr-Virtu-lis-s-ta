@@ -34,7 +34,7 @@ class Hattyu {
 }
 class Optimistek extends Jelenet {
   constructor(V) {
-    super(V); const x0 = -V.fel - 3; this.rib = new Motoros(V, "edzorib", { x: x0 - .5, z: 12.4, th: .06, v: 2.6, tat: 2.8, hsz: .56, szel: .66, wn: .7, emel: .16 }); this.O = [0, 1, 2].map((i) => new Opti(this, i, x0 - 8.2 - i * 5.4, 12.2 + (i % 2) * .9)); const hx = x0 - 23.6; this.H = [new Hattyu(V, { x: hx, z: 13.2 }), new Hattyu(V, { x: hx - 5.6, z: 12.8, nagy: 1.32 })]; this.C = [0, 1, 2, 3].map((i) => ({ x: hx - 1.55 - i * .95, z: 13.2 + (i % 2 ? .16 : -.12), ph: V.R() * 9 })); this.v = clamp(V.fel / 32, 1.9, 2.5); this.cel = -V.fel * .34; this.x = x0; this.z = 12.4;
+    super(V); const x0 = -V.fel - 3; this.rib = new Motoros(V, "edzorib", { x: x0 - .5, z: 12.4, th: .06, v: 2.6, tat: 2.8, hsz: .56, szel: .66, wn: .7, emel: .16 }); this.O = [0, 1, 2].map((i) => new Opti(this, i, x0 - 8.2 - i * 5.4, 12.2 + (i % 2) * .9)); const hx = x0 - 23.6; this.H = [new Hattyu(V, { x: hx, z: 13.2 }), new Hattyu(V, { x: hx - 5.6, z: 12.8, nagy: 1.32 })]; this.C = [0, 1, 2, 3].map((i) => ({ x: hx - 1.55 - i * .95, z: 13.2 + (i % 2 ? .16 : -.12), ph: V.R() * 9 })); this.v = clamp(V.fel / 38, 1.7, 2.15); this.cel = -V.fel * .34; this.x = x0; this.z = 12.4;
   }
   megszakit() { this.vege(); }
   lep(dt) {

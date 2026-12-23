@@ -2,7 +2,7 @@
 # Használat: python3 beepit.py  – a weboldal/uj/index.html és a weboldal/virtualis-seta/index.html fájlt írja át; többször is futtatható.
 import re, os, sys, hashlib
 GY = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); W = os.path.join(GY, 'weboldal'); M = os.path.join(W, 'mini-verseny')
-def valtozat(): h = hashlib.sha1(); [h.update(open(os.path.join(M, f), 'rb').read()) for f in ('verseny.js', 'modellek.bin.gz')]; return h.hexdigest()[:8]
+def valtozat(): h = hashlib.sha1(); [h.update(open(os.path.join(M, f), 'rb').read()) for f in ('verseny.js', 'modellek.bin.gz', 'modellek2.bin.gz')]; return h.hexdigest()[:8]
 KEZD, VEGE = '<!-- mini-verseny -->', '<!-- /mini-verseny -->'
 def modul(helyek, v): return f'''{KEZD}
 <script type="module">

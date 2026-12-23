@@ -13,16 +13,16 @@ const JEL = {};   /* név -> { suly, cim, oszt, nagy: a fő helyet foglalja, til
 Object.assign(Verseny.prototype, {
   szervez(dt) {
     this.veszelyek = []; if (this.varo && this.t > this.varo.t) { const j = this.jelenet(this.varo.n); if (j) { this.varo = null; this.kovJel = this.t + 40; } else this.varo.t = this.t + .5; } for (const j of this.jelenetek.slice()) { j.k += dt; j.lep(dt); } if (this.jelenetTiltva) return; if (this.kovJel == null) this.kovJel = this.t + this.v(16, 28); if (this.t < this.kovJel || this.jelenetek.length >= 2) return;
-    const nagy = this.jelenetek.some((j) => JEL[j.nev].nagy), utobbi = this.utobbi || (this.utobbi = []); const L = Object.keys(JEL).filter((n) => { const q = JEL[n]; return q.suly && !(q.cs2 && !this.cs2) && !(q.nagy && nagy) && !utobbi.includes(n) && !this.jelenetek.some((j) => utkozik(this, n, j.nev)) && (!q.lehet || q.lehet(this)); });
+    const nagy = this.jelenetek.some((j) => JEL[j.nev].nagy), utobbi = this.utobbi || (this.utobbi = []); const L = Object.keys(JEL).filter((n) => { const q = JEL[n]; return q.suly && !(q.cs2 && !this.cs2) && !(q.nagy && nagy) && !utobbi.includes(n) && !this.jelenetek.some((j) => utkozik(this, n, j.nev)) && (!q.lehet || q.lehet(this)) && !(q.szeles > this.fel); });
     if (L.length) { let s = L.reduce((a, n) => a + JEL[n].suly, 0) * this.R(); const n = L.find((k) => (s -= JEL[k].suly) < 0) || L[0]; if (!this.jelenet(n)) { this.kovJel = this.t + 2.5; return; } } this.kovJel = this.t + this.v(26, 58) * (this.jelenetek.length > 1 ? 1.6 : 1);
   },
   jelenet(n) { if (!JEL[n] || (JEL[n].cs2 && !this.cs2)) return null; const j = new JEL[n].oszt(this); j.nev = n; if (j.nemjo) return null; j.x = j.x || 0; this.jelenetek.push(j); (this.utobbi || (this.utobbi = [])).unshift(n); this.utobbi.length = Math.min(this.utobbi.length, 5); return j; },
   /* próbapult: egy jelenet azonnali kérése */
-  kerjen(n) { this.jelenetek.filter((j) => JEL[j.nev].nagy).forEach((j) => j.megszakit && j.megszakit()); this.varo = { n, t: this.t }; this.kovJel = this.t + 60; }
+  kerjen(n) { this.jelenetek.filter((j) => JEL[j.nev].nagy || utkozik(this, n, j.nev)).forEach((j) => (j.megszakit ? j.megszakit() : j.vege())); this.varo = { n, t: this.t }; this.kovJel = this.t + 60; }
 });
 Verseny.prototype.jelnagy = function (w, h, nev) {   /* közeli kamera egy jelenethez */
   const j = this.jelenetek.find((q) => q.nev === nev) || (nev ? null : this.jelenetek[0]); if (!j) return null; const s = Math.min(w / 21, h / 17.5) * (JEL[j.nev].kozel || .8); return { S: s, alap: h * .2 + s * ((j.z || 0) * .1564 - (j.ky || 0)), teto: h * .5, x: j.x }; };
-Object.defineProperty(Verseny.prototype, "jelenetlista", { get() { return Object.keys(JEL).map((n) => [n, JEL[n].cim]); } });
+Object.defineProperty(Verseny.prototype, "jelenetlista", { get() { return Object.keys(JEL).filter((n) => !(JEL[n].szeles > this.fel)).map((n) => [n, JEL[n].cim, !!JEL[n].cs2]); } });
 /* ---- a vízben lévő ember: tapos, evez a karjával; int: integet ---- */
 function vizben(t, ph, yaw, o = {}) {
   const w = Math.sin(t * 2.1 + ph) * .05, a = Math.sin(t * 3.1 + ph), b = Math.cos(t * 3.1 + ph), i = Math.sin(t * 7.5 + ph); const P = { h: [0, -.43 + w + (o.y || 0), 0], yaw, dol: .10 + (o.dol || 0), hajl: .05, old: Math.sin(t * 1.3 + ph) * .06, lJ: { d1: [.35 + .3 * a, -1, .12], d2: [-.25 + .3 * a, -1, .08] }, lB: { d1: [.35 - .3 * a, -1, -.12], d2: [-.25 - .3 * a, -1, -.08] }, kJ: { d1: [.45 + .1 * b, -.42, .8], d2: [.75 - .25 * a, .12, .55] }, kB: { d1: [.45 - .1 * b, -.42, -.8], d2: [.75 + .25 * a, .12, -.55] }, fejP: .22, seb: 8, sebh: 8, nedves: 1 };
