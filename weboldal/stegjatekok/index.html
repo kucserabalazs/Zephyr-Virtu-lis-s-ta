@@ -2854,7 +2854,7 @@ html.zi-rtl body { text-align: start; }`;
       g.save(); g.clip(); const sx = bx + ((t * .55) % 1.4 - .2) * bw, f = g.createLinearGradient(sx - 40, 0, sx + 40, 0); f.addColorStop(0, "rgba(255,255,255,0)"); f.addColorStop(.5, "rgba(255,255,255,.65)"); f.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = f; g.fillRect(bx, by, bw, bh); g.restore();
       g.fillStyle = "rgba(255,255,255,.88)"; g.fillText(szoveg, W / 2, by + bh + 20 * u);
     }
-    const env = { alap: window.ZSAKK_ALAP || "sakk/", cv: gmCv, hd: () => GM_HD, top: () => GM_TOP, alja, ac, tolto, kattan: () => gmSnd.click(), pukk: () => gmSnd.pop(), gyozelem: () => gmSnd.win(), kesz: () => { const h = gmEl.querySelector(".gm-help"); h && h.classList.remove("show"); }, proba: /sakkteszt/.test(location.hash + location.search) };
+    const env = { alap: window.ZSAKK_ALAP || "sakk/", cv: gmCv, hd: () => GM_HD, top: () => GM_TOP, alja, ac, tolto, kattan: () => gmSnd.click(), pukk: () => gmSnd.pop(), gyozelem: () => gmSnd.win(), kesz: () => { const h = gmEl.querySelector(".gm-help"); h && h.classList.remove("show"); }, proba: !!window.ZSAKK_PROBA || /sakkteszt/.test(location.hash + location.search) };
     const indit = () => { if (zart || j) return; try { j = window.ZSakk(env); } catch (e) { console.warn(e); hiba = true; } };
     const betolt = () => { hiba = false; if (window.ZSakk) return indit(); const s = document.createElement("script"); s.src = env.alap + "sakk.js?v=20261223a"; s.onload = indit; s.onerror = () => { s.remove(); hiba = true; }; document.head.appendChild(s); };
     betolt();

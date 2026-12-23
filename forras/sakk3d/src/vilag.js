@@ -38,11 +38,11 @@ export class Vilag {
   /* 0: takarékos, 1: közepes, 2: legszebb */
   minoseg(q) { this.q = q; const s = [1024, 1536, 2048][q]; if (this.nap.shadow.mapSize.x !== s) { this.nap.shadow.mapSize.set(s, s); if (this.nap.shadow.map) { this.nap.shadow.map.dispose(); this.nap.shadow.map = null; } } this.tukorBe = q > 0; this.bT.uTukE.value = this.tukorBe ? 1 : 0; if (this.W) this.meret(this.W, this.H, this.dpr0); }
   meret(W, H, dpr) {
-    this.W = W; this.H = H; this.dpr0 = dpr; const q = this.q, d = Math.min(dpr, [1.25, 1.6, 2][q]); let w = Math.round(W * d), h = Math.round(H * d); const mx = [1.3e6, 2.4e6, 4.6e6][q], k = Math.min(1, Math.sqrt(mx / (w * h))); w = Math.max(8, Math.round(w * k)); h = Math.max(8, Math.round(h * k)); this.pw = w; this.ph = h;
+    this.W = W; this.H = H; this.dpr0 = dpr; const q = this.q, d = Math.min(dpr, [1.25, 1.6, 2][q]); let w = Math.round(W * d), h = Math.round(H * d); const mx = [1.3e6, 2.3e6, 3.4e6][q], k = Math.min(1, Math.sqrt(mx / (w * h))); w = Math.max(8, Math.round(w * k)); h = Math.max(8, Math.round(h * k)); this.pw = w; this.ph = h;
     this.R.setPixelRatio(1); this.R.setSize(w, h, false); this.cam.aspect = w / h; const T = this.hdr ? THREE.HalfFloatType : THREE.UnsignedByteType; const ms = this.msTilt ? 0 : [2, 4, 4][q];
     if (this.rt) { this.rt.dispose(); this.rtT.dispose(); this.bl.forEach((b) => b.dispose()); this.rtD.dispose(); }
-    this.rt = new THREE.WebGLRenderTarget(w, h, { type: T, samples: ms, depthBuffer: true, stencilBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
-    const tk = [.4, .5, .6][q]; this.rtT = new THREE.WebGLRenderTarget(Math.max(4, Math.round(w * tk)), Math.max(4, Math.round(h * tk)), { type: T, depthBuffer: true, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, samples: q > 1 && !this.msTilt ? 2 : 0 }); this.bT.tTuk.value = this.rtT.texture; this.bT.uRes.value.set(w, h);
+    this.rt = new THREE.WebGLRenderTarget(w, h, { type: T, samples: ms, depthBuffer: true, stencilBuffer: false, resolveDepthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+    const tk = [.4, .5, .6][q]; this.rtT = new THREE.WebGLRenderTarget(Math.max(4, Math.round(w * tk)), Math.max(4, Math.round(h * tk)), { type: T, depthBuffer: true, resolveDepthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, samples: q > 1 && !this.msTilt ? 2 : 0 }); this.bT.tTuk.value = this.rtT.texture; this.bT.uRes.value.set(w, h);
     this.rtD = new THREE.WebGLRenderTarget(Math.max(4, w >> 2), Math.max(4, h >> 2), { type: this.hdr ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
     this.bl = []; let bw = w, bh = h; for (let i = 0; i < [4, 5, 6][q]; i++) { bw = Math.max(2, bw >> 1); bh = Math.max(2, bh >> 1); this.bl.push(new THREE.WebGLRenderTarget(bw, bh, { type: T, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter })); }
   }
@@ -54,7 +54,7 @@ export class Vilag {
   yaw(y) { this.U.uYaw.value = y; this.sc.environmentRotation.y = y; this.yw = y; }
   #eg() {
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-1, -1, 1, 3, -1, 1, -1, 3, 1]), 3)); this.egU = Object.assign({ uPi: { value: new THREE.Matrix4() }, uVi: { value: new THREE.Matrix4() } }, this.U);
-    this.egM = new THREE.Mesh(g, new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: this.egU, vertexShader: `uniform mat4 uPi,uVi; varying vec3 vD; void main(){ vec4 q=uPi*vec4(position.xy,1.,1.); vD=mat3(uVi)*(q.xyz/q.w); gl_Position=vec4(position.xy,1.,1.); }`, fragmentShader: `varying vec3 vD; ${EGK} void main(){ vec3 d=normalize(vD); gl_FragColor=vec4(eg(d,0.,0.25)+uVil3,1.); }` })); this.egM.frustumCulled = false; this.hatter.add(this.egM);
+    this.egM = new THREE.Mesh(g, new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: this.egU, vertexShader: `uniform mat4 uPi,uVi; varying vec3 vD; void main(){ vec4 q=uPi*vec4(position.xy,1.,1.); vD=mat3(uVi)*(q.xyz/q.w); gl_Position=vec4(position.xy,1.,1.); }`, fragmentShader: `varying vec3 vD; ${EGK} void main(){ vec3 d=normalize(vD); gl_FragColor=vec4(eg(d,0.,0.25)+uVil3,1.); }` })); this.egM.frustumCulled = false; this.egM.renderOrder = -1000; this.sc.add(this.egM); /* egy menetben a színtérrel: a simított kép így csak egyszer íródik ki */
   }
   #kornyezet() {
     /* a fémek ezt tükrözik: a naplemente + a stég színe alulról + nagy, lágy fénydobozok (mint egy műteremben) */
@@ -183,11 +183,11 @@ void main(){ vec2 u=v; if(uD>0.) u+=(texture2D(d,v).rg)*uD; vec3 c;
       this.nap.position.y = np; this.nap.target.position.y = nt; this.babuk.scale.y = 1; this.fxk.scale.y = 1; KOZ.uTuk.value = 1; KOZ.uPl.value.forEach((p, i) => { p.y = pl[i]; }); L.forEach(([o, v]) => { o.visible = v; }); R.shadowMap.autoUpdate = true;
     }
     /* 2. a kép */
-    R.setRenderTarget(this.rt); R.clear(true, true, false); R.render(this.hatter, c); R.render(this.sc, c); const hiv = R.info.render.calls, har = R.info.render.triangles;
+    R.setRenderTarget(this.rt); R.clear(true, true, false); R.render(this.sc, c); const hiv = R.info.render.calls, har = R.info.render.triangles;
     /* 3. torzítás */
     if (this.torzSc.children.some((o) => o.visible)) { R.setRenderTarget(this.rtD); R.setClearColor(0, 0); R.clear(true, false, false); R.render(this.torzSc, c); this.sz.d.value = this.rtD.texture; this.sz.uD.value = 1; } else this.sz.uD.value = 0;
     /* 4. izzás */
-    let be = this.rt; this.bl.forEach((b, i) => { this.mLe.uniforms.t.value = be.texture; this.mLe.uniforms.px.value.set(1 / be.width, 1 / be.height); this.mLe.uniforms.e.value = i === 0 ? 1 : 0; this.#pass(this.mLe, b); be = b; }); for (let i = this.bl.length - 1; i > 0; i--) { const a = this.bl[i]; this.mFe.uniforms.t.value = a.texture; this.mFe.uniforms.px.value.set(1 / a.width, 1 / a.height); this.mFe.uniforms.k.value = .92; this.#pass(this.mFe, this.bl[i - 1]); }
+    let be = this.rt; if (!this.izzTilt) this.bl.forEach((b, i) => { this.mLe.uniforms.t.value = be.texture; this.mLe.uniforms.px.value.set(1 / be.width, 1 / be.height); this.mLe.uniforms.e.value = i === 0 ? 1 : 0; this.#pass(this.mLe, b); be = b; }); if (!this.izzTilt) for (let i = this.bl.length - 1; i > 0; i--) { const a = this.bl[i]; this.mFe.uniforms.t.value = a.texture; this.mFe.uniforms.px.value.set(1 / a.width, 1 / a.height); this.mFe.uniforms.k.value = .92; this.#pass(this.mFe, this.bl[i - 1]); }
     /* 5. összeállítás */
     this.sz.t.value = this.rt.texture; this.sz.b.value = this.bl[0].texture; this.sz.uAsp.value = this.pw / this.ph; this.#pass(this.mKi, null); this.stat = { hiv, har };
   }
