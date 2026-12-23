@@ -1,0 +1,10 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Modellnéző</title><style>body{margin:0;background:#0d2a4a}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="module">
+import * as V from "./verseny.js"; const { Motor, Csomag, M4, hex, RAD } = V; window.V = V;
+const c = document.getElementById("c"); let mo, cs;
+window.kezd = async (o) => { c.style.width = o.w + "px"; c.style.height = o.h + "px"; mo = window.mo = new Motor(c, { w: o.w, h: o.h, dpr: o.dpr || 1 }); cs = window.cs = new Csomag(await (await fetch("modellek.bin?" + Math.random())).arrayBuffer()); return Object.keys(cs.fej); };
+window.feny = (o = {}) => { const L = o.L || [-.52, .62, .58], l = Math.hypot(...L); return Object.assign({ L: L.map((q) => q / l), nap: [2.55, 2.4, 2.1], fel: [.34, .46, .62], al: [.10, .17, .22], hor: [.12, .25, .40], zen: [.022, .06, .13], viz: [.006, .042, .068], cs: [-.18, .38, -.9, 5], t: 3, exp: .92, szel: 1, arny: .92, hullam: .3, csx: 0, csw: 30, halv: .35, vizTeto: 200 }, o); };
+window.rajzol = (nev, o = {}) => { const m = mo.mesh[nev] || mo.modell(cs, nev); mo.kamera(o.S || 60, (o.dol == null ? 9 : o.dol) * RAD, o.alap || 120, o.cx || 0, { mely: 200 }); mo.tiszta(); const th = o.th || 0; const M = M4.lanc(M4.tol(...(o.p || [0, 0, 0])), M4.fy(th * RAD), M4.fx((o.heel || 0) * RAD), M4.fz((o.pitch || 0) * RAD));
+  const T = new Float32Array(18).fill(1); (o.T || []).forEach((h, i) => T.set(hex(h), i * 3)); mo.test(m, M, { T, R: o.R, haj: o.haj, ki: o.ki }); if (window.meg) window.meg(mo, M, o); const f = window.feny(o.f); f.vizTeto = o.vizTeto || (o.alap || 120) + 60; mo.kepkocka(f); const d = document.createElement("canvas"); d.width = c.width; d.height = c.height; const g = d.getContext("2d"); const q = g.createLinearGradient(0, 0, 0, d.height); q.addColorStop(0, "#0c2444"); q.addColorStop(1, "#0a1d36"); g.fillStyle = q; g.fillRect(0, 0, d.width, d.height); g.drawImage(c, 0, 0); return d.toDataURL("image/png"); };
+window.kesz = true;
+</script>
