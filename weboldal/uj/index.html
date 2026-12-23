@@ -261,10 +261,6 @@ html.intro-on body { overflow: hidden; }
 .apt-meta span { display: inline-flex; align-items: center; gap: 6px; } .apt-meta svg { width: 16px; height: 16px; color: var(--rope-d); }
 .apt-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .apt-acts .btn { flex: 1 1 auto; }
-.amen { margin-top: 34px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.amen b { font: 800 13px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--sea); margin-right: 6px; }
-.amen span { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font: 700 13px/1 var(--body); color: var(--ink-2); }
-.amen svg { width: 17px; height: 17px; color: var(--lake); }
 
 /* ---------- szolgáltatások ---------- */
 .svc { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 46px; align-items: center; padding-block: 34px; }
@@ -781,9 +777,6 @@ body { background-image: var(--grain); }
 /* 2026-12-17 (Balázs): a „Képek” gomb ugyanolyan kidolgozott, mint mellette a Virtuális séta és a Foglalás */
 .apt-acts button.btn-line { border: 0; color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.3); background: linear-gradient(180deg, #14857b, #0a5f59); box-shadow: 0 8px 22px rgba(10,95,89,.32), inset 0 1px 0 rgba(255,255,255,.32), inset 0 -2px 0 rgba(0,0,0,.25); }
 .apt-acts button.btn-line:hover { background: linear-gradient(180deg, #179388, #0b6a63); }
-.amen span { transition: transform .2s, border-color .2s, box-shadow .2s; }
-.amen span:hover { transform: translateY(-2px); border-color: var(--rope); box-shadow: 0 6px 14px rgba(20,32,42,.08); }
-.amen svg { animation: wheelTurn 14s linear infinite; }
 @keyframes wheelTurn { to { transform: rotate(360deg); } }
 
 /* szolgáltatások: képfelirat rácsúszik, ikon ringatózik, tételek finoman beúsznak */
@@ -939,18 +932,6 @@ body { background-image: var(--grain); }
 @keyframes aiSpk { 0% { transform: translateY(4px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-8px); opacity: 0; } }
 @keyframes aiWv { to { transform: translateX(-16px); } }
 @keyframes aiUmb { 50% { transform: rotate(-4deg); } }
-.amen svg.am { animation: none; width: 18px; height: 18px; }
-.am-pot .stm path { animation: aiSmk 2s ease-in infinite; } .am-pot .stm path:nth-child(2) { animation-delay: 1s; }
-.am-mw .led { animation: amLed 1.4s steps(2) infinite; }
-.am-tv .scr { animation: amTv 3s ease-in-out infinite; }
-.am-wifi path { animation: amWifi 2.4s ease-in-out infinite; } .am-wifi .a1 { animation-delay: 0s; } .am-wifi .a2 { animation-delay: .3s; } .am-wifi .a3 { animation-delay: .6s; }
-.am-book .pg { transform-box: view-box; transform-origin: 12px 12px; animation: amPg 3.2s ease-in-out infinite; }
-.am-baby .rk { transform-box: view-box; transform-origin: 11px 14px; animation: amRk 2.2s ease-in-out infinite; } .am-baby .whl2 { transform-box: fill-box; transform-origin: center; }
-@keyframes amLed { 50% { opacity: .15; } }
-@keyframes amTv { 0%, 100% { fill-opacity: .25; } 30% { fill-opacity: .6; } 60% { fill-opacity: .35; } }
-@keyframes amWifi { 0%, 100% { opacity: .3; } 40% { opacity: 1; } }
-@keyframes amPg { 0%, 60%, 100% { transform: scaleX(1); } 75% { transform: scaleX(-1); } }
-@keyframes amRk { 50% { transform: rotate(-6deg); } }
 /* ---- látnivalók rajzolt jelenetei ---- */
 .sight-img .ph.scn { display: block; }
 .sight-img .ph.scn::before { display: none; }
@@ -1203,7 +1184,7 @@ html.evp-lock, html.evp-lock body { overflow: hidden; }
   .ev-teaser > .ev-quick, .ev-teaser > .ev-mini, .ev-teaser > .ev-open { margin: 0 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .ev-month::before, .evx-rt, .ev-date .ev-wave, .ev-quick button::before { animation: none; } }
-@media (prefers-reduced-motion: reduce) { .fx-in { opacity: 1; transform: none; } .compass-wm, .amen svg, .svc-ico,  }
+@media (prefers-reduced-motion: reduce) { .fx-in { opacity: 1; transform: none; } .compass-wm, .svc-ico,  }
 :root { --knot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a5 5 0 0 1 5 5c0 2-1.2 3.4-2.6 4.5L12 13l-2.4-1.5C8.2 10.4 7 9 7 7a5 5 0 0 1 5-5zm0 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5 13l7 4 7-4 2 2-9 7-9-7z'/%3E%3C/svg%3E"); }
 
 /* nyitókép: a logó felirata – vitorlások vontatják a helyére (hero-logo.js) */
@@ -1598,6 +1579,13 @@ html[dir="rtl"] .nz-fej { margin-inline-start: auto; }
 #apts .apt-body h3 { font-size: 62px; line-height: .9; gap: 11px; } #apts .apt-body h3 small { font-size: 18px; }
 #apts .apt-meta { flex-direction: row; flex-wrap: wrap; gap: 9px; } #apts .apt-meta span { max-width: 100%; white-space: normal; box-sizing: border-box; font-size: 17px; padding: 8px 15px 8px 11px; gap: 9px; color: var(--ink); } #apts .apt-meta svg { width: 21px; height: 21px; }
 .apt-hely { margin: 0; font: 600 17px/1.5 var(--body); color: var(--ink); text-wrap: pretty; }
+/* minden apartmanban megtalálható felszereltség – külön sor a kártyán */
+.apt-minden { grid-column: 1 / -1; position: relative; padding: 17px 26px 22px; color: #0b2347; background: linear-gradient(180deg, rgba(255,250,240,.35), rgba(243,226,188,.55)), #f6eedd url("img/nezz/papir.webp") 50% 50% / cover no-repeat; box-shadow: inset 0 2px 0 #d4a13a, inset 0 -2px 0 #d4a13a; }
+.apt-minden h4 { display: flex; align-items: center; gap: 18px; margin: 0 0 14px; font: 900 25px/1 var(--display); text-transform: uppercase; letter-spacing: .04em; text-align: center; } .apt-minden h4::before, .apt-minden h4::after { content: ""; flex: 1; height: 2px; background: linear-gradient(90deg, transparent, #c9973a); } .apt-minden h4::after { transform: scaleX(-1); }
+.apt-minden ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr) minmax(0, .92fr) minmax(0, .74fr) minmax(0, 1.08fr) minmax(0, 1.32fr); gap: 12px; } .apt-minden li { display: flex; align-items: center; gap: 11px; min-width: 0; font: 800 16px/1.2 var(--body); } .apt-minden img { flex: none; width: 66px; height: 66px; filter: drop-shadow(0 4px 5px rgba(20,32,42,.32)); } .apt-minden span { display: block; min-width: 0; hyphens: auto; } .apt-minden span::first-letter { text-transform: uppercase; }
+@media (max-width: 1180px) { .apt-minden ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } .apt-minden li { font-size: 17px; } }
+@media (max-width: 700px) { .apt-minden { padding: 18px 16px 20px; } .apt-minden h4 { font-size: 23px; gap: 12px; } .apt-minden ul { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 13px 6px; } .apt-minden li { gap: 7px; font-size: 15px; } .apt-minden img { width: 46px; height: 46px; } }
+@media (max-width: 374px) { .apt-minden li { font-size: 14px; gap: 5px; } .apt-minden img { width: 40px; height: 40px; } }
 /* élő 360°-os sáv: a lakás saját gömbfotója lassan körbefordul */
 .apt-kor { grid-column: 1 / -1; position: relative; display: grid; align-content: center; justify-items: start; gap: 9px; height: 168px; margin-bottom: 6px; padding: 0 130px 0 34px; overflow: hidden; color: #fff; text-decoration: none; background: var(--sea); }
 .apt-kor i { position: absolute; top: 0; left: 0; height: 100%; aspect-ratio: 13.890 / 1; background-size: 50% 100%; background-repeat: repeat-x; animation: aptKor 70s linear infinite; } @keyframes aptKor { to { transform: translateX(-50%); } } .apt-kor:hover i { animation-duration: 70s; filter: brightness(1.08); }
@@ -2839,10 +2827,6 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
     </div>
     <div class="apts" id="apts"></div>
     <p class="apts-ado" id="aptsAdo" hidden>Az árhoz 18 év felett 600 Ft/fő/éj idegenforgalmi adó jön.</p>
-    <div class="amen" aria-label="Minden apartmanban">
-      <b>Minden apartmanban</b>
-      <span><svg class="am am-pot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><g class="stm" stroke-width="1.4" opacity=".7"><path d="M9 6q-1.5-1.5 0-3"/><path d="M13 6q1.5-1.5 0-3"/></g><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="currentColor" fill-opacity=".18"/><path d="M2 10h20M10 8h4"/></svg>felszerelt konyha</span><span><svg class="am am-mw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><rect x="5" y="8" width="10" height="8" rx="1" fill="currentColor" fill-opacity=".15"/><circle class="led" cx="18.5" cy="9" r="1.1" fill="#e5262f" stroke="none"/><path d="M17.5 13h2M17.5 15.5h2" stroke-width="1.4"/></svg>mikró, kávéfőző, vízforraló</span><span><svg class="am am-tv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="13" rx="2"/><rect class="scr" x="4.5" y="7.5" width="15" height="8" rx="1" fill="currentColor" stroke="none"/><path d="M8 21h8M9 2l3 3l3-3"/></svg>TV, 102 csatorna</span><span><svg class="am am-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path class="a3" d="M2 9a15 15 0 0 1 20 0"/><path class="a2" d="M5.5 12.5a10 10 0 0 1 13 0"/><path class="a1" d="M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1.4" fill="currentColor" stroke="none"/></svg>Wi-Fi</span><span><svg class="am am-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1c3-2 7-2 10-1V5c-3-1-7-1-10 1z"/><path d="M12 6v14"/><path class="pg" d="M12 6c2-1.6 5-2 8-1.4v12.8c-3-.6-6-.2-8 1.4z" fill="currentColor" fill-opacity=".2"/></svg>tájékoztató füzet</span><span><svg class="am am-baby" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g class="rk"><path d="M3 10h14a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z" fill="currentColor" fill-opacity=".18"/><path d="M17 10V5a5 5 0 0 0-5-3v8M17 6l3-3"/></g><g class="whl2"><circle cx="7" cy="20" r="2"/></g><g class="whl2"><circle cx="15" cy="20" r="2"/></g></svg>babafelszerelés kérésre</span>
-    </div>
   </div>
 </section>
 
@@ -3643,6 +3627,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   const APT_ORB = { korvett: "korvett-nappali", dingi: "dingi-ulosarok", fregatt: "fregatt-nappali", kaloz: "kaloz-szoba", schooner: "schooner-nappali" };
   /* 2026-12-23 (Balázs): nagy, széles apartmankártyák – érmés felszereltség, magától váltó képek, ár */
   const EREMK = { agy: "img/kartya/erem-agy.webp", kanape: "img/kartya/erem-kanape.webp", terasz: "img/kartya/erem-terasz.webp", klima: "img/kartya/erem-klima.webp", parkolo: "img/kartya/erem-parkolo.webp" };
+  const MINDEN = [["img/kartya/erem-konyha.webp", "felszerelt konyha"], ["img/kartya/erem-kave.webp", "mikró, kávéfőző, vízforraló"], ["img/kartya/erem-tv.webp", "TV, 102 csatorna"], ["img/kartya/erem-wifi.webp", "Wi-Fi"], ["img/kartya/erem-fuzet.webp", "tájékoztató füzet"], ["img/kartya/erem-baba.webp", "babafelszerelés kérésre"]].map(([k, t]) => `<li><img src="${k}" alt="" width="132" height="132" loading="lazy"><span>${t}</span></li>`).join("");
   const HAJOK = { korvett: "img/kartya/hajo-korvett.webp", dingi: "img/kartya/hajo-dingi.webp", fregatt: "img/kartya/hajo-fregatt.webp", kaloz: "img/kartya/hajo-kaloz.webp", schooner: "img/kartya/hajo-schooner.webp", kadett: "img/kartya/hajo-kadett.webp" };
   const KORK = { korvett: "img/korkep/korvett.webp", dingi: "img/korkep/dingi.webp", fregatt: "img/korkep/fregatt.webp", kaloz: "img/korkep/kaloz.webp", schooner: "img/korkep/schooner.webp" };
   const EREM = (k, t) => `<li><img src="${EREMK[k]}" alt="" width="120" height="120" loading="lazy"><span>${t}</span></li>`;
@@ -3675,6 +3660,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
           <button type="button" class="apt-g g-kepek" data-gal="${a.id}"><span>Képek</span></button>
           <a class="apt-g g-jegyzek" href="${leltar(a.id)}"><span>Felszerelési jegyzék</span></a></div>
       </div>
+      <div class="apt-minden"><h4>Minden apartmanban</h4><ul>${MINDEN}</ul></div>
       ${!a.off && APT_ORB[a.id] ? `<a class="apt-kor" href="${tourUrl(APT_ORB[a.id])}" aria-label="${esc(a.name)} – körülnézek 360°-ban"><i style="background-image:url('${KORK[a.id]}')"></i><b>Virtuális séta</b><span>Megnézem 360°-ban</span><em><svg><use href="#i-360"/></svg></em></a>` : ""}
     </article>`).join("");
   /* az alsó képsor egyenletesen, megállás nélkül csúszik; a nagy kép mindig az, ami a sor közepén jár (képenként 5 mp) */
