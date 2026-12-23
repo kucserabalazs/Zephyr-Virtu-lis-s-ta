@@ -338,6 +338,7 @@
   function paint(html, sav) {
     const nt = el.querySelector(".zfb-ntak"), S = el.querySelector(".zfb-selbar");
     el.dataset.step = st ? st.step : 0; el.dataset.scr = st && st.step < 3 ? st.scr : 0; el.dataset.dated = st && hasDates() ? 1 : 0;
+    el.querySelector(".zfb-body").classList.remove("zfd-lep");
     el.querySelector(".zfb-body").innerHTML = html + (nt && nt.innerHTML ? `<div class="zfb-ntak-in">${nt.innerHTML}</div>` : "") + (sav ? `<div class="zfd-wave" aria-hidden="true"></div>` : "");
     S.innerHTML = sav || ""; S.hidden = !sav; S.classList.toggle("on", !!sav);
   }
@@ -575,7 +576,7 @@
 .zfd[data-step="1"] .zfb-body,.zfd[data-step="2"] .zfb-body{display:flex;flex-direction:column;padding:0 14px;overflow-x:hidden}
 .zfd[data-step="1"] .zfb-body>*,.zfd[data-step="2"] .zfb-body>*{flex:none}
 .zfd[data-step="1"] .zfb-cal-wrap,.zfd[data-step="2"] .zfb-cal-wrap{display:block}
-.zfd[data-scr="1"] .zfb-side,.zfd[data-scr="1"] .zfo,.zfd[data-scr="1"][data-dated="1"] .zbl,.zfd[data-scr="2"] .zfb-cal,.zfd[data-scr="2"] .zfo,.zfd[data-scr="2"] .zbl,.zfd[data-scr="3"] .zfb-cal-wrap{display:none}
+.zfd[data-scr="1"] .zfb-side,.zfd[data-scr="1"] .zfo,.zfd[data-scr="1"][data-dated="1"] .zbl,.zfd[data-scr="2"] .zfb-cal,.zfd[data-scr="2"] .zfo,.zfd[data-scr="2"] .zbl,.zfd[data-scr="3"] .zfb-cal-wrap{display:none!important}
 .zfd .zfb-body.zfd-lep>*{animation:zfdLep .24s ease-out}
 @keyframes zfdLep{from{opacity:0;transform:translateX(16px)}}
 /* tihanyi képsáv */
@@ -589,21 +590,21 @@
 .zfd .zfb-cal{display:flex;flex-direction:column}
 .zfd .zfb-cal>*{order:9}.zfd .zfb-cal>.zfa-ban{order:0;margin:2px -4px 4px;padding:9px 14px 13px}.zfd .zfa-boat{width:84px;height:54px}.zfd .zfb-cal>.zfa-inv{order:7;margin:18px 0 0}.zfd .zfb-cal>.zfa-sw{order:8;margin:14px 0 0;gap:9px}.zfd .zfa-sw>span{font-size:17px}.zfd .zfa-sw button{padding:10px 15px 10px 9px;font-size:18px}.zfd .zfa-sw button i{width:27px;height:27px;font-size:15px}.zfd .zfb-cal>.zfa-back{align-self:stretch;justify-content:center;margin:20px 0 0;font-size:18px}
 .zfd[data-step="2"]{--cs:27px}.zfd[data-step="2"] .zfd-taj{background:#0A2A55}
-.zfd .zfb-cal>.zfd-h{order:1;flex-wrap:wrap;margin-bottom:2px}.zfd .zfb-cal>.zfd-h .zfd-w{flex:1 0 100%;margin:2px 6px 4px}
+.zfd .zfb-cal>.zfd-h{order:1;flex-wrap:wrap;margin-bottom:2px}.zfd .zfb-cal>.zfd-h .zfd-w{flex:1 0 calc(100% - 12px);margin:2px 6px 4px}
 .zfd .zfd-tip{display:contents}.zfd .zfd-tip p,.zfd .zfb-common{order:2;margin:0 2px 9px;font-size:17px;line-height:1.4}
-.zfd .zfb-months{order:3}
+.zfd .zfb-months{order:3;margin:0 -5px}
 .zfd .zfb-cal>.zfd-torl{order:4;margin:13px 0 2px;padding:7px 12px;font-size:18px;align-self:center}
 .zfd .zfd-tip .zfb-open{order:5;margin:14px 2px 0;font-size:18px}.zfd .zfd-tip .zfb-open svg{width:25px;height:25px}
 .zfd .zfb-cal>.zfb-legend{order:6;gap:10px 20px!important;margin:14px 2px 0!important;font-size:17px!important}.zfd .zfb-legend i{width:25px!important;height:25px!important}
 .zfd .zfb-cal>.zfd-info{order:7}.zfd .zfb-cal>.zfd-note{order:8;margin:14px 2px 0;font-size:17px}
 .zfd .zfd-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:16px 0 0}
-.zfd .zfd-info li{gap:9px;min-width:0;padding:10px 9px;border:1px solid #EDD9A6;border-radius:13px;background:linear-gradient(180deg,#FFFAEE,#FDF2DB);font:650 16.5px/1.2 Inter,sans-serif;color:#14284A}
+.zfd .zfd-info li{gap:8px;min-width:0;padding:10px 7px 10px 8px;border:1px solid #EDD9A6;border-radius:13px;background:linear-gradient(180deg,#FFFAEE,#FDF2DB);font:650 16px/1.2 Inter,sans-serif;color:#14284A}.zfd .zfd-info li span{min-width:0;overflow-wrap:anywhere}
 .zfd .zfd-info .zfi{width:26px;height:26px;stroke:#B07F17;stroke-width:1.9}
-.zfd .zfb-month{--hz:4px;margin:0 -5px;padding:5px 8px 11px;border-radius:21px}
+.zfd .zfb-month{--hz:4px;padding:5px 8px 11px;border-radius:21px}
 .zfd .zfb-mnav{grid-template-columns:52px minmax(0,1fr) 52px}.zfd .zfb-mnav button{width:52px;height:50px}.zfd .zfb-mnav svg{width:32px;height:32px}
 .zfd .zfb-month h4{font-size:27px!important;line-height:1.15!important}
 .zfd .zfb-wd,.zfd .zfb-days{gap:4px var(--hz)!important}
-.zfd .zfb-wd span{font-size:16px!important;letter-spacing:0;padding:1px 0 7px!important}
+.zfd .zfb-wd span{font-size:16px!important;letter-spacing:0;padding:1px 0 7px!important}html.zi-rtl .zfd .zfb-wd span{font-size:12.5px!important}
 .zfd .zfb-d{height:var(--ch);gap:5px}.zfd .zfb-d b{font-size:22px!important}.zfd .zfb-d small{font-size:15.5px!important}
 /* 2. képernyő: létszám */
 .zfd[data-step="1"] .zfb-side,.zfd[data-step="2"] .zfb-side{position:static;display:block;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
@@ -618,7 +619,7 @@
 .zfd .zfd-n{min-height:54px;margin-top:14px;font-size:25px}.zfd .zfd-n .zfi{width:46px;height:46px}
 .zfd .zfb-pax{gap:0}.zfd .zfb-pax>*{margin-top:0}
 .zfd .zfb-step{padding:13px 2px}.zfd .zfb-step+.zfb-step{border-top:1.5px solid #E4BC57}
-.zfd .zfb-step b{font-size:25px}.zfd .zfb-step small{font-size:18.5px}
+.zfd .zfb-step>div:first-child{min-width:0}.zfd .zfb-step b{font-size:clamp(19px,5.9vw,25px);overflow-wrap:break-word}.zfd .zfb-step small{font-size:18.5px}
 .zfd .zfb-st-c{gap:12px}.zfd .zfb-st-c button{width:56px;height:56px;font-size:35px}.zfd .zfb-st-c output{min-width:44px;font-size:37px}
 .zfd .zfb-paxok{min-height:64px;margin-top:8px!important;padding:8px 12px;font-size:22px;border-radius:17px}
 .zfd .zfb-needmsg{font-size:18px;text-align:center}.zfd .zfb-paxmax{margin:4px 0 10px!important;font-size:18px;line-height:1.4}.zfd .zfb-pax a.zfb-btn{margin-bottom:10px!important}
@@ -647,7 +648,7 @@
 .zfd .zfb-card>.zfb-selbar .zfb-btn{width:100%;box-sizing:border-box;min-height:60px;padding:8px 14px;border-radius:17px!important;font:750 24px/1.1 Inter,sans-serif!important}
 .zfd .zfd-bi.hosszu b{font-size:17.5px;font-weight:700;line-height:1.3}
 .zfd .zfd-ket{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:13px}
-.zfd .zfd-ket .zfd-bi{justify-content:flex-start;gap:10px}.zfd .zfd-ket:has(.halk){grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.zfd .zfd-ket:has(.halk) .zfd-bi b{font-size:20px}.zfd .zfd-ket .zfi-coin{color:#9A6E12}.zfd .zfd-ket .zfd-bi b{font-size:23px}
+.zfd .zfd-ket .zfd-bi{justify-content:flex-start;gap:10px}.zfd .zfd-ket:has(.halk){grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.zfd .zfd-ket:has(.halk) .zfd-bi b{font-size:20px}.zfd .zfd-ket.szoveg .zfi{display:none}.zfd .zfd-ket.szoveg .zfd-bi b{font-size:18px}.zfd .zfd-ket .zfi-coin{color:#9A6E12}.zfd .zfd-ket .zfd-bi b{font-size:23px}
 .zfd .zfd-ket .zfd-bi small{max-width:132px;font-size:15.5px;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .zfd .zfb-card>.zfb-selbar .zfd-ket .zfb-btn{min-height:66px;font-size:21px!important;line-height:1.15!important}
 }
@@ -694,13 +695,14 @@
 /* ===== KÖZÖS ALAP ===== */
 .zfd{--tal:"Zephyr Talpas",Georgia,"Times New Roman",serif;--n0:#061D3A;--n1:#0A2A55;--ar:#E2B84F;--kr:#FFFDF8}
 .zfd .zfi{flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.zfd button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .zfd .zfb-hd{flex:none;color:#fff;border:0;background:var(--n1)}
 .zfd .zfb-hd::after{content:none}
 .zfd .zfb-back svg,.zfd .zfb-x svg,.zfd .zfb-mnav svg{fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 html.zi-rtl .zfd .zfb-back svg,html.zi-rtl .zfd .zfb-mnav svg{transform:scaleX(-1)}
 .zfd .zfb-back:focus-visible,.zfd .zfb-x:focus-visible,.zfd .zfb-mnav button:focus-visible,.zfd .zfb-d:focus-visible,.zfd .zfb-btn:focus-visible,.zfd .zfb-paxok:focus-visible,.zfd .zfb-st-c button:focus-visible{outline:3px solid #2A86D0;outline-offset:2px}
 .zfd .zfb-logo b{font-family:var(--tal)!important;font-weight:700!important;background:linear-gradient(180deg,#FFF0BC 0,#EBC25A 48%,#C9922A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;animation:none;white-space:nowrap}
-.zfd .zfb-body{flex:1 1 auto;min-height:0;font-size:17px;background:linear-gradient(180deg,#FFFEFB 0,#FEFCF8 45%,#F3F9FD 100%)!important}
+.zfd .zfb-body{flex:1 1 auto;min-height:0;font-size:17px;overscroll-behavior:contain;background:linear-gradient(180deg,#FFFEFB 0,#FEFCF8 45%,#F3F9FD 100%)!important}
 .zfd .zfb-h{font-family:var(--tal);font-weight:700;letter-spacing:-.005em;color:var(--n1)}
 .zfd .zfb-sec{font-family:var(--tal);font-weight:700;font-size:21px}.zfd .zfb-sec small{font-family:Inter,Manrope,sans-serif}
 .zfd .zfd-h{display:flex;align-items:center;margin:0}
@@ -779,6 +781,7 @@ html.zi-rtl .zfd .zfd-w b{transform:scaleX(-1)}
 .zfd .zfb-paxmax{margin:0;font-family:Inter,Manrope,sans-serif;font-weight:700;color:var(--n1)}
 /* ajánlatok */
 .zfd .zfo{scroll-margin-top:0}
+.zfd .zfo>.zfb-err{margin:12px 0 10px;font-family:Inter,Manrope,sans-serif;font-size:16px}
 .zfd .zfo-s{margin:0;font-family:Inter,Manrope,sans-serif;font-weight:550;line-height:1.4;color:#3A4A5E}.zfd .zfo-s b{font-weight:750;color:#0A2140}.zfd .zfo-s b::after{content:" · ";font-weight:500}
 .zfd .zfo-h2{font-family:var(--tal);font-weight:700;color:var(--n1)}
 .zfd .zfo-g{display:grid}
@@ -802,6 +805,7 @@ html.zi-rtl .zfd .zfd-w b{transform:scaleX(-1)}
 .zfd .zfo-c.sel .zfo-go{color:#1D1503;background:linear-gradient(180deg,#F8D364,#E5AF27)}
 .zfd .zfo-b{display:flex;flex-wrap:wrap;gap:12px}
 html.zi-rtl .zfd .zfo-pr b,html.zi-rtl .zbl-pr b,html.zi-rtl .zfb-selpr{direction:ltr;unicode-bidi:isolate}
+html.zi-rtl .zfd .zfd-bi span{unicode-bidi:isolate}
 .zfd .zfb-d.busy.ask{cursor:pointer}
 /* apartmanlista: a kártyák változatlanok, csak a cím igazodik */
 .zfd .zfd-lh .zbl-tip{max-width:none}
@@ -854,7 +858,7 @@ html.zi-rtl .zfd .zfb-logo{justify-self:end}
 .zfd .zfb-month{--hz:4px;padding:8px 9px 13px;border-radius:20px}
 .zfd .zfb-month h4{font-size:24px!important;line-height:1.2!important}
 .zfd .zfb-wd,.zfd .zfb-days{gap:5px var(--hz)!important}
-.zfd .zfb-wd span{font-size:14px!important;padding:3px 0 9px!important}
+.zfd .zfb-wd span{font-size:14px!important;padding:3px 0 9px!important}html.zi-rtl .zfd .zfb-wd span{font-size:12.5px!important}
 .zfd .zfb-d{height:50px;gap:4px}.zfd .zfb-d b{font-size:19px!important}.zfd .zfb-d small{font-size:13.5px!important}
 .zfd .zfb-legend{gap:7px 20px!important;margin:13px 4px 0!important;font-size:14.5px!important}
 .zfd .zfd-note{margin:9px 4px 0;font-size:15px}
@@ -867,9 +871,9 @@ html.zi-rtl .zfd .zfb-logo{justify-self:end}
 .zfd .zfb-dwrap .zfb-dates b{font-size:19px}.zfd .zfb-dwrap .zfb-dates em{display:none}.zfd .zfd-dl{font-weight:500}
 .zfd .zfd-n{height:50px;font-size:21px}.zfd .zfd-n .zfi{width:37px;height:37px}
 .zfd .zfb-pax{gap:14px;padding-top:14px;border-top:1.5px solid #E4BC57;border-radius:0}
-.zfd .zfb-pax.zfb-need{border-top:0;border-radius:16px;padding:12px}.zfd .zfb-needmsg{font-size:15.5px}
+.zfd .zfb-pax.zfb-need{border-top:0;border-radius:16px;margin:0 -9px;padding:12px 10px}.zfd .zfb-needmsg{font-size:15.5px}
 .zfd .zfb-step b{font-size:20px}.zfd .zfb-step small{font-size:15px}
-.zfd .zfb-st-c{gap:11px}.zfd .zfb-st-c button{width:50px;height:50px;font-size:31px}.zfd .zfb-st-c output{min-width:36px;font-size:30px}
+.zfd .zfb-st-c{gap:8px}.zfd .zfb-st-c button{width:49px;height:49px;font-size:31px}.zfd .zfb-st-c output{min-width:36px;font-size:30px}
 .zfd .zfb-paxok{min-height:56px;padding:8px 12px;font-size:19px}
 .zfd .zfb-ok{font-size:15.5px}.zfd .zfd-torl{font-size:15px}.zfd .zfb-paxmax{font-size:15.5px;line-height:1.4}
 .zfd .zfo{margin:18px -24px 0;padding:6px 24px 8px;border:0;border-radius:0;box-shadow:none;background:linear-gradient(180deg,rgba(214,234,248,0),rgba(214,234,248,.55) 40%,rgba(214,234,248,0))}
@@ -904,6 +908,9 @@ html.zi-rtl .zfd .zfb-logo{justify-self:end}
 .zfd .zfb-card>.zfb-selbar{padding:10px 24px}.zfd .zfb-selbar .zfb-btn{min-height:56px;font-size:20px!important}.zfd .zfd-bi b{font-size:22px}.zfd .zfd-bi small{font-size:15.5px}.zfd .zfd-bi>.zfi{width:42px;height:42px}
 .zfd .zfb-card>.zfb-ntak{padding:7px 24px;font-size:13px}
 }
+/* laptop böngészőablaka: sűrűbb naptár, hogy egyben látszódjon */
+@media (min-width:701px) and (max-height:880px){.zfd .zfb-d{height:44px;gap:3px}.zfd .zfb-month{padding:5px 9px 9px}.zfd .zfd-tip{margin:0 2px 8px}.zfd .zfb-wd span{padding:1px 0 6px!important}.zfd .zfb-mnav button{height:42px}
+.zfd[data-step="1"] .zfb-side,.zfd[data-step="2"] .zfb-side{padding:4px 18px 14px}.zfd .zfd-lap{gap:10px}.zfd .zfd-n{height:44px;margin-top:9px}.zfd .zfb-pax{gap:10px;padding-top:11px}.zfd .zfb-paxok{min-height:52px}}
 /* gép, alacsony ablak: egysoros fejléc, kép nélkül */
 @media (min-width:701px) and (max-height:740px){
 .zfd .zfb-hd{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-rows:60px;grid-template-areas:"b l s x";gap:0 18px;background:linear-gradient(90deg,var(--n0),#0B2F5E)}
@@ -912,6 +919,17 @@ html.zi-rtl .zfd .zfb-logo{justify-self:end}
 .zfd .zfb-steps{justify-self:end}.zfd .zfb-steps li{font-size:15px;gap:7px}.zfd .zfb-steps li i{width:30px;height:30px;font-size:15px}.zfd .zfb-steps li+li::before{width:10px;margin:0 7px}.zfd .zfb-steps li.on::after{top:-14px;inset-inline-start:4px}.zfd .zfb-steps li+li.on::after{inset-inline-start:28px}
 .zfd .zfb-back{height:38px;font-size:15px;padding:0 15px 0 10px}
 .zfd .zfb-card>.zfb-selbar{padding:8px 24px}.zfd .zfb-selbar .zfb-btn{min-height:50px}
+.zfd .zfd-info{min-height:38px}.zfd .zfd-h{--ir:42px;font-size:27px;min-height:42px}.zfd[data-step="1"] .zfb-cal-wrap,.zfd[data-step="2"] .zfb-cal-wrap{padding-top:8px}.zfd .zfb-d{height:42px}
+.zfd .zfb-card>.zfb-ntak{display:none}.zfd .zfb-ntak-in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 18px;padding:14px 0 0;font-size:13px;color:#4F5F73}
+}
+@media (min-width:701px) and (max-width:1120px){.zfd .zfb-wd span{font-size:12.5px!important;letter-spacing:0}}
+@media (min-width:701px) and (max-width:1120px) and (max-height:740px){.zfd .zfb-steps li:not(.on) span{display:none}.zfd .zfb-steps li+li::before{width:12px;margin:0 7px}}
+/* elfordított telefon: teljes képernyő, vékony fejléc és sáv, hogy a tartalomnak is jusson hely */
+@media (min-width:701px) and (max-height:520px){
+.zfd .zfb-card{width:100vw;max-height:100vh;max-height:100dvh;height:100dvh;border-radius:0;border:0}
+.zfd .zfb-hd{grid-template-rows:46px;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}.zfd .zfb-logo::before{width:36px;height:30px}.zfd .zfb-logo b{font-size:21px!important}.zfd .zfb-back{height:34px}.zfd .zfb-x{width:36px!important;height:36px!important}.zfd .zfb-steps li i{width:26px;height:26px;font-size:14px}.zfd .zfb-steps li.on::after{content:none}
+.zfd .zfd-info{min-height:36px}
+.zfd .zfb-card>.zfb-selbar{padding:5px 18px}.zfd .zfd-bi>.zfi{width:30px;height:30px}.zfd .zfd-bi b{font-size:18px}.zfd .zfd-bi small{font-size:14px;line-height:1.2}.zfd .zfb-selbar .zfb-btn{min-height:44px;padding:4px 24px;font-size:18px!important}
 }
 /* keskenyebb gép / tábla: a létszám a naptár alá kerül */
 @media (min-width:701px) and (max-width:940px){
@@ -920,8 +938,11 @@ html.zi-rtl .zfd .zfb-logo{justify-self:end}
 .zfd .zfo-g,.zfd .zfo-g[data-n],.zfd .zbl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .zfd .zfb-steps li:not(.on) span{display:none}.zfd .zfb-steps li+li::before{width:12px;margin:0 7px}
 .zfd .zfd-info li{padding-inline:14px;font-size:15.5px}
+.zfd .zfd-bi b{font-size:21px}.zfd .zfb-selbar .zfb-btn{padding-inline:26px;font-size:20px!important}
+.zfd .zfb-hd{background:linear-gradient(90deg,var(--n0) 0,var(--n0) 40%,rgba(6,29,58,.6) 50%,rgba(6,29,58,0) 68%) 100% 0/var(--kw) var(--kh) no-repeat,${kep("fejlec-gep")} 100% 0/var(--kw) var(--kh) no-repeat,var(--n0)}
 }
-@media (prefers-reduced-motion:reduce){.zfd .zfd-int,.zfd .zfd-lep{animation:none!important}.zfd .zfo-c,.zfd .zfb-d{transition:none}}
+@media (hover:none){.zfd .zfb-st-c button:hover:not(:disabled){background:#fff;color:var(--n1);transform:none}.zfd .zfb-st-c button:active:not(:disabled){background:#E6EEF8}.zfd .zfo-c:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){.zfd .zfd-int,.zfd .zfb-body.zfd-lep>*{animation:none!important}.zfd .zfo-c,.zfd .zfb-d{transition:none}}
 /* ===== TELEFON (≤700 képpont) – KÜLÖN SZABÁLYCSOPORT ===== */
 ${zfdTel(kep)}`;
     document.head.appendChild(s);
@@ -1058,7 +1079,7 @@ ${zfdTel(kep)}`;
   }
   function datesBox() {
     const need = st.paxOk && !(st.ci && st.co), sor = (l, d, t) => `<div>${ik("cal")}<span class="zfd-dl">${l}</span><b data-noi18n>${d ? esc(zxDay(d)) : "–"}</b><em>${t}</em></div>`;
-    return `<div class="zfb-dwrap${need ? " zfb-need" : ""}">${need ? `<p class="zfb-needmsg" role="alert">${st.ci ? "Válassza ki a távozás napját a naptárban!" : "Válassza ki az érkezés és a távozás napját a naptárban!"}</p>` : ""}<div class="zfb-dates${[st.ci, st.co].some((d) => d && zxDay(d).length > 11) ? " hosszu" : ""}">${sor("Érkezés", st.ci, esc(cfg.checkin) + "-tól")}${sor("Távozás", st.co, esc(cfg.checkout) + "-ig")}</div>${hasDates() ? `<p class="zfd-n">${ik("bed")}<b>${diff(st.ci, st.co)} éjszaka</b></p>` : ""}</div>`;
+    return `<div class="zfb-dwrap${need ? " zfb-need" : ""}">${need ? `<p class="zfb-needmsg" role="alert">${st.ci ? "Válassza ki a távozás napját a naptárban!" : "Válassza ki az érkezés és a távozás napját a naptárban!"}</p>` : ""}<div class="zfb-dates${[st.ci, st.co].some((d) => d && zxDay(d).length > 11) || [zxT("Érkezés"), zxT("Távozás")].some((x) => x.length > 9) ? " hosszu" : ""}">${sor("Érkezés", st.ci, esc(cfg.checkin) + "-tól")}${sor("Távozás", st.co, esc(cfg.checkout) + "-ig")}</div>${hasDates() ? `<p class="zfd-n">${ik("bed")}<b>${diff(st.ci, st.co)} éjszaka</b></p>` : ""}</div>`;
   }
   /* foglalt napot választott érkezésnek: mondjuk meg előre, mi következik */
   const askTip = () => st.ci && !st.co && st.map[st.ci] && !st.map[st.ci].free ? "Ez a nap foglalt. Válassza ki a távozás napját is, és megmutatjuk a legközelebbi szabad időpontokat." : "";
@@ -1108,7 +1129,7 @@ ${zfdTel(kep)}`;
   /* ---- telefon: a három képernyő közti váltás; a fejléc ‹ gombja és a készülék vissza-mozdulata egy képernyővel lép vissza ---- */
   function goScr(n) {
     st.scr = n; render(); const B = el.querySelector(".zfb-body"); B.scrollTop = 0;
-    if (PH()) { B.classList.remove("zfd-lep"); void B.offsetWidth; B.classList.add("zfd-lep"); }
+    if (PH()) B.classList.add("zfd-lep");
   }
   function vissza() {
     if (!PH() || !st || !cfg || !st.days || st.step > 3) return false;
@@ -1128,7 +1149,7 @@ ${zfdTel(kep)}`;
     if (!PH()) return (q ? sor("bed", `<span>${sel.length} apartman</span> · <span>${need()} fő</span> · ${ar}`, `${nevek} · ${nap}`) : nap ? sor("cal", nap + (st.paxOk ? ` · <span>${need()} fő</span>` : ""), esc(ajanl || err), err !== PAX_KER && !ajanl) : sor("cal", esc(askTip() || err))) + nextBtn(err);
     if (st.scr === 1) return !hasDates() ? sor("cal", esc(askTip() || selError())) + `<button type="button" class="zfb-btn halk" data-jump="cal">Tovább ›</button>` : rossz ? sor("cal", nap, esc(selError()), 1) + (longTel() || go(1, "Időpont választása ›", " ghost")) : sor("cal", nap) + go(2, "Tovább ›");
     if (st.scr === 2) return !hasDates() || rossz ? go(1, "Időpont választása ›") : !st.paxOk ? `<button type="button" class="zfb-btn halk" data-jump="pax">Ajánlatok megnézése ›</button>` : st.step === 2 && q ? `<div class="zfd-ket">${sor("coin", ar)}${nextBtn("")}</div>` : go(3, offers(st.ci, st.co).length || !roomFor(cfg.apartments) ? "Ajánlatok megnézése ›" : "Szabad időpontok ›");
-    return q ? `<div class="zfd-ket">${sor("coin", ar, nevek)}${nextBtn("")}</div>` : ajanl ? `<div class="zfd-ket">${sor("bed", ajanl)}<button type="button" class="zfb-btn halk" data-jump="ofr">Tovább az adatokhoz ›</button></div>` : sor("bed", esc(err)) + nextBtn(err);
+    return q ? `<div class="zfd-ket">${sor("coin", ar, nevek)}${nextBtn("")}</div>` : ajanl ? `<div class="zfd-ket${zxT(ajanl).split(/\s+/).some((x) => x.length > 10) ? " szoveg" : ""}">${sor("bed", ajanl)}<button type="button" class="zfb-btn halk" data-jump="ofr">Tovább az adatokhoz ›</button></div>` : sor("bed", esc(err)) + nextBtn(err);
   }
   /* ---------- megjelenítés ---------- */
   const DRAFT = "zephyr-bk-draft";
@@ -1814,7 +1835,7 @@ ${zfdTel(kep)}`;
     st.loading = false;
     if (elkelt) {   /* 2026-12-23: közben lefoglalták – friss naptár, és rögtön a most szabad lehetőségek (a beírt adatok megmaradnak) */
       st.memo = {}; await loadAll(); if (st.err) return;
-      st.step = 1; st.auto = true; st.elkelt = true; st.addOpen = false; fixSel(); st.scr = 3; render(); jump("ofr", 120); return;
+      st.step = 1; st.auto = true; st.elkelt = true; st.addOpen = false; fixSel(); goScr(3); if (!PH()) jump("ofr", 120); return;
     }
     render();
     if (st.err && st.errField) { const i = el.querySelector(`[name="${st.errField}"]`); if (i) { i.focus({ preventScroll: true }); (i.closest("label") || i).scrollIntoView({ block: "center", behavior: "smooth" }); } }
