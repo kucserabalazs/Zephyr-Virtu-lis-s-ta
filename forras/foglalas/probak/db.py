@@ -1,6 +1,6 @@
 """Próba-adatbázis: db.py <eset>  – a helyi kiszolgáló foglalásai (valódi vendégadat nélkül, naptárszinkron nélkül)."""
-import json, sys, time, datetime as D
-P='/home/claude/kiszolgalo/virtualis-seta/api/data/db.php'
+import json, os, sys, time, datetime as D
+P='/home/claude/kiszolgalo'+os.environ.get('KISZ','')+'/virtualis-seta/api/data/db.php'
 APT=['korvett','dingi','fregatt','kaloz','schooner']
 def b(i,apt,ci,co): return dict(id='p%03d'%i,ref='PROBA-%03d'%i,apt=apt,checkin=ci,checkout=co,adults=2,children=0,name='Próba Foglalt',phone='',email='',note='',special='',total=0,tax=0,deposit=0,group='',group_size=1,created=int(time.time()),source='kezi',lang='hu',label='',admin_note='',status='block',log=[],ip='')
 def ir(foglalasok, **beall):

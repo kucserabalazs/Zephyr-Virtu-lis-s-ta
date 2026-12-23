@@ -13,7 +13,7 @@ def adatok(g):
 def egy(b,mob,pre,f,gy,melyik=0,foglalt=(),ci='2027-06-10',co='2027-06-14',alt=None):
     db.ir(list(foglalt)); g=lap(b,mob,url=T); nyit(g,pre); nap(g,ci); nap(g,co); l=letszam(g,f,gy); assert l==(f,gy),('létszám',l); jovahagy(g); g.wait_for_timeout(200)
     k=g.locator('.zfo [data-alt]' if alt is not None else '.zfo [data-ofr]').nth(alt if alt is not None else melyik); p=ar(k.locator('.zfo-pr b').inner_text()); kulcs=k.get_attribute('data-alt') or k.get_attribute('data-ofr'); k.click(); g.wait_for_timeout(300)
-    sav=g.locator('.zfb-selbar').inner_text(); assert ar(sav.split('·')[-1].split('Ft')[0])==p,('sáv ára',sav,p)
+    sav=g.locator('.zfb-selbar .zfb-selpr').inner_text(); assert ar(sav)==p,('sáv ára',sav,p)
     g.locator('.zfb-selbar [data-next]').click(); g.wait_for_timeout(250); veg=ar(g.locator('.zfb.on .zfb-row.total b').inner_text()); assert veg==p,('végösszeg',veg,p); elo=ar(g.locator('.zfb.on .zfb-row.dep b').inner_text())
     adatok(g); g.locator('.zfb.on button[type=submit]').click(); g.wait_for_selector('.zfb.on .zfb-done, .zfb.on .dn-h, .zfb.on .zfb-err',timeout=20000); g.wait_for_timeout(200); t=szoveg(g)
     B_=[x for x in dbol()['bookings'] if x.get('test')]; ids=kulcs.split('|')[-1].split('+')

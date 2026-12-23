@@ -20,7 +20,7 @@ def ossz(M,ci,co,f,gy,must=None):
     return ki
 def ar(t): return int(re.sub(r'[^\d]','',t))
 JSK="(k,v)=>{const b=document.querySelector(`.zfb.on [data-st=\"${k}\"][data-v=\"${v}\"]`); if(b&&!b.disabled) b.click();}"
-KI="""()=>{const z=document.querySelector('.zfb.on .zfo'); if(!z) return null; const k=(s)=>[...z.querySelectorAll(s)].map(e=>({id:e.dataset.ofr||e.dataset.alt,p:e.querySelector('.zfo-pr b').textContent,t:(e.querySelector('.zfo-tag')||{}).textContent||''})); return {h:z.querySelector('.zfo-h').textContent,s:z.querySelector('.zfo-s').textContent,o:k('[data-ofr]'),a:k('[data-alt]'),b:[...z.querySelectorAll('.zfo-b button,.zfo-b a')].map(e=>e.textContent)}}"""
+KI="""()=>{const z=document.querySelector('.zfb.on .zfo'); if(!z) return null; const k=(s)=>[...z.querySelectorAll(s)].map(e=>({id:e.dataset.ofr||e.dataset.alt,p:e.querySelector('.zfo-pr b').textContent,t:(e.querySelector('.zfo-tag')||{}).textContent||''})); return {h:z.querySelector('.zfd-ht').textContent,s:z.querySelector('.zfo-s').textContent,o:k('[data-ofr]'),a:k('[data-alt]'),b:[...z.querySelectorAll('.zfo-b button,.zfo-b a')].map(e=>e.textContent)}}"""
 hiba=[]; db_=0
 def nez(M,ci,co,f,gy,pre,r,hol):
     global db_; db_+=1

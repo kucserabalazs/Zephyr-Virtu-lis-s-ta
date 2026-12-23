@@ -922,7 +922,7 @@ html.zi-rtl .zfd .zfb-logo{justify-self:end}
 .zfd .zfd-info{min-height:38px}.zfd .zfd-h{--ir:42px;font-size:27px;min-height:42px}.zfd[data-step="1"] .zfb-cal-wrap,.zfd[data-step="2"] .zfb-cal-wrap{padding-top:8px}.zfd .zfb-d{height:42px}
 .zfd .zfb-card>.zfb-ntak{display:none}.zfd .zfb-ntak-in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 18px;padding:14px 0 0;font-size:13px;color:#4F5F73}
 }
-@media (min-width:701px) and (max-width:1120px){.zfd .zfb-wd span{font-size:12.5px!important;letter-spacing:0}}
+@media (min-width:701px) and (max-width:1120px){.zfd .zfb-wd span{font-size:12.5px!important;letter-spacing:0}html.zi-rtl .zfd .zfb-wd span{font-size:10.5px!important}}
 @media (min-width:701px) and (max-width:1120px) and (max-height:740px){.zfd .zfb-steps li:not(.on) span{display:none}.zfd .zfb-steps li+li::before{width:12px;margin:0 7px}}
 /* elfordított telefon: teljes képernyő, vékony fejléc és sáv, hogy a tartalomnak is jusson hely */
 @media (min-width:701px) and (max-height:520px){
@@ -1147,9 +1147,10 @@ ${zfdTel(kep)}`;
     const nap = hasDates() ? `<span data-noi18n>${esc(zxSpan(st.ci, st.co))}</span> · <span>${n} éjszaka</span>` : "", nevek = `<span data-noi18n>${esc(sel.map((a) => a.name).join(" + "))}</span>`;
     const go = (k, t, c) => `<button type="button" class="zfb-btn${c || ""}" data-scr="${k}">${t}</button>`, ar = q ? `<span class="zfb-selpr">${money(q.total)}</span>` : "";
     if (!PH()) return (q ? sor("bed", `<span>${sel.length} apartman</span> · <span>${need()} fő</span> · ${ar}`, `${nevek} · ${nap}`) : nap ? sor("cal", nap + (st.paxOk ? ` · <span>${need()} fő</span>` : ""), esc(ajanl || err), err !== PAX_KER && !ajanl) : sor("cal", esc(askTip() || err))) + nextBtn(err);
-    if (st.scr === 1) return !hasDates() ? sor("cal", esc(askTip() || selError())) + `<button type="button" class="zfb-btn halk" data-jump="cal">Tovább ›</button>` : rossz ? sor("cal", nap, esc(selError()), 1) + (longTel() || go(1, "Időpont választása ›", " ghost")) : sor("cal", nap) + go(2, "Tovább ›");
+    if (st.scr === 1) return askTip() ? sor("cal", esc(askTip())) : !hasDates() ? sor("cal", esc(selError())) + `<button type="button" class="zfb-btn halk" data-jump="cal">Tovább ›</button>` : rossz ? sor("cal", nap, esc(selError()), 1) + (longTel() || go(1, "Időpont választása ›", " ghost")) : sor("cal", nap) + go(2, "Tovább ›");
     if (st.scr === 2) return !hasDates() || rossz ? go(1, "Időpont választása ›") : !st.paxOk ? `<button type="button" class="zfb-btn halk" data-jump="pax">Ajánlatok megnézése ›</button>` : st.step === 2 && q ? `<div class="zfd-ket">${sor("coin", ar)}${nextBtn("")}</div>` : go(3, offers(st.ci, st.co).length || !roomFor(cfg.apartments) ? "Ajánlatok megnézése ›" : "Szabad időpontok ›");
-    return q ? `<div class="zfd-ket">${sor("coin", ar, nevek)}${nextBtn("")}</div>` : ajanl ? `<div class="zfd-ket${zxT(ajanl).split(/\s+/).some((x) => x.length > 10) ? " szoveg" : ""}">${sor("bed", ajanl)}<button type="button" class="zfb-btn halk" data-jump="ofr">Tovább az adatokhoz ›</button></div>` : sor("bed", esc(err)) + nextBtn(err);
+    const val = ajanl || (!q && ofrOn() && !offers(st.ci, st.co).length && altDates().length ? "Válasszon időpontot!" : "");   /* a cím már megmondta, miért; itt csak a teendő */
+    return q ? `<div class="zfd-ket">${sor("coin", ar, nevek)}${nextBtn("")}</div>` : val ? `<div class="zfd-ket${zxT(val).split(/\s+/).some((x) => x.length > 9) ? " szoveg" : ""}">${sor(ajanl ? "bed" : "cal", val)}<button type="button" class="zfb-btn halk" data-jump="ofr">Tovább az adatokhoz ›</button></div>` : sor("bed", esc(err)) + nextBtn(err);
   }
   /* ---------- megjelenítés ---------- */
   const DRAFT = "zephyr-bk-draft";

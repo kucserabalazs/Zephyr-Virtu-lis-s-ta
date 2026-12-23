@@ -3,11 +3,12 @@ import re, sys, os, contextlib
 sys.path.insert(0,'/home/claude/proba')
 from playwright.sync_api import sync_playwright
 import db
-B='http://127.0.0.1:8123/'
+PORT=8124 if os.environ.get('KISZ') else 8123   # KISZ=2: második, külön adatú kiszolgáló párhuzamos próbákhoz
+B=f'http://127.0.0.1:{PORT}/'
 JS_HIBA=[]
 def szerver():
     import socket,subprocess,time
-    k=socket.socket(); r=k.connect_ex(('127.0.0.1',8123)); k.close()
+    k=socket.socket(); r=k.connect_ex(('127.0.0.1',PORT)); k.close()
     if r: subprocess.run(["/home/claude/proba/srv.sh"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,stdin=subprocess.DEVNULL); time.sleep(.6)
 @contextlib.contextmanager
 def bongeszo():
@@ -28,7 +29,22 @@ def lap(b, mob=False, lang=None, w=None, h=None, url='uj/'):
     return g
 def nyit(g, apt=None):
     g.evaluate("(a)=>ZephyrBooking.open(a?{apt:a}:{})", apt); g.wait_for_selector('.zfb-month'); g.wait_for_timeout(250)
+def tel(g): return g.viewport_size['width']<=700
+def lepes(g): return tuple(int(x or 0) for x in g.evaluate("(()=>{const e=document.querySelector('.zfb.on').dataset; return [e.step,e.scr]})()"))
+def kepre(g, n):
+    """telefonon a kívánt képernyőre lép – úgy, ahogy a vendég: az alsó gombbal előre, a fejléc ‹ gombjával vissza"""
+    if not tel(g): return
+    for _ in range(6):
+        st,sc=lepes(g)
+        if st>2 or sc==n: return
+        if sc>n: g.locator('.zfb.on .zfb-back').click()
+        else:
+            b=g.locator(f'.zfb.on .zfb-selbar [data-scr="{sc+1}"]')
+            if not b.count(): return
+            b.first.click()
+        g.wait_for_timeout(150)
 def nap(g, d):
+    kepre(g,1)
     for _ in range(16):
         x=g.locator(f'.zfb-d[data-day="{d}"]')
         if x.count(): x.first.click(); g.wait_for_timeout(120); return
@@ -37,6 +53,7 @@ def nap(g, d):
     raise Exception('nincs ilyen nap: '+d)
 def letszam(g, felnott, gyermek=0):
     """a + / − gombokkal; visszaadja, meddig jutott"""
+    kepre(g,2)
     for k,cel in (('adults',felnott),('children',gyermek)):
         for _ in range(40):
             v=int(g.locator(f'.zfb-step:has([data-st="{k}"]) output').first.inner_text())
@@ -46,7 +63,9 @@ def letszam(g, felnott, gyermek=0):
             b.click(); g.wait_for_timeout(25)
             if int(g.locator(f'.zfb-step:has([data-st="{k}"]) output').first.inner_text())==v: break
     return tuple(int(g.locator(f'.zfb-step:has([data-st="{k}"]) output').first.inner_text()) for k in ('adults','children'))
-def jovahagy(g): g.locator('[data-paxok]').first.click(); g.wait_for_timeout(450)
+def jovahagy(g, tovabb=True):
+    kepre(g,2); g.locator('.zfb.on [data-paxok]').first.click(); g.wait_for_timeout(450)
+    if tovabb: kepre(g,3); g.wait_for_timeout(150)
 def szoveg(g): return re.sub(r'\n+',' | ', g.locator('.zfb.on .zfb-body').inner_text())
 def kep(g, n, teljes=True):
     os.makedirs('/home/claude/proba/kepek',exist_ok=True); p=f'/home/claude/proba/kepek/{n}.png'
