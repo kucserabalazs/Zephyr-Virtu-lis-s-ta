@@ -107,7 +107,11 @@ cs('''    const back = [], front = [], pcs = [];''' if '''    const back = [], f
 cs('''    pcs.forEach(([n, dx, dy, o]) => drawPiece(n, dx, dy, Object.assign({}, o, { layer: "col" })));
     front.forEach((f) => f());''', '''    pcs.forEach(([n, dx, dy, o]) => drawPiece(n, dx, dy, Object.assign({}, o, { layer: "col" })));
     if (heliArny && heliArny.a > .01) { const q = heliArny; g.save(); g.globalCompositeOperation = "source-atop"; g.translate(q.x, q.y); g.scale(1, .42); const ra = g.createRadialGradient(0, 0, 0, 0, 0, q.r), v = q.a * (.86 + .14 * Math.sin(q.t * 68)); ra.addColorStop(0, `rgba(2,10,26,${v})`); ra.addColorStop(.55, `rgba(2,10,26,${v * .7})`); ra.addColorStop(1, "rgba(2,10,26,0)"); g.fillStyle = ra; g.beginPath(); g.arc(0, 0, q.r, 0, 7); g.fill(); g.restore(); }   /* a helikopter árnyéka a betűkön */
-    utDt = dt; koronak(dt); front.forEach((f) => f()); koronak(dt, true);''')
+    koronak(dv); front.forEach((f) => f()); koronak(dv, true);''')
+cs('''    stepParts(dt);
+    back.forEach''', '''    stepParts(dv);
+    back.forEach''')
+cs('''    stepParts(dt, true);''', '''    stepParts(dv, true);''')
 # 6/b. a vitorlajel útja: a szakaszok találkozásánál az eredetiben három rándulás volt – érintőlegesen összesimítva (az út, az idő és a végső hely változatlan)
 cs('''      let hx, hy, tilt = 0, lineLen = L0, attached = true, swing = 0, extraRot = 0, wash = 0, hdir = -1;
       if (ht < P1) {''', '''      const repul = (ht) => { let hx, hy, tilt = 0, swing = 0, extraRot = 0, wash = 0;
@@ -135,6 +139,9 @@ cs('''        if (!ban.gone) front.push(() => {
           if (!flagGone) {''', '''        front.push(() => fust(px + 60 * ps, py - 2 * ps, ps, dt));
         if (!ban.gone) front.push(() => {
           if (!flagGone) {''')
+# 7/b. a felirat átadása a lapnak: a rajzolt felirat megvárja, amíg a lap felirata teljesen előjön (0,6 mp), és csak utána halványul el – nincs pislanás
+cs('''const textGone = r > 2.9, flagGone''', '''const textGone = r > 3.95, flagGone''')
+cs('''if (detached && !textGone) drawFlagText(t, r, 1);''', '''if (detached && !textGone) { const el = clamp((3.95 - r) / .55, 0, 1); drawFlagText(t, r, el < 1 ? el : 1, el < 1); }''')
 # 8. Zamárdi: korona-csobbanás, gazdagabb vízfilm, élénkebb víz alatti kép és tükörkép
 cs('''        foam(l.x + l.w / 2, z.wy, 26, l.w * 1.1, 0, -170 * z.sc, .9, 1.7 * z.sc, "240,248,255");''', '''        [[10, -62], [9, -112], [7, -165]].forEach(([n2, v2]) => foam(l.x + l.w / 2, z.wy, n2, l.w * 1.1, 0, v2 * z.sc, .9, .95 * z.sc, "240,248,255")); korona(l.x + l.w * .55, z.wy + 1.5 * z.sc, l.w * 1.7, true); for (let q = 0; q < 3; q++) para(l.x + l.w * rand(), z.wy - 3 * z.sc, (rand() - .5) * 30, -16 * z.sc, .9, (8 + rand() * 6) * z.sc, .34);''')
 cs('''          for (let q = 0; q < 3; q++) { const xx = z.pad + ((l.seed * 37 + q * 53) % 100) / 100 * l.w, y0 = z.pad + ((q * 29 + l.seed * 11) % 40) / 100 * z.asc; o.beginPath(); o.moveTo(xx, y0); o.lineTo(xx + Math.sin(t * 3 + q) * .8, y0 + z.asc * .55 * (1 - wet * .3)); o.stroke(); }''',
@@ -170,7 +177,7 @@ cs('''foam(L + w / 2, wy, 30, w * .95, 0, -175 * sc2, .9, 1.7 * sc2, "240,248,25
 cs('''foam(L + w / 2, wy, 20, w * .7, 0, -120 * sc2, .8, 1.5 * sc2, "240,248,255"); CTA_RIP.push(''', '''foam(L + w / 2, wy, 20, w * .7, 0, -120 * sc2, .8, 1.05 * sc2, "240,248,255"); koronaSor(L + w * .14, L + w * .86, wy + 1.5 * sc2, 48 * sc2, true); CTA_RIP.push(''')
 cs('''      sinkFx(now);
       stepParts(1 / 60); stepParts(1 / 60, true); if (CTA_RIP.length) drawCtaRip();''', '''      g.globalAlpha = veg; sinkFx(now);
-      utDt = Math.min(.05, Math.max(0, now - sl) / 1000); sl = now; if (CTA_RIP.length) drawCtaRip(); stepParts(utDt); stepParts(utDt, true); koronak(utDt); koronak(utDt, true); g.globalAlpha = 1;''')
+      utDt = Math.max(0, now - sl) / 1000; sl = now; if (CTA_RIP.length) drawCtaRip(); stepParts(utDt); stepParts(utDt, true); koronak(utDt); koronak(utDt, true); g.globalAlpha = 1;''')
 cs('''      parts.length = 0; ripples.length = 0; smoke.length = 0;''', '''      parts.length = 0; ripples.length = 0; smoke.length = 0; KORONA.length = 0; Object.keys(NYOM).forEach((k2) => delete NYOM[k2]);''')
 a = H.index('        const kk = clamp((k - ri * .12) / .85, 0, 1), e = kk * kk * (3 - 2 * kk);'); b = H.index('      });\n', H.index('foam(L2X(rand() * 1600), wl, 2, 6,', a))
 H = H[:a] + '''        const kk0 = (k - ri * .12) / .85, kk = clamp(kk0, 0, 1), e = kk * kk * (3 - 2 * kk), ss = box.s * 1.4;
@@ -227,10 +234,12 @@ cs('''const go = () => { if (html.classList.contains("intro-on")) return false; 
 cs('''    if (!t0) t0 = now;
     size();
     const t = (now - t0) / 1000, dt = Math.min(.05, (now - (lastT || now)) / 1000); lastT = now;''', '''    if (!t0) t0 = now;
+    /* ha a lap közben a háttérbe került, a jelenet ott folytatódik, ahol abbahagyta (nem ugrik előre) */
+    if (lastT && now - lastT > 700 && now - t0 > 4000) t0 += now - lastT - 33;
     /* ha a következő jármű képe még úton van (lassú hálózat), a jelenet órája megáll, amíg megjön; 8 mp után a kész logó jön */
     { const tt = (now - t0) / 1000; if (KELL.some(([m, ks]) => tt >= m && ks.some((k) => !KEP[k]))) { const d = now - (lastT || now); lastT = now; t0 += d; vart += d; if (vart > 8000) { finish(); return; } raf = requestAnimationFrame(frame); return; } }
     size();
-    const t = (now - t0) / 1000, dt = Math.min(.05, (now - (lastT || now)) / 1000); lastT = now;''')
+    const t = (now - t0) / 1000, dv = (now - (lastT || now)) / 1000, dt = Math.min(.05, dv); lastT = now; utDt = dv;   /* dv: a valódi eltelt idő – a cseppek, csobbanások háttérbe tett lap után sem ragadnak itt */''')
 cs('''  T.END = T.f0 + T.fDur + 2.4;''', '''  T.END = T.f0 + T.fDur + 2.4;
   /* mikortól melyik kép kell */
   const KELL = [[T.z0 + T.zArr + T.zReel - .1, ["hajo"]], [T.a0 - .1, ["kajak_s", "evezos_s", "kajak_n", "evezos_n"]], [T.h0 - .1, ["heli", "rotor"]], [T.a0 + T.aArr + T.aReel + T.aTurn + T.aOut * 1.9 * .11, ["rendor"]], [T.f0 - .1, ["gep", "prop"]]];
@@ -245,5 +254,8 @@ fej = fej[:a] + '''/* Zephyr – a fejléc nyitó jelenete (2026-11; a teljes ú
    a vízfelület, a hab, a csobbanás és a füst: img/fejlec/ (modellek, képkészítő és leírás: forras/fejlec-3d/).
    Nyugodt mozgású beállításnál (prefers-reduced-motion) azonnal a kész logót mutatja. Koppintásra a végére ugrik.
    A szabályok és a mért helyek: forras/teszt-etalonok/FEJLEC-BEALLITASOK.md */'''
+# a lap „Isten hozott!” felirata: a dőlt felkiáltójel túllógó teteje eddig fehér maradt – a színes réteg kicsit szélesebb (a hely és a méret változatlan)
+a2 = '.hero .hello::after { content: attr(data-text); position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none;'
+_f = fej + '\x00' + H + '\x00' + veg; assert _f.count(a2) == 1; _f = _f.replace(a2, a2 + ' padding-right: .32em;'); fej, H, veg = _f.split('\x00')
 KI = fej + '\n' + H + '\n' + veg; open(sys.argv[1], 'w', encoding='utf-8').write(KI)
 print('kész:', len(KI) - len('\n'.join(L)), 'karakter különbség; heroLogo:', len(H))

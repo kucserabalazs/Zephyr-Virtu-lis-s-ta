@@ -1161,7 +1161,7 @@ html.logo-anim .hero .place { animation: none; opacity: 0; transform: none; tran
 html.logo-anim .hero .hello { animation: none; opacity: 0; transform: none; transition: opacity .6s ease; } html.logo-anim.la-hello .hero .hello { opacity: 1; }
 /* „Isten hozott!” nemzeti színekben: a fehér felirat fölé balról jobbra rásimul a piros–fehér–zöld változat */
 .hero .hello { position: relative; }
-.hero .hello::after { content: attr(data-text); position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none;
+.hero .hello::after { content: attr(data-text); position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none; padding-right: .32em;
   background: linear-gradient(180deg, #ef4655 0%, #ce2939 36%, #a81d2c 49.5%, #ffffff 50%, #f3f1ea 61.5%, #5b8c66 62%, #477050 76%, #2f5236 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
   filter: drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 0 1.5px rgba(212,169,60,.95)) drop-shadow(0 4px 14px rgba(0,0,0,.55));
@@ -5264,10 +5264,10 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     g.globalAlpha = 1;
   }
   /* a zászlóról lefolyó felirat: a helyén marad, a lobogás hulláma rajta lassan lecsendesedik, cseppek peregnek le róla */
-  function drawFlagText(t, r, whiteK) {
+  function drawFlagText(t, r, whiteK, tunik) {   /* tunik: már csak elhalványul (alatta a lap saját felirata teljes) */
     const b = ban, X = Math.round(b.tx * dpr), px = Math.max(2, Math.round(b.w * dpr / 170));
     const f = (u) => Math.sin(u * 37.8 - t * 10) * 5 * (.2 + u * 1.2) * Math.exp(-r * 2.2 - u * .5) + Math.max(0, 1 - r * 3) * 2; g.save();
-    if (whiteK < 1) { g.globalAlpha = 1 - whiteK; hullamKep(b.navy, X, b.ty * dpr, px, f, 0); }
+    if (whiteK < 1 && !tunik) { g.globalAlpha = 1 - whiteK; hullamKep(b.navy, X, b.ty * dpr, px, f, 0); }
     if (whiteK > 0) { g.globalAlpha = whiteK; hullamKep(b.white, X, b.ty * dpr, px, f, 0); }
     g.restore();
   }
@@ -5380,10 +5380,12 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   const html = document.documentElement;
   function frame(now) {
     if (!t0) t0 = now;
+    /* ha a lap közben a háttérbe került, a jelenet ott folytatódik, ahol abbahagyta (nem ugrik előre) */
+    if (lastT && now - lastT > 700 && now - t0 > 4000) t0 += now - lastT - 33;
     /* ha a következő jármű képe még úton van (lassú hálózat), a jelenet órája megáll, amíg megjön; 8 mp után a kész logó jön */
     { const tt = (now - t0) / 1000; if (KELL.some(([m, ks]) => tt >= m && ks.some((k) => !KEP[k]))) { const d = now - (lastT || now); lastT = now; t0 += d; vart += d; if (vart > 8000) { finish(); return; } raf = requestAnimationFrame(frame); return; } }
     size();
-    const t = (now - t0) / 1000, dt = Math.min(.05, (now - (lastT || now)) / 1000); lastT = now;
+    const t = (now - t0) / 1000, dv = (now - (lastT || now)) / 1000, dt = Math.min(.05, dv); lastT = now; utDt = dv;   /* dv: a valódi eltelt idő – a cseppek, csobbanások háttérbe tett lap után sem ragadnak itt */
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     const bs = boatScale(), back = [], front = [], pcs = []; let heliArny = null;
     /* 1–2. a két vontatás */
@@ -5487,7 +5489,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
         if (detached && !ban.splashed) { ban.splashed = true; for (let k = 0; k < 40; k++) foam(ban.tx + Math.random() * ban.w, ban.ty + ban.h * (.3 + Math.random() * .4), 1, 4, (Math.random() - .5) * 40, 20, 1, 1.0 * ps, "255,236,180"); for (let k = 0; k < 46; k++) szikra(ban.tx + Math.random() * ban.w, ban.ty + ban.h * (.2 + Math.random() * .6), (Math.random() - .5) * 50, -10 - Math.random() * 34, .9 + Math.random() * 1.1, (2.2 + Math.random() * 3) * ps); }
         if (detached && r < 1.4 && rand() < .5) foam(ban.tx + rand() * ban.w, ban.ty + ban.h * .62, 1, 3, 0, 40, .7, 1.1 * ps, "225,240,255");
         if (r > 2.7 && !html.classList.contains("la-hello")) { const he = hero.querySelector(".hello"); if (he) he.dataset.text = he.textContent.trim(); html.classList.add("la-hello"); }
-        const textGone = r > 2.9, flagGone = bx + ban.w < -40;
+        const textGone = r > 3.95, flagGone = bx + ban.w < -40;
         if (textGone && flagGone) { ban.gone = true; if (!html.classList.contains("la-cta")) html.classList.add("la-cta"); }
         front.push(() => fust(px + 60 * ps, py - 2 * ps, ps, dt));
         if (!ban.gone) front.push(() => {
@@ -5495,7 +5497,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
             kotel(px + 57.4 * ps, py - 4.6 * ps, (px + 58 * ps + bx - 26) / 2, Math.max(py, by + ban.h / 2) + 8 * ps, bx - 28.6, by + ban.h / 2, 1.7 * ps);
             drawBanner(bx, by, wave, 1, 0, t, detached);
           }
-          if (detached && !textGone) drawFlagText(t, r, 1);   /* leváláskor már nemzeti színű */
+          if (detached && !textGone) { const el = clamp((3.95 - r) / .55, 0, 1); drawFlagText(t, r, el < 1 ? el : 1, el < 1); }   /* leváláskor már nemzeti színű */
         });
         if (px > -160 * ps) front.push(() => plane(px, py, ps, t, -1));
       }
@@ -5519,14 +5521,14 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       if (CTA_RIP.length) front.push(drawCtaRip);
     }
     /* rajzolási sorrend: víz és hajók → a logó darabjai (körvonal, majd szín) → helikopter, repülő, molinó */
-    stepParts(dt);
+    stepParts(dv);
     back.forEach((f) => f());
     g.save(); g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = 18; g.shadowOffsetY = 6;
     pcs.forEach(([n, dx, dy, o]) => drawPiece(n, dx, dy, Object.assign({}, o, { layer: "out" }))); g.restore();
     pcs.forEach(([n, dx, dy, o]) => drawPiece(n, dx, dy, Object.assign({}, o, { layer: "col" })));
     if (heliArny && heliArny.a > .01) { const q = heliArny; g.save(); g.globalCompositeOperation = "source-atop"; g.translate(q.x, q.y); g.scale(1, .42); const ra = g.createRadialGradient(0, 0, 0, 0, 0, q.r), v = q.a * (.86 + .14 * Math.sin(q.t * 68)); ra.addColorStop(0, `rgba(2,10,26,${v})`); ra.addColorStop(.55, `rgba(2,10,26,${v * .7})`); ra.addColorStop(1, "rgba(2,10,26,0)"); g.fillStyle = ra; g.beginPath(); g.arc(0, 0, q.r, 0, 7); g.fill(); g.restore(); }   /* a helikopter árnyéka a betűkön */
-    utDt = dt; koronak(dt); front.forEach((f) => f()); koronak(dt, true);
-    stepParts(dt, true);   /* a Zamárdi buborékai, csobbanásai: a vitorlajel előtt */
+    koronak(dv); front.forEach((f) => f()); koronak(dv, true);
+    stepParts(dv, true);   /* a Zamárdi buborékai, csobbanásai: a vitorlajel előtt */
     if (t > T.END - 1.1) glint(clamp((t - (T.END - 1.1)) / 1.1, 0, 1));
     if (t >= T.END + .2) { finish(); return; }
     raf = requestAnimationFrame(frame);
@@ -5680,7 +5682,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
         foamFront = false;
       });
       g.globalAlpha = veg; sinkFx(now);
-      utDt = Math.min(.05, Math.max(0, now - sl) / 1000); sl = now; if (CTA_RIP.length) drawCtaRip(); stepParts(utDt); stepParts(utDt, true); koronak(utDt); koronak(utDt, true); g.globalAlpha = 1;
+      utDt = Math.max(0, now - sl) / 1000; sl = now; if (CTA_RIP.length) drawCtaRip(); stepParts(utDt); stepParts(utDt, true); koronak(utDt); koronak(utDt, true); g.globalAlpha = 1;
       if (k < 1.25) { raf = requestAnimationFrame(step); return; }
       /* újrakezdés tiszta lappal */
       parts.length = 0; ripples.length = 0; smoke.length = 0; KORONA.length = 0; Object.keys(NYOM).forEach((k2) => delete NYOM[k2]); CTA_ST.length = 0; CTA_RIP.length = 0; Object.keys(TOWST).forEach((k2) => delete TOWST[k2]);

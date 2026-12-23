@@ -6,6 +6,11 @@ Balázs kérése: „A zephyr apartman fejlécét szeretném, ha szebben kidolgo
 **Változott:** a járművek, a víz, az effektek, a zászló rajza. A mérvadó kód a `weboldal/uj/index.html` `heroLogo()` része; a képei: `weboldal/uj/img/fejlec/`.
 Az átdolgozás előtti, érintetlen állapot: `4bff042` (a Macen: `ETALONOK/Etalon Zephyr fejlec eredeti Ver 1.0 2026-12-23 1951.zip`).
 
+## Változatok
+- **Ver 1.0 – ETALON** (`ea767c4`, ág: `etalon-fejlec-ver-1-0-2026-12-23`; Mac: `ETALONOK/Etalon Zephyr fejlec uj Ver 1.0 2026-12-23 2245.zip`). Balázs, 2026-12-23 22:45: „Jobb lett maradhat!” Ehhez hozzányúlni nem szabad.
+- **Ver 1.1 – javaslat** (`fejlec-kidolgozas-2026-12-23` ág): a Ver 1.0 másolata három apró hibajavítással (lásd lent, „Ver 1.1”). Balázs döntésére vár.
+- Az éles oldalra egyik sem került fel; ahhoz külön „mehet” kell.
+
 ## Mi hogyan készül
 
 | Kép | Mi ez | Miből készül |
@@ -43,6 +48,11 @@ python3 pakol.py 2                      # képlapok; a 2 a változat száma – 
 - A kötelek a betűk mellett a levegőben végződtek – most a betű széléhez vannak kötve; a két kajak közti kötelet behúzzák, nem eltűnik.
 - A rendőr szövegbuborékját telefonon az APARTMAN felirat eltakarta – most előtte van.
 - A víz egyes csíkjai egy kocka alatt tűntek el – most elsimulnak.
+
+**Ver 1.1 (az etalonban még nincs benne):**
+- Az „Isten hozott!” az 53. másodpercben, amikor a rajzolt felirat helyét a lap saját felirata veszi át, kb. fél másodpercre elhalványult, majd visszajött (az eredetiben is). Most folyamatos.
+- A felkiáltójel ferde, túllógó csúcsa fehér maradt a végső feliraton (az eredetiben is). Most az is nemzeti színű; a felirat helye és mérete azonos.
+- Ha a lap a jelenet közben háttérbe kerül (másik fül, másik program), a jelenet megvárja a visszatérést, és onnan folytatódik; a cseppek, csobbanások nem ragadnak a képen.
 
 ## Ellenőrzés (`teszt/`)
 `szerver.sh` két kaput indít: 8766 = eredeti, 8767 = új. `film.py` (kockák léptetett órával), `zoom.py` (nagyított kivágások), `meres.py` (a kész állapot helyei 13 képernyőméreten, régi és új összevetve), `ugras.py` + `ugras_ert.py` (mind az 1740 képkocka: hol változik ugrásszerűen a kép), `sebes.py` (rajzolási idő), `sullyed.py` (elsüllyedés és újraindulás).

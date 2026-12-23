@@ -109,10 +109,10 @@
     g.globalAlpha = 1;
   }
   /* a zászlóról lefolyó felirat: a helyén marad, a lobogás hulláma rajta lassan lecsendesedik, cseppek peregnek le róla */
-  function drawFlagText(t, r, whiteK) {
+  function drawFlagText(t, r, whiteK, tunik) {   /* tunik: már csak elhalványul (alatta a lap saját felirata teljes) */
     const b = ban, X = Math.round(b.tx * dpr), px = Math.max(2, Math.round(b.w * dpr / 170));
     const f = (u) => Math.sin(u * 37.8 - t * 10) * 5 * (.2 + u * 1.2) * Math.exp(-r * 2.2 - u * .5) + Math.max(0, 1 - r * 3) * 2; g.save();
-    if (whiteK < 1) { g.globalAlpha = 1 - whiteK; hullamKep(b.navy, X, b.ty * dpr, px, f, 0); }
+    if (whiteK < 1 && !tunik) { g.globalAlpha = 1 - whiteK; hullamKep(b.navy, X, b.ty * dpr, px, f, 0); }
     if (whiteK > 0) { g.globalAlpha = whiteK; hullamKep(b.white, X, b.ty * dpr, px, f, 0); }
     g.restore();
   }
