@@ -1440,7 +1440,14 @@ Balázs 20:21-kor jóváhagyta a látványtervet, 20:41-kor „folytasd”. A ja
 **Előnézet:** https://claude.ai/artifact/WehAkHNWGr8toMUp1vQyPJ#foglalas (a `#foglalas` rögtön a foglalót nyitja; csak az előnézetben él).
 **Élesítéskor feltöltendő (37 fájl):** `foglalas/zephyr-foglalo.js`, `foglalas/kep/` (5), `foglalas/betu/` (6), `nyelv/*.json` (23), `uj/index.html`, `virtualis-seta/index.html`. Mac: `ELIN-FELTOLTES-FOGLALAS-SZEPITES-2026-12-23/`. A szépítés a javítást is tartalmazza. Visszaállítás: a javítás (a224f11) vagy a 4bff042 ugyanezen fájljai.
 
-## ÁLLÁS 2026-12-23 23:45 – FOGLALÓ: CÍMKITÖLTÉS JAVÍTVA + „SIKERES FOGLALÁS!” (ág: `foglalas-szepites-2026-12-23`) – NEM ÉLES, Balázs „mehet”-jére vár
+## ÁLLÁS 2026-12-23 23:45 – FOGLALÓ: CÍMKITÖLTÉS JAVÍTVA + „SIKERES FOGLALÁS!” (ág: `foglalas-szepites-2026-12-23`) – ÉLES 2026-12-23 23:47 óta
+**ÉLESÍTVE:** Balázs 23:45-kor: „Mehet”. Feltöltve 37 fájl FileZillával (sikertelen: 0). Ez egyben a 20:20-as javítást és a 22:20-as szépítést is élesítette; a két szakasz „NEM ÉLES” jelölése okafogyott.
+- Feltöltés előtt: az élő oldal 26 fájlja egyezett a `vendegkezeles` 0f5380b-vel, a 11 új fájl még nem volt fent. Feltöltés után: mind a 37 élő fájl ellenőrzőösszege egyezik az ággal (`zephyr-foglalo.js?v=165f86c60b`).
+- Élő próba teszt-linkkel, asztali méretben: 7 fő, 2027. június 10–14. → Korvett + Fregatt 254 400 Ft; címkitöltés 7634→Pécs, Zamárdi→8621, vissza 7634→Pécs, „Dar”→Darázs dűlő; „Sikeres foglalás!”, előleg 76 400 Ft, fennmaradó 178 000 Ft; a napok szabadok maradtak. JS-hiba 0. A kezdőoldal és a séta foglalója megnyílik. A tesztfoglalások (ZG-261223-359D és a telefonos) 24 óra múlva maguktól törlődnek.
+- Élő próba telefonos méretben (390×844, utánozva): 6 fő, ugyanez az időszak → Korvett + Dingi 222 400 Ft, címkitöltés jó, „Sikeres foglalás!” a lap tetején, előleg 66 700 Ft (ZG-261223-F81E tesztfoglalás). JS-hiba 0.
+- NINCS próbálva: valódi iPhone.
+- Visszaállítás: ugyanez a 26 fájl a 0f5380b-ből (a `foglalas/kep` és `foglalas/betu` maradhat).
+- A `vendegkezeles` ág előretekerve erre az állapotra (ez az élő).
 Balázs 22:42: „Nagyon jó minden csak az automata kitöltés nem működik megint … javítsd meg, tedd bele és mindent jóváhagyok. Csak a foglalás végét tedd világosabbá”. A kinézetet ezzel jóváhagyta; az élesítés a két új rész bemutatása után, a „mehet” szavára megy, egyben (a külön „csak javítás” feltöltés okafogyott).
 **Címkitöltés (`cim…` függvények a `weboldal/foglalas/zephyr-foglalo.js`-ben):**
 - Ok 1: az előnézet mögött nincs szerver, a címlista (`api/index.php?r=irsz`) ott nem jött meg → az `elonezet.py` beágyazza. Az élő szerveren a lista végig jó volt (mind a 7 lista ellenőrizve 23:00 körül).
