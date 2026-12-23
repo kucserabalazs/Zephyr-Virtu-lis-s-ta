@@ -129,8 +129,8 @@ window.FELSZERELES = {
       csoportok: [
         ["Meleg víz, szárítás", ["boiler", "shower", "towelrad"]],
         ["A szekrényben", ["hairdryer", "toiletpaper"]],
-        ["Bekészítve", ["towel", "amenity", "handsoap", "toothbrush", "comb", "bathmat", "freshener"]],
-        ["Takarítás", ["mop", "floorcleaner", "toiletbrush"]]
+        ["Bekészítve", ["towel", "amenity", "handsoap", "toothbrush", "comb", "vanity", "nailbrush", "bathmat", "freshener"]],
+        ["Takarítás", ["mop", "broom", "floorcleaner", "toiletbrush", "bin"]]
       ]
     },
     terasz: {
@@ -386,14 +386,17 @@ window.FELSZERELES = {
       fontos: ["Bekapcsolva forró! Figyelj a gyerekekre.", "Műszálas ruhát, strandjátékot ne tegyél rá."]
     },
     amenity: { nev: "Fürdőszobai bekészítés", rovid: "Kis kiszerelésű sampon, tusfürdő, szappan és testápoló.", szavak: "sampon tusfürdő szappan testápoló" },
-    handsoap: { nev: "Kézmosó folyadék", rovid: "Folyékony szappan a mosdónál, pumpás adagolóban.", szavak: "szappan" },
+    handsoap: { nev: "Kézmosó folyadék", rovid: "Folyékony szappan a mosdókagylón, pumpás adagolóban.", szavak: "szappan" },
     toothbrush: { nev: "Fogkefe", rovid: "Bekészített fogkefe – frissen bontható csomagolásban." },
+    vanity: { nev: "Piperekészlet", rovid: "Papírdobozban, a fürdőszobai kosárban.", szavak: "pipere vatta fültisztító" },
+    nailbrush: { nev: "Körömkefe", rovid: "A fürdőszobai kosárban.", szavak: "köröm kefe" },
     comb: { nev: "Fésű", rovid: "Fésű a hajad igazításához.", szavak: "haj" },
     hairdryer: { nev: "Hajszárító", rovid: "A fürdőszobaszekrényben.", szavak: "fön haj" },
     toiletpaper: { nev: "Tartalék WC-papír", rovid: "A tekercsek a fürdőszobaszekrényben vannak.", szavak: "vécépapír" },
     mop: { nev: "Felmosószett", rovid: "A fürdőszobában, felmosófolyadékkal.", szavak: "felmosó vödör takarítás kiömlött seprű" },
     floorcleaner: { nev: "Felmosófolyadék", rovid: "Egy kevés elég a vödörbe. Gyerek elől zárd el.", szavak: "tisztítószer takarítás" },
-    toiletbrush: { nev: "WC-kefe", rovid: "A fürdőszobában.", szavak: "vécékefe takarítás" },
+    broom: { nev: "Söprű és lapát", rovid: "A fürdőszobában, a felmosó mellett.", szavak: "seprű partvis lapát szemétlapát takarítás" },
+    toiletbrush: { nev: "WC-kefe", rovid: "A WC mellett.", szavak: "vécékefe takarítás" },
     bathmat: { nev: "Zuhanykilépő", rovid: "Csúszásgátló kilépő a zuhany elé." },
     freshener: { nev: "Légfrissítő", rovid: "A WC-tartályon.", szavak: "illatosító illat szag" },
 
