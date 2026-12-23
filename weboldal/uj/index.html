@@ -119,6 +119,9 @@ h1, h2, h3, h4 { text-wrap: balance; margin: 0; }
   .nav-burger { display: grid; margin-left: auto; }
   .nav .btn { margin-left: 4px; }
 }
+/* keskenyebb gépi ablak: a „Foglalás” gomb nem nyomódhat össze, a helyet a menüpontok közei adják */
+@media (min-width: 981px) { .nav .btn { flex: none; } }
+@media (min-width: 981px) and (max-width: 1120px) { .nav .wrap { gap: 12px; } .nav-links { gap: 2px; } .nav-links a { padding-inline: 8px; } }
 @media (max-width: 420px) { .nav .btn b { display: none; } .nav .btn { padding: 11px; } .nav-logo img { height: 34px; } }
 
 /* ---------- nyitókép: drónvideó ---------- */
@@ -128,7 +131,6 @@ h1, h2, h3, h4 { text-wrap: balance; margin: 0; }
 .hero-media video { opacity: 0; transition: opacity 1.6s ease; } .hero-media video.on { opacity: 1; }
 /* filmszerű keret: finom vignetta + szemcsésség helyett lágy fényfolt a sarkokban */
 .hero-media::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(4,16,32,.55) 100%); }
-.hero.has-video .hero-boats { opacity: 0; transition: opacity 1.2s; }
 /* jelenetfelirat + szünet gomb (a videón) */
 .hero-scene { position: absolute; z-index: 3; right: var(--gutR); top: calc(96px + env(safe-area-inset-top, 0px)); display: flex; align-items: center; gap: 12px; color: #fff; pointer-events: none; }
 .hero-scene .sc-txt { display: grid; justify-items: end; gap: 5px; text-align: right; }
@@ -169,7 +171,6 @@ html.intro-on body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .intro { display: none; } }
 @keyframes kenburns { from { transform: scale(1.04) translate(0, 0); } to { transform: scale(1.16) translate(-2.5%, -1.5%); } }
 .hero::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(7,29,56,.5) 0%, rgba(7,29,56,.18) 45%, transparent 70%), linear-gradient(180deg, rgba(7,29,56,.55) 0%, rgba(7,29,56,.05) 30%, rgba(7,29,56,.15) 55%, rgba(7,29,56,.88) 100%); }
-.hero-boats { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 /* vitorlásverseny a nyitókép alján (a sétából) */
 .home-regatta { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 130px; z-index: 2; pointer-events: none; }
 @media (max-width: 700px) { .home-regatta { height: 54px; } }
@@ -2711,7 +2712,6 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
     <img src="img/hero.jpg" alt="Kilátás a Zephyr Apartmanház privát napozóstégéről a Balatonra" fetchpriority="high">
     <video id="heroVideo" muted loop playsinline preload="none" poster="img/hero-video.jpg" aria-hidden="true"></video>
   </div>
-  <canvas class="hero-boats" id="heroBoats" aria-hidden="true"></canvas>
   <canvas class="home-regatta" id="regatta" aria-hidden="true"></canvas>
   <canvas class="hero-logo-fx" id="heroLogoFx" aria-hidden="true"></canvas>
   <div class="wrap hero-in">
@@ -3422,7 +3422,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   $("burger").addEventListener("click", () => { const o = !nav.classList.contains("open"); nav.classList.toggle("open", o); $("burger").setAttribute("aria-expanded", String(o)); onScroll(); });
   $("navLinks").addEventListener("click", (e) => { if (e.target.closest("a")) { nav.classList.remove("open"); $("burger").setAttribute("aria-expanded", "false"); onScroll(); } });
 
-  /* ---------------------------------------------------------------- nyitókép: drónvideó + vitorlások */
+  /* ---------------------------------------------------------------- nyitókép: drónvideó */
   (function intro() {
     const el = $("intro"); let seen = false;
     try { seen = sessionStorage.getItem("zephyrIntro") === "1"; } catch (e) {}
@@ -3462,23 +3462,6 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       new IntersectionObserver((e) => { if (pb.getAttribute("aria-label") !== "Videó megállítása") return; e[0].isIntersecting ? v.play().catch(() => {}) : v.pause(); }).observe(heroEl);
       v.load();
     } else { v.remove(); sc.remove(); }
-    const cv = $("heroBoats"), g = cv.getContext("2d"); let W = 0, H = 0, dpr = 1;
-    const boats = [{ x: .12, y: .64, s: 34, v: .0045, c: "#e2483d" }, { x: .55, y: .6, s: 24, v: .0032, c: "#f7f2e5" }, { x: .82, y: .67, s: 42, v: .0058, c: "#3d8fe2" }];
-    const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; };
-    size(); window.addEventListener("resize", size);
-    function boat(b, t) {
-      const x = ((b.x + t * b.v / 60) % 1.2 - .1) * W, y = b.y * H + Math.sin(t / 900 + b.x * 9) * 3, s = b.s * (W < 600 ? .7 : 1), tilt = Math.sin(t / 1300 + b.x * 5) * .06;
-      g.save(); g.translate(x, y); g.rotate(tilt); g.globalAlpha = .9;
-      g.fillStyle = "#0b2f5e"; g.beginPath(); g.moveTo(-s * .55, 0); g.lineTo(s * .55, 0); g.lineTo(s * .4, s * .18); g.lineTo(-s * .4, s * .18); g.fill();
-      g.strokeStyle = "#0b2f5e"; g.lineWidth = Math.max(1.2, s / 22); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -s * 1.15); g.stroke();
-      g.fillStyle = b.c; g.beginPath(); g.moveTo(s * .04, -s * 1.1); g.quadraticCurveTo(s * .55, -s * .55, s * .5, -s * .08); g.lineTo(s * .04, -s * .08); g.fill();
-      g.fillStyle = "#f7f2e5"; g.beginPath(); g.moveTo(-s * .04, -s * .95); g.quadraticCurveTo(-s * .4, -s * .45, -s * .42, -s * .1); g.lineTo(-s * .04, -s * .1); g.fill();
-      g.globalAlpha = .35; g.fillStyle = "#fff"; g.fillRect(-s * .7, s * .2, s * 1.4, 1.5);
-      g.restore();
-    }
-    let vis = true; new IntersectionObserver((e) => (vis = e[0].isIntersecting)).observe(cv);
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    (function loop(t) { if (vis) { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); boats.forEach((b) => boat(b, still ? 0 : t)); } if (!still) requestAnimationFrame(loop); })(0);
   })();
 
   /* ---------------------------------------------------------------- Nézz körül nálunk: élő körkép (valódi 360°-os fotók, WebGL) */
