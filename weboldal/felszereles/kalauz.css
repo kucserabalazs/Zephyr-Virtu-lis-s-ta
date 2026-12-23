@@ -128,7 +128,7 @@ ul,ol{list-style:none}
 #dokk .test{--hm:34px;filter:drop-shadow(0 -5px 10px rgba(20,8,4,.3))}
 #dokk .test svg{position:absolute;inset:0 0 auto 0;width:100%;height:var(--hm);overflow:visible}
 #dokk .test i{position:absolute;inset:0;background:var(--s) var(--sot) center/cover;--hu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 44' preserveAspectRatio='none'%3E%3Cpath d='M0 26C200 2 360 2 580 20S990 42 1190 21 1390 5 1440 12V44H0Z'/%3E%3C/svg%3E");-webkit-mask:var(--hu) 0 0/100% var(--hm) no-repeat,linear-gradient(#000 0 0) 0 100%/100% calc(100% - var(--hm) + 1px) no-repeat;mask:var(--hu) 0 0/100% var(--hm) no-repeat,linear-gradient(#000 0 0) 0 100%/100% calc(100% - var(--hm) + 1px) no-repeat}
-#dokk ul{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,1fr);height:var(--dokk);max-width:760px;margin:0 auto;padding:0 4px;pointer-events:auto}
+#dokk ul{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:var(--dokk);max-width:760px;margin:0 auto;padding:0 4px;pointer-events:auto}
 #dokk a{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;padding:0 0 10px;color:#fff;font:700 13.5px/1.1 var(--sz);text-align:center;-webkit-tap-highlight-color:transparent}
 #dokk a img{height:44px;width:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 #dokk a span{padding:4px 8px 5px;border-radius:9px;transition:background .2s,color .2s}
@@ -337,8 +337,8 @@ li:last-child>.lepes::before{display:none}
 .kulcsjegy{margin-top:16px;padding:14px 18px;border-radius:14px;background:color-mix(in srgb,var(--f) 10%,#fffaf0);border:2px dashed #c48c31;font:700 18px/1.35 var(--sz)}
 
 /* házirend: jelzőzászlók kötélen */
-.zsinor{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px;margin:14px -8px 0}
-.zsinor .kotel{position:absolute;left:-14px;right:-14px;height:34px;pointer-events:none}
+.zsinor{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px;margin:14px -8px 0}
+.zsinor .kotel{position:absolute;left:-10px;right:-10px;height:34px;pointer-events:none}
 .zaszlo{position:relative;display:block;width:100%;padding:0 2px 26px;text-align:center;-webkit-tap-highlight-color:transparent}
 .zaszlo .l{display:block;transform-origin:50% 0;animation:leng 5.2s ease-in-out infinite;animation-delay:var(--kes,0s)}
 .zaszlo img{aspect-ratio:350/322;width:min(100%,126px);margin:0 auto;filter:drop-shadow(0 8px 8px rgba(50,25,5,.32))}
@@ -397,7 +397,7 @@ li:last-child>.lepes::before{display:none}
 .hivas img{grid-row:span 2;height:88px;width:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}
 .hivas span{font:800 20px/1.1 var(--sz)}
 .hivas b{font:900 36px/1 var(--cim);letter-spacing:.01em;white-space:nowrap}
-.szamok{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.szamok{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
 .szamok a{padding:15px 8px 14px;border-radius:18px;text-align:center;color:#fff;background:linear-gradient(180deg,#c22d20,#8e1a10);border:2px solid #ffd9ce;box-shadow:0 8px 18px rgba(142,26,16,.32)}
 .szamok b{display:block;font:900 46px/.92 var(--cim)}
 .szamok span{display:block;margin-top:5px;font:700 15px/1.2 var(--sz)}
@@ -645,3 +645,12 @@ html[data-elrendezes=allo] .keszulek{display:flex;flex-direction:column;align-it
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 @media print{#szin,#dokk,#fej{display:none}#lap{margin:0}}
+
+/* ---------- hosszabb idegen szavak: a kalauz.js (illeszt) kicsinyíti a betűt, amíg kifér ---------- */
+#dokk li{min-width:0;padding:0 3px}#dokk a span{max-width:100%}
+.szurok button{min-width:0}.szurok span,.szamok span,.zaszlo b,.kapu b,.dolog .c b,.gomb span,.baj span{min-width:0;max-width:100%}
+.szobak a b{padding:0 4px}
+.sos .cim span{min-width:0}
+.dolog .c{grid-template-columns:minmax(0,1fr)}.dolog .c b{justify-self:center}
+[data-elrendezes=allo] #szinnev{right:196px}[dir=rtl] [data-elrendezes=allo] #szinnev,[dir=rtl][data-elrendezes=allo] #szinnev{right:22px;left:196px}
+:lang(ja) .dolog .c b,:lang(ja) #dokk a span,:lang(ja) .szurok span{word-break:keep-all;overflow-wrap:normal}

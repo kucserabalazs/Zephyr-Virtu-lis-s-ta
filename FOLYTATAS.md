@@ -10,7 +10,8 @@ Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelz
 - Tartalom: `adatok.js` (kézzel szerkeszthető, útmutató az elején). Tárgyak helye a körképeken: `jelek.js`. Térkép: `terkep.js`. Működés: `kalauz.js`, kinézet: `kalauz.css`.
 - Wi-Fi: `tulajdonos.html` – Balázs a saját gépén beírja a hálózatokat és jelszavakat → titkosított `wifi.js` + nyomtatható szobai kártyák. A `wifi.js` most üres; ilyenkor a kalauz a tájékoztató füzetre utal.
 - Rajzok: ChatGPT-lapok (Mac: `kepek-chatgpt/apartmankalauz-2026-12-23/`), kivágva: `img/rajz`, `ikon`, `zaszlo`, `polc`. Készülékek: valódi fotók.
-- HÁTRAVAN: 1. fordítás 23 nyelvre (az új rövid szövegek), 2. a valódi Wi-Fi-adatok, 3. a belépőkód a vendéglevél linkjébe (`inv_link`), 4. élesítés Balázs „mehet” szavára.
+- 2026-12-23 délután: mind a 23 nyelv lefordítva (`nyelv/xx.json`), a hosszú szavakat a `kalauz.js` `illeszt()` kicsinyíti. Fürdőszobák Balázs szerint javítva: körömkefe, piperekészlet (a kis SÁRGA doboz: zuhanysapka, fültisztító), söprű és lapát, WC-kefe, szemetes, légfrissítő; a kosár tartalma minden apartmanban jelölve. Varrókészlet a konyhaszekrényben. Nem látszik a fotón, ezért nincs jelölve: Dingi felmosó, söprű; Kalóz WC-kefe, felmosó, söprű.
+- HÁTRAVAN: 1. a valódi Wi-Fi-adatok (`tulajdonos.html`), 2. a belépőkód a vendéglevél linkjébe (`inv_link`), 3. élesítés Balázs „mehet” szavára. Élesítéskor a `nyelv/` mappa is menjen.
 
 ## 2026-12-23 – a FELSZERELÉSI JEGYZÉK önálló oldal (`weboldal/felszereles/`) – előnézetben, NEM éles
 - Balázs kérése: ne a 3D bejárás része legyen, külön szerkeszthető legyen, mint a játékok.
