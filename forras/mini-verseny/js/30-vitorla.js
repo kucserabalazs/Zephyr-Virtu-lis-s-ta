@@ -20,26 +20,26 @@ function groszAlak(r, s) {
 }
 /* Fock / génua. r: {al, fel, L, em}; s: {g: szög, h: has, l: lobogás, ro: rövidülés 0..1 (áthúzáskor), t} */
 function fockAlak(r, s) {
-  const A = r.al, fe = s.fe == null ? 1 : s.fe, F = fe < 1 ? kever(r.al, r.fel, Math.max(fe, .02)) : r.fel; const { g, h, l, t } = s, ro = s.ro || 0, sz = Math.sign(h) || 1, hev = 1 - sima(0, .42, fe), fy = r.fed == null ? 1.32 : r.fed;
-  return (u, v, p) => {
-    const c = r.L * (Math.pow(1 - v, 1.02) + .02) * (1 - ro * .3 * (1 - v * .4)), gv = g + sz * .22 * v * Math.abs(h), co = Math.cos(gv), si = Math.sin(gv);
-    let m = c * (.11 + .05 * v) * hajlat(u) * h; const am = l * c * Math.pow(u, .85) * (.12 + .11 * (1 - v)), nagyh = l * l * c * u * (.30 * Math.sin(u * 3.9 - t * 6.4 + v * 2.6) + .16 * Math.sin(t * 9.1 + v * 4.4)); m += nagyh; m += am * (Math.sin(u * 6.2 - t * 13.5 + v * 5.5) + .6 * Math.sin(u * 11.5 - t * 21 + v * 11 + 2.1) + .35 * Math.sin(u * 19 - t * 30 + v * 3));
-    const x = c * u, le = -.05 * Math.sin(Math.PI * v) * r.L * Math.abs(h) * .25; p[0] = lerp(A[0], F[0], v) - co * x + si * m; p[1] = lerp(A[1], F[1], v) + r.em * u * (1 - v) + am * .5 * Math.sin(t * 17 + u * 5 + v * 13) * u; p[2] = si * x + co * m + sz * le; p[3] = c * u / r.L; p[4] = v;
-    if (hev > 0) { const a = v * 31 + u * 3.7, hx = A[0] - .35 - 2.35 * (u * (1 - v * .35) * .55 + .45 * (.5 + .5 * Math.sin(v * 11.3))), hy = fy + .05 + .16 * (.5 + .5 * Math.sin(a * 1.3 + u * 7)) * (1 - Math.abs(u - .5)), hz = .52 * Math.sin(a) * (1 - .55 * clamp((hx - 3.2) / 1.6)); p[0] = lerp(p[0], hx, hev); p[1] = lerp(p[1], hy, hev); p[2] = lerp(p[2], hz, hev); }
+  const A = r.al, F = r.fel, fe = s.fe == null ? 1 : s.fe, le = 1 - fe, fy = r.fed == null ? 1.32 : r.fed; const { g, h, l, t } = s, ro = s.ro || 0, sz = Math.sign(h) || 1, lazul = 1 - le * .75;
+  return (u, v, p) => {   /* fe: felhúzva 0..1 – leeresztéskor az alja redőkben a fedélzetre gyűlik, a teteje a merevítőn csúszik lefelé */
+    const vs = v - le, w = Math.max(0, vs), c = r.L * (Math.pow(1 - v, 1.02) + .02) * (1 - ro * .3 * (1 - v * .4)) * lazul, gv = g + sz * .22 * v * Math.abs(h), co = Math.cos(gv), si = Math.sin(gv);
+    let m = c * (.11 + .05 * v) * hajlat(u) * h * lazul; const am = l * c * Math.pow(u, .85) * (.12 + .11 * (1 - v)), nagyh = l * l * c * u * (.30 * Math.sin(u * 3.9 - t * 6.4 + v * 2.6) + .16 * Math.sin(t * 9.1 + v * 4.4)); m += nagyh; m += am * (Math.sin(u * 6.2 - t * 13.5 + v * 5.5) + .6 * Math.sin(u * 11.5 - t * 21 + v * 11 + 2.1) + .35 * Math.sin(u * 19 - t * 30 + v * 3));
+    const x = c * u, ls = -.05 * Math.sin(Math.PI * v) * r.L * Math.abs(h) * .25; p[0] = lerp(A[0], F[0], w) - co * x + si * m; p[1] = lerp(A[1], F[1], w) + r.em * u * (1 - v) * lazul - le * u * .5 * Math.min(1, w * 8) + am * .5 * Math.sin(t * 17 + u * 5 + v * 13) * u; p[2] = si * x + co * m + sz * ls; p[3] = c / lazul * u / r.L; p[4] = v;
+    if (le > 0) { const hev = 1 - sima(-.02, .10, vs); if (hev > 0) { const a = v * 34 + u * 3.7, ny = .35 + .65 * sima(0, .5, le), hx = A[0] - .30 - 2.2 * (u * (1 - v * .45) * .6 + .4 * (.5 + .5 * Math.sin(v * 13.3))) * ny, hy = fy + .04 + .13 * (.5 + .5 * Math.sin(a * 1.3 + u * 7)) * (1.1 - Math.abs(u - .5)), hz = .5 * Math.sin(a) * (1 - .55 * clamp((hx - 3.2) / 1.6)); p[0] = lerp(p[0], hx, hev); p[1] = lerp(p[1], hy, hev); p[2] = lerp(p[2], hz, hev); } p[1] = Math.max(p[1], fy + .03); }
   };
 }
 /* Spinakker. r: {fej, y0, W, D}; s: {fel: 0..1 felhúzás, ny: 0..1 kinyílás, old: a szél felőli (rúd-) oldal +1/-1, t, lb: lobogás, el: előrébb/oldalra dőlés, csom: összegyűjtés pontja} */
 function spiAlak(r, s) {
-  const { fel, ny, old, t } = s, lb = s.lb || 0, fy = lerp(r.y0 - .6, r.fej[1], fel), ho = r.fej[1] - r.y0; const q = 1 + .035 * Math.sin(t * 1.9) + .02 * Math.sin(t * 3.1 + 1);
+  const { fel, ny, old, t } = s, lb = s.lb || 0, yb = r.fed || 1.3, fy = lerp(yb + .15, r.fej[1], fel), ho = r.fej[1] - r.y0; const q = 1 + .035 * Math.sin(t * 1.9) + .02 * Math.sin(t * 3.1 + 1);
   return (u, v, p) => {
-    const a = (u - .5) * Math.PI, sa = Math.sin(a), ca = Math.cos(a); const nyit = sima(0, 1, ny * 1.75 - (1 - v) * .75), y = fy - (1 - v) * ho, lent = Math.max(0, r.y0 - .35 - y);   /* ami még a zsákban van, az az alján gyűlik */
-    const wv = Math.pow(Math.sin(Math.PI * clamp(.16 + v * .84, 0, 1)), .62) * (v > .5 ? 1 : 1) * Math.pow(1 - Math.pow(v, 5), .8), dv = Math.pow(Math.sin(Math.PI * clamp(.24 + v * .76, 0, 1)), .7) * Math.pow(1 - Math.pow(v, 6), .7);
-    let W = r.W * wv * q, D = r.D * dv * q; const csav = (1 - nyit) * (v * 7 + t * 1.2), kis = .16 + .22 * (1 - v);
-    let z = W * Math.sign(sa) * Math.pow(Math.abs(sa), .92), x = D * Math.pow(Math.max(0, ca), .82); const zc = kis * Math.sin(a * 1.6 + csav), xc = kis * Math.cos(a * 1.6 + csav) + .25 * Math.sin(v * 5 + t * 5) * (1 - nyit) * v;
-    const lo = lb * nyit * .34 * Math.sin(u * 9 + v * 8 - t * 12) * (1 - v * .4) + (1 - nyit) * nyit * 1.5 * Math.sin(u * 11 + v * 6 - t * 14) + ny * .05 * Math.sin(u * 15 + v * 11 - t * 8); z = lerp(zc, z, nyit) + lo * .5; x = lerp(xc, x, nyit) + lo;
-    const kc = 1 - nyit, ax = lerp(lerp(r.x0 + .9, r.fej[0], sima(0, .9, v)), lerp(r.tx || 4.2, r.fej[0] + .15, Math.pow(v, .9)) + (.75 + .35 * Math.sin(t * 2.3)) * Math.sin(Math.PI * v) * sima(.45, 1, fel), kc); let yy = y - (1 - Math.pow(Math.abs(sa), 2)) * .75 * Math.pow(1 - v, 3) * nyit + .35 * nyit * Math.pow(1 - v, 2) * (sa * old > 0 ? .1 : -.1);
-    if (lent > 0) { const k = clamp(lent / 1.6); yy = r.y0 - .35 - Math.min(lent * .12, .35) + .12 * Math.sin(u * 13 + v * 21); x += .5 * k * Math.sin(v * 37 + u * 5); z = lerp(z, .55 * Math.sin(v * 29 + u * 9), k); }
-    p[0] = ax + x + (s.el || 0) * nyit; p[1] = yy; p[2] = z + old * .35 * nyit * (1 - v) + (s.ol || 0) * nyit - old * kc * (.55 * Math.sin(Math.PI * Math.min(1, v * 1.15)) + .15) * sima(.2, .7, fel); p[3] = u; p[4] = v;
+    const a = (u - .5) * Math.PI, sa = Math.sin(a), ca = Math.cos(a); const nyit = sima(0, 1, ny * 1.75 - (1 - v) * .75), kc = 1 - nyit, y = fy - (1 - v) * ho, lent = Math.max(0, yb + .1 - y);   /* ami még a zsákban van, az a fedélzeten gyűlik */
+    const wv = Math.pow(Math.sin(Math.PI * clamp(.16 + v * .84, 0, 1)), .62) * Math.pow(1 - Math.pow(v, 5), .8), dv = Math.pow(Math.sin(Math.PI * clamp(.24 + v * .76, 0, 1)), .7) * Math.pow(1 - Math.pow(v, 6), .7);
+    const W = r.W * wv * q, D = r.D * dv * q, csav = kc * (v * 7 + t * 1.2), kis = (.16 + .22 * (1 - v)) * (.55 + .9 * Math.sin(Math.PI * Math.min(1, v * 1.2)));
+    let z = W * Math.sign(sa) * Math.pow(Math.abs(sa), .92), x = D * Math.pow(Math.max(0, ca), .82); const zc = kis * Math.sin(a * 1.6 + csav), xc = kis * Math.cos(a * 1.6 + csav) + .25 * Math.sin(v * 5 + t * 5) * kc * v;
+    const lo = lb * nyit * .34 * Math.sin(u * 9 + v * 8 - t * 12) * (1 - v * .4) + kc * nyit * 1.5 * Math.sin(u * 11 + v * 6 - t * 14) + ny * .05 * Math.sin(u * 15 + v * 11 - t * 8); z = lerp(zc, z, nyit) + lo * .5; x = lerp(xc, x, nyit) + lo;
+    const ax = lerp(lerp(r.x0 + .9, r.fej[0], sima(0, .9, v)), lerp(r.tx || 4.1, r.fej[0] + .15, Math.pow(clamp((y - yb) / Math.max(.5, r.fej[1] - yb)), .9)) + (.55 + .35 * Math.sin(t * 2.3)) * Math.sin(Math.PI * v) * sima(.45, 1, fel), kc);
+    p[0] = ax + x + (s.el || 0) * nyit; p[1] = y - (1 - Math.pow(Math.abs(sa), 2)) * .75 * Math.pow(1 - v, 3) * nyit + .35 * nyit * Math.pow(1 - v, 2) * (sa * old > 0 ? .1 : -.1); p[2] = z + old * .35 * nyit * (1 - v) + (s.ol || 0) * nyit - old * kc * (.55 * Math.sin(Math.PI * Math.min(1, v * 1.15)) + .15) * sima(.2, .7, fel); p[3] = u; p[4] = v;
+    if (lent > 0) { const k = clamp(lent / .5); p[0] = lerp(p[0], (r.tx || 4.1) - .55 + .42 * Math.sin(v * 37 + u * 5), k); p[1] = lerp(p[1], yb + .05 + .13 * (.5 + .5 * Math.sin(u * 13 + v * 21)), k); p[2] = lerp(p[2], .36 * Math.sin(v * 29 + u * 9), k); }
   };
 }
 /* ---- vitorlaképek (egyszer rajzolódnak ki) ---- */

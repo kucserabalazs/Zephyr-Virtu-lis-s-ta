@@ -1,5 +1,5 @@
 /* ================= A ZEPHYR: a házigazda hajója ================= */
-const RIGZ = { g: { nyak: [.59, 2.36, 0], fej: [.66, 11.35, 0], E: 3.15 }, f: { al: [4.02, 1.5, 0], fel: [.78, 10.3, 0], L: 3.35, em: .8, fed: 1.12 }, s: { fej: [.95, 11.35, 0], y0: 2.7, W: 3.05, D: 3.9, x0: 1.0 } };
+const RIGZ = { g: { nyak: [.59, 2.36, 0], fej: [.66, 11.35, 0], E: 3.15 }, f: { al: [4.02, 1.5, 0], fel: [.78, 10.3, 0], L: 3.35, em: .8, fed: 1.12 }, s: { fej: [.95, 11.35, 0], y0: 2.7, W: 3.05, D: 3.9, x0: 1.0, fed: 1.15, tx: 3.5 } };
 class Zephyr extends Hajo {
   constructor(V, logo) {
     const mo = V.mo; super(V, { modell: "zephyr", rig: RIGZ, nagy: 1.15, bum: "bumZ", rud: "rudZ", grosz: "#d8202a", gvar: "rgba(80,0,8,.34)", fock: "#f3f3ef", fszel: "#7a1f2e", spi: [[1, "#f6f7f7"]], ph: .4 }); this.zephyr = true;

@@ -1,1 +1,1 @@
-export { Motor, Csomag, M4, hex, vel, clamp, lerp, sima, TAU, RAD, Vaszon, groszAlak, fockAlak, spiAlak, groszKep, fockKep, spiKep, szamKep, hullamJel, vlap, Emberek, m3, REG, Hajo, Zephyr, Boja, Hab, Verseny, FED };
+export { Motor, Csomag, M4, hex, vel, clamp, lerp, sima, TAU, RAD, Vaszon, groszAlak, fockAlak, spiAlak, groszKep, fockKep, spiKep, szamKep, hullamJel, vlap, Emberek, m3, REG, Hajo, Zephyr, Boja, Hab, Verseny, FED, nappal, MiniVerseny, indit };

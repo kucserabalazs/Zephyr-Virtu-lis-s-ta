@@ -7,7 +7,7 @@ const HAJOK = [
   { szam: 39, test: "#1f7a4d", csik: "#f3f5f6", jel: "#155c39", grosz: "#efefe6", fock: "#efefe6", fcsik: [[.42, .6, "#1f7a4d"]], spi: [[.3, "#ff8a1f"], [.4, "#f7f7f3"], [.3, "#ff8a1f"]], polo: "#ff8a1f" }];
 class Verseny {
   constructor(mo, cs, o = {}) {
-    this.mo = mo; this.cs = cs; this.telefon = !!o.telefon; this.t = 100 + Math.random() * 100; this.szel = 1; this.R = o.mag ? vel(o.mag) : Math.random; this.vihar = null; this.M = {}; for (const k of Object.keys(cs.fej)) if (cs.fej[k].vo != null) this.M[k] = mo.modell(cs, k); this.E = new Emberek(mo, cs, 48); this.hab = new Hab(this); mo.utan2 = this.hab;
+    this.mo = mo; this.cs = cs; this.telefon = !!o.telefon; this.fel = mo.fel; this.t = 100 + Math.random() * 100; this.szel = 1; this.R = o.mag ? vel(o.mag) : Math.random; this.vihar = null; this.M = {}; for (const k of Object.keys(cs.fej)) if (cs.fej[k].vo != null) this.M[k] = mo.modell(cs, k); this.E = new Emberek(mo, cs, 48); this.hab = new Hab(this); mo.utan2 = this.hab;
     const kv = []; for (let i = 0; i <= 26; i++) { const t = i / 26, x = -4.9 + 10 * t, b = FED.b(x) * (.9 - .34 * sima(.55, 1, t)); kv.push([x + .1 * sima(.72, 1, t) * -.3, b * .98, t]); } this.szTest = this.hab.szoknyaTest(kv);
     const kb = []; for (let i = 0; i <= 12; i++) { const a = Math.PI - i / 12 * Math.PI; kb.push([Math.cos(a) * .9, Math.max(.02, Math.sin(a) * .9), .5]); } this.szBoja = this.hab.szoknyaTest(kb);
     const H = this.telefon ? [0, 1, 2] : [0, 1, 2, 3, 4]; this.hajok = H.map((i) => new Hajo(this, { ...HAJOK[i], ph: i * 2.3 + 1, ruha: i, letszam: this.telefon ? 4 : 5 })); this.lok = { x: 0, z: 0, r: 26, e: 0 }; this.jelenetek = []; this.bojak = []; this.kesz = this.betolt(cs);
@@ -17,12 +17,15 @@ class Verseny {
   /* széllökések: a vízen sötét foltként vonulnak jobbról balra */
   szelnel(x) { const t = this.t; return .75 + .22 * Math.sin(t * .33 + x * .021) + .12 * Math.sin(t * .83 + x * .047) + .35 * this.lok.e * Math.exp(-Math.pow((x - this.lok.x) / this.lok.r, 2)); }
   viharnal(x) { const s = this.vihar; return s ? s.k * Math.exp(-Math.pow((x - s.x) / (s.w * 1.15), 2)) : 0; }
-  palya() { const f = this.mo.fel; this.xf = Math.min(f * .64, f - 18); this.xa = Math.max(-f * .68, -f + 18); this.zb = -1.9; }
+  palya() { const f = this.fel; this.xf = Math.min(f * .64, f - 18); this.xa = Math.max(-f * .68, -f + 18); this.zb = -1.9; }
   /* a pálya szakaszai: fel (élesen, fordulókkal) → fbo (felső bója) → hat (hátszél) → abo (alsó bója) */
   polar(b) { const a = Math.abs(szogkul(b.th, 0)); return (a < .5 ? lerp(1.0, 2.55, a / .5) : a < 1.5 ? lerp(2.55, 3.55, sima(.7, 1.5, a)) : lerp(3.55, 3.15, sima(1.5, 2.7, a))) * b.vt * (.9 + .14 * this.szelnel(b.x)) * (1 + this.viharnal(b.x) * .28) * (this.telefon ? 1.25 : 1.12); }
   kezdes() {   /* kiinduló helyzet: szétszórva a pályán */
     this.palya(); this.bojak = [this.boF = new Boja(this, 'boja1', this.xf, this.zb), this.boA = new Boja(this, 'boja2', this.xa, this.zb, { zaszlo: 1 }), this.boK = new Boja(this, 'boja3', lerp(this.xa, this.xf, .47), this.zb - .5)]; const n = this.hajok.length, sor = this.telefon ? [.08, .4, .82, .58] : [.05, .19, .47, .66, .86, .34]; this.hajok.forEach((b, i) => { b.vt = 1 + (((i * 37) % 11) / 11 - .5) * .07; const k = (sor[i] + this.v(-.03, .03)) % 1, L = this.xf - this.xa; if (k < .56) { const u = k / .56; b.x = lerp(this.xa + 6, this.xf - 8, u); b.fazis = "fel"; this.ujSzakaszok(b, b.x); b.th = b.szak[0].q * .73; b.z = b.szak[0].q > 0 ? 5.4 : 3; b.szak[0].z0 = b.z; } else { const u = (k - .56) / .44; b.x = lerp(this.xf - 6, this.xa + 9, u); b.fazis = "hat"; b.th = 2.8; b.z = i % 2 ? -6.1 : -9; b.sav = b.z; } b.v = this.polar(b); void L; void n; });
     for (let i = 0; i < 900; i++) { this.t += .05; this.hajok.forEach((b) => this.mozgat(b, .05)); } this.hajok.forEach((b) => { b.vitorlaAlap && b.vitorlaAlap(); for (let i = 0; i < 90; i++) { b.vitorla(.05); b.dolesszog(.05); } b.lep(.016); });
+  }
+  atmeretez(fel) {   /* az ablak szélessége változott: a pálya vele nyúlik, mindenki a helyén marad */
+    const k = fel / this.fel; if (Math.abs(k - 1) < .002) return; this.fel = fel; this.palya(); for (const b of this.hajok) { b.x *= k; if (b.szak) b.szak.forEach((s) => { s.x0 *= k; s.x1 *= k; }); } this.boF.x = this.xf; this.boA.x = this.xa; this.boK.x = lerp(this.xa, this.xf, .47); this.hab.nyomok.clear(); this.hab.p.length = 0; this.jelenetek.forEach((j) => j.atmeretez && j.atmeretez(k));
   }
   ujSzakaszok(b, x0) {   /* élesen a felső bójáig: páros számú szakasz, az utolsó jobbcsapáson ér a bójához */
     const x1 = this.xf + 3, L = x1 - x0; let n = L > 104 ? (this.R() < .62 ? 4 : 2) : L > 42 ? 2 : 1; if (n === 4 && L < 120) n = 2; const s = []; let sum = 0; for (let i = 0; i < n; i++) { const w = this.v(.8, 1.25); s.push(w); sum += w; } let x = x0; b.szak = s.map((w, i) => { const q = (n - i) % 2 ? 1 : -1, h = L * w / sum, o = { q, x0: x, x1: x + h, z1: q > 0 ? (i === n - 1 ? 2.5 : this.v(1.6, 2.6)) : this.v(5.6, 7.4) }; x += h; return o; }); b.sz = 0;
@@ -49,7 +52,7 @@ class Verseny {
     const cs = b.bol - (b.bolE || 0); b.bolE = b.bol; if (cs < -.0007 && b.v > 1.6 && this.R() < .5 * b.v / 3) { const n = 1 + (this.viharnal(b.x) > .3 ? 4 : 0) + (this.R() < .3 ? 2 : 0), old = Math.sin(b.th) > 0 ? -1 : 1; for (let i = 0; i < n; i++) { const o = this.R() < .7 ? old : -old, e = this.R(); H.be({ x: b.x + c * (4.5 - e * .8) + s * o * (.25 + e * .3), y: .25 + this.R() * .25, z: b.z - s * (4.5 - e * .8) + c * o * (.25 + e * .3), vx: c * b.v * .75 + s * o * (.7 + this.R()), vy: 1.1 + this.R() * 1.7, vz: -s * b.v * .3 + c * o * (.7 + this.R()), m: .05 + this.R() * .06, e: .5 + this.R() * .3, sz: [.93, .97, 1], a: .85, f: 0, le: .5 }); } if (this.R() < .5) H.be({ x: b.x + c * 4.4, y: .3, z: b.z - s * 4.4, vx: c * b.v * .6, vy: .9, vz: 0, m: .25, no: .5, e: .6, sz: [.93, .97, 1], a: .35, f: 1, g: 2.5, le: 1 }); }
   }
   lep(dt) {
-    this.t += dt; const l = this.lok; if (l.e <= 0 && this.R() < dt * .06) { l.x = this.mo.fel + 25; l.z = this.v(-5, 3); l.r = this.v(16, 30); l.e = .01; l.k = 0; l.el = 1; } if (l.el) { l.x -= dt * 5.2; l.e = kozelit(l.e, l.x < -this.mo.fel - 20 ? 0 : 1, .8, dt); if (l.x < -this.mo.fel - 60) { l.el = 0; l.e = 0; } }
+    this.t += dt; const l = this.lok; if (l.e <= 0 && this.R() < dt * .06) { l.x = this.fel + 25; l.z = this.v(-5, 3); l.r = this.v(16, 30); l.e = .01; l.k = 0; l.el = 1; } if (l.el) { l.x -= dt * 5.2; l.e = kozelit(l.e, l.x < -this.fel - 20 ? 0 : 1, .8, dt); if (l.x < -this.fel - 60) { l.el = 0; l.e = 0; } }
     this.hajok.forEach((b) => this.mozgat(b, dt)); this.mo.tiszta(); this.E.tiszta(); this.hab.szoknyak.length = 0; this.hab.lep(dt); this.hajok.forEach((b) => { b.lep(dt); b.legenyseg(dt); b.rajz(this.mo); if (!b.nincshab) this.hajohab(b); }); this.bojak.forEach((b) => b.lep(dt)); this.jelenetek.forEach((j) => j.lep(dt)); this.hab.epit(); this.mo.utan.push((mo, tukor) => this.hab.rajz(mo, tukor));
   }
 }
