@@ -690,3 +690,4 @@ html[data-elrendezes=allo] .keszulek{display:flex;flex-direction:column;align-it
 [data-elrendezes=szeles] #le{inset-inline-end:calc((var(--lapw) - 84px)/2 - 28px);width:56px;height:56px;bottom:calc(var(--dokk) + 10px)}
 [data-elrendezes=allo] #dokk a span{padding-inline:6px}
 @media (max-width:389px){[data-elrendezes=allo] #dokk a{font-size:12.5px}[data-elrendezes=allo] #dokk a span{padding-inline:4px}}
+body:has(.tudni) #le { display: none; }

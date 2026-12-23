@@ -400,7 +400,7 @@
         <ul class="pipak">${F.indulas.map((q, i) => `<li><button type="button" data-tett="pipa" data-k="${i}" data-t="${q.jel}" aria-pressed="${v.has(i)}"><span class="kp"><img src="${rajz(KEPERE[q.jel] || q.jel)}" alt=""></span><span>${esc(q.nev)}</span><i>${IK.pipa}</i></button></li>`).join("")}</ul><div id="kesz"></div>`, kesz: pipaRajz };
     }
   };
-  function holRejtve(t) { const h = szobai().find((x) => location.hash.includes("/" + x)) || holVan(t), q = h && jelHelye(A().kepek[h], t); return q && q[2] ? `<span class="holvan">${esc(q[2])}</span>` : ""; }
+  function holRejtve(t) { const h = szobai().find((x) => location.hash.includes("/" + x)) || holVan(t), q = h && jelHelye(A().kepek[h], t); return q && q[2] && !(F.tetelek[t].rovid || "").startsWith(q[2]) ? `<span class="holvan">${esc(q[2])}</span>` : ""; }
   function tudniHtml(t) { const E = F.tetelek[t], q = kisKep(t); return `<div class="tudni" role="status">${q.fo ? "" : `<img src="${q.src}" alt="">`}<p><b>${esc(E.nev)}</b>${holRejtve(t)}${esc(E.rovid || "")}</p></div>`; }
 
   /* a zászlósor kötelei: minden sor fölött egy, enyhén belógva */

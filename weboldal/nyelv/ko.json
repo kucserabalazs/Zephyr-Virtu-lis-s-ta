@@ -3181,5 +3181,14 @@
  "Ez a böngésző nem ért beszédet. Gépeld be!": "이 브라우저는 음성을 지원하지 않습니다. 입력해 주세요!",
  "Nem értettem. Mondd újra!": "알아듣지 못했습니다. 다시 말해 주세요!",
  "Lejjebb": "아래로",
- "A pult feletti szekrényben": "조리대 위 벽 수납장"
+ "A pult feletti szekrényben": "조리대 위 벽 수납장",
+ "A törölközőszárító mellett": "수건 건조대 옆",
+ "A pult alatt, a szék mögött": "조리대 아래, 의자 뒤",
+ "Sampon és testápoló": "샴푸와 바디로션",
+ "Kis kiszerelésben, de nem minden esetben.": "소용량이며, 항상 제공되지는 않습니다.",
+ "Tusfürdő": "샤워젤",
+ "A zuhanyzóban, a kis polcon.": "샤워실 작은 선반에 있습니다.",
+ "A mosdókagylón, pumpás adagolóban.": "세면대 위 펌프 용기에 있습니다.",
+ "Gyors takarításhoz.": "간단한 청소용.",
+ "A WC mellett": "변기 옆에 있습니다"
 }

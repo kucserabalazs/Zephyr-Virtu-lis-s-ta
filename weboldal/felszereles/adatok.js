@@ -41,35 +41,35 @@ window.FELSZERELES = {
     korvett: {
       szam: 1, nev: "Korvett", tipus: "4 fős családi apartman", udv: "Üdv a Korvettben!",
       kepek: { konyha: "korvett-konyha", nappali: "korvett-nappali", halo: "korvett-halo", furdo: "korvett-furdo", terasz: "korvett-terasz" },
-      nincs: [],
+      nincs: ["konyha:broom"],
       plusz: {},
       hajo: { cim: "A korvett – fürge őrhajó", szoveg: "A korvett kis, gyors hadihajó: a fregattnál kisebb, őrjáratra és kíséretre épült. A vitorlás korszakban egyetlen ágyúfedélzete volt." }
     },
     dingi: {
       szam: 2, nev: "Dingi", tipus: "2 fős stúdió apartman", udv: "Üdv a Dingiben!",
       kepek: { konyha: "dingi-konyha", szoba: "dingi-ablak", furdo: "dingi-furdo", terasz: "fedett-bejaro" },
-      nincs: ["washer", "pods", "rack"],
+      nincs: ["washer", "pods", "rack", "furdo:broom"],
       plusz: {},
       hajo: { cim: "A dingi – a kishajók kishajója", szoveg: "A dingi kicsi, nyitott csónak vagy kisvitorlás. A nagy hajók kísérőcsónakja, és a legtöbb vitorlázó ilyenben tanulja meg a szelet olvasni." }
     },
     fregatt: {
       szam: 3, nev: "Fregatt", tipus: "4 fős családi apartman", udv: "Üdv a Fregattban!",
       kepek: { konyha: "fregatt-konyha", nappali: "fregatt-nappali", halo: "fregatt-halo2", furdo: "fregatt-furdo", terasz: "fregatt-erkely2" },
-      nincs: ["balatonmap"],
+      nincs: ["balatonmap", "konyha:broom"],
       plusz: { halo: ["ac", "heater"] },
       hajo: { cim: "A fregatt – háromárbócos gyorsjáró", szoveg: "A fregatt a vitorlás hadiflották gyors, háromárbócos hajója volt: felderített, üzenetet vitt és konvojt kísért." }
     },
     kaloz: {
       szam: 4, nev: "Kalóz", tipus: "2 fős stúdió apartman", udv: "Üdv a Kalózban!",
       kepek: { konyha: "kaloz-konyha", szoba: "kaloz-szoba", furdo: "kaloz-furdo", terasz: "emeleti-terasz" },
-      nincs: ["washer", "pods"],
+      nincs: ["washer", "pods", "furdo:broom"],
       plusz: { szoba: ["barometer"] },
       hajo: { cim: "A Kalóz – balatoni klasszikus", szoveg: "A Kalóz magyar tervezésű, kétszemélyes jolle – a Balaton egyik legkedveltebb túra- és versenyhajó-osztálya." }
     },
     schooner: {
       szam: 5, nev: "Schooner", tipus: "4 fős családi apartman", udv: "Üdv a Schoonerben!",
       kepek: { konyha: "schooner-konyha", nappali: "schooner-nappali", halo: "schooner-halo", furdo: "schooner-furdo", terasz: "schooner-terasz2" },
-      nincs: ["nappali:armchair"],
+      nincs: ["nappali:armchair", "konyha:broom"],
       plusz: { halo: ["armchair"] },
       hajo: { cim: "A schooner – a szkúner", szoveg: "A schooner (magyarul szkúner) legalább kétárbócos vitorlás hosszvitorlákkal; kis legénységgel is gyors, ezért szerették a kereskedők és a halászok." }
     },
@@ -79,7 +79,7 @@ window.FELSZERELES = {
       fotok: "schooner",   /* belül a Schoonerrel egyezik: annak a képeit mutatja */
       megjegyzes: "A képek a belül azonos Schoonerben készültek.",
       kepek: { konyha: "schooner-konyha", nappali: "schooner-nappali", halo: "schooner-halo", furdo: "schooner-furdo", terasz: "foto:../uj/img/galeria/kadett-terasz" },
-      nincs: ["nappali:armchair"],
+      nincs: ["nappali:armchair", "konyha:broom"],
       plusz: { halo: ["armchair"] },
       hajo: { cim: "A Kadett – az ifjú versenyzők hajója", szoveg: "A Kadett kétszemélyes ifjúsági versenydingi: ebben tanulnak meg a fiatalok csapatban versenyezni." }
     }
@@ -95,7 +95,7 @@ window.FELSZERELES = {
         ["A fiókokban", ["bowls", "cuttingboard", "tray", "citrus", "funnel", "sponge", "binbag"]],
         ["Terítéshez", ["placemat", "plates", "cutlery", "smallcut", "glasses", "kidset", "breadbasket", "saltpepper", "napkin"]],
         ["Főzéshez", ["pot", "pan", "crepe", "colander", "grater", "scissors", "canopener", "opener", "corkscrew", "microcover"]],
-        ["Mosogatás, mosás", ["dishrack", "dishsoap", "cloth", "papertowel", "bin", "pods"]],
+        ["Mosogatás, mosás", ["dishrack", "dishsoap", "cloth", "papertowel", "bin", "broom", "pods"]],
         ["Biztonság", ["extinguisher", "firstaid"]],
         ["A falon", ["clock", "alarm", "fusebox"]]
       ]
@@ -130,7 +130,7 @@ window.FELSZERELES = {
       csoportok: [
         ["Meleg víz, szárítás", ["boiler", "shower", "towelrad"]],
         ["A szekrényben", ["hairdryer", "toiletpaper"]],
-        ["Bekészítve", ["towel", "amenity", "handsoap", "toothbrush", "comb", "vanity", "nailbrush", "bathmat", "freshener"]],
+        ["Bekészítve", ["towel", "showergel", "amenity", "handsoap", "toothbrush", "comb", "vanity", "nailbrush", "bathmat", "freshener"]],
         ["Takarítás", ["mop", "broom", "floorcleaner", "toiletbrush", "bin"]]
       ]
     },
@@ -392,8 +392,9 @@ window.FELSZERELES = {
       ],
       fontos: ["Bekapcsolva forró! Figyelj a gyerekekre.", "Műszálas ruhát, strandjátékot ne tegyél rá."]
     },
-    amenity: { nev: "Fürdőszobai bekészítés", rovid: "Kis kiszerelésű sampon, tusfürdő, szappan és testápoló.", szavak: "sampon tusfürdő szappan testápoló" },
-    handsoap: { nev: "Kézmosó folyadék", rovid: "Folyékony szappan a mosdókagylón, pumpás adagolóban.", szavak: "szappan" },
+    amenity: { nev: "Sampon és testápoló", rovid: "Kis kiszerelésben, de nem minden esetben.", szavak: "hajmosó krém bekészítés" },
+    showergel: { nev: "Tusfürdő", rovid: "A zuhanyzóban, a kis polcon.", szavak: "szappan fürdés tusolás zuhany" },
+    handsoap: { nev: "Kézmosó folyadék", rovid: "A mosdókagylón, pumpás adagolóban.", szavak: "szappan" },
     toothbrush: { nev: "Fogkefe", rovid: "Bekészített fogkefe – frissen bontható csomagolásban." },
     vanity: { nev: "Piperekészlet", rovid: "A kis sárga dobozban: zuhanysapka, fültisztító és más apróság.", szavak: "pipere vatta fültisztító fülpiszkáló zuhanysapka" },
     nailbrush: { nev: "Körömkefe", rovid: "A fürdőszobai kosárban.", szavak: "köröm kefe" },
@@ -402,7 +403,7 @@ window.FELSZERELES = {
     toiletpaper: { nev: "Tartalék WC-papír", rovid: "A tekercsek a fürdőszobaszekrényben vannak.", szavak: "vécépapír" },
     mop: { nev: "Felmosószett", rovid: "A fürdőszobában, felmosófolyadékkal.", szavak: "felmosó vödör takarítás kiömlött seprű" },
     floorcleaner: { nev: "Felmosófolyadék", rovid: "Egy kevés elég a vödörbe. Gyerek elől zárd el.", szavak: "tisztítószer takarítás" },
-    broom: { nev: "Söprű és lapát", rovid: "A fürdőszobában, a felmosó mellett.", szavak: "seprű partvis lapát szemétlapát takarítás" },
+    broom: { nev: "Söprű és lapát", rovid: "Gyors takarításhoz.", szavak: "seprű partvis lapát szemétlapát takarítás" },
     toiletbrush: { nev: "WC-kefe", rovid: "A WC mellett.", szavak: "vécékefe takarítás" },
     bathmat: { nev: "Zuhanykilépő", rovid: "Csúszásgátló kilépő a zuhany elé." },
     freshener: { nev: "Légfrissítő", rovid: "A WC-tartályon.", szavak: "illatosító illat szag" },
