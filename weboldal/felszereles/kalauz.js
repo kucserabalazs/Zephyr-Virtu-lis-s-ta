@@ -102,7 +102,7 @@
   /* ======================================================================================================
      A VALÓDI SZOBA – 360°-os kép, amely odafordul a keresett tárgyhoz
      ====================================================================================================== */
-  const MERET = { tv: 54, ac: 48, wardrobe: 78, bedding: 84, dining: 74, armchair: 66, terraceset: 84, heater: 56, boiler: 56, shower: 70, towelrad: 76, fridgefreezer: 62, washer: 62, hob: 48, coffee: 42, kettle: 40, toaster: 40, microwave: 46, balatonmap: 60, cushions: 58, shutter: 72, walldecor: 52, sailphoto: 52, konyvek: 66, biztositek: 48, vizelzaro: 66, floorlamp: 64, rack: 62, steg: 84, sup: 76, bicikli: 84, kozoshuto: 60, highchair: 60, barometer: 40 };
+  const MERET = { tv: 54, ac: 48, wardrobe: 78, blanket: 78, beachmat: 78, hangers: 78, bedding: 84, dining: 74, armchair: 66, terraceset: 84, heater: 56, boiler: 56, shower: 70, towelrad: 76, fridgefreezer: 62, washer: 62, hob: 48, coffee: 42, kettle: 40, toaster: 40, microwave: 46, balatonmap: 60, cushions: 58, shutter: 72, walldecor: 52, sailphoto: 52, konyvek: 66, biztositek: 48, vizelzaro: 66, floorlamp: 64, rack: 62, steg: 84, sup: 76, bicikli: 84, kozoshuto: 60, highchair: 60, barometer: 40 };
   const SZIN = (() => {
     const el = $("#szin"), cv = $("#vaszon"), jl = $("#jelek"), sima = $("#sima"), DEG = Math.PI / 180;
     let gl = null, w2 = true;
