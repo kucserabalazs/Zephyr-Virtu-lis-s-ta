@@ -30,11 +30,11 @@ void main() { int r = uAlap + gl_InstanceID; vec4 e = texelFetch(uBon, ivec2(57,
 const REG = { fej: 0, torzs: 1, felkar: 2, alkar: 3, kez: 4, comb: 5, szar: 6, lab: 7, haj: 8, lofarok: 9, sapka: 10, kalap: 11, sisak: 12, szemuveg: 13, polo: 14, ujj: 15, hosszu: 16, rovid: 17, nadrag: 18, cipo: 19, melleny: 20, felfujt: 21, heveder: 22, szoknya: 23, szem: 24, plexi: 25, szakall: 26, cilinder: 27, hajteto: 28 };
 class Emberek {
   constructor(mo, cs, max = 64) {
-    const gl = mo.gl; this.mo = mo; this.max = max; this.cs = cs.fej.csontok; this.alakok = ["ferfi", "no", "gyerek"]; this.sor = [[], [], []]; this.adat = new Float32Array(64 * 4 * max * 3); this.pal = new Uint8Array(32 * 96 * 4); this.palN = 0; this.L = {};
+    const gl = mo.gl; this.mo = mo; this.max = max; this.cs = cs.fej.csontok; this.alakok = ["ferfi", "no", "gyerek"]; this.sor = [[], [], []]; this.adat = new Float32Array(64 * 4 * max * 3); this.pal = new Uint8Array(32 * 256 * 4); this.palN = 0; this.L = {};
     const FSE = FS_TEST.replace("uniform vec4 uKi;", "const vec4 uKi = vec4(1.);"); this.P = mo.prog("ember", VS_EMBER, FSE); this.PM = mo.prog("emberM", VS_EMBER.replace("#ifdef MELYSEG", "#if 1"), FS_MELY);
     for (const n of ["ember", "emberkis", "embermini"]) if (cs.fej[n + "_i"]) { const I = cs.fej[n + "_i"], B = cs.fej[n + "_b"]; this.L[n] = this.alakok.map((a) => { const e = cs.fej[n + "_" + a]; return { v: mo.vao([[cs.bajt(e.o, e.n * 12), [[0, 3, gl.SHORT, true, 12, 0], [1, 2, gl.UNSIGNED_BYTE, false, 12, 6, true], [2, 3, gl.BYTE, true, 12, 8], [3, 1, gl.UNSIGNED_BYTE, true, 12, 11]]], [cs.bajt(B.o, B.n), [[4, 4, gl.UNSIGNED_BYTE, false, 8, 0, true], [5, 4, gl.UNSIGNED_BYTE, true, 8, 4]]]], cs.bajt(I.o, I.n * 2)).v, n: I.n }; }); }
     const tx = (w, h, b, f, t) => { const q = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, q); gl.texStorage2D(gl.TEXTURE_2D, 1, b, w, h); for (const [a, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, v); void f; void t; return q; };
-    gl.activeTexture(gl.TEXTURE0); this.tB = tx(64, max * 3, gl.RGBA32F); this.tP = tx(32, 96, gl.RGBA8); this.ny = this.alakok.map((a) => this._nyugalom(a)); this.fokep = this.L.emberkis ? "emberkis" : "ember"; this.kicsi = this.L.embermini ? "embermini" : this.fokep; mo.emberek = this;
+    gl.activeTexture(gl.TEXTURE0); this.tB = tx(64, max * 3, gl.RGBA32F); this.tP = tx(32, 256, gl.RGBA8); this.ny = this.alakok.map((a) => this._nyugalom(a)); this.fokep = this.L.emberkis ? "emberkis" : "ember"; this.kicsi = this.L.embermini ? "embermini" : this.fokep; mo.emberek = this;
   }
   _nyugalom(a) {   /* nyugalmi helyzet: csontfejek, hosszak, tengelyek */
     const H = this.cs.fej[a], kv = this.cs.kezv[a], o = { H, kv, sz: this.cs.szem[a] }; o.kar = [[6, 7, kv[0]], [10, 11, kv[1]]].map(([i, j, k]) => { const f = kul(H[j], H[i]), l = kul(k, H[j]), d1 = egys(f), d2 = egys(l); return { L1: hossz(f), L2: hossz(l), d1, d2, n: egys(kereszt(d1, d2)) }; });
@@ -81,6 +81,8 @@ class Emberek {
     const D = this.adat; for (let i = 0; i < 19; i++) { const g = G[i], w = W[i], h = H[i], t = m3.v(g, h), a = [w[0] - t[0] * s, w[1] - t[1] * s, w[2] - t[2] * s]; for (let r = 0; r < 3; r++) { const e = o + i * 12 + r * 4, m0 = M[r], m1 = M[4 + r], m2 = M[8 + r]; D[e] = (m0 * g[0] + m1 * g[1] + m2 * g[2]) * s; D[e + 1] = (m0 * g[3] + m1 * g[4] + m2 * g[5]) * s; D[e + 2] = (m0 * g[6] + m1 * g[7] + m2 * g[8]) * s; D[e + 3] = m0 * a[0] + m1 * a[1] + m2 * a[2] + M[12 + r]; } }
     return this;
   }
+  /* az utoljára kiszámolt alak egy csontjának mátrixa a szülő rendszerében: kalap, kendő, sál ráültetéséhez */
+  csontM(k, i) { const g = this._G[i], w = this._W[i], s = k.nagy; return new Float32Array([g[0] * s, g[1] * s, g[2] * s, 0, g[3] * s, g[4] * s, g[5] * s, 0, g[6] * s, g[7] * s, g[8] * s, 0, w[0], w[1], w[2], 1]); }
   csont(i) { return this._W[i]; }   /* az utoljára kiszámolt alak ízületének helye a szülő rendszerében */
   kezhely(k, q) { const N = this.ny[k.a], i = q ? 11 : 7, s = k.nagy, d = m3.v(this._G[i], kul(N.kv[q], N.H[i])), w = this._W[i]; return [w[0] + d[0] * s, w[1] + d[1] * s, w[2] + d[2] * s]; }
   rajz(mo, menet) {

@@ -13,6 +13,8 @@ class Verseny {
     const H = this.telefon ? [0, 1, 2] : [0, 1, 2, 3, 4]; this.hajok = H.map((i) => new Hajo(this, { ...HAJOK[i], ph: i * 2.3 + 1, ruha: i, letszam: this.telefon ? 4 : 5 })); this.lok = { x: 0, z: 0, r: 26, e: 0 }; this.jelenetek = []; this.bojak = []; this.kesz = this.betolt(cs);
   }
   async betolt(cs) { const kep = async (n) => { const l = cs.fej[n], b = await createImageBitmap(new Blob([cs.bajt(l.o, l.n)], { type: "image/webp" }), { imageOrientation: "flipY", premultiplyAlpha: "premultiply" }); return this.mo.kepbol(b, { bmp: true }); }; [this.logo, this.felho1, this.felho2, this.viharfal] = await Promise.all(["logo", "felho1", "felho2", "viharfal"].map(kep)); this.zephyr = new Zephyr(this, this.logo); this.hajok.push(this.zephyr); }
+  /* a második csomag (új jelenetek modelljei) megérkezett */
+  masodik(cs) { for (const k of Object.keys(cs.fej)) if (cs.fej[k].vo != null) this.M[k] = this.mo.modell(cs, k); this.cs2 = cs; }
   v(a, b) { return a + this.R() * (b - a); }
   /* széllökések: a vízen sötét foltként vonulnak jobbról balra */
   szelnel(x) { const t = this.t; return .75 + .22 * Math.sin(t * .33 + x * .021) + .12 * Math.sin(t * .83 + x * .047) + .35 * this.lok.e * Math.exp(-Math.pow((x - this.lok.x) / this.lok.r, 2)); }

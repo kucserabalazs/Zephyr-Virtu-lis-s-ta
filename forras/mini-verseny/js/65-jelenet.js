@@ -11,10 +11,10 @@ const JEL = {};   /* név -> { suly, cim, oszt, nagy: a fő helyet foglalja, til
 Object.assign(Verseny.prototype, {
   szervez(dt) {
     this.veszelyek = []; if (this.varo && this.t > this.varo.t) { const j = this.jelenet(this.varo.n); if (j) { this.varo = null; this.kovJel = this.t + 40; } else this.varo.t = this.t + .5; } for (const j of this.jelenetek.slice()) { j.k += dt; j.lep(dt); } if (this.jelenetTiltva) return; if (this.kovJel == null) this.kovJel = this.t + this.v(16, 28); if (this.t < this.kovJel || this.jelenetek.length >= 2) return;
-    const nagy = this.jelenetek.some((j) => JEL[j.nev].nagy), utobbi = this.utobbi || (this.utobbi = []); const L = Object.keys(JEL).filter((n) => { const q = JEL[n]; return q.suly && !(q.nagy && nagy) && !utobbi.includes(n) && !this.jelenetek.some((j) => j.nev === n || (q.tilos || []).includes(j.nev)) && (!q.lehet || q.lehet(this)); });
+    const nagy = this.jelenetek.some((j) => JEL[j.nev].nagy), utobbi = this.utobbi || (this.utobbi = []); const L = Object.keys(JEL).filter((n) => { const q = JEL[n]; return q.suly && !(q.cs2 && !this.cs2) && !(q.nagy && nagy) && !utobbi.includes(n) && !this.jelenetek.some((j) => j.nev === n || (q.tilos || []).includes(j.nev)) && (!q.lehet || q.lehet(this)); });
     if (L.length) { let s = L.reduce((a, n) => a + JEL[n].suly, 0) * this.R(); const n = L.find((k) => (s -= JEL[k].suly) < 0) || L[0]; if (!this.jelenet(n)) { this.kovJel = this.t + 2.5; return; } } this.kovJel = this.t + this.v(26, 58) * (this.jelenetek.length > 1 ? 1.6 : 1);
   },
-  jelenet(n) { const j = new JEL[n].oszt(this); j.nev = n; if (j.nemjo) return null; j.x = j.x || 0; this.jelenetek.push(j); (this.utobbi || (this.utobbi = [])).unshift(n); this.utobbi.length = Math.min(this.utobbi.length, 5); return j; },
+  jelenet(n) { if (!JEL[n] || (JEL[n].cs2 && !this.cs2)) return null; const j = new JEL[n].oszt(this); j.nev = n; if (j.nemjo) return null; j.x = j.x || 0; this.jelenetek.push(j); (this.utobbi || (this.utobbi = [])).unshift(n); this.utobbi.length = Math.min(this.utobbi.length, 5); return j; },
   /* próbapult: egy jelenet azonnali kérése */
   kerjen(n) { this.jelenetek.filter((j) => JEL[j.nev].nagy).forEach((j) => j.megszakit && j.megszakit()); this.varo = { n, t: this.t }; this.kovJel = this.t + 60; }
 });

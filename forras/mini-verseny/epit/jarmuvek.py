@@ -91,7 +91,7 @@ def rendorhajo():
     zf = lambda x, y: float(T.pont(T.t(x - .26*(y - .3)*float(sima(.72, 1, T.t(x)))), y)); felirat_oldal(m, 'RENDŐRSÉG', .36, .55, .33, zf, '#ffffff', BOLD); m.pont('orr', 2.55, float(T.yd(T.t(2.55))) + .03, 0).pont('lampa', -.05, 2.5, 0).pont('korlat', 3.35, 2.0, 0); return m.kesz(sugar=80, tav=2.2)
 def megafon():
     m = Modell('megafon'); m.ad(forgas([(.045, -.16), (.05, -.05), (.06, .06), (.10, .16), (.155, .24), (.16, .245), (.10, .16), (.05, .05)], 16, 'x'), '#f3f5f6', 'fenyes', ao=False); m.ad(forgas([(.001, -.17), (.05, -.17), (.05, -.10)], 12, 'x'), '#c62828', 'fenyes', ao=False); m.ad(cso([(-.04, -.04, 0), (-.05, -.20, 0)], .018, 5), '#20262c', 'gumi', ao=False); return m.kesz(sugar=0)
-def gumicsonak(nev='rib', c='#2b3036', c2='#f28a1c'):
+def gumicsonak(nev='rib', c='#2b3036', c2='#f28a1c', nevfel='RENDEZŐ'):
     m = Modell(nev); L = 5.6; ut = [(-2.75, .46, .86), (-1.6, .46, .92), (0, .47, .92), (1.2, .52, .84), (2.05, .60, .56), (2.62, .70, .16), (2.68, .71, 0)]; ut2 = ut + [(x, y, -z) for x, y, z in ut[::-1][1:]]; P = gorbe(ut2, 60); r = np.full(len(P), .235); r[:3] = r[-3:] = [.10, .19, .23][0]; r[1] = r[-2] = .18; r[2] = r[-3] = .22; m.ad(cso(P, r, 14), c, 'tomlo', el=60)
     for k in (8, 16, 24, len(P) - 9, len(P) - 17, len(P) - 25): t = norm(P[k+1] - P[k-1]); m.ad(cso([P[k] - t*.05, P[k] + t*.05], .242, 14, veg=False), c2, 'tomlo', el=60, ao=False)
     P2 = gorbe([(x, y + .08, z + .235*np.sign(z) if abs(z) > .1 else z) for x, y, z in ut2], 60); m.ad(cso(P2, .022, 5), '#e8edf0', 'szovet', ao=False)
@@ -100,7 +100,7 @@ def gumicsonak(nev='rib', c='#2b3036', c2='#f28a1c'):
     m.ad(mozg(tegla(.50, .42, .36, .11, 3), forg((0, 0, 1), 6)), '#161b21', 'fenyes', t=(-2.95, 1.02, 0)); m.ad(tegla(.48, .05, .365, .02), '#c62832', 'fenyes', t=(-2.95, .86, 0)); m.ad(tegla(.22, .86, .17, .05), '#161b21', 'fenyes', t=(-2.93, .44, 0))
     for z in (-.62, .62): m.ad(cso(gorbe([(-2.45, .55, z), (-2.35, 1.5, z*.98), (-2.25, 1.86, z*.7), (-2.25, 1.9, 0)], 12), .03, 6), '#dfe5ea', 'fem', ao=False)
     m.ad(forgas([(.001, 0), (.2, .01), (.22, .09), (.001, .15)], 14), '#f3f5f6', 'fenyes', t=(-2.25, 1.92, 0)); m.ad(cso([(-2.3, 1.88, .5), (-2.36, 3.0, .5)], .011, 4), '#f3f5f6', 'fem', ao=False); lampa(m, -2.25, 2.12, 0, .05, '#ffd27a')
-    zf = lambda x, y: .92 + .232*np.sqrt(max(0, 1 - ((y - .47)/.235)**2)); felirat_oldal(m, 'RENDEZŐ', .155, .42, .325, zf, '#ffffff', BOLD); m.pont('kormany', -1.15, .67, 0).pont('orr', 1.55, .38, 0); return m.kesz(sugar=64, tav=1.5)
+    zf = lambda x, y: .92 + .232*np.sqrt(max(0, 1 - ((y - .47)/.235)**2)); felirat_oldal(m, nevfel, .155, .42, .325, zf, '#ffffff', BOLD); m.pont('kormany', -1.15, .67, 0).pont('orr', 1.55, .38, 0); return m.kesz(sugar=64, tav=1.5)
 def vodor():
     m = Modell('vodor'); m.ad(forgas([(.001, -.15), (.115, -.15), (.15, .15), (.155, .15), (.145, .14), (.11, -.13), (.001, -.13)], 16), '#eef1f3', 'fenyes', ao=False); m.ad(cso([(.15*np.cos(a), .14 + .13*np.sin(a), 0) for a in np.linspace(0, np.pi, 9)], .007, 4), '#8d97a0', 'fem', ao=False); return m.kesz(sugar=0)
 def horog():   # bójafogó rúd / horgászbot-szerű egyenes rúd: +x felé
