@@ -3,6 +3,11 @@
 Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelző, visszajátszás-javítás – lásd a legfelső pontot); előtte reggel (etalon-mentés, egyetlen Szünet gomb, bemérés csak egyszer, a házak bővítése – lásd a legfelső pontot; a Magyar Ízek Háza és a Természetvédelmi ház valódi fotókkal, a fotórendszer leírása ugyanott); előtte hajnalban (hajómozgás, fotók Claude-hoz); előtte 2026. november 15. este (Balaton Sailing VR verseny-fejlesztés); korábban 2026. november 9. (VR 2.0 – lásd a 0. pontot); korábban: 2026. november 6. hajnal (a `main` ágon; lásd a 23. pontot – VR-javítások, forgás kézzel, teljes foglalás a VR-ben) · Ezt a fájlt olvasd el először egy új munkamenet elején.
 
 
+## 2026-12-23 23:30 – ÚJ FEJLÉC Ver 1.1: ÉLES (Balázs „Mehet a feltöltés”, a Ver 1.1-et választotta)
+- Feltöltve: `/web/uj/index.html` (1 374 954 bájt, sha256 1a6df7c6527fa26b…) és `/web/uj/img/fejlec/` (16 kép). Más élő fájl nem változott. Ellenőrizve az élő oldalon gépen és telefonméretben.
+- `vendegkezeles` ág: 0f5380b (előtte 4bff042) = az élő állapot. Visszaállítás: Mac `ELIN-FELTOLTES-FEJLEC-2026-12-23/VISSZAALLITO/uj/index.html` → `/web/uj/`.
+- **FIGYELEM, MINDEN MÁS BESZÉLGETÉSNEK:** az `ELIN-FELTOLTES-FOGLALAS-2026-12-23` és az `ELIN-FELTOLTES-FOGLALAS-SZEPITES-2026-12-23` csomag `uj/index.html` fájlja a RÉGI fejlécet tartalmazza: NEM szabad feltölteni, mert felülírja az új fejlécet. Előbb össze kell fésülni a `foglalas-szepites-2026-12-23` (és a `mini-verseny-2026-12-23`) ágat a `vendegkezeles` ággal (próba szerint ütközés nélkül megy), és új csomagot kell készíteni.
+
 ## 2026-12-23 22:45 – ÚJ FEJLÉC (nyitó jelenet): JÓVÁHAGYVA, NEM ÉLES
 - Balázs a teljesen újrarajzolt hét jelenetre: „Jobb lett maradhat!” Méretek, helyek, időrend, háttérvideó, menü, gombok, alsó verseny változatlan.
 - **ETALON Ver 1.0:** `etalon-fejlec-ver-1-0-2026-12-23` ág (ea767c4); Mac: `ETALONOK/Etalon Zephyr fejlec uj Ver 1.0 2026-12-23 2245.zip`. Nem módosítható.
