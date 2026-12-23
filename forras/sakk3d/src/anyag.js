@@ -112,7 +112,7 @@ const FRAG_H = /* glsl */`
   /* elszenesedés */
   if(uKor.x>0.){ float k=clamp(uKor.x*1.25-(z1*.35),0.,1.); alap=mix(alap,vec3(.012,.011,.011)*(1.+2.*z2),k); femes=mix(femes,.15,k); erd=mix(erd,.78,k); float par=smoothstep(.09,.0,tz.b)*uKor.y; izz=mix(izz,vec3(0.),k)+vec3(1.9,.42,.06)*par*(.6+.8*z2); }
   /* hő: gömb alakú forrás körül vagy magasság szerint */
-  if(uHo2.x>0.){ float d=uHo.w>0.?length(Lp-uHo.xyz)/uHo.w:(uHo.y-Lp.y)/max(uHo.x,.001); float k=uHo.w>0.?smoothstep(1.,.12,d+(z1-.5)*.35):smoothstep(0.,1.,d+(z1-.5)*.5); float t=clamp(k*uHo2.x,0.,1.35); izz+=izzas(t); alap=mix(alap,alap*vec3(.35,.12,.07),smoothstep(.1,.5,t)*.8); erd=mix(erd,.5,smoothstep(.2,.7,t)); }
+  if(uHo2.x>0.){ float d=uHo.w>0.?length(Lp-uHo.xyz)/uHo.w:(uHo.y-Lp.y)/max(uHo.x,.001); float k=uHo.w>0.?smoothstep(1.,.12,d+(z1-.5)*.35):smoothstep(0.,1.,d+(z1-.5)*.5); float t=clamp(k*uHo2.x,0.,1.35); if(uHo2.w>0.){ float kr=smoothstep(.40,.66,z1*.55+z2*.30+tz.a*.15); t*=1.-uHo2.w*(.62*kr+.16*z2); erd=mix(erd,.55,kr*uHo2.w); } izz+=izzas(t); alap=mix(alap,alap*vec3(.35,.12,.07),smoothstep(.1,.5,t)*.8); erd=mix(erd,.5,smoothstep(.2,.7,t)); }
   #ifdef SZILANK
     if(mi==${A.TORES}||uHo2.y>0.){ float h_=clamp(szH*uHo2.z*(mi==${A.TORES}?1.:.18)*(.62+.42*z2+.34*z1),0.,1.3); izz+=izzas(h_); alap*=1.-.75*smoothstep(.05,.45,h_); erd=mix(erd,.6,smoothstep(.05,.5,h_)); }
   #endif
@@ -134,9 +134,9 @@ let sorsz = 0;
 export const hatU = () => ({ uHaj: { value: new THREE.Vector4(0, 0, 0, 0) }, uHaj2: { value: new THREE.Vector4(0, 0, 0, 0) }, uCsa: { value: new THREE.Vector4(0, 0, 0, 0) }, uOlv: { value: new THREE.Vector4(0, 0, 0, 0) }, uRez: { value: new THREE.Vector4(0, 0, 0, 0) }, uSzi: { value: new THREE.Vector4(0, 0, 0, 0) }, uNyu: { value: new THREE.Vector4(1, 1, 1, 0) }, uHo: { value: new THREE.Vector4(0, 0, 0, 0) }, uHo2: { value: new THREE.Vector4(0, 0, 0, 0) }, uJeg: { value: new THREE.Vector4(0, 0, 0, 0) }, uKov: { value: new THREE.Vector4(0, 0, 0, 0) }, uRep: { value: new THREE.Vector4(0, .8, 0, .1) }, uRepC: { value: new THREE.Vector3(1, .8, .4) }, uFos: { value: new THREE.Vector4(0, 0, 0, 0) }, uFosC: { value: new THREE.Vector3(1, .4, .1) }, uKor: { value: new THREE.Vector4(0, 0, 0, 0) }, uVil: { value: new THREE.Vector4(0, 0, 0, 0) }, uHaj3: { value: new THREE.Vector4(0, 0, 0, 0) }, uDt: { value: 0 } });
 /* o: { cs: 'w'|'b', tex, maszk:[közép, felső], hatas: hatU(), szil: {tex,n}, k: helyi méretarány (a zajhoz), ket: kétoldalas } */
 export function figAnyag(o) {
-  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: .3, side: o.ket || o.szil ? THREE.DoubleSide : THREE.FrontSide }); const T = tab(o.cs || "b"), D = {}; if (o.tex) D.TERKEP = 1; if (o.hatas) D.HATAS = 1; if (o.szil) D.SZILANK = 1; if (o.attetszo) { D.ATTETSZO = 1; m.transparent = true; m.depthWrite = false; } m.defines = Object.assign(m.defines || {}, D);
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: .3, side: o.ket || o.szil ? THREE.DoubleSide : THREE.FrontSide }); const T = tab(o.cs || "b"), D = {}; if (o.tex) D.TERKEP = 1; if (o.hatas) D.HATAS = 1; if (o.szil) D.SZILANK = 1; if (o.ket) D.KETLAP = 1; if (o.attetszo) { D.ATTETSZO = 1; m.transparent = true; m.depthWrite = false; } m.defines = Object.assign(m.defines || {}, D);
   const U = { uMC: { value: o.mc || T.c }, uMR: { value: o.mr || T.r }, uMs: { value: new THREE.Vector2(...(o.maszk || [-1, -1])) }, uAt: { value: 1 }, uKi: { value: new THREE.Vector4(0, 0, 0, o.k || .32) } }; if (o.tex) U.tN = { value: o.tex }; if (o.hatas) Object.assign(U, o.hatas); if (o.szil) Object.assign(U, { tSz: { value: o.szil.tex }, uSzN: { value: o.szil.n } });
-  m.userData.U = U; const kulcs = "fig" + Object.keys(D).join(); m.customProgramCacheKey = () => kulcs;
+  m.userData.U = U; const kulcs = "fig" + Object.keys(D).join() + (o.kod ? o.kod.length : ""); m.customProgramCacheKey = () => kulcs;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, KOZ, U);
     s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>
@@ -173,12 +173,14 @@ ${FRAG_P}`)
       .replace("vec4 diffuseColor = vec4( diffuse, opacity );", `#ifndef ATTETSZO
 if(uAt<.999){ float q=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); if(q>=uAt) discard; }
 #endif
-vec4 diffuseColor=vec4(1.); ${FRAG_M}`)
+vec4 diffuseColor=vec4(1.); ${FRAG_M}${o.kod || ""}`)
       .replace("#include <envmap_physical_pars_fragment>", THREE.ShaderChunk.envmap_physical_pars_fragment.replace(/envMapRotation \* (worldNormal|reflectVec)/g, "envMapRotation * ($1*vec3(1.,uTuk,1.))").replace("#ifdef USE_ENVMAP", "uniform float uTuk;\n#ifdef USE_ENVMAP"))
       .replace("#include <roughnessmap_fragment>", "").replace("#include <metalnessmap_fragment>", "")
       .replace("#include <normal_fragment_maps>", `${FRAG_N}${FRAG_H}
 #ifdef DOUBLE_SIDED
+  #ifndef KETLAP
   if(!gl_FrontFacing && mi!=${A.TORES} && mi!=${A.ARANY} && mi!=${A.PIROS}){ alap=uMC[${A.TORES}].rgb*.6; femes=.8; erd=.6; izz*=.2; }
+#endif
 #endif
 #ifdef ATTETSZO
 diffuseColor.a=uAt;
