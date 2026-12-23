@@ -1,3 +1,4 @@
+felszereles/index.html
 fonts/alex-brush-latin-400-normal.woff2
 fonts/alex-brush-latin-ext-400-normal.woff2
 fonts/big-shoulders-display-latin-600-normal.woff2
@@ -252,7 +253,6 @@ img/hatter/apt-to.webp
 img/hatter/apt-vitorlasok.webp
 img/hero-video.jpg
 img/hero.jpg
-img/hero2.jpg
 img/szolg/grill1-k.jpg
 img/szolg/grill1.jpg
 img/szolg/grill2-k.jpg
@@ -323,6 +323,7 @@ nyelv/tr.json
 nyelv/ur.json
 nyelv/vi.json
 nyelv/zh.json
+stegjatekok/index.html
 video/dron-mobil.mp4
 video/dron.mp4
 virtualis-seta/fonts/inter-cyrillic-500-normal.woff2

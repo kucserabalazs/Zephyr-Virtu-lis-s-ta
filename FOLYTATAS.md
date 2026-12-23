@@ -12,6 +12,7 @@ Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelz
 - ÉLESÍTÉSKOR feltöltendő: az egész `felszereles/` mappa ELŐBB, utána `uj/`, `foglalas/`, `nyelv/`, `virtualis-seta/index.html`, `virtualis-seta/api/foglalasom.php`.
 - Régi hiány: a tételek részletes leírásai és útmutatói (kb. 470 szöveg) nincsenek lefordítva, idegen nyelven magyarul látszanak.
 - A Wi-Fi kártya rejtve, amíg az adatok.js-ben nincs jelszó.
+- 09:30 átvizsgálás: nincs hibás hivatkozás, nincs nem használt kép; törölve az üres `virtualis-seta/img/eszk`, a kapitány forrásának régi jegyzéklinkje és egy használaton kívüli stílus. A VR apartmanlista próbálva (számítógépen, szemüvegben nem).
 ## 2026-12-23 délelőtt – apartmandobozok a „Nézz körül nálunk” mintájára (`regi-kinezet` ág, élesben NINCS)
 - Minden apartman teljes szélességű doboz: élő körkép csúszkával, alatta a helyiségek forgó 360°-os üveggömbökben, négy álló fénykép kék sávban, szellős érmék, külön kék foglalási mező (a futó képsor megszűnt). A Kadettnél a saját fényképei (nincs róla 360°-os felvétel).
 - Apartmanonként saját szín és táj: Korvett bordó – siófoki békeangyal; Dingi smaragd – Badacsony; Fregatt tengerészkék – Tihany; Kalóz szilva – Szigliget; Schooner petrol – boglári gömbkilátó; Kadett rézbarna – zamárdi Kőhegyi kilátó. Képek: `img/tajak` (`tajak.py`), eredetik a Macen: `kepek-chatgpt/apartman-tajak-2026-12-23`. A felszereltség tömör, a 4 fősöknél mosógéppel; új szó 24 nyelven: „Felszereltség”.

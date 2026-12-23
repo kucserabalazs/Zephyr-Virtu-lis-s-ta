@@ -3,7 +3,7 @@
   const $ = (i) => document.getElementById(i), sec = $("kapitany"); if (!sec) return;
   const CATS = [["fogl", "Foglalás"], ["fiz", "Fizetés"], ["erk", "Érkezés"], ["apt", "Apartmanok"], ["baba", "Gyerekekkel"], ["part", "Strand, kert"], ["korny", "Környék"], ["jatek", "Séta, játékok"]];
   /* gombok a válasz alatt */
-  const B = ["Foglalás megnyitása", "book"], TEL = ["+36 20 536 3120", "tel:+36205363120"], INV = ["Mi van az apartmanban?", "../virtualis-seta/?honnan=kezdolap#leltar"], SETA = ["Virtuális séta", "../virtualis-seta/?honnan=kezdolap"], JAT = ["Játékok", "../stegjatekok/"], PROG = ["Programajánló", "#rendezvenyek"], LAT = ["Látnivalók", "#latnivalok"], BIZT = ["Biztonság", "#biztonsag"], APT = ["Apartmanok", "#apartmanok"];
+  const B = ["Foglalás megnyitása", "book"], TEL = ["+36 20 536 3120", "tel:+36205363120"], INV = ["Mi van az apartmanban?", "../felszereles/"], SETA = ["Virtuális séta", "../virtualis-seta/?honnan=kezdolap"], JAT = ["Játékok", "../stegjatekok/"], PROG = ["Programajánló", "#rendezvenyek"], LAT = ["Látnivalók", "#latnivalok"], BIZT = ["Biztonság", "#biztonsag"], APT = ["Apartmanok", "#apartmanok"];
   const TERK = (nev, mit) => [nev, "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(mit)], U1830 = ["1830 – orvosi ügyelet", "tel:1830"];
   /* [téma, kérdés, válasz, azonosító (a szótár erre mutat, lásd agy.js), gombok] */
   const QA = [
