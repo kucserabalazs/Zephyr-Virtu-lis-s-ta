@@ -1161,7 +1161,7 @@ html.logo-anim .hero .place { animation: none; opacity: 0; transform: none; tran
 html.logo-anim .hero .hello { animation: none; opacity: 0; transform: none; transition: opacity .6s ease; } html.logo-anim.la-hello .hero .hello { opacity: 1; }
 /* „Isten hozott!” nemzeti színekben: a fehér felirat fölé balról jobbra rásimul a piros–fehér–zöld változat */
 .hero .hello { position: relative; }
-.hero .hello::after { content: attr(data-text); position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none;
+.hero .hello::after { content: attr(data-text); position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none; padding-right: .32em;
   background: linear-gradient(180deg, #ef4655 0%, #ce2939 36%, #a81d2c 49.5%, #ffffff 50%, #f3f1ea 61.5%, #5b8c66 62%, #477050 76%, #2f5236 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
   filter: drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 0 1.5px rgba(212,169,60,.95)) drop-shadow(0 4px 14px rgba(0,0,0,.55));
@@ -4527,12 +4527,13 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   $("ownerFoot").addEventListener("click", () => { location.href = "../admin/"; });
   window.addEventListener("zephyr-events-changed", loadEvents);
 })();
-/* Zephyr – nyitókép: a logó felirata vitorlások vontatják a helyére (2026-11)
-   A logó (img/zephyr-logo.png) darabjai: img/zephyr-logo-parts.png (felül a színes darabok, alul a fehér körvonaluk).
-   Menet: a ZEPHYR betűit egyenként egy-egy részletesen megrajzolt vitorlás húzza be kötélen (felváltva balról és jobbról),
-   a kötél a helyükön leold, a hajó továbbsiklik; közben felhúzzák a logó kék és piros vitorláját; végül a zászlóshajó
-   spinnakerrel végigszáguld az alsó soron: az APARTMAN betűi a nyomában bukkannak fel, a nyomvonalából lesz a logó hulláma.
-   Ugyanez nyugodt mozgású beállításnál (prefers-reduced-motion) azonnal a kész logót mutatja. Koppintásra a végére ugrik. */
+/* Zephyr – a fejléc nyitó jelenete (2026-11; a teljes újrakidolgozás: 2026-12-23, a méretek, a helyek és az időrend változatlan)
+   Menet: a négy bója-gomb felúszik; egy vitorlás balról behúzza a ZEPHYR, két kajakos jobbról az APARTMAN feliratot; a vízirendőrség elzavarja
+   a kajakosokat; a helikopter leteszi a vitorlajelet; a Zamárdi kiemelkedik a vízből; a repülő behozza az „Isten hozott!” zászlót.
+   A logó darabjai: img/zephyr-logo-parts.png (felül a színes darabok, alul a fehér körvonaluk). A járművek térbeli modellekből készült képei,
+   a vízfelület, a hab, a csobbanás és a füst: img/fejlec/ (modellek, képkészítő és leírás: forras/fejlec-3d/).
+   Nyugodt mozgású beállításnál (prefers-reduced-motion) azonnal a kész logót mutatja. Koppintásra a végére ugrik.
+   A szabályok és a mért helyek: forras/teszt-etalonok/FEJLEC-BEALLITASOK.md */
 (function heroLogo() {
   "use strict";
   const host = document.getElementById("heroLogo"), cv = document.getElementById("heroLogoFx");
@@ -4595,199 +4596,199 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     if (opt.layer !== "out") g.drawImage(atlas, p.ax, p.ay, p.w, p.h, x, y, w, h);
     g.restore();
   }
-  /* ------------------------------------------------------------ a vitorlás: oldalnézet, 100 egység hosszú, vízvonal y=0 */
-  const NAVY = "#0b2f5e", RED = "#e2483d";
-  function sailBoat(o, t) {
-    /* o: { x, y (vízvonal, px), s (px / egység), dir (1 jobbra, -1 balra), main, jib, jib2, spin, hull, stripe, num, crew, heel } */
-    const s = o.s, dir = o.dir;
-    const heel = (o.heel || -.08) + Math.sin(t * 1.7 + o.ph) * .025, pitch = Math.sin(t * 2.6 + o.ph) * .02;
-    g.save(); g.translate(o.x, o.y + Math.sin(t * 2.2 + o.ph) * 1.6 * s / 1.4);
-    /* tükörkép a vízen (halvány, hullámzó) */
-    g.save(); g.scale((o.fx != null ? o.fx : dir) * s, s); g.globalAlpha *= .22; g.scale(1, -.45); g.rotate(-(heel + pitch));
-    hull(o, true); g.restore();
-    g.scale((o.fx != null ? o.fx : dir) * s, s); g.rotate(heel + pitch);
-    /* kötélzet a vitorlák mögött: hátsó merevítő (backstay), oldalmerevítők */
-    const mx = 6, top = -132;
-    g.lineCap = "round";
-    g.strokeStyle = "rgba(30,40,55,.75)"; g.lineWidth = .45;
-    line(mx + 1, top + 3, -47, -10.5);
-    line(mx, top + 22, mx - 7, -12); line(mx, top + 22, mx + 9, -12);
-    /* árboc */
-    const mg = g.createLinearGradient(mx - 1.4, 0, mx + 1.4, 0); mg.addColorStop(0, "#9aa3ad"); mg.addColorStop(.5, "#f4f6f8"); mg.addColorStop(1, "#7d8792");
-    g.fillStyle = mg; g.beginPath(); g.moveTo(mx - 1.5, -11); g.lineTo(mx - 1, top); g.lineTo(mx + 1, top); g.lineTo(mx + 1.5, -11); g.closePath(); g.fill();
-    g.strokeStyle = "#5d6773"; g.lineWidth = .7; line(mx - 7, top + 48, mx + 7, top + 48); line(mx - 5.5, top + 84, mx + 5.5, top + 84);   /* saling */
-    /* nagyvitorla */
-    const gx = -42, gy = -24, pull = Math.sin(t * 3.1 + o.ph) * 1.2;
-    const mainG = g.createLinearGradient(gx, 0, mx, 0);
-    mainG.addColorStop(0, shade(o.main, -.18)); mainG.addColorStop(.55, o.main); mainG.addColorStop(1, shade(o.main, .1));
-    g.fillStyle = mainG;
-    g.beginPath(); g.moveTo(mx - 1, top + 4); g.lineTo(mx - 1, gy + 1);
-    g.lineTo(gx + 1, gy + 1);
-    g.bezierCurveTo(gx + 10 + pull, gy - 40, mx - 30, top + 40, mx - 4, top + 6);   /* hátsó él (leech) – hasas */
-    g.closePath(); g.fill();
-    g.strokeStyle = "rgba(0,0,0,.18)"; g.lineWidth = .5; g.stroke();
-    /* draft-csíkok és lécek */
-    g.save(); g.clip();
-    g.strokeStyle = "rgba(11,47,94,.16)"; g.lineWidth = .6;
-    for (let k = 1; k < 5; k++) { const yy = gy - (gy - top) * k / 5; g.beginPath(); g.moveTo(mx, yy); g.quadraticCurveTo(mx - 14, yy - 4, gx + 6 + k * 6, yy + 6); g.stroke(); }
-    const sh = g.createLinearGradient(gx, gy, mx, top); sh.addColorStop(0, "rgba(255,255,255,0)"); sh.addColorStop(.6, "rgba(255,255,255,.28)"); sh.addColorStop(1, "rgba(255,255,255,0)");
-    g.fillStyle = sh; g.fillRect(gx - 5, top, 60, -top);
-    g.restore();
-    g.strokeStyle = "rgba(20,30,45,.38)"; g.lineWidth = .9;
-    for (let k = 1; k < 5; k++) { const f = k / 5, lx = gx + (mx - 4 - gx) * f + 8 * Math.sin(f * Math.PI), ly = gy + (top + 6 - gy) * f; line(lx, ly, lx + 9, ly + 1.5); }
-    /* vitorlaszám */
-    if (o.num && s > .55) {
-      g.save(); g.translate(mx - 17, top + 46); g.scale(dir, 1); g.fillStyle = o.numC || NAVY; g.font = "900 9px 'Big Shoulders Display', Arial Narrow, sans-serif"; g.textAlign = "center";
-      g.fillText(o.num, 0, 0); g.restore();
-    }
-    if (o.emb) { g.save(); g.translate(mx - 16, top + 26); g.fillStyle = RED; g.beginPath(); g.moveTo(-5, 4); g.quadraticCurveTo(0, -6, 4, -9); g.quadraticCurveTo(2, -1, 5, 4); g.closePath(); g.fill(); g.restore(); }
-    /* bum */
-    g.strokeStyle = "#3b4654"; g.lineWidth = 1.6; line(mx, gy + 1.5, gx - 2, gy + 2.5);
-    g.strokeStyle = "rgba(30,40,55,.7)"; g.lineWidth = .4; line(gx + 4, gy + 2.5, -30, -12);   /* nagyvitorla-kötél */
-    /* spinnaker vagy orrvitorla (genua) */
-    if (o.spin) spinnaker(o, t, mx, top);
-    else {
-      const jg = g.createLinearGradient(0, -110, 40, -10); jg.addColorStop(0, shade(o.jib, .12)); jg.addColorStop(1, shade(o.jib, -.2));
-      g.fillStyle = jg; const fl = Math.sin(t * 4 + o.ph) * .8;
-      g.beginPath(); g.moveTo(mx + 2, top + 16); g.lineTo(48, -12.5);
-      g.quadraticCurveTo(26, -11 + fl, 4, -15);                                  /* talp */
-      g.bezierCurveTo(14 + fl, -55, 4, -90, mx + 2, top + 16);                   /* hátsó él */
-      g.closePath(); g.fill(); g.strokeStyle = "rgba(0,0,0,.2)"; g.lineWidth = .5; g.stroke();
-      g.save(); g.clip(); const js = g.createLinearGradient(0, 0, 40, 0); js.addColorStop(0, "rgba(255,255,255,0)"); js.addColorStop(.5, "rgba(255,255,255,.22)"); js.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = js; g.fillRect(0, top, 50, -top); g.restore();
-      /* árulkodó szalagok */
-      g.strokeStyle = "#ffd25a"; g.lineWidth = .7; for (let k = 0; k < 3; k++) { const yy = -40 - k * 22, xx = 30 - k * 7.5; line(xx, yy, xx - 4, yy + Math.sin(t * 9 + k) * 1.2); }
-    }
-    /* előmerevítő (forestay) */
-    g.strokeStyle = "rgba(30,40,55,.8)"; g.lineWidth = .5; line(mx + 1, top + 12, 48.5, -12);
-    /* hajótest, fedélzet, legénység */
-    hull(o, false);
-    /* genuaszkót: a vitorla szarvától a csörlőig */
-    if (!o.spin) { g.strokeStyle = "rgba(240,240,240,.85)"; g.lineWidth = .4; g.beginPath(); g.moveTo(4, -15); g.quadraticCurveTo(-8, -12.5, -21, -12.6); g.stroke(); }
-    crew(o, t);
-    /* árboccsúcs: szélzászló */
-    g.save(); g.translate(mx, top); g.fillStyle = RED; g.beginPath(); g.moveTo(0, 0); g.lineTo(-9, -1.5 + Math.sin(t * 11 + o.ph) * 1.4); g.lineTo(-7.5, 2.2); g.lineTo(-9.5, 4.5 + Math.sin(t * 11 + 1 + o.ph) * 1.2); g.lineTo(0, 3); g.fill();
-    g.fillStyle = "#f4f6f8"; g.beginPath(); g.arc(0, 0, 1.2, 0, 7); g.fill(); g.restore();
-    /* tatzászló: piros-fehér-zöld, lobog */
-    g.save(); g.translate(-47, -10.5); g.strokeStyle = "#596370"; g.lineWidth = .6; line(0, 0, -4, -12);
-    const fw = (k) => Math.sin(t * 8 + k + o.ph) * 1.1;
-    [["#ce2939", 0], ["#ffffff", 2], ["#477050", 4]].forEach(([c, k]) => { g.fillStyle = c; g.beginPath(); g.moveTo(-4, -12 + k); g.quadraticCurveTo(-8, -12 + k + fw(k), -12, -12 + k + fw(k + 1) * .6); g.lineTo(-12, -10 + k + fw(k + 1) * .6); g.quadraticCurveTo(-8, -10 + k + fw(k), -4, -10 + k); g.fill(); });
-    g.restore();
-    g.restore();
+  /* ------------------------------------------------------------ képlapok (2026-12-23): a járművek valódi térbeli modellekről készült
+     képei, minden fordulási szögben; a modellek és a képkészítő: forras/fejlec-3d/. w, h: egy kocka mérete; c: oszlopok; n: kockák száma;
+     px: képpont egységenként; ox, oy: a jármű nullpontja a kockában; g: köz a kockák között. 1 egység = a jármű hosszának századrésze. */
+  const LAP = {
+    viz: { src: "img/fejlec/viz-1.webp" },
+    hab: { src: "img/fejlec/hab-1.webp" },
+    csob: { src: "img/fejlec/csob-1.webp", w: 176, h: 132, c: 4, n: 20, px: 1, ox: 0, oy: 0, g: 2 },
+    fust: { src: "img/fejlec/fust-1.webp" },
+    hajoa: { src: "img/fejlec/hajoa-1.webp", w: 251, h: 357, c: 1, n: 1, px: 2.5, ox: 125, oy: 343.5, g: 2 },
+    hajo: { src: "img/fejlec/hajo-1.webp", w: 223, h: 322, c: 7, n: 37, px: 2.2, ox: 111.5, oy: 302.3, g: 2 },
+    kajak_n: { src: "img/fejlec/kajak-n-1.webp", w: 284, h: 97, c: 4, n: 37, px: 2.7, ox: 142, oy: 56.9, g: 2 },
+    evezos_n: { src: "img/fejlec/evezos-n-1.webp", w: 48, h: 72, c: 8, n: 38, px: 4, ox: 24, oy: 62.4, g: 2 },
+    kajak_s: { src: "img/fejlec/kajak-s-1.webp", w: 284, h: 97, c: 4, n: 37, px: 2.7, ox: 142, oy: 56.9, g: 2 },
+    evezos_s: { src: "img/fejlec/evezos-s-1.webp", w: 48, h: 72, c: 8, n: 38, px: 4, ox: 24, oy: 62.4, g: 2 },
+    heli: { src: "img/fejlec/heli-1.webp", w: 485, h: 161, c: 4, n: 37, px: 2.5, ox: 242.5, oy: 96, g: 2 },
+    heliw: { src: "img/fejlec/heliw-1.webp", w: 53, h: 34, c: 5, n: 5, px: 2.5, ox: 11.5, oy: 43, g: 2 },
+    rotor: { src: "img/fejlec/rotor-1.webp", w: 399, h: 39, c: 1, n: 12, px: 2.5, ox: 199.5, oy: 25, g: 2 },
+    rendor: { src: "img/fejlec/rendor-1.webp", w: 338, h: 128, c: 1, n: 3, px: 3, ox: 162, oy: 116, g: 2 },
+    gep: { src: "img/fejlec/gep-1.webp", w: 333, h: 158, c: 1, n: 1, px: 3, ox: 146, oy: 86, g: 2 },
+    prop: { src: "img/fejlec/prop-1.webp", w: 29, h: 102, c: 6, n: 10, px: 3, ox: 14, oy: 51, g: 2 }
+  };
+  const KEP = {}, RAD = Math.PI / 180;
+  function betolt(k, elso) {
+    const q = LAP[k]; if (q.p) return q.p;
+    const im = new Image(); im.decoding = "async"; if (elso === true) im.fetchPriority = "high";
+    q.p = new Promise((ok) => {
+      im.onerror = () => ok(false);
+      im.onload = () => { const kesz = (x) => { KEP[k] = x; ok(true); }; if (window.createImageBitmap) createImageBitmap(im).then(kesz, () => kesz(im)); else kesz(im); };
+      im.src = q.src;
+    });
+    return q.p;
   }
+  /* egy kocka kirajzolása; tört sorszámnál a két szomszédos kocka átúszik egymásba, így a fordulás folyamatos */
+  function kocka(k, i, s) {
+    const q = LAP[k], im = KEP[k]; if (!im) return;
+    const v = q.el == null ? 0 : Math.abs(i - q.el) / Math.max(.2, utDt * 30); q.el = i;      /* a fordulás sebessége (kocka / 1/30 mp): gyors fordulásnál egyre rövidebb az átúszás, hogy ne legyen szellemkép */
+    const i0 = clamp(Math.floor(i + 1e-4), 0, q.n - 1), f = clamp((i - i0 - .5) / Math.max(.04, 1 - v / .3) + .5, 0, 1), m = s / q.px, al = g.globalAlpha;
+    const rajz = (j) => g.drawImage(im, (j % q.c) * (q.w + q.g), Math.floor(j / q.c) * (q.h + q.g), q.w, q.h, -q.ox * m, -q.oy * m, q.w * m, q.h * m);
+    /* átúszás: előbb a következő kocka erősödik fel, aztán az előző tűnik el alóla – se átlátszóság, se ugrás */
+    if (i0 >= q.n - 1 || f < .02) { rajz(i0); return; } if (f < .98) { g.globalAlpha = al * Math.min(1, 2 - 2 * f); rajz(i0); } g.globalAlpha = al * Math.min(1, 2 * f); rajz(i0 + 1); g.globalAlpha = al;
+  }
+  /* a modell egy pontja a képen (egységben): X előre, Y oldalra, Z fel; th: a fordulás szöge, e: a kamera enyhe felülnézete */
+  const VP = (X, Y, Z, th, e) => { const c = Math.cos(th), s = Math.sin(th); return [X * c + Y * s, -(Z * Math.cos(e) + (Y * c - X * s) * Math.sin(e))]; };
+  const fordul = (fx) => Math.acos(clamp(fx, -1, 1)) / Math.PI;      /* 0: jobbra néz, 1: balra néz */
+  const NAVY = "#0b2f5e", RED = "#e2483d";
   function line(a, b, c, d) { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); }
   function shade(hex, f) {
     const n = parseInt(hex.slice(1), 16); let r = n >> 16, gg = (n >> 8) & 255, b = n & 255;
     const m = f < 0 ? 0 : 255, a = Math.abs(f); r = Math.round(r + (m - r) * a); gg = Math.round(gg + (m - gg) * a); b = Math.round(b + (m - b) * a);
     return `rgb(${r},${gg},${b})`;
   }
-  function hull(o, refl) {
-    /* hajótest: a farfaltól (x=-48) az orrig (x=50); a vízvonal fölött fehér, kék vízvonalcsík, piros fenékfesték épp kilátszik */
-    const hg = g.createLinearGradient(0, -12, 0, 4);
-    hg.addColorStop(0, "#ffffff"); hg.addColorStop(.55, o.hull); hg.addColorStop(1, shade(o.hull, -.25));
-    g.fillStyle = hg;
-    g.beginPath(); g.moveTo(-48, -10); g.quadraticCurveTo(0, -8.8, 50.5, -13.5);
-    g.quadraticCurveTo(46, -3, 38, 2.5); g.quadraticCurveTo(0, 5.2, -44, 3.2); g.lineTo(-48, -10); g.closePath(); g.fill();
-    if (refl) return;
-    g.strokeStyle = "rgba(10,25,45,.35)"; g.lineWidth = .5; g.stroke();
-    /* vízvonalcsík és fenékfesték */
-    g.save(); g.clip();
-    g.fillStyle = o.stripe || NAVY; g.beginPath(); g.moveTo(-50, -.6); g.quadraticCurveTo(0, .8, 52, -1.8); g.lineTo(52, 1); g.quadraticCurveTo(0, 3.2, -50, 1.8); g.fill();
-    g.fillStyle = "#b8322b"; g.fillRect(-50, 2, 104, 6);
-    /* díszcsík a perem alatt */
-    g.fillStyle = o.deco || RED; g.beginPath(); g.moveTo(-48, -7.4); g.quadraticCurveTo(0, -6.4, 50, -10.6); g.lineTo(49.5, -9.4); g.quadraticCurveTo(0, -5.2, -48, -6.3); g.fill();
+  /* lágy fényfolt és négyágú csillanás */
+  function fenyfolt(x, y, r, c, a) { if (a <= 0) return; const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${c},${a})`); q.addColorStop(.35, `rgba(${c},${a * .42})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  function csillag(x, y, r, a, rot, c) {
+    if (a <= .02) return; c = c || "255,255,255"; g.save(); g.globalCompositeOperation = "lighter"; g.translate(x, y); g.rotate(rot || 0); fenyfolt(0, 0, r * .5, c, a * .8);
+    for (let k = 0; k < 2; k++) { const q = g.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, `rgba(${c},${a})`); q.addColorStop(1, `rgba(${c},0)`); g.save(); g.scale(k ? .07 : 1, k ? 1 : .07); g.fillStyle = q; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.restore(); }
     g.restore();
-    /* hajónév a testen */
-    g.save(); g.translate(18, -3.2); g.scale(o.dir, 1); g.fillStyle = NAVY; g.font = "italic 900 4.6px 'Big Shoulders Display', Arial Narrow, sans-serif"; g.textAlign = "center"; g.fillText(o.name || "ZEPHYR", 0, 0); g.restore();
-    /* korlát: oszlopok és korlátkötél */
-    g.strokeStyle = "rgba(70,80,92,.9)"; g.lineWidth = .35;
-    for (let x = -44; x <= 42; x += 9) { const y0 = -9.2 - Math.max(0, (x + 48) / 98) * 4.2 * ((x + 48) / 98); line(x, y0, x, y0 - 4.6); }
-    g.beginPath(); for (let x = -44; x <= 44; x += 2) { const y0 = -9.2 - Math.pow((x + 48) / 98, 2) * 4.2 - 4.6; x === -44 ? g.moveTo(x, y0) : g.lineTo(x, y0); } g.stroke();
-    /* kabin és ablakai */
-    const cg = g.createLinearGradient(0, -17, 0, -9); cg.addColorStop(0, "#ffffff"); cg.addColorStop(1, "#d9dee4");
-    g.fillStyle = cg; g.beginPath(); g.moveTo(-18, -9.4); g.lineTo(-15, -15.5); g.quadraticCurveTo(4, -16.8, 20, -14.8); g.lineTo(24, -10.6); g.closePath(); g.fill();
-    g.strokeStyle = "rgba(10,25,45,.3)"; g.lineWidth = .4; g.stroke();
-    g.fillStyle = "#1c2f45"; [-10, -2, 6, 13].forEach((x, k) => { g.beginPath(); g.ellipse(x, -12.6, k === 3 ? 1.7 : 2.4, .95, 0, 0, 7); g.fill(); });
-    g.fillStyle = "rgba(255,255,255,.55)"; [-10, -2, 6].forEach((x) => { g.beginPath(); g.ellipse(x - .6, -13, .8, .3, 0, 0, 7); g.fill(); });
-    /* kormány (kormányrúd) a tatnál */
-    g.strokeStyle = "#7a5230"; g.lineWidth = .9; line(-46, -9.8, -36, -12.6);
-    /* csillanás a hajótest oldalán */
-    g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = .7; g.beginPath(); g.moveTo(-44, -5.2); g.quadraticCurveTo(0, -4.4, 46, -8.6); g.stroke();
-    /* orr- és farkorlát (pulpit) */
-    g.strokeStyle = "rgba(150,160,170,.95)"; g.lineWidth = .55;
-    g.beginPath(); g.moveTo(41, -13.1); g.lineTo(42.5, -18.2); g.quadraticCurveTo(46.5, -18.8, 49.4, -15.6); g.stroke();
-    g.beginPath(); g.moveTo(-46.5, -10.1); g.lineTo(-46, -15.2); g.quadraticCurveTo(-42, -16, -38.5, -15.6); g.lineTo(-38.8, -11.4); g.stroke();
-    /* szélvédő ponyva (sprayhood) a kabin végén */
-    g.fillStyle = o.stripe || NAVY; g.globalAlpha *= .92; g.beginPath(); g.moveTo(-18, -9.6); g.quadraticCurveTo(-20.5, -16.5, -13, -16.6); g.lineTo(-11.5, -15.6); g.lineTo(-15, -9.6); g.closePath(); g.fill(); g.globalAlpha /= .92;
-    g.fillStyle = "rgba(160,200,230,.8)"; g.fillRect(-16.5, -15.4, 3, 1.6);
-    /* csörlők és kötélkikötők */
-    g.fillStyle = "#2d3846"; [[-27, -11.9], [-21, -12.3], [8, -13.8]].forEach(([x, y]) => { g.beginPath(); g.ellipse(x, y, 1.15, .75, 0, 0, 7); g.fill(); g.fillRect(x - .5, y, 1, 1.1); });
-    /* kötélkorlát második szála */
-    g.strokeStyle = "rgba(70,80,92,.6)"; g.lineWidth = .3; g.beginPath(); for (let x = -44; x <= 44; x += 2) { const y0 = -9.2 - Math.pow((x + 48) / 98, 2) * 4.2 - 2.4; x === -44 ? g.moveTo(x, y0) : g.lineTo(x, y0); } g.stroke();
   }
-  function crew(o, t) {
-    /* két-három matróz a szél felőli peremen, mentőmellényben; a kormányos a tatnál */
-    const ppl = o.crew || 3;
-    for (let k = 0; k < ppl; k++) {
-      const x = -38 + k * 10, lean = Math.sin(t * 2 + k + o.ph) * .06;
-      g.save(); g.translate(x, -13.8); g.rotate(-.35 + lean);
-      g.fillStyle = "#1d2a3a"; g.fillRect(-1.1, 0, 2.2, 4.4);                         /* láb */
-      g.fillStyle = k === 0 ? "#f2b233" : RED; g.beginPath(); g.ellipse(0, -2.6, 2.2, 3.4, 0, 0, 7); g.fill();   /* mentőmellény */
-      g.fillStyle = "#e9b48c"; g.beginPath(); g.arc(0, -7.6, 1.75, 0, 7); g.fill();     /* fej */
-      g.fillStyle = k === 0 ? NAVY : "#f4f6f8"; g.beginPath(); g.arc(0, -8.2, 1.85, Math.PI, 0); g.fill();   /* sapka */
-      g.restore();
+  /* lobogó zászló szeletekben, a hullám fény-árnyékával; csikok: [szín, arány] fentről lefelé */
+  function lobogo(x, y, w, h, dir, t, csikok) {
+    const N = 9; for (let i = 0; i < N; i++) {
+      const u = i / N, hu = (v) => Math.sin(t * 8 - v * 5.2) * h * .16 * (.25 + v), y0 = y + hu(u), y1 = y + hu(u + 1 / N), d = Math.cos(t * 8 - u * 5.2); let e = 0;
+      csikok.forEach(([c, a]) => { g.fillStyle = shade(c, d * .2); g.beginPath(); g.moveTo(x + dir * u * w, y0 + e * h); g.lineTo(x + dir * ((u + 1 / N) * w + .12), y1 + e * h); g.lineTo(x + dir * ((u + 1 / N) * w + .12), y1 + (e + a) * h + .06); g.lineTo(x + dir * u * w, y0 + (e + a) * h + .06); g.fill(); e += a; });
     }
   }
-  function spinnaker(o, t, mx, top) {
-    /* hasas, csíkos spinnaker az árboc előtt, a spinakkerrúd végéig */
-    const br = Math.sin(t * 2.4 + o.ph) * 2;
-    g.save();
-    g.beginPath(); g.moveTo(mx + 2, top + 6);
-    g.bezierCurveTo(70 + br, top + 18, 86 + br, -46, 52, -18);     /* elülső hasa */
-    g.quadraticCurveTo(30, -10, 14, -20);                           /* talp */
-    g.bezierCurveTo(34, -60, 28, -100, mx + 2, top + 6);            /* hátsó él */
-    g.closePath();
-    const sg = g.createRadialGradient(46, -70, 6, 40, -64, 70); sg.addColorStop(0, "#ffffff"); sg.addColorStop(1, "#dfe6ee");
-    g.fillStyle = sg; g.fill(); g.save(); g.clip();
-    const bands = [[NAVY, top + 20], ["#ffffff", top + 46], [RED, top + 66], ["#ffffff", top + 92], [NAVY, top + 112]];
-    bands.forEach(([c, yy], k) => { g.fillStyle = c; g.beginPath(); g.moveTo(-10, yy); g.quadraticCurveTo(50, yy - 18, 110, yy - 4); g.lineTo(110, yy + 18); g.quadraticCurveTo(50, yy + 2, -10, yy + 22); g.fill(); });
-    const hl = g.createRadialGradient(56, -84, 2, 56, -84, 46); hl.addColorStop(0, "rgba(255,255,255,.45)"); hl.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = hl; g.fillRect(0, top, 110, -top);
-    const sd = g.createLinearGradient(14, 0, 80, 0); sd.addColorStop(0, "rgba(0,0,0,.18)"); sd.addColorStop(.5, "rgba(0,0,0,0)"); sd.addColorStop(1, "rgba(0,0,0,.2)"); g.fillStyle = sd; g.fillRect(0, top, 110, -top);
-    g.strokeStyle = "rgba(0,0,0,.1)"; g.lineWidth = .4; for (let k = 1; k < 6; k++) { g.beginPath(); g.moveTo(mx + 2, top + 6); g.quadraticCurveTo(40 + k * 7, -70, 14 + k * 7.5, -16 - k); g.stroke(); }
+  const TRIKOLOR = [["#ce2939", 1 / 3], ["#ffffff", 1 / 3], ["#477050", 1 / 3]];
+  /* a jármű tükörképe a vízen: a hullámokkal együtt remegő, lefelé halványuló szeletekben */
+  function tukorkep(k, i, x, y, s, t, a, mely, rot) {
+    const q = LAP[k], im = KEP[k]; if (!im) return;
+    const j = clamp(Math.round(i), 0, q.n - 1), sx = (j % q.c) * (q.w + q.g), sy = Math.floor(j / q.c) * (q.h + q.g), m = s / q.px, lep = Math.max(1.5, 1.6 * s), n = Math.ceil(mely * s / lep), ny = .72;   /* ny: a lapos rálátás összenyomja a tükörképet */
+    const al = g.globalAlpha;
+    for (let r = 0; r < n; r++) {
+      const yy = r * lep, fel = yy / ny / m, sh = lep / ny / m, py = sy + q.oy - fel - sh; if (py < sy) break;
+      const el = (Math.sin(r * .95 + t * 5.2) * (.5 + r * .10) + Math.sin(r * .41 - t * 3.3) * r * .12) * s;
+      g.globalAlpha = al * a * (1 - r / n); g.drawImage(im, sx, py, q.w, sh, x - q.ox * m + el + (rot || 0) * yy / ny, y + yy, q.w * m, lep + .4);
+    }
+    g.globalAlpha = al;
+  }
+  /* ------------------------------------------------------------ a vitorlás: 100 egység hosszú, vízvonal y=0; fordulásnál valóban elfordul,
+     közben a vitorlája átcsapódik, a legénység átül a másik oldalra */
+  function sailBoat(o, t) {
+    /* o: { x, y (vízvonal, px), s (px / egység), fx (1 jobbra, -1 balra, közte fordul), ph } */
+    const s = o.s, k = fordul(o.fx), i = k * 36, th = (12 + 156 * k) * RAD, e = 9 * RAD, lap = i < .02 && !KEP.hajo ? "hajoa" : "hajo";
+    const rot = (-.08 + Math.sin(t * 1.7 + o.ph) * .025 + Math.sin(t * 2.6 + o.ph) * .02) * o.fx, bob = Math.sin(t * 2.2 + o.ph) * 1.6 * s / 1.4;
+    tukorkep(lap, i, o.x, o.y + 2.4 * s, s, t, .5, 25, -rot);
+    g.save(); g.translate(o.x, o.y + bob); g.rotate(rot);
+    kocka(lap, i, s);
+    g.scale(s, s);
+    /* árboccsúcs-zászló és a magyar tatzászló */
+    const a = VP(6, 0, 133.5, th, e), b = VP(-47.4, 0, 11, th, e), c = VP(-50.6, 0, 23.4, th, e), sz = Math.max(.16, Math.abs(o.fx)) * (o.fx >= 0 ? -1 : 1);
+    g.strokeStyle = "#7c8894"; g.lineWidth = .55; g.lineCap = "round"; line(b[0], b[1], c[0], c[1]);
+    lobogo(a[0], a[1] - 2.6, 9.6 * Math.abs(sz), 5, Math.sign(sz), t + o.ph, [[RED, 1]]);
+    lobogo(c[0], c[1], 9.4 * Math.abs(sz), 6, Math.sign(sz), t * 1.05 + o.ph, TRIKOLOR);
+    /* napfény csillanása a hajótesten */
+    const cs = Math.pow(Math.max(0, Math.sin(t * 1.25 + o.ph)), 24); if (cs > .03 && k < .02) csillag(33, -9.4, 9, cs * .9, .3);
     g.restore();
-    g.strokeStyle = "rgba(0,0,0,.25)"; g.lineWidth = .5; g.stroke();
-    g.strokeStyle = "#c4ccd4"; g.lineWidth = 1.1; line(mx + 1, -30, 52, -18);   /* spinakkerrúd */
-    g.strokeStyle = "rgba(30,40,55,.7)"; g.lineWidth = .4; line(14, -20, -20, -12);  /* szkót */
-    g.restore();
+    merules(o.x, o.y + 2 * s, 47, t, s, .86 * oldalt(o.fx)); orveny(o.x, o.y + 2 * s, 46 * s, 46 * Math.sin(e) * s, o.fx, t, s);
+  }
+  /* mennyire áll oldalt a hajó (1: teljesen); fordulás közben a vízvonala ferde, ilyenkor örvénylő víz veszi körül */
+  const oldalt = (fx) => { const q = clamp((Math.abs(fx) - .8) / .18, 0, 1); return q * q * (3 - 2 * q); };
+  function orveny(x, y, rx, ry, fx, t, s) {
+    const a = 1 - oldalt(fx); if (a <= .02) return; const c = Math.abs(fx), n = Math.sqrt(1 - c * c);
+    for (let q = 0; q < 3; q++) { const p = (t * .8 + q / 3) % 1; gyuru(x, y, (rx * c + 11 * s) * (.92 + p * .5), (ry * n + 3 * s) * (.92 + p * .6), .5 * a * (1 - p), Math.max(.7, .9 * s)); }
+  }
+  /* a víz a hajótest alja előtt: a fenék áttetszően a víz alatt marad, a vízvonalon hab */
+  function merules(x, y, fel, t, s, a) {
+    if (!KEP.viz) return; const L = (fel + 9) * s, x0 = x - L, x1 = x + L, o = seged("mer", 2 * L, 12 * s); o.translate(-x0, -(y - 3 * s));
+    o.save(); o.beginPath(); o.moveTo(x0, y + 9 * s); for (let q = x0; q <= x1 + 4; q += 4) o.lineTo(q, y + hullam(q, t, s)); o.lineTo(x1 + 4, y + 9 * s); o.closePath(); o.clip(); vizCsempe(o, x0, x1, y - 4 * s, s, t); o.restore();
+    habSav(o, x0, x1, y + .4 * s, 5.4 * s, .95, x * .35);
+    o.globalCompositeOperation = "destination-in"; const h = o.createLinearGradient(x0, 0, x1, 0), p = 9 / (fel + 9) * .5; h.addColorStop(0, "rgba(0,0,0,0)"); h.addColorStop(p, "#000"); h.addColorStop(1 - p, "#000"); h.addColorStop(1, "rgba(0,0,0,0)"); o.fillStyle = h; o.fillRect(x0, y - 3 * s, 2 * L, 12 * s);
+    const v = o.createLinearGradient(0, y - 3 * s, 0, y + 9 * s); v.addColorStop(0, "#000"); v.addColorStop(.5, "#000"); v.addColorStop(1, "rgba(0,0,0,0)"); o.fillStyle = v; o.fillRect(x0, y - 3 * s, 2 * L, 12 * s);
+    const al = g.globalAlpha; g.globalAlpha = al * a; rakd(o, x0, y - 3 * s, 2 * L, 12 * s); g.globalAlpha = al;
   }
   /* ------------------------------------------------------------ hab, permet, nyomvonal */
+  const lerp = (a, b, k) => a + (b - a) * k;
   const CTA_D0 = .6, CTA_STEP = .65, CTA_DUR = 2.4, CTA_ST = [], CTA_RIP = [];   /* a bója-gombok kiemelkedése (a CSS-sel azonos ütem) */
   const SINK_STEP = .3, SINK_DUR = 1.5;   /* a bóják elsüllyedése újraindításkor (a CSS buoySink ütemével azonos) */
-  function drawCtaRip() { for (let k = CTA_RIP.length - 1; k >= 0; k--) { const q = CTA_RIP[k]; q.age += 1 / 60; if (q.age > 2.2) { CTA_RIP.splice(k, 1); continue; }
-    for (let m = 0; m < 2; m++) { const a = q.age - m * .35; if (a <= 0) continue; const rx = q.w * .5 + a * 52 * q.sc, ry = rx * .14;
-      g.strokeStyle = `rgba(255,255,255,${.7 * (1 - a / 2.2)})`; g.lineWidth = Math.max(1, 1.3 * q.sc * (1 - a / 2.6)); g.beginPath(); g.ellipse(q.x, q.y, rx, ry, 0, 0, Math.PI * 2); g.stroke(); } } }
+  /* gyűrűző hullám: fényes gerinc, alatta sötét völgy; felénk eső oldala erősebb */
+  function gyuru(x, y, rx, ry, a, w) {
+    if (a <= 0) return; g.lineWidth = w; g.strokeStyle = `rgba(8,40,72,${a * .5})`; g.beginPath(); g.ellipse(x, y + w * .9, rx, ry, 0, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = `rgba(225,242,252,${a * .55})`; g.beginPath(); g.ellipse(x, y, rx, ry, 0, Math.PI, Math.PI * 2); g.stroke(); g.lineWidth = w * 1.35; g.strokeStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI); g.stroke();
+  }
+  let utDt = 1 / 60;   /* az utolsó képkocka hossza: a gyűrűk 120 képkockás kijelzőn is ugyanolyan gyorsak */
+  function drawCtaRip() { for (let k = CTA_RIP.length - 1; k >= 0; k--) { const q = CTA_RIP[k]; q.age += utDt; if (q.age > 2.2) { CTA_RIP.splice(k, 1); continue; }
+    g.save(); if (q.bh && g.roundRect) { g.beginPath(); g.rect(q.x - 600, q.y - 200, 1200, 400); g.roundRect(q.x - q.bw / 2, q.y + 2 - q.bh, q.bw, q.bh, q.bh / 2); g.clip("evenodd"); }   /* a gyűrű hátsó fele a bója mögött marad */
+    for (let m = 0; m < 3; m++) { const a = q.age - m * .28; if (a <= 0) continue; const rx = q.w * .5 + a * 52 * q.sc; gyuru(q.x, q.y, rx, rx * .14, .7 * Math.max(0, 1 - a / 2.0) * (1 - m * .22), Math.max(.9, 1.3 * q.sc * (1 - a / 2.6))); } g.restore(); } }
   let foamFront = false;   /* a Zamárdi buborékai és fröccsei a logó (vitorlajel) ELŐTT látszanak (2026-12-09) */
   function foam(x, y, n, spread, vx, vy, life, size, col) {
-    for (let k = 0; k < n; k++) parts.push({ fr: foamFront, x: x + (rand() - .5) * spread, y: y + (rand() - .5) * spread * .3, vx: vx + (rand() - .5) * 40, vy: vy - rand() * 60, a: 1, life: life * (.6 + rand() * .6), age: 0, r: size * (.5 + rand()), c: col || "255,255,255", grav: 160 });
+    for (let k = 0; k < n; k++) parts.push({ fr: foamFront, x: x + (rand() - .5) * spread, y: y + (rand() - .5) * spread * .3, vx: vx + (rand() - .5) * 40, vy: vy - rand() * 60, a: 1, life: life * (.6 + rand() * .6), age: 0, r: size * (.34 + 1.15 * Math.pow(rand(), 1.8)), c: col || "255,255,255", grav: 160 });
   }
-  function wake(x, y, len, dir, a, s) {
-    /* V-alakú hullámnyom és a hajó alatti „saját víz” – a videó fölött is tengert érzékeltet */
-    const wg = g.createLinearGradient(x - dir * len, 0, x + dir * 30 * s, 0);
-    wg.addColorStop(0, "rgba(16,74,120,0)"); wg.addColorStop(.6, `rgba(16,74,120,${.34 * a})`); wg.addColorStop(1, "rgba(16,74,120,0)");
-    g.fillStyle = wg; g.beginPath();
-    const ww = 9 * s, t = performance.now() / 1000;
-    g.moveTo(x - dir * len, y + 1);
-    for (let k = 0; k <= 24; k++) { const xx = x - dir * len + dir * (len + 30 * s) * k / 24; g.lineTo(xx, y - 1.5 * s + Math.sin(k * 1.3 + t * 5) * 1.1 * s); }
-    g.lineTo(x + dir * 30 * s, y + ww); g.lineTo(x - dir * len, y + ww * .4); g.closePath(); g.fill();
-    g.strokeStyle = `rgba(255,255,255,${.75 * a})`; g.lineWidth = Math.max(1, 1.4 * s);
-    for (let k = 0; k < 3; k++) { g.globalAlpha = (1 - k * .3); g.beginPath(); g.moveTo(x - dir * 44 * s, y + k * 2 * s); g.quadraticCurveTo(x - dir * (len * .5), y + (3 + k * 4) * s, x - dir * len * (.7 + k * .1), y + (1 + k * 5) * s); g.stroke(); }
-    g.globalAlpha = 1;
+  /* vízpára: lassan szétterülő, áttetsző felhőcske */
+  function para(x, y, vx, vy, life, r, a) { parts.push({ fr: foamFront, para: Math.floor(Math.random() * 4), rot: Math.random() * 7, x, y, vx, vy, life, age: 0, r, al: a, grav: 0 }); }
+  /* arany szikra a leváló feliratnál */
+  function szikra(x, y, vx, vy, life, r) { parts.push({ fr: foamFront, szikra: Math.random() * 7, x, y, vx, vy, life, age: 0, r, grav: 60 }); }
+  /* csobbanás-korona (előre kiszámolt vízszimuláció 20 kockája) */
+  const KORONA = [];
+  function korona(x, y, w, fr, kes) { KORONA.push({ x, y, w, age: -(kes || 0), fr: !!fr, tuk: Math.random() < .5 }); }
+  /* széles test (bója) körül: szabálytalan, összeérő vízfüggöny több, eltérő nagyságú koronából */
+  function koronaSor(x0, x1, y, m, fr) { const n = Math.max(3, Math.round((x1 - x0) / (m * .62))); for (let i = 0; i < n; i++) korona(x0 + (x1 - x0) * (i + .5 + (Math.random() - .5) * .7) / n, y + (Math.random() - .5) * m * .05, m * (.62 + Math.random() * .75), fr, Math.random() * .16); }
+  function koronak(dt, fr) {
+    const q = LAP.csob, im = KEP.csob; for (let i = KORONA.length - 1; i >= 0; i--) {
+      const c = KORONA[i]; if (c.fr !== !!fr) continue; c.age += dt; if (c.age < 0) continue; const f = c.age / 1.15 * q.n; if (f >= q.n - 1) { KORONA.splice(i, 1); continue; } if (!im) continue;
+      const m = c.w / 38, w = 100 * m, h = w * q.h / q.w, i0 = Math.floor(f), al = g.globalAlpha * Math.min(1, .12 + f * .34); g.save(); g.translate(c.x, c.y); if (c.tuk) g.scale(-1, 1);
+      const rajz = (j, a) => { g.globalAlpha = al * a; g.drawImage(im, (j % q.c) * (q.w + q.g), Math.floor(j / q.c) * (q.h + q.g), q.w, q.h, -w / 2, -h * .8, w, h); }; { const u = f - i0; rajz(i0, 1 - u * u); rajz(i0 + 1, 1 - (1 - u) * (1 - u)); } g.restore();
+    }
   }
   function stepParts(dt, fr) {
+    g.lineCap = "round";
     for (let i = parts.length - 1; i >= 0; i--) {
       const q = parts[i]; if (!!q.fr !== !!fr) continue; q.age += dt; if (q.age > q.life) { parts.splice(i, 1); continue; }
-      q.vy += q.grav * dt; q.x += q.vx * dt; q.y += q.vy * dt;
-      g.fillStyle = `rgba(${q.c},${(1 - q.age / q.life) * .9})`; g.beginPath(); g.arc(q.x, q.y, q.r, 0, 7); g.fill();
+      q.vy += q.grav * dt; q.x += q.vx * dt; q.y += q.vy * dt; const k = 1 - q.age / q.life;
+      if (q.para != null) { q.vx *= 1 - 1.6 * dt; q.vy *= 1 - 1.6 * dt; const im = KEP.fust, r = q.r * (.55 + 1.25 * (1 - k)); if (im) { g.save(); g.globalAlpha = q.al * Math.sin(Math.PI * Math.min(1, k * 1.15)) * k; g.translate(q.x, q.y); g.rotate(q.rot); g.drawImage(im, q.para * 112, 0, 112, 112, -r, -r, 2 * r, 2 * r); g.restore(); } continue; }
+      if (q.szikra != null) { csillag(q.x, q.y, q.r * (1.6 + 1.6 * Math.sin(q.age * 17 + q.szikra)), k * (.55 + .45 * Math.sin(q.age * 23 + q.szikra)), q.szikra + q.age * 2, "255,224,140"); continue; }
+      /* vízcsepp: a mozgása irányába megnyúlik, a felső oldalán csillan */
+      const v = Math.hypot(q.vx, q.vy) + .01, nx = q.vx / v, ny = q.vy / v, L = q.r * .9 + Math.min(6, v * .02), r = q.r * .66, hx = q.x - nx * L, hy = q.y - ny * L; g.fillStyle = `rgba(${q.c},${k * .62})`;
+      g.beginPath(); g.moveTo(hx, hy); g.quadraticCurveTo(q.x - nx * r - ny * r, q.y - ny * r + nx * r, q.x - ny * r, q.y + nx * r); g.arc(q.x, q.y, r, Math.atan2(nx, -ny), Math.atan2(nx, -ny) - Math.PI, true); g.quadraticCurveTo(q.x - nx * r + ny * r, q.y - ny * r - nx * r, hx, hy); g.fill();
+      if (r > .55) { g.fillStyle = `rgba(255,255,255,${k})`; g.beginPath(); g.arc(q.x - r * .3, q.y - r * .34, r * .42, 0, 7); g.fill(); }
     }
+  }
+  /* segédvásznak: csak akkorák, amekkora a kirajzolt csík (nem a teljes fejléc) */
+  function seged(nev, w, h) {
+    const c = seged[nev] || (seged[nev] = document.createElement("canvas")), pw = Math.ceil(w * dpr) + 1, ph = Math.ceil(h * dpr) + 1; if (c.width < pw || c.height < ph) { c.width = Math.max(c.width, pw); c.height = Math.max(c.height, ph); }
+    const o = c.getContext("2d"); o.setTransform(1, 0, 0, 1, 0, 0); o.globalAlpha = 1; o.globalCompositeOperation = "source-over"; o.clearRect(0, 0, pw + 1, ph + 1); o.setTransform(dpr, 0, 0, dpr, 0, 0); return o;
+  }
+  const rakd = (o, x, y, w, h) => g.drawImage(o.canvas, 0, 0, w * dpr, h * dpr, x, y, w, h);
+  const hullam = (x, t, s) => Math.sin(x * .045 / s + t * 2.2) * 1.6 * s + Math.sin(x * .013 / s - t * 1.3) * 1.2 * s;      /* a vízfelszín vonala */
+  /* a víz: valódi hullámspektrumból számolt, körbefutó vízfelület (32 kocka, 3,2 mp), a kockák átúsznak egymásba; egy csempe 300 × 34 egység */
+  function vizCsempe(o, x0, x1, y, s, t, le) {
+    const im = KEP.viz, n = 32, f = (t / 3.2 * n) % n, i0 = Math.floor(f), tw = 300 * s, th = 34 * s + (le ? le + 2 * s : 0), a = o.globalAlpha;
+    [[i0, 1], [(i0 + 1) % n, f - i0]].forEach(([i, al]) => { if (al < .03) return; o.globalAlpha = a * al; for (let x = Math.floor(x0 / tw) * tw; x < x1; x += tw) o.drawImage(im, (i % 2) * 484 + 2, (i >> 1) * 58 + 1, 480, 56, x, y, tw + .5, th); }); o.globalAlpha = a;
+  }
+  /* csipkés habsáv; dx: a minta eltolása (a hab a vízhez képest áll) */
+  function habSav(o, x0, x1, y, h, a, dx) { const im = KEP.hab; if (!im || a <= 0) return; const tw = h * 512 / 48, al = o.globalAlpha; o.globalAlpha = al * Math.min(1, a); for (let x = Math.floor((x0 - dx) / tw) * tw + dx; x < x1; x += tw) o.drawImage(im, 0, 0, 512, 48, x, y - h * .36, tw + .5, h); o.globalAlpha = al; }
+  /* a hajó nyomvonala: a megtett út mentén a vízen maradó, szétterülő és elhaló hab, két oldalán a széttartó hullámgerinccel */
+  const NYOM = {};
+  function wake(id, x, y, dir, a, s, t) {
+    const v = NYOM[id] || (NYOM[id] = []), u0 = v[v.length - 1], EL = 1.9; if (!u0 || Math.abs(x - u0.x) > 2.6 * s || Math.abs(y - u0.y) > 2 * s) v.push({ x, y, t, a }); while (v.length && (t - v[0].t > EL || v.length > 150)) v.shift();
+    const im = KEP.hab; if (!im || v.length < 2) return; const al = g.globalAlpha;
+    for (let i = 1; i < v.length; i++) {
+      const p = v[i - 1], q = v[i], u = (t - q.t) / EL, kp = (z) => Math.round(z * dpr) / dpr, X = kp(Math.min(p.x, q.x)), w = kp(Math.max(p.x, q.x)) - X, h = (4.8 + 15 * u) * s, sw = Math.min(90, w / s * 3.6), sx = ((X / s * 3.6) % 420 + 420) % 420; if (w <= 0) continue;   /* képpontra igazított, hézag és átfedés nélküli szakaszok */
+      g.globalAlpha = al * q.a * Math.pow(1 - u, 1.6) * .95; g.drawImage(im, sx, 0, sw, 48, X, q.y - h * .34, w, h);
+    }
+    g.globalAlpha = al; g.lineCap = "round";
+    for (const sg of [1, -1]) for (let i = 4; i < v.length; i += 4) { const p = v[i - 4], q = v[i], u = (t - q.t) / EL, up = (t - p.t) / EL, f = (z) => sg > 0 ? (1.5 + 11 * z) * s : -(1 + 3.2 * z) * s; const e2 = .55 + .45 * Math.sin(q.x * .11 / s + sg) * Math.sin(q.x * .047 / s); g.strokeStyle = `rgba(255,255,255,${al * q.a * .5 * e2 * Math.pow(1 - u, 2.2)})`; g.lineWidth = Math.max(.7, 1.3 * s * (1 - u * .7) * e2); line(p.x, p.y + f(up), q.x, q.y + f(u)); }
+    const e = v[v.length - 1]; if (Math.abs(x - e.x) > .5) { g.globalAlpha = al * a; g.drawImage(im, 0, 0, 30, 48, Math.min(x, e.x), y - 1.6 * s, Math.abs(x - e.x), 4.6 * s); g.globalAlpha = al; }
+  }
+  /* orrhullám: kétfelé bukó, tajtékos hullám a hajó orránál (x, y: az orr a vízvonalon) */
+  function orrhullam(x, y, dir, a, s, t) {
+    if (a <= .03) return; const A = a * (.85 + .15 * Math.sin(t * 9)); g.save(); g.translate(x, y); g.scale(dir * s, s);
+    const q = g.createLinearGradient(4, 0, -34, 0); q.addColorStop(0, `rgba(255,255,255,${.95 * a})`); q.addColorStop(.3, `rgba(236,247,253,${.8 * a})`); q.addColorStop(1, "rgba(200,228,242,0)");
+    g.fillStyle = q; g.beginPath(); g.moveTo(3.4, .9); g.bezierCurveTo(1, -2.6 * A, -4, -4.6 * A, -9, -3.0 * A); g.bezierCurveTo(-16, -1.2 * A, -24, -.2, -35, 1.1); g.bezierCurveTo(-22, 3.4, -8, 4.0, 3.4, .9); g.fill();
+    g.strokeStyle = `rgba(28,92,130,${.4 * a})`; g.lineWidth = .5; g.beginPath(); g.moveTo(0, .4); g.bezierCurveTo(-5, -1.9 * A, -11, -1.0 * A, -22, 1.0); g.stroke();
+    g.restore(); const al = g.globalAlpha; g.globalAlpha = al * a; if (KEP.hab) g.drawImage(KEP.hab, ((t * 90) % 400), 0, 100, 48, dir > 0 ? x - 26 * s : x - 3 * s, y - 2.6 * s, 29 * s, 6.4 * s); g.globalAlpha = al;
   }
   /* ------------------------------------------------------------ forgatókönyv (a tulajdonos leírása szerint, 2026-11-02)
      1. Egy vitorlás kötélen, vízen vontatja be a ZEPHYR feliratot; odaérve behúzza a kötelet, megfordul, és a felirat mögött
@@ -4808,32 +4809,42 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   /* ünnepélyes tempó (a tulajdonos kérése: az egész kb. 1 perc): minden időtartam 3-szoros */
   Object.keys(T).forEach((k) => (T[k] *= 3.0));
   T.END = T.f0 + T.fDur + 2.4;
+  /* mikortól melyik kép kell */
+  const KELL = [[T.z0 + T.zArr + T.zReel - .1, ["hajo"]], [T.a0 - .1, ["kajak_s", "evezos_s", "kajak_n", "evezos_n"]], [T.h0 - .1, ["heli", "rotor"]], [T.a0 + T.aArr + T.aReel + T.aTurn + T.aOut * 1.9 * .11, ["rendor"]], [T.f0 - .1, ["gep", "prop"]]];
+  let vart = 0;
   function boatScale() { return clamp(box.s * 1.3, .44, 1.8); }    /* a hajók valamivel nagyobbak a betűknél */
-  /* a vízcsík a felirat alatt – „mintha vízen vontatnák” */
-  function water(y, x0, x1, a, t, s) {
-    if (a <= 0) return;
-    const fade = 70 * s;
-    g.save(); g.globalAlpha = a;
-    const lg = g.createLinearGradient(x0 - fade, 0, x1 + fade, 0);
-    lg.addColorStop(0, "rgba(255,255,255,0)"); lg.addColorStop(fade / (x1 - x0 + 2 * fade), "rgba(255,255,255,1)"); lg.addColorStop(1 - fade / (x1 - x0 + 2 * fade), "rgba(255,255,255,1)"); lg.addColorStop(1, "rgba(255,255,255,0)");
-    const bodyG = g.createLinearGradient(0, y - 4 * s, 0, y + 26 * s);
-    bodyG.addColorStop(0, "rgba(42,134,173,.55)"); bodyG.addColorStop(.35, "rgba(16,74,120,.42)"); bodyG.addColorStop(1, "rgba(11,47,94,0)");
-    /* a vízfelszín hullámos széle */
-    const path = new Path2D(); path.moveTo(x0 - fade, y + 30 * s);
-    for (let x = x0 - fade; x <= x1 + fade; x += 6) path.lineTo(x, y + Math.sin(x * .045 / s + t * 2.2) * 1.6 * s + Math.sin(x * .013 / s - t * 1.3) * 1.2 * s);
-    path.lineTo(x1 + fade, y + 30 * s); path.closePath();
-    /* maszk: két szélén elhalványul */
-    const off = water.c || (water.c = document.createElement("canvas")); off.width = cv.width; off.height = cv.height;
-    const o = off.getContext("2d"); o.setTransform(dpr, 0, 0, dpr, 0, 0); o.clearRect(0, 0, W, H);
-    o.fillStyle = bodyG; o.fill(path);
-    o.save(); o.clip(path); o.strokeStyle = "rgba(255,255,255,.55)"; o.lineWidth = Math.max(.8, s);
-    for (let k = 0; k < 3; k++) { o.beginPath(); for (let x = x0 - fade; x <= x1 + fade; x += 8) { const yy = y + (6 + k * 7) * s + Math.sin(x * .03 / s + t * (1.6 + k * .4) + k) * 1.4 * s; x === x0 - fade ? o.moveTo(x, yy) : o.lineTo(x, yy); } o.globalAlpha = .5 - k * .14; o.stroke(); }
-    o.restore(); o.globalAlpha = 1;
-    o.beginPath(); for (let x = x0 - fade; x <= x1 + fade; x += 6) { const yy = y + Math.sin(x * .045 / s + t * 2.2) * 1.6 * s + Math.sin(x * .013 / s - t * 1.3) * 1.2 * s; x === x0 - fade ? o.moveTo(x, yy) : o.lineTo(x, yy); }
-    o.strokeStyle = "rgba(255,255,255,.85)"; o.lineWidth = Math.max(1, 1.3 * s); o.stroke();
-    o.globalCompositeOperation = "destination-in"; o.fillStyle = lg; o.fillRect(x0 - fade, y - 20 * s, x1 - x0 + 2 * fade, 60 * s); o.globalCompositeOperation = "source-over";
-    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(off, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.restore();
+  /* a vízcsík a felirat alatt – „mintha vízen vontatnák”: valódi vízfelület, rajta a felirat remegő tükörképével, a vízvonalon habbal,
+     napcsillanással; két szélén és lefelé elhalványul. szo: { names, dx, k } – a tükröződő betűk, elmozdulásuk és erősségük */
+  function water(y, x0, x1, a, t, s, szo, le, el) {   /* le: ennyivel nyúlik lejjebb; el: a felszínvonal erőssége (alapból 1) */
+    if (a <= 0 || !KEP.viz) return; le = le || 0; if (el == null) el = 1;
+    const fade = 70 * s, X0 = Math.floor(Math.max(-8, x0 - fade) * dpr) / dpr, X1 = Math.min(W + 8, x1 + fade), top = Math.floor((y - 8 * s) * dpr) / dpr, w = X1 - X0, h = 42 * s + le; if (w <= 2) return;
+    const o = seged("viz", w, h); o.translate(-X0, -top);
+    o.save(); o.beginPath(); o.moveTo(X0, y + 34 * s + le); for (let x = X0; x <= X1 + 6; x += 6) o.lineTo(x, y + hullam(x, t, s)); o.lineTo(X1 + 6, y + 34 * s + le); o.closePath(); o.clip();
+    vizCsempe(o, X0, X1, y - 4 * s, s, t, le);
+    if (szo && szo.k > .02) {
+      const mely = 24 * s, r = seged("tukor", w, mely), g0 = g; r.translate(-X0, -y); r.translate(0, y); r.scale(1, -.62); r.translate(0, -y);
+      g = r; szo.rajz ? szo.rajz() : szo.names.forEach((n) => drawPiece(n, szo.dx, 0, {})); g = g0;
+      const lep = Math.max(1.5, 1.7 * s), n = Math.floor(mely / lep);
+      for (let i = 0; i < n; i++) { const el = (Math.sin(i * .9 + t * 5.1) * (.7 + i * .16) + Math.sin(i * .37 - t * 3.2) * i * .17) * s; o.globalAlpha = .62 * szo.k * (1 - i / n); o.drawImage(r.canvas, 0, i * lep * dpr, w * dpr, lep * dpr, X0 + el, y + i * lep, w, lep + .5); }
+      o.globalAlpha = 1;
+    }
+    /* a felszín pereme: fényes él, alatta árnyék */
+    const vonal = (dy) => { o.beginPath(); for (let x = X0; x <= X1 + 6; x += 6) { const yy = y + hullam(x, t, s) + dy; x === X0 ? o.moveTo(x, yy) : o.lineTo(x, yy); } o.stroke(); };
+    if (el > .02) { o.strokeStyle = `rgba(6,40,70,${.34 * el})`; o.lineWidth = 2.6 * s; vonal(2.8 * s); o.strokeStyle = `rgba(214,238,250,${.40 * el})`; o.lineWidth = Math.max(1, 1.9 * s); vonal(.7 * s); o.strokeStyle = `rgba(255,255,255,${.62 * el})`; o.lineWidth = Math.max(.8, .8 * s); vonal(.3 * s); } o.restore();
+    habSav(o, X0, X1, y + 1.4 * s, Math.min(7 * s, 3.5 + 3 * s), .8 * el, t * 5 * s);
+    /* napcsillanás: a hullámhátakon felvillanó pontok */
+    for (let c = Math.floor(X0 / (17 * s)); c * 17 * s < X1; c++) { const q = Math.sin(c * 127.1) * 43758.5453, f = q - Math.floor(q), v = Math.pow(Math.max(0, Math.sin(t * (1.3 + f) + f * 40)), 22); if (v < .05) continue; const cx = (c + f) * 17 * s, cy = y + (3 + ((f * 7.7) % 1) * 11) * s; o.fillStyle = `rgba(255,255,255,${v})`; o.beginPath(); o.ellipse(cx, cy, 2.1 * s, .55 * s, 0, 0, 7); o.fill(); o.beginPath(); o.ellipse(cx, cy, .5 * s, 1.5 * s, 0, 0, 7); o.fill(); }
+    /* maszk */
+    o.globalCompositeOperation = "destination-in"; const lg = o.createLinearGradient(x0 - fade, 0, x1 + fade, 0), p = fade / (x1 - x0 + 2 * fade); lg.addColorStop(0, "rgba(0,0,0,0)"); lg.addColorStop(p * .55, "rgba(0,0,0,.55)"); lg.addColorStop(p, "#000"); lg.addColorStop(1 - p, "#000"); lg.addColorStop(1 - p * .55, "rgba(0,0,0,.55)"); lg.addColorStop(1, "rgba(0,0,0,0)"); o.fillStyle = lg; o.fillRect(X0, top, w + 2, h + 2);
+    const vg = o.createLinearGradient(0, y - 8 * s, 0, y + 31 * s + le), q = le / (39 * s + le); (q ? [[0, 1], [.42 + .4 * q, .96], [.62 + .3 * q, .7], [.8 + .1 * q, .3], [1, 0]] : [[0, 1], [.42, .96], [.72, .55], [1, 0]]).forEach(([k, m]) => vg.addColorStop(k, `rgba(0,0,0,${m})`)); o.fillStyle = vg; o.fillRect(X0, top, w + 2, h + 2);
+    const al = g.globalAlpha; g.globalAlpha = al * Math.min(1, a * 1.04); rakd(o, X0, top, w, h); g.globalAlpha = al;
+  }
+  /* sodrott kötél: sötét körvonal, világos test, ferde sodratminta, felül fényes él */
+  function kotel(sx, sy, mx, my, ex, ey, w) {
+    const ut = (d) => { g.beginPath(); g.moveTo(sx, sy + d); g.quadraticCurveTo(mx, my + d, ex, ey + d); g.stroke(); };
+    g.save(); g.lineCap = "round"; g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = 2.5; g.strokeStyle = "#5d4020"; g.lineWidth = w * 1.35; ut(0); g.shadowColor = "transparent";
+    g.strokeStyle = "#dcb873"; g.lineWidth = w; ut(0); g.lineCap = "butt"; g.setLineDash([w * .5, w * .62]); g.strokeStyle = "rgba(112,74,28,.85)"; g.lineWidth = w * .92; ut(0);
+    g.lineDashOffset = w * .5; g.setLineDash([w * .22, w * .9]); g.strokeStyle = "rgba(255,240,200,.95)"; g.lineWidth = w * .6; ut(-w * .14); g.setLineDash([]); g.restore();
   }
   /* egy vontatás: a hajó behozza a feliratot, behúzza a kötelet, megfordul, mögötte visszafelé kifut */
   const TOWST = {};
@@ -4844,7 +4855,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     const he = hero.querySelector(".hello"), ht = he ? he.getBoundingClientRect().top - hr.top : zb + 120;
     return Math.max(zb + 34, Math.min(zb + 60, ht - 24));
   }
-  function tow(o, t, bs, pcs, back) {
+  function tow(o, t, bs, pcs, back, front) {
     const { names, gb, dir, base, start, arr, reel, turn, out, look } = o, yo = OFF[names[0]] || 0;
     const lt = t - start; if (lt < 0) return;
     const wordW = (gb.x1 - gb.x0) * box.s, rope = 100 * bs;   /* hosszabb vontatókötél */
@@ -4899,7 +4910,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
           if (k < .4) { const q = easeIO(k / .4); cx = c0 + (meetX - c0) * q; }
           else if (k < .56) { const q = easeIO((k - .4) / .16); cx = meetX - dir * 6 * bs * Math.sin(q * Math.PI); fx = -dir * Math.cos(q * Math.PI); }
           else { const q = (k - .56) / .44; cx = meetX + (dir > 0 ? W + 800 * bs - meetX : -800 * bs - meetX) * q * q * (1.4 - .4 * q);   /* messzire kifutnak, a rendőr mögöttük szintén kimegy */ fx = dir; }
-          st.kc = cx; st.kk = k; bx = cx; if (k >= 1) bx = null;
+          if (dtS > 0) st.kv = lerp(st.kv || 0, Math.abs(cx - (st.kc == null ? cx : st.kc)) / dtS, Math.min(1, dtS * 9)); st.kc = cx; st.kk = k; bx = cx; if (k >= 1) bx = null;
         } else {
         const endX = dir > 0 ? -160 * bs : W + 160 * bs;
         bx = arriveX + (endX - arriveX) * (k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
@@ -4908,50 +4919,60 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       }
     }
     const wordIn = 1;
+    /* az evezés üteme folyamatos: meneküléskor fokozatosan gyorsul fel */
+    const evq = Math.max(0, lt - arr - reel - turn - out * 1.9 * .56), evez = 4.2 * t + 2.8 * (evq - .35 * (1 - Math.exp(-evq / .35)));
     /* víz a felirat alatt: a vontatás alatt a felirattal együtt mozog, utána lassan elcsendesedik */
     const wa = phase === "tow" || phase === "stop" ? .9 : phase === "turn" ? .8 : Math.max(0, .8 - (lt - arr - reel - turn) * .4);
     const wx0 = Math.min(L2X(gb.x0) + wdx, bx != null ? bx - 80 * bs : 1e9, look.kayak && st.xr != null && phase === "tow" ? st.xr - 60 * bs : 1e9);
     const wx1 = Math.max(L2X(gb.x1) + wdx, bx != null ? bx + 80 * bs : -1e9, look.kayak && st.xr != null && phase === "tow" ? st.xr + 60 * bs : -1e9);
-    back.push(() => water(wl + 2 * bs, phase === "back" ? L2X(gb.x0) : wx0, phase === "back" ? L2X(gb.x1) : wx1, wa, t, bs));
+    { const q = phase === "back" ? easeIO((lt - arr - reel - turn) / 1.3) : 0, b0 = Math.min(L2X(gb.x0), arriveX - 80 * bs), b1 = Math.max(L2X(gb.x1), arriveX + 80 * bs), v0 = phase === "back" ? lerp(b0, L2X(gb.x0), q) : wx0, v1 = phase === "back" ? lerp(b1, L2X(gb.x1), q) : wx1; back.push(() => water(wl + 2 * bs, v0, v1, wa, t, bs, { names, dx: wdx, k: 1 }, 0, look.kayak ? 1 : phase === "turn" ? 1 - easeIO((lt - arr - reel) / turn) : phase === "back" ? 0 : 1)); }
+    /* saját víz a visszaforduló és visszafelé tartó hajó(k) alatt: a szövegtől elszakadva is vízen haladnak */
+    if (bx != null && (phase === "turn" || phase === "back")) { const kt = look.kayak ? kGap * sc / 2 : 0, f0 = phase === "turn" ? (r2 => clamp(r2 * 2.2, 0, 1))((lt - arr - reel) / turn) : 1, kp = look.kayak && phase === "turn" ? bx - dir * kGap * sc / 2 : bx, h = (look.kayak ? kt + 60 * bs * KS : 60 * bs), yv = by + 2 * bs; back.push(() => water(yv, kp - h, kp + h, .88 * f0, t, bs, null, Math.max(0, wl - by), .3 + .7 * f0 * (phase === "turn" ? clamp((lt - arr - reel) / turn, 0, 1) : 1))); }
     const moving = Math.abs(st.vw) > 15;
     if (moving && rand() < .8) foam(target + wdx, wl, 1, 6 * bs, dir * 25, -35, .55, 1.2 * bs);         /* hab a felirat orránál */
     if (moving && rand() < .5) foam(L2X(dir > 0 ? gb.x0 : gb.x1) + wdx, wl, 1, 4 * bs, -dir * 15, -15, .7, 1 * bs);   /* és a sodrában */
     const rope2 = (sx, sy, ex, ey, L, k) => {                                  /* kötél: a valós hosszból számolt belógással */
       const d = Math.hypot(ex - sx, ey - sy), sag = Math.sqrt(Math.max(0, L * L - d * d)) * .55 + 2 * bs;
-      g.save(); g.lineCap = "round";
-      g.strokeStyle = "rgba(232,200,130,.95)"; g.lineWidth = Math.max(1.6, 2 * bs); g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = 2;
-      g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo((sx + ex) / 2, Math.max(sy, ey) + sag, ex, ey); g.stroke();
-      g.shadowBlur = 0; g.strokeStyle = "rgba(120,84,36,.75)"; g.lineWidth = Math.max(.8, bs); g.setLineDash([2.2 * bs, 2.2 * bs]); g.stroke(); g.setLineDash([]);
-      if (k) { g.fillStyle = "#c9a25a"; g.beginPath(); g.arc(ex, ey, Math.max(2, 2.4 * bs), 0, 7); g.fill(); }
+      g.save(); kotel(sx, sy, (sx + ex) / 2, Math.max(sy, ey) + sag, ex, ey, Math.max(1.7, 2.3 * bs));
+      if (k) { const q = g.createRadialGradient(ex - bs, ey - bs, .2, ex, ey, 3 * bs + 1); q.addColorStop(0, "#fff0c4"); q.addColorStop(.5, "#cf9f4c"); q.addColorStop(1, "#6b4a1c"); g.fillStyle = q; g.beginPath(); g.arc(ex, ey, Math.max(2.1, 2.7 * bs), 0, 7); g.fill(); }   /* a kötél csomója a feliratnál */
       /* ahol a kötél a vízbe ér, ott fodroz */
-      if (sag > 10 * bs && rand() < .3) foam((sx + ex) / 2, wl, 1, 6 * bs, 0, -10, .4, .9 * bs);
+      if (sag > 10 * bs) { const q = (t * 1.3) % 1, xx = (sx + ex) / 2; for (const d of [-1, 1]) { const w2 = d * Math.min(Math.abs(ex - sx) * .2, sag * .5), p = (q + (d > 0 ? .5 : 0)) % 1; gyuru(xx + w2, wl + 3.4 * bs, (2 + p * 9) * bs, (.5 + p * 2) * bs, .5 * (1 - p), Math.max(.7, .7 * bs)); } if (rand() < .3) foam(xx, wl, 1, 6 * bs, 0, -10, .4, .9 * bs); }
       g.restore();
     };
     if (bx != null) {
       if (phase === "tow" && rand() < .7) foam(bx + dir * 48 * bs * sc, by - 2 * bs, 1, 5 * bs, dir * 50, -30, .55, 1.3 * bs);
       back.push(() => {
-        if (phase !== "back") wake(bx - dir * 30 * bs, by, 110 * bs, dir, phase === "tow" ? 1 : .4, bs);
-        else wake(bx + dir * 30 * bs * sc, by, 90 * bs * sc, -dir, .7, bs * sc);
+        const seb = clamp(Math.abs(boatV) / (90 * bs + 40), 0, 1), h2 = by + 2 * bs;
+        if (!look.kayak) { if (phase !== "back") { wake(names[0], bx - dir * 42 * bs, h2 + 1.5 * bs, dir, phase === "tow" ? .4 + .6 * seb : .22, bs, t); } else wake(names[0], bx + dir * 42 * bs * sc, h2 + 1.5 * bs, -dir, .85, bs * sc, t); }
         if (look.kayak) {
           /* két kajak szépen egymás mögött; a hátsó a vontatásnál kötélen követi az elsőt, utána mögötte evez */
           const ks = bs * sc * KS, fast = phase === "back";
-          if (phase === "back") {   /* két kajak egymás mögött; a menetirány szerinti első vezet */
+          if (phase === "back") {   /* két kajak egymás mögött, állandó sorrendben: visszafelé a sárga, menekülésnél a narancssárga vezet */
             const sgn = fx >= 0 ? 1 : -1, half = kGap * sc / 2, flee = st.kk > .56, mood = st.kk > .38 && st.kk < .56 ? 1 : flee ? 2 : 0;
             /* a kajakok saját nyomvonala; menekülésnél erősebb */
-            [bx - sgn * half, bx + sgn * half].forEach((xx) => { if (mood !== 1) wake(xx - sgn * 30 * ks, by + 1, (flee ? 120 : 70) * ks, sgn, flee ? .8 : .45, ks * .7); });
-            kayak(bx - sgn * half, by + .5 * bs, ks, fx, t, "#f2b233", "#e2483d", 1.3, flee, mood);
-            kayak(bx + sgn * half, by, ks, fx, t, "#e85d2a", "#f2b233", 0, flee, mood);
+            const kv = clamp(st.kv / (70 * bs + 30), 0, 1), TB = out * 1.9, sim = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, fel = sim((st.kk - .38) * TB / .36) * (1 - sim((st.kk - .555) * TB / .36)), nez = sim((st.kk - .56) * TB / .3);   /* fel: mennyire van a fejük fölött az evező; nez: mennyire néznek hátra menekülés közben */
+            g.save(); g.globalAlpha *= clamp((1 - st.kk) / .03, 0, 1);
+            [bx - dir * half, bx + dir * half].forEach((xx, q) => { wake("k" + q, xx - sgn * 44 * ks, by + 3 * bs, sgn, (flee ? .95 : .55) * kv, ks * .62, t); });
+            kayak(bx - dir * half, by + .5 * bs, ks, fx, t, "#f2b233", "#e2483d", 1.3, flee, mood, evez, fel, nez);
+            kayak(bx + dir * half, by, ks, fx, t, "#e85d2a", "#f2b233", 0, flee, mood, evez, fel, nez);
+            [bx - dir * half, bx + dir * half].forEach((xx) => orrhullam(xx + sgn * 46 * ks, by + 2.6 * bs, sgn, (flee ? .85 : .42) * kv, ks * .52, t)); g.restore();
           } else {
-          const xr = phase === "tow" || phase === "stop" ? st.xr : bx - fx * kGap * sc * (phase === "turn" ? Math.abs(fx) : 1);
+          const xr = phase === "tow" || phase === "stop" ? st.xr : bx - dir * kGap * sc;   /* mindkét kajak a saját helyén fordul meg */
+          if (phase !== "turn") [xr, bx].forEach((xx, q) => wake("k" + q, xx - dir * 44 * ks, by + 3 * bs, dir, phase === "tow" ? .25 + .5 * seb : .12, ks * .62, t));
           kayak(xr, by + .5 * bs, ks, phase === "turn" ? fx : dir, t, "#f2b233", "#e2483d", 1.3, fast);
           kayak(bx, by, ks, fx, t, "#e85d2a", "#f2b233", 0, fast);
+          if (phase === "tow") [xr, bx].forEach((xx) => orrhullam(xx + dir * 46 * ks, by + 2.6 * bs, dir, .5 * seb, ks * .52, t));
           }
-          if (phase === "tow" || phase === "stop") rope2(bx - dir * stern * ks, wl - 3 * bs, st.xr + dir * 50 * ks, wl - 3 * bs, kGap - (stern + 50) * ks + 8 * bs, false);
-        } else sailBoat(Object.assign({ x: bx, y: by, s: bs * sc, dir: fx >= 0 ? 1 : -1, fx }, look), t);
+          if (phase === "tow" || phase === "stop") {   /* a két kajak közti kötél: a fordulás előtt leakasztják, és az első kajakos behúzza */
+            const kb = lt < arr ? 0 : easeIO((lt - arr - reel * .5) / (reel * .5)), sx = bx - dir * stern * ks, ex = st.xr + dir * 50 * ks; if (kb < .985) rope2(sx, wl - 3 * bs, ex + (sx - ex) * kb, wl - (3 + 2 * Math.sin(Math.PI * kb)) * bs, (kGap - (stern + 50) * ks + 8 * bs) * (1 - kb * .94), false);
+          }
+        } else { sailBoat({ x: bx, y: by, s: bs * sc, fx, ph: look.ph }, t); if (phase === "tow" || phase === "back") orrhullam(bx + Math.sign(fx) * 44 * bs * sc, h2 + .4 * bs, Math.sign(fx), phase === "tow" ? .25 + .75 * seb : .8, bs * sc * .92, t); }
+        /* a felirat elülső éle is hullámot tol maga előtt */
+        if (phase === "tow" || phase === "stop") orrhullam(target + wdx + dir * 3 * bs, wl + 3 * bs, dir, clamp(Math.abs(st.vw) / (110 * bs + 40), 0, 1) * .9, bs * .8, t);
         /* vontatókötél a felirathoz; behúzáskor a vége a hajóhoz fut */
         if (reelK < 1) {
           const sxx = (look.kayak ? st.xr - dir * stern * bs * KS : bx - dir * stern * bs), sy = wl - (look.kayak ? 3 : 7) * bs;
-          const ex0 = target + wdx, ey0 = L2Y((gb.y0 + gb.y1) / 2 + 30 + yo) + st.jerk * 3 * bs;
+          const ex0 = L2X(dir > 0 ? 1579 : 764) + wdx, ey0 = L2Y((gb.y0 + gb.y1) / 2 + 30 + yo) + st.jerk * 3 * bs;
           rope2(sxx, sy, ex0 + (sxx - ex0) * reelK, ey0 + (sy - ey0) * reelK, rope * (1 - reelK * .9), reelK === 0);
         }
       });
@@ -4964,391 +4985,175 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       if (k < .42) { const q = 1 - Math.pow(1 - (k - .12) / .3, 2.2); pxx = enterX + (stopX - enterX) * q; }
       else if (k < .6) pxx = stopX + dir * 4 * bs * Math.sin((k - .42) * 30) * (.6 - k);
       else { const q = ease(clamp((k - .6) / .1, 0, 1)), follow = st.kc - dir * 300 * bs; pxx = stopX + (follow - stopX) * q ; pdir = -dir; }   /* végig mögöttük, velük együtt hagyja el a képet */   /* végig szorosan mögöttük kíséri őket */
+      if (dtS > 0) st.pv = lerp(st.pv || 0, Math.abs(pxx - (st.ppx == null ? pxx : st.ppx)) / dtS, Math.min(1, dtS * 9)); st.ppx = pxx;
       const pd = dir;   /* szembejön, majd ugyanarra üldözi őket: végig ebbe az irányba halad */
       const say = k < .3 ? null : k < .62 ? 0 : 1;   /* megafon: a találkozáskor és a kísérés alatt */
-      if (k < 1 && pxx > -320 * bs && pxx < W + 320 * bs) back.push(() => { if (!(k > .42 && k < .6)) wake(pxx - pd * 50 * bs, pyy, 200 * bs, pd, .9, bs * 1.3); police(pxx, pyy, bs * 1.45, pd, t, say);
+      if (k < 1 && pxx > -1500 * bs && pxx < W + 1500 * bs) back.push(() => { const pv = clamp(st.pv / (110 * bs + 40), 0, 1); g.save(); g.globalAlpha *= clamp((1 - k) / .03, 0, 1); { const uszo = 170 * bs * (k < .42 ? 1 : k < .6 ? Math.exp(-(k - .42) * 22) : 1 - Math.exp(-(k - .6) * 22)), x2 = pxx - pd * (86 * bs + uszo), x3 = pxx + pd * 86 * bs; water(pyy + 2 * bs, Math.min(x2, x3), Math.max(x2, x3), .88 * clamp((k - .12) * 14, 0, 1), t, bs); } wake("r", pxx - pd * 62 * bs, pyy + 3.6 * bs, pd, pv, bs * 1.35, t); police(pxx, pyy, bs * 1.45, pd, t, say); orrhullam(pxx + pd * 52 * bs, pyy + 3 * bs, pd, pv, bs * 1.5, t);
         /* a villogó kék fény tükröződése a vízen */
-        if (Math.floor(t * 6) % 2) { g.save(); g.translate(pxx, pyy + 6 * bs); g.scale(1, .3); const rg = g.createRadialGradient(0, 0, 0, 0, 0, 70 * bs); rg.addColorStop(0, "rgba(80,190,255,.32)"); rg.addColorStop(1, "rgba(80,190,255,0)"); g.fillStyle = rg; g.beginPath(); g.arc(0, 0, 70 * bs, 0, 7); g.fill(); g.restore(); }
+        { const vk = Math.pow(1 - (t * 6) % 1, .6), bal = Math.floor(t * 6) % 2 ? -1 : 1; g.save(); g.globalCompositeOperation = "lighter"; g.translate(pxx + bal * 13 * bs, pyy + 9 * bs); g.scale(1, .17); fenyfolt(0, 0, 78 * bs, "70,165,255", .62 * vk); g.restore(); for (let q = 0; q < 7; q++) { const w2 = (22 - q * 2.2) * bs * (.7 + .3 * Math.sin(t * 9 + q * 2)); g.fillStyle = `rgba(150,215,255,${.34 * vk * (1 - q / 7)})`; g.fillRect(pxx + bal * 13 * bs - w2 / 2 + Math.sin(t * 6 + q) * 3 * bs, pyy + (5 + q * 2.3) * bs, w2, 1 * bs); } } g.restore();
       });
+      if (say != null && k < 1 && pxx > -320 * bs && pxx < W + 320 * bs) front.push(() => buborek(pxx, pyy, bs * 1.45, pd, t, say));
       if (!(k > .42 && k < .6) && rand() < .6) foam(pxx + pd * 40 * bs, pyy - 1 * bs, 1, 5 * bs, pd * 80, -50, .5, 1.5 * bs);
     }
-    names.forEach((n) => pcs.push([n, wdx, (Math.sin(t * 3 + base) * 1.2 * (Math.abs(st.vw) > 15 ? 1 : 0) - st.jerk * 3) * bs, { alpha: wordIn, rot: -dir * st.jerk * .015 }]));
+    names.forEach((n) => pcs.push([n, wdx, (Math.sin(t * 3 + base) * 1.2 * (st.ring = lerp(st.ring == null ? 1 : st.ring, Math.abs(st.vw) > 15 ? 1 : 0, Math.min(1, dtS * 3))) - st.jerk * 3) * bs, { alpha: wordIn, rot: -dir * st.jerk * .015 }]));
   }
-  /* ------------------------------------------------------------ két kajakos (oldalnézet, 100 egység hosszú kajak, vízvonal y=0) */
-  function kayak(x, y, s, fx, t, col, deck, ph, fast, mood) {
-    /* 2026-12-09, élethű kajak: valódi térbeli hajótest (orr- és farhegy, domború fedélzet, ülésnyílás, gerinc), amely forduláskor
-       ténylegesen elfordul – közben a fedélzet és az orr felénk fordul, az evezős szemből látszik; az evező is térben mozog
-       (merülő és kiemelt lapát, előre-hátra húzás), az ember nem torzul */
-    fx = clamp(fx, -1, 1);
-    const c = fx, sn = -Math.sqrt(Math.max(0, 1 - c * c)), ce = .955, se = .296;            /* elfordulás (az orr felénk jön) és enyhe felülnézet */
-    const P = (X, Y, Z) => [X * c - Y * sn, -Z * ce - (X * sn + Y * c) * se];
-    g.save(); g.translate(x, y + Math.sin(t * 3 + ph) * .8 * s); g.scale(s, s); g.rotate(Math.sin(t * 2.4 + ph) * .012);
-    g.lineJoin = "round"; g.lineCap = "round";
-    const N = 26, wv = (u) => 6.3 * Math.pow(Math.max(0, 1 - u * u), .7), zg = (u) => 2.8 + 3.6 * (1 - u * u), zd = (u) => zg(u) + 1.3 * (1 - u * u), zk = (u) => -2.6 * Math.sqrt(Math.max(0, 1 - u * u));
-    const nearY = c >= 0 ? -1 : 1;                                                              /* a felénk eső oldal */
-    const gunN = [], gunF = [], keel = [], crown = [], p3 = [];
-    for (let i = 0; i <= N; i++) { const u = -1 + 2 * i / N, X = u * 50, w = wv(u); gunN.push(P(X, nearY * w, zg(u))); gunF.push(P(X, -nearY * w, zg(u))); keel.push(P(X, 0, zk(u))); crown.push(P(X, 0, zd(u)));
-      p3.push([X, w, zg(u)], [X, -w, zg(u)], [X, 0, zd(u)]); }
-    const poly = (pts) => { g.beginPath(); pts.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.closePath(); };
-    /* körvonal (domború burok) */
-    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-    const hullOf = (pts) => { const all = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), lo = [], up = [];
-      all.forEach((q) => { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); });
-      for (let i = all.length - 1; i >= 0; i--) { const q = all[i]; while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
-      return lo.slice(0, -1).concat(up.slice(0, -1)); };
-    const hullPts = hullOf(gunN.concat(gunF, keel, crown));
-    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; hullPts.forEach((q) => { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
-    /* tükörkép a vízen: minden pont a saját vízszintjére tükrözve (a közelebbi orr tükörképe is az orr alatt van) */
-    g.save(); g.globalAlpha *= .22; g.fillStyle = shade(col, -.25); poly(hullOf(p3.map(([X, Y, Z]) => P(X, Y, -Z * .55)))); g.fill(); g.restore();
-    /* hajótest: fényes gélbevonat, felül csillanó, alul sötétedő */
-    const hg = g.createLinearGradient(0, y0, 0, y1); hg.addColorStop(0, shade(col, .5)); hg.addColorStop(.35, col); hg.addColorStop(1, shade(col, -.4));
-    g.fillStyle = hg; poly(hullPts); g.fill(); g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = .4; g.stroke();
-    /* fedélzet (a két perem közti domború felület), gerincvonal és csillanó perem */
-    const dg = g.createLinearGradient(0, y0, 0, y0 + 10); dg.addColorStop(0, shade(col, .32)); dg.addColorStop(1, shade(col, .05));
-    g.fillStyle = dg; poly(gunN.concat(gunF.slice().reverse())); g.fill();
-    g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = .45; g.beginPath(); crown.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.stroke();
-    g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = .6; g.beginPath(); gunN.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.stroke();
-    g.strokeStyle = "rgba(0,0,0,.22)"; g.lineWidth = .35; g.beginPath(); keel.slice(4, N - 3).forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.stroke();
-    /* fedélzeti gumikötelek (keresztben), orr- és farfogantyú */
-    g.strokeStyle = "rgba(20,20,20,.75)"; g.lineWidth = .32;
-    for (let k = 0; k < 4; k++) { const Xa = 18 + k * 5, ua = Xa / 50, w1 = wv(ua) * .8, za = zg(ua) + .9; const A = P(Xa, -w1, za), B = P(Xa + 4, w1, za), C2 = P(Xa, w1, za), D2 = P(Xa + 4, -w1, za); line(A[0], A[1], B[0], B[1]); line(C2[0], C2[1], D2[0], D2[1]); }
-    [P(49, 0, 3.4), P(-49, 0, 3.4)].forEach((q) => { g.strokeStyle = "#2d3846"; g.lineWidth = .5; g.beginPath(); g.arc(q[0], q[1] - .6, .9, 0, 7); g.stroke(); });
-    /* ülésnyílás: sötét nyílás peremmel és kötényszoknyával */
-    const cx3 = -4, cz = zg(cx3 / 50) + .7, rim = []; for (let k = 0; k < 28; k++) { const a2 = k / 28 * Math.PI * 2; rim.push(P(cx3 + Math.cos(a2) * 7.2, Math.sin(a2) * 3.4, cz)); }
-    g.fillStyle = "#16212e"; poly(rim); g.fill(); g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = .4; g.stroke();
-    const seat = P(cx3, 0, cz);
+  /* ------------------------------------------------------------ két kajakos (100 egység hosszú kajak, vízvonal y=0). A kajak, a mellényes törzs és a
+     fej térbeli modellből készült képlap; a kar és az evező ugyanazzal a (jóváhagyott) térbeli mozdulattal, domború árnyalással rajzolva */
+  function cso(a, b, ra, rb, szin) {   /* domború végtag: a fény balról-felülről éri */
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || .01; let nx = -dy / L, ny = dx / L; if (nx * -.5 + ny * -.86 < 0) { nx = -nx; ny = -ny; }
+    const r = Math.max(ra, rb), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, q = g.createLinearGradient(mx - nx * r, my - ny * r, mx + nx * r, my + ny * r); q.addColorStop(0, shade(szin, -.46)); q.addColorStop(.42, shade(szin, -.08)); q.addColorStop(.76, shade(szin, .26)); q.addColorStop(1, shade(szin, .02));
+    const f = Math.atan2(ny, nx); g.fillStyle = q; g.beginPath(); g.arc(a[0], a[1], ra, f, f + Math.PI, (dx * -ny + dy * nx) > 0); g.arc(b[0], b[1], rb, f + Math.PI, f + 2 * Math.PI, (dx * -ny + dy * nx) > 0); g.closePath(); g.fill();
+  }
+  const konyok = (S, H, l1, l2, oy) => {   /* két csont a térben: váll – könyök – csukló, a könyök lefelé-kifelé hajlik */
+    const d = [H[0] - S[0], H[1] - S[1], H[2] - S[2]], L = Math.max(.01, Math.hypot(...d)), l = Math.min(L, (l1 + l2) * .999), n = d.map((v) => v / L), x = (l1 * l1 - l2 * l2 + l * l) / (2 * l), h = Math.sqrt(Math.max(0, l1 * l1 - x * x));
+    let p = [-.1, oy, -1]; const dt = p[0] * n[0] + p[1] * n[1] + p[2] * n[2]; p = p.map((v, i) => v - n[i] * dt); const pl = Math.hypot(...p) || 1; return S.map((v, i) => v + n[i] * x + p[i] / pl * h);
+  };
+  function kayak(x, y, s, fx, t, col, deck, ph, fast, mood, ev, fel, nez) {   /* ev: az evezőütem fázisa; fel (0–1): mennyire van a feje fölé emelve az evező; nez (0–1): mennyire néz hátra */
+    fx = clamp(fx, -1, 1); fel = fel || 0; nez = nez || 0;
+    const c = fx, sn = -Math.sqrt(Math.max(0, 1 - c * c)), ce = .955, se = .296, jel = col === "#e85d2a" ? "n" : "s";    /* elfordulás (az orr felénk jön) és enyhe felülnézet */
+    const P = (q) => [q[0] * c - q[1] * sn, -q[2] * ce - (q[0] * sn + q[1] * c) * se], mely = (q) => q[0] * sn + q[1] * c;   /* mely: nagyobb = távolabb */
+    const fi = fordul(fx) * 36, bob = Math.sin(t * 3 + ph) * .8 * s;
+    tukorkep("kajak_" + jel, fi, x, y + 1.6 * s, s, t, .5, 13);
+    g.save(); g.translate(x, y + bob); g.rotate(Math.sin(t * 2.4 + ph) * .012); g.lineJoin = "round"; g.lineCap = "round";
     /* evező: tengely a vállak előtt, a merülő lapát lent a vízben, a másik fent; előre-hátra húzás */
-    const st = t * (fast ? 7 : 4.2) + ph, sw = Math.sin(st), sd = sw >= 0 ? 1 : -1, sh = cz + 7.4;
-    let A3, B3;
-    if (mood === 1) { const lift = Math.sin(t * 9 + ph) * .8; A3 = [cx3 + 1, 21, sh + 14 + lift]; B3 = [cx3 + 1, -21, sh + 14 - lift]; }   /* ijedtében a feje fölé emeli */
-    else { const ff = Math.cos(st) * 9; A3 = [cx3 + 4 + ff, sd * 20, sh - 12 * Math.abs(sw) - 2]; B3 = [cx3 + 4 - ff, -sd * 20, sh + 11 * Math.abs(sw) + 2]; }
-    const PA = P(...A3), PB = P(...B3), hA = P(A3[0] * .35 + (cx3 + 4) * .65, A3[1] * .32, A3[2] * .32 + sh * .68), hB = P(B3[0] * .35 + (cx3 + 4) * .65, B3[1] * .32, B3[2] * .32 + sh * .68);
-    const blade = (q, r, far) => { const ang = Math.atan2(r[1] - q[1], r[0] - q[0]);
-      g.save(); g.translate(q[0], q[1]); g.rotate(ang); const bg = g.createLinearGradient(-4, -1.5, 4, 1.5); bg.addColorStop(0, far ? "#e6b24a" : "#ffd36a"); bg.addColorStop(1, "#c9861a");
-      g.fillStyle = bg; g.beginPath(); g.moveTo(-1, -.6); g.quadraticCurveTo(-4.6, -1.9, -7.6, -1.1); g.quadraticCurveTo(-8.6, 0, -7.6, 1.2); g.quadraticCurveTo(-4.6, 1.7, -1, .6); g.closePath(); g.fill();
-      g.strokeStyle = "rgba(60,40,10,.5)"; g.lineWidth = .3; g.stroke(); g.restore(); };
-    const drawPaddle = () => {
-      g.strokeStyle = "#262a31"; g.lineWidth = 1; line(PA[0], PA[1], PB[0], PB[1]);
-      g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = .3; line(PA[0], PA[1] - .3, PB[0], PB[1] - .3);
-      blade(PA, PB, false); blade(PB, PA, true);
+    const cx3 = -4, cz = 7.08, st = (ev == null ? t * 4.2 : ev) + ph, sw = Math.sin(st), sh = cz + 7.4, ul = [cx3, 0, cz - 1.1];
+    /* egy ütem: a bal lapát elöl bemerül, végighúz hátra, kijön, közben a jobb előreér – aztán ugyanez a jobb oldalon; ijedtükben a fejük fölé emelik */
+    const ff = Math.cos(st) * 9, bi = 2 * sw / Math.sqrt(sw * sw + .03), pi = .5 * Math.abs(sw), lift = Math.sin(t * 9 + ph) * .8, kev = (q, r) => q.map((v, i) => lerp(v, r[i], fel));
+    const BAL = kev([cx3 + 4 + ff, 20, sh - 11.5 * sw - bi - pi], [cx3 + 1, 21, sh + 11 + lift]), JOBB = kev([cx3 + 4 - ff, -20, sh + 11.5 * sw + bi - pi], [cx3 + 1, -21, sh + 11 - lift]), A3 = sw >= 0 ? BAL : JOBB, B3 = sw >= 0 ? JOBB : BAL;   /* A3: a merülő, B3: a kiemelt lapát */
+    const K3 = A3.map((v, i) => (v + B3[i]) / 2), at = (q, f) => K3.map((v, i) => v + (q[i] - v) * f), PA = P(A3), PB = P(B3), PK = P(K3);
+    const bodyRot = -.08 + sw * .06, U = P(ul), fr = bodyRot * (Math.abs(c) > .3 ? 1 : .4), dolt = (q) => { const dx = q[0] - U[0], dy = q[1] - U[1], C = Math.cos(fr), S = Math.sin(fr); return [U[0] + dx * C - dy * S, U[1] + dx * S + dy * C]; };
+    const lapat = (q, r, tavol) => {   /* kanalas lapát: gerinc, élfény, vízfilm */
+      const ang = Math.atan2(r[1] - q[1], r[0] - q[0]); g.save(); g.translate(q[0], q[1]); g.rotate(ang);
+      const ut = () => { g.beginPath(); g.moveTo(1.6, -.42); g.bezierCurveTo(-1.6, -1.0, -3.4, -2.25, -6.4, -1.95); g.quadraticCurveTo(-9.1, -1.5, -9.0, .25); g.quadraticCurveTo(-8.7, 1.75, -5.8, 1.8); g.bezierCurveTo(-3.2, 1.85, -1.4, .95, 1.6, .42); g.closePath(); };
+      const q1 = g.createLinearGradient(0, -2.2, 0, 2); q1.addColorStop(0, tavol ? "#f0c264" : "#ffe08c"); q1.addColorStop(.48, tavol ? "#d79a2e" : "#f2b233"); q1.addColorStop(.52, "#c17f16"); q1.addColorStop(1, "#8f5a0c"); ut(); g.fillStyle = q1; g.fill(); g.strokeStyle = "rgba(70,40,4,.55)"; g.lineWidth = .28; g.stroke();
+      g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = .32; g.beginPath(); g.moveTo(-1.4, -.95); g.bezierCurveTo(-3.4, -1.95, -5.4, -1.8, -7.6, -1.25); g.stroke(); g.strokeStyle = "rgba(120,70,8,.7)"; g.lineWidth = .4; line(1, 0, -7, .05);
+      g.fillStyle = "#e2483d"; g.save(); ut(); g.clip(); g.fillRect(-9.4, -3, 1.7, 6); g.restore(); g.restore();
     };
-    /* evezős: oldalnézet (profil) és szemből nézet, a fordulás szerint áttűnve; a test nem torzul */
-    const SK = "#eab38a", SKD = "#c98d67", shirt = shade(deck, -.45), capC = deck === "#e2483d" ? "#f4f6f8" : "#1f4fa0";
-    const face = c >= 0 ? 1 : -1, look = mood === 2 ? -face : face, sideK = clamp((Math.abs(c) - .3) / .3, 0, 1);
-    const vest = (w) => { const vg = g.createLinearGradient(-w, 0, w, 0); vg.addColorStop(0, shade(deck, -.25)); vg.addColorStop(.45, shade(deck, .2)); vg.addColorStop(1, shade(deck, -.3)); return vg; };
-    const torso = (w) => {
-      g.fillStyle = shirt; g.beginPath(); g.moveTo(-w - .2, 0); g.quadraticCurveTo(-w - .8, -6, -w + 1, -9.6); g.lineTo(w - 1, -9.6); g.quadraticCurveTo(w + .8, -6, w + .2, 0); g.closePath(); g.fill();
-      g.fillStyle = vest(w); g.beginPath(); g.moveTo(-w, -.5); g.quadraticCurveTo(-w - .5, -5.5, -w + .8, -9.2); g.quadraticCurveTo(0, -10.2, w - .8, -9.2); g.quadraticCurveTo(w + .5, -5.5, w, -.5); g.closePath(); g.fill();
-      g.strokeStyle = "rgba(0,0,0,.28)"; g.lineWidth = .3; g.stroke();
-      g.fillStyle = "#1d2a3a"; g.fillRect(-w + .7, -4.9, 2 * w - 1.4, .75); g.fillRect(-w + .7, -2.6, 2 * w - 1.4, .75);
-      g.fillStyle = "#dfe5ea"; g.fillRect(-.6, -5.05, 1.2, 1.05); g.fillRect(-.6, -2.75, 1.2, 1.05);
-      g.fillStyle = "rgba(255,255,255,.75)"; g.fillRect(-w + .3, -7.2, 2 * w - .6, .55);
-      g.fillStyle = shade(deck, -.15); g.beginPath(); g.ellipse(0, -9.4, w - .5, 1, 0, 0, 7); g.fill();
-      g.fillStyle = SKD; g.fillRect(-.8, -11.2, 1.6, 2);
+    const szar = (a, b) => { g.strokeStyle = "#14181e"; g.lineWidth = 1.12; line(a[0], a[1], b[0], b[1]); g.strokeStyle = "#4a5462"; g.lineWidth = .52; line(a[0], a[1] - .16, b[0], b[1] - .16); g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = .2; line(a[0], a[1] - .32, b[0], b[1] - .32); };
+    const SK = "#e6b088", polo = jel === "s" ? "#2f5f9a" : "#e6eaee", FOG = .335;
+    const kar = (q, old) => {   /* váll, könyök, csukló: valódi csonthosszakkal; a kéz az evező nyelén */
+      const H = at(q, FOG), V = [ul[0] - .1, old * 3.56, ul[2] + 8.5], E = konyok(V, H, 5.9, 5.5, old * .55), v = dolt(P(V)), e = P(E), h = P(H), z = [e[0] + (h[0] - e[0]) * .18, e[1] + (h[1] - e[1]) * .18];
+      cso(v, e, 1.22, .98, polo); cso(e, z, 1.02, .98, polo); cso(z, h, .86, .62, SK); g.fillStyle = "#1f2731"; g.beginPath(); g.ellipse(h[0], h[1], 1.02, .92, 0, 0, 7); g.fill(); g.fillStyle = "rgba(255,255,255,.28)"; g.beginPath(); g.ellipse(h[0] - .22, h[1] - .34, .46, .28, 0, 0, 7); g.fill();
     };
-    const headSide = () => { const hx = .3, hy = -13.2;
-      g.fillStyle = SK; g.beginPath(); g.ellipse(hx, hy, 2.35, 2.65, 0, 0, 7); g.fill();
-      g.fillStyle = SKD; g.beginPath(); g.ellipse(hx - look * .9, hy + .2, .55, .8, 0, 0, 7); g.fill();
-      g.fillStyle = SK; g.beginPath(); g.moveTo(hx + look * 2.1, hy - .2); g.lineTo(hx + look * 2.75, hy + .7); g.lineTo(hx + look * 2.1, hy + 1); g.fill();
-      g.fillStyle = "#121a24"; g.fillRect(hx + (look > 0 ? .6 : -2.5), hy - .9, 1.9, .9);
-      if (mood) { g.fillStyle = "#7a3b24"; g.beginPath(); g.ellipse(hx + look * 1.4, hy + 1.4, .45, .6, 0, 0, 7); g.fill(); }
-      g.fillStyle = "#5a3b28"; g.beginPath(); g.ellipse(hx - look * 1.2, hy + .3, 1.3, 1.9, 0, 0, 7); g.fill();
-      g.fillStyle = capC; g.beginPath(); g.arc(hx, hy - .6, 2.55, Math.PI, 0); g.fill();
-      g.fillStyle = shade(capC, -.2); g.beginPath(); g.moveTo(hx + look * 1.5, hy - .8); g.quadraticCurveTo(hx + look * 4.6, hy - 1, hx + look * 4.6, hy - .2); g.lineTo(hx + look * 1.5, hy - .25); g.fill(); };
-    const headFront = () => { const hy = -13.2;
-      g.fillStyle = SK; g.beginPath(); g.ellipse(0, hy, 2.4, 2.7, 0, 0, 7); g.fill();
-      g.fillStyle = SKD; g.beginPath(); g.ellipse(-2.3, hy + .3, .45, .75, 0, 0, 7); g.ellipse(2.3, hy + .3, .45, .75, 0, 0, 7); g.fill();
-      g.fillStyle = "#121a24"; g.beginPath(); g.roundRect ? g.roundRect(-2, hy - 1, 4, 1, .4) : g.rect(-2, hy - 1, 4, 1); g.fill();   /* napszemüveg szemből */
-      g.fillStyle = "rgba(255,255,255,.45)"; g.fillRect(-1.5, hy - .9, .7, .25); g.fillRect(.6, hy - .9, .7, .25);
-      if (mood) { g.fillStyle = "#7a3b24"; g.beginPath(); g.ellipse(0, hy + 1.5, .55, .7, 0, 0, 7); g.fill(); } else { g.strokeStyle = "#a8644a"; g.lineWidth = .3; g.beginPath(); g.arc(0, hy + .9, .9, .35, Math.PI - .35); g.stroke(); }
-      g.fillStyle = capC; g.beginPath(); g.arc(0, hy - .7, 2.6, Math.PI, 0); g.fill();
-      g.fillStyle = shade(capC, -.25); g.beginPath(); g.ellipse(0, hy - .55, 3.1, .75, 0, Math.PI, 0); g.fill();          /* ellenző szemből */
-      g.fillStyle = "rgba(255,255,255,.35)"; g.beginPath(); g.arc(-.9, hy - 2.3, .6, 0, 7); g.fill(); };
-    const arm = (sx2, sy2, hp) => { const ex = (sx2 + hp[0]) / 2 + .4 * Math.sign(sx2 || 1), ey = (sy2 + hp[1]) / 2 + 2;
-      g.strokeStyle = shirt; g.lineWidth = 1.7; line(sx2, sy2, sx2 + (ex - sx2) * .45, sy2 + (ey - sy2) * .45);
-      g.strokeStyle = SK; g.lineWidth = 1.3; g.beginPath(); g.moveTo(sx2 + (ex - sx2) * .45, sy2 + (ey - sy2) * .45); g.lineTo(ex, ey); g.lineTo(hp[0], hp[1]); g.stroke();
-      g.fillStyle = "#2b3440"; g.beginPath(); g.arc(hp[0], hp[1], .95, 0, 7); g.fill(); };
-    const body = seat[1] - .4, bodyRot = -.08 + sw * .06;
-    /* a hátsó (távolabbi) lapát a test mögött, az elülső előtte */
-    const farA = (A3[0] * sn + A3[1] * c) > (B3[0] * sn + B3[1] * c);
-    drawPaddle();
-    g.save(); g.translate(seat[0], body); g.rotate(bodyRot * (sideK ? 1 : .4));
-    if (sideK > 0) { g.save(); g.globalAlpha *= sideK; g.scale(face, 1); torso(3.4); headSide(); g.restore(); }
-    if (sideK < 1) { g.save(); g.globalAlpha *= 1 - sideK; torso(3.9); headFront(); g.restore(); }
+    const tA = mely(A3) > mely(B3), T = tA ? A3 : B3, N = tA ? B3 : A3, pT = P(T), pN = P(N), oT = Math.sign(T[1]) || 1;   /* T: a távolabbi, N: a közelebbi vég */
+    /* a lapát vízbe merült része áttetszően, a vízen át látszik; a túloldali evezőt a hajótest eltakarja */
+    const szint = (q) => .3 - mely(q) * se, evezo = (Q, q, tavol) => {
+      const rajz = () => { lapat(q, PK, tavol); szar(PK, q); }, yv = szint(Q), al = q[1] + 9 * (q[1] - PK[1]) / (Math.hypot(q[0] - PK[0], q[1] - PK[1]) || 1); if (al <= yv) { rajz(); return; }
+      g.save(); g.beginPath(); g.rect(-90, -90, 180, 90 + yv); g.clip(); rajz(); g.restore(); g.save(); g.globalAlpha *= .3; g.beginPath(); g.rect(-90, yv, 180, 40); g.clip(); rajz(); g.restore();
+    };
+    const kk = fel < .1 ? clamp((Math.abs(sw) - .72) * 4, 0, 1) : 0, kozel = A3 === N, orv = () => { if (kk > 0) gyuru(PA[0], szint(A3), 3 + kk * 3.4, .8 + kk * .9, .6 * kk, Math.max(.6, .7 / s)); };
+    g.save(); g.scale(s, s); if (!kozel) orv(); evezo(T, pT, true); g.restore();
+    kocka("kajak_" + jel, fi, s); g.scale(s, s); kar(T, oT);
+    g.save(); g.translate(U[0], U[1]); g.rotate(fr); if (nez < 1) kocka("evezos_" + jel, fi, 1); if (nez > 0) { g.globalAlpha *= nez; kocka("evezos_" + jel, 37, 1); } g.restore();
+    evezo(N, pN, false); kar(N, -oT);
     g.restore();
-    const shY = body - 7.6, shX = sideK > .5 ? 0 : 2.9;
-    arm(seat[0] - shX, shY, hB); arm(seat[0] + shX, shY, hA);
-    if (!farA) blade(PA, PB, false);
-    g.restore();
+    merules(x, y + 2 * s / 1.6, 40, t, s / 1.6 * 1.25, .8 * oldalt(c)); orveny(x, y + 1.6 * s, 50 * s, 50 * se * s, c, t, s * .8);
     /* ijedtség: felkiáltójel; menekülés: verejtékcseppek */
-    if (mood === 1) { const bob = Math.abs(Math.sin(t * 6 + ph)) * 2 * s; g.save(); g.fillStyle = "#e2483d"; g.font = `900 ${Math.max(12, 10 * s)}px Manrope, sans-serif`; g.textAlign = "center"; g.fillText("!", x + seat[0] * s, y - 30 * s - bob); g.restore(); }
-    if (mood === 2 && rand() < .08) foam(x + seat[0] * s, y - 20 * s, 1, 2 * s, -face * 20, -30, .5, .9 * s, "190,225,255");
-    /* a merülő lapát fröccsenése és a kiemelt lapátról csepegő víz */
-    if (mood !== 1 && Math.abs(sw) > (fast ? .8 : .9) && rand() < .55) foam(x + PA[0] * s, y + Math.max(0, PA[1]) * s, 3, 4 * s, -face * 40, -60, .45, 1.1 * s, "240,248,255");
-    if (mood !== 1 && rand() < .14) foam(x + PB[0] * s, y + PB[1] * s, 1, 1 * s, 0, 20, .5, .7 * s, "220,240,255");
+    if (fel > .02) { const b2 = Math.abs(Math.sin(t * 6 + ph)) * 2 * s; g.save(); g.globalAlpha *= fel; g.font = `900 ${Math.max(12, 10 * s)}px Manrope, sans-serif`; g.textAlign = "center"; g.lineJoin = "round"; g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 5; g.strokeStyle = "#ffffff"; g.lineWidth = Math.max(2.6, 2.2 * s); g.strokeText("!", x + U[0] * s, y - 30 * s - b2); g.shadowColor = "transparent"; const eg = g.createLinearGradient(0, y - 38 * s - b2, 0, y - 30 * s - b2); eg.addColorStop(0, "#ff6a5c"); eg.addColorStop(1, "#c4241a"); g.fillStyle = eg; g.fillText("!", x + U[0] * s, y - 30 * s - b2); g.restore(); }
+    if (mood === 2 && rand() < .08) foam(x + U[0] * s, y - 20 * s, 1, 2 * s, -Math.sign(c) * 20, -30, .5, .9 * s, "190,225,255");
+    /* a merülő lapát fröccsenése, örvénye és a kiemelt lapátról csepegő víz */
+    if (kozel && kk > 0) { g.save(); g.translate(x, y + bob); g.scale(s, s); orv(); g.restore(); }
+    if (fel < .1 && Math.abs(sw) > (fast ? .8 : .9) && rand() < .55) foam(x + PA[0] * s, y + szint(A3) * s, kozel ? 3 : 1, 4 * s, -Math.sign(c) * 40, -60, .45, 1.1 * s, "240,248,255");
+    if (rand() < .22) foam(x + PB[0] * s, y + PB[1] * s, 1, 1 * s, 0, 20, .5, .7 * s, "220,240,255");
   }
-  /* ------------------------------------------------------------ vízirendőrség motorcsónakja (oldalnézet, 100 egység) */
+  /* ------------------------------------------------------------ vízirendőrség motorcsónakja (100 egység); balra halad, orral kissé felénk */
   const MEGA = { hu: ["Állj! Vízirendőrség!", "Azonnal hagyják el a vizet!"], en: ["Stop! Water police!", "Leave the water immediately!"], de: ["Halt! Wasserpolizei!", "Verlassen Sie sofort das Wasser!"] };
   function police(x, y, s, dir, t, say) {
-    g.save(); g.translate(x, y + Math.sin(t * 5) * .8 * s); g.scale(dir * s, s); g.rotate(-.05 + Math.sin(t * 6) * .012);   /* siklás: orr fel */
-    g.lineJoin = "round"; g.lineCap = "round";
-    /* hajótest: fehér, kék-sárga csíkkal */
-    const hg = g.createLinearGradient(0, -14, 0, 3); hg.addColorStop(0, "#ffffff"); hg.addColorStop(.7, "#e6ebf1"); hg.addColorStop(1, "#9aa6b2");
-    g.fillStyle = hg; g.beginPath(); g.moveTo(-48, -12); g.lineTo(30, -13); g.quadraticCurveTo(46, -13.5, 52, -9); g.quadraticCurveTo(46, 0, 30, 2.5); g.lineTo(-48, 2); g.closePath(); g.fill();
-    g.strokeStyle = "rgba(10,25,45,.35)"; g.lineWidth = .5; g.stroke();
-    g.save(); g.clip();
-    g.fillStyle = "#1f4fa0"; g.beginPath(); g.moveTo(-50, -5.5); g.lineTo(50, -7.5); g.lineTo(50, -3.5); g.lineTo(-50, -1.5); g.fill();
-    g.fillStyle = "#f2c200"; g.beginPath(); g.moveTo(-50, -7.3); g.lineTo(50, -9.3); g.lineTo(50, -7.5); g.lineTo(-50, -5.5); g.fill();
-    g.fillStyle = "#1d2a3a"; g.fillRect(-50, 0, 102, 4);
-    g.restore();
-    g.save(); g.scale(dir, 1); g.fillStyle = "#ffffff"; g.font = "900 4.6px 'Big Shoulders Display', Arial Narrow, sans-serif"; g.textAlign = "center"; g.fillText("RENDŐRSÉG", dir * 2, -3.3); g.restore();
-    /* korlát, kabin szélvédővel, rendőr */
-    g.strokeStyle = "rgba(150,160,170,.95)"; g.lineWidth = .5; g.beginPath(); g.moveTo(-46, -12.5); g.lineTo(-46, -17); g.lineTo(-30, -17.5); g.stroke(); line(-38, -12.5, -38, -17.2);
-    const cg = g.createLinearGradient(0, -26, 0, -13); cg.addColorStop(0, "#ffffff"); cg.addColorStop(1, "#d6dde5");
-    g.fillStyle = cg; g.beginPath(); g.moveTo(-20, -13); g.lineTo(-18, -25); g.lineTo(6, -25); g.lineTo(18, -13.4); g.closePath(); g.fill(); g.strokeStyle = "rgba(10,25,45,.3)"; g.stroke();
-    const wg = g.createLinearGradient(0, -24, 14, -14); wg.addColorStop(0, "#9fd3f2"); wg.addColorStop(1, "#24527a");
-    g.fillStyle = wg; g.beginPath(); g.moveTo(5, -24); g.lineTo(15.5, -14.5); g.lineTo(4, -14.5); g.closePath(); g.fill();
-    g.fillStyle = "#24527a"; g.fillRect(-15, -22, 15, 5.5); g.fillStyle = "rgba(255,255,255,.4)"; g.fillRect(-14, -21.6, 6, 1.2);
-    g.fillStyle = "#e9b48c"; g.beginPath(); g.arc(-6, -19.8, 2.2, 0, 7); g.fill(); g.fillStyle = "#1f2d44"; g.beginPath(); g.arc(-6, -20.6, 2.4, Math.PI, 0); g.fill(); g.fillRect(-6, -20.9, 3.4, .8);   /* rendőr sapkában */
-    /* fénysor a tetőn: villogó kék fények, ragyogással */
-    g.fillStyle = "#3b4654"; g.fillRect(-12, -27.2, 16, 2.2);
-    const on = Math.floor(t * 6) % 2;
-    [[-9, on], [1, 1 - on]].forEach(([lx, v]) => {
-      g.fillStyle = v ? "#4fc3ff" : "#1a3f8a"; g.fillRect(lx - 2.5, -28.6, 5, 2.2);
-      if (v) { const gl = g.createRadialGradient(lx, -27.5, 0, lx, -27.5, 16); gl.addColorStop(0, "rgba(80,190,255,.85)"); gl.addColorStop(1, "rgba(80,190,255,0)"); g.fillStyle = gl; g.beginPath(); g.arc(lx, -27.5, 16, 0, 7); g.fill(); }
+    const e = 9 * RAD, th = 166 * RAD, rot = (-.05 + Math.sin(t * 6) * .012) * dir, bob = Math.sin(t * 5) * .8 * s, lift = say != null ? 1 + Math.sin(t * 5) : 1;
+    const V = (X, Y, Z) => VP(X, Y, Z, th, e), on = Math.floor(t * 6) % 2, fel = (t * 6) % 1, ero = (v) => v ? Math.pow(1 - fel, .6) : 0;
+    tukorkep("rendor", 1, x, y + 1.4 * s, s, t, .5, 18, -rot);
+    g.save(); g.translate(x, y + bob); g.rotate(rot); kocka("rendor", lift, s); g.scale(s, s);
+    /* tatzászló */
+    const z = V(-49.4, -9, 20.6); lobogo(z[0], z[1], 7.2, 4.6, 1, t * 1.1, TRIKOLOR);
+    /* villogó kék fényhíd: két lámpa felváltva, ragyogással, a kabintetőn és a testen végigfutó fénnyel */
+    [[-6.6, on], [6.6, 1 - on]].forEach(([Y, v]) => {
+      const k = ero(v), p = V(-4, Y, 28.4); if (k <= .02) return; g.save(); g.globalCompositeOperation = "lighter"; fenyfolt(p[0], p[1], 18, "70,170,255", .85 * k); fenyfolt(p[0], p[1], 5, "215,240,255", 1 * k);
+      g.save(); g.translate(p[0], p[1] + 5.5); g.scale(1, .3); fenyfolt(0, 0, 19, "70,160,255", .5 * k); g.restore(); g.restore(); csillag(p[0], p[1], 15, .75 * k, .12, "150,210,255");
     });
-    /* rendőr a tatnál, megafonnal; a hang ívei előre szállnak */
-    if (say != null) {
-      g.save(); g.translate(-33, -12.5);
-      g.fillStyle = "#1f2d44"; g.fillRect(-1.6, -9, 3.4, 9);                                   /* egyenruha */
-      g.fillStyle = "#f2c200"; g.fillRect(-1.6, -7.6, 3.4, 1.1);                               /* láthatósági csík */
-      g.fillStyle = "#e9b48c"; g.beginPath(); g.arc(0, -11.4, 2.2, 0, 7); g.fill();          /* fej */
-      g.fillStyle = "#1f2d44"; g.beginPath(); g.arc(0, -12.2, 2.4, Math.PI, 0); g.fill(); g.fillRect(0, -12.6, 3.4, .8);   /* sapka */
-      const lift = Math.sin(t * 5) * .06;
-      g.rotate(-.18 + lift);
-      g.strokeStyle = "#1f2d44"; g.lineWidth = 1.3; line(.5, -7.5, 4.5, -9.5);               /* kar */
-      g.fillStyle = "#f4f6f8"; g.beginPath(); g.moveTo(4, -10.6); g.lineTo(10.5, -12.8); g.lineTo(10.5, -6.4); g.lineTo(4, -8.6); g.closePath(); g.fill();   /* megafon tölcsér */
-      g.strokeStyle = "#c22a21"; g.lineWidth = .7; g.beginPath(); g.moveTo(10.5, -12.8); g.lineTo(10.5, -6.4); g.stroke();
-      g.fillStyle = "#3b4654"; g.fillRect(2.6, -10.4, 1.6, 2);
-      for (let q = 0; q < 3; q++) { const ph = (t * 1.6 + q / 3) % 1; g.strokeStyle = `rgba(255,255,255,${.8 * (1 - ph)})`; g.lineWidth = .8; g.beginPath(); g.arc(10.5, -9.6, 3 + ph * 14, -.7, .7); g.stroke(); }
-      g.restore();
-    }
-    /* antenna, zászló, motor */
-    g.strokeStyle = "#3b4654"; g.lineWidth = .5; line(-16, -25, -19, -36);
-    [["#ce2939", 0], ["#ffffff", 1.4], ["#477050", 2.8]].forEach(([c, k]) => { g.fillStyle = c; g.fillRect(-56 + Math.sin(t * 9) * .4, -19 + k, 6, 1.4); }); g.strokeStyle = "#596370"; g.lineWidth = .5; line(-50, -12, -50, -19.5);
-    g.fillStyle = "#2d3846"; g.beginPath(); g.moveTo(-48, -14); g.lineTo(-55, -14); g.lineTo(-56, -6); g.lineTo(-53, 1); g.lineTo(-50, 1); g.lineTo(-49, -8); g.closePath(); g.fill();
+    /* a hangosbeszélő hanghullámai */
+    if (say != null) { const m = V(-22.3, -3.4, 23.6); for (let q = 0; q < 3; q++) { const p = (t * 1.6 + q / 3) % 1; g.strokeStyle = `rgba(255,255,255,${.85 * (1 - p)})`; g.lineWidth = .95 * (1 - p * .5); g.beginPath(); g.arc(m[0], m[1], 3 + p * 14, Math.PI - .62 + .1, Math.PI + .62 + .1); g.stroke(); } }
+    /* reflektor csillanása */
+    { const p = V(4.9, -3.4, 27.6); csillag(p[0], p[1], 7 + Math.sin(t * 3), .55, .5, "255,246,214"); }
     g.restore();
-    /* szövegbuborék a megafonból (képernyő-koordinátában, nem tükrözve) */
-    if (say != null) {
+    merules(x, y + 2 * s / 1.3, 47, t, s / 1.3, .86);
+  }
+  /* szövegbuborék a megafonból (képernyő-koordinátában, nem tükrözve) – a feliratok előtt, hogy telefonon is végig olvasható legyen */
+  function buborek(x, y, s, dir, t, say) {
+    {
       const L = MEGA[(document.documentElement.lang || "hu").slice(0, 2)] || MEGA.en;
       const txt = L[say];
       const fs = Math.max(14, 9.5 * s), bx0 = x + dir * 10 * s, by0 = y - 44 * s;
       g.save(); g.font = `800 ${fs}px Manrope, "Segoe UI", sans-serif`; const tw = g.measureText(txt).width, pw = tw + fs * 1.2, ph = fs * 1.9;
       const left = dir < 0 ? bx0 - pw + 10 * s : bx0 - 10 * s, top = by0 - ph;
-      const pop = .92 + .08 * Math.abs(Math.sin(t * 3));
-      g.translate(bx0, by0); g.scale(pop, pop); g.translate(-bx0, -by0);
-      g.fillStyle = "rgba(255,255,255,.96)"; g.strokeStyle = "#1f4fa0"; g.lineWidth = 2;
-      g.beginPath(); g.roundRect ? g.roundRect(left, top, pw, ph, ph / 2) : g.rect(left, top, pw, ph); g.fill(); g.stroke();
-      g.beginPath(); g.moveTo(bx0 - dir * 4 * s, top + ph - 1); g.lineTo(bx0 + dir * 2 * s, by0 + 8 * s); g.lineTo(bx0 + dir * 9 * s, top + ph - 1); g.closePath(); g.fill();
-      g.fillStyle = "#1f4fa0"; g.textBaseline = "middle"; g.fillText(txt, left + fs * .6, top + ph / 2 + 1);
+      if (buborek.mit !== say || t < buborek.tol) { buborek.mit = say; buborek.tol = t; }   /* új mondatnál a buborék kipattan */
+      const u = clamp((t - buborek.tol) / .32, 0, 1) - 1, pop = (.92 + .08 * Math.abs(Math.sin(t * 3))) * (.3 + .7 * (1 + 2.7 * u * u * u + 1.7 * u * u)); g.globalAlpha *= clamp((t - buborek.tol) / .1, .15, 1);
+      g.translate(bx0, by0); g.scale(pop, pop); g.translate(-bx0, -by0); g.lineJoin = "round";
+      const alak = () => { const r = ph / 2, x1 = left + pw, y1 = top + ph; g.beginPath(); g.moveTo(left + r, top); g.lineTo(x1 - r, top); g.arc(x1 - r, top + r, r, -Math.PI / 2, Math.PI / 2); const a = bx0 - dir * 4 * s, b = bx0 + dir * 9 * s; g.lineTo(Math.max(a, b), y1); g.lineTo(bx0 + dir * 2 * s, by0 + 8 * s); g.lineTo(Math.min(a, b), y1); g.lineTo(left + r, y1); g.arc(left + r, top + r, r, Math.PI / 2, Math.PI * 1.5); g.closePath(); };
+      g.shadowColor = "rgba(4,22,48,.45)"; g.shadowBlur = 10; g.shadowOffsetY = 3; const bg = g.createLinearGradient(0, top, 0, top + ph); bg.addColorStop(0, "#ffffff"); bg.addColorStop(.55, "#f6faff"); bg.addColorStop(1, "#dbe8f7"); g.fillStyle = bg; alak(); g.fill(); g.shadowColor = "transparent"; g.strokeStyle = "#1b4a9e"; g.lineWidth = 2.2; g.stroke();
+      g.save(); alak(); g.clip(); g.strokeStyle = "rgba(255,255,255,.95)"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(left + ph * .42, top + 3); g.lineTo(left + pw - ph * .42, top + 3); g.stroke(); g.restore();
+      const tg = g.createLinearGradient(0, top + ph * .2, 0, top + ph * .8); tg.addColorStop(0, "#2a62c4"); tg.addColorStop(1, "#143a82"); g.fillStyle = tg; g.textBaseline = "middle"; g.fillText(txt, left + fs * .6, top + ph / 2 + 1);
       g.restore();
     }
   }
-  /* ------------------------------------------------------------ helikopter (oldalnézet, 100 egység; dir=-1: balra néz) */
-  function heli(x, y, s, t, dir, tilt) {
-    g.save(); g.translate(x, y); g.scale(dir * s, s); g.rotate(tilt);
-    g.lineJoin = "round"; g.lineCap = "round";
-    /* farokgerenda (kúpos), díszcsíkkal és szegecssorral */
-    const tb = g.createLinearGradient(0, -11, 0, 4); tb.addColorStop(0, "#ffffff"); tb.addColorStop(1, "#c3ccd6");
-    g.fillStyle = tb; g.beginPath(); g.moveTo(-24, -12); g.lineTo(-88, -8.2); g.lineTo(-88, -3.6); g.lineTo(-24, 5); g.closePath(); g.fill();
-    g.strokeStyle = "rgba(20,30,45,.3)"; g.lineWidth = .5; g.stroke();
-    g.fillStyle = RED; g.beginPath(); g.moveTo(-34, -7.2); g.lineTo(-88, -6.7); g.lineTo(-88, -5.2); g.lineTo(-34, -3.4); g.fill();
-    g.fillStyle = "rgba(60,70,80,.45)"; for (let k = 0; k < 9; k++) { g.beginPath(); g.arc(-36 - k * 5.6, -1.2 + k * .35, .35, 0, 7); g.fill(); }
-    /* vízszintes vezérsík véglapokkal */
-    g.fillStyle = "#9aa6b2"; g.beginPath(); g.moveTo(-70, -3); g.lineTo(-80, -3.6); g.lineTo(-80, -1.6); g.lineTo(-70, -1.2); g.fill();
-    g.fillStyle = NAVY; g.fillRect(-81, -6, 1.6, 6.5);
-    /* függőleges vezérsík, farokrotor-hajtómű */
-    const fin = g.createLinearGradient(-98, -30, -84, -4); fin.addColorStop(0, "#1a4a85"); fin.addColorStop(1, NAVY);
-    g.fillStyle = fin; g.beginPath(); g.moveTo(-82, -8); g.lineTo(-93, -28); g.quadraticCurveTo(-96.5, -29.5, -99, -27); g.lineTo(-93, -4); g.closePath(); g.fill();
-    g.fillStyle = "#ffffff"; g.beginPath(); g.moveTo(-89, -18); g.lineTo(-96, -18.5); g.lineTo(-96.8, -15.8); g.lineTo(-88, -15.4); g.fill();
-    g.fillStyle = "#3b4654"; g.beginPath(); g.arc(-94, -13, 2.1, 0, 7); g.fill();
-    /* farokrotor: elmosódott tárcsa + két villanó lap */
-    g.save(); g.translate(-94, -13);
-    const tr = g.createRadialGradient(0, 0, 1, 0, 0, 11); tr.addColorStop(0, "rgba(210,218,226,.15)"); tr.addColorStop(.8, "rgba(210,218,226,.4)"); tr.addColorStop(1, "rgba(210,218,226,0)");
-    g.fillStyle = tr; g.beginPath(); g.arc(0, 0, 11, 0, 7); g.fill();
-    g.rotate(t * 55); g.strokeStyle = "rgba(35,45,58,.85)"; g.lineWidth = 1.4; line(-10.5, 0, 10.5, 0);
-    g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = .6; line(9, 0, 10.5, 0); line(-9, 0, -10.5, 0);
-    g.restore();
-    /* hajtómű-burkolat a törzs tetején, szellőzőrácsok, kipufogó + forró gáz */
-    const cw = g.createLinearGradient(0, -30, 0, -18); cw.addColorStop(0, "#f4f6f8"); cw.addColorStop(1, "#c8d0d8");
-    g.fillStyle = cw; g.beginPath(); g.moveTo(-22, -16); g.quadraticCurveTo(-18, -26, -4, -27); g.lineTo(14, -26); g.quadraticCurveTo(20, -24, 20, -18); g.closePath(); g.fill();
-    g.strokeStyle = "rgba(20,30,45,.3)"; g.lineWidth = .5; g.stroke();
-    g.strokeStyle = "rgba(40,50,62,.55)"; g.lineWidth = .5; for (let k = 0; k < 5; k++) line(-12 + k * 2.2, -24, -13 + k * 2.2, -20);
-    g.fillStyle = "#4a535e"; g.beginPath(); g.ellipse(-22, -19, 2.4, 1.8, 0, 0, 7); g.fill();
-    for (let k = 0; k < 3; k++) { const ph = (t * 1.4 + k / 3) % 1; g.fillStyle = `rgba(200,205,212,${.22 * (1 - ph)})`; g.beginPath(); g.arc(-25 - ph * 16, -20 - ph * 4, 1.6 + ph * 4, 0, 7); g.fill(); }
-    /* törzs */
-    const body = g.createLinearGradient(0, -24, 0, 16); body.addColorStop(0, "#ffffff"); body.addColorStop(.55, "#eef1f5"); body.addColorStop(1, "#aab4bf");
-    g.fillStyle = body; g.beginPath(); g.moveTo(-28, -14); g.bezierCurveTo(-12, -25, 20, -24, 33, -11); g.bezierCurveTo(42, -2, 39, 11, 24, 14); g.lineTo(-22, 13); g.bezierCurveTo(-32, 11, -35, -5, -28, -14); g.closePath(); g.fill();
-    g.strokeStyle = "rgba(20,30,45,.4)"; g.lineWidth = .7; g.stroke();
-    /* díszcsíkok: piros, sötétkék, arany szegély */
-    g.save(); g.clip();
-    g.fillStyle = RED; g.beginPath(); g.moveTo(-40, 2.5); g.quadraticCurveTo(0, -2, 46, 0); g.lineTo(46, 5); g.quadraticCurveTo(0, 3, -40, 7.5); g.fill();
-    g.fillStyle = NAVY; g.beginPath(); g.moveTo(-40, 7.5); g.quadraticCurveTo(0, 3, 46, 5); g.lineTo(46, 8.5); g.quadraticCurveTo(0, 6.4, -40, 10.8); g.fill();
-    g.strokeStyle = "#e0b84a"; g.lineWidth = .5; g.beginPath(); g.moveTo(-40, 2.3); g.quadraticCurveTo(0, -2.2, 46, -.2); g.stroke();
-    /* a has árnyéka, a törzs felső csillanása */
-    const sh = g.createLinearGradient(0, 4, 0, 15); sh.addColorStop(0, "rgba(0,0,0,0)"); sh.addColorStop(1, "rgba(0,0,0,.22)"); g.fillStyle = sh; g.fillRect(-40, 4, 90, 12);
-    g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 1; g.beginPath(); g.moveTo(-20, -18.5); g.quadraticCurveTo(6, -23, 24, -17); g.stroke();
-    g.restore();
-    /* panelvonalak, tolóajtó fogantyúval és ablakkal */
-    g.strokeStyle = "rgba(20,30,45,.32)"; g.lineWidth = .5;
-    g.beginPath(); g.moveTo(-15, -18); g.lineTo(-16, 11); g.moveTo(8, -21); g.lineTo(8, 12); g.moveTo(-26, -6); g.lineTo(-15, -6); g.stroke();
-    g.strokeStyle = "rgba(60,70,80,.55)"; g.lineWidth = .4; line(-15, -19.5, 10, -21.5); line(-16, 12.4, 10, 12.4);   /* ajtósín */
-    const wg = g.createLinearGradient(-12, -16, 4, -4); wg.addColorStop(0, "#8fc3e6"); wg.addColorStop(1, "#24527a");
-    g.fillStyle = wg; g.beginPath(); g.roundRect ? g.roundRect(-12.5, -15.5, 17, 9.5, 2.4) : g.rect(-12.5, -15.5, 17, 9.5); g.fill();
-    /* utas az oldalablakban: mentőmellényben, fejhallgatóval integet (2026-12-09) */
-    g.save(); g.beginPath(); g.roundRect ? g.roundRect(-12.5, -15.5, 17, 9.5, 2.4) : g.rect(-12.5, -15.5, 17, 9.5); g.clip();
-    g.fillStyle = "#f2b233"; g.beginPath(); g.moveTo(-6.5, -5.5); g.quadraticCurveTo(-6.8, -9.6, -3.5, -10.2); g.quadraticCurveTo(-.4, -9.6, -.6, -5.5); g.fill();   /* mellény */
-    g.fillStyle = "#e8b18a"; g.beginPath(); g.ellipse(-3.5, -12.2, 1.9, 2.1, 0, 0, 7); g.fill();
-    g.fillStyle = "#6b4a2e"; g.beginPath(); g.arc(-3.6, -12.9, 2, Math.PI * .95, Math.PI * 2.05); g.fill();                                       /* haj */
-    g.strokeStyle = "#2b3440"; g.lineWidth = .55; g.beginPath(); g.arc(-3.5, -12.4, 2.3, Math.PI * 1.05, Math.PI * 1.95); g.stroke();           /* fejhallgató */
-    const wv = Math.sin(t * 7) * .35;
-    g.save(); g.translate(-1.2, -9.6); g.rotate(-1.1 + wv); g.strokeStyle = "#e8b18a"; g.lineWidth = 1.1; line(0, 0, 0, -4.4); g.fillStyle = "#e8b18a"; g.beginPath(); g.arc(0, -4.9, .85, 0, 7); g.fill(); g.restore();   /* integető kéz */
-    g.restore();
-    g.fillStyle = "rgba(255,255,255,.4)"; g.beginPath(); g.moveTo(-11, -14.6); g.lineTo(-4, -14.6); g.lineTo(-8.5, -7.5); g.lineTo(-11, -7.5); g.fill();
-    g.fillStyle = "#5d6773"; g.fillRect(4.5, -2, 2.6, .9);
-    /* pilótafülke üvege kerettel, pilóta és másodpilóta */
-    const gl = g.createLinearGradient(12, -22, 36, 0); gl.addColorStop(0, "#b7e0f7"); gl.addColorStop(.45, "#4a8cc0"); gl.addColorStop(1, "#173a5c");
-    g.fillStyle = gl; g.beginPath(); g.moveTo(10, -20); g.bezierCurveTo(24, -22, 33, -15, 37.5, -5); g.quadraticCurveTo(38.5, 2, 36, 5); g.lineTo(18, 5); g.lineTo(13, -4); g.closePath(); g.fill();
-    /* 2026-12-09, kidolgozott személyzet az üveg mögött: ülés háttámla, overál vállpánttal, sisak napellenző-plexivel, mikrofonkar,
-       a kéz a botkormányon; a másodpilóta kicsit hátrébb, piros sisakban */
-    g.save(); g.beginPath(); g.moveTo(10, -20); g.bezierCurveTo(24, -22, 33, -15, 37.5, -5); g.quadraticCurveTo(38.5, 2, 36, 5); g.lineTo(18, 5); g.lineTo(13, -4); g.closePath(); g.clip();
-    const crewm = (px, py, helm, suit, sc2) => {
-      g.save(); g.translate(px, py); g.scale(sc2, sc2);
-      g.fillStyle = "rgba(20,28,38,.85)"; g.beginPath(); g.roundRect ? g.roundRect(-4.6, -5, 3, 12, 1.2) : g.rect(-4.6, -5, 3, 12); g.fill();   /* háttámla */
-      const sg2 = g.createLinearGradient(-3, 0, 4, 0); sg2.addColorStop(0, shade(suit, -.25)); sg2.addColorStop(1, shade(suit, .15));
-      g.fillStyle = sg2; g.beginPath(); g.moveTo(-3.4, 8); g.quadraticCurveTo(-3.8, 1.2, -1.6, -1); g.quadraticCurveTo(1.6, -1.8, 3.4, .2); g.quadraticCurveTo(4.4, 4, 4, 8); g.closePath(); g.fill();   /* overál */
-      g.strokeStyle = "rgba(0,0,0,.45)"; g.lineWidth = .55; line(-1.3, -.8, 2.3, 7.5);                                                     /* vállpánt */
-      g.fillStyle = "#e0b84a"; g.fillRect(1.8, 1.2, 1.4, .7);                                                                               /* rangjelzés */
-      g.strokeStyle = shade(suit, -.1); g.lineWidth = 1.4; g.beginPath(); g.moveTo(2.4, 1); g.lineTo(5.2, 4.2); g.lineTo(6.4, 6.4); g.stroke();   /* kar a botkormányon */
-      g.fillStyle = "#2b3440"; g.beginPath(); g.arc(6.5, 6.6, .8, 0, 7); g.fill();
-      g.fillStyle = "#e8b18a"; g.beginPath(); g.ellipse(.6, -3, 2, 2.3, 0, 0, 7); g.fill();                                              /* arc */
-      const hg2 = g.createRadialGradient(-.2, -5.4, .4, .4, -4.4, 3.4); hg2.addColorStop(0, shade(helm, .45)); hg2.addColorStop(1, helm);
-      g.fillStyle = hg2; g.beginPath(); g.arc(.3, -4.2, 3.1, Math.PI * .92, Math.PI * 2.12); g.closePath(); g.fill();                       /* sisak */
-      g.strokeStyle = "rgba(0,0,0,.3)"; g.lineWidth = .3; g.stroke();
-      const vz = g.createLinearGradient(0, -5.4, 0, -2.4); vz.addColorStop(0, "#3a2c10"); vz.addColorStop(.6, "#8a6418"); vz.addColorStop(1, "#2a1f0b");
-      g.fillStyle = vz; g.beginPath(); g.moveTo(.6, -5.2); g.quadraticCurveTo(3.8, -5, 3.5, -2.4); g.lineTo(1.2, -2.6); g.closePath(); g.fill();   /* aranyozott napellenző */
-      g.fillStyle = "rgba(255,255,255,.5)"; g.beginPath(); g.ellipse(2.2, -4.5, .9, .3, -.3, 0, 7); g.fill();
-      g.strokeStyle = "#2b3440"; g.lineWidth = .45; g.beginPath(); g.moveTo(-1.2, -2.6); g.quadraticCurveTo(.4, -.6, 2.4, -.9); g.stroke(); /* mikrofonkar */
-      g.fillStyle = "#2b3440"; g.beginPath(); g.arc(2.5, -.9, .45, 0, 7); g.fill();
-      g.restore();
+  /* ------------------------------------------------------------ helikopter (100 egység; dir = -1: balra néz, 1: jobbra, közte orral felénk fordul) */
+  function heli(x, y, s, t, dir, tilt, szel) {
+    const k = fordul(dir), th = (14 + 152 * k) * RAD, e = 5 * RAD, V = (X, Y, Z) => VP(X, Y, Z, th, e), ct = Math.cos(th), old = ct < 0 ? 1 : -1;   /* old: a felénk eső oldal */
+    g.save(); g.translate(x, y); g.rotate(tilt * dir); g.lineJoin = "round"; g.lineCap = "round";
+    const farok = () => {   /* farokrotor: elmosódott tárcsa két lapáttal */
+      const p = V(-94, -4.8, 13); g.save(); g.scale(s, s); g.translate(p[0], p[1]); g.scale(Math.max(.1, Math.abs(ct)), 1);
+      const q = g.createRadialGradient(0, 0, 1, 0, 0, 11); q.addColorStop(0, "rgba(214,222,230,.10)"); q.addColorStop(.72, "rgba(214,222,230,.30)"); q.addColorStop(.9, "rgba(242,190,80,.34)"); q.addColorStop(1, "rgba(242,190,80,0)"); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 11, 0, 7); g.fill();
+      for (let b = 0; b < 2; b++) for (let h = 0; h < 5; h++) { const a = t * 55 + b * Math.PI - h * .13; g.fillStyle = `rgba(38,46,58,${.55 * (1 - h / 5)})`; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 10.6, a, a + .15); g.closePath(); g.fill(); }
+      g.fillStyle = "#aab3bd"; g.beginPath(); g.arc(0, 0, 1.2, 0, 7); g.fill(); g.restore();
     };
-    crewm(18.5, -8.4, "#c8322b", "#3c4a5c", .92);   /* másodpilóta (hátrébb) */
-    crewm(25.5, -9.4, "#f2f4f6", "#1f3550", 1);       /* pilóta */
-    g.restore();
-    g.strokeStyle = "rgba(230,236,242,.95)"; g.lineWidth = .9; g.beginPath(); g.moveTo(10, -20); g.bezierCurveTo(24, -22, 33, -15, 37.5, -5); g.quadraticCurveTo(38.5, 2, 36, 5); g.stroke();
-    line(25, -21, 30, 3); line(13, -4, 36, 5);
-    g.fillStyle = "rgba(255,255,255,.55)"; g.beginPath(); g.moveTo(15, -19); g.quadraticCurveTo(25, -19.5, 31, -12.5); g.lineTo(28, -12.5); g.quadraticCurveTo(23, -17, 15, -17); g.fill();
-    /* orr: leszállófény */
-    const lf = g.createRadialGradient(36.5, 8, 0, 36.5, 8, 4); lf.addColorStop(0, "#fffbe6"); lf.addColorStop(1, "rgba(255,240,180,0)");
-    g.fillStyle = lf; g.beginPath(); g.arc(36.5, 8, 4, 0, 7); g.fill();
-    /* lajstromjel és név */
-    g.save(); g.scale(dir, 1); g.fillStyle = NAVY; g.textAlign = "center";
-    /* 2026-12-09: a lajstromjel a farokgerendán (a piros csík alatt), a ZEPHYR név a tolóajtón, az ablak alatt */
-    g.font = "900 3.7px 'Big Shoulders Display', Arial Narrow, sans-serif"; g.fillText("HA-ZPH", dir * -60, -.4);
-    g.font = "italic 900 5.6px 'Big Shoulders Display', Arial Narrow, sans-serif"; g.fillText("ZEPHYR", dir * -4, .4); g.restore();
-    /* talpak: csőváz, keresztcsövek, fellépő */
-    g.strokeStyle = "#4f5964"; g.lineWidth = 1.7; line(-12, 12, -15, 21.5); line(15, 12, 17, 21.5);
-    g.strokeStyle = "#3c4550"; g.lineWidth = 2.3; g.beginPath(); g.moveTo(-30, 21.5); g.lineTo(28, 21.5); g.quadraticCurveTo(34, 21.5, 35, 17.5); g.stroke();
-    g.strokeStyle = "rgba(255,255,255,.4)"; g.lineWidth = .5; line(-28, 20.8, 26, 20.8);
-    g.fillStyle = "#5d6773"; g.fillRect(-4, 13.5, 8, 1.3);
-    /* csörlő a has alatt */
-    g.fillStyle = "#3b4654"; g.beginPath(); g.roundRect ? g.roundRect(-3.5, 12.5, 7, 6, 1.2) : g.rect(-3.5, 12.5, 7, 6); g.fill(); g.fillStyle = "#e0b84a"; g.fillRect(-1, 18.5, 2, 2.5);
-    /* rotorárboc, lapátfej, forgó főrotor (perspektíva: a lapok hossza a forgással változik) */
-    g.fillStyle = "#596370"; g.fillRect(-2, -33, 4, 7); g.fillStyle = "#3b4654"; g.beginPath(); g.ellipse(0, -33.5, 6, 2, 0, 0, 7); g.fill();
-    g.fillStyle = "#8a949e"; g.beginPath(); g.ellipse(0, -35.5, 3, 1.4, 0, 0, 7); g.fill();
-    const disk = g.createLinearGradient(-80, 0, 80, 0); disk.addColorStop(0, "rgba(200,212,224,0)"); disk.addColorStop(.25, "rgba(200,212,224,.32)"); disk.addColorStop(.5, "rgba(200,212,224,.18)"); disk.addColorStop(.75, "rgba(200,212,224,.32)"); disk.addColorStop(1, "rgba(200,212,224,0)");
-    g.fillStyle = disk; g.beginPath(); g.ellipse(0, -35, 80, 3.6, 0, 0, 7); g.fill();
-    const a = t * 34;
-    for (let k = 0; k < 4; k++) {
-      /* elvékonyodó lapát + két elmosódó „szellemkép” a forgás mögött (2026-12-09) */
-      for (let gh = 2; gh >= 0; gh--) {
-        const ang = a + k * Math.PI / 2 - gh * .09, c = Math.cos(ang), sn = Math.sin(ang);
-        g.globalAlpha = (gh ? .14 / gh : 1) * (.35 + .6 * Math.abs(sn));
-        g.fillStyle = "rgba(28,36,48,.95)"; g.beginPath(); g.moveTo(c * 4, -35.9); g.lineTo(c * 76, -35.7 + sn * 3); g.lineTo(c * 76, -34.3 + sn * 3); g.lineTo(c * 4, -34.1); g.closePath(); g.fill();
-        if (!gh) { g.fillStyle = "#f2b233"; g.beginPath(); g.moveTo(c * 70, -35.8 + sn * 2.8); g.lineTo(c * 78, -35.7 + sn * 3); g.lineTo(c * 78, -34.3 + sn * 3); g.lineTo(c * 70, -34.2 + sn * 2.8); g.closePath(); g.fill(); }   /* sárga lapátvég */
-      }
-    }
-    g.globalAlpha = 1;
-    /* villogó fények: piros a tetőn, navigációs fény oldalt */
-    if ((t * 1.6) % 1 < .1) { const bl = g.createRadialGradient(-6, -27, 0, -6, -27, 6); bl.addColorStop(0, "rgba(255,70,60,1)"); bl.addColorStop(1, "rgba(255,70,60,0)"); g.fillStyle = bl; g.beginPath(); g.arc(-6, -27, 6, 0, 7); g.fill(); }
-    g.fillStyle = "#2ecc71"; g.beginPath(); g.arc(-86, -4.5, .9, 0, 7); g.fill();
+    if (old > 0) farok();
+    /* forró kipufogógáz */
+    if (KEP.fust) for (const Y of [-5.6, 5.6]) for (let q = 0; q < 4; q++) { const p = (t * 1.5 + q / 4) % 1, c = V(-27 - p * 24, Y, 22.8 + p * 5), r = (1.8 + p * 6.5) * s; g.globalAlpha = .17 * (1 - p); g.drawImage(KEP.fust, q * 112, 0, 112, 112, c[0] * s - r, c[1] * s - r, 2 * r, 2 * r); } g.globalAlpha = 1;
+    kocka("heli", k * 36, s); if (k > .985 && KEP.heliw) kocka("heliw", 2 + 1.99 * Math.sin(t * 7), s);   /* az utas az oldalablakban integet */
+    if (old < 0) farok();
+    g.scale(s, s);
+    /* főrotor: valódi mozgási elmosással készült kockák, alatta a forgás áttetsző tárcsája */
+    const f = V(0, 0, 35.4); g.save(); g.translate(f[0], f[1]); g.save(); g.scale(1, .088); const d = g.createRadialGradient(0, 0, 8, 0, 0, 80); d.addColorStop(0, "rgba(206,218,230,.05)"); d.addColorStop(.7, "rgba(206,218,230,.17)"); d.addColorStop(.93, "rgba(232,206,130,.26)"); d.addColorStop(1, "rgba(232,206,130,0)"); g.fillStyle = d; g.beginPath(); g.arc(0, 0, 80, 0, 7); g.fill(); g.restore();
+    kocka("rotor", Math.floor(((t * 34 / RAD) % 90) / 7.5), 1); const v = Math.pow(Math.max(0, Math.sin(t * 3.1)), 18); if (v > .05) csillag(-52 + 20 * Math.sin(t), -3, 12, .55 * v, .1); g.restore();
+    /* helyzetfény, villogó, leszállófény sugara, a kabinüveg csillanása */
+    g.save(); g.globalCompositeOperation = "lighter"; const h = V(-76, 16 * old, 6.8); fenyfolt(h[0], h[1], 4.5, old > 0 ? "255,70,50" : "60,240,130", .8); const o = V(37, 0, -11.8); fenyfolt(o[0], o[1], 7.5, "255,244,205", .9);
+    if (szel > .05) { const w = 46, dx = Math.sign(ct) || -1; const q = g.createLinearGradient(o[0], o[1], o[0] + dx * w, o[1] + w * .75); q.addColorStop(0, `rgba(255,246,214,${.34 * szel})`); q.addColorStop(1, "rgba(255,246,214,0)"); g.fillStyle = q; g.beginPath(); g.moveTo(o[0], o[1] - 1); g.lineTo(o[0] + dx * w, o[1] + w * .44); g.lineTo(o[0] + dx * w * .72, o[1] + w * .92); g.lineTo(o[0], o[1] + 1.4); g.fill(); }
+    const m = V(-9, 0, 28.4), vk = (t * 1.6) % 1; if (vk < .16) { const a = 1 - vk / .16; fenyfolt(m[0], m[1], 13, "255,60,40", .95 * a); g.restore(); csillag(m[0], m[1], 11, .8 * a, 0, "255,120,100"); } else g.restore();
+    const cs = Math.pow(Math.max(0, Math.sin(t * .9 + .6)), 30); if (cs > .03) { const p = V(29, 9 * old, 11); csillag(p[0], p[1], 13, cs, .35); }
     g.restore();
   }
-  /* ------------------------------------------------------------ piros műrepülőgép (oldalnézet, 100 egység; dir=-1: balra repül) */
+  /* acél emelőkötél és a horogtömb a kötélszemmel */
+  function emelokotel(sx, sy, mx, my, ex, ey, s) {
+    const ut = (d) => { g.beginPath(); g.moveTo(sx + d, sy); g.quadraticCurveTo(mx + d, my, ex + d, ey); g.stroke(); };
+    g.save(); g.lineCap = "round"; g.strokeStyle = "#161c24"; g.lineWidth = Math.max(1.7, 2.1 * s); ut(0); g.strokeStyle = "#7d8894"; g.lineWidth = Math.max(1, 1.25 * s); ut(0); g.lineCap = "butt"; g.setLineDash([1.1 * s, 1.7 * s]); g.strokeStyle = "rgba(24,31,40,.5)"; ut(0); g.setLineDash([]); g.strokeStyle = "rgba(255,255,255,.6)"; g.lineWidth = Math.max(.5, .45 * s); ut(-.32 * s);
+    const a = Math.atan2(ey - my, ex - mx) - Math.PI / 2; g.translate(ex, ey); g.rotate(a); g.scale(s, s);
+    /* forgószem, sárga-fekete csíkos tömb, csapszeg */
+    g.fillStyle = "#aeb8c2"; g.fillRect(-1, -11.4, 2, 2.6); const q = g.createLinearGradient(-3, 0, 3, 0); q.addColorStop(0, "#b3780d"); q.addColorStop(.35, "#ffdc72"); q.addColorStop(.62, "#f2b233"); q.addColorStop(1, "#99650a"); g.beginPath(); g.moveTo(-2.1, -9.2); g.lineTo(2.1, -9.2); g.quadraticCurveTo(3.3, -8.6, 3.2, -6); g.quadraticCurveTo(3, -3, 1.4, -2.2); g.lineTo(-1.4, -2.2); g.quadraticCurveTo(-3, -3, -3.2, -6); g.quadraticCurveTo(-3.3, -8.6, -2.1, -9.2); g.fillStyle = q; g.fill();
+    g.save(); g.clip(); g.fillStyle = "rgba(20,24,30,.9)"; for (let k = -2; k < 3; k++) { g.beginPath(); g.moveTo(-4, -4.4 + k * 3); g.lineTo(4, -7.2 + k * 3); g.lineTo(4, -5.9 + k * 3); g.lineTo(-4, -3.1 + k * 3); g.fill(); } g.restore(); g.strokeStyle = "rgba(60,36,0,.6)"; g.lineWidth = .35; g.stroke(); g.fillStyle = "#dfe5ea"; g.beginPath(); g.arc(0, -5.8, 1.0, 0, 7); g.fill(); g.fillStyle = "#6b7682"; g.beginPath(); g.arc(.15, -5.65, .45, 0, 7); g.fill();
+    /* horog biztosítónyelvvel */
+    g.lineCap = "round"; g.strokeStyle = "#59636e"; g.lineWidth = 1.9; g.beginPath(); g.moveTo(0, -2.2); g.lineTo(0, -1); g.arc(0, 1.4, 2.4, -Math.PI / 2, Math.PI * .92); g.stroke(); g.strokeStyle = "#d3dae1"; g.lineWidth = .7; g.beginPath(); g.arc(-.15, 1.25, 2.55, -Math.PI * .45, Math.PI * .7); g.stroke(); g.strokeStyle = "#e2483d"; g.lineWidth = .7; line(-2.2, 1.0, -.2, -1.6); g.restore();
+  }
+  /* ------------------------------------------------------------ piros műrepülőgép (100 egység; balra repül, orral kissé felénk) */
   const smoke = [];
+  /* műrepülő-füst: gomolygó, lassan szétterülő fehér csík; a zászló MÖGÖTT húzódik */
+  function fust(x, y, s, dt) {
+    const im = KEP.fust, EL = 3; let u = smoke[smoke.length - 1], lep = 3.2 * s;
+    const uj = (px, py, kor) => { u = { x0: px, y0: py, x: px, y: py, age: kor, k: Math.floor(Math.random() * 4), rot: Math.random() * 7, vr: (Math.random() - .5) * .7, r: .8 + Math.random() * .5 }; smoke.push(u); };
+    if (!u) uj(x, y, 0); else { const d = Math.hypot(x - u.x0, y - u.y0), n = Math.min(12, Math.floor(d / lep)), x0 = u.x0, y0 = u.y0; for (let i = 1; i <= n; i++) { const f = i * lep / d; uj(x0 + (x - x0) * f, y0 + (y - y0) * f, dt * (1 - f)); } }   /* sűrű, összefüggő csík: a megtett úton egyenletesen */
+    for (let i = smoke.length - 1; i >= 0; i--) { const q = smoke[i]; q.age += dt; if (q.age > EL) smoke.splice(i, 1); } if (!im) return;
+    g.save(); const al = g.globalAlpha; smoke.forEach((q) => { const v = q.age / EL, r = q.r * (3.6 + 11 * (1 - Math.exp(-q.age * 1.1))) * s; g.globalAlpha = al * .36 * Math.pow(1 - v, 1.7) * Math.min(1, .5 + q.age * 6); g.save(); g.translate(q.x + q.age * 5 * s, q.y + q.age * 4 * s); g.rotate(q.rot + q.vr * q.age); g.drawImage(im, q.k * 112, 0, 112, 112, -r, -r, 2 * r, 2 * r); g.restore(); }); g.restore();
+  }
   function plane(x, y, s, t, dir) {
-    /* fehér füstcsík a farok mögött (műrepülő-füst) */
-    for (let i = smoke.length - 1; i >= 0; i--) { const q = smoke[i]; q.age += 1 / 60; if (q.age > 1.6) { smoke.splice(i, 1); continue; } const k = q.age / 1.6; g.fillStyle = `rgba(255,255,255,${.38 * (1 - k)})`; g.beginPath(); g.arc(q.x, q.y + k * 6 * s, (2 + k * 9) * s, 0, 7); g.fill(); }
-    smoke.push({ x: x - dir * 54 * s, y: y - 1 * s, age: 0 });
-    g.save(); g.translate(x, y); g.scale(dir * s, s); g.rotate(Math.sin(t * 2.3) * .025);
-    g.lineJoin = "round"; g.lineCap = "round";
-    /* vízszintes vezérsík + magassági kormány */
-    g.fillStyle = "#a92019"; g.beginPath(); g.moveTo(-42, -4.5); g.lineTo(-58, -6.5); g.lineTo(-60.5, -3.4); g.lineTo(-42, -.8); g.fill();
-    g.strokeStyle = "rgba(255,255,255,.6)"; g.lineWidth = .4; line(-53, -5.6, -54, -2.3);
-    /* törzs */
-    const fg = g.createLinearGradient(0, -13, 0, 10); fg.addColorStop(0, "#ff7466"); fg.addColorStop(.4, "#e2342a"); fg.addColorStop(1, "#8e1712");
-    g.fillStyle = fg; g.beginPath(); g.moveTo(-57, -6.5); g.quadraticCurveTo(-20, -12.5, 16, -10.5); g.quadraticCurveTo(33, -9.5, 40, -4.5); g.lineTo(40, 4.5); g.quadraticCurveTo(30, 8.5, 12, 8.5); g.quadraticCurveTo(-22, 6.5, -57, -2); g.closePath(); g.fill();
-    g.strokeStyle = "rgba(70,0,0,.4)"; g.lineWidth = .6; g.stroke();
-    g.save(); g.clip();
-    /* napsugaras fehér-kék díszítés a törzs elején és a farkon */
-    g.fillStyle = "#ffffff"; for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(40, 0); g.lineTo(12 - k * 3, -12 + k * 6.2); g.lineTo(12 - k * 3, -9.6 + k * 6.2); g.closePath(); g.fill(); }
-    g.fillStyle = "#ffffff"; g.beginPath(); g.moveTo(-57, -3.8); g.quadraticCurveTo(-12, -5.4, 40, -1.2); g.lineTo(40, .8); g.quadraticCurveTo(-12, -3, -57, -1.7); g.fill();
-    g.fillStyle = NAVY; g.beginPath(); g.moveTo(-57, -1.7); g.quadraticCurveTo(-12, -3, 40, .8); g.lineTo(40, 2.2); g.quadraticCurveTo(-12, -1.4, -57, -.6); g.fill();
-    const hl = g.createLinearGradient(0, -12, 0, -6); hl.addColorStop(0, "rgba(255,255,255,.55)"); hl.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = hl; g.fillRect(-57, -13, 98, 7);
-    g.restore();
-    /* panelvonalak, szegecsek */
-    g.strokeStyle = "rgba(60,0,0,.35)"; g.lineWidth = .4; line(24, -10, 25, 7.5); line(-14, -11, -14, 6.6); line(-36, -9, -36, 3.8);
-    g.fillStyle = "rgba(60,0,0,.35)"; for (let k = 0; k < 8; k++) { g.beginPath(); g.arc(-12 + k * 4.5, 5.6, .28, 0, 7); g.fill(); }
-    /* függőleges vezérsík + oldalkormány, fehér-piros kockás csík */
-    g.fillStyle = "#d12d24"; g.beginPath(); g.moveTo(-41, -8.5); g.lineTo(-55, -25.5); g.quadraticCurveTo(-60, -27, -63, -24.5); g.lineTo(-58.5, -6.5); g.closePath(); g.fill();
-    for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) if ((r + c) % 2 === 0) { g.fillStyle = "#ffffff"; g.fillRect(-60.5 + c * 2.4 + r * .8, -19.5 + r * 2.4, 2.4, 2.4); }
-    g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = .45; line(-56.5, -24, -53.8, -8);
-    /* kipufogócsonkok */
-    g.fillStyle = "#3b4654"; [0, 1, 2].forEach((k) => { g.beginPath(); g.ellipse(30 - k * 3, 7.2, 1.1, .6, -.3, 0, 7); g.fill(); });
-    /* buborék kabintető, pilóta sisakkal és napellenzővel */
-    g.fillStyle = "#e9b48c"; g.beginPath(); g.arc(-1, -12.6, 2.7, 0, 7); g.fill();
-    g.fillStyle = "#f4f6f8"; g.beginPath(); g.arc(-1, -13.4, 2.9, Math.PI * .95, Math.PI * 2.05); g.fill();
-    g.fillStyle = "#1d2a3a"; g.beginPath(); g.ellipse(.8, -12.9, 1.5, .8, 0, 0, 7); g.fill();
-    g.fillStyle = RED; g.fillRect(-3.9, -14.4, 5.8, .7);
-    const cg = g.createLinearGradient(-8, -21, 12, -9); cg.addColorStop(0, "rgba(200,236,255,.9)"); cg.addColorStop(1, "rgba(30,80,130,.75)");
-    g.fillStyle = cg; g.beginPath(); g.moveTo(-13, -10); g.bezierCurveTo(-9, -21.5, 9, -21.5, 15, -10); g.closePath(); g.fill();
-    g.strokeStyle = "rgba(250,250,250,.85)"; g.lineWidth = .7; g.beginPath(); g.moveTo(-8, -14.5); g.quadraticCurveTo(0, -19, 8, -15.5); g.stroke();
-    g.strokeStyle = "#7a1510"; g.lineWidth = .6; line(-13, -10, 15, -10); line(4, -19.6, 6, -10);
-    /* antenna */
-    g.strokeStyle = "#3b4654"; g.lineWidth = .5; line(-22, -11.5, -26, -16);
-    /* szárny profilban, csűrővel; áramvonalas futómű */
-    const wgr = g.createLinearGradient(0, -1, 0, 5); wgr.addColorStop(0, "#ea4136"); wgr.addColorStop(1, "#9c1a14");
-    g.fillStyle = wgr; g.beginPath(); g.moveTo(-9, 2); g.quadraticCurveTo(8, -1.6, 27, .8); g.quadraticCurveTo(10, 5.5, -9, 4.2); g.fill();
-    g.strokeStyle = "rgba(255,255,255,.6)"; g.lineWidth = .4; line(-6, 3.4, 2, 3.2);
-    g.strokeStyle = "#5d6773"; g.lineWidth = 1.5; line(19, 6, 16.5, 14.5);
-    const wp = g.createLinearGradient(0, 12, 0, 20); wp.addColorStop(0, "#ff6a5c"); wp.addColorStop(1, "#a11c15");
-    g.fillStyle = wp; g.beginPath(); g.ellipse(16, 16, 6.4, 3.6, 0, 0, 7); g.fill();
-    g.fillStyle = "#1d2a3a"; g.beginPath(); g.arc(16, 17.8, 2.5, 0, 7); g.fill(); g.fillStyle = "#9aa3ad"; g.beginPath(); g.arc(16, 17.8, .9, 0, 7); g.fill();
-    g.fillStyle = "#1d2a3a"; g.beginPath(); g.arc(-53, -.8, 1.4, 0, 7); g.fill();   /* farokkerék */
-    /* lajstrom */
-    g.save(); g.scale(dir, 1); g.fillStyle = "#ffffff"; g.font = "900 5px 'Big Shoulders Display', Arial Narrow, sans-serif"; g.textAlign = "center"; g.fillText("HA-ZEP", dir * -26, 4.6); g.restore();
-    /* légcsavar: fényes kúp, elmosódott tárcsa, villanó lapok */
-    const sp = g.createRadialGradient(41, -1.5, .5, 42, 0, 6.5); sp.addColorStop(0, "#ffffff"); sp.addColorStop(1, "#9aa3ad");
-    g.fillStyle = sp; g.beginPath(); g.moveTo(40, -5.2); g.quadraticCurveTo(49.5, 0, 40, 5.2); g.fill();
-    const pd = g.createLinearGradient(0, -16, 0, 16); pd.addColorStop(0, "rgba(220,228,236,0)"); pd.addColorStop(.5, "rgba(220,228,236,.45)"); pd.addColorStop(1, "rgba(220,228,236,0)");
-    g.fillStyle = pd; g.beginPath(); g.ellipse(46.5, 0, 2.4, 16.5, 0, 0, 7); g.fill();
-    const pa = Math.sin(t * 95); g.strokeStyle = "rgba(30,36,44,.8)"; g.lineWidth = 1.8; line(46.5, -16 * pa, 46.5, 16 * pa);
-    g.strokeStyle = "#f2b233"; g.lineWidth = 1.8; line(46.5, -16 * pa, 46.5, -13.5 * pa); line(46.5, 16 * pa, 46.5, 13.5 * pa);
-    /* vontatóhorog a farnál */
-    g.fillStyle = "#3b4654"; g.fillRect(-59, -2.5, 3, 2.2);
+    const e = 7 * RAD, V = (X, Y, Z) => VP(X, Y, Z, 166 * RAD, e);
+    g.save(); g.translate(x, y); g.rotate(Math.sin(t * 2.3) * .025 * dir); kocka("gep", 0, s); g.scale(s, s);
+    /* légcsavar: elmosódott tárcsa, mozgási elmosással készült tollak, a napon átvillanó fény */
+    const p = V(46.5, 0, 0); g.save(); g.translate(p[0], p[1]); g.save(); g.scale(.245, 1); const q = g.createRadialGradient(0, 0, 2, 0, 0, 16.8); q.addColorStop(0, "rgba(224,232,240,.10)"); q.addColorStop(.78, "rgba(224,232,240,.30)"); q.addColorStop(.93, "rgba(246,200,96,.46)"); q.addColorStop(1, "rgba(246,200,96,0)"); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 16.8, 0, 7); g.fill(); g.restore(); kocka("prop", Math.floor(t * 47) % 10, 1); g.restore();
+    const vi = Math.pow(Math.max(0, Math.sin(t * 5.3)), 12); if (vi > .05) csillag(p[0] - .5, p[1] - 7, 9, .7 * vi, .2);
+    /* villogó szárnyvégfények, a kabintető és a burkolat csillanása */
+    const f = (t * 1.1) % 1, st = f < .06 || (f > .13 && f < .19) ? 1 : 0; if (st) { const a = V(10, -62, 3.4), b = V(10, 62, 3.4); csillag(b[0], b[1] + 5.2, 10, .9, 0); csillag(a[0], a[1] - 5.2, 7, .6, 0); }
+    const cs = Math.pow(Math.max(0, Math.sin(t * 1.4 + 1)), 26); if (cs > .03) { const c = V(6, 3, 18); csillag(c[0], c[1], 12, cs, .3); }
     g.restore();
   }
-  /* ------------------------------------------------------------ molinó: a szöveg előre megrajzolva, hullámzó szeletekben */
+  /* ------------------------------------------------------------ molinó: a szöveg előre megrajzolva, a selyem redői minden képkockán kiszámolva */
   let ban = null;
   function makeBanner() {
     /* a vendéglátó ország tisztelgése: valódi magyar zászló (piros–fehér–zöld, egyenlő sávok) selyemfényű anyagból,
@@ -5367,7 +5172,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     const mk = (draw) => { const c = document.createElement("canvas"); c.width = Math.ceil(w * dpr); c.height = Math.ceil(h * dpr); const o = c.getContext("2d"); o.scale(dpr, dpr); draw(o); return c; };
     const cloth = mk((o) => {
       const stripe = (y0, c0, c1, c2) => { const gr = o.createLinearGradient(0, y0, 0, y0 + band); gr.addColorStop(0, c0); gr.addColorStop(.5, c1); gr.addColorStop(1, c2); o.fillStyle = gr; o.fillRect(0, y0, w, band + .5); };
-      stripe(0, "#d93644", "#cd2a3e", "#b52233");               /* piros */
+      stripe(0, "#dd3a48", "#d02b3f", "#bb2436");               /* piros */
       stripe(band, "#ffffff", "#fbfaf6", "#efede6");            /* fehér */
       stripe(band * 2, "#4e7d58", "#436f4d", "#365c3f");        /* zöld */
       /* selyemfény: ferde, lágy csillanás */
@@ -5377,25 +5182,28 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       [0, band, band * 2].forEach((y0, k) => { const lg = o.createLinearGradient(0, y0, 0, y0 + band); lg.addColorStop(0, "rgba(255,255,255,0)"); lg.addColorStop(.32, `rgba(255,255,255,${k === 1 ? .0 : .14})`); lg.addColorStop(.5, "rgba(255,255,255,0)"); lg.addColorStop(1, "rgba(0,0,0,.06)"); o.fillStyle = lg; o.fillRect(0, y0, w, band); });
       /* varrott sávhatárok: árnyék + szaggatott öltés */
       [band, band * 2].forEach((y) => {
-        o.fillStyle = "rgba(0,0,0,.12)"; o.fillRect(0, y - .5, w, 1.6);
-        o.setLineDash([3.2, 2.4]); o.lineWidth = .8; o.strokeStyle = "rgba(255,255,255,.55)"; o.beginPath(); o.moveTo(10, y - 2.6); o.lineTo(w - 4, y - 2.6); o.stroke();
-        o.strokeStyle = "rgba(60,60,60,.25)"; o.beginPath(); o.moveTo(10, y + 3); o.lineTo(w - 4, y + 3); o.stroke(); o.setLineDash([]);
+        const vg = o.createLinearGradient(0, y - 4.5, 0, y + 4.5); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(.28, "rgba(255,255,255,.26)"); vg.addColorStop(.46, "rgba(255,255,255,.05)"); vg.addColorStop(.52, "rgba(0,0,0,.30)"); vg.addColorStop(.72, "rgba(0,0,0,.10)"); vg.addColorStop(1, "rgba(0,0,0,0)"); o.fillStyle = vg; o.fillRect(0, y - 4.5, w, 9);
+        o.setLineDash([3, 2]); o.lineCap = "round"; [[-2.7, "rgba(0,0,0,.28)", .5], [-3.1, "rgba(255,246,226,.85)", 0], [3.0, "rgba(0,0,0,.24)", .5], [2.6, "rgba(255,250,240,.7)", 0]].forEach(([d, c, e]) => { o.strokeStyle = c; o.lineWidth = .8; o.beginPath(); o.moveTo(10 + e, y + d); o.lineTo(w - 4, y + d); o.stroke(); }); o.setLineDash([]); o.lineCap = "butt";
       });
       /* szegélyvarrás körben */
-      o.setLineDash([3.2, 2.4]); o.lineWidth = .8; o.strokeStyle = "rgba(255,240,200,.5)"; o.strokeRect(3, 3, w - 6, h - 6); o.setLineDash([]);
+      [["rgba(0,0,0,.22)", 3.5], ["rgba(255,240,200,.72)", 3]].forEach(([c, d]) => { o.setLineDash([3, 2]); o.lineWidth = .8; o.strokeStyle = c; o.strokeRect(d, d, w - 2 * d, h - 2 * d); }); o.setLineDash([]);
+      [[0, "rgba(255,255,255,.34)", "rgba(255,255,255,0)"], [h - 5, "rgba(0,0,0,0)", "rgba(0,0,0,.26)"]].forEach(([y, a, b2]) => { const eg = o.createLinearGradient(0, y, 0, y + 5); eg.addColorStop(0, a); eg.addColorStop(1, b2); o.fillStyle = eg; o.fillRect(0, y, w, 5); });
       /* megerősített rúdszél (dupla anyag, fehér pánt) fémkarikákkal */
       const ps = o.createLinearGradient(0, 0, 14, 0); ps.addColorStop(0, "#f4f1e8"); ps.addColorStop(1, "#d9d4c6"); o.fillStyle = ps; o.fillRect(0, 0, 14, h);
       o.strokeStyle = "rgba(0,0,0,.18)"; o.lineWidth = 1; o.beginPath(); o.moveTo(14, 0); o.lineTo(14, h); o.stroke();
-      [h * .1, h * .5, h * .9].forEach((gy) => { const r = 3.4; const mg = o.createRadialGradient(6, gy - 1, .5, 7, gy, r); mg.addColorStop(0, "#fff8dc"); mg.addColorStop(.6, "#d4a93c"); mg.addColorStop(1, "#8a6a1e"); o.fillStyle = mg; o.beginPath(); o.arc(7, gy, r, 0, 7); o.fill(); o.fillStyle = "rgba(20,20,20,.7)"; o.beginPath(); o.arc(7, gy, 1.5, 0, 7); o.fill(); });
+      [h * .1, h * .5, h * .9].forEach((gy) => { const r = 3.7; o.fillStyle = "rgba(60,44,10,.35)"; o.beginPath(); o.arc(7.5, gy + .9, r, 0, 7); o.fill(); const mg = o.createLinearGradient(4, gy - 3, 10, gy + 3); mg.addColorStop(0, "#fff6cf"); mg.addColorStop(.42, "#d9ae42"); mg.addColorStop(1, "#7a5b16"); o.fillStyle = mg; o.beginPath(); o.arc(7, gy, r, 0, 7); o.fill(); const mb2 = o.createLinearGradient(5, gy - 2, 9, gy + 2); mb2.addColorStop(0, "#8a6a1e"); mb2.addColorStop(1, "#f3d98a"); o.fillStyle = mb2; o.beginPath(); o.arc(7, gy, 2.3, 0, 7); o.fill(); o.fillStyle = "rgba(14,18,24,.86)"; o.beginPath(); o.arc(7, gy, 1.5, 0, 7); o.fill(); });
     });
     /* felirat: sötétkék, fehér és arany kontúrral, hogy mindhárom sávon olvasható legyen */
     const txt = (col, sh) => mk((o) => {
       o.font = font; o.textBaseline = "alphabetic"; o.lineJoin = "round";
       if (sh) { o.shadowColor = "rgba(0,0,0,.5)"; o.shadowBlur = 18; o.shadowOffsetY = 4; o.fillStyle = col; o.fillText(text, pad, tyText); return; }
-      o.shadowColor = "rgba(0,0,0,.35)"; o.shadowBlur = 6; o.shadowOffsetY = 2;
-      o.strokeStyle = "#d4a93c"; o.lineWidth = Math.max(4, fs * .085); o.strokeText(text, pad, tyText);
-      o.shadowColor = "transparent"; o.strokeStyle = "#ffffff"; o.lineWidth = Math.max(2, fs * .045); o.strokeText(text, pad, tyText);
-      const tg = o.createLinearGradient(0, tyText - aa, 0, tyText + ad); tg.addColorStop(0, "#1b4a85"); tg.addColorStop(1, NAVY); o.fillStyle = tg; o.fillText(text, pad, tyText);
+      const ag = o.createLinearGradient(0, tyText - aa, w * .12, tyText + ad); [[0, "#fff0b8"], [.22, "#e3b748"], [.45, "#9c7420"], [.6, "#f6d987"], [.8, "#c4942f"], [1, "#7d5a14"]].forEach(([k, c]) => ag.addColorStop(k, c));
+      o.shadowColor = "rgba(0,0,0,.42)"; o.shadowBlur = 6 * dpr; o.shadowOffsetY = 2.4 * dpr; o.strokeStyle = ag; o.lineWidth = Math.max(4, fs * .085); o.strokeText(text, pad, tyText);
+      o.shadowColor = "transparent"; o.strokeStyle = "#dfe6ee"; o.lineWidth = Math.max(2, fs * .047); o.strokeText(text, pad, tyText + fs * .006); o.strokeStyle = "#ffffff"; o.lineWidth = Math.max(1.8, fs * .040); o.strokeText(text, pad, tyText - fs * .004);
+      const tg = o.createLinearGradient(0, tyText - aa, 0, tyText + ad); [[0, "#3a78c4"], [.3, "#1b4f93"], [.52, "#0f376f"], [.62, "#1c5196"], [1, "#0a2a56"]].forEach(([k, c]) => tg.addColorStop(k, c)); o.fillStyle = tg; o.fillText(text, pad, tyText);
+      /* domborítás: felül-balról fényes, alul-jobbról sötét él, csak a betűtesten belül */
+      const el2 = (c, dx, dy) => { const m = document.createElement("canvas"); m.width = o.canvas.width; m.height = o.canvas.height; const p = m.getContext("2d"); p.scale(dpr, dpr); p.font = font; p.textBaseline = "alphabetic"; p.fillStyle = c; p.fillText(text, pad, tyText); p.globalCompositeOperation = "destination-out"; p.fillText(text, pad + dx, tyText + dy); o.save(); o.setTransform(1, 0, 0, 1, 0, 0); o.drawImage(m, 0, 0); o.restore(); };
+      el2("rgba(190,222,255,.75)", fs * .012, fs * .016); el2("rgba(2,12,30,.55)", -fs * .012, -fs * .014);
     });
     /* nemzeti színű felirat (a lap „Isten hozott!” feliratával azonos színek): már így folyik le a zászlóról (a tulajdonos kérése, 2026-12-09) */
     const tri = mk((o) => {
@@ -5408,60 +5216,60 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       pass("rgba(0,0,0,.5)", 24, 4); pass("rgba(0,0,0,.55)", 14, 4); pass("rgba(212,169,60,.95)", 1.5, 0); pass("rgba(255,255,255,.9)", 1, 0);
       o.shadowColor = "transparent"; o.fillStyle = tg; o.fillText(text, pad, tyText);
     });
-    return { el, w, h, pad, band, cloth, navy: txt(NAVY), white: tri, tx: left - pad, ty: base - tyText };
+    const arny = document.createElement("canvas"); { arny.width = 160; arny.height = 60; const o = arny.getContext("2d"); o.shadowColor = "#000"; o.shadowBlur = 14; o.shadowOffsetX = 1000; o.fillStyle = "#000"; o.fillRect(-984, 16, 128, 28); }   /* a zászló árnyéka: egyszer elmosva */
+    const redo = document.createElement("canvas"); redo.width = 144; redo.height = 34; const ossz = document.createElement("canvas"); ossz.width = cloth.width; ossz.height = cloth.height;
+    return { el, w, h, pad, band, cloth, arny, redo, ossz, navy: txt(NAVY), white: tri, tx: left - pad, ty: base - tyText };
+  }
+  /* a selyem redői: haladó főhullám ferde és kisebb hullámokkal, a rúdnál feszülő ráncokkal; a felület lejtéséből fény, árnyék és selyemcsillanás */
+  function redok(b, t) {
+    const o = b.redo.getContext("2d"), SW = b.redo.width, SH = b.redo.height, im = b.kep || (b.kep = o.createImageData(SW, SH)), d = im.data;
+    for (let i = 0; i < SW; i++) {
+      const u = i / SW, am = .28 + u * 1.05, a1 = u * 37.8 - t * 10, a2 = u * 23 - t * 7.4, a3 = u * 66 - t * 13.5, rud = Math.exp(-u * 11);
+      for (let j = 0; j < SH; j++) {
+        const v = j / SH, p1 = a1 + Math.sin(u * 5.1 + v * 2.4) * .8 + v * 1.1, p2 = a2 + v * 4.6, p3 = a3 - v * 6.5;
+        const su = Math.cos(p1) * am + .42 * Math.cos(p2) * am + .20 * Math.cos(p3) * u, sv = .20 * Math.cos(p1) * am + .34 * Math.cos(p2) * am - .20 * Math.cos(p3) * u + rud * 1.15 * Math.cos(v * 25 + u * 20);
+        const f = su * .60 + sv * .46, cs = Math.max(0, f - .52), k = (j * SW + i) * 4; let w = f > 0 ? f * .20 + cs * cs * .85 : 0, s = f < 0 ? -f * .25 : 0;
+        if (w > 0) { d[k] = 255; d[k + 1] = 252; d[k + 2] = 244; d[k + 3] = Math.min(190, w * 255); } else { d[k] = 8; d[k + 1] = 12; d[k + 2] = 26; d[k + 3] = Math.min(150, s * 255); }
+      }
+    }
+    o.putImageData(im, 0, 0);
+  }
+  /* hullámzó kép: képpontra igazított keskeny szeletek, mindegyik a hullám lejtésével megdöntve – az élek simák, lépcső és varrat nélkül (rá: ennyi képponttal ér rá a következőre) */
+  function hullamKep(im, X, Y, px, f, ra) {
+    const w = im.width, h = im.height; let y0 = f(0) * dpr; g.save();
+    for (let sx = 0; sx < w; sx += px) { const sw = Math.min(px, w - sx), y1 = f((sx + sw) / w) * dpr, m = (y1 - y0) / sw, sz = Math.min(sw + ra, w - sx); g.setTransform(1, m, 0, 1, 0, Y + y0 - m * (X + sx)); g.drawImage(im, sx, 0, sz, h, X + sx, 0, sz, h); y0 = y1; }
+    g.restore();
   }
   function drawBanner(x, y, wave, clothA, whiteK, t, noText) {
-    const b = ban, N = Math.max(90, Math.ceil(b.w / 2)), sw = b.w / N, PH = 37.8 / N;   /* 2 képpontos szeletek: sima hullám (2026-12-09) */
-    /* árnyék a molinó alatt */
-    if (clothA > 0 && wave > .5) { g.save(); g.globalAlpha = .18 * clothA; g.fillStyle = "#000"; g.filter = "blur(8px)"; g.fillRect(x + 8, y + b.h * .3 + 14, b.w, b.h * .7); g.restore(); }
-    for (let i = 0; i < N; i++) {
-      /* a hullám a vontatás felől hátrafelé erősödik; a vég lobog (csapkod) */
-      const u = i / N, ph = i * PH - t * 10, amp = wave * (.2 + u * 1.2) + (wave > .5 ? Math.max(0, u - .85) * 30 * Math.sin(t * 23 + u * 90) * wave / 6 : 0);
-      const dy = Math.sin(ph) * amp, slope = Math.cos(ph);
-      /* selyemfény: a hullám felénk forduló lejtője csillan, a túloldala árnyékos – lágyan, szeletek közti ugrás nélkül */
-      const sh = wave > .5 ? (slope > 0 ? slope * slope * .2 : slope * .14) * Math.min(1, amp / 4) : 0;
-      const sx = i * sw * dpr, ssw = Math.ceil(sw * dpr) + 1;
-      if (clothA > 0) { g.globalAlpha = clothA; g.drawImage(b.cloth, sx, 0, ssw, b.cloth.height, x + i * sw, y + dy, sw + .6, b.h); if (sh) { g.fillStyle = sh < 0 ? `rgba(0,0,0,${-sh})` : `rgba(255,255,255,${sh})`; g.fillRect(x + i * sw, y + dy, sw + .6, b.h); } }
-      if (noText) continue;
-      g.globalAlpha = 1 - whiteK; g.drawImage(b.navy, sx, 0, ssw, b.navy.height, x + i * sw, y + dy, sw + .6, b.h);
-      if (whiteK > 0) { g.globalAlpha = whiteK; g.drawImage(b.white, sx, 0, ssw, b.white.height, x + i * sw, y + dy, sw + .6, b.h); }
-    }
-    /* arany rojt a zászló lobogó végén és alján */
-    if (clothA > 0) {
-      g.save(); g.globalAlpha = clothA; g.lineCap = "round";
-      const fl = Math.max(5, b.h * .07), cg = (i) => (i % 3 ? "#d4a93c" : "#f2d27a");
-      for (let fxp = 1.5, k = 0; fxp < b.w; fxp += 3, k++) {
-        const u = fxp / b.w, ph = u * 37.8 - t * 10, amp = wave * (.2 + u * 1.2), dy = Math.sin(ph) * amp, fx = x + fxp, sway = Math.sin(t * 8 + k * .7) * 1.5 * Math.min(1, wave);
-        g.strokeStyle = cg(k); g.lineWidth = 1.1; g.beginPath(); g.moveTo(fx, y + dy + b.h); g.lineTo(fx + sway - wave * .6, y + dy + b.h + fl); g.stroke();
-      }
-      const ex = x + b.w, edy = Math.sin(37.8 - t * 10) * wave * 1.4;
-      for (let yy = 0; yy <= b.h; yy += 3) { const sway = Math.sin(t * 9 + yy * .3) * 2 * Math.min(1, wave); g.strokeStyle = cg(Math.round(yy / 3)); g.lineWidth = 1.1; g.beginPath(); g.moveTo(ex, y + edy + yy); g.lineTo(ex + fl + sway, y + edy + yy + 1); g.stroke(); }
-      g.strokeStyle = "#b8862b"; g.lineWidth = 2; g.beginPath(); g.moveTo(ex, y + edy); g.lineTo(ex, y + edy + b.h); g.stroke();   /* rojtszegély zsinór */
-      g.restore();
-    }
+    x = Math.round(x * dpr) / dpr; const b = ban, N = Math.max(90, Math.ceil(b.w / 2)), hul = (u) => { const ph = u * 37.8 - t * 10, amp = wave * (.2 + u * 1.2) + Math.max(0, u - .85) * 30 * Math.sin(t * 23 + u * 90) * wave / 6; return Math.sin(ph) * amp; };   /* a lobogás a jóváhagyott mozgás: hátrafelé erősödik, a vége csapkod */
+    g.save(); g.globalAlpha = .22 * clothA; g.drawImage(b.arny, x - 8, y + b.h * .24 + 10, b.w + 34, b.h * .98); g.restore();
+    /* a zászló egy képkockája: kelme + felirat + redők fény-árnyéka */
+    redok(b, t); const o = b.ossz.getContext("2d"); o.globalCompositeOperation = "source-over"; o.globalAlpha = 1; o.imageSmoothingEnabled = true; o.imageSmoothingQuality = "high"; o.drawImage(b.cloth, 0, 0); o.globalCompositeOperation = "source-atop"; const redo = (a) => { o.globalAlpha = a; o.drawImage(b.redo, 0, 0, b.ossz.width, b.ossz.height); o.globalAlpha = 1; };
+    if (noText) redo(1); else { redo(.68); o.globalCompositeOperation = "source-over"; o.drawImage(b.navy, 0, 0); o.globalCompositeOperation = "source-atop"; redo(.36); } o.globalCompositeOperation = "source-over";
+    g.globalAlpha = clothA; hullamKep(b.ossz, Math.round(x * dpr), y * dpr, Math.max(2, Math.round(b.w * dpr / 170)), hul, 1);
+    /* arany rojt: sodrott szegélyzsinór, kéttónusú, egyenként lengő szálak */
+    const fl = Math.max(5, b.h * .07), ex = x + b.w; g.lineCap = "round";
+    const szal = (x0, y0, dx, dy, k, sw2) => { g.strokeStyle = k % 3 === 0 ? "#fbe6a2" : k % 3 === 1 ? "#d9ae42" : "#a87a1d"; g.lineWidth = 1.25; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x0 + dx * .5 + sw2 * .2, y0 + dy * .55, x0 + dx + sw2, y0 + dy); g.stroke(); };
+    for (let fxp = 1, k = 0; fxp < b.w; fxp += 2.3, k++) { const u = fxp / b.w, l = fl * (.94 + .10 * Math.sin(k * 2.7)), hid = Math.sin(t * 8 + k * .32) * 1.7 + Math.cos(u * 37.8 - t * 10) * 1.6 * u; szal(x + fxp, y + hul(u) + b.h - .4, -wave * .35, l, k, hid); }
+    for (let yy = 0, k = 0; yy <= b.h; yy += 2.3, k++) szal(ex - .4, y + hul(1) + yy, fl * (.95 + .1 * Math.sin(k * 1.9)), 1.4, k, Math.sin(t * 9 + yy * .2) * 1.9);
+    const zsin = (ut) => { g.strokeStyle = "#7d5a14"; g.lineWidth = 2.9; ut(); g.strokeStyle = "#dcb24a"; g.lineWidth = 2.1; ut(); g.setLineDash([1.8, 1.8]); g.strokeStyle = "rgba(255,244,196,.95)"; g.lineWidth = 1.1; ut(); g.setLineDash([]); };
+    zsin(() => { g.beginPath(); for (let i = 0; i <= N; i += 3) { const u = i / N; i ? g.lineTo(x + u * b.w, y + hul(u) + b.h - .6) : g.moveTo(x, y + hul(0) + b.h - .6); } g.stroke(); }); zsin(() => { g.beginPath(); g.moveTo(ex, y + hul(1)); g.lineTo(ex, y + hul(1) + b.h); g.stroke(); });
+    /* elöl esztergált fa tartórúd rézgyűrűkkel, a rúdtól kantárkötelek futnak össze a vontatókötél szeménél */
+    const kx = x - 26, ky = y + b.h / 2; [y - 5, y + b.h * .5, y + b.h + 5].forEach((yy) => kotel(x, yy, (x + kx) / 2, (yy + ky) / 2 + 1.5, kx, ky, 1.5));
+    const pg = g.createLinearGradient(x - 2.6, 0, x + 2.6, 0); [[0, "#4a2f12"], [.28, "#a87438"], [.45, "#e2b67a"], [.62, "#a06a30"], [1, "#3e260d"]].forEach(([k, c]) => pg.addColorStop(k, c)); g.fillStyle = pg; g.beginPath(); g.roundRect ? g.roundRect(x - 2.5, y - 7, 5, b.h + 14, 1.6) : g.rect(x - 2.5, y - 7, 5, b.h + 14); g.fill();
+    const rez = g.createLinearGradient(x - 3.4, 0, x + 3.4, 0); [[0, "#6d4e10"], [.35, "#ffe9a8"], [.6, "#d3a438"], [1, "#5f430c"]].forEach(([k, c]) => rez.addColorStop(k, c)); g.fillStyle = rez; [y - 7.5, y + b.h * .5 - 1.4, y + b.h + 4.2].forEach((yy) => g.fillRect(x - 3.2, yy, 6.4, 2.9));
+    /* a kötélszem és a rúd aranygombja */
+    g.strokeStyle = "#7d5a14"; g.lineWidth = 2.4; g.beginPath(); g.arc(kx, ky, 2.6, 0, 7); g.stroke(); g.strokeStyle = "#f3d98a"; g.lineWidth = 1.1; g.beginPath(); g.arc(kx - .3, ky - .3, 2.6, 0, 7); g.stroke();
+    const kg = g.createRadialGradient(x - 1.7, y - 12, .4, x, y - 10.4, 5); [[0, "#fffbe2"], [.3, "#f5d67c"], [.7, "#b98a27"], [1, "#6d4e10"]].forEach(([k, c]) => kg.addColorStop(k, c)); g.fillStyle = kg; g.beginPath(); g.arc(x, y - 10.4, 4.6, 0, 7); g.fill(); csillag(x - 1.4, y - 12, 8, .35 + .35 * Math.sin(t * 2.6), .3, "255,240,190");
     g.globalAlpha = 1;
-    /* elöl fa tartórúd fémvégekkel, a rúdtól kantárkötelek futnak össze a vontatókötél szeméhez; hátul súlyozott rúd */
-    if (clothA > 0) {
-      g.save(); g.globalAlpha = clothA; g.lineCap = "round";
-      const pg = g.createLinearGradient(x - 2, 0, x + 2, 0); pg.addColorStop(0, "#6b4a26"); pg.addColorStop(.5, "#b98a52"); pg.addColorStop(1, "#5a3c1e");
-      g.strokeStyle = pg; g.lineWidth = 4; g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x, y + b.h + 6); g.stroke();
-      g.fillStyle = "#9aa3ad"; g.fillRect(x - 2.5, y - 8, 5, 3); g.fillRect(x - 2.5, y + b.h + 5, 5, 3);
-      if (wave > .5) { g.strokeStyle = "rgba(60,60,60,.85)"; g.lineWidth = 1; const kx = x - 26, ky = y + b.h / 2; [y - 5, y + b.h * .5, y + b.h + 5].forEach((yy) => { g.beginPath(); g.moveTo(x, yy); g.lineTo(kx, ky); g.stroke(); }); g.fillStyle = "#c9a25a"; g.beginPath(); g.arc(kx, ky, 2.4, 0, 7); g.fill(); }
-      /* a rúd tetején aranygomb */
-      const kg = g.createRadialGradient(x - 1.5, y - 11, .5, x, y - 10, 4.5); kg.addColorStop(0, "#fff4c2"); kg.addColorStop(1, "#a8801f"); g.fillStyle = kg; g.beginPath(); g.arc(x, y - 10, 4.5, 0, 7); g.fill();
-      g.restore();
-    }
   }
   /* a zászlóról lefolyó felirat: a helyén marad, a lobogás hulláma rajta lassan lecsendesedik, cseppek peregnek le róla */
-  function drawFlagText(t, r, whiteK) {
-    const b = ban, N = Math.max(90, Math.ceil(b.w / 2)), sw = b.w / N, x = b.tx, y = b.ty;
-    for (let i = 0; i < N; i++) {
-      const u = i / N, ph = u * 37.8 - t * 10, settle = Math.exp(-r * 2.2 - u * .5), dy = Math.sin(ph) * 5 * (.2 + u * 1.2) * settle + Math.max(0, 1 - r * 3) * 2;
-      const sx = i * sw * dpr, ssw = Math.ceil(sw * dpr) + 1;
-      g.globalAlpha = 1 - whiteK; g.drawImage(b.navy, sx, 0, ssw, b.navy.height, x + i * sw, y + dy, sw + .6, b.h);
-      if (whiteK > 0) { g.globalAlpha = whiteK; g.drawImage(b.white, sx, 0, ssw, b.white.height, x + i * sw, y + dy, sw + .6, b.h); }
-    }
-    g.globalAlpha = 1;
+  function drawFlagText(t, r, whiteK, tunik) {   /* tunik: már csak elhalványul (alatta a lap saját felirata teljes) */
+    const b = ban, X = Math.round(b.tx * dpr), px = Math.max(2, Math.round(b.w * dpr / 170));
+    const f = (u) => Math.sin(u * 37.8 - t * 10) * 5 * (.2 + u * 1.2) * Math.exp(-r * 2.2 - u * .5) + Math.max(0, 1 - r * 3) * 2; g.save();
+    if (whiteK < 1 && !tunik) { g.globalAlpha = 1 - whiteK; hullamKep(b.navy, X, b.ty * dpr, px, f, 0); }
+    if (whiteK > 0) { g.globalAlpha = whiteK; hullamKep(b.white, X, b.ty * dpr, px, f, 0); }
+    g.restore();
   }
   /* ------------------------------------------------------------ „Zamárdi”: a DOM-felirat betűi pontosan a helyükön, vásznon */
   let zam = null;
@@ -5512,7 +5320,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       /* csobbanás, amikor a betű teteje áttöri a vízfelszínt */
       if (!l.splashed && l.base - z.asc + dy < z.wy) {
         l.splashed = true;
-        foam(l.x + l.w / 2, z.wy, 26, l.w * 1.1, 0, -170 * z.sc, .9, 1.7 * z.sc, "240,248,255");
+        [[10, -62], [9, -112], [7, -165]].forEach(([n2, v2]) => foam(l.x + l.w / 2, z.wy, n2, l.w * 1.1, 0, v2 * z.sc, .9, .95 * z.sc, "240,248,255")); korona(l.x + l.w * .55, z.wy + 1.5 * z.sc, l.w * 1.7, true); for (let q = 0; q < 3; q++) para(l.x + l.w * rand(), z.wy - 3 * z.sc, (rand() - .5) * 30, -16 * z.sc, .9, (8 + rand() * 6) * z.sc, .34);
         ripples.push({ x: l.x + l.w / 2, y: z.wy + 1, w: l.w, age: 0, sc: z.sc });
       }
       /* lecsorgó víz: cseppek a betű aljáról, vízfilm, ami lefelé fogy */
@@ -5530,7 +5338,11 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
           o.fillStyle = wg; o.fillRect(0, level - z.fs * .2, l.cw, l.ch);
           /* csorgó vízcsíkok és csillanás */
           o.strokeStyle = `rgba(255,255,255,${.65 * wet})`; o.lineWidth = Math.max(1, .9 * z.sc);
-          for (let q = 0; q < 3; q++) { const xx = z.pad + ((l.seed * 37 + q * 53) % 100) / 100 * l.w, y0 = z.pad + ((q * 29 + l.seed * 11) % 40) / 100 * z.asc; o.beginPath(); o.moveTo(xx, y0); o.lineTo(xx + Math.sin(t * 3 + q) * .8, y0 + z.asc * .55 * (1 - wet * .3)); o.stroke(); }
+          for (let q = 0; q < 6; q++) {   /* lefutó vízerek, a végükön csillogó cseppel */
+            const xx = z.pad + ((l.seed * 37 + q * 53) % 100) / 100 * l.w, y0 = z.pad + ((q * 29 + l.seed * 11) % 46) / 100 * z.asc, fu = ((t * .8 + q * .37 + l.seed) % 1), yv = y0 + z.asc * (.18 + .72 * fu), kx = xx + Math.sin(t * 3 + q) * .8, vg = o.createLinearGradient(0, y0, 0, yv); vg.addColorStop(0, "rgba(255,255,255,0)"); vg.addColorStop(.7, `rgba(208,236,250,${.7 * wet})`); vg.addColorStop(1, `rgba(255,255,255,${.95 * wet})`);
+            o.strokeStyle = vg; o.lineWidth = Math.max(.9, .85 * z.sc); o.beginPath(); o.moveTo(xx, y0); o.quadraticCurveTo(xx + Math.sin(q * 2.1) * 1.6, (y0 + yv) / 2, kx, yv); o.stroke();
+            o.fillStyle = `rgba(70,140,190,${.6 * wet})`; o.beginPath(); o.ellipse(kx + .3, yv + .5, 1.25 * z.sc, 1.7 * z.sc, 0, 0, 7); o.fill(); o.fillStyle = `rgba(255,255,255,${wet})`; o.beginPath(); o.ellipse(kx - .3 * z.sc, yv - .2, .55 * z.sc, .8 * z.sc, 0, 0, 7); o.fill();
+          }
           const hx = z.pad + ((t * .9 + l.seed) % 1) * l.w; const hg = o.createLinearGradient(hx - 6, 0, hx + 6, 0); hg.addColorStop(0, "rgba(255,255,255,0)"); hg.addColorStop(.5, `rgba(255,255,255,${.5 * wet})`); hg.addColorStop(1, "rgba(255,255,255,0)");
           o.fillStyle = hg; o.fillRect(hx - 6, 0, 12, l.ch);
           o.globalCompositeOperation = "source-over";
@@ -5543,11 +5355,13 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
         g.drawImage(l.c, px, py, l.cw, l.ch); g.restore();
         /* a víz alatti rész: halványan, hullámzó szeletekben */
         if (dy > 1) {
-          g.save(); g.beginPath(); g.rect(0, z.wy + 1, W, H); g.clip(); g.globalAlpha *= .3;
-          const sl = Math.max(2, Math.round(3 * z.sc));
-          for (let yy = 0; yy < l.ch; yy += sl) { const ox = Math.sin(yy * .25 + t * 6) * 2.2 * z.sc; g.drawImage(l.c, 0, yy * dpr, l.c.width, sl * dpr, px + ox, py + yy, l.cw, sl); }
+          g.save(); g.beginPath(); g.rect(0, z.wy + 1, W, H); g.clip(); g.globalAlpha *= .42;
+          const sl = 2 / dpr, py2 = Math.round(py * dpr) / dpr;   /* képpontra igazított finom szeletek: sima, hullámzó fénytörés */
+          for (let yy = 0; yy < l.ch; yy += sl) { const ox = Math.sin(yy * .25 + t * 6) * 2.2 * z.sc; const mk = 1 - (py2 + yy - z.wy) / (27 * z.sc); if (mk <= 0) break; g.globalAlpha = .46 * (1 - fadeK) * Math.min(1, mk * 1.3); g.drawImage(l.c, 0, yy * dpr, l.c.width, sl * dpr, px + ox, py2 + yy, l.cw, sl); }   /* a mélyben elvész */
           g.restore();
         }
+        /* a kiemelkedett betű tükörképe a vízen */
+        if (wa > .05 && u > .3) { const mely = 15 * z.sc, lep = 1.6, n = Math.floor(mely / lep), ny = .62, bb = (z.wy - py) * dpr; g.save(); for (let q = 0; q < n; q++) { const sy = bb - (q + 1) * lep / ny * dpr; if (sy < 0) break; g.globalAlpha = (1 - fadeK) * wa * .42 * (1 - q / n); g.drawImage(l.c, 0, sy, l.c.width, lep / ny * dpr, px + (Math.sin(q * .9 + t * 5.2 + l.seed) * (.5 + q * .12)) * z.sc, z.wy + 2 + q * lep, l.cw, lep + .4); } g.restore(); }
         g.restore();
       });
     });
@@ -5555,11 +5369,9 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     front.push(() => {
       for (let i = ripples.length - 1; i >= 0; i--) {
         const r = ripples[i]; r.age += 1 / 60; if (r.age > 2) { ripples.splice(i, 1); continue; }
-        for (let q = 0; q < 2; q++) {
-          const a = r.age - q * .35; if (a <= 0) continue;
-          const rx = r.w * .5 + a * 46 * r.sc, ry = rx * .16;
-          g.strokeStyle = `rgba(255,255,255,${.7 * (1 - a / 2) * (1 - fadeK * .5)})`; g.lineWidth = Math.max(1, 1.3 * r.sc * (1 - a / 2.4));
-          g.beginPath(); g.ellipse(r.x, r.y, rx, ry, 0, 0, Math.PI * 2); g.stroke();
+        for (let q = 0; q < 3; q++) {
+          const a = r.age - q * .3; if (a <= 0) continue;
+          const rx = r.w * .5 + a * 46 * r.sc; gyuru(r.x, r.y, rx, rx * .16, .7 * Math.max(0, 1 - a / 2) * (1 - fadeK * .5) * (1 - q * .22), Math.max(.9, 1.3 * r.sc * (1 - a / 2.4)));
         }
       }
     });
@@ -5568,15 +5380,19 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   const html = document.documentElement;
   function frame(now) {
     if (!t0) t0 = now;
+    /* ha a lap közben a háttérbe került, a jelenet ott folytatódik, ahol abbahagyta (nem ugrik előre) */
+    if (lastT && now - lastT > 700 && now - t0 > 4000) t0 += now - lastT - 33;
+    /* ha a következő jármű képe még úton van (lassú hálózat), a jelenet órája megáll, amíg megjön; 8 mp után a kész logó jön */
+    { const tt = (now - t0) / 1000; if (KELL.some(([m, ks]) => tt >= m && ks.some((k) => !KEP[k]))) { const d = now - (lastT || now); lastT = now; t0 += d; vart += d; if (vart > 8000) { finish(); return; } raf = requestAnimationFrame(frame); return; } }
     size();
-    const t = (now - t0) / 1000, dt = Math.min(.05, (now - (lastT || now)) / 1000); lastT = now;
+    const t = (now - t0) / 1000, dv = (now - (lastT || now)) / 1000, dt = Math.min(.05, dv); lastT = now; utDt = dv;   /* dv: a valódi eltelt idő – a cseppek, csobbanások háttérbe tett lap után sem ragadnak itt */
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    const bs = boatScale(), back = [], front = [], pcs = [];
+    const bs = boatScale(), back = [], front = [], pcs = []; let heliArny = null;
     /* 1–2. a két vontatás */
     tow({ names: ZW, gb: GZ, dir: 1, base: 415 + OFF.Z, start: T.z0, arr: T.zArr, reel: T.zReel, turn: T.zTurn, out: T.zOut,
-          look: { ph: 1, main: "#ffffff", jib: RED, hull: "#ffffff", stripe: NAVY, deco: RED, num: "HUN 27", name: "ZEPHYR", crew: 2, emb: true } }, t, bs, pcs, back);
+          look: { ph: 1 } }, t, bs, pcs, back, front);
     tow({ names: AW, gb: GA, dir: -1, base: 500 + OFF.ap_a1, start: T.a0, arr: T.aArr, reel: T.aReel, turn: T.aTurn, out: T.aOut,
-          look: { kayak: true } }, t, bs, pcs, back);   /* az APARTMAN-t két kajakos húzza be – utána a vízirendőrség elzavarja őket */
+          look: { kayak: true } }, t, bs, pcs, back, front);   /* az APARTMAN-t két kajakos húzza be – utána a vízirendőrség elzavarja őket */
     /* 3. helikopter a vitorlajellel – mint az életben: beérkezés, lebegés magasan, lassú ereszkedés, a lengés csillapítása,
           apró igazítások, finom letétel (a kötél meglazul), kioldás, a horog felcsévélése, majd távozás */
     const ht = t - T.h0;
@@ -5591,7 +5407,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       const hook = 21 * hs;
       const P1 = T.hIn, P2 = P1 + T.hHov, P3 = P2 + T.hDesc, P4 = P3 + T.hAdj, P5 = P4 + T.hSet, P6 = P5 + T.hRel;
       const hoverX = hang.x, hoverY = hang.y - L0 - hook;                    /* ebben a magasságban a jel épp a helyén van */
-      let hx, hy, tilt = 0, lineLen = L0, attached = true, swing = 0, extraRot = 0, wash = 0, hdir = -1;
+      const repul = (ht) => { let hx, hy, tilt = 0, swing = 0, extraRot = 0, wash = 0;
       if (ht < P1) {                                                        /* beérkezés a jobb alsó sarokból, emelkedve, előredőlve; a jel lemarad, leng */
         const k = .5 - .5 * Math.cos(Math.PI * ht / P1);
         hx = W + 160 * hs + (hoverX + 30 * hs - W - 160 * hs) * k; hy = H + 90 * hs + (hoverY - 46 * hs - H - 90 * hs) * (1 - Math.pow(1 - k, 1.6));   /* a jobb alsó sarokból emelkedik fel */
@@ -5607,10 +5423,19 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
         hx = hoverX + 9 * hs * Math.sin(r * 3.1) * (1 - k); hy = hoverY - 46 * hs + 38 * hs * k + Math.sin(ht * 2.4) * 1.2 * hs;
         tilt = .04 * Math.sin(r * 3.1 + .6) * (1 - k);
         swing = -.07 * Math.cos(r * 3.6) * (1 - k * .7); wash = k;
-      } else if (ht < P4) {                                                 /* apró igazítások a cél fölött: jobbra-balra, a jel elfordítása */
+      } else {                                                              /* apró igazítások a cél fölött: jobbra-balra, a jel elfordítása */
         const r = ht - P3, k = r / T.hAdj, d = 1 - ease(k);
         hx = hoverX + 5 * hs * Math.sin(r * 5.2) * d; hy = hoverY - 8 * hs + 2 * hs * Math.sin(r * 4) * d;
         tilt = .03 * Math.sin(r * 5.2 + .8) * d; swing = -.025 * Math.cos(r * 4.7) * d; extraRot = .06 * Math.sin(r * 3.4 + .4) * d; wash = 1;
+      } return [hx, hy, tilt, swing, extraRot, wash]; };
+      let hx, hy, tilt = 0, lineLen = L0, attached = true, swing = 0, extraRot = 0, wash = 0, hdir = -1;
+      if (ht < P4) {
+        let m = repul(ht); const Pj = ht >= P3 ? P3 : ht >= P2 ? P2 : ht >= P1 ? P1 : -9, r = ht - Pj, ta = .32;
+        if (r < 3) {   /* a szakaszok illesztése: a helyzet és a sebesség is folytonos, a lengés nem rándul meg */
+          const E = 1e-3, a0 = repul(Pj - 2 * E), a1 = repul(Pj - E), b0 = repul(Pj + E), b1 = repul(Pj + 2 * E), q = Math.exp(-r / ta);
+          m = m.map((v, i) => { if (i > 4) return v; const d = a1[i] - b0[i], dv = (a1[i] - a0[i] - b1[i] + b0[i]) / E; return v + (d + (dv + d / ta) * r) * q; });
+        }
+        [hx, hy, tilt, swing, extraRot, wash] = m;
       } else if (ht < P5) {                                                 /* finom letétel: a jel a helyére ül, a kötél kissé meglazul */
         const r = ht - P4, k = easeIO(r / T.hSet);
         hx = hoverX; hy = hoverY - 8 * hs + 14 * hs * k; wash = 1;
@@ -5630,20 +5455,19 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
         if (ht >= P4) { slack = Math.max(0, markDy); markDy = Math.min(markDy, 0); markDx *= 1 - ease((ht - P4) / T.hSet); markRot *= 1 - ease((ht - P4) / T.hSet); }
       }
       markA = 1;
-      const endX = attached ? hang.x + markDx : hookX + Math.sin(tilt) * lineLen * .2, endY = attached ? hang.y + markDy : hookY + lineLen;
+      const endX = attached ? hang.x + markDx : hookX + Math.sin(tilt) * lineLen * .2, endY = attached ? hang.y + markDy : hookY + lineLen - 6 * hs * Math.max(0, 1 - (ht - P5) / .2);
       if (hx > -260 * hs && hx < W + 260 * hs && hy > -200 * hs) {
         if (wash > .2 && rand() < .7 * wash) foam(hang.x + (rand() - .5) * 220 * hs, L2Y(GM.y1 + OFF.red) - 6, 1, 4, (rand() - .5) * 260, -30, .55, 1.3 * hs, "235,242,250");
+        if (wash > .15 && Math.random() < .42 * wash) { const sg = Math.random() < .5 ? -1 : 1; para(hang.x + sg * (30 + Math.random() * 60) * hs, L2Y(GM.y1 + OFF.red) - 5 * hs, sg * (120 + Math.random() * 90) * hs, -8 * hs, 1.1, (15 + Math.random() * 12) * hs, .30 * wash); }   /* a rotor szele: szétfújt vízpára */
+        heliArny = { x: hx + 16 * hs, y: L2Y(140), r: 118 * hs, a: clamp(1.15 - Math.abs(hx - hoverX) / (420 * hs), 0, 1) * .22, t };
         front.push(() => {
-          /* emelőkötél: feszes, letételkor belóg; a végén horog és kötélszem */
-          g.strokeStyle = "rgba(40,48,60,.92)"; g.lineWidth = Math.max(1.2, 1.5 * hs); g.lineCap = "round";
-          g.beginPath(); g.moveTo(hookX, hookY); g.quadraticCurveTo((hookX + endX) / 2 + slack * .8, (hookY + endY) / 2 + slack * .3, endX, endY); g.stroke();
-          g.fillStyle = "#e0b84a"; g.beginPath(); g.arc(endX, endY - 2 * hs, Math.max(2, 2.6 * hs), 0, 7); g.fill();
-          g.strokeStyle = "#5d6773"; g.lineWidth = Math.max(1, 1.2 * hs); g.beginPath(); g.arc(endX, endY + 1.5 * hs, 2.6 * hs, -.3, Math.PI + .3, false); g.stroke();
-          heli(hx, hy, hs, t, Math.abs(hdir) < .08 ? (hdir < 0 ? -.08 : .08) : hdir, tilt);
+          /* emelőkötél: feszes, letételkor belóg; a végén horogtömb */
+          emelokotel(hookX, hookY, (hookX + endX) / 2 + slack * .8, (hookY + endY) / 2 + slack * .3, endX, endY - 1.5 * hs, hs * Math.min(1, .35 + lineLen / (L0 * 1.5)));
+          heli(hx, hy, hs, t, hdir, tilt, wash);
         });
       }
     }
-    if (markA) MK.forEach((n) => pcs.unshift([n, markDx, markDy, { rot: markRot, ox: (hang.x - L2X(piece[n].x)) / (piece[n].w * box.s), oy: (hang.y - L2Y(piece[n].y + OFF[n])) / (piece[n].h * box.s) }]));
+    if (markA) ["sail", "red"].forEach((n) => pcs.unshift([n, markDx, markDy, { rot: markRot, ox: (hang.x - L2X(piece[n].x)) / (piece[n].w * box.s), oy: (hang.y - L2Y(piece[n].y + OFF[n])) / (piece[n].h * box.s) }]));
     /* 4. „Zamárdi” a vízből: betűnként emelkedik ki, csobbanással, lecsorgó vízzel, cseppekkel, gyűrűző hullámokkal */
     const pt = t - T.p0;
     if (pt > 0) {
@@ -5662,17 +5486,18 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
         const bx = px + 58 * ps + ropeL, by = ban.ty + Math.sin(ft * 2 - .6) * 3 * ps, wave = 5 * ps;
         const detAt = (W + 90 * ps + 58 * ps + ropeL - ban.tx) / v, r = ft - detAt, detached = r >= 0;
         const whiteK = clamp((r - 1.6) / 1.2, 0, 1);
-        if (detached && !ban.splashed) { ban.splashed = true; for (let k = 0; k < 40; k++) foam(ban.tx + Math.random() * ban.w, ban.ty + ban.h * (.3 + Math.random() * .4), 1, 4, (Math.random() - .5) * 40, 20, 1, 1.4 * ps, "255,236,180"); }
+        if (detached && !ban.splashed) { ban.splashed = true; for (let k = 0; k < 40; k++) foam(ban.tx + Math.random() * ban.w, ban.ty + ban.h * (.3 + Math.random() * .4), 1, 4, (Math.random() - .5) * 40, 20, 1, 1.0 * ps, "255,236,180"); for (let k = 0; k < 46; k++) szikra(ban.tx + Math.random() * ban.w, ban.ty + ban.h * (.2 + Math.random() * .6), (Math.random() - .5) * 50, -10 - Math.random() * 34, .9 + Math.random() * 1.1, (2.2 + Math.random() * 3) * ps); }
         if (detached && r < 1.4 && rand() < .5) foam(ban.tx + rand() * ban.w, ban.ty + ban.h * .62, 1, 3, 0, 40, .7, 1.1 * ps, "225,240,255");
         if (r > 2.7 && !html.classList.contains("la-hello")) { const he = hero.querySelector(".hello"); if (he) he.dataset.text = he.textContent.trim(); html.classList.add("la-hello"); }
-        const textGone = r > 2.9, flagGone = bx + ban.w < -40;
+        const textGone = r > 3.95, flagGone = bx + ban.w < -40;
         if (textGone && flagGone) { ban.gone = true; if (!html.classList.contains("la-cta")) html.classList.add("la-cta"); }
+        front.push(() => fust(px + 60 * ps, py - 2 * ps, ps, dt));
         if (!ban.gone) front.push(() => {
           if (!flagGone) {
-            g.strokeStyle = "rgba(60,60,60,.85)"; g.lineWidth = Math.max(1, 1.2 * ps); g.beginPath(); g.moveTo(px + 58 * ps, py - 1 * ps); g.quadraticCurveTo((px + 58 * ps + bx - 26) / 2, Math.max(py, by + ban.h / 2) + 8 * ps, bx - 26, by + ban.h / 2); g.stroke();
+            kotel(px + 57.4 * ps, py - 4.6 * ps, (px + 58 * ps + bx - 26) / 2, Math.max(py, by + ban.h / 2) + 8 * ps, bx - 28.6, by + ban.h / 2, 1.7 * ps);
             drawBanner(bx, by, wave, 1, 0, t, detached);
           }
-          if (detached && !textGone) drawFlagText(t, r, 1);   /* leváláskor már nemzeti színű */
+          if (detached && !textGone) { const el = clamp((3.95 - r) / .55, 0, 1); drawFlagText(t, r, el < 1 ? el : 1, el < 1); }   /* leváláskor már nemzeti színű */
         });
         if (px > -160 * ps) front.push(() => plane(px, py, ps, t, -1));
       }
@@ -5683,11 +5508,12 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       bts.forEach((el, i) => {
         const d0 = CTA_D0 + i * CTA_STEP, u = t - d0; if (u < -.6 || u > CTA_DUR + 1.2) return;
         const r = el.getBoundingClientRect(), tr = (getComputedStyle(el).translate || "0px 0px").split(" "), dyNow = parseFloat(tr[1] || "0") || 0;
-        const L = r.left - hr0.left, w = r.width, top = r.top - hr0.top, wy = top - dyNow + r.height - 3, sc2 = clamp(r.height / 46, .7, 1.6);
-        const st = CTA_ST[i] || (CTA_ST[i] = { splashed: false });
+        const w = el.offsetWidth || r.width, L = r.left - hr0.left + (r.width - w) / 2, top = r.top - hr0.top, wy = top - dyNow + r.height - 3, sc2 = clamp((el.offsetHeight || r.height) / 46, .7, 1.6);   /* a méret a gomb ringatózó dőlésétől független */
+        const st = CTA_ST[i] || (CTA_ST[i] = { splashed: false }); st.wy = st.wy == null || Math.abs(st.wy - wy) > 40 ? wy : lerp(st.wy, wy, Math.min(1, dt * 4));
+        { const va = clamp((u + .6) / .5, 0, 1) * clamp((CTA_DUR + 1.15 - u) / 1, 0, 1); if (va > 0) front.push(() => water(st.wy + 1.5 * sc2, L + 10 * sc2, L + w - 10 * sc2, va * .92, t, sc2 * .6, null, 15 * sc2 * clamp((.78 - u) / .36, 0, 1))); }   /* víz a kiemelkedő bója körül */
         foamFront = true;
         if (u < .1 && rand() < .55) foam(L + w * (.15 + rand() * .7), wy + 5 * sc2, 1, 3, (rand() - .5) * 10, -22, .45, (.8 + rand()) * sc2, "210,235,250");   /* buborékok */
-        if (!st.splashed && u > 0 && top < wy - 2) { st.splashed = true; foam(L + w / 2, wy, 30, w * .95, 0, -175 * sc2, .9, 1.7 * sc2, "240,248,255"); CTA_RIP.push({ x: L + w / 2, y: wy + 1, w: w * .55, age: 0, sc: sc2 }); }
+        if (!st.splashed && u > 0 && top < wy - 2) { st.splashed = true; [[14, -64], [12, -118], [10, -172]].forEach(([n2, v2]) => foam(L + w / 2, wy, n2, w * .95, 0, v2 * sc2, .9, 1.1 * sc2, "240,248,255")); koronaSor(L, L + w, wy + 1.5 * sc2, 58 * sc2, true); for (let q = 0; q < 6; q++) para(L + w * rand(), wy - 4 * sc2, (rand() - .5) * 50, -20 * sc2, 1, (10 + rand() * 9) * sc2, .3); CTA_RIP.push({ x: L + w / 2, y: wy + 1, w: w * .55, age: 0, sc: sc2, bw: w, bh: r.height }); }
         const wet = clamp(1 - (u - .5) / 2, 0, 1);
         if (u > .3 && wet > 0 && rand() < .45 * wet) foam(L + w * (.1 + rand() * .8), wy - 1, 1, 1, (rand() - .5) * 8, 12, .55, (.6 + rand() * .7) * sc2, "225,242,255");   /* csöpögés */
         foamFront = false;
@@ -5695,13 +5521,14 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       if (CTA_RIP.length) front.push(drawCtaRip);
     }
     /* rajzolási sorrend: víz és hajók → a logó darabjai (körvonal, majd szín) → helikopter, repülő, molinó */
-    stepParts(dt);
+    stepParts(dv);
     back.forEach((f) => f());
     g.save(); g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = 18; g.shadowOffsetY = 6;
     pcs.forEach(([n, dx, dy, o]) => drawPiece(n, dx, dy, Object.assign({}, o, { layer: "out" }))); g.restore();
     pcs.forEach(([n, dx, dy, o]) => drawPiece(n, dx, dy, Object.assign({}, o, { layer: "col" })));
-    front.forEach((f) => f());
-    stepParts(dt, true);   /* a Zamárdi buborékai, csobbanásai: a vitorlajel előtt */
+    if (heliArny && heliArny.a > .01) { const q = heliArny; g.save(); g.globalCompositeOperation = "source-atop"; g.translate(q.x, q.y); g.scale(1, .42); const ra = g.createRadialGradient(0, 0, 0, 0, 0, q.r), v = q.a * (.86 + .14 * Math.sin(q.t * 68)); ra.addColorStop(0, `rgba(2,10,26,${v})`); ra.addColorStop(.55, `rgba(2,10,26,${v * .7})`); ra.addColorStop(1, "rgba(2,10,26,0)"); g.fillStyle = ra; g.beginPath(); g.arc(0, 0, q.r, 0, 7); g.fill(); g.restore(); }   /* a helikopter árnyéka a betűkön */
+    koronak(dv); front.forEach((f) => f()); koronak(dv, true);
+    stepParts(dv, true);   /* a Zamárdi buborékai, csobbanásai: a vitorlajel előtt */
     if (t > T.END - 1.1) glint(clamp((t - (T.END - 1.1)) / 1.1, 0, 1));
     if (t >= T.END + .2) { finish(); return; }
     raf = requestAnimationFrame(frame);
@@ -5713,12 +5540,13 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
     off = off || document.createElement("canvas"); off.width = cv.width; off.height = cv.height;
     const o = off.getContext("2d"); o.setTransform(dpr, 0, 0, dpr, 0, 0); o.clearRect(0, 0, W, H);
     const gg = g; g = o; ALL.forEach((n) => drawPiece(n, 0, 0, { layer: "col" })); g = gg;
-    o.globalCompositeOperation = "source-atop";
+    o.globalCompositeOperation = "source-in";
     const x = box.x - 200 + (LW * box.s + 400) * k, lg = o.createLinearGradient(x - 90, 0, x + 90, 0);
     lg.addColorStop(0, "rgba(255,255,255,0)"); lg.addColorStop(.5, "rgba(255,255,255,.75)"); lg.addColorStop(1, "rgba(255,255,255,0)");
     o.fillStyle = lg; o.save(); o.translate(x, box.y); o.transform(1, 0, -.35, 1, 0, 0); o.translate(-x, -box.y); o.fillRect(x - 90, box.y - 20, 180, LH * box.s + 40); o.restore();
     o.globalCompositeOperation = "source-over";
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(off, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    [[212, 4, 1.2], [22, 480, .9], [330, 150, 1], [596, 182, .8], [760, 184, 1.1], [985, 184, .8], [1168, 184, .9], [1418, 184, 1.1], [1628, 190, 1], [842, 438, .7], [1130, 438, .8], [1350, 438, .7], [1548, 440, 1]].forEach(([lx, ly, m], i) => { const d = (L2X(lx) + (ly * box.s) * .35 - x) / (120 * box.s + 30), a = Math.exp(-d * d * 2.2); csillag(L2X(lx), L2Y(ly), (46 * m) * box.s + 8, a, .2 + i * .3 + k, i % 3 ? "255,255,255" : "255,240,205"); });
   }
   function drawFinal() {
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
@@ -5815,36 +5643,49 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
       sbts.forEach((el, i) => {
         const u = (now - s0) / 1000 - i * SINK_STEP; if (u < 0 || u > SINK_DUR + 1.4) return;
         const r = el.getBoundingClientRect(), tr = (getComputedStyle(el).translate || "0px 0px").split(" "), dyNow = parseFloat(tr[1] || "0") || 0;
-        const L = r.left - hr0.left, w = r.width, top = r.top - hr0.top, wy = top - dyNow + r.height - 3, sc2 = clamp(r.height / 46, .7, 1.6);
+        const w = el.offsetWidth || r.width, L = r.left - hr0.left + (r.width - w) / 2, top = r.top - hr0.top, wy = top - dyNow + r.height - 3, sc2 = clamp((el.offsetHeight || r.height) / 46, .7, 1.6);   /* a méret a gomb ringatózó dőlésétől független */
         const st = CTA_ST[i] || (CTA_ST[i] = { closed: false, tc: 0 });
+        water(wy + 1.5 * sc2, L + 10 * sc2, L + w - 10 * sc2, clamp(u / .3, 0, 1) * clamp((SINK_DUR + 1.3 - u) / .7, 0, 1) * .92, now / 1000, sc2 * .6);
         foamFront = true;
         if (!st.closed && u > .2 && top < wy - 1 && rand() < .6) foam(L + w * (.05 + rand() * .9), wy, 1, 2, (rand() - .5) * 26, -38 * sc2, .4, (.7 + rand() * .8) * sc2, "235,245,255");   /* fodrozódás a bója körül */
-        if (!st.closed && u > .3 && top >= wy - 1) { st.closed = true; st.tc = u; foam(L + w / 2, wy, 20, w * .7, 0, -120 * sc2, .8, 1.5 * sc2, "240,248,255"); CTA_RIP.push({ x: L + w / 2, y: wy + 1, w: w * .5, age: 0, sc: sc2 }); }
+        if (!st.closed && u > .3 && top >= wy - 1) { st.closed = true; st.tc = u; foam(L + w / 2, wy, 20, w * .7, 0, -120 * sc2, .8, 1.05 * sc2, "240,248,255"); koronaSor(L + w * .14, L + w * .86, wy + 1.5 * sc2, 48 * sc2, true); CTA_RIP.push({ x: L + w / 2, y: wy + 1, w: w * .5, age: 0, sc: sc2 }); }
         if (st.closed && u - st.tc < 1.3 && rand() < .5) foam(L + w * (.2 + rand() * .6), wy + 3 * sc2, 1, 3, (rand() - .5) * 10, -26, .45, (.8 + rand()) * sc2, "210,235,250");   /* buborékok */
         foamFront = false;
       });
     };
-    const rows = [[ZW.concat(MK), 416 + OFF.Z], [AW, 498 + OFF.ap_a1]];
+    let sl = s0; const lent = {}, rows = [[ZW.concat(MK), 416 + OFF.Z], [AW, 498 + OFF.ap_a1]];
     const step = (now) => {
-      const k = (now - s0) / 2600; size();
+      const k = (now - s0) / 2600, veg = clamp((1.25 - k) / .14, 0, 1); size();   /* veg: a végén minden vízfolt együtt simul el */
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
       const t = now / 1000;
       rows.forEach(([ns, baseY], ri) => {
-        const kk = clamp((k - ri * .12) / .85, 0, 1), e = kk * kk * (3 - 2 * kk);
-        const wl = L2Y(baseY) + 4 * box.s, depth = (baseY - 0 + 60) * box.s;
-        water(wl, L2X(-20), L2X(1640), clamp(kk * 4, 0, 1) * clamp((1 - kk) * 3, 0, 1) * .95, t, box.s * 1.4);
-        g.save(); g.beginPath(); g.rect(0, 0, W, wl); g.clip();
-        g.shadowColor = "rgba(0,0,0,.3)"; g.shadowBlur = 14; g.shadowOffsetY = 5;
-        ns.forEach((n, i) => { const wob = Math.sin(t * 7 + i) * 2 * e; drawPiece(n, wob, e * depth, { layer: "out", rot: Math.sin(i * 1.7) * .08 * e }); });
-        g.shadowBlur = 0; ns.forEach((n, i) => { const wob = Math.sin(t * 7 + i) * 2 * e; drawPiece(n, wob, e * depth, { layer: "col", rot: Math.sin(i * 1.7) * .08 * e }); });
+        const kk0 = (k - ri * .12) / .85, kk = clamp(kk0, 0, 1), e = kk * kk * (3 - 2 * kk), ss = box.s * 1.4;
+        const wl = L2Y(baseY) + 4 * box.s, depth = (baseY - 0 + 60) * box.s, betu = (n, i, layer) => drawPiece(n, Math.sin(t * 7 + i) * 2 * e, e * depth, { layer, rot: Math.sin(i * 1.7) * .08 * e });
+        g.save(); g.beginPath(); g.rect(0, 0, W, wl + 4 * ss); g.clip();
+        g.shadowColor = "rgba(0,0,0,.3)"; g.shadowBlur = 14; g.shadowOffsetY = 5; ns.forEach((n, i) => betu(n, i, "out"));
+        g.shadowBlur = 0; g.shadowColor = "transparent"; ns.forEach((n, i) => betu(n, i, "col"));
         g.restore();
-        if (kk > .05 && kk < .95 && rand() < .9) foam(L2X(rand() * 1600), wl, 2, 6, (rand() - .5) * 40, -90, .7, 1.8 * box.s * 1.4, "235,245,255");
+        /* a víz a betűk előtt: rajta a süllyedő felirat tükörképe */
+        g.globalAlpha = veg; water(wl, L2X(-20), L2X(1640), clamp(kk * 4, 0, 1) * clamp((1.3 - kk0) * 3, 0, 1) * .97, t, ss, { k: 1 - e * .4, rajz: () => ns.forEach((n, i) => betu(n, i)) }); g.globalAlpha = 1;
+        /* ahol egy betű teteje is lebukik, összecsapódik fölötte a víz: csobbanás, gyűrűző hullám, pára; utána buborékok jönnek fel */
+        foamFront = true;
+        ns.forEach((n) => {
+          const p = piece[n], cx = L2X(p.x + p.w * (n === "red" ? .4 : .56)), cw = p.w * box.s;
+          if (kk > .04 && !lent[n] && rand() < .22) foam(cx + (rand() - .5) * cw * .8, wl, 1, 3, (rand() - .5) * 30, -46 * ss, .5, (.9 + rand() * .7) * ss, "235,245,255");
+          if (!lent[n] && e * depth > (baseY - 12 - (p.y + OFF[n])) * box.s) {
+            lent[n] = t; foam(cx, wl, 14, cw * .6, 0, -105 * ss, .85, 1.15 * ss, "240,248,255"); for (let q = 0; q < 2; q++) para(cx + (rand() - .5) * cw * .6, wl - 3 * ss, (rand() - .5) * 40, -16 * ss, 1, (9 + rand() * 8) * ss, .3);
+            for (let q = 0; q < 3; q++) korona(cx + (q - 1 + (rand() - .5) * .6) * cw * .26, wl + 1.5 * ss, cw * (.2 + rand() * .22), true, rand() * .15);
+            CTA_RIP.push({ x: cx, y: wl + 2 * ss, w: cw * .5, age: 0, sc: ss });
+          }
+          if (lent[n] && t - lent[n] < 1.1 && rand() < .16) foam(cx + (rand() - .5) * cw * .5, wl + 3 * ss, 1, 3, (rand() - .5) * 10, -26, .45, (.8 + rand()) * ss, "210,235,250");
+        });
+        foamFront = false;
       });
-      sinkFx(now);
-      stepParts(1 / 60); stepParts(1 / 60, true); if (CTA_RIP.length) drawCtaRip();
+      g.globalAlpha = veg; sinkFx(now);
+      utDt = Math.max(0, now - sl) / 1000; sl = now; if (CTA_RIP.length) drawCtaRip(); stepParts(utDt); stepParts(utDt, true); koronak(utDt); koronak(utDt, true); g.globalAlpha = 1;
       if (k < 1.25) { raf = requestAnimationFrame(step); return; }
       /* újrakezdés tiszta lappal */
-      parts.length = 0; ripples.length = 0; smoke.length = 0; CTA_ST.length = 0; CTA_RIP.length = 0; Object.keys(TOWST).forEach((k2) => delete TOWST[k2]);
+      parts.length = 0; ripples.length = 0; smoke.length = 0; KORONA.length = 0; Object.keys(NYOM).forEach((k2) => delete NYOM[k2]); CTA_ST.length = 0; CTA_RIP.length = 0; Object.keys(TOWST).forEach((k2) => delete TOWST[k2]);
       zam = null; ban = null; t0 = 0; lastT = 0; done = false; sinking = false;
       html.classList.remove("logo-done", "la-place", "la-hello", "la-cta", "la-sink", "la-tricolor");
       html.classList.add("logo-anim");
@@ -5861,9 +5702,13 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   });
   let inView = true;
   new IntersectionObserver((e) => { inView = e[0].isIntersecting; }).observe(hero);
+  /* a jelenet képei: az első jelenetéi az indulás előtt, a többi utána, a megjelenés sorrendjében töltődik be */
+  const ELSO = ["viz", "hab", "csob", "fust", "hajoa"], TOBBI = ["hajo", "kajak_s", "evezos_s", "kajak_n", "evezos_n", "heli", "rotor", "heliw", "rendor", "gep", "prop"];
+  let kepIgeret = null;
+  function kepek() { return kepIgeret || (kepIgeret = Promise.race([Promise.all(ELSO.map((k) => betolt(k, true))), new Promise((ok) => setTimeout(() => ok([]), 14000))]).then((v) => { const sor = TOBBI.slice(), kov = () => { if (sor.length) betolt(sor.shift()).then(kov, kov); }; kov(); kov(); kov(); return v.length === ELSO.length && v.every(Boolean); })); }
   function start() {
     if (started) return; started = true; size();
-    if (reduce) { finish(); return; }
+    if (reduce || !KEP.viz || !KEP.hajoa) { finish(); return; }
     html.classList.add("logo-anim");
     raf = requestAnimationFrame(frame);
   }
@@ -5873,7 +5718,8 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   if (window.ResizeObserver) new ResizeObserver(() => { if (done) size(); }).observe(hero);
   /* indulás: ha a nyitó (fehér) üdvözlőlap még kint van, annak eltűnése után */
   function ready() {
-    const go = () => { if (html.classList.contains("intro-on")) return false; setTimeout(start, 120); return true; };
+    const go = () => { if (html.classList.contains("intro-on")) return false; if (reduce) setTimeout(start, 120); else kepek().then(() => setTimeout(start, 120)); return true; };
+    if (!reduce) kepek();   /* már az üdvözlőlap alatt elkezdi */
     if (go()) return;
     const mo = new MutationObserver(() => { if (go()) mo.disconnect(); });
     mo.observe(html, { attributes: true, attributeFilter: ["class"] });
