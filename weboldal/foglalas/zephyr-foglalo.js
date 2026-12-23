@@ -680,7 +680,7 @@
 .zfd .zfd-h,.zfd .zfb-side>.zfd-h,.zfd .zfo>.zfd-h{font-size:24px}.zfd .zfd-h>.zfi{width:33px;height:33px}
 .zfd .zfb-d b{font-size:20px!important}.zfd .zfb-d small{font-size:13.5px!important}.zfd .zfb-month{--hz:3px;padding-inline:5px}
 .zfd .zfb-step b{font-size:22px}.zfd .zfb-st-c{gap:7px}.zfd .zfb-st-c button{width:52px;height:52px}.zfd .zfb-st-c output{min-width:38px;font-size:33px}
-.zfd .zfd-ket .zfd-bi>.zfi{display:none}.zfd .zfd-info li{font-size:15px}
+.zfd .zfd-ket .zfd-bi>.zfi{display:none}.zfd .zfd-info li{font-size:15px}.zfd .zbl-act .zbl-sea{left:calc(50% - 40px)}
 }`;
   /* ---------- a foglaló teljes kinézete (a két oldal régi foglaló-stílusai fölé kerül; máshol az oldalon semmit nem módosít) ---------- */
   const ZFD = ((document.currentScript && document.currentScript.src) || "").replace(/[^/]*$/, "");
@@ -807,7 +807,8 @@ html.zi-rtl .zfd .zfd-w b{transform:scaleX(-1)}
 html.zi-rtl .zfd .zfo-pr b,html.zi-rtl .zbl-pr b,html.zi-rtl .zfb-selpr{direction:ltr;unicode-bidi:isolate}
 html.zi-rtl .zfd .zfd-bi span{unicode-bidi:isolate}
 .zfd .zfb-d.busy.ask{cursor:pointer}
-/* apartmanlista: a kártyák változatlanok, csak a cím igazodik */
+/* apartmanlista: a kártyák változatlanok, csak a cím igazodik; a „Naptár és részletek” külön sorban, hogy a kis hajó ne takarja a szöveget */
+.zfd .zbl-act .zbl-more{flex:1 0 100%}.zfd .zbl-act button{text-wrap:balance}
 .zfd .zfd-lh .zbl-tip{max-width:none}
 .zfd .zfd-wave{flex:none;background:${kep("hullam")} center bottom/100% 100% no-repeat;pointer-events:none}
 /* alsó sáv */
@@ -922,7 +923,7 @@ html.zi-rtl .zfd .zfb-logo{justify-self:end}
 .zfd .zfd-info{min-height:38px}.zfd .zfd-h{--ir:42px;font-size:27px;min-height:42px}.zfd[data-step="1"] .zfb-cal-wrap,.zfd[data-step="2"] .zfb-cal-wrap{padding-top:8px}.zfd .zfb-d{height:42px}
 .zfd .zfb-card>.zfb-ntak{display:none}.zfd .zfb-ntak-in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 18px;padding:14px 0 0;font-size:13px;color:#4F5F73}
 }
-@media (min-width:701px) and (max-width:1120px){.zfd .zfb-wd span{font-size:12.5px!important;letter-spacing:0}html.zi-rtl .zfd .zfb-wd span{font-size:10.5px!important}}
+@media (min-width:701px) and (max-width:1120px){.zfd .zbl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.zfd .zfb-wd span{font-size:12.5px!important;letter-spacing:0}html.zi-rtl .zfd .zfb-wd span{font-size:10.5px!important}}
 @media (min-width:701px) and (max-width:1120px) and (max-height:740px){.zfd .zfb-steps li:not(.on) span{display:none}.zfd .zfb-steps li+li::before{width:12px;margin:0 7px}}
 /* elfordított telefon: teljes képernyő, vékony fejléc és sáv, hogy a tartalomnak is jusson hely */
 @media (min-width:701px) and (max-height:520px){
