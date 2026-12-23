@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Szobai kártyák és Wi-Fi – a házigazdának</title>
+<!-- ======================================================================================================
+     A HÁZIGAZDA LAPJA – a Wi-Fi-adatok beírása, a belépőkódok és a nyomtatható szobai kártyák
+     Minden ezen a gépen, a böngészőben történik: a beírt jelszó sehová nem kerül elküldésre.
+     Az elkészült wifi.js titkosított: belépőkód nélkül nem olvasható.
+     ====================================================================================================== -->
+<link rel="stylesheet" href="kalauz.css">
+<style>
+html,body{background:#f4e9d3;overflow:auto!important;height:auto!important}
+.w{max-width:1060px;margin:0 auto;padding:34px 22px 80px}
+h1{font:900 56px/.95 var(--cim);color:#0b2347} h2{font:900 34px/1 var(--cim);color:#0b2347;margin:36px 0 12px}
+.b{margin-top:10px;font:600 19px/1.45 var(--sz);max-width:760px}
+.ap{display:grid;grid-template-columns:150px 1fr 1fr;gap:14px;align-items:end;margin-top:14px;padding:16px 18px;border-radius:18px;background:#fffdf7;border:2px solid #d9b060}
+.ap b{font:900 34px/1 var(--cim);color:var(--m);align-self:center}
+.ap label{font:700 16px/1.2 var(--sz);color:var(--tinta2)}
+.ap input,.kl input{display:block;width:100%;height:54px;margin-top:5px;padding:0 14px;border-radius:12px;border:2px solid #b89a5e;background:#fff;font:700 19px/1 var(--sz);color:var(--tinta)}
+.kl{margin-top:16px;display:block;font:700 16px/1.2 var(--sz);color:var(--tinta2)}
+.gombsor{margin-top:24px}
+#hiba{margin-top:14px;font:800 19px/1.3 var(--sz);color:#a32a20}
+.kartya{position:relative;width:148mm;height:105mm;overflow:hidden;background:#fff var(--pap) center/cover;color:var(--tinta);border:.4mm solid #c48c31;margin:0 0 6mm;display:grid;grid-template-rows:27mm 1fr;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.kartya .fej{display:flex;align-items:center;justify-content:space-between;padding:0 7mm;background:linear-gradient(90deg,var(--s) 52%,transparent 74%),var(--s) var(--taj) right center/auto 100% no-repeat;border-bottom:1.2mm solid #d9a94d;color:#fff}
+.kartya .fej b{font:900 16mm/1 var(--cim);text-shadow:0 0 3mm #000}
+.kartya .ket{display:grid;grid-template-columns:1fr 1fr;gap:5mm;padding:4mm 7mm 3mm}
+.kartya .ket>div{text-align:center}
+.kartya .ket h3{margin:0;font:900 8mm/1 var(--cim);color:var(--m)}
+.kartya .ket img{width:43mm;height:43mm;margin:1mm auto;image-rendering:pixelated}
+.kartya .ket p{font:800 4.2mm/1.25 var(--sz);overflow-wrap:anywhere}
+.kartya .ket p span{font-weight:600}
+@media print{body{background:#fff}.nemnyomtat{display:none!important}.w{padding:0;max-width:none}#kartyak{display:block}@page{size:A4;margin:10mm}}
+@media(max-width:760px){.ap{grid-template-columns:1fr}.kartya{zoom:.62}}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="nemnyomtat">
+    <h1>Szobai kártyák és Wi-Fi</h1>
+    <p class="b">Írd be apartmanonként a hálózat nevét és jelszavát, majd nyomd meg az „Elkészítem” gombot. Kapsz egy <b>wifi.js</b> fájlt és hat nyomtatható kártyát. A beírt adatok nem hagyják el ezt a gépet.</p>
+    <form id="u" autocomplete="off"><div id="lista"></div>
+      <label class="kl">Hol van a napozóstég kulcsa? (nem kötelező, csak a kóddal belépő vendég látja)<input name="kulcs" maxlength="140"></label>
+      <div class="gombsor"><button class="gomb">Elkészítem</button></div><p id="hiba" role="alert"></p></form>
+    <div id="kesz" hidden><h2>Elkészült</h2><p class="b">1. Mentsd el a wifi.js fájlt, és tedd a weboldal „felszereles” mappájába a régi helyére.<br>2. Nyomtasd ki a kártyákat, és tedd ki mindegyiket a saját apartmanjába.<br>Ha újra elkészíted, új kódok születnek: akkor a kártyákat is újra kell nyomtatni.</p>
+      <div class="gombsor"><a class="gomb" id="letolt" download="wifi.js">A wifi.js mentése</a><button type="button" class="gomb arany" onclick="print()">Kártyák nyomtatása</button></div><h2>A kártyák</h2></div>
+  </div>
+  <div id="kartyak"></div>
+</div>
+<!-- a QR-kód készítője a kalauz.js-ben van; a rejtett elemek csak ahhoz kellenek, hogy az betöltődjön -->
+<script src="adatok.js"></script>
+<script>
+(async () => {
+  "use strict";
+  const F = window.FELSZERELES, $ = (s) => document.querySelector(s), esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const src = await (await fetch("kalauz.js")).text(), a = src.indexOf("const QR = (() => {"), b = src.indexOf("window.KalauzQR", a), QR = new Function(src.slice(a, b) + "return QR;")();
+  const CIM = /^https?:/.test(location.protocol) && !/^(127\.|localhost)/.test(location.hostname) ? location.origin + location.pathname.replace(/tulajdonos\.html$/, "") : "https://www.balatoni-udules.hu/felszereles/";
+  const A = Object.entries(F.apartmanok); $("#lista").innerHTML = A.map(([id, q]) => `<div class="ap" data-apt="${id}"><b>${q.szam} ${esc(q.nev)}</b><label>A hálózat neve<input name="h-${id}" maxlength="32"></label><label>Jelszó<input name="j-${id}" maxlength="63"></label></div>`).join("");
+  const BETU = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   /* 32 jel, a könnyen összetéveszthetők (I, O, 0, 1) nélkül */
+  const b64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u))), veletlen = (n) => crypto.getRandomValues(new Uint8Array(n)), e = (s) => s.replace(/([\\;,:"])/g, "\\$1"), N = 310000;
+  $("#u").addEventListener("submit", async (ev) => {
+    ev.preventDefault(); const f = ev.target, ki = {}, kartyak = []; $("#hiba").textContent = "";
+    for (const [id, q] of A) {
+      const h = f["h-" + id].value.trim(), j = f["j-" + id].value.trim(); if (!h && !j) continue;
+      if (!h || j.length < 8) { $("#hiba").textContent = `${q.nev}: a hálózat neve és a legalább 8 jelből álló jelszó is kell.`; f[(h ? "j-" : "h-") + id].focus(); return; }
+      const kod = Array.from(veletlen(8), (x) => BETU[x & 31]).join(""), s = veletlen(16), i = veletlen(12), alap = await crypto.subtle.importKey("raw", new TextEncoder().encode(kod), "PBKDF2", false, ["deriveKey"]);
+      const k = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: s, iterations: N }, alap, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+      const d = await crypto.subtle.encrypt({ name: "AES-GCM", iv: i }, k, new TextEncoder().encode(JSON.stringify({ halozat: h, jelszo: j, kulcs: f.kulcs.value.trim() })));
+      ki[id] = { s: b64(s), i: b64(i), d: b64(d), n: N }; const sz = kod.slice(0, 4) + "-" + kod.slice(4);
+      kartyak.push(`<section class="kartya" data-apt="${id}" style="--taj:url(../uj/img/tajak/taj-${id}.webp)"><div class="fej"><b>${esc(q.nev)}</b></div><div class="ket"><div><h3>Wi-Fi</h3><img src="${QR.kep(`WIFI:T:WPA;S:${e(h)};P:${e(j)};;`)}" alt=""><p><span>${esc(h)}</span><br>${esc(j)}</p></div><div><h3>Apartmankalauz</h3><img src="${QR.kep(CIM + "#" + id + "&kod=" + sz)}" alt=""><p><span>Kód · Code</span><br>${sz}</p></div></div></section>`);
+    }
+    if (!kartyak.length) { $("#hiba").textContent = "Legalább egy apartman adatait írd be."; return; }
+    const fajl = `/* ZEPHYR APARTMANKALAUZ – A WI-FI-ADATOK, TITKOSÍTVA (a tulajdonos.html készítette) */\nwindow.KALAUZ_WIFI = ${JSON.stringify(ki, null, 2)};\n`;
+    $("#letolt").href = URL.createObjectURL(new Blob([fajl], { type: "text/javascript" })); $("#kartyak").innerHTML = kartyak.join(""); $("#kesz").hidden = false; $("#kesz").scrollIntoView({ behavior: "smooth" });
+  });
+})();
+</script>
+</body>
+</html>

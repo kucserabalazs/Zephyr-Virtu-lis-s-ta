@@ -4,6 +4,14 @@ Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelz
 
 
 
+## 2026-12-23 – APARTMANKALAUZ a felszerelési jegyzék helyén (`weboldal/felszereles/`) – előnézetben, NEM éles
+- Ugyanaz a cím (`…/felszereles/#korvett`), a régi hivatkozások (kártya, foglaló, levél, séta) változatlanul működnek. A régi `rajzok.js` és a régi háttér- és hajóképek törölve.
+- Fent/balra a valódi szoba 360°-os képe, amely a keresett tárgyhoz fordul; alatta/jobbra a tudnivaló. Öt rész: Kezdőlap, Jegyzék, A ház, Környék, Segítség.
+- Tartalom: `adatok.js` (kézzel szerkeszthető, útmutató az elején). Tárgyak helye a körképeken: `jelek.js`. Térkép: `terkep.js`. Működés: `kalauz.js`, kinézet: `kalauz.css`.
+- Wi-Fi: `tulajdonos.html` – Balázs a saját gépén beírja a hálózatokat és jelszavakat → titkosított `wifi.js` + nyomtatható szobai kártyák. A `wifi.js` most üres; ilyenkor a kalauz a tájékoztató füzetre utal.
+- Rajzok: ChatGPT-lapok (Mac: `kepek-chatgpt/apartmankalauz-2026-12-23/`), kivágva: `img/rajz`, `ikon`, `zaszlo`, `polc`. Készülékek: valódi fotók.
+- HÁTRAVAN: 1. fordítás 23 nyelvre (az új rövid szövegek), 2. a valódi Wi-Fi-adatok, 3. a belépőkód a vendéglevél linkjébe (`inv_link`), 4. élesítés Balázs „mehet” szavára.
+
 ## 2026-12-23 – a FELSZERELÉSI JEGYZÉK önálló oldal (`weboldal/felszereles/`) – előnézetben, NEM éles
 - Balázs kérése: ne a 3D bejárás része legyen, külön szerkeszthető legyen, mint a játékok.
 - `adatok.js` = a teljes tartalom (apartmanok, helyiségek, tételek, elérhetőség; a fájl elején magyar útmutató), `rajzok.js` = mozgó rajzok és hangok, `img/` = fotók (a `virtualis-seta/img/eszk` ide költözött), `index.html` = kinézet és működés.

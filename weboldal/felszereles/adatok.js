@@ -1,914 +1,578 @@
 /* ======================================================================================================
-   ZEPHYR APARTMANHÁZ – FELSZERELÉSI JEGYZÉK: AZ ADATOK
-   Ez az egyetlen fájl, amelyet a jegyzék tartalmának módosításához szerkeszteni kell.
-   (A kinézet és a működés: index.html · a rajzok és a hangok: rajzok.js · a fotók: img/)
+   ZEPHYR APARTMANKALAUZ – A TARTALOM
+   Ez az egyetlen fájl, amelyet a szövegek módosításához szerkeszteni kell.
+   (Kinézet: kalauz.css · működés: kalauz.js · a tárgyak helye a 360°-os képeken: jelek.js · térkép: terkep.js
+    · Wi-Fi-adatok titkosítva: wifi.js, ezt a tulajdonos.html lap készíti el)
 
    HOGYAN MÓDOSÍTSD
    – Szöveg vagy darabszám: írd át az idézőjelek közötti részt. Az idézőjelek és a sor végi vessző maradjon a helyén.
-     Szövegen belül magyar idézőjelet használj: „így”.
-   – Tétel kivétele mindenhonnan: a HELYISÉGEK résznél töröld a tétel jelét a „tetelek” sorból.
-   – Tétel kivétele egyetlen apartmanból: az APARTMANOK résznél írd be a jelét a „nincs” sorba.
-   – Tétel hozzáadása egyetlen apartmanhoz: az APARTMANOK résznél a „plusz” sorba, a helyiség neve alá.
-   – Új tétel: a TÉTELEK résznél másolj le egy meglévőt új jellel, és a jelét írd be a megfelelő helyiséghez.
-     Rajz nélkül is működik (ilyenkor egy horgony jelenik meg mellette).
-   – Új fotó: tedd az img mappába <fotónév>-<apartman>.jpg néven, és a tételnél a „fotok” sorba írd be az apartmant.
-   – A fordítások kulcsa maga a magyar szöveg (../nyelv/xx.json): ha egy magyar szöveg megváltozik, a fordítását is pótolni kell,
-     addig idegen nyelven is magyarul látszik.
+     Szövegen belül magyar idézőjelet használj: „így”. Rövid mondatok: a lap attól jó, hogy alig kell olvasni.
+   – Tárgy kivétele mindenhonnan: a HELYISÉGEK résznél töröld a jelét (pl. "crepe") a felsorolásból.
+   – Tárgy kivétele egyetlen apartmanból: az APARTMANOK résznél írd be a jelét a „nincs” sorba.
+     Ha csak az egyik helyiségből hiányzik: "halo:balatonmap" (helyiség:tárgy).
+   – Tárgy hozzáadása egyetlen apartmanhoz: az APARTMANOK résznél a „plusz” sorba, a helyiség jele mellé.
+   – Új tárgy: a TÁRGYAK résznél másolj le egy meglévőt új jellel, majd a jelét írd be a megfelelő helyiséghez.
+     Képe: img/rajz/<jel>.webp (átlátszó hátterű rajz) vagy img/<fotónév>-<apartman>.jpg (valódi fotó).
+   – Új étterem, bolt, látnivaló: a KÖRNYÉK résznél másolj le egy sort. A „hely” két száma a Google Térképből való:
+     jobb kattintás a helyre → a legfelső sor a két szám.
+   – A fordítások kulcsa maga a magyar szöveg (../nyelv/xx.json): ha egy magyar szöveg megváltozik, a fordítását is
+     pótolni kell, addig idegen nyelven is magyarul látszik.
    PÓTÁGY SEHOL NEM SZEREPELHET.
    ====================================================================================================== */
 window.FELSZERELES = {
 
-  /* ---------- ELÉRHETŐSÉG (a „Wi-Fi és elérhetőség” lapon) ---------- */
+  /* ---------- ELÉRHETŐSÉG ---------- */
   kapcsolat: {
     nev: "Zephyr Apartmanház",
     cim: "8621 Zamárdi, Gáspár András utca 58.",
+    hely: [46.88939, 17.96305],
     telefon: "+36 20 536 3120",
     hivo: "+36205363120",
     email: "info@balatoni-udules.hu",
+    hazigazda: "Kucsera Balázs",
     web: "balatoni-udules.hu",
     facebook: "facebook.com/zephyrapartman",
-    instagram: "instagram.com/zephyrapartmanhaz",
-    hazigazda: "Kucsera Balázs"
+    instagram: "instagram.com/zephyrapartmanhaz"
   },
 
-  /* ---------- APARTMANOK ---------- */
+  /* ---------- APARTMANOK ----------
+     udv: a köszöntés (a magyar névelő és rag miatt apartmanonként külön) · kepek: a helyiségek 360°-os képe */
   apartmanok: {
     korvett: {
-      szam: 1, nev: "Korvett",
-      helyisegek: ["konyha", "eszkoz", "furdo", "halo", "nappali", "terasz"],
-      nincs: [],   /* ami ebben az apartmanban nincs */
-      plusz: { },   /* ami csak itt van az adott helyiségben */
-      wifi: { halozat: "Zephyr-Korvett", jelszo: "" },   /* amíg a jelszó üres, a Wi-Fi kártya nem jelenik meg */
-      hajo: { cim: "A korvett – fürge őrhajó", szoveg: "A korvett kis, gyors hadihajó: a fregattnál kisebb, őrjáratra és kíséretre épült. A vitorlás korszakban egyetlen ágyúfedélzete volt." },
-      seta: { konyha: "korvett-konyha", eszkoz: "korvett-konyha", furdo: "korvett-furdo", halo: "korvett-halo", nappali: "korvett-nappali", terasz: "korvett-terasz" }   /* a „Megmutatom a sétában” gomb ide visz */
+      szam: 1, nev: "Korvett", tipus: "4 fős családi apartman", udv: "Üdv a Korvettben!",
+      kepek: { konyha: "korvett-konyha", nappali: "korvett-nappali", halo: "korvett-halo", furdo: "korvett-furdo", terasz: "korvett-terasz" },
+      nincs: [],
+      plusz: {},
+      hajo: { cim: "A korvett – fürge őrhajó", szoveg: "A korvett kis, gyors hadihajó: a fregattnál kisebb, őrjáratra és kíséretre épült. A vitorlás korszakban egyetlen ágyúfedélzete volt." }
     },
     dingi: {
-      szam: 2, nev: "Dingi",
-      helyisegek: ["konyha", "eszkoz", "nappali", "furdo"],
-      nincs: ["washer", "pods"],   /* ami ebben az apartmanban nincs */
-      plusz: { },   /* ami csak itt van az adott helyiségben */
-      wifi: { halozat: "Zephyr-Dingi", jelszo: "" },   /* amíg a jelszó üres, a Wi-Fi kártya nem jelenik meg */
-      hajo: { cim: "A dingi – a kishajók kishajója", szoveg: "A dingi kicsi, nyitott csónak vagy kisvitorlás. A nagy hajók kísérőcsónakja, és a legtöbb vitorlázó ilyenben tanulja meg a szelet olvasni." },
-      seta: { konyha: "dingi-konyha", eszkoz: "dingi-konyha", furdo: "dingi-furdo" }   /* a „Megmutatom a sétában” gomb ide visz */
+      szam: 2, nev: "Dingi", tipus: "2 fős stúdió apartman", udv: "Üdv a Dingiben!",
+      kepek: { konyha: "dingi-konyha", szoba: "dingi-ablak", furdo: "dingi-furdo", terasz: "fedett-bejaro" },
+      nincs: ["washer", "pods", "rack"],
+      plusz: {},
+      hajo: { cim: "A dingi – a kishajók kishajója", szoveg: "A dingi kicsi, nyitott csónak vagy kisvitorlás. A nagy hajók kísérőcsónakja, és a legtöbb vitorlázó ilyenben tanulja meg a szelet olvasni." }
     },
     fregatt: {
-      szam: 3, nev: "Fregatt",
-      helyisegek: ["konyha", "eszkoz", "furdo", "halo", "nappali", "terasz"],
-      nincs: [],   /* ami ebben az apartmanban nincs */
-      plusz: { },   /* ami csak itt van az adott helyiségben */
-      wifi: { halozat: "Zephyr-Fregatt", jelszo: "" },   /* amíg a jelszó üres, a Wi-Fi kártya nem jelenik meg */
-      hajo: { cim: "A fregatt – háromárbócos gyorsjáró", szoveg: "A fregatt a vitorlás hadiflották gyors, háromárbócos hajója volt: felderített, üzenetet vitt és konvojt kísért." },
-      seta: { konyha: "fregatt-konyha", eszkoz: "fregatt-konyha", furdo: "fregatt-furdo", halo: "fregatt-halo-ajto", nappali: "fregatt-nappali" }   /* a „Megmutatom a sétában” gomb ide visz */
+      szam: 3, nev: "Fregatt", tipus: "4 fős családi apartman", udv: "Üdv a Fregattban!",
+      kepek: { konyha: "fregatt-konyha", nappali: "fregatt-nappali", halo: "fregatt-halo2", furdo: "fregatt-furdo", terasz: "fregatt-erkely2" },
+      nincs: ["balatonmap"],
+      plusz: { halo: ["ac", "heater"] },
+      hajo: { cim: "A fregatt – háromárbócos gyorsjáró", szoveg: "A fregatt a vitorlás hadiflották gyors, háromárbócos hajója volt: felderített, üzenetet vitt és konvojt kísért." }
     },
     kaloz: {
-      szam: 4, nev: "Kalóz",
-      helyisegek: ["konyha", "eszkoz", "nappali", "furdo", "terasz"],
-      nincs: ["washer", "pods"],   /* ami ebben az apartmanban nincs */
-      plusz: { nappali: ["charger"] },   /* ami csak itt van az adott helyiségben */
-      wifi: { halozat: "Zephyr-Kaloz", jelszo: "" },   /* amíg a jelszó üres, a Wi-Fi kártya nem jelenik meg */
-      hajo: { cim: "A Kalóz – balatoni klasszikus", szoveg: "A Kalóz magyar tervezésű, kétszemélyes jolle – a Balaton egyik legkedveltebb túra- és versenyhajó-osztálya." },
-      seta: { konyha: "kaloz-konyha", eszkoz: "kaloz-konyha", furdo: "kaloz-furdo" }   /* a „Megmutatom a sétában” gomb ide visz */
+      szam: 4, nev: "Kalóz", tipus: "2 fős stúdió apartman", udv: "Üdv a Kalózban!",
+      kepek: { konyha: "kaloz-konyha", szoba: "kaloz-szoba", furdo: "kaloz-furdo", terasz: "emeleti-terasz" },
+      nincs: ["washer", "pods"],
+      plusz: { szoba: ["barometer"] },
+      hajo: { cim: "A Kalóz – balatoni klasszikus", szoveg: "A Kalóz magyar tervezésű, kétszemélyes jolle – a Balaton egyik legkedveltebb túra- és versenyhajó-osztálya." }
     },
     schooner: {
-      szam: 5, nev: "Schooner",
-      helyisegek: ["konyha", "eszkoz", "furdo", "halo", "nappali", "terasz"],
-      nincs: [],   /* ami ebben az apartmanban nincs */
-      plusz: { },   /* ami csak itt van az adott helyiségben */
-      wifi: { halozat: "Zephyr-Schooner", jelszo: "" },   /* amíg a jelszó üres, a Wi-Fi kártya nem jelenik meg */
-      hajo: { cim: "A schooner – a szkúner", szoveg: "A schooner (magyarul szkúner) legalább kétárbócos vitorlás hosszvitorlákkal; kis legénységgel is gyors, ezért szerették a kereskedők és a halászok." },
-      seta: { konyha: "schooner-konyha", eszkoz: "schooner-konyha", furdo: "schooner-furdo", halo: "schooner-haloajto", nappali: "schooner-nappali", terasz: "schooner-terasz2" }   /* a „Megmutatom a sétában” gomb ide visz */
+      szam: 5, nev: "Schooner", tipus: "4 fős családi apartman", udv: "Üdv a Schoonerben!",
+      kepek: { konyha: "schooner-konyha", nappali: "schooner-nappali", halo: "schooner-halo", furdo: "schooner-furdo", terasz: "schooner-terasz2" },
+      nincs: ["nappali:armchair"],
+      plusz: { halo: ["armchair"] },
+      hajo: { cim: "A schooner – a szkúner", szoveg: "A schooner (magyarul szkúner) legalább kétárbócos vitorlás hosszvitorlákkal; kis legénységgel is gyors, ezért szerették a kereskedők és a halászok." }
     },
     kadett: {
-      szam: 6, nev: "Kadett",
-      helyisegek: ["konyha", "eszkoz", "furdo", "halo", "nappali", "terasz"],
-      nincs: [],   /* ami ebben az apartmanban nincs */
-      plusz: { },   /* ami csak itt van az adott helyiségben */
-      fotok: "schooner",   /* belül a Schoonerrel egyezik: annak a fotóit és eszközadatait mutatja */
-      wifi: { halozat: "Zephyr-Kadett", jelszo: "" },   /* amíg a jelszó üres, a Wi-Fi kártya nem jelenik meg */
-      hajo: { cim: "A Kadett – az ifjú versenyzők hajója", szoveg: "A Kadett kétszemélyes ifjúsági versenydingi: ebben tanulnak meg a fiatalok csapatban versenyezni." },
-      seta: { }   /* a „Megmutatom a sétában” gomb ide visz */
+      szam: 6, nev: "Kadett", tipus: "4 fős családi apartman", udv: "Üdv a Kadettben!",
+      zarva: "Jelenleg nem kiadó",
+      fotok: "schooner",   /* belül a Schoonerrel egyezik: annak a képeit mutatja */
+      megjegyzes: "A képek a belül azonos Schoonerben készültek.",
+      kepek: { konyha: "schooner-konyha", nappali: "schooner-nappali", halo: "schooner-halo", furdo: "schooner-furdo", terasz: "foto:../uj/img/galeria/kadett-terasz" },
+      nincs: ["nappali:armchair"],
+      plusz: { halo: ["armchair"] },
+      hajo: { cim: "A Kadett – az ifjú versenyzők hajója", szoveg: "A Kadett kétszemélyes ifjúsági versenydingi: ebben tanulnak meg a fiatalok csapatban versenyezni." }
     }
   },
-  haz: { cim: "Zephyr – a nyugati szél", szoveg: "Zephürosz a görög mitológiában az enyhe nyugati szél istene, a tavasz hírnöke. A vitorlázók ma is zefírnek hívják a lágy, kellemes szelet." },
 
-  /* ---------- HELYISÉGEK – melyikben milyen tételek vannak (a tételek jele, a megjelenés sorrendjében) ---------- */
+  /* ---------- HELYISÉGEK – mi hol van (a tárgyak jele, a megjelenés sorrendjében) ---------- */
   helyisegek: {
     konyha: {
-      nev: "Konyha", alcim: "Edények és evőeszközök", szin: "#d84315",
-      tetelek: ["cutlery", "smallcut", "plates", "glasses", "pot", "pan", "crepe", "colander", "grater", "opener", "corkscrew", "canopener", "scissors", "kidset"]
-    },
-    eszkoz: {
-      nev: "Konyhai eszközök", alcim: "Gépek, kellékek, alapanyagok", szin: "#ef6c00",
-      tetelek: ["microwave", "coffee", "kettle", "toaster", "hob", "fridgefreezer", "washer", "pods", "dishsoap", "sponge", "cloth", "papertowel", "breadbasket", "bin", "binbag", "coffeebean", "tea", "sugar", "sweet", "salt", "saltpepper", "napkin", "toothpick", "extinguisher", "firstaid"]
-    },
-    furdo: {
-      nev: "Fürdőszoba", alcim: "Tisztálkodás", szin: "#1565c0",
-      tetelek: ["towel", "toothbrush", "comb", "hairdryer", "shower", "towelrad", "boiler", "toiletpaper", "bathmat", "handsoap", "amenity", "freshener"]
-    },
-    halo: {
-      nev: "Hálószoba", alcim: "Kényelem éjjel", szin: "#6a1b9a",
-      tetelek: ["charger", "nightlamp", "phoneholder", "towel", "balatonmap"]
+      nev: "Konyha", polc: "tolgy",
+      csoportok: [
+        ["Gépek", ["coffee", "kettle", "toaster", "microwave", "hob", "fridgefreezer", "washer"]],
+        ["Bekészítve, a szekrényben", ["coffeebean", "tea", "sugar", "sweet", "salt", "toothpick"]],
+        ["A fiókokban", ["bowls", "cuttingboard", "tray", "funnel", "sponge", "binbag"]],
+        ["Terítéshez", ["placemat", "plates", "cutlery", "smallcut", "glasses", "kidset", "breadbasket", "saltpepper", "napkin"]],
+        ["Főzéshez", ["pot", "pan", "crepe", "colander", "grater", "scissors", "canopener", "opener", "corkscrew", "microcover"]],
+        ["Mosogatás, mosás", ["dishsoap", "cloth", "papertowel", "bin", "pods"]],
+        ["Biztonság", ["extinguisher", "firstaid"]]
+      ]
     },
     nappali: {
-      nev: "Nappali", alcim: "Szórakozás és klíma", szin: "#2e7d32",
-      tetelek: ["tv", "tvremote", "ac", "acremote", "heater", "dining", "armchair", "wardrobe", "floorlamp", "zapper", "shutter", "mosquito", "bedding", "cushions", "walldecor", "sailphoto"]
+      nev: "Nappali", polc: "sonoma",
+      csoportok: [
+        ["Gépek", ["ac", "tv", "heater"]],
+        ["Kéznél van", ["acremote", "tvremote", "konyvek", "floorlamp", "shutter", "mosquito"]],
+        ["Berendezés", ["bedding", "dining", "armchair", "sailphoto", "walldecor"]]
+      ]
+    },
+    szoba: {
+      nev: "Szoba", polc: "sonoma",
+      csoportok: [
+        ["Gépek", ["ac", "tv", "zapper", "heater"]],
+        ["Kéznél van", ["acremote", "tvremote", "konyvek", "charger", "phoneholder", "nightlamp", "floorlamp", "shutter", "mosquito", "towel"]],
+        ["A beépített szekrényben", ["blanket", "beachmat", "hangers"]],
+        ["Berendezés", ["bedding", "wardrobe", "dining", "armchair", "cushions", "sailphoto", "walldecor"]]
+      ]
+    },
+    halo: {
+      nev: "Hálószoba", rovid: "Háló", polc: "sonoma",
+      csoportok: [
+        ["A beépített szekrényben", ["blanket", "beachmat", "hangers"]],
+        ["Kéznél van", ["towel", "charger", "phoneholder", "nightlamp", "shutter", "mosquito"]],
+        ["Berendezés", ["bedding", "wardrobe", "zapper", "cushions", "balatonmap"]]
+      ]
+    },
+    furdo: {
+      nev: "Fürdőszoba", rovid: "Fürdő", polc: "csempe",
+      csoportok: [
+        ["Meleg víz, szárítás", ["boiler", "shower", "towelrad"]],
+        ["A szekrényben", ["hairdryer", "toiletpaper"]],
+        ["Bekészítve", ["towel", "amenity", "handsoap", "toothbrush", "comb", "bathmat", "freshener"]],
+        ["Takarítás", ["mop", "floorcleaner", "toiletbrush"]]
+      ]
     },
     terasz: {
-      nev: "Terasz", alcim: "Szabadban", szin: "#00796b",
-      tetelek: ["terraceset", "ashtray", "standash", "rack"]
+      nev: "Terasz", polc: "terasz",
+      csoportok: [
+        ["Berendezés", ["terraceset"]],
+        ["Kint", ["ashtray", "standash", "rack"]]
+      ]
     }
   },
 
-  /* ---------- A HÁZBAN, KÖZÖSEN használható eszközök ---------- */
-  kozos: [
-    { nev: "Mentőmellény", leiras: "Ki van készítve – bárki elviheti, díj nélkül." },
-    { nev: "Etetőszék", db: "2 db", leiras: "Egy a földszinten, egy az emeleten." },
-    { nev: "Babafürdető", leiras: "Kis méretű, felfújható." },
-    { nev: "Pelenkázó" },
-    { nev: "Kerti hűtőszekrény", leiras: "A szabadtéri sütőhelynél, közös használatra." },
-    { nev: "Kerti vízmelegítő", leiras: "A kerti konyhánál, meleg vizet ad a mosogatáshoz." }
-  ],
-
-  /* ---------- KÜLÖN KÉRÉSRE ---------- */
-  keresre: [
-    { nev: "Babaágy" },
-    { nev: "Gyermekágynemű" },
-    { nev: "Kézi mixer" },
-    { nev: "Vasaló és kinyitható vasalódeszka" }
-  ],
-
-  /* ---------- TÉTELEK ----------
-     nev, db (darabszám vagy üres), leiras, tudtad (érdekesség, elhagyható),
-     eszkoz (elhagyható): a valódi készülék – tipus, marka, adatok, lepesek (használat), fontos (figyelmeztetés), utmutato (PDF címe), hol,
-       foto = a kép neve; fotok = mely apartmanokból van kép; csak = csak ezekben az apartmanokban ez a típus van;
-       elteres = ahol más a készülék, ott mi a különbség */
+  /* ---------- TÁRGYAK ----------
+     nev · db (darabszám, elhagyható) · rovid (egy mondat, koppintásra látszik) · szavak (ezekre a szavakra is megtalálja a kereső)
+     Készülékeknél még:
+       tipus · adatok (rövid címkék) · lepesek: [mit csinálj, megjegyzés] · fontos (figyelmeztetés) · utmutato (PDF címe)
+       foto = a kép neve; fotok = mely apartmanokból van kép; elteres = ahol más a készülék, ott mi a különbség */
   tetelek: {
-    cutlery: {
-      nev: "Kanál, kés, villa", db: "6-6 db",
-      leiras: "Evőeszközkészlet: 6 kanál, 6 kés és 6 villa."
-    },
-    smallcut: {
-      nev: "Kiskanál és kisvilla", db: "",
-      leiras: "Kávéhoz, teához és desszerthez."
-    },
-    plates: {
-      nev: "Tányérok", db: "6-6-6 db",
-      leiras: "6 lapostányér, 6 mélytányér és 6 kistányér."
-    },
-    glasses: {
-      nev: "Poharak, bögrék", db: "5 + 5 + 5 + 4 db",
-      leiras: "5 vizespohár, 5 pezsgőspohár, 5 üvegbögre és 4 kávésbögre."
-    },
-    pot: {
-      nev: "Főzőlábos", db: "",
-      leiras: "Fedeles lábas leveshez, főzelékhez és tésztafőzéshez."
-    },
-    pan: {
-      nev: "Serpenyő", db: "",
-      leiras: "Tapadásmentes serpenyő tükörtojáshoz, rántottához és pirításhoz."
-    },
-    crepe: {
-      nev: "Palacsintasütő", db: "",
-      leiras: "Lapos palacsintasütő – könnyen megfordíthatod benne a palacsintát."
-    },
-    colander: {
-      nev: "Tésztaszűrő", db: "",
-      leiras: "A szűrővel lecsöpögtetheted a kifőtt tésztát."
-    },
-    grater: {
-      nev: "Sajtreszelő", db: "",
-      leiras: "Négyoldalú reszelő sajthoz és zöldségekhez."
-    },
-    opener: {
-      nev: "Sörnyitó", db: "",
-      leiras: "Egy mozdulattal lepattintja a kupakot a sörösüvegről."
-    },
-    corkscrew: {
-      nev: "Dugóhúzó", db: "",
-      leiras: "Szárnyas dugóhúzó: csavard a dugóba, majd nyomd le a szárnyakat – így könnyen kihúzhatod a dugót."
-    },
-    canopener: {
-      nev: "Konzervnyitó", db: "",
-      leiras: "A konzervnyitóval a doboz pereme mentén haladva nyithatod fel a fedelet."
-    },
-    scissors: {
-      nev: "Olló", db: "",
-      leiras: "Konyhai olló – csomagolás, fűszernövények vagy pizza vágásához."
-    },
-    kidset: {
-      nev: "Gyermek étkészlet", db: "",
-      leiras: "Színes, törhetetlen tányérok, poharak és evőeszközök a legkisebbeknek."
-    },
-    microwave: {
-      nev: "Mikrohullámú sütő", db: "",
-      leiras: "Néhány perc alatt felmelegítheted az ételt; a készülék a végén csilingel.",
-      eszkoz: {
-        tipus: "Gorenje mikrohullámú sütő",
-        marka: "kéttekerős, mechanikus kezelés · forgótányér",
-        hol: "Konyha – a pulton (a Schoonerben a felső polcon)",
-        foto: "mikro", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"],
-        adatok: ["2 tekerőgomb", "forgótányér", "a végén csenget"],
-        lepesek: [
-          ["Tedd be az ételt", "Mikróba való tányéron vagy edényben, a forgótányér közepére."],
-          ["Csukd be az ajtót", "Nyitott ajtóval nem indul el."],
-          ["Állítsd be az erősséget", "A felső gombbal: melegítéshez közepes vagy magas fokozat, kiolvasztáshoz a hópehely jel."],
-          ["Tekerd fel az időt", "Az alsó gombbal. Amint eltekered, a sütő elindul – 1–2 perc elég egy tányér ételhez."],
-          ["Csengetés jelzi, ha kész", "Ha előbb kivennéd, tekerd az időt nullára, csak utána nyisd ki."]
-        ],
-        fontos: [
-          "Fémet, alufóliát, fémszélű tányért ne tegyél bele.",
-          "Üresen ne indítsd el. Zárt edényt, héjas tojást ne melegíts benne."
-        ]
-      }
-    },
+
+    /* --- konyha: gépek --- */
     coffee: {
-      nev: "Kávéfőző", db: "",
-      leiras: "Eszpresszó kávéfőző őrölt kávéhoz – 2–6 adag friss, erős kávé pár perc alatt.",
-      tudtad: "Az „eszpresszó” olasz szó, azt jelenti: kipréselt – a forró vizet a gőz nyomása hajtja át az őrölt kávén.",
-      eszkoz: {
-        tipus: "Szarvasi SZV-612/3 Mini Espresso",
-        marka: "Szarvasi · magyar gyártmány",
-        hol: "Konyha – a pulton, a mikró mellett",
-        foto: "kavefozo", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"],
-        adatok: ["800 W", "3 bar nyomás", "2–6 adag", "őrölt kávéhoz", "víz: legfeljebb 4 dl"],
-        lepesek: [
-          ["Csavard le a zárócsavart", "A gép tetején lévő nagy, kerek kupak. Csak hideg gépnél nyisd ki!"],
-          ["Töltsd be a vizet", "Az üvegkiöntővel mérd ki: a jelölés mutatja, mennyi kell 2, illetve 6 adaghoz. Legfeljebb 4 dl fér bele."],
-          ["Csavard vissza szorosan", "A zárócsavarnak jól kell zárnia, különben a gőz elszökik."],
-          ["Vedd le a szűrőtartót", "Alul, a nyelénél fogva. Tedd bele a kis szűrőt (2 adag) vagy a nagyot (6 adag)."],
-          ["Töltsd meg kávéval", "Lazán, ne nyomkodd le. A szűrő pereméről töröld le a kávét."],
-          ["Tedd vissza a szűrőtartót", "Illeszd a helyére, és a nyelével húzd meg."],
-          ["Tedd alá az üvegkiöntőt", "Fedéllel együtt, pontosan a szűrőtartó alá."],
-          ["Kapcsold be a piros gombbal", "A gomb világít. Pár perc múlva lefolyik a kávé – ha már nem csöpög, kapcsold ki."]
-        ],
-        fontos: [
-          "A gép nyomás alatt működik: főzés közben, és amíg forró, TILOS lecsavarni a zárócsavart vagy levenni a szűrőtartót. Újabb főzés előtt várd meg, míg teljesen kihűl.",
-          "Víz nélkül ne kapcsold be, és főzés közben ne hagyd magára.",
-          "Az üvegkiöntőt ne tedd mikróba. Gyerek ne használja."
-        ],
-        utmutato: "http://szarvasi.hu/wp-content/uploads/2023/06/SZV_612-3_620_623_624_-_06-07-21-1.pdf"
-      }
+      nev: "Kávéfőző", szavak: "kávé eszpresszó presszó espresso reggeli kotyogó szarvasi",
+      tipus: "Szarvasi SZV-612/3 Mini Espresso", adatok: ["2–6 adag", "őrölt kávéhoz"],
+      foto: "kavefozo", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"],
+      lepesek: [
+        ["Csavard le a zárócsavart", "Csak hideg gépnél!"],
+        ["Töltsd be a vizet", "Legfeljebb 4 dl"],
+        ["Csavard vissza szorosan", ""],
+        ["Vedd le a szűrőtartót", "A nyelénél fogva"],
+        ["Töltsd meg kávéval", "Lazán, ne nyomkodd le"],
+        ["Tedd vissza a szűrőtartót", "Húzd meg a nyelével"],
+        ["Tedd alá az üvegkiöntőt", "Fedéllel együtt"],
+        ["Kapcsold be a piros gombbal", "Ha már nem csöpög, kapcsold ki"]
+      ],
+      fontos: [
+        "Nyomás alatt van! Főzés közben, és amíg forró, tilos lecsavarni a zárócsavart vagy levenni a szűrőtartót.",
+        "Újabb főzés előtt hagyd teljesen kihűlni.",
+        "Víz nélkül ne kapcsold be, főzés közben ne hagyd magára. Gyerek ne használja.",
+        "Az üvegkiöntő nem mehet mikróba."
+      ],
+      utmutato: "http://szarvasi.hu/wp-content/uploads/2023/06/SZV_612-3_620_623_624_-_06-07-21-1.pdf"
     },
     kettle: {
-      nev: "Vízforraló", db: "",
-      leiras: "A vízforralóval néhány perc alatt kész a forró víz teához vagy kávéhoz.",
-      tudtad: "A tengerészek a sebességet ma is csomóban mérik: 1 csomó = 1 tengeri mérföld (1852 méter) óránként.",
-      eszkoz: {
-        tipus: "Elektromos vízforraló",
-        marka: "fehér, vezeték nélküli kanna külön talppal",
-        hol: "Konyha – a pulton",
-        foto: "vizforralo", fotok: ["korvett", "dingi", "fregatt", "kaloz"],
-        csak: ["korvett", "dingi", "fregatt", "kaloz"],
-        adatok: ["automatikus kikapcsolás", "levehető kanna"],
-        lepesek: [
-          ["Töltsd meg vízzel", "A kanna oldalán lévő jelzés (min–max) között."],
-          ["Tedd a talpára", "A kanna csak a talpon melegít."],
-          ["Kapcsold be", "A fogantyúnál lévő kapcsolóval; a jelzőfény világít."],
-          ["Magától kikapcsol", "Amikor felforrt a víz, kattanással leáll. Pár perc az egész."]
-        ],
-        fontos: [
-          "Víz nélkül ne kapcsold be.",
-          "Forrás közben ne nyisd fel a fedelét – forró gőz jön ki."
-        ]
-      }
+      nev: "Vízforraló", szavak: "tea forró víz kanna",
+      foto: "vizforralo", fotok: ["korvett", "dingi", "fregatt", "kaloz"],
+      lepesek: [
+        ["Töltsd meg vízzel", "A min és a max jel között"],
+        ["Tedd a talpára", ""],
+        ["Kapcsold be", "A jelzőfény világít"],
+        ["Magától kikapcsol", "Kattanás jelzi"]
+      ],
+      fontos: ["Víz nélkül ne kapcsold be.", "Forrás közben ne nyisd fel: forró gőz jön ki."]
     },
     toaster: {
-      nev: "Kenyérpirító", db: "",
-      leiras: "Ropogós pirítós reggelire – pirítás után kiugrik.",
-      eszkoz: {
-        tipus: "Esperanza kenyérpirító",
-        marka: "kétszeletes, fehér",
-        hol: "Konyha – a pulton",
-        foto: "pirito", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"],
-        adatok: ["2 szelet", "állítható pirítás", "magától kiugrik"],
-        lepesek: [
-          ["Tedd be a szeleteket", "Egy vagy két szelet kenyér a két nyílásba."],
-          ["Állítsd be a fokozatot", "Az oldalsó tekerővel: kisebb szám világosabb, nagyobb szám barnább pirítós."],
-          ["Nyomd le a kart", "Ütközésig – ekkor kezd pirítani."],
-          ["Magától kiugrik", "Ha előbb megállítanád, húzd fel a kart, vagy nyomd meg a megszakító gombot."]
-        ],
-        fontos: [
-          "Ha beszorul a kenyér, előbb húzd ki a konnektorból – késsel, villával soha ne nyúlj bele.",
-          "Ne tedd szekrény vagy függöny alá, használat közben forró a teteje."
-        ]
-      }
+      nev: "Kenyérpirító", szavak: "pirítós toast melegszendvics reggeli",
+      foto: "pirito", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"],
+      lepesek: [
+        ["Tedd be a szeleteket", "Egyet vagy kettőt"],
+        ["Állítsd be a fokozatot", "Nagyobb szám: barnább"],
+        ["Nyomd le a kart", "Ütközésig"],
+        ["Magától kiugrik", ""]
+      ],
+      fontos: ["Beszorult a kenyér? Előbb húzd ki a konnektorból. Késsel, villával soha ne nyúlj bele!", "Ne tedd szekrény vagy függöny alá."]
+    },
+    microwave: {
+      nev: "Mikrohullámú sütő", szavak: "mikró melegítés kiolvasztás",
+      foto: "mikro", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"],
+      lepesek: [
+        ["Tedd be az ételt", "Mikrózható tányéron, középre"],
+        ["Takard le a fedővel", "Így nem fröccsen szét"],
+        ["Csukd be az ajtót", ""],
+        ["Felső gomb: erősség", "Kiolvasztás: hópehely jel"],
+        ["Alsó gomb: idő", "Egy tányérhoz 1–2 perc elég"],
+        ["Csenget, ha kész", ""]
+      ],
+      fontos: ["Melegítéshez mindig használd a fröccsenésgátló fedőt: így marad tiszta mindenkinek.", "Fémet, alufóliát, fémszélű tányért ne tegyél bele.", "Üresen ne indítsd el.", "Zárt edényt, héjas tojást ne melegíts benne."]
     },
     hob: {
-      nev: "Főzőlap", db: "",
-      leiras: "Kétlapos elektromos főzőlap a pultba építve – fokozatkapcsolóval.",
-      eszkoz: {
-        tipus: "Evido kétlapos elektromos főzőlap",
-        marka: "beépített, rozsdamentes · két öntöttvas főzőlap",
-        hol: "Konyha – a pultba építve",
-        foto: "fozolap", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"],
-        adatok: ["2 főzőlap", "fokozatkapcsolók", "jelzőlámpa"],
-        lepesek: [
-          ["Tedd fel az edényt", "Lapos aljú lábas vagy serpenyő – nagyjából akkora, mint a főzőlap."],
-          ["Kapcsold be a gombbal", "Minden laphoz saját tekerőgomb tartozik; a nagyobb szám erősebb fokozat. Bekapcsolva világít a jelzőlámpa."],
-          ["Adj neki időt", "Az öntöttvas lap lassabban melegszik fel, mint a gáz – forraláshoz indíts a legerősebb fokozaton, aztán vedd vissza."],
-          ["Kapcsold ki pár perccel előbb", "A lap sokáig meleg marad, a maradék hővel még elkészül az étel. A gombot tekerd 0-ra."]
-        ],
-        fontos: [
-          "Kikapcsolás után is sokáig forró – ne érj hozzá, és ne tegyél rá semmit.",
-          "Ne hagyd bekapcsolva felügyelet nélkül; távozás előtt nézd meg, hogy mindkét gomb 0-n áll."
-        ]
-      }
+      nev: "Főzőlap", szavak: "tűzhely főzés rezsó platni sütés",
+      adatok: ["két lap", "elektromos"],
+      foto: "fozolap", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"],
+      lepesek: [
+        ["Tedd fel az edényt", "Lapos aljút, akkorát, mint a lap"],
+        ["Kapcsold be a gombbal", "Nagyobb szám: erősebb"],
+        ["Adj neki időt", "Lassan melegszik, lassan hűl"],
+        ["Kapcsold ki pár perccel előbb", "A maradék hő befejezi a főzést"]
+      ],
+      fontos: ["Kikapcsolás után is sokáig forró!", "Ne hagyd bekapcsolva felügyelet nélkül.", "Távozás előtt mindkét gomb álljon 0-n."]
     },
     fridgefreezer: {
-      nev: "Fagyasztós hűtőszekrény", db: "",
-      leiras: "Hűtőszekrény fagyasztórekesszel – érkezéskor már hideg.",
-      eszkoz: {
-        tipus: "Candy pult alá épített hűtőszekrény",
-        marka: "fehér, a konyhapult alatt",
-        hol: "Konyha – a pult alatt",
-        foto: "huto", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"],
-        adatok: ["hőfokszabályzó belül", "fagyasztórekesz"],
-        lepesek: [
-          ["Érkezéskor már be van kapcsolva", "Nem kell semmit állítanod – csak pakolj be."],
-          ["Hőfok állítása", "Belül, a világításnál lévő tekerővel: a nagyobb szám hidegebb. A középső állás általában megfelelő."],
-          ["Forrón ne tegyél be semmit", "Várd meg, míg az étel kihűl, és ne hagyd sokáig nyitva az ajtót."],
-          ["Távozáskor", "Vidd el vagy dobd ki, ami a tiéd; a hűtőt ne kapcsold ki és ne húzd ki."]
-        ],
-        fontos: [
-          "Üvegpalackot ne tegyél a fagyasztóba – megrepedhet."
-        ],
-        elteres: {
-          schooner: {
-            tipus: "Beko kombinált hűtőszekrény",
-            marka: "fehér, szabadon álló · felül fagyasztó",
-            hol: "Konyha – a bejárat mellett, a fal mellett áll",
-            adatok: ["külön fagyasztó felül", "hőfokszabályzó belül"]
-          }
-        }
-      }
+      nev: "Hűtőszekrény", szavak: "hűtő fagyasztó jég frizsider mélyhűtő",
+      foto: "huto", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"],
+      lepesek: [
+        ["Érkezéskor már hideg", "Csak pakolj be"],
+        ["Hőfok: a belső tekerővel", "Nagyobb szám: hidegebb"],
+        ["Távozáskor ürítsd ki", "Kikapcsolni nem kell"]
+      ],
+      fontos: ["Üvegpalackot ne tegyél a fagyasztóba: megrepedhet."]
     },
     washer: {
-      nev: "Mosógép", db: "",
-      leiras: "Beépített, elöltöltős mosógép. Mosókapszulával is használhatod.",
-      eszkoz: {
-        tipus: "Beko elöltöltős mosógép",
-        marka: "a konyhapult alá építve",
-        hol: "Konyha – a pult alatt, a hűtő mellett",
-        foto: "mosogep", fotok: ["korvett", "fregatt", "schooner"],
-        csak: ["korvett", "fregatt", "schooner"],
-        adatok: ["elöltöltős", "programválasztó tekerő"],
-        lepesek: [
-          ["Tedd be a ruhát", "Ne tömd tele: maradjon egy tenyérnyi hely a dob tetején. Csukd be az ajtót kattanásig."],
-          ["Mosószer", "Mosókapszulát a dobba, a ruhák közé; folyékony vagy por mosószert a mosószeres fiókba."],
-          ["Válassz programot", "A tekerővel: hétköznapi ruhához a pamut vagy a vegyes program, 30–40 °C."],
-          ["Indítsd el", "A Start gombbal. A végén az ajtózár 1–2 perc múlva enged ki."]
-        ],
-        fontos: [
-          "Menet közben ne feszegesd az ajtót – zárva van, amíg víz van a dobban.",
-          "Mosás után hagyd résnyire nyitva az ajtót, hogy kiszáradjon."
-        ],
-        elteres: {
-          schooner: {
-            hol: "Konyha – a pult alatt, az ablak felőli oldalon"
-          },
-          korvett: {
-            tipus: "Candy Aquamatic mosógép",
-            marka: "kompakt, elöltöltős · a konyhapult alá építve",
-            hol: "Konyha – a pult jobb végén, a mikró alatt",
-            adatok: ["kompakt méret", "legfeljebb 4 kg ruha", "elöltöltős", "programválasztó tekerő"]
-          }
-        }
-      }
+      nev: "Mosógép", szavak: "mosás ruha szennyes centrifuga",
+      foto: "mosogep", fotok: ["korvett", "fregatt", "schooner"],
+      lepesek: [
+        ["Tedd be a ruhát", "Maradjon egy tenyérnyi hely"],
+        ["Mosókapszula a dobba", "Folyékony vagy por: a fiókba"],
+        ["Válassz programot", "Hétköznapi ruhához 30–40 °C"],
+        ["Csukd be, és Start", "Kattanásig csukd"],
+        ["A végén várj 1–2 percet", "Akkor enged ki az ajtózár"]
+      ],
+      fontos: ["Menet közben ne feszegesd az ajtót.", "Mosás után hagyd résnyire nyitva."],
+      elteres: { korvett: { adatok: ["legfeljebb 4 kg ruha"] } }
     },
-    pods: {
-      nev: "Mosókapszula", db: "",
-      leiras: "Egy kapszula = egy mosás. Közvetlenül a dobba tedd."
-    },
-    dishsoap: {
-      nev: "Mosogatószer", db: "",
-      leiras: "Kíméletes mosogatószer a mosogatáshoz."
-    },
-    sponge: {
-      nev: "Mosogatószivacs", db: "",
-      leiras: "A szivacs puha és dörzsölős oldalával az edényeket is megtisztíthatod."
-    },
-    cloth: {
-      nev: "Törölgetőrongy", db: "",
-      leiras: "Konyharuhával szárazra törölheted a tiszta edényeket."
-    },
-    papertowel: {
-      nev: "Papírtörlő", db: "",
-      leiras: "Konyhai papírtörlő a kiömlött folyadékok feltörléséhez."
-    },
-    breadbasket: {
-      nev: "Kenyérkosár", db: "",
-      leiras: "Fonott kosár kenyér és péksütemény kínálásához."
-    },
-    bin: {
-      nev: "Szemetes", db: "",
-      leiras: "Pedálos szemetes – kérjük, szelektíven gyűjtsd a hulladékot. Köszönjük!"
-    },
-    binbag: {
-      nev: "Szemeteszsák", db: "",
-      leiras: "Tartalék szemeteszsákot a szekrényben találsz."
-    },
-    coffeebean: {
-      nev: "Kávé", db: "",
-      leiras: "Őrölt kávé a kávéfőzőhöz – jó reggelt!"
-    },
-    tea: {
-      nev: "Tea", db: "",
-      leiras: "Filteres teák – a vízforralóval gyorsan elkészítheted őket."
-    },
-    sugar: {
-      nev: "Cukor", db: "",
-      leiras: "Kristálycukor kávéhoz, teához és sütéshez."
-    },
-    sweet: {
-      nev: "Édesítőszer", db: "",
-      leiras: "Kalóriamentes édesítő tabletta."
-    },
-    salt: {
-      nev: "Só", db: "",
-      leiras: "Konyhasó a főzéshez."
-    },
-    saltpepper: {
-      nev: "Só- és borsszóró", db: "",
-      leiras: "Só- és borsszóró az asztalra."
-    },
-    napkin: {
-      nev: "Szalvéta", db: "",
-      leiras: "Papírszalvéta az étkezésekhez."
-    },
-    toothpick: {
-      nev: "Fogvájó", db: "",
-      leiras: "Fogvájó tartóban – falatkákhoz is használhatod."
-    },
-    extinguisher: {
-      nev: "Porral oltó", db: "",
-      leiras: "A tűzoltó készüléket a konyhaszekrény tetején találod."
-    },
-    firstaid: {
-      nev: "Elsősegélycsomag", db: "",
-      leiras: "Sebtapaszt, kötszert és fertőtlenítőt a konyhaszekrény tetején találsz."
-    },
-    towel: {
-      nev: "Törölköző", db: "személyenként",
-      leiras: "Puha frottír törölköző a házban, fürdés után. A strandra hozz sajátot!",
-      tudtad: "A vitorlázók szerint a törölköző a hajó legfontosabb felszerelése – közvetlenül a mentőmellény után."
-    },
-    toothbrush: {
-      nev: "Fogkefe", db: "",
-      leiras: "Bekészített fogkefe – frissen bontható csomagolásban."
-    },
-    comb: {
-      nev: "Fésű", db: "",
-      leiras: "Fésű a hajad igazításához."
-    },
-    hairdryer: {
-      nev: "Hajszárító", db: "",
-      leiras: "Hajszárító két fokozattal és hideg levegő funkcióval."
-    },
-    shower: {
-      nev: "Zuhany", db: "",
-      leiras: "Zuhanyzó esőztető fejjel és kézi zuhannyal.",
-      tudtad: "Egy átlagos zuhanyzás 40–60 liter vizet használ – a bojler 50 literes, ezért érdemes nem túl sokáig folyatni a meleg vizet.",
-      eszkoz: {
-        tipus: "Zuhany esőztető fejjel",
-        marka: "felső esőztető + kézi zuhany, egykaros csappal",
-        hol: "Fürdőszoba",
-        foto: "zuhany", fotok: ["korvett", "dingi", "schooner"],
-        adatok: ["esőztető fej", "kézi zuhany", "egykaros csap"],
-        lepesek: [
-          ["Nyisd meg a csapot", "A kart emeld fel; balra melegebb, jobbra hidegebb a víz."],
-          ["Válts a két fej között", "A csaptelepen lévő váltógombot húzd vagy fordítsd el: felső esőztető vagy kézi zuhany."],
-          ["Várj pár másodpercet", "Amíg a meleg víz a bojlerből odaér."],
-          ["Zuhanyzás után", "Zárd el a csapot, és hagyd nyitva a kabin ajtaját vagy a függönyt, hogy kiszáradjon."]
-        ],
-        fontos: [
-          "A zuhanytálca vizesen csúszik – óvatosan lépj ki.",
-          "Zuhanyzás közben húzd be a kabinajtót vagy a függönyt, hogy ne ázzon el a padló."
-        ]
-      }
-    },
-    towelrad: {
-      nev: "Törölközőszárító radiátor", db: "",
-      leiras: "Elektromos, íves törölközőszárító – a vizes törölköző pár óra alatt megszárad rajta.",
-      eszkoz: {
-        tipus: "Elektromos törölközőszárító radiátor",
-        marka: "fehér, íves csőradiátor · fűtőpatronnal",
-        hol: "Fürdőszoba – a falon",
-        foto: "torolkozoszarito", fotok: ["korvett", "dingi"],
-        adatok: ["elektromos", "íves kivitel", "kapcsoló alul"],
-        lepesek: [
-          ["Terítsd rá a törölközőt", "Egy rétegben, a csövekre akasztva."],
-          ["Kapcsold be", "A radiátor alján lévő fűtőpatron kapcsolójával."],
-          ["Ha megszáradt, kapcsold ki", "Ne hagyd egész nap bekapcsolva."]
-        ],
-        fontos: [
-          "Bekapcsolva forró – különösen gyerekekre figyelj.",
-          "Műszálas ruhát, strandjátékot ne tegyél rá."
-        ]
-      }
-    },
-    boiler: {
-      nev: "Meleg víz – villanybojler", db: "",
-      leiras: "50 literes villanybojler adja a meleg vizet – magától fűt, nem kell kapcsolnod.",
-      eszkoz: {
-        tipus: "Ariston villanybojler",
-        marka: "50 literes · érintőgombos kijelzővel (40–80 °C, ECO) · apartmanonként saját bojler",
-        hol: "Fürdőszoba – a falon, a WC fölött",
-        foto: "bojler", fotok: ["korvett", "dingi", "schooner"],
-        adatok: ["50 liter", "elektromos", "önműködő"],
-        lepesek: [
-          ["Nincs vele teendőd", "A bojler folyamatosan melegen tartja a vizet, érkezéskor már meleg."],
-          ["50 liter egyszerre", "Két-három zuhanyzásra elég. Ha többen fürödtök egymás után, a végére langyosabb lehet."],
-          ["Ha elfogyott a meleg víz", "Várj nagyjából egy órát, a bojler magától újra felfűt."]
-        ],
-        fontos: [
-          "A bojler csapjait, szelepeit és kapcsolóját ne állítsd el. Ha tartósan nincs meleg víz, szólj nekünk."
-        ]
-      }
-    },
-    toiletpaper: {
-      nev: "WC-papír", db: "",
-      leiras: "WC-papírt és tartalék tekercset is találsz."
-    },
-    bathmat: {
-      nev: "Zuhanykilépő", db: "",
-      leiras: "Csúszásgátló kilépő a zuhany elé."
-    },
-    handsoap: {
-      nev: "Kézmosó folyadék", db: "",
-      leiras: "Folyékony szappan a mosdónál, pumpás adagolóban."
-    },
-    amenity: {
-      nev: "Fürdőszobai bekészítés", db: "",
-      leiras: "Kis kiszerelésű sampon, tusfürdő, szappan és testápoló."
-    },
-    freshener: {
-      nev: "Illatosító", db: "",
-      leiras: "Légfrissítő a kellemes illatért."
-    },
-    charger: {
-      nev: "Univerzális töltő", db: "",
-      leiras: "USB-csatlakozós eszközöket tölthetsz vele, például telefont, tabletet vagy fejhallgatót."
-    },
-    nightlamp: {
-      nev: "Érintős éjjeli lámpa", db: "",
-      leiras: "Érintsd meg a lámpát a bekapcsoláshoz. Újabb érintéssel növelheted a fényerőt, a következővel pedig kikapcsolhatod."
-    },
-    phoneholder: {
-      nev: "Mobiltartó", db: "",
-      leiras: "Az ágy melletti csatlakozónál kényelmesen töltheted a telefonodat."
-    },
-    balatonmap: {
-      nev: "Balaton-térkép", db: "",
-      leiras: "Bekeretezett, nagy méretű Balaton-térkép a falon – tervezd meg rajta a kirándulást.",
-      tudtad: "A Balaton Közép-Európa legnagyobb tava: mintegy 77 km hosszú, átlagos mélysége viszont alig több mint 3 méter.",
-      eszkoz: {
-        tipus: "Bekeretezett Balaton-térkép",
-        marka: "domborzati térkép az egész tóról",
-        hol: "A hálószoba falán",
-        foto: "terkep", fotok: ["korvett", "schooner"],
-        csak: ["korvett", "schooner"],
-        adatok: ["az egész Balaton", "települések, utak", "Zamárdi a déli parton"],
-        lepesek: [
-          ["Keresd meg Zamárdit", "A déli parton, Siófoktól nyugatra, a tihanyi félszigettel szemben."],
-          ["Tervezz kirándulást", "Szántódról komp visz át Tihanyba – a térképen a tó legkeskenyebb pontja."]
-        ],
-        fontos: [
-          "A kép üveg alatt van – ne akassz rá semmit, és ne támaszkodj neki."
-        ]
-      }
+
+    /* --- konyha: apróságok --- */
+    plates: { nev: "Tányérok", db: "6-6-6 db", rovid: "6 lapostányér, 6 mélytányér és 6 kistányér.", szavak: "edény mélytányér" },
+    cutlery: { nev: "Kanál, kés, villa", db: "6-6 db", rovid: "Evőeszközkészlet: 6 kanál, 6 kés és 6 villa.", szavak: "evőeszköz" },
+    smallcut: { nev: "Kiskanál és kisvilla", rovid: "Kávéhoz, teához és desszerthez.", szavak: "evőeszköz kávéskanál" },
+    glasses: { nev: "Poharak, bögrék", db: "5 + 5 + 5 + 4 db", rovid: "5 vizespohár, 5 pezsgőspohár, 5 üvegbögre és 4 kávésbögre.", szavak: "csésze pezsgő bor" },
+    kidset: { nev: "Gyermek étkészlet", rovid: "Színes, törhetetlen tányérok, poharak és evőeszközök a legkisebbeknek.", szavak: "gyerek baba" },
+    breadbasket: { nev: "Kenyérkosár", rovid: "A mikró tetején.", szavak: "kenyér kosár pékáru" },
+    saltpepper: { nev: "Só- és borsszóró", rovid: "Só- és borsszóró az asztalra.", szavak: "bors fűszer" },
+    napkin: { nev: "Szalvéta", rovid: "Papírszalvéta az étkezésekhez." },
+    toothpick: { nev: "Fogpiszkáló", rovid: "Falatkákhoz is jó.", szavak: "fogvájó" },
+    pot: { nev: "Főzőlábos", rovid: "Fedeles lábas leveshez, főzelékhez és tésztafőzéshez.", szavak: "fazék lábas edény" },
+    pan: { nev: "Serpenyő", rovid: "Tapadásmentes serpenyő tükörtojáshoz, rántottához és pirításhoz.", szavak: "sütés rántotta" },
+    crepe: { nev: "Palacsintasütő", rovid: "Lapos palacsintasütő – könnyen megfordíthatod benne a palacsintát." },
+    colander: { nev: "Tésztaszűrő", rovid: "A szűrővel lecsöpögtetheted a kifőtt tésztát." },
+    grater: { nev: "Sajtreszelő", rovid: "Négyoldalú reszelő sajthoz és zöldségekhez." },
+    scissors: { nev: "Olló", rovid: "Konyhai olló – csomagolás, fűszernövények vagy pizza vágásához." },
+    canopener: { nev: "Konzervnyitó", rovid: "A konzervnyitóval a doboz pereme mentén haladva nyithatod fel a fedelet." },
+    opener: { nev: "Sörnyitó", rovid: "Egy mozdulattal lepattintja a kupakot a sörösüvegről.", szavak: "sör üvegnyitó" },
+    corkscrew: { nev: "Dugóhúzó", rovid: "Szárnyas dugóhúzó: csavard a dugóba, majd nyomd le a szárnyakat – így könnyen kihúzhatod a dugót.", szavak: "bor bornyitó" },
+    coffeebean: { nev: "Kávé", rovid: "Őrölt kávé a kávéfőzőhöz – jó reggelt!", szavak: "őrölt" },
+    tea: { nev: "Teafilter", rovid: "Filteres teák – a vízforralóval gyorsan elkészítheted őket.", szavak: "tea" },
+    sugar: { nev: "Kockacukor", rovid: "Kávéhoz, teához. A konyhaszekrényben van.", szavak: "cukor" },
+    sweet: { nev: "Édesítőszer", rovid: "Kalóriamentes tabletta, adagolóban.", szavak: "édesítő cukor" },
+    salt: { nev: "Só", rovid: "Konyhasó a főzéshez." },
+    dishsoap: { nev: "Mosogatószer", rovid: "Kíméletes mosogatószer a mosogatáshoz." },
+    sponge: { nev: "Mosogatószivacs", rovid: "Egy a mosogatónál, a tartalék a fiókban.", szavak: "szivacs tartalék" },
+    cloth: { nev: "Törölgetőrongy", rovid: "Konyharuhával szárazra törölheted a tiszta edényeket.", szavak: "konyharuha" },
+    papertowel: { nev: "Papírtörlő", rovid: "Konyhai papírtörlő a kiömlött folyadékok feltörléséhez." },
+    pods: { nev: "Mosókapszula", rovid: "Egy kapszula = egy mosás. Közvetlenül a dobba tedd.", szavak: "mosószer mosópor" },
+    bin: { nev: "Szemetes", rovid: "Pedálos szemetes – kérjük, szelektíven gyűjtsd a hulladékot. Köszönjük!", szavak: "kuka hulladék szelektív" },
+    binbag: { nev: "Tartalék szemeteszsák", rovid: "A kihúzható fiókban.", szavak: "kukazsák zacskó" },
+    bowls: { nev: "Műanyag tálak", db: "5 db", rovid: "Öt kerek tál, egymásba rakva.", szavak: "tál tálkészlet saláta keverőtál" },
+    cuttingboard: { nev: "Vágódeszka", rovid: "Mindig ezen vágj, ne a pulton.", szavak: "deszka szeletelés" },
+    tray: { nev: "Műanyag tálca", rovid: "Reggelihez a teraszra.", szavak: "tálca" },
+    funnel: { nev: "Tölcsér", rovid: "A kihúzható fiókban.", szavak: "töltés palack" },
+    placemat: { nev: "Tányéralátét", rovid: "Az étkezőasztalon.", szavak: "alátét terítő asztal" },
+    microcover: { nev: "Mikró fedő", rovid: "Melegítésnél tedd az étel fölé: nem fröccsen szét.", szavak: "fröccsenésgátló mikrohullámú fedő bura" },
+    extinguisher: { nev: "Porral oltó", rovid: "A tűzoltó készüléket a konyhaszekrény tetején találod.", szavak: "tűz poroltó" },
+    firstaid: { nev: "Elsősegélycsomag", rovid: "Sebtapaszt, kötszert és fertőtlenítőt a konyhaszekrény tetején találsz.", szavak: "ragtapasz kötszer seb sérülés" },
+
+    /* --- szobák --- */
+    ac: {
+      nev: "Klíma", szavak: "légkondi hűtés fűtés meleg hideg légkondicionáló",
+      foto: "klima", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"],
+      lepesek: [
+        ["Vedd le a távirányítót", "A bejáratnál, a fali tartóban van"],
+        ["ON/OFF: be és ki", "A klíma csippan"],
+        ["MODE: hűtés vagy fűtés", "Hópehely: hűt · nap: fűt"],
+        ["▲ ▼: hőfok", "Nyáron 24–26 °C a kellemes"],
+        ["Csukj be ajtót, ablakot", "Csak így szabad használni"],
+        ["Ha elmész, kapcsold ki", ""]
+      ],
+      fontos: ["–10 °C alatt a klíma nem fűt: ilyenkor a fűtőpanel melegít.", "Ne takard le, és ne akassz rá semmit."]
     },
     tv: {
-      nev: "Televízió", db: "",
-      leiras: "Falra szerelt lapos tévé – az ágyból és az asztaltól is jól látszik.",
-      tudtad: "A hajókon a bal oldal neve „port” (piros lámpa), a jobb oldalé „starboard” (zöld lámpa) – a távirányító piros gombját így könnyű megjegyezni.",
-      eszkoz: {
-        tipus: "Falra szerelt LED televízió",
-        marka: "dönthető fali tartón",
-        hol: "A nappali falán, a kis polc fölött",
-        foto: "tv", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"],
-        adatok: ["LED kijelző", "fali tartón", "távirányítós"],
-        lepesek: [
-          ["Kapcsold be", "A távirányító piros gombjával. A tévé alján kis piros lámpa jelzi, hogy áram alatt van."],
-          ["Csatornaváltás", "A számgombokkal vagy a CH ▲▼ gombbal."],
-          ["Hangerő", "A VOL + / – gombbal; a némítás az áthúzott hangszóró jel."],
-          ["Ha nincs kép", "A SOURCE (vagy INPUT) gombbal válaszd a TV / DTV bemenetet."],
-          ["Lefekvés előtt kapcsold ki", "Ugyanazzal a piros gombbal."]
-        ],
-        fontos: [
-          "A tévét ne billentsd és ne húzd lefelé – a fali tartó csak a súlyát bírja.",
-          "A hátulján lévő kábeleket ne húzd ki."
-        ],
-        elteres: {
-          dingi: {
-            tipus: "Orion LED televízió"
-          },
-          fregatt: {
-            tipus: "Orion LED televízió"
-          },
-          kaloz: {
-            tipus: "Orion LED televízió"
-          },
-          schooner: {
-            tipus: "Orion LED televízió"
-          }
-        }
-      }
-    },
-    tvremote: {
-      nev: "TV távirányító", db: "",
-      leiras: "A távirányítóval be- és kikapcsolhatod a tévét, csatornát válthatsz és állíthatod a hangerőt."
-    },
-    ac: {
-      nev: "Klíma", db: "",
-      leiras: "Hűtő-fűtő klíma a nappaliban; a távirányítóval kapcsolod és állítod.",
-      tudtad: "A ház névadója, Zephürosz, a görög mitológia enyhe nyugati szele – a klíma az ő hűsítő munkáját végzi el szélcsendben.",
-      eszkoz: {
-        tipus: "Airfel split klíma",
-        marka: "hűt és fűt · távirányítóval",
-        hol: "A nappali falán; a távirányító a bejáratnál, a fali tartóban",
-        foto: "klima", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"],
-        adatok: ["2,6 kW", "hűtés és fűtés", "távirányítós"],
-        lepesek: [
-          ["Vedd le a távirányítót", "A bejáratnál, a fali tartóban találod. Irányítsd a klíma felé."],
-          ["Kapcsold be", "Az ON/OFF gombbal; a klíma csippan, és kinyílik a lamellája."],
-          ["Válassz üzemmódot", "A MODE gombbal: hópehely = hűtés, nap = fűtés."],
-          ["Állítsd be a hőfokot", "A ▲ ▼ gombokkal. Nyáron 24–26 °C a kellemes és takarékos – ne állítsd 8 foknál többel a kinti hőmérséklet alá."],
-          ["Csukd be az ajtót, ablakot", "Nyitott ablaknál a klíma hiába dolgozik."],
-          ["Ha elmész, kapcsold ki", "Ugyanazzal az ON/OFF gombbal."]
-        ],
-        fontos: [
-          "Nagy hidegben (–10 °C alatt) a klíma fűtése le van tiltva – ilyenkor a fali fűtőpanelek fűtenek.",
-          "A beltéri egységet ne takard le, és ne akassz rá semmit."
-        ]
-      }
-    },
-    acremote: {
-      nev: "Klímatávirányító", db: "",
-      leiras: "A klíma távirányítóját a bejáratnál, a fali tartóban találod."
+      nev: "Tévé", szavak: "televízió csatorna film foci netflix okostévé",
+      adatok: ["102 csatorna", "nem okostévé"],
+      foto: "tv", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"],
+      lepesek: [
+        ["Piros gomb: be és ki", ""],
+        ["CH ▲▼: csatorna", "Vagy a számgombokkal"],
+        ["VOL + −: hangerő", ""],
+        ["Nincs kép?", "SOURCE vagy INPUT gomb, majd TV / DTV"]
+      ],
+      fontos: ["Ne billentsd, ne húzd: a fali tartó csak a súlyát bírja.", "A kábeleket ne húzd ki."]
     },
     heater: {
-      nev: "Fűtőpanel", db: "",
-      leiras: "Fali elektromos fűtőpanel a hűvösebb napokra – a klíma mellett ez fűt.",
-      eszkoz: {
-        tipus: "Fali elektromos fűtőpanel (konvektor)",
-        marka: "fehér, lapos · helyiségenként méretezve",
-        hol: "A szobák falán, alul – az ablak alatt vagy a fotel mögött",
-        foto: "futopanel", fotok: ["dingi", "kaloz", "schooner"],
-        adatok: ["1600 W", "1200 W", "750 W", "termosztátos"],
-        lepesek: [
-          ["Kapcsold be", "A panel oldalán vagy alján lévő kapcsolóval."],
-          ["Állítsd be a hőfokot", "A termosztát gombjával. Ha elérte a kívánt meleget, magától kikapcsol, majd visszakapcsol."],
-          ["Távozáskor vedd vissza", "Ha hosszabb időre elmész, állítsd alacsonyra vagy kapcsold ki."]
-        ],
-        fontos: [
-          "Ne teríts rá törölközőt, ruhát – letakarva túlmelegszik.",
-          "Ne tolj elé bútort, hagyd szabadon a szellőzését."
-        ]
-      }
-    },
-    dining: {
-      nev: "Étkezőasztal székekkel", db: "",
-      leiras: "Étkezőasztal székekkel – reggelihez, vacsorához, társasjátékhoz.",
-      eszkoz: {
-        tipus: "Étkezőasztal székekkel",
-        marka: "fa asztal alátétekkel",
-        hol: "A nappaliban, a konyha mellett",
-        foto: "etkezo", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"],
-        adatok: ["székek", "tányéralátétek"],
-        lepesek: [
-          ["Teríts meg", "Tányért, poharat, evőeszközt a konyhaszekrényben találsz; az alátétek az asztalon vannak."],
-          ["Forró edény alá tegyél alátétet", "A fa asztallap nem szereti a forró lábast."],
-          ["Evés után töröld le", "Nedves törlőkendővel – a konyhapulton találod."]
-        ],
-        fontos: [
-          "A székekre ne állj fel."
-        ],
-        elteres: {
-          korvett: {
-            adatok: ["4 szék", "fa lécbetétes asztal", "tányéralátétek"]
-          },
-          fregatt: {
-            adatok: ["4 szék", "fa lécbetétes asztal", "tányéralátétek"]
-          },
-          schooner: {
-            tipus: "Kerek étkezőasztal 4 karfás székkel",
-            marka: "fehér, egylábú asztal · sötét fa székek",
-            hol: "A nappali étkezősarkában, a tévé alatt",
-            adatok: ["4 karfás szék", "kerek asztal"]
-          },
-          dingi: {
-            tipus: "Lehajtható étkezőasztal székkel",
-            marka: "falhoz állított, félköríves asztal",
-            hol: "A bejárat mellett, a tévé alatt",
-            adatok: ["helytakarékos", "tányéralátét"]
-          },
-          kaloz: {
-            tipus: "Lehajtható étkezőasztal székkel",
-            marka: "falhoz állított, félköríves asztal",
-            hol: "A bejárat mellett, a tévé alatt",
-            adatok: ["helytakarékos", "tányéralátét"]
-          }
-        }
-      }
-    },
-    armchair: {
-      nev: "Fotel", db: "",
-      leiras: "Kényelmes kárpitozott fotel olvasáshoz, tévézéshez.",
-      eszkoz: {
-        tipus: "Kárpitozott fotel",
-        marka: "szövet ülőfelület, műbőr karfa",
-        hol: "A nappaliban",
-        foto: "fotel", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"],
-        adatok: ["kárpitozott", "karfás"],
-        lepesek: [
-          ["Ülj le, pihenj", "A fotel könnyen arrébb húzható, ha a tévé vagy az ablak felé fordítanád."],
-          ["Ha valami ráömlik", "Azonnal itasd fel száraz törlőkendővel, és szólj nekünk – nem baj, megoldjuk."]
-        ],
-        fontos: [
-          "Vizes fürdőruhában, naptejes bőrrel ne ülj rá – tegyél alá törölközőt."
-        ],
-        elteres: {
-          schooner: {
-            tipus: "Bársonyhuzatú kagylófotel",
-            marka: "szürke, kerek háttámlával",
-            hol: "A hálószobában, a kis asztal mellett"
-          }
-        }
-      }
-    },
-    wardrobe: {
-      nev: "Ruhásszekrény", db: "",
-      leiras: "Tükrös ruhásszekrény akasztós résszel és polcokkal; a tetején a pótpárnák.",
-      eszkoz: {
-        tipus: "Tükrös ruhásszekrény",
-        marka: "akasztós rész, polcok, fiókok",
-        hol: "A szobában, a fal mellett",
-        foto: "szekreny", fotok: ["korvett", "dingi", "kaloz", "schooner"],
-        csak: ["korvett", "dingi", "kaloz", "schooner"],
-        adatok: ["egész alakos tükör", "vállfák", "pótpárnák a tetején"],
-        lepesek: [
-          ["Vállfák és polcok", "Az akasztós részben vállfákat találsz, mellette polcok a hajtogatott ruháknak."],
-          ["Pótpárna, takaró", "A szekrény tetején lévő díszpárnák a kanapéhoz, fotelhez tartoznak – nyugodtan használd."],
-          ["Távozás előtt", "Nézz be a szekrénybe és a fiókokba, nehogy itt maradjon valami."]
-        ],
-        fontos: [
-          "A tolóajtót (Schooner) ne rántsd meg, finoman gurul a sínen."
-        ],
-        elteres: {
-          schooner: {
-            tipus: "Tolóajtós, tükrös gardróbszekrény",
-            marka: "két tükrös tolóajtó · akasztós rész és polcok",
-            hol: "A hálószobában"
-          },
-          korvett: {
-            hol: "A hálószobában"
-          }
-        }
-      }
-    },
-    floorlamp: {
-      nev: "Állólámpa", db: "",
-      leiras: "Esténként meleg fényű világítás teszi otthonosabbá a szobát."
+      nev: "Fűtőpanel", szavak: "fűtés radiátor konvektor hideg",
+      foto: "futopanel", fotok: ["dingi", "fregatt", "kaloz", "schooner"],
+      lepesek: [
+        ["Kapcsold be", "A panel oldalán vagy alján"],
+        ["Állítsd be a hőfokot", "Utána magától kapcsol"],
+        ["Távozáskor kapcsold ki", ""]
+      ],
+      fontos: ["Ne teríts rá semmit: letakarva túlmelegszik.", "Ne tolj elé bútort."]
     },
     zapper: {
-      nev: "Elektromos szúnyogcsapó", db: "",
-      leiras: "Tölthető, ütő formájú elektromos szúnyogcsapó a talpán áll – ha mégis bejutna egy szúnyog.",
-      eszkoz: {
-        tipus: "Tölthető elektromos szúnyogcsapó",
-        marka: "teniszütő formájú · álló töltőtalppal",
-        hol: "A kisasztalon vagy az éjjeliszekrényen, a töltőtalpán",
-        foto: "szunyogcsapo", fotok: ["dingi", "kaloz", "schooner"],
-        csak: ["dingi", "kaloz", "schooner"],
-        adatok: ["tölthető", "biztonsági rács", "nyomógombos"],
-        lepesek: [
-          ["Vedd le a talpáról", "A nyelénél fogva."],
-          ["Tartsd nyomva a gombot", "Csak addig van áram a rácsban, amíg a nyelén lévő gombot nyomod."],
-          ["Érintsd a szúnyoghoz", "Kis pattanás jelzi a találatot."],
-          ["Tedd vissza a talpára", "Ott töltődik, így mindig használatra kész."]
-        ],
-        fontos: [
-          "Nem játék – gyerek kezébe ne add.",
-          "A rácsot bekapcsolva ne érintsd meg, és vízhez ne vidd közel."
-        ]
-      }
+      nev: "Szúnyogcsapó", szavak: "szúnyog rovar légy elektromos ütő",
+      foto: "szunyogcsapo", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"],
+      lepesek: [
+        ["Vedd le a talpáról", ""],
+        ["Tartsd nyomva a gombot", "Csak addig van áram a rácsban"],
+        ["Érintsd a szúnyoghoz", ""],
+        ["Tedd vissza a talpára", "Ott töltődik"]
+      ],
+      fontos: ["Nem játék: gyerek kezébe ne add.", "Bekapcsolva ne érints a rácshoz, és víztől tartsd távol."]
     },
-    shutter: {
-      nev: "Redőny", db: "",
-      leiras: "Leengedve sötétít, és segít hűvösebben tartani a szobát nyáron."
+    acremote: { nev: "Klímatávirányító", rovid: "A bejáratnál, a fali tartóban találod.", szavak: "távkapcsoló légkondi" },
+    tvremote: { nev: "TV távirányító", rovid: "A távirányítóval be- és kikapcsolhatod a tévét, csatornát válthatsz és állíthatod a hangerőt.", szavak: "távkapcsoló tévé" },
+    charger: { nev: "Univerzális töltő", rovid: "USB-csatlakozós eszközöket tölthetsz vele, például telefont, tabletet vagy fejhallgatót.", szavak: "telefontöltő usb konnektor hosszabbító" },
+    phoneholder: { nev: "Mobiltartó", rovid: "Az ágy melletti csatlakozónál kényelmesen töltheted a telefonodat.", szavak: "telefontartó" },
+    nightlamp: { nev: "Érintős éjjeli lámpa", rovid: "Érintsd meg a lámpát a bekapcsoláshoz. Újabb érintéssel növelheted a fényerőt, a következővel pedig kikapcsolhatod.", szavak: "világítás fény" },
+    floorlamp: { nev: "Állólámpa", rovid: "Esténként meleg fényű világítás teszi otthonosabbá a szobát.", szavak: "világítás fény" },
+    shutter: { nev: "Redőny", rovid: "Leengedve sötétít, és segít hűvösebben tartani a szobát nyáron.", szavak: "sötétítő ablak" },
+    mosquito: { nev: "Szúnyogháló", rovid: "Az ablakon lévő szúnyogháló segít távol tartani a rovarokat.", szavak: "szúnyog rovar ablak" },
+    towel: { nev: "Törölköző", db: "személyenként", rovid: "Puha frottír törölköző a házban, fürdés után. A strandra hozz sajátot!", szavak: "fürdőlepedő" },
+    bedding: { nev: "Ágynemű", rovid: "Érkezéskor meg van ágyazva. Távozáskor hagyd az ágyon.", foto: "agynemu", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"], szavak: "párna paplan takaró lepedő ágy" },
+    wardrobe: { nev: "Beépített szekrény", rovid: "Vállfák, polcok, tükör. Itt van a 2 pokróc és a napozógyékény is.", foto: "szekreny", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"], szavak: "gardrób ruhásszekrény fogas tükör" },
+    cushions: { nev: "Díszpárnák", rovid: "A szekrény tetején. Használd bátran, de csak bent.", foto: "diszparna", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"], szavak: "párna" },
+    balatonmap: { nev: "Balaton-térkép", rovid: "Zamárdi a déli parton van, Tihannyal szemben.", foto: "terkep", fotok: ["korvett", "schooner"], szavak: "kirándulás" },
+    dining: { nev: "Étkezőasztal", rovid: "Forró edény alá tegyél alátétet.", foto: "etkezo", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"], szavak: "asztal szék" },
+    armchair: { nev: "Fotel", rovid: "Vizes fürdőruhában ne ülj rá.", foto: "fotel", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"], szavak: "ülés kanapé" },
+    sailphoto: { nev: "Vitorlás fotók", rovid: "Balatoni vitorlások a falon.", foto: "vitorlaskep", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"], szavak: "kép" },
+    walldecor: { nev: "Vitorlás fali dísz", rovid: "Csak nézni való: ne akassz rá semmit.", foto: "falidisz", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"], szavak: "dekoráció" },
+    konyvek: { nev: "Olvasnivaló", rovid: "Gyerekeknek és felnőtteknek is.", foto: "konyv", fotok: ["fregatt"], rajz: true, szavak: "könyv olvasás mese regény gyerek újság" },
+    blanket: { nev: "Pokróc", db: "2 db", rovid: "A beépített szekrényben.", szavak: "takaró pléd fázom hideg" },
+    beachmat: { nev: "Napozógyékény", rovid: "Viheted a strandra. Utána kerüljön vissza a szekrénybe.", szavak: "strand matrac fürdőlepedő napozás gyékény" },
+    hangers: { nev: "Vállfák", rovid: "A beépített szekrényben.", szavak: "akasztó fogas ruha" },
+    barometer: { nev: "Barométer", rovid: "Ha a mutatója gyorsan süllyed, vihar jöhet.", foto: "barometer", fotok: ["kaloz"], szavak: "légnyomás időjárás vihar" },
+
+    /* --- fürdőszoba --- */
+    boiler: {
+      nev: "Meleg víz", szavak: "bojler villanybojler hideg víz zuhany ariston",
+      adatok: ["50 liter"],
+      foto: "bojler", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"],
+      lepesek: [
+        ["Magától fűt", "Nincs vele teendőd"],
+        ["2–3 zuhanyzásra elég", "Egymás után"],
+        ["Elfogyott?", "Kb. 1 óra alatt újra felmelegszik"]
+      ],
+      fontos: ["A csapjait, szelepeit és a kapcsolóját ne állítsd el."]
     },
-    mosquito: {
-      nev: "Szúnyogháló", db: "",
-      leiras: "Az ablakon lévő szúnyogháló segít távol tartani a rovarokat."
+    shower: {
+      nev: "Zuhany", szavak: "fürdés tusoló csap",
+      foto: "zuhany", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"],
+      lepesek: [
+        ["Emeld fel a kart", "Balra meleg, jobbra hideg"],
+        ["Válts a két fej között", "A csaptelep váltógombjával"],
+        ["Várj pár másodpercet", "Amíg megjön a meleg víz"]
+      ],
+      fontos: ["Vizesen csúszik: óvatosan lépj ki.", "Húzd be az ajtót vagy a függönyt."]
     },
-    bedding: {
-      nev: "Ágynemű – párna és paplan", db: "személyenként",
-      leiras: "Frissen húzott párna és paplan vár, az ágyon összehajtott törölközővel.",
-      tudtad: "A hajókon az ágyat kojának hívják, a függőágyat pedig a tengerészek évszázadokig minden reggel feltekerve vitték a fedélzetre.",
-      eszkoz: {
-        tipus: "Párna, paplan és ágyneműhuzat",
-        marka: "személyenként egy párna és egy paplan · mintás huzatban",
-        hol: "Az ágyon, megágyazva",
-        foto: "agynemu", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"],
-        adatok: ["frissen mosott huzat", "személyenként 1 párna", "személyenként 1 paplan"],
-        lepesek: [
-          ["Érkezéskor meg van ágyazva", "Nem kell ágyneműt hoznod."],
-          ["Ha fázol vagy pótpárna kell", "A szekrény tetején lévő díszpárnákat is használhatod; pótpaplant kérj tőlünk."],
-          ["Távozáskor", "Az ágyneműt hagyd az ágyon, nem kell lehúznod."]
-        ],
-        fontos: [
-          "Az ágyneműt és a párnát ne vidd ki a teraszra vagy a strandra.",
-          "Ha allergiás vagy valamilyen töltetre, jelezd előre – megnézzük, mit tudunk adni."
-        ]
-      }
+    towelrad: {
+      nev: "Törölközőszárító", szavak: "radiátor fűtés törölköző szárítás",
+      foto: "torolkozoszarito", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"],
+      lepesek: [
+        ["Terítsd rá a törölközőt", "Egy rétegben"],
+        ["Kapcsold be", "A gomb a radiátor alján van"],
+        ["Ha megszáradt, kapcsold ki", ""]
+      ],
+      fontos: ["Bekapcsolva forró! Figyelj a gyerekekre.", "Műszálas ruhát, strandjátékot ne tegyél rá."]
     },
-    cushions: {
-      nev: "Díszpárnák", db: "",
-      leiras: "Szövet díszpárnák a szekrény tetején – a kanapéhoz, fotelhez, olvasáshoz.",
-      eszkoz: {
-        tipus: "Szövet díszpárnák",
-        marka: "barna-bézs szövethuzattal",
-        hol: "A ruhásszekrény tetején",
-        foto: "diszparna", fotok: ["korvett", "dingi", "kaloz", "schooner"],
-        csak: ["korvett", "dingi", "kaloz", "schooner"],
-        adatok: ["szövethuzat", "háttámlának, deréktámasznak"],
-        lepesek: [
-          ["Vedd le, ha kell", "Tévézéshez, olvasáshoz jó háttámla a kanapén vagy az ágyon."],
-          ["Használat után", "Tedd vissza a szekrény tetejére, hogy ne legyen útban."]
-        ],
-        fontos: [
-          "A díszpárnák a szobába valók – a teraszra, strandra ne vidd ki őket."
-        ]
-      }
+    amenity: { nev: "Fürdőszobai bekészítés", rovid: "Kis kiszerelésű sampon, tusfürdő, szappan és testápoló.", szavak: "sampon tusfürdő szappan testápoló" },
+    handsoap: { nev: "Kézmosó folyadék", rovid: "Folyékony szappan a mosdónál, pumpás adagolóban.", szavak: "szappan" },
+    toothbrush: { nev: "Fogkefe", rovid: "Bekészített fogkefe – frissen bontható csomagolásban." },
+    comb: { nev: "Fésű", rovid: "Fésű a hajad igazításához.", szavak: "haj" },
+    hairdryer: { nev: "Hajszárító", rovid: "A fürdőszobaszekrényben.", szavak: "fön haj" },
+    toiletpaper: { nev: "Tartalék WC-papír", rovid: "A tekercsek a fürdőszobaszekrényben vannak.", szavak: "vécépapír" },
+    mop: { nev: "Felmosószett", rovid: "A fürdőszobában, felmosófolyadékkal.", szavak: "felmosó vödör takarítás kiömlött seprű" },
+    floorcleaner: { nev: "Felmosófolyadék", rovid: "Egy kevés elég a vödörbe. Gyerek elől zárd el.", szavak: "tisztítószer takarítás" },
+    toiletbrush: { nev: "WC-kefe", rovid: "A fürdőszobában.", szavak: "vécékefe takarítás" },
+    bathmat: { nev: "Zuhanykilépő", rovid: "Csúszásgátló kilépő a zuhany elé." },
+    freshener: { nev: "Légfrissítő", rovid: "A WC-tartályon.", szavak: "illatosító illat szag" },
+
+    /* --- terasz --- */
+    terraceset: { nev: "Asztal és székek", rovid: "Este told a székeket az asztalhoz: a szél elviheti.", foto: "terasz", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner", "kadett"], szavak: "terasz kerti bútor erkély" },
+    ashtray: { nev: "Hamutál", rovid: "Dohányozni csak a teraszon szabad; kérjük, használd a hamutálat.", szavak: "cigaretta dohányzás" },
+    standash: { nev: "Álló hamutál", rovid: "A bejárat mellett álló hamutálba dobd a cigarettacsikket.", szavak: "cigaretta dohányzás" },
+    rack: { nev: "Ruhaszárító", rovid: "Kihajtható ruhaszárító fürdőruhákhoz és törölközőkhöz.", szavak: "száradás teregetés fregoli" }
+  },
+
+  /* ---------- ELSŐKÉNT EZEK ÉRDEKLIK A VENDÉGET (a kezdőlap képei, sorrendben) ---------- */
+  gyors: ["coffee", "ac", "boiler", "washer", "tv", "hob"],
+
+  /* ---------- KÜLÖN KÉRÉSRE (kiválasztás után kész üzenetet ír a házigazdának) ---------- */
+  keresre: [
+    { jel: "crib", nev: "Babaágy", szavak: "kiságy baba" },
+    { jel: "kidbedding", nev: "Gyermekágynemű", szavak: "baba gyerek" },
+    { jel: "iron", nev: "Vasaló, vasalódeszka", szavak: "vasalás ing" },
+    { jel: "mixer", nev: "Kézi mixer", szavak: "habverő turmix" },
+    { jel: "bogracs", nev: "Bogrács", szavak: "gulyás főzés tűz" },
+    { jel: "faszen", nev: "Faszén", megj: "Használat után pótold", szavak: "grill begyújtó" }
+  ],
+
+  /* ---------- NINCS A HÁZBAN – a kereső ezekre is őszintén válaszol ---------- */
+  nemvan: [
+    { nev: "Sütő", helyette: "Van helyette kétlapos főzőlap és mikró.", szavak: "tepsi" },
+    { nev: "Mosogatógép", helyette: "Mosogatószer, szivacs és konyharuha be van készítve.", szavak: "" },
+    { nev: "Porszívó", helyette: "Felmosószett van a fürdőszobában. Ha más kell, szólj nekünk.", szavak: "takarítás seprű" },
+    { nev: "Széf", helyette: "Nagy értékű tárgyat ne hozz magaddal.", szavak: "páncélszekrény" },
+    { nev: "Turmixgép", helyette: "Kézi mixert kérésre adunk.", szavak: "smoothie" },
+    { nev: "Étolaj", helyette: "Ezt neked kell hoznod.", szavak: "olaj sütés" },
+    { nev: "Társasjáték", helyette: "Hozz magaddal, vagy játssz a honlapunkon.", szavak: "kártya játék" },
+    { nev: "Medence, szauna", helyette: "Van viszont saját napozóstégünk.", szavak: "wellness jakuzzi" },
+    { nev: "Elektromosautó-töltő", helyette: "A közelieket a térkép mutatja.", szavak: "villanyautó tesla" },
+    { nev: "Lift", helyette: "Az emeletre lépcső vezet.", szavak: "kerekesszék akadálymentes" },
+    { nev: "Fürdőköpeny, papucs", helyette: "Ezt hozd magaddal.", szavak: "köntös" }
+  ],
+
+  /* ---------- A HÁZ KÖZÖS HELYEI ----------
+     kep: 360°-os kép · foto: valódi fotó · tudni: rövid mondatok · polc: rajzok a polcon [jel, felirat] */
+  haz: [
+    {
+      id: "steg", nev: "Napozóstég", kep: "steg", foto: "../uj/img/szolg/szolg-steg-naplemente",
+      tudni: ["Csak a vendégeinké, ingyen", "Az ülőrész felhajtható: benne a napernyő", "Vizesen csúszik, saját felelősségre", "Sekély a víz: fejest ugrani tilos"],
+      ut: ["Indulj jobbra, a kis csendes strandig", "Menj végig a strand stégjén", "Onnan a vízben, a nádas fölött balra"],
+      polc: [["napernyo", "Napernyő a stégen"], ["beachmat", "Napozógyékény a szekrényben"]],
+      szavak: "stég napozás fürdés tó víz strand napernyő"
     },
-    walldecor: {
-      nev: "Fali vitorlás dísz", db: "",
-      leiras: "Fémből készült vitorlás fali dísz – az apartman hajós hangulatának része.",
-      tudtad: "A vitorlás hajó a széllel szemben is tud haladni: cikcakkban, „kreuzolva” jut el oda, ahonnan a szél fúj.",
-      eszkoz: {
-        tipus: "Fém vitorlás fali dísz",
-        marka: "kézműves jellegű, fémből",
-        hol: "A nappali falán",
-        foto: "falidisz", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"],
-        adatok: ["fém", "falra rögzítve"],
-        lepesek: [
-          ["Csak nézni való", "A dísz a falra van rögzítve – a hajós nevű apartmanok hangulatához tartozik."]
-        ],
-        fontos: [
-          "Ne akassz rá ruhát, törölközőt, és ne vedd le a falról."
-        ]
-      }
+    {
+      id: "sup", nev: "SUP", kep: "sup", foto: "../uj/img/szolg/szolg-sup-naplemente",
+      tudni: ["Ingyen vihető", "14 éves kortól, úszni tudóknak", "Mentőmellénnyel vagy biztosítókötéllel", "Viharjelzéskor tilos!"],
+      utana: "Vidd vissza a helyére.",
+      polc: [["sup", "SUP evezővel"], ["lifejacket", "Mentőmellény"]],
+      szavak: "deszka evezés állószörf paddle"
     },
-    sailphoto: {
-      nev: "Vitorlás fotók", db: "",
-      leiras: "Bekeretezett balatoni vitorlás fotók a falakon.",
-      tudtad: "A Kékszalag a Balaton nagy tókerülő vitorlásversenye – Európa legrégebbi és leghosszabb tókerülő versenye, 1934 óta rendezik.",
-      eszkoz: {
-        tipus: "Bekeretezett vitorlás fotók",
-        marka: "balatoni vitorlások, regatták",
-        hol: "A nappali falain",
-        foto: "vitorlaskep", fotok: ["korvett", "dingi", "fregatt", "kaloz", "schooner"],
-        adatok: ["fa keretben", "üveg alatt"],
-        lepesek: [
-          ["Balatoni hangulat", "A képeken balatoni vitorlások és versenyek láthatók – ha kedvet kaptál, a stégről te is nézheted őket."]
-        ],
-        fontos: [
-          "A képek üveg alatt vannak – ne támaszkodj nekik, és ne vedd le őket a falról."
-        ]
-      }
+    {
+      id: "biciklik", nev: "Kerékpárok", kep: "biciklik", foto: "../uj/img/szolg/kerekpar0",
+      tudni: ["Ingyen vihető", "Lapos a gumi? Kompresszor az udvaron", "Hibás? Válassz másikat, és szólj"],
+      utana: "Vidd vissza a helyére.",
+      polc: [["bicikli", "Kerékpárok"], ["kompresszor", "Kompresszor"]],
+      szavak: "bicikli bringa tekerés pumpa kompresszor"
     },
-    terraceset: {
-      nev: "Terasz – asztal és székek", db: "",
-      leiras: "Kerti asztal és székek a teraszon – reggeli kávéhoz, esti beszélgetéshez.",
-      tudtad: "Balatoni viharjelzés: percenként 45 villanás az elsőfok (figyelmeztetés), 90 villanás a másodfok – ilyenkor tilos fürdeni és vízre szállni.",
-      eszkoz: {
-        tipus: "Kerti asztal rakásolható székekkel",
-        marka: "márvány mintás asztallap · fekete fémvázas, hálós székek",
-        hol: "A teraszon, a nappali ajtaja előtt",
-        foto: "terasz", fotok: ["korvett"],
-        csak: ["korvett"],
-        adatok: ["asztal", "4 szék az asztalnál", "2 pihenőszék"],
-        lepesek: [
-          ["Használd bátran", "A székek könnyűek, oda teszed őket, ahová süt (vagy nem süt) a nap."],
-          ["Este, távozáskor", "Told vissza a székeket az asztalhoz, a fal mellé – szélben könnyen elindulnak."],
-          ["Vizes holmi", "A fürdőruhát, törölközőt a ruhaszárítóra tedd, ne a szék támlájára."]
-        ],
-        fontos: [
-          "A székekre ne állj fel.",
-          "Este 10 után kérjük, halkan beszélgessetek a teraszon."
-        ]
-      }
+    {
+      id: "kert", nev: "Kert és grill", kep: "kert", foto: "../uj/img/szolg/grill1",
+      tudni: ["Tüzet csak itt, és előtte szólj", "Teraszon, bent grillezni tilos", "Csend 22:00-tól"],
+      polc: [["grill", "Kerti grill"], ["nyugagy", "Nyugágyak"], ["kertizuhany", "Kerti zuhany"], ["bogracs", "Bogrács: kérésre"], ["faszen", "Faszén: kérésre"]],
+      szavak: "grillezés bográcsozás tűz sütögetés udvar nyugágy tűzrakó kerti zuhany homok"
     },
-    ashtray: {
-      nev: "Hamutál", db: "",
-      leiras: "Dohányozni csak a teraszon szabad; kérjük, használd a hamutálat."
+    {
+      id: "kerti-konyha", nev: "Kerti konyha", kep: "kerti-konyha", foto: "../uj/img/szolg/grill2",
+      tudni: ["Meleg víz, közös hűtő", "Halat itt pucolni tilos"],
+      polc: [["kertimosogato", "Mosogató"], ["gardenfridge", "Közös hűtő"], ["waterheater", "Meleg víz"]],
+      szavak: "mosogató hűtő"
     },
-    standash: {
-      nev: "Álló hamutál", db: "",
-      leiras: "A bejárat mellett álló hamutálba dobd a cigarettacsikket."
+    {
+      id: "parkolo", nev: "Parkoló", kep: "parkolo", foto: "",
+      tudni: ["Ingyenes, 6 hely", "2 a ház előtt, 4 a hátsó udvarban", "A kapu nincs zárva, csak behúzva"],
+      polc: [["auto", "2 elöl, 4 hátul"]],
+      szavak: "autó parkolás kapu"
     },
-    rack: {
-      nev: "Ruhaszárító", db: "",
-      leiras: "Kihajtható ruhaszárító fürdőruhákhoz és törölközőkhöz."
+    {
+      id: "baba", nev: "Babával", kep: "", foto: "",
+      tudni: ["Mindez ingyenes"],
+      polc: [["highchair", "Etetőszék: földszint, emelet"], ["babybath", "Babafürdető"], ["changing", "Pelenkázó"], ["crib", "Babaágy: kérésre"], ["kidbedding", "Gyermekágynemű: kérésre"], ["kidset", "Gyermek étkészlet"]],
+      szavak: "gyerek etetőszék babafürdető pelenkázó kiságy csecsemő"
     }
-  }
+  ],
+
+  /* ---------- HÁZIREND – jelzőzászlók ----------
+     zaszlo: img/zaszlo/<jel>.webp · nev: 2–4 szó · szoveg: egy-két mondat, koppintásra */
+  hazirend: {
+    pdf: "../Zephyr%20Apartman%20Kell%C3%A9kek/hazirend.pdf",
+    zaszlok: [
+      { zaszlo: "csend", nev: "Csend 22:00-tól", szoveg: "Este tíztől a teraszon és az udvaron is." },
+      { zaszlo: "buli", nev: "Nincs buli", szoveg: "Hangos zene napközben sem: kisbabás családok is pihennek itt." },
+      { zaszlo: "dohany", nev: "Bent nem dohányzunk", szoveg: "Az e-cigaretta is tilos. A teraszon és az udvaron szabad, hamutállal." },
+      { zaszlo: "vendeg", nev: "Csak bejelentett vendég", szoveg: "Látogatót várnál? Szólj előre. Létszámon felüli vendég: 12 000 Ft/éj." },
+      { zaszlo: "irat", nev: "Igazolvány mindenkinek", szoveg: "Érkezéskor fényképes igazolvány kell, a gyerekeké is." },
+      { zaszlo: "klima", nev: "Klíma csak csukott ablaknál", szoveg: "Ha elmész, kapcsold ki." },
+      { zaszlo: "torolkozo", nev: "Törölköző, párna: bent marad", szoveg: "Az apartman textíliáit és felszerelését ne vidd ki a házból. A napozógyékényt viheted." },
+      { zaszlo: "gyerek", nev: "14 év alatt felügyelettel", szoveg: "A gyerekekért a szülő felel, az udvaron és a vízben is." },
+      { zaszlo: "tuz", nev: "Tűz csak a kijelölt helyen", szoveg: "Előtte kérj engedélyt. A teraszon grillezni tilos." },
+      { zaszlo: "hal", nev: "Halpucolás tilos", szoveg: "A kerti mosogatóban is. Takarítási díj: 15 000 Ft." },
+      { zaszlo: "kamera", nev: "Kint kamera figyel", szoveg: "Az utcai oldalon és az udvaron, éjjel-nappal, a vendégek biztonságáért." }
+    ]
+  },
+
+  /* ---------- KÖRNYÉK ----------
+     hely: [szélesség, hosszúság] · csoport: lásd lent · sor: egy rövid mondat · nyitva · cim (az útvonaltervezőnek) · foto */
+  kornyek: {
+    csoportok: [
+      { id: "etel", nev: "Étterem, büfé", ikon: "hal" },
+      { id: "bolt", nev: "Piac, bolt", ikon: "kosar" },
+      { id: "strand", nev: "Strand", ikon: "mentoov" },
+      { id: "lat", nev: "Látnivaló", ikon: "tavcso" },
+      { id: "ut", nev: "Utazás", ikon: "komp" },
+      { id: "gyogy", nev: "Patika", ikon: "patika" }
+    ],
+    helyek: [
+      { id: "chef", csoport: "etel", nev: "Chef Beach", sor: "Étterem és bár a parton, itt az utca sarkánál", nyitva: "szezonban 11–22", hely: [46.88926, 17.96104], cim: "Chef Beach, Zamárdi, Táncsics Mihály utca 27." },
+      { id: "patko", csoport: "etel", nev: "Patkó Büfé", sor: "Balatoni büfé helyi alapanyagokból", hely: [46.88554, 17.96302], cim: "Patkó Büfé, Zamárdi, Táncsics Mihály utca 7." },
+      { id: "paprika", csoport: "etel", nev: "Paprika Csárda", sor: "Egész évben, házhoz is szállít", nyitva: "11–22", telefon: "+36 20 961 9706", hely: [46.87931, 17.94517], cim: "Paprika Csárda, Zamárdi, Honvéd utca 1." },
+      { id: "bufesor", csoport: "etel", nev: "Büfésor", sor: "A zamárdi kikötőnél", hely: [46.88575, 17.94108], cim: "Zamárdi kikötő büfésor" },
+      { id: "piac", csoport: "bolt", nev: "Termelői piac", sor: "A Patkó Büfé udvarán, szeptember végéig", nyitva: "vasárnap 8–12", hely: [46.88554, 17.96302], cim: "Patkó Büfé, Zamárdi, Táncsics Mihály utca 7." },
+      { id: "tbeach", csoport: "strand", nev: "Táncsics strand", sor: "Játszótér, étterem, néhány lépés balra", hely: [46.88936, 17.96058], cim: "Táncsics strand, Zamárdi" },
+      { id: "nagystrand", csoport: "strand", nev: "Nagystrand", sor: "Három kilométer, ingyenes", hely: [46.88458, 17.93245], cim: "Zamárdi Nagystrand" },
+      { id: "kilato", csoport: "lat", nev: "Kőhegyi kilátó", sor: "Kenesétől Badacsonyig látni a tavat", foto: "kohegyi-kilato", hely: [46.87111, 17.93314], cim: "Kőhegyi kilátó, Zamárdi" },
+      { id: "szamarko", csoport: "lat", nev: "Szamárkő", sor: "Legendás kő a Kiserdő dombjai között", foto: "szamarko", hely: [46.87474, 17.934], cim: "Szamárkő, Zamárdi" },
+      { id: "tajhaz", csoport: "lat", nev: "Tájház", sor: "Balatoni parasztház 1847-ből", foto: "tajhaz", hely: [46.87591, 17.94169], cim: "Tájház, Zamárdi, Fő utca 83." },
+      { id: "kalandpark", csoport: "lat", nev: "Kalandpark", sor: "35 000 négyzetméteres ligetben", foto: "kalandpark", hely: [46.88513, 17.96909], cim: "Zamárdi Kalandpark" },
+      { id: "szive", csoport: "lat", nev: "Balaton Szíve tér", sor: "Sokan innen nézik a naplementét", foto: "balaton-szive-ter", hely: [46.88586, 17.94066], cim: "Balaton Szíve tér, Zamárdi" },
+      { id: "muzeum", csoport: "lat", nev: "Világháborúk Múzeuma", sor: "Nyáron minden nap", nyitva: "nyáron 10–18", foto: "vilaghaboruk-muzeuma", hely: [46.88895, 17.98458], cim: "Világháborúk Múzeuma, Zamárdi" },
+      { id: "templom", csoport: "lat", nev: "Barokk templom", sor: "Francia barokk orgonával", foto: "templom-orgona", hely: [46.8781, 17.94717], cim: "Kisboldogasszony-templom, Zamárdi" },
+      { id: "avar", csoport: "lat", nev: "Avar temető", sor: "2365 sír a VII. századból", foto: "avarkori-temeto", hely: [46.87917, 17.97781], cim: "Avar kori temető, Zamárdi" },
+      { id: "vasut", csoport: "ut", nev: "Zamárdi állomás", sor: "Vonat Budapestre és Siófokra", hely: [46.8799, 17.94484], cim: "Zamárdi vasútállomás" },
+      { id: "felso", csoport: "ut", nev: "Zamárdi felső", sor: "A közelebbi megálló", hely: [46.88654, 17.97188], cim: "Zamárdi felső vasúti megálló" },
+      { id: "komp", csoport: "ut", nev: "Komp Tihanyba", sor: "Szántódrév, 8 perc a túlpart", nyitva: "reggel 7-től", hely: null, tav: "kb. 5 km", cim: "Szántódrév kompkikötő" },
+      { id: "patika", csoport: "gyogy", nev: "Gyógyszertár", sor: "Kossuth utca 9.", nyitva: "H–P 8–12:30, 13–16:30 · nyáron 18 óráig és szombaton 8–12", hely: [46.88182, 17.94459], cim: "Gyógyszertár, Zamárdi, Kossuth Lajos utca 9." }
+    ],
+    /* amiből sok van, vagy gyakran változik: a Google Térkép friss találatai */
+    keresok: [
+      ["Élelmiszerbolt", "élelmiszerbolt Zamárdi"], ["Pékség", "pékség Zamárdi"], ["Bankautomata", "bankautomata Zamárdi"],
+      ["Játszótér", "játszótér Zamárdi"], ["Benzinkút", "benzinkút Zamárdi"], ["Taxi", "taxi Zamárdi"], ["Autótöltő", "elektromos autó töltő Zamárdi"]
+    ]
+  },
+
+  /* ---------- SEGÍTSÉG ---------- */
+  segitseg: {
+    szamok: [
+      { szam: "112", hivo: "112", nev: "Mentő, tűzoltó, rendőr" },
+      { szam: "1817", hivo: "1817", nev: "Vízi segélyhívó, 0–24" },
+      { szam: "1830", hivo: "1830", nev: "Orvosi ügyelet" }
+    ],
+    /* targy: ide fordul a szoba · lepesek: rövid sorok · hivj: a végén a házigazda hívógombja */
+    bajok: [
+      { id: "viz", nev: "Folyik a víz", ikon: "ikon/vizcsap", targy: "vizelzaro", surgos: true, lepesek: ["Nyisd ki a mosogató alatti szekrényt", "A szemetes mögött két csap van: bármelyiket zárd el", "Vízben álló géphez, konnektorhoz ne nyúlj", "Hívj minket"], szavak: "csőtörés beázás ázik elzáró főcsap" },
+      { id: "tuz", nev: "Tűz, füst", ikon: "rajz/extinguisher", targy: "extinguisher", surgos: true, lepesek: ["Mindenki menjen ki", "Hívd a 112-t", "Kis tűzhöz porral oltó a konyhaszekrény tetején"], hivo: ["112", "112"], szavak: "ég láng füstjelző" },
+      { id: "aram", nev: "Nincs áram", ikon: "ikon/lampas", targy: "biztositek", lepesek: ["Nézd meg a zöld ajtós biztosítéktáblát", "Kapcsold vissza, amelyik lekapcsolt", "Újra leold? Ne próbáld tovább, hívj minket"], szavak: "villany biztosíték sötét konnektor" },
+      { id: "melegviz", nev: "Nincs meleg víz", ikon: "rajz/waterheater", targy: "boiler", lepesek: ["Várj kb. 1 órát: a bojler újra felfűt", "Utána sincs? Hívj minket"], szavak: "hideg víz bojler zuhany" },
+      { id: "klima", nev: "Nem hűt a klíma", ikon: "rajz/acremote", targy: "ac", lepesek: ["Hópehely látszik a távirányítón?", "Legyen alacsonyabb a beállított hőfok, mint a szobáé", "Csukd be az ablakokat", "Pár perc múlva sem jó? Hívj minket"], szavak: "légkondi meleg van" },
+      { id: "tv", nev: "Nincs kép a tévén", ikon: "rajz/tvremote", targy: "tv", lepesek: ["SOURCE vagy INPUT gomb, majd TV / DTV", "Kapcsold ki, majd be a tévé saját gombjával", "Még mindig nincs? Hívj minket"], szavak: "televízió jel csatorna" },
+      { id: "wifi", nev: "Nem megy a Wi-Fi", ikon: "ikon/wifi", lepesek: ["Kapcsold ki, majd be a Wi-Fit a telefonodon", "Olvasd be újra a QR-kódot", "Még mindig nem? Hívj minket"], wifi: true, szavak: "internet net jelszó" },
+      { id: "seb", nev: "Kisebb sérülés", ikon: "rajz/firstaid", targy: "firstaid", lepesek: ["Elsősegélycsomag a konyhaszekrény tetején", "Orvosi ügyelet: 1830", "Súlyos baj: 112"], hivo: ["1830", "1830"], szavak: "vérzik vágás ragtapasz orvos beteg láz" }
+    ]
+  },
+
+  /* ---------- TÁVOZÁS – kipipálható lista ---------- */
+  indulas: [
+    { jel: "hob", nev: "Főzőlap kikapcsolva" },
+    { jel: "ac", nev: "Klíma, fűtés kikapcsolva" },
+    { jel: "fridgefreezer", nev: "Hűtő kiürítve" },
+    { jel: "wardrobe", nev: "Szekrény, fiókok üresek" },
+    { jel: "charger", nev: "Telefontöltő eltéve" },
+    { jel: "bin", nev: "Szemét a kukában, az udvaron" },
+    { jel: "shower", nev: "Csapok elzárva, villany le" },
+    { jel: "shutter", nev: "Ablak, ajtó csukva" },
+    { jel: "kulcs", nev: "Kulcs leadva" }
+  ],
+
+  /* ---------- A HÁZ NÉVADÓJA ---------- */
+  nevado: { cim: "Zephyr – a nyugati szél", szoveg: "Zephürosz a görög mitológiában az enyhe nyugati szél istene, a tavasz hírnöke. A vitorlázók ma is zefírnek hívják a lágy, kellemes szelet." }
 };

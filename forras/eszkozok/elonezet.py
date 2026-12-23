@@ -68,22 +68,53 @@ def jatekok(kimenet):
     s, n = re.subn(r'<script src="regatta\.js[^"]*"></script>', lambda m: "<script>\n" + rj.replace("</script", "<\\/script") + "\n</script>", s); assert n == 1, "regatta.js"
     open(kimenet, "w", encoding="utf-8").write(s); print("stégjátékok:", len(s))
 
-def felszereles(kimenet):
-    """2026-12-23: a felszerelési jegyzék önálló oldala az előnézethez – egyetlen fájl: az adatok, a rajzok és (kisebbre vett) képek beágyazva."""
+def felszereles(kimenet, art):
+    """2026-12-23: az apartmankalauz az előnézethez – egyetlen fájl. A képek (kisebbre véve) a KEPEK táblában vannak, és betöltéskor
+    blob-címet kapnak; az oldal kódja változatlan, csak a képcímeket cseréli át egy kis átirányító. Az élesben erre nincs szükség."""
     import io
     from PIL import Image
-    G = os.path.join(ROOT, "weboldal", "felszereles"); s = open(os.path.join(G, "index.html"), encoding="utf-8").read(); kt = {}
-    for f in sorted(os.listdir(os.path.join(G, "img"))):
-        k = Image.open(os.path.join(G, "img", f)); k = k.convert("RGBA" if k.mode in ("RGBA", "LA", "P") else "RGB"); k.thumbnail((660, 660)); b = io.BytesIO(); k.save(b, "WEBP", quality=76)
-        kt["img/" + f] = "data:image/webp;base64," + base64.b64encode(b.getvalue()).decode()
-    a = s.index("<script>\n/* a két adatfájl"); e = s.index("</script>\n", a) + 10
-    s = s[:a] + "".join("<script>\n" + open(os.path.join(G, f), encoding="utf-8").read().replace("</script", "<\\/script") + "</script>\n" for f in ("adatok.js", "rajzok.js")) + s[e:]
-    for x, y in (('HONLAP = "../uj/"', 'HONLAP = "../index.html"'), ('SETA = "../virtualis-seta/"', 'SETA = "../virtualis-seta/index.html"'), ('url("img/hatter-${id}.webp")', 'url("${KT[`img/hatter-${id}.webp`]}")'),
-                 ('src="img/hajo-${id}.webp"', 'src="${KT[`img/hajo-${id}.webp`]}"'), ('src="img/zephyr-logo-s.png"', 'src="${KT["img/zephyr-logo-s.png"]}"'), ("? `img/${E.foto}-${g}.jpg`", "? KT[`img/${E.foto}-${g}.jpg`]")):
-        assert s.count(x) == 1, x; s = s.replace(x, y)
-    s = s.replace("url(../uj/fonts/", "url(../fonts/")
-    s = s.replace("<head>", "<head>\n<script>window.ZEPHYR_I18N_BASE = '../nyelv/'; const KT = " + json.dumps(kt) + ";</script>", 1)
-    os.makedirs(os.path.dirname(kimenet), exist_ok=True); open(kimenet, "w", encoding="utf-8").write(s); print("felszerelési jegyzék:", len(s))
+    G = os.path.join(ROOT, "weboldal", "felszereles"); W = os.path.join(ROOT, "weboldal"); kt = {}
+    olv = lambda f: open(os.path.join(G, f), encoding="utf-8").read()
+    def kep(ut, hely, meret=None, q=76):
+        k = Image.open(hely); k = k.convert("RGBA" if k.mode in ("RGBA", "LA", "P") else "RGB")
+        if meret: k.thumbnail(meret)
+        b = io.BytesIO(); k.save(b, "WEBP", quality=q); kt[ut] = base64.b64encode(b.getvalue()).decode()
+    for d, _, fk in os.walk(os.path.join(G, "img")):
+        for f in sorted(fk): kep(os.path.relpath(os.path.join(d, f), G).replace(os.sep, "/"), os.path.join(d, f), (640, 640), 74)
+    js, css = olv("kalauz.js"), olv("kalauz.css")
+    kell = set(re.findall(r'\.\./uj/(img/tajak/[\w-]+\.webp)', css))
+    for a in re.findall(r'^    (\w+): \{\n      szam:', olv("adatok.js"), re.M): kell |= {"img/kartya/hajo-%s.webp" % a, "img/tajak/taj-%s.webp" % a, "img/tajak/mob-%s.webp" % a}
+    kell |= {"img/latnivalo/%s.jpg" % x for x in re.findall(r'foto: "([\w-]+)", hely', olv("adatok.js"))} | {"img/szolg/%s-k.jpg" % x for x in re.findall(r'\.\./uj/img/szolg/([\w-]+)"', olv("adatok.js"))}
+    for u in sorted(kell):
+        if u not in art: kep("../uj/" + u, os.path.join(UJ, u), (960, 960), 74)
+    for n in re.findall(r'^  "([\w-]+)": \{ nezet', olv("jelek.js"), re.M):
+        for v in ("-t.jpg", ".jpg"):
+            u = "virtualis-seta/img/" + n + v
+            if u not in art: kep("../" + u, os.path.join(W, u), (3072, 1536), 62)
+    s = olv("index.html"); a = s.index("<script>\n/* a fájlok 10 percenként"); e = s.index("</script>\n", a) + 10
+    css = re.sub(r"url\(\.\./uj/fonts/", "url(../fonts/", css)
+    iranyito = """<script>
+/* csak az előnézetben: a beágyazott képek kiosztása */
+window.ZEPHYR_I18N_BASE = "../nyelv/"; window.KALAUZ_MINTA = { halozat: "Zephyr-{apt}", jelszo: "minta-jelszo-2026" }; window.KALAUZ_ELO_MINTA = { viz: 24.6, lev: 29, szel: 14, irany: 310, vihar: 0 };
+(() => {
+  const K = %s, C = {}, cim = (p) => C[p] || (C[p] = URL.createObjectURL(new Blob([Uint8Array.from(atob(K[p]), (c) => c.charCodeAt(0))], { type: "image/webp" })));
+  const at = (h) => String(h).replace(/(?:\\.\\.\\/(?:uj|virtualis-seta)\\/)?img\\/[\\w\\/.-]+\\.(?:webp|jpg|png)/g, (p) => K[p] ? cim(p) : p.replace("../uj/img/", "../img/"));
+  for (const n of ["innerHTML", "outerHTML"]) { const d = Object.getOwnPropertyDescriptor(Element.prototype, n); Object.defineProperty(Element.prototype, n, Object.assign({}, d, { set(v) { d.set.call(this, at(v)); } })); }
+  const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src"); Object.defineProperty(HTMLImageElement.prototype, "src", Object.assign({}, d, { set(v) { d.set.call(this, at(v)); } }));
+  const b = CSSStyleDeclaration.prototype, o = Object.getOwnPropertyDescriptor(b, "backgroundImage"); if (o && o.set) Object.defineProperty(b, "backgroundImage", Object.assign({}, o, { set(v) { o.set.call(this, at(v)); } }));
+  const st = document.createElement("style"); st.textContent = at(%s); document.head.appendChild(st);
+  addEventListener("DOMContentLoaded", () => document.querySelectorAll("img[src^='img/']").forEach((i) => { i.src = i.getAttribute("src"); }));
+})();
+</script>
+""" % (json.dumps(kt), json.dumps(css).replace("</", "<\\/"))
+    s = s[:a] + iranyito + s[e:]
+    for x, y in (('HONLAP = "../uj/"', 'HONLAP = "../index.html"'), ('SETA = "../virtualis-seta/"', 'SETA = "../virtualis-seta/index.html"')):
+        assert js.count(x) == 1, x; js = js.replace(x, y)
+    a = s.index('<script>\n["nyelv.js"'); e = s.index("</script>\n", a) + 10
+    be = "".join("<script>\n" + (js if f == "kalauz.js" else olv(f)).replace("</script", "<\\/script") + "\n</script>\n" for f in ("nyelv.js", "adatok.js", "jelek.js", "terkep.js", "wifi.js", "kalauz.js"))
+    be = be.replace("../Zephyr%20Apartman%20Kell%C3%A9kek/hazirend.pdf", "https://www.balatoni-udules.hu/Zephyr%20Apartman%20Kell%C3%A9kek/hazirend.pdf")
+    s = s[:a] + be + s[e:]; s = s.replace('href="../uj/"', 'href="../index.html"')
+    os.makedirs(os.path.dirname(kimenet), exist_ok=True); open(kimenet, "w", encoding="utf-8").write(s); print("apartmankalauz:", len(s), "bájt,", len(kt), "beágyazott kép")
 
 def main(lista, kimenet):
     art = set(x.strip() for x in open(lista, encoding="utf-8") if x.strip())
@@ -134,4 +165,4 @@ def main(lista, kimenet):
 if __name__ == "__main__":
     D = os.path.join(os.path.dirname(os.path.abspath(sys.argv[2])), "virtualis-seta")
     main(sys.argv[1], sys.argv[2]); seta(os.path.join(D, "index.html")); G = os.path.join(os.path.dirname(os.path.abspath(sys.argv[2])), "stegjatekok"); os.makedirs(G, exist_ok=True); jatekok(os.path.join(G, "index.html"))
-    felszereles(os.path.join(os.path.dirname(os.path.abspath(sys.argv[2])), "felszereles", "index.html"))
+    felszereles(os.path.join(os.path.dirname(os.path.abspath(sys.argv[2])), "felszereles", "index.html"), set(x.strip() for x in open(sys.argv[1], encoding="utf-8") if x.strip()))
