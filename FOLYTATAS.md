@@ -1427,3 +1427,15 @@ Nyitott kérdés: végszámla (hátralék) automatikus kiállítása még nincs 
 **Élesítéskor feltöltendő (26 fájl):** `foglalas/zephyr-foglalo.js`, `nyelv/*.json` (23 nyelv), `uj/index.html`, `virtualis-seta/index.html` (ez a kettő csak a változatjel miatt: `forras/foglalas/verzio.sh`). Mac: `ELIN-FELTOLTES-FOGLALAS-2026-12-23/`. Utána élő próbafoglalás. Visszaállítás: a 4bff042 állapot ugyanezen fájljai.
 **Előnézet:** https://claude.ai/artifact/WehAkHNWGr8toMUp1vQyPJ (`forras/foglalas/probak/elonezet_foglalas.py`, bemutató adatokkal; az Információs pult itt nem fut).
 **Szépítés:** látványterv a ChatGPT-vel: `forras/foglalas/latvanyterv/` (gép + telefon). KÓD CSAK Balázs „mehet” szava után.
+
+## ÁLLÁS 2026-12-23 22:20 – FOGLALÓ SZÉPÍTÉSE KÉSZ (ág: `foglalas-szepites-2026-12-23`, alapja a `foglalas-javitas-2026-12-23` a224f11) – NEM ÉLES, Balázs „mehet”-jére vár
+Balázs 20:21-kor jóváhagyta a látványtervet, 20:41-kor „folytasd”. A javítás (előző szakasz) sem éles még; Balázs a javítást KÜLÖN, a szépítés előtt akarja élesíteni.
+**Mi készült:** a foglaló teljes új kinézete a `forras/foglalas/latvanyterv/` szerint, minden a `weboldal/foglalas/zephyr-foglalo.js`-ben (`zfdCss()` gép, `zfdTel()` telefon – külön szabálycsoport), a két oldal régi foglaló-stílusai fölé kerül (`.zfb.zfd`).
+- Gép: fejléc arany ZEPHYR-felirattal, vitorlással és tihanyi képpel, arany hullám, adatsáv; „1. Mikor érkeznének?” – „2. Hányan?” – „3. Ajánlatunk N főre”; a kiválasztott napok egybefüggő arany szalag; lapozó nyilak a hónap neve mellett.
+- Telefon: három külön képernyő (`st.scr` 1–3: időpont, létszám, ajánlatok), nagy betűk; a fejléc ‹ gombja és a készülék vissza-mozdulata egy képernyővel lép vissza (`vissza()`), az × bezár.
+- Az alsó sáv (`barHtml()`) a görgetett rész ALATT van, semmit nem takar el; mindig a következő teendőt mutatja.
+- Képek és címbetű: `weboldal/foglalas/kep/` (ChatGPT-vel készült fejléckép géphez és telefonhoz, iránytű, vitorlás, hullám), `weboldal/foglalas/betu/` (Source Serif 4, szabad licenc). Forrásképek: `forras/foglalas/diszek/`.
+- Az apartmankártyák („Apartmanjaink”), az adatlap és a kész oldal tartalma változatlan (csak a cím betűje és a fejléc új). A weboldal fejlécéhez, nyitóképéhez és a stégjátékokhoz nem nyúltam: a két index.html-ben csak a `?v=` változott.
+**Próba (`forras/foglalas/probak/`):** `vegig.py` 31 teljes foglalás, `ui.py` 76 kezelési próba (vissza-mozdulat, elfordítás, sáv nem takar, 44 képpontos gombok), `logika.py` 1872 ajánlatszámítás, `nyelvek.py` 24 nyelv négy méretben (390×844, 375×664, 1440×900, 1024×700) – 0 hiba. Valódi iPhone-on és az élő szerveren nincs próbálva.
+**Előnézet:** https://claude.ai/artifact/WehAkHNWGr8toMUp1vQyPJ#foglalas (a `#foglalas` rögtön a foglalót nyitja; csak az előnézetben él).
+**Élesítéskor feltöltendő (37 fájl):** `foglalas/zephyr-foglalo.js`, `foglalas/kep/` (5), `foglalas/betu/` (6), `nyelv/*.json` (23), `uj/index.html`, `virtualis-seta/index.html`. Mac: `ELIN-FELTOLTES-FOGLALAS-SZEPITES-2026-12-23/`. A szépítés a javítást is tartalmazza. Visszaállítás: a javítás (a224f11) vagy a 4bff042 ugyanezen fájljai.
