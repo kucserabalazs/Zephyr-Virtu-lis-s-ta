@@ -6,7 +6,7 @@ KELL = """fonts/alex-brush-latin-400-normal.woff2 fonts/big-shoulders-display-la
 fonts/manrope-latin-700-normal.woff2 fonts/manrope-latin-800-normal.woff2 fonts/manrope-latin-ext-600-normal.woff2 fonts/saira-semi-condensed-latin-900-normal.woff2 img/hatter/mm-csonak.webp img/hatter/mm-gumi.webp img/hatter/mm-sup.webp
 img/hatter/mm-uszo.webp img/hatter/mm-vitorlas.webp img/hero-video.jpg img/hero.jpg img/nezz/iranytu.webp img/zephyr-logo-parts.png img/zephyr-logo-s.png img/zephyr-logo.png video/dron-mobil.mp4 video/dron.mp4""".split() + sorted('img/fejlec/' + f for f in os.listdir(UJ + '/img/fejlec'))
 for f in KELL: os.makedirs(os.path.dirname(KI + '/' + f), exist_ok=True); shutil.copyfile(UJ + '/' + f, KI + '/' + f)
-os.makedirs(KI + '/nyelv', exist_ok=True); [shutil.copyfile(f'{R}/weboldal/nyelv/{l}.json', f'{KI}/nyelv/{l}.json') for l in ('en', 'de')]
+os.makedirs(KI + '/nyelv', exist_ok=True); [shutil.copyfile(f'{R}/weboldal/nyelv/{l}.json', f'{KI}/nyelv/{l}.json') for l in ('en', 'de', 'ar', 'ur')]
 lista = KI + '/../elonezet-lista.txt'; open(lista, 'w').write('\n'.join(os.path.relpath(os.path.join(d, f), UJ) for d, _, fs in os.walk(UJ) for f in fs))   # semmit ne ágyazzon be
 sp = importlib.util.spec_from_file_location('elonezet', R + '/forras/eszkozok/elonezet.py'); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); m.main(lista, KI + '/index.html')
 s = open(KI + '/index.html', encoding='utf-8').read()
