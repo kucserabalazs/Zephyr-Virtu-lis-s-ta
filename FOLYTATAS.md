@@ -3,6 +3,13 @@
 Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelző, visszajátszás-javítás – lásd a legfelső pontot); előtte reggel (etalon-mentés, egyetlen Szünet gomb, bemérés csak egyszer, a házak bővítése – lásd a legfelső pontot; a Magyar Ízek Háza és a Természetvédelmi ház valódi fotókkal, a fotórendszer leírása ugyanott); előtte hajnalban (hajómozgás, fotók Claude-hoz); előtte 2026. november 15. este (Balaton Sailing VR verseny-fejlesztés); korábban 2026. november 9. (VR 2.0 – lásd a 0. pontot); korábban: 2026. november 6. hajnal (a `main` ágon; lásd a 23. pontot – VR-javítások, forgás kézzel, teljes foglalás a VR-ben) · Ezt a fájlt olvasd el először egy új munkamenet elején.
 
 
+## 2026-12-23 22:45 – ÚJ FEJLÉC (nyitó jelenet): JÓVÁHAGYVA, NEM ÉLES
+- Balázs a teljesen újrarajzolt hét jelenetre: „Jobb lett maradhat!” Méretek, helyek, időrend, háttérvideó, menü, gombok, alsó verseny változatlan.
+- **ETALON Ver 1.0:** `etalon-fejlec-ver-1-0-2026-12-23` ág (ea767c4); Mac: `ETALONOK/Etalon Zephyr fejlec uj Ver 1.0 2026-12-23 2245.zip`. Nem módosítható.
+- **Ver 1.1 (javaslat):** `fejlec-kidolgozas-2026-12-23` ág (54943e4) – az etalon másolata három apró hibajavítással. Balázs dönt, melyik menjen élesre.
+- Élesítéskor (csak külön „mehet” után) változik: `weboldal/uj/index.html` (csak a `heroLogo()` rész és a hozzá tartozó egy stílussor) és az új `weboldal/uj/img/fejlec/` mappa (16 kép, 1,3 MB). Az ág a 4bff042-ből indul; a foglaló- és a mini vitorlásverseny-ág az index.html más részét módosítja, ütközés nélkül összefésülhető.
+- Leírás, modellek, ellenőrző programok: `forras/fejlec-3d/README.md`.
+
 ## 2026-12-23 18:20 – TESZT INDÍTÓOLDAL VIBERHEZ, MESSENGERHEZ: ÉLES
 - Új mappa: `weboldal/proba/` (index.html, kartya.jpg, fejlec.jpg) → élőben https://balatoni-udules.hu/proba/ (a végén a / jel kell). Más élő fájl nem változott.
 - `vendegkezeles` ág: 5f98319 (előtte 8512723). Mac: Downloads/BALATONI_UDULES.hu/ELIN-FELTOLTES-2026-12-23/proba. Ugyanebben a mappában a többi almappa a másik beszélgetés (informacios-pult) saját feltöltése.
