@@ -9,6 +9,8 @@
     schooner: [["Nappali", "schooner-nappali2", .47, -9], ["Konyha", "schooner-konyha", .17, -10], ["Étkező", "schooner-nappali", .72, -8], ["Hálószoba", "schooner-halo", .7, -10], ["Fürdőszoba", "schooner-furdo", .84, -7], ["Fedett terasz", "schooner-terasz2", .33, -6]],
     kadett: [["Nappali", 0], ["Konyha", 2], ["Étkező", 1], ["Hálószoba", 4], ["Emeleti terasz", 7]]
   };
+  /* a négy álló fénykép a kék sávban (a képek sorszáma a galériában) */
+  const FOKEP = { korvett: [0, 2, 4, 8], dingi: [0, 4, 5, 6], fregatt: [0, 3, 4, 7], kaloz: [0, 4, 2, 7], schooner: [0, 2, 4, 8], kadett: [0, 2, 4, 7] };
   const GOMBK = { @@GOMBK@@ };
   const utvonal = (n) => { const l = 1200 / n; let d = `M0 104C${l * .12} 62 ${l * .3} 60 ${l / 2} 75`; for (let i = 0; i < n - 1; i++) { const x = l * (i + .5), y = i % 2 ? 130 : 20; d += `S${x + l * .74} ${y} ${x + l} 75`; } return d + `S${1200 - l * .1} 112 1200 60`; };
   $("apts").innerHTML = APTS.map((a) => { const R = HELYEK[a.id], elo = !a.off; return `
@@ -30,20 +32,17 @@
       <div class="nz-ut" style="--n:${R.length};--t:${R.length === 4 ? 2 : 3};--g:${R.length === 4 ? 148 : 112}px"><svg viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true"><path d="${utvonal(R.length)}"/></svg>
         ${R.map((h, i) => `<button type="button" data-h="${i}"><span class="kor"><canvas class="ap-gomb"></canvas></span><em>${h[0]}</em></button>`).join("")}
       </div>
-      <div class="apt-film"><div class="apt-sav">${[0, 1, 2].map((m) => a.pics.map((p, i) => `<button type="button" data-n="${i}"${m === 1 ? ` aria-label="${esc(a.name)} – ${esc(p.cap)}"` : ` tabindex="-1" aria-hidden="true"`}><img src="${p.th}" alt="" draggable="false" loading="lazy"></button>`).join("")).join("")}</div></div>
-      <div class="ap-also">
-        <div class="ap-adat">
-          <ul class="apt-erem">${EREM(a.cap === 2 ? "kanape" : "agy", a.tud[0]) + EREM("terasz", a.tud[1]) + EREM("klima", "Klíma") + EREM("parkolo", "Parkoló")}</ul>
-          <div class="apt-minden"><h4>Minden apartmanban</h4><ul>${MINDEN}</ul></div>
-        </div>
-        <div class="ap-vesz">
-          ${a.off ? `<div class="apt-ar"><b>Jelenleg nem kiadó</b></div>` : `<div class="apt-ar" data-ar="${a.id}" hidden><b></b><small>/ éj</small></div>`}
-          <div class="apt-acts">${a.off ? "" : `
-            <button type="button" class="apt-g g-foglalas" data-book="${a.id}"><span>Foglalás</span></button>
-            <a class="apt-g g-seta" href="${tourUrl(a.entry)}"><span>Virtuális séta</span></a>`}
-            <button type="button" class="apt-g g-kepek" data-gal="${a.id}"><span>Képek</span></button>
-            <a class="apt-g g-jegyzek" href="${leltar(a.id)}"><span>Felszerelési jegyzék</span></a></div>
-        </div>
+      <div class="ap-kepek">${FOKEP[a.id].map((i, n) => `<button type="button" data-gal="${a.id}" data-i="${i}" aria-label="${esc(a.name)} – ${esc(a.pics[i].cap)}"><img src="${KEPN(a.pics[i])}" alt="" loading="lazy">${n === 3 ? `<span>+${a.pics.length - 4} kép</span>` : ""}</button>`).join("")}</div>
+      <div class="ap-adat">
+        <ul class="apt-erem">${EREM(a.cap === 2 ? "kanape" : "agy", a.tud[0]) + EREM("terasz", a.tud[1]) + EREM("klima", "Klíma") + EREM("parkolo", "Parkoló")}</ul>
+        <div class="apt-minden"><h4>Minden apartmanban</h4><ul>${MINDEN}</ul></div>
+      </div>
+      <div class="ap-vesz">
+        ${a.off ? `<div class="apt-ar"><b>Jelenleg nem kiadó</b></div>` : `<div class="ap-fo"><div class="apt-ar" data-ar="${a.id}" hidden><b></b><small>/ éj</small></div>
+        <button type="button" class="apt-g g-foglalas" data-book="${a.id}"><span>Foglalás</span></button></div>`}
+        <div class="apt-acts">${a.off ? "" : `<a class="apt-g g-seta" href="${tourUrl(a.entry)}"><span>Virtuális séta</span></a>`}
+          <button type="button" class="apt-g g-kepek" data-gal="${a.id}"><span>Képek</span></button>
+          <a class="apt-g g-jegyzek" href="${leltar(a.id)}"><span>Felszerelési jegyzék</span></a></div>
       </div>
     </article>`; }).join("");
 
@@ -73,20 +72,19 @@
       gomb(x, y, s, t, lon, lat, foto) { gl.useProgram(gomb.P); gl.viewport(x, y, s, s); kot(0, t.t); const u = gomb.u; gl.uniform1f(u.M, foto ? 1 : 0); gl.uniform4f(u.C, lon, lat * Math.PI / 180, 0, 0); gl.uniform4f(u.V, foto ? .5 / Math.max(1, t.ar) : 0, .5, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); } };
   })();
 
-  { const nyugi = matchMedia("(prefers-reduced-motion: reduce)").matches, IDO = 5000, IMG = "../virtualis-seta/img/", dpr = () => Math.min(2, devicePixelRatio || 1);
+  { const nyugi = matchMedia("(prefers-reduced-motion: reduce)").matches, IMG = "../virtualis-seta/img/", dpr = () => Math.min(2, devicePixelRatio || 1);
     document.querySelectorAll(".apt").forEach((l) => {
       const a = APTS.find((x) => x.id === l.dataset.k), R = HELYEK[a.id], elo = !a.off, q = (s) => l.querySelector(s), N = a.pics.length;
-      const cv = q(".ap-vaszon"), ctx = cv && cv.getContext("2d", { alpha: false }), D = q(".nz-foto"), hol = q(".nz-hol b"), sk = q(".nz-skala"), gombok = [...l.querySelectorAll(".nz-ut button")], gc = gombok.map((b) => b.querySelector("canvas")), g2 = gc.map((c) => c.getContext("2d")), sor = q(".apt-film"), sav = q(".apt-sav"), kis = [...sav.children];
+      const cv = q(".ap-vaszon"), ctx = cv && cv.getContext("2d", { alpha: false }), D = q(".nz-foto"), hol = q(".nz-hol b"), sk = q(".nz-skala"), gombok = [...l.querySelectorAll(".nz-ut button")], gc = gombok.map((b) => b.querySelector("canvas")), g2 = gc.map((c) => c.getContext("2d"));
       const gsrc = R.map((h) => elo ? GOMBK[h[1]] : a.pics[h[1]].th), gt = [];
       let W = 1, HH = 1, G = 1, most = -1, fi = -1, lon = R[0][2] || 0, lat = R[0][3] || 0, A = null, B = null, kev = 1, cel = null, lendit = 0, huz = null, kezi = false, all = nyugi, lat_ = false, raf = 0, elozo = 0, ota = 0, en = 0, ido = 0;
-      let kell = [], u = 0, lep = 1, SW = 0, fog = null, huzott = false;
+      let kell = [];
       if (!KOR) { l.classList.add("nincs-gl"); gc.forEach((c, i) => { c.style.backgroundImage = `url("${gsrc[i]}")`; }); }
       if (KOR) KOR.hasznal.push(() => lat_ ? kell : []);
       const mod = (n) => ((n % N) + N) % N, latoszog = () => { const r = W / HH, fy = r > 1.7 ? .6 : .68; return [fy * r, fy]; };
-      const mer = () => { const d = dpr(); if (cv) { W = Math.max(1, cv.clientWidth); HH = Math.max(1, cv.clientHeight); const w = Math.round(W * d), h = Math.round(HH * d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } } G = Math.max(2, Math.round(gc[0].clientWidth * d)); gc.forEach((c) => { if (c.width !== G) c.width = c.height = G; }); SW = sor.clientWidth; lep = kis[1].offsetLeft - kis[0].offsetLeft; indit(); };
+      const mer = () => { const d = dpr(); if (cv) { W = Math.max(1, cv.clientWidth); HH = Math.max(1, cv.clientHeight); const w = Math.round(W * d), h = Math.round(HH * d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } } G = Math.max(2, Math.round(gc[0].clientWidth * d)); gc.forEach((c) => { if (c.width !== G) c.width = c.height = G; }); indit(); };
       const megy = () => lat_ && !document.hidden && !/(^| )(lb|zfb)-lock( |$)/.test(document.documentElement.className);
       const rajz = () => {
-        sav.style.transform = `translate3d(${(SW / 2 - kis[0].offsetWidth / 2 - (mod(u) + N) * lep).toFixed(2)}px,0,0)`;
         const f = latoszog(); if (sk) { sk.style.setProperty("--p", (((lon % 1) + 1) % 1 * 100).toFixed(2) + "%"); sk.style.setProperty("--w", (Math.atan(f[0]) / Math.PI * 100).toFixed(1) + "%"); }
         if (!KOR || KOR.el()) return; const nagyE = elo && A && A.t.ok && (!B || B.t.ok) && (!l.classList.contains("foto") || B), w = cv ? cv.width : 0, h = cv ? cv.height : 0; KOR.meret(Math.max(w, G * gc.length), h + G);
         gc.forEach((c, i) => { const t = gt[i]; if (t && t.ok) KOR.gomb(i * G, 0, G, t, elo ? R[i][2] + ido * .0000333 : Math.sin(ido / 2600 + i) * .035, elo ? R[i][3] * .5 : 0, !elo); });
@@ -98,16 +96,16 @@
           if (!nyugi && !all) ido += dt;
           if (cel != null) { const d = cel - lon; lon += d * (1 - Math.exp(-dt / 220)); if (Math.abs(d) < .0004) { lon = cel; cel = null; } }
           else if (!huz) { if (Math.abs(lendit) > 1e-6) { lon += lendit * dt; lendit *= Math.exp(-dt / 420); } if (!all) lon += dt * .0000105; }
-          if (!all && !fog) u += dt / IDO; if (!all && !huz) ota += m;
+          if (!all && !huz) ota += m;
           if (!kezi && !all && ota > (elo ? 13000 : 6000)) valt((most + 1) % R.length);
         }
-        rajz(); if (lat_) { if (!all || B || cel != null || huz || fog || Math.abs(lendit) > 1e-6) raf = requestAnimationFrame(kep); else elozo = 0; } else elozo = 0; };
+        rajz(); if (lat_) { if (!all || B || cel != null || huz || Math.abs(lendit) > 1e-6) raf = requestAnimationFrame(kep); else elozo = 0; } else elozo = 0; };
       const indit = () => { if (!raf) { elozo = 0; raf = requestAnimationFrame(kep); } };
-      const jelol = (g, n) => { gombok.forEach((b, i) => { b.classList.toggle("on", i === g); i === g ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"); }); kis.forEach((b) => b.classList.toggle("on", +b.dataset.n === n)); };
-      /* sima fénykép a nagy ablakban (a képsorból választva; a Kadettnél mindig) */
-      const foto = async (n, g = -1) => { const k = ++en; ota = 0; fi = n; most = g; const p = a.pics[n], i = new Image(); i.alt = a.name + " apartman – " + p.cap; i.src = KEPN(p); jelol(g, n); hol.textContent = g < 0 ? p.cap : R[g][0]; D.dataset.i = n; try { await i.decode(); } catch (e) {} if (k !== en) return; const regi = [...D.children]; D.append(i); setTimeout(() => regi.forEach((x) => x.remove()), 1100); l.classList.add("foto"); D.tabIndex = 0; ota = 0; indit(); };
+      const jelol = (g) => { gombok.forEach((b, i) => { b.classList.toggle("on", i === g); i === g ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"); }); };
+      /* sima fénykép a nagy ablakban (a Kadettnél, amelyről nincs 360°-os felvétel) */
+      const foto = async (n, g = -1) => { const k = ++en; ota = 0; fi = n; most = g; const p = a.pics[n], i = new Image(); i.alt = a.name + " apartman – " + p.cap; i.src = KEPN(p); jelol(g); hol.textContent = g < 0 ? p.cap : R[g][0]; D.dataset.i = n; try { await i.decode(); } catch (e) {} if (k !== en) return; const regi = [...D.children]; D.append(i); setTimeout(() => regi.forEach((x) => x.remove()), 1100); l.classList.add("foto"); D.tabIndex = 0; ota = 0; indit(); };
       const valt = async (g) => { ota = 0; const h = R[g]; if (!elo) { foto(h[1], g); return; } if (g === most && !l.classList.contains("foto")) return;
-        const k = ++en; most = g; fi = -1; jelol(g, -1); hol.textContent = h[0]; sk.style.backgroundImage = `url("${IMG}${h[1]}-t.jpg")`;
+        const k = ++en; most = g; fi = -1; jelol(g); hol.textContent = h[0]; sk.style.backgroundImage = `url("${IMG}${h[1]}-t.jpg")`;
         const vege = () => { l.classList.remove("foto"); D.tabIndex = -1; setTimeout(() => { if (k === en) D.replaceChildren(); }, 1100); lon = h[2] - .055; lat = h[3]; cel = null; lendit = 0; ota = 0; indit(); };
         if (!KOR || KOR.el()) { cv.style.backgroundImage = `url("${IMG}${h[1]}.jpg")`; vege(); return; }
         /* amíg az éles kép megjön, a gömb kisebb képe látszik */
@@ -116,7 +114,7 @@
         if (A && !l.classList.contains("foto")) { A = { t: (B || A).t, lon, lat }; B = { t }; kev = 0; } else { A = { t }; B = null; }
         vege(); const kov = R[(g + 1) % R.length]; kell = [A.t, B && B.t, eles].filter(Boolean); KOR.takarit(); if (!all && !kezi) setTimeout(() => { if (k === en && lat_) KOR.kep(IMG + kov[1] + ".jpg", true); }, 5000); };
       const fogta = () => { kezi = true; document.querySelectorAll(".apt").forEach((x) => x.classList.add("volt")); };
-      const lepj = (d) => { kezi = true; if (l.classList.contains("foto")) { const n = mod(fi + d), g = elo ? -1 : R.findIndex((h) => h[1] === n); foto(n, g); return; } fogta(); cel = (cel ?? lon) + d * .11; lendit = 0; indit(); };
+      const lepj = (d) => { kezi = true; if (l.classList.contains("foto")) { const n = mod(fi + d), g = R.findIndex((h) => h[1] === n); foto(n, g); return; } fogta(); cel = (cel ?? lon) + d * .11; lendit = 0; indit(); };
       /* ha a nagy ablak épp kilóg a képernyőből, odagördül, hogy a választott kép látsszon */
       const oda = () => { const r = q(".nz-ablak").getBoundingClientRect(); if (r.top < 60) scrollTo({ top: scrollY + r.top - 84, behavior: nyugi ? "auto" : "smooth" }); };
       gombok.forEach((b, i) => b.addEventListener("click", () => { kezi = true; valt(i); oda(); }));
@@ -129,12 +127,6 @@
         const el = () => { if (!huz) return; if (performance.now() - huz.t < 80) lendit = Math.max(-.0006, Math.min(.0006, huz.v)); huz = null; l.classList.remove("fogja"); indit(); }; cv.addEventListener("pointerup", el); cv.addEventListener("pointercancel", el);
         sk.addEventListener("click", (e) => { const r = sk.getBoundingClientRect(); let d = (e.clientX - r.left) / r.width - ((lon % 1) + 1) % 1; if (d > .5) d--; if (d < -.5) d++; fogta(); cel = lon + d; lendit = 0; indit(); });
       }
-      /* a képsor: magától csúszik, húzható; kattintásra a kép a nagy ablakba kerül */
-      sav.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || huzott) { huzott = false; return; } kezi = true; const n = +b.dataset.n; foto(n, elo ? -1 : R.findIndex((h) => h[1] === n)); oda(); });
-      sor.addEventListener("pointerdown", (e) => { if (e.button) return; fog = { x: e.clientX, u, id: e.pointerId }; huzott = false; });
-      addEventListener("pointermove", (e) => { if (!fog || e.pointerId !== fog.id) return; const d = e.clientX - fog.x; if (Math.abs(d) > 6) huzott = true; if (huzott) { u = fog.u - d / lep; indit(); } }, { passive: true });
-      const vege = (e) => { if (fog && e.pointerId === fog.id) { fog = null; if (huzott) setTimeout(() => { huzott = false; }, 0); indit(); } }; addEventListener("pointerup", vege); addEventListener("pointercancel", vege);
-      sor.addEventListener("scroll", () => { sor.scrollLeft = 0; }); sav.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) { u = +e.target.dataset.n; indit(); } });
       new IntersectionObserver((e) => { lat_ = e[0].isIntersecting; if (!lat_) return; if (KOR) gsrc.forEach((s, i) => { gt[i] = KOR.kep(s, false, indit); }); if (most < 0 && fi < 0) valt(0); else if (elo && A && !B && A.t.torolt && most >= 0) { const m = most, t = KOR.kep(IMG + R[m][1] + ".jpg", true, () => { if (m === most && !B) { A = { t }; kell = [t]; KOR.takarit(); indit(); } }); A = { t: t.ok ? t : gt[m] }; kell = [t]; } indit(); }, { rootMargin: "120px" }).observe(l);
-      document.addEventListener("visibilitychange", () => { if (!document.hidden) indit(); }); const ro = new ResizeObserver(mer); ro.observe(sor); ro.observe(q(".nz-ablak")); l.classList.toggle("all", all);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) indit(); }); const ro = new ResizeObserver(mer); ro.observe(q(".nz-ablak")); l.classList.toggle("all", all);
     }); }
