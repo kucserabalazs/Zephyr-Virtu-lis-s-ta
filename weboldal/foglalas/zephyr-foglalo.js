@@ -117,7 +117,7 @@
     finally { clearTimeout(tm); }
     if (r.status >= 500) throw Object.assign(new Error(NEM_ELERHETO()), { offline: true });
     let j = null; try { j = await r.json(); } catch (e) {}
-    if (!r.ok) throw Object.assign(new Error((j && j.message) || "Hiba történt (" + r.status + ")."), { field: (j && j.field) || "" });
+    if (!r.ok) throw Object.assign(new Error((j && j.message) || "Hiba történt (" + r.status + ")."), { field: (j && j.field) || "", status: r.status });
     return j;
   }
   const NEM_ELERHETO = () => "A foglalás most nem elérhető, kérjük, hívjon minket: " + ((cfg && cfg.phone) || "+36 20 536 3120");
@@ -528,7 +528,7 @@
       t = (fa.length ? zxT(`Ekkor legfeljebb ${cap} fő fér el.`) + " " : "") + zxT(L.length ? "A legközelebbi szabad időpontok:" : "A következő hónapokban ennyi vendégnek nincs szabad időpont. Hívjon minket, segítünk!");
       body = (L.length ? grid(L, alt) : "") + btns("cal", "Más napokat választok ›");
     }
-    return `<section class="zfo" data-noi18n aria-label="${esc(h)}"><p class="zfo-d">${esc(zxSpan(st.ci, st.co) + " · " + zxT(n + " éjszaka") + " · " + zxT(nd + " fő"))}</p><h3 class="zfo-h">${esc(h)}</h3><p class="zfo-s">${esc(t)}</p>${body}</section>`;
+    return `<section class="zfo" data-noi18n aria-label="${esc(h)}">${st.elkelt ? `<p class="zfb-err" role="alert">${esc(zxT("Közben valaki lefoglalta. Ezek a most szabad lehetőségek – a beírt adatai megmaradtak."))}</p>` : ""}<p class="zfo-d">${esc(zxSpan(st.ci, st.co) + " · " + zxT(n + " éjszaka") + " · " + zxT(nd + " fő"))}</p><h3 class="zfo-h">${esc(h)}</h3><p class="zfo-s">${esc(t)}</p>${body}</section>`;
   }
   /* a továbblépő gomb mindig él: ha még hiányzik valami, oda visz, ahol pótolható */
   function nextBtn(err) {
@@ -570,7 +570,7 @@
       ".zfo-pr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-top:10px;margin-bottom:14px}.zfo-pr b{font:800 24px/1.15 Inter,sans-serif;color:#07182C}.zfo-pr small{font:500 15px/1.2 Inter,Manrope,sans-serif;color:#4a5a6c}" +
       ".zfo-go{margin:auto 16px 16px;padding:14px 10px;border-radius:12px;text-align:center;background:#0B2F5E;color:#fff;box-shadow:inset 0 0 0 2px #D4A13A;font:700 16px/1.2 Inter,Manrope,sans-serif}.zfo-c.sel .zfo-go{background:#D4A13A;color:#07182C}" +
       ".zfo-b{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}.zfo-b .zfb-btn,.zfb-pax a.zfb-btn,.zfb-side>a.zfb-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}" +
-      ".zfb-paxmax{margin:0;font:700 15px/1.4 Manrope,sans-serif;color:#0B2F5E}.zfb-d.busy.ask{cursor:pointer}.zfb-near{text-align:center;font-weight:700}" +
+      ".zfb-paxmax{margin:0;font:700 15px/1.4 Manrope,sans-serif;color:#0B2F5E}html.zi-rtl .zfo-pr b,html.zi-rtl .zbl-pr b,html.zi-rtl .zfb-selpr{direction:ltr;unicode-bidi:isolate}.zfb-d.busy.ask{cursor:pointer}.zfb-near{text-align:center;font-weight:700}" +
       /* ===== TELEFON (≤700 px) – KÜLÖN SZABÁLYCSOPORT ===== */
       "@media (max-width:700px){.zfo{margin:18px -4px 4px;padding:16px 12px}.zfo-d{font-size:16px}.zfo-h{font-size:23px}.zfo-h2{font-size:20px}.zfo-s{font-size:17px}" +
       ".zfo-g,.zfo-g[data-n]{grid-template-columns:minmax(0,1fr)}.zfo-ph{height:112px}.zfo-tag{font-size:16px}.zfo-nm{font-size:22px}.zfo-in,.zfo-ap small,.zfo-pr small{font-size:17px}.zfo-ap{font-size:18px}.zfo-pr b{font-size:27px}.zfo-go{font-size:18px;padding:17px 10px}" +
@@ -943,7 +943,7 @@
         <div class="zbl-grid">${cards}${cfg.apartments.some((a) => a.id === "kadett") ? "" : `<div class="zbl-c priv" style="--ac:#f08a24" aria-disabled="true" title="A Kadett saját használatú – nem foglalható, nem látogatható">
           <span class="zbl-ph zbl-ph-priv"><i class="zbl-no">6</i><svg class="zbl-lock" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 22v-6a9 9 0 0 1 18 0v6"/><rect x="11" y="22" width="26" height="19" rx="4"/><circle cx="24" cy="31" r="2.6"/></svg><em class="zbl-tag">Privát</em></span>
           <span class="zbl-t"><b class="zbl-nm">Kadett</b><span class="zbl-cap">4 fős családi apartman · Emelet</span><span class="zbl-pr"><small>Saját használatú lakás – nem foglalható, és a sétában sem látogatható.</small></span></span></div>`}</div></section>
-      <div class="zfb-selbar${sel.length ? " on" : ""}"><span>${sel.length ? `<b>${sel.length} apartman</b> · ${sel.map((a) => esc(a.name)).join(" + ")} · ${capTotal()} férőhely / ${need()} fő${!err && quote() ? ` · <b class="zfb-selpr">${money(quote().total)}</b>` : ""}${err ? `<br><small class="zfb-selerr">${esc(err)}</small>` : ""}` : dated ? esc(selError() || "Jelöljön ki egy vagy több apartmant") : "Előbb adja meg az időpontot"}</span>${nextBtn(err)}</div>`;
+      <div class="zfb-selbar${sel.length ? " on" : ""}"><span>${sel.length ? `<b>${sel.length} apartman</b> · <span>${sel.map((a) => esc(a.name)).join(" + ")}</span> · <span>${capTotal()} férőhely / ${need()} fő</span>${!err && quote() ? ` · <b class="zfb-selpr">${money(quote().total)}</b>` : ""}${err ? `<br><small class="zfb-selerr">${esc(err)}</small>` : ""}` : dated ? esc(selError() || "Jelöljön ki egy vagy több apartmant") : "Előbb adja meg az időpontot"}</span>${nextBtn(err)}</div>`;
     }
   }
   /* süllyedés/emelkedés: az előző állapotból indul, két képkocka múlva vált */
@@ -1320,10 +1320,10 @@
     if (b.dataset.pano) { const sc = b.dataset.pano; if (window.ZephyrTour && ZephyrTour.goScene) { close("noret"); setTimeout(() => ZephyrTour.goScene(sc), 60); } else location.href = "../virtualis-seta/?honnan=foglalas#" + sc; return; }
     if (b.dataset.float && !e.target.closest("[data-pick]") && !(st.step === 1 && st.ci && st.co)) return enterApt(b.dataset.float);
     if (b.dataset.float) {
-      const id = b.dataset.float, dated = st.ci && st.co, down = !!b.dataset.down;
-      if (dated && down && !freeAll(id, st.ci, st.co)) { st.want = st.want === id ? null : id; render(); const w = el.querySelector(".zfw"); if (w) w.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+      const id = b.dataset.float, dated = st.ci && st.co, down = dated && !freeAll(id, st.ci, st.co);   /* 2026-12-23: a „Mikor szabad?” gomb eddig kiválasztotta a foglalt apartmant */
+      if (down) { st.want = st.want === id ? null : id; render(); const w = el.querySelector(".zfw"); if (w) w.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
       if (!dated) { st.pre = st.pre === id ? null : id; buildMap(); render(); el.querySelector(".zfb-body").scrollTop = 0; return; }
-      if (down) return; st.auto = false;
+      st.auto = false;
       const i = st.apts.indexOf(id); if (i >= 0) st.apts.splice(i, 1); else st.apts.push(id);
       st.apts.sort((x, y) => cfg.apartments.findIndex((a) => a.id === x) - cfg.apartments.findIndex((a) => a.id === y)); st.apt = st.apts[0] || null; return render();
     }
@@ -1331,7 +1331,7 @@
     if (b.dataset.ofr || b.dataset.alt) {   /* kész ajánlat vagy másik időpont: egy koppintás beállítja a napokat és az apartmanokat */
       const [ci, co, k] = b.dataset.alt ? b.dataset.alt.split("|") : [st.ci, st.co, b.dataset.ofr], ids = k.split("+"), uj = !!b.dataset.alt || st.step === 2;
       if (!ids.every((x) => freeAll(x, ci, co))) return render();
-      st.ci = ci; st.co = co; st.want = null; st.common = false; st.step = 1; if (st.pre && !ids.includes(st.pre)) st.pre = null;
+      st.ci = ci; st.co = co; st.want = null; st.common = false; st.elkelt = false; st.step = 1; if (st.pre && !ids.includes(st.pre)) st.pre = null;
       st.apts = ids; sortApts(); st.auto = true; buildMap();
       if (uj) { const m0 = pd(cfg.today), m1 = pd(ci); st.month = Math.max(0, (m1.getFullYear() - m0.getFullYear()) * 12 + m1.getMonth() - m0.getMonth()); }
       render(); if (uj) jump("ofr"); return;
@@ -1358,7 +1358,7 @@
       if (!st.ci || st.co || d <= st.ci) { if (pick) { st.ci = d; st.co = null; } }
       else if (rangeOk(st.ci, d) || (diff(st.ci, d) <= cfg.max_nights && askable(addD(d, -1)))) st.co = d;   /* foglalt napokon át is: ilyenkor a legközelebbi szabad időpontokat kínáljuk */
       else if (pick) { st.ci = d; st.co = null; }
-      st.want = null; fixSel(); render();
+      st.want = null; st.elkelt = false; fixSel(); render();
       if (ofrOn()) jump("ofr", 280);
       else if (st.ci && st.co && !st.paxOk) { const px = el.querySelector(".zfb-pax"); if (px) setTimeout(() => px.scrollIntoView({ block: "nearest", behavior: "smooth" }), 120); }
       return;
@@ -1388,7 +1388,7 @@
     if (F.bill_company && tv("bill_tax").replace(/[^0-9A-Za-z]/g, "").length < 8) return bad("Kérjük, adja meg a cég adószámát.", "bill_tax");
     if (st.apts.length > st.adults) { st.addOpen = true; st.err = "Minden apartmanhoz legalább egy felnőtt vendég kell – növelje a felnőttek számát, vagy vegyen ki egy apartmant."; return render(); }
     if (!F.accept) return bad("A foglaláshoz el kell fogadnia a házirendet és az adatkezelési tájékoztatót.", "accept");
-    st.loading = true; st.err = ""; st.errField = ""; render();
+    st.loading = true; st.err = ""; st.errField = ""; render(); let elkelt = false;
     try {
       if (cfg.demo) { await new Promise((r) => setTimeout(r, 700)); st.result = { ref: "ZEPHYR-DEMO" }; }
       else {
@@ -1401,8 +1401,13 @@
         st.result = await api("/book", { method: "POST", body });
         }
       st.step = 4;
-    } catch (e) { st.err = e.message; st.errField = e.field || ""; }
-    st.loading = false; render();
+    } catch (e) { st.err = e.message; st.errField = e.field || ""; elkelt = e.status === 409; }
+    st.loading = false;
+    if (elkelt) {   /* 2026-12-23: közben lefoglalták – friss naptár, és rögtön a most szabad lehetőségek (a beírt adatok megmaradnak) */
+      st.memo = {}; await loadAll(); if (st.err) return;
+      st.step = 1; st.auto = true; st.elkelt = true; st.addOpen = false; fixSel(); render(); jump("ofr", 120); return;
+    }
+    render();
     if (st.err && st.errField) { const i = el.querySelector(`[name="${st.errField}"]`); if (i) { i.focus({ preventScroll: true }); (i.closest("label") || i).scrollIntoView({ block: "center", behavior: "smooth" }); } }
     if (st.step === 4) draftClear();
   }
