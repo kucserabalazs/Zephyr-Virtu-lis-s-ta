@@ -73,6 +73,7 @@ class Hajo {
       if (p.ut) P = jaras(p.ut, p.s, (x, z) => FED.talaj(x, z), { guggol: p.g * (j === 0 ? 1 : 1 - sima(.75, 1, p.s / p.ut.h) * .7) });
       else if (p.all === "hat") P = this._hatpoz(p, j, t, q, dt);
       else { const x = RX[j]; P = korlatules(x, p.q, FED.yd(x), FED.b(x), ki, t, p.ph); const e = m3.vissza([1, 0, 0, 0, 1, 0, 0, 0, 1], [0, 0, 0]); void e; P.nez = Math.sin(t * .23 + p.ph * 3) > .55 ? [x + 6, 1.5, p.q * 9] : [x + 9, 3.6, p.q * 1.5]; /* forduló után még csörlőz valaki */ if (j === 2 && p.megerk && t - p.megerk < 1.9 && n > 3) P = csorlozes(-1.62, -p.q * .52, -1.65, FED.f(-1.65, 1.1) + .16, -p.q * 1.1, .46, t); }
+      if (V.ujjong) P = V.ujjong(this, p, i, P);
       E.ad(p.k, M, P, p.em, dt);
     });
   }
@@ -92,9 +93,9 @@ class Hajo {
     this.M = M4.lanc(M4.tol(this.x, this.y, this.z), M4.fy(this.th), M4.fx(this.heel), M4.fz(this.bol)); if (this.nagy !== 1) this.M = M4.szor(this.M, M4.nagy(this.nagy)); if (this.lepRa) this.lepRa(dt); else this.R.set(M4.lanc(M4.tol(-3.52, 1, 0), M4.tengely(Math.cos(8 * RAD), Math.sin(8 * RAD), 0, this.kor * 2.2), M4.tol(3.52, -1, 0)), 0);
   }
   rajz(mo) {
-    const M = this.M, t = this.V.t + this.ph, r = this.rig, s = this.s; mo.test(this.m, M, { T: this.T, R: this.R }); this.G.szamol(groszAlak(r.g, { b: this.b, h: this.hg, l: this.lob, t })); mo.vaszon(this.G, M, { kep: this.K.g, jel: this.K.j, jk: this.K.j ? [.37, .5, .27, .0945] : null, at: .5 });
-    if (this.f.fe > .001 || true) { this.F.szamol(fockAlak(r.f, { ...this.f, t })); mo.vaszon(this.F, M, { kep: this.K.f, at: .5 }); }
-    if (this.s.fel > .01) { this.S.szamol(spiAlak(r.s, { fel: this.s.fel, ny: this.s.ny, old: this.s.old, t, lb: this.s.lb })); mo.vaszon(this.S, M, { kep: this.K.s, at: .75, jel: this.K.sj, jk: this.K.sj ? this.o.sjk : null }); }
+    const M = this.M, t = this.V.t + this.ph, r = this.rig, s = this.s, es = this.V.esti || 0, belso = es > .01 ? [.34 * es, .25 * es, .14 * es, .78] : null; mo.test(this.m, M, { T: this.T, R: this.R }); this.G.szamol(groszAlak(r.g, { b: this.b, h: this.hg, l: this.lob, t })); mo.vaszon(this.G, M, { kep: this.K.g, jel: this.K.j, jk: this.K.j ? [.37, .5, .27, .0945] : null, at: .5, belso });
+    if (this.f.fe > .001 || true) { this.F.szamol(fockAlak(r.f, { ...this.f, t })); mo.vaszon(this.F, M, { kep: this.K.f, at: .5, belso }); }
+    if (this.s.fel > .01) { this.S.szamol(spiAlak(r.s, { fel: this.s.fel, ny: this.s.ny, old: this.s.old, t, lb: this.s.lb })); mo.vaszon(this.S, M, { kep: this.K.s, at: .75, jel: this.K.sj, jk: this.K.sj ? this.o.sjk : null, belso }); }
     mo.test(this.Mb, M4.lanc(M, M4.tol(...r.g.nyak), M4.fy(this.b))); const rk = sima(.1, .6, Math.max(this.s.fel, this.s.ny)); if (rk > .02) mo.test(this.Mr, M4.lanc(M, M4.tol(r.g.nyak[0] + .25, 3.2, 0), M4.fy(-this.s.old * lerp(.05, 1.18, rk)), M4.fz(.02)));
   }
 }
