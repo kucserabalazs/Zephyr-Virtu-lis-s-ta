@@ -93,7 +93,7 @@
   const lapos = (h, id) => tetelei(h, id).flatMap((c) => c[1]);
   /* melyik helyiségben van a tárgy (előbb ott, ahol a körképen meg is mutatható) */
   function holVan(t) { const l = szobai().filter((h) => lapos(h).includes(t)); return l.find((h) => jelHelye(A().kepek[h], t)) || l[0] || ""; }
-  const JEL = {}; Object.entries(J).forEach(([s, v]) => { JEL[s] = {}; v.jelek.split(";").forEach((q) => { const [n, y, p] = q.trim().split(" "); JEL[s][n] = [+y, +p]; }); });
+  const JEL = {}; Object.entries(J).forEach(([s, v]) => { JEL[s] = {}; v.jelek.split(";").forEach((q) => { const [n, y, p] = q.trim().split(" "); JEL[s][n] = [+y, +p]; }); (v.rejtett || []).forEach(([hol, y, p, l]) => l.split(" ").forEach((n) => { JEL[s][n] = [y, p, hol]; })); });
   const jelHelye = (s, t) => (JEL[s] || {})[t] || null;
   function keszulek(t, id = S.id) { const E = F.tetelek[t]; return E && E.lepesek ? Object.assign({}, E, (E.elteres || {})[fotoApt(id)] || {}) : null; }
   function foto(t, id = S.id) { const E = F.tetelek[t]; if (!E || !E.foto) return ""; const l = E.fotok || [], g = l.includes(id) ? id : l.includes(fotoApt(id)) ? fotoApt(id) : E.rajz ? "" : l[0]; return g ? `img/${E.foto}-${g}.jpg` : ""; }
@@ -239,7 +239,7 @@
   /* a körképen látszó tárgyak pöttyei egy helyiségben */
   function jeloloLista(hely, h, kiemelt) {
     const l = h && F.helyisegek[h] ? lapos(h) : [], ki = [], van = JEL[hely] || {};
-    Object.entries(van).forEach(([t, q]) => { const E = F.tetelek[t]; if (kiemelt === t && !E) { ki.push({ t, nev: "", href: location.hash, y: q[0], p: q[1], fo: false }); return; } if (!E || !l.includes(t)) return; ki.push({ t, nev: T(E.nev), href: cim(h, t), y: q[0], p: q[1], fo: !!(E.lepesek || (E.foto && S.hely)), sor: E.lepesek ? 0 : 1 }); });
+    Object.entries(van).forEach(([t, q]) => { if (q[2] && t !== kiemelt) return; const E = F.tetelek[t]; if (kiemelt === t && !E) { ki.push({ t, nev: "", href: location.hash, y: q[0], p: q[1], fo: false }); return; } if (!E || !l.includes(t)) return; ki.push({ t, nev: T(E.nev), href: cim(h, t), y: q[0], p: q[1], fo: !!(E.lepesek || (E.foto && S.hely)), sor: E.lepesek ? 0 : 1 }); });
     return ki.sort((a, b) => (a.sor || 0) - (b.sor || 0));
   }
   function szinre(hely, h, t, azonnal) {
@@ -308,7 +308,7 @@
      ====================================================================================================== */
   const visszaGomb = (fel, ...hova) => `<a class="vissza" href="${cim(...hova)}">${IK.balra}<span>${esc(fel)}</span></a>`;
   const dologHtml = (j, nev, o = {}) => `<${o.href ? `a href="${esc(o.href)}"` : `button type="button"${o.attr || ""}`} class="dolog${o.on ? " on" : ""}" data-j="${j}"><span class="d"><img src="${rajz(j)}" alt="" style="--n:${NAGY[j] || .92}" loading="lazy" decoding="async"></span>${o.db ? `<span class="db">${esc(o.db)}</span>` : ""}${o.pipa ? `<span class="pipa">${IK.pipa}</span>` : ""}<span class="c"><b>${esc(nev)}</b></span></${o.href ? "a" : "button"}>`;
-  const NAGY = { placemat: .56, funnel: .74, kettle: .86, blanket: .8, beachmat: .72, konyvek: .86, microcover: .62, mop: 1, broom: 1, nailbrush: .6, vanity: .72, sewing: .74, floorcleaner: .92, toiletbrush: .9, hangers: .74, bowls: .78, tray: .62, cuttingboard: .74, toothpick: .6, salt: .62, saltpepper: .62, sugar: .84, sweet: .66, opener: .78, smallcut: .8, cutlery: .92, plates: .72, napkin: .68, breadbasket: .74, coffeebean: .8, tea: .74, sponge: .56, cloth: .62, binbag: .66, bin: 1, papertowel: .92, dishsoap: .86, pods: .72, pan: .74, crepe: .72, pot: .8, colander: .74, grater: .86, scissors: .84, canopener: .8, corkscrew: .86, kidset: .74, glasses: .96, towel: .78, toothbrush: .78, comb: .66, hairdryer: .84, toiletpaper: .74, bathmat: .66, handsoap: .8, amenity: .78, freshener: .86, charger: .7, phoneholder: .84, nightlamp: .8, floorlamp: 1, acremote: .82, tvremote: .82, shutter: .96, mosquito: .94, ashtray: .54, standash: 1, rack: .92, extinguisher: 1, firstaid: .8 };
+  const NAGY = { placemat: .56, funnel: .74, kettle: .86, blanket: .8, beachmat: .72, konyvek: .86, microcover: .62, dishrack: .62, clock: .78, citrus: .56, alarm: .5, fusebox: .74, mop: 1, broom: 1, nailbrush: .6, vanity: .72, sewing: .74, floorcleaner: .92, toiletbrush: .9, hangers: .74, bowls: .78, tray: .62, cuttingboard: .74, toothpick: .6, salt: .62, saltpepper: .62, sugar: .84, sweet: .66, opener: .78, smallcut: .8, cutlery: .92, plates: .72, napkin: .68, breadbasket: .74, coffeebean: .8, tea: .74, sponge: .56, cloth: .62, binbag: .66, bin: 1, papertowel: .92, dishsoap: .86, pods: .72, pan: .74, crepe: .72, pot: .8, colander: .74, grater: .86, scissors: .84, canopener: .8, corkscrew: .86, kidset: .74, glasses: .96, towel: .78, toothbrush: .78, comb: .66, hairdryer: .84, toiletpaper: .74, bathmat: .66, handsoap: .8, amenity: .78, freshener: .86, charger: .7, phoneholder: .84, nightlamp: .8, floorlamp: 1, acremote: .82, tvremote: .82, shutter: .96, mosquito: .94, ashtray: .54, standash: 1, rack: .92, extinguisher: 1, firstaid: .8 };
   /* polcsorok: annyi tárgy egy sorban, amennyi kényelmesen elfér, a sorok egyenletesen telnek meg */
   function rendez(gy = document) { $$(".polc", gy).forEach((p) => { const d = $$(".dolog", p), N = d.length; if (!N) return; const w = p.clientWidth || 360, max = Math.max(3, Math.floor(w / (H.dataset.elrendezes === "szeles" || innerWidth >= 700 ? 122 : 106))), sorok = Math.ceil(N / max), al = Math.floor(N / sorok), tobb = N % sorok; if (p.dataset.n === max + ":" + N) return; p.dataset.n = max + ":" + N; const tu = $(".tudni", p); let i = 0; const r = []; for (let s = 0; s < sorok; s++) { const db = al + (s < tobb ? 1 : 0), e = document.createElement("div"); e.className = "sorp"; e.style.setProperty("--db", db); d.slice(i, i + db).forEach((x) => e.appendChild(x)); i += db; r.push(e); } p.replaceChildren(...r); if (tu) { const on = $(".dolog.on", p); on ? on.closest(".sorp").after(tu) : p.append(tu); } }); }
   const MINTAK = { 1: ["k6 s2"], 2: ["s2", "s2"], 3: ["s2", "", ""], 4: ["k4 s2", "k2", "k2", "k6"], 5: ["s2", "", "", "", ""], 6: ["s2", "", "", "k2", "k2", "k2"], 7: ["s2", "", "", "k2", "k2", "k2 s2", "k4"], 8: ["s2", "", "", "k2", "k2", "k2", "", ""], 9: ["s2", "", "", "k2", "k2", "k2", "k2", "k2", "k2"] };
@@ -324,12 +324,13 @@
     const x = (o) => ((o - 6.5) / 18.5 * 100).toFixed(1), m = new Date(), o = m.getHours() + m.getMinutes() / 60, l = [[10, "ikon/ora10", "10:00", "Távozás"], [15, "ikon/ora15", "15:00", "Érkezés"], [22, "zaszlo/csend", "22:00", "Csend"]];
     return `<ul class="nap" aria-label="A nap rendje"><svg viewBox="0 0 600 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 11${"q12.500-10 25 0t25 0".repeat(12)}" fill="none" stroke="var(--f)" stroke-width="4" vector-effect="non-scaling-stroke"/></svg>${o > 7.5 && o < 24 ? `<img class="most" style="inset-inline-start:${x(o)}%" src="../uj/img/kartya/hajo-${S.id}.webp" alt="">` : ""}${l.map(([h, k, b, s]) => `<li style="inset-inline-start:${x(h)}%"><img src="${kepUt(k)}" alt=""><b data-noi18n>${b}</b><span>${s}</span></li>`).join("")}</ul>`;
   }
+  const MIK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.500" y="2.500" width="7" height="12" rx="3.500"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500v3M8.500 21.500h7"/></svg>';
   const LAPOK = {
     kezdo() {
       const a = A(), van = new Set(szobai().flatMap((h) => lapos(h))), gy = [...F.gyors.filter((t) => van.has(t)), "microwave", "shower", "towelrad"].filter((t, i, l) => van.has(t) && l.indexOf(t) === i).slice(0, 6), z = F.hazirend.zaszlok;
       return { cim: a.udv, hely: a.kepek.nappali || a.kepek.szoba, h: a.kepek.nappali ? "nappali" : "szoba", sodr: true, html: `
-        <header class="udv"><div><h1 class="cim">${esc(a.udv)}</h1>${a.zarva ? `<span class="meg">${esc(a.zarva)}</span>` : ""}</div><img class="hajo" src="../uj/img/kartya/hajo-${S.id}.webp" alt=""></header>
-        <label class="kereso">${IK.nagyito}<input type="search" id="keres" placeholder="Mit keresel?" aria-label="Mit keresel?" enterkeyhint="search" autocomplete="off"></label><div id="talalat" hidden></div>
+        <header class="udv"><div><h1 class="cim">${esc(a.udv)}</h1>${a.zarva ? `<span class="meg">${esc(a.zarva)}</span>` : ""}</div><div class="viz" aria-hidden="true"><i class="h2"></i><img class="hajo" src="../uj/img/kartya/hajo-${S.id}.webp" alt=""><i></i></div></header>
+        <div class="kereso">${IK.nagyito}<input type="search" id="keres" placeholder=" " aria-label="Mit keresel?" enterkeyhint="search" autocomplete="off"><span class="kerd" aria-hidden="true" data-noi18n>${esc(T("Mit keresel?")).replace(/\s*[?？؟]/, (q) => `<b>${q}</b>`)}</span><button type="button" class="mik" data-tett="hang" aria-label="Keresés hanggal" aria-pressed="false">${MIK}</button></div><div id="talalat" hidden></div>
         <div id="otthon">${wifiKartya()}${napSor()}
           <h2 class="csop">Így működik</h2>${mozaik(gy)}
           <div id="elohely" hidden><h2 class="csop">Most a Balatonon</h2><ul class="elo"></ul></div>
@@ -399,7 +400,8 @@
         <ul class="pipak">${F.indulas.map((q, i) => `<li><button type="button" data-tett="pipa" data-k="${i}" data-t="${q.jel}" aria-pressed="${v.has(i)}"><span class="kp"><img src="${rajz(KEPERE[q.jel] || q.jel)}" alt=""></span><span>${esc(q.nev)}</span><i>${IK.pipa}</i></button></li>`).join("")}</ul><div id="kesz"></div>`, kesz: pipaRajz };
     }
   };
-  function tudniHtml(t) { const E = F.tetelek[t], q = kisKep(t); return `<div class="tudni" role="status">${q.fo ? "" : `<img src="${q.src}" alt="">`}<p><b>${esc(E.nev)}</b>${esc(E.rovid || "")}</p></div>`; }
+  function holRejtve(t) { const h = szobai().find((x) => location.hash.includes("/" + x)) || holVan(t), q = h && jelHelye(A().kepek[h], t); return q && q[2] ? `<span class="holvan">${esc(q[2])}</span>` : ""; }
+  function tudniHtml(t) { const E = F.tetelek[t], q = kisKep(t); return `<div class="tudni" role="status">${q.fo ? "" : `<img src="${q.src}" alt="">`}<p><b>${esc(E.nev)}</b>${holRejtve(t)}${esc(E.rovid || "")}</p></div>`; }
 
   /* a zászlósor kötelei: minden sor fölött egy, enyhén belógva */
   function zsinor(el) {
@@ -450,11 +452,30 @@
     F.hazirend.zaszlok.forEach((x) => be(pont(x.nev, x.szoveg), { nev: x.nev, sor: "Házirend", href: cim("hazirend", x.zaszlo), kep: kepUt("zaszlo/" + x.zaszlo) }));
     F.kornyek.helyek.forEach((x) => { const c = F.kornyek.csoportok.find((q) => q.id === x.csoport); be(pont(x.nev, c.nev, x.sor, { etel: "enni ebéd vacsora reggeli pizza kaja vendéglő", bolt: "vásárlás élelmiszer zöldség", strand: "fürdés part", lat: "kirándulás program", ut: "vonat busz közlekedés", gyogy: "gyógyszer orvos beteg" }[x.csoport]), { nev: x.nev, sor: c.nev, href: cim("kornyek", x.id), kep: x.foto ? `../uj/img/latnivalo/${x.foto}.jpg` : kepUt("ikon/" + c.ikon), fo: !!x.foto }); });
     F.segitseg.bajok.forEach((x) => be(pont(x.nev, x.szavak), { nev: x.nev, sor: "Segítség", href: cim("segitseg", x.id), kep: kepUt(x.ikon) }));
-    [["Wi-Fi", "internet jelszó net wifi qr", "", "ikon/wifi", "Kezdőlap"], ["Érkezés 15:00", "bejelentkezés checkin mikor", "", "ikon/ora15", "Kezdőlap"], ["Távozás 10:00", "kijelentkezés checkout mikor indulás", "indulas", "ikon/ora10", "Indulás előtt"], ["Hívj minket", "telefon szám házigazda kapcsolat balázs elérhetőség segítség", "segitseg", "ikon/telefon", "Segítség"]].forEach(([n, w, h, k, s2]) => be(pont(n, w), { nev: n, sor: s2, href: cim(h), kep: kepUt(k), wifi: n === "Wi-Fi" }));
+    [["Wi-Fi", "internet jelszó net wifi qr", "", "ikon/wifi", "Kezdőlap"], ["Érkezés 15:00", "bejelentkezés checkin mikor", "", "ikon/ora15", "Kezdőlap"], ["Távozás 10:00", "kijelentkezés checkout mikor indulás elmenni", "indulas", "ikon/ora10", "Indulás előtt"], ["Hívj minket", "telefon szám házigazda kapcsolat balázs elérhetőség segítség", "segitseg", "ikon/telefon", "Segítség"]].forEach(([n, w, h, k, s2]) => be(pont(n, w), { nev: n, sor: s2, href: cim(h), kep: kepUt(k), wifi: n === "Wi-Fi" }));
     return ki.filter((x) => x.van !== 0).sort((a, b) => b.p - a.p).slice(0, 14);
   }
+  /* egész mondat, ragozott szó („hol van a hajszárítót”): ha így nincs találat, szavanként, a szóvégéből elhagyva próbálja */
+  function okosSor(q) {
+    const l = keresSor(q); if (l.length) return l; const KI = /^(hol|van|vannak|merre|talalom|talalhato|keresem|szeretnem|kerem|mutasd|hogyan|hogy|kell|egy|hova|hova|lehet|tudok|keresek|tegyem|the|where|how|what|find|wo|ist|die|der|das|wie)$/;
+    const sz = norm(q).split(/[^\p{L}\p{N}-]+/u).filter((x) => x.length > 2 && !KI.test(x)).sort((a, b) => b.length - a.length);
+    for (let i = 0; i < 5; i++) for (const w of sz) { if (i && w.length - i < 4) continue; const m = keresSor(w.slice(0, w.length - i)); if (m.length) return m; }
+    return [];
+  }
+  /* keresés hanggal: a böngésző saját beszédfelismerője, a kalauz nyelvén */
+  const HANGNY = { hu: "hu-HU", en: "en-GB", de: "de-DE", cs: "cs-CZ", sk: "sk-SK", pl: "pl-PL", ro: "ro-RO", hr: "hr-HR", nl: "nl-NL", fr: "fr-FR", it: "it-IT", es: "es-ES", pt: "pt-PT", ru: "ru-RU", tr: "tr-TR", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR", vi: "vi-VN", id: "id-ID", hi: "hi-IN", bn: "bn-BD", ur: "ur-PK", ar: "ar-SA" };
+  let fules = null;
+  function hang() {
+    if (fules) { fules.stop(); return; } const R = window.SpeechRecognition || window.webkitSpeechRecognition, i = $("#keres"); if (!R) { i.focus(); uzen(T("Ez a böngésző nem ért beszédet. Gépeld be!")); return; }
+    const r = new R(), all = (b) => { const g = $(".mik"); if (g) g.setAttribute("aria-pressed", b); const m = $(".kereso"); if (m) m.classList.toggle("hallgat", b); }; let volt = false, hiba = "";
+    r.lang = HANGNY[H.lang] || "hu-HU"; r.interimResults = true; r.maxAlternatives = 1; i.value = ""; keres("");
+    r.onstart = () => { all(true); uzen(T("Hallgatlak…")); };
+    r.onresult = (e) => { const s = [...e.results].map((x) => x[0].transcript).join("").replace(/[.?!。？！]+\s*$/, "").trim(), m = $("#keres"); if (!s || !m) return; volt = true; m.value = s; keres(s); };
+    r.onerror = (e) => { hiba = e.error; }; r.onend = () => { fules = null; all(false); if (/not-allowed|service|audio-capture/.test(hiba)) uzen(T("Engedélyezd a mikrofont a böngészőben.")); else if (!volt && hiba !== "aborted") uzen(T("Nem értettem. Mondd újra!")); };
+    fules = r; try { r.start(); } catch (e) { fules = null; all(false); uzen(T("Engedélyezd a mikrofont a böngészőben.")); }
+  }
   function keres(q) {
-    const t = $("#talalat"), o = $("#otthon"); if (!t) return; const ures = norm(q).trim().length < 2; t.hidden = ures; o.hidden = !ures; if (ures) { t.innerHTML = ""; return; } const l = keresSor(q);
+    const t = $("#talalat"), o = $("#otthon"); if (!t) return; const ures = norm(q).trim().length < 2; t.hidden = ures; o.hidden = !ures; if (ures) { t.innerHTML = ""; return; } const l = okosSor(q);
     t.innerHTML = `<div class="sorok" style="margin-top:16px">${l.map((x) => { const b = `<span class="kp${x.fo ? " fo" : ""}">${x.nincs ? '<span class="nincs">Nincs</span>' : `<img src="${x.kep}" alt="" loading="lazy">`}</span><span><b>${esc(x.nev)}</b><span>${esc(x.sor)}</span></span>`; return x.nincs ? `<div class="sor sima">${b}</div>` : `<a class="sor" href="${x.href}"${x.wifi ? ' data-tett="wifihez"' : ""}>${b}${IK.nyil}</a>`; }).join("")}</div>${l.length ? "" : `<p class="alcim" style="margin:18px 4px">Nem találtuk. Kérdezz minket!</p>`}<a class="hivas" href="tel:${F.kapcsolat.hivo}"><img src="${kepUt("ikon/telefon")}" alt=""><span>Hívj minket</span><b data-noi18n>${esc(F.kapcsolat.telefon)}</b></a>`;
   }
 
@@ -471,6 +492,8 @@
   function qrZar() { const t = $("#teljes"); if (t.hidden) return false; t.hidden = true; t.innerHTML = ""; if (ebren) { ebren.release().catch(() => {}); ebren = null; } if (qrElozo && qrElozo.isConnected) qrElozo.focus({ preventScroll: true }); return true; }
   const kalauzCim = () => { const d = NYITOTT[S.id]; return location.origin.replace(/^null$/, "https://www.balatoni-udules.hu") + location.pathname + "#" + S.id + (d && d.kod ? "&kod=" + d.kod.slice(0, 4) + "-" + d.kod.slice(4) : ""); };
   const TETT = {
+    hang() { hang(); },
+    lejjebb() { (szeles() ? gorgo : window).scrollBy({ top: innerHeight * .55, behavior: NYUGI.matches ? "auto" : "smooth" }); },
     qr() { const d = wifiAdat(); if (d) teljes({ cim: "Wi-Fi", al: d.halozat, szoveg: wifiSzoveg(d), lab: "Irányítsd rá egy másik telefon kameráját.", gombok: `<button type="button" class="gomb" data-tett="jelszo">${IK.masol}<span>Jelszó másolása</span></button>` }); },
     jelszo() { const d = wifiAdat(); if (d) masol(d.jelszo, T("Jelszó másolva. Illeszd be a Wi-Fi beállításnál.")); },
     oszt() { teljes({ cim: "Apartmankalauz", al: A().nev, szoveg: kalauzCim(), lab: "Irányítsd rá egy másik telefon kameráját.", gombok: `<button type="button" class="gomb" data-tett="kuld">${IK.oszt}<span>Link küldése</span></button>` }); },
@@ -527,6 +550,25 @@
   let illK = 0; const illesztKesobb = () => { clearTimeout(illK); illK = setTimeout(illeszt, 70); };
   new MutationObserver(illesztKesobb).observe(document.body, { subtree: true, childList: true, characterData: true }); addEventListener("resize", illesztKesobb); if (document.fonts) { document.fonts.ready.then(illesztKesobb); document.fonts.addEventListener("loadingdone", illesztKesobb); }
 
+  /* jól látható görgetősáv + lefelé mutató gomb; a kezdőlap magától lassan lejjebb megy egy kicsit, majd vissza – az első mozdulatra megáll */
+  const SAV = (() => {
+    const b = document.createElement("div"); b.id = "sav"; b.setAttribute("aria-hidden", "true"); b.innerHTML = "<i></i>"; const g = document.createElement("button"); g.id = "le"; g.type = "button"; g.dataset.tett = "lejjebb"; g.setAttribute("aria-label", "Lejjebb"); g.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.500l7 7 7-7M5 12.500l7 7 7-7"/></svg>'; document.body.append(b, g);
+    const p = b.firstChild, mer = () => (szeles() ? [gorgo.scrollHeight, gorgo.clientHeight, gorgo.scrollTop] : [H.scrollHeight, innerHeight, scrollY]); let kep = 0, fut = 0, ido = 0, kezi = false;
+    function rajz2() { kep = 0; const [o, l, y] = mer(), t = b.clientHeight, m = o - l; b.hidden = m < 24; g.classList.toggle("lat", m > 60 && y < m - 40 && !kezi); if (b.hidden || !t) return; const h = Math.max(54, t * l / o); p.style.height = h + "px"; p.style.transform = `translateY(${(t - h) * Math.min(1, Math.max(0, y / m))}px)`; }
+    const kell = () => { if (!kep) kep = requestAnimationFrame(rajz2); };
+    const all = () => { clearTimeout(ido); cancelAnimationFrame(fut); fut = 0; }; const ember = () => { all(); if (!kezi) { kezi = true; kell(); } };
+    gorgo.addEventListener("scroll", kell, { passive: true }); addEventListener("scroll", kell, { passive: true }); addEventListener("resize", kell); new ResizeObserver(kell).observe(tart);
+    ["wheel", "touchmove", "keydown"].forEach((n) => addEventListener(n, ember, { passive: true })); addEventListener("pointerdown", all, { passive: true });
+    p.addEventListener("pointerdown", (e) => { e.preventDefault(); ember(); p.setPointerCapture(e.pointerId); const [o, l, y] = mer(), ar = (o - l) / Math.max(1, b.clientHeight - p.offsetHeight), y0 = e.clientY; b.classList.add("fog"); const mo = (q) => tetejere(y + (q.clientY - y0) * ar), ve = () => { p.removeEventListener("pointermove", mo); b.classList.remove("fog"); }; p.addEventListener("pointermove", mo); p.addEventListener("pointerup", ve, { once: true }); p.addEventListener("pointercancel", ve, { once: true }); });
+    function csorog() {
+      all(); if (NYUGI.matches) return; const kulcs = location.hash;
+      ido = setTimeout(() => { const [o, l, y] = mer(), cel = Math.min(szeles() ? 230 : 190, o - l); if (y > 4 || cel < 60 || location.hash !== kulcs || document.activeElement === $("#keres")) return; const t0 = performance.now(), sima = (x) => x < .5 ? 2 * x * x : 1 - (2 - 2 * x) ** 2 / 2;
+        const lep = (t) => { const s = (t - t0) / 1000; if (location.hash !== kulcs) { fut = 0; return; } const v = s < 4.2 ? sima(s / 4.2) : s < 5.4 ? 1 : s < 7.6 ? 1 - sima((s - 5.4) / 2.2) : 0; tetejere(cel * v); fut = s < 7.6 ? requestAnimationFrame(lep) : 0; }; fut = requestAnimationFrame(lep); }, 2600);
+    }
+    return { kell, csorog, ujlap() { all(); kezi = false; kell(); } };
+  })();
+  const csorgott = new Set();
+
   const ALLOMAS = { kezdo: "", wifi: "", indulas: "", keresre: "", haz: "haz", hazirend: "haz", kornyek: "kornyek", segitseg: "segitseg" };
   const verem = [], hely0 = {}; let elso = true;
   function rajzol() {
@@ -546,6 +588,7 @@
     if (!belul) { tart.classList.remove("valt"); void tart.offsetWidth; if (!elso) tart.classList.add("valt"); }
     if (visszafele && hely0[kulcs] != null) tetejere(hely0[kulcs]); else if (belul) { tetejere(y); const c = $(".tudni, .hely.nyit", tart); if (c) requestAnimationFrame(() => lathato(c)); } else { tetejere(0); const c = $(".polc .tudni, .polc-tudni" + (szeles() ? ", .hely.nyit" : ""), tart); if (c) requestAnimationFrame(() => lathato(c)); }
     if (!elso && !belul) tart.focus({ preventScroll: true });
+    if (!belul) SAV.ujlap(); if (!p && !csorgott.has(u.id)) { csorgott.add(u.id); SAV.csorog(); }
     const all = p && a.kepek[p] ? "jegyzek" : ALLOMAS[p || "kezdo"] || ""; if (p && a.kepek[p]) { S.szoba = p; $('#dokk a[data-a="jegyzek"]').href = cim(p); } $$("#dokk a").forEach((x) => { x.dataset.a === all ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"); });
     /* a valódi szoba */
     const nev = $("#szinnev b"), st = $("#setagomb"); if (L.terkep) { TERKEP.mutat(...L.terkep); nev.textContent = ""; st.hidden = true; } else { szinre(L.hely, L.h, L.targy, elso); if (L.sodr) SZIN.sodrodj(); const h = L.h && F.helyisegek[L.h]; nev.textContent = L.targy || !h ? "" : h.nev; st.hidden = L.hely.startsWith("foto:"); st.href = SETA + "#" + L.hely; }

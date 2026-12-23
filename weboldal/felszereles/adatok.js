@@ -92,11 +92,12 @@ window.FELSZERELES = {
       csoportok: [
         ["Gépek", ["coffee", "kettle", "toaster", "microwave", "hob", "fridgefreezer", "washer"]],
         ["Bekészítve, a szekrényben", ["coffeebean", "tea", "sugar", "sweet", "salt", "toothpick", "sewing"]],
-        ["A fiókokban", ["bowls", "cuttingboard", "tray", "funnel", "sponge", "binbag"]],
+        ["A fiókokban", ["bowls", "cuttingboard", "tray", "citrus", "funnel", "sponge", "binbag"]],
         ["Terítéshez", ["placemat", "plates", "cutlery", "smallcut", "glasses", "kidset", "breadbasket", "saltpepper", "napkin"]],
         ["Főzéshez", ["pot", "pan", "crepe", "colander", "grater", "scissors", "canopener", "opener", "corkscrew", "microcover"]],
-        ["Mosogatás, mosás", ["dishsoap", "cloth", "papertowel", "bin", "pods"]],
-        ["Biztonság", ["extinguisher", "firstaid"]]
+        ["Mosogatás, mosás", ["dishrack", "dishsoap", "cloth", "papertowel", "bin", "pods"]],
+        ["Biztonság", ["extinguisher", "firstaid"]],
+        ["A falon", ["clock", "alarm", "fusebox"]]
       ]
     },
     nappali: {
@@ -257,6 +258,11 @@ window.FELSZERELES = {
     pan: { nev: "Serpenyő", rovid: "Tapadásmentes serpenyő tükörtojáshoz, rántottához és pirításhoz.", szavak: "sütés rántotta" },
     crepe: { nev: "Palacsintasütő", rovid: "Lapos palacsintasütő – könnyen megfordíthatod benne a palacsintát." },
     colander: { nev: "Tésztaszűrő", rovid: "A szűrővel lecsöpögtetheted a kifőtt tésztát." },
+    dishrack: { nev: "Edényszárító", rovid: "A frissen mosott edénynek.", szavak: "edényszárító csepegtető tálca" },
+    citrus: { nev: "Citromfacsaró", rovid: "Limonádéhoz, teához, halhoz.", szavak: "citrom narancs facsaró" },
+    clock: { nev: "Falióra", rovid: "A hőfokot és a páratartalmat is mutatja.", szavak: "óra idő hőmérő páramérő hidrométer" },
+    alarm: { nev: "Riasztó", rovid: "Kérjük, ne nyúlj hozzá!", szavak: "riasztóberendezés kezelő" },
+    fusebox: { nev: "Kapcsolószekrény", rovid: "A zöld ajtós doboz a falon.", szavak: "biztosíték villany áram kismegszakító" },
     grater: { nev: "Sajtreszelő", rovid: "Négyoldalú reszelő sajthoz és zöldségekhez." },
     scissors: { nev: "Olló", rovid: "Konyhai olló – csomagolás, fűszernövények vagy pizza vágásához." },
     canopener: { nev: "Konzervnyitó", rovid: "A konzervnyitóval a doboz pereme mentén haladva nyithatod fel a fedelet." },
