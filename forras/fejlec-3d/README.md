@@ -8,8 +8,9 @@ Az átdolgozás előtti, érintetlen állapot: `4bff042` (a Macen: `ETALONOK/Eta
 
 ## Változatok
 - **Ver 1.0 – ETALON** (`ea767c4`, ág: `etalon-fejlec-ver-1-0-2026-12-23`; Mac: `ETALONOK/Etalon Zephyr fejlec uj Ver 1.0 2026-12-23 2245.zip`). Balázs, 2026-12-23 22:45: „Jobb lett maradhat!” Ehhez hozzányúlni nem szabad.
-- **Ver 1.1 – javaslat** (`fejlec-kidolgozas-2026-12-23` ág): a Ver 1.0 másolata három apró hibajavítással (lásd lent, „Ver 1.1”). Balázs döntésére vár.
-- Az éles oldalra egyik sem került fel; ahhoz külön „mehet” kell.
+- **Ver 1.1 – javaslat** (`fejlec-kidolgozas-2026-12-23` ág): a Ver 1.0 másolata három apró hibajavítással (lásd lent, „Ver 1.1”). Balázs választása (2026-12-23 23:20): EZ VAN AZ ÉLES OLDALON.
+- Éles: 2026-12-23 23:30-kor feltöltve (balatoni-udules.hu/uj/), a Ver 1.1. Visszaállítás: Mac `ELIN-FELTOLTES-FEJLEC-2026-12-23/VISSZAALLITO/uj/index.html` → /web/uj/.
+- A feltöltött 16 kép az eredetiektől csak a fájl végére írt 5,8 kB-os eredetjelölő címkében tér el, képpontra azonos.
 
 ## Mi hogyan készül
 
