@@ -111,7 +111,7 @@
   async function loadDict(c) {
     if (c === "hu") return null;
     const inl = window.ZEPHYR_I18N_DICTS && window.ZEPHYR_I18N_DICTS[c]; if (inl) return inl;
-    for (const b of [BASE, BASE === "nyelv/" ? "../nyelv/" : "nyelv/"]) { try { const r = await fetch(b + c + ".json", { cache: "force-cache" }); if (r.ok) return await r.json(); } catch (e) {} }
+    for (const b of [BASE, BASE === "nyelv/" ? "../nyelv/" : "nyelv/"]) { try { const r = await fetch(b + c + ".json", { cache: "no-cache" }); if (r.ok) return await r.json(); } catch (e) {} }
     return null;
   }
   async function setLang(c, remember) {

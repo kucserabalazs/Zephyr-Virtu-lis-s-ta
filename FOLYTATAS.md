@@ -1406,3 +1406,4 @@ Nyitott kérdés: végszámla (hátralék) automatikus kiállítása még nincs 
 - Ártalmatlan maradék: a Pizza a kacsáknak indulásakor egy `img/pizza/null.webp` kérés 404-et kap. Etalon, ezért nem javítottuk.
 - Élesítéskor feltöltendő: `felszereles/`, `uj/`, `foglalas/`, `nyelv/`, `info-pult/`, `virtualis-seta/index.html`, `virtualis-seta/api/foglalasom.php`.
 - Nyitott: a régi, járkáló 2D kapitány maradjon-e; a diktáláshoz mondat az adatkezelési tájékoztatóba; Wi-Fi-adatok (tulajdonos.html); X gomb; sampon/testápoló; Schooner vízforraló.
+- Javítva 2026-12-23 18:25: a 24 nyelv szótárait a böngésző a gyorsítótárból vette (force-cache), ezért a visszatérő külföldi vendég a régit kapta volna. Most mindig ellenőrzi, van-e frissebb (no-cache) – kezdőlap, 3D bejárás, apartmankalauz. A stégjátékokhoz nem nyúltunk (etalon).
