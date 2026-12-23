@@ -693,3 +693,5 @@ html[data-elrendezes=allo] .keszulek{display:flex;flex-direction:column;align-it
 #le svg{width:27px;height:27px;fill:none;stroke:var(--m);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
 @keyframes lefele{0%,100%{transform:translateY(-5px)}50%{transform:translateY(5px)}}
 [data-elrendezes=szeles] #le{inset-inline-end:calc((var(--lapw) - 84px)/2 - 28px);width:56px;height:56px;bottom:calc(var(--dokk) + 10px)}
+[data-elrendezes=allo] #dokk a span{padding-inline:6px}
+@media (max-width:389px){[data-elrendezes=allo] #dokk a{font-size:12.5px}[data-elrendezes=allo] #dokk a span{padding-inline:4px}}
