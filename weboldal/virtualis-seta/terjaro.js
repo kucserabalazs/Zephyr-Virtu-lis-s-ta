@@ -13,6 +13,7 @@
    ============================================================================================================ */
 (function () {
   "use strict";
+  const VER = "?v=" + (((document.currentScript || {}).src || "").split("?v=")[1] || "0");   /* az adatfájlok változata a programéval együtt jár (forras/tools/foglalo_verzio.py) */
   const PI2 = Math.PI * 2;
   let W = 1024, H = 512, GW = 1024, GH = 512;      /* a mélységtérkép és a térbeli rács felbontása */
   let K = null, T = null, AD = null;
@@ -43,7 +44,7 @@
   function csomag(cs) {
     if (csomagok.has(cs)) return csomagok.get(cs);
     const p = (async () => {
-      const r = await fetch(K.alap + AD.cs[cs].f); if (!r.ok) throw new Error("mélység " + r.status);
+      const r = await fetch(K.alap + AD.cs[cs].f + VER); if (!r.ok) throw new Error("mélység " + r.status);
       const bmp = await createImageBitmap(await r.blob(), { premultiplyAlpha: "none", colorSpaceConversion: "none" });
       const c = document.createElement("canvas"); c.width = bmp.width; c.height = bmp.height;
       const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(bmp, 0, 0); if (bmp.close) bmp.close();
@@ -397,7 +398,7 @@
     return jo;
   }
   const ZT = window.ZephyrTer = {
-    indit(k) { K = k; T = k.THREE; return fetch(K.alap + "ter.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((j) => { adatok(j); return true; }).catch(() => false); },
+    indit(k) { K = k; T = k.THREE; return fetch(K.alap + "ter.json" + VER).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((j) => { adatok(j); return true; }).catch(() => false); },
     get kesz() { return !!AD; }, get megy() { return !!S; }, get itt() { return itt ? ittId : null; },
     mutat, lep: mutatoLep, koppan() { if (MU) MU.koppan = 1; }, iranyban, get cel() { return MU && MU.cel; },
     van: (a, b) => { const e = el(a, b); return !!(e && e.ok); }, el, utvonal, hossz, setal, erkezes, pont, celpont, kornyek, takart,

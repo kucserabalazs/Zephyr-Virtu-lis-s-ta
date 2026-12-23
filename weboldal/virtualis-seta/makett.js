@@ -111,7 +111,7 @@
     /* helyek: gyűrű a padlón, felirat fölötte; az azonos nevűekből csak az első kap feliratot */
     D.cimke.textContent = ""; gyuruk.children.forEach((m) => m.material.dispose()); gyuruk.clear(); const volt = new Set(), itt = K.itt(); x.hely = Object.keys(x.L.hely).filter(K.lathato).map((id) => {
       const h = x.L.hely[id], n = K.nev(id), y = Math.max(.02, h[1] - 1.62), m = new T.Mesh(gyuruk.lap || (gyuruk.lap = new T.PlaneGeometry(.42, .42).rotateX(-PI / 2)), new T.MeshBasicMaterial({ map: gyuruk.kep, transparent: true, depthWrite: false, toneMapped: false, color: id === itt ? "#ff6a5e" : "#ffe2a0" }));
-      m.position.set(h[0], y, h[2]); m.renderOrder = 2; gyuruk.add(m); const o = { id, p: new T.Vector3(h[0], h[1], h[2]), q: new T.Quaternion(h[3], h[4], h[5], h[6]), jel: new T.Vector3(h[0], y + .03, h[2]), m, b: null };
+      m.position.set(h[0], y, h[2]); m.renderOrder = 2; gyuruk.add(m); const o = { id, p: new T.Vector3(h[0], h[1], h[2]), q: new T.Quaternion(h[3], h[4], h[5], h[6]), jel: x.L.jel && x.L.jel[id] ? new T.Vector3(...x.L.jel[id]) : new T.Vector3(h[0], y + .03, h[2]), m, b: null };
       if (!volt.has(n) || id === itt) { volt.add(n); const b = document.createElement("button"); b.type = "button"; b.dataset.id = id; b.textContent = n; if (id === itt) { b.className = "itt"; b.setAttribute("aria-label", `${n} – ${K.t("itt vagy")}`); } b.addEventListener("pointerenter", () => kijelol(o)); b.addEventListener("pointerleave", () => kijelol(null)); D.cimke.appendChild(b); o.b = b; o.w = 0; }
       return o;
     });
@@ -141,7 +141,7 @@
   /* melyik hely tartozik a képernyő egy pontjához: ugyanabban a szobában a legközelebbi */
   function helyIde(x, y) {
     const s = sugar(x, y), t = s.intersectObject(X.cs.children[0], false).concat(s.intersectObject(X.cs.children[1], false)).sort((a, b) => a.distance - b.distance)[0]; if (!t) return null; const p = t.point, sz = Object.values(X.L.szoba).find((P) => benne(P, p.x, p.z));
-    const jo = X.hely.filter((h) => !sz || benne(sz, h.p.x, h.p.z)), L = jo.length ? jo : X.hely; let b = null, bd = 1e9; for (const h of L) { const d = Math.hypot(h.p.x - p.x, h.p.z - p.z); if (d < bd) { bd = d; b = h; } } return b;
+    const jo = X.hely.filter((h) => !sz || benne(sz, h.p.x, h.p.z)), L = jo.length ? jo : X.hely; let b = null, bd = 1e9; for (const h of L) { const d = Math.hypot(h.p.x - p.x, h.p.z - p.z); if (d < bd) { bd = d; b = h; } } helyIde.p = p; return b;
   }
 
   function mozgat(cv) {
@@ -159,7 +159,7 @@
     });
     const fel = (e) => {
       if (!u.delete(e.pointerId)) return; cv.classList.remove("fog"); cs = null; if (u.size) { f = null; return; } const g = f; f = null; if (!g) return;
-      if (!g.huz) { N.va = N.ve = 0; if (e.type === "pointerup" && !g.tol && !ut && !zarul) { const h = helyIde(e.clientX, e.clientY); if (h) belep(h.id); } }
+      if (!g.huz) { N.va = N.ve = 0; if (e.type === "pointerup" && !g.tol && !ut && !zarul) { const h = helyIde(e.clientX, e.clientY); if (h) belep(h.id, false, helyIde.p); } }
       else if (performance.now() - g.m > 80 || K.nyugodt()) N.va = N.ve = 0; else { N.va = clamp(N.va, -4, 4); N.ve = clamp(N.ve, -2, 2); }
     };
     cv.addEventListener("pointerup", fel); cv.addEventListener("pointercancel", fel); cv.addEventListener("pointerleave", (e) => { if (!u.size) { kijelol(null); cv.classList.remove("jel"); } });
@@ -226,10 +226,12 @@
     if (ut || zarul) return; mozdul(); D.el.classList.add("tolt"); let x; try { x = await tolt(g); } catch (e) { D.el.classList.remove("tolt"); K.uzenet(K.t("A 3D alaprajzot most nem sikerült betölteni.")); return; }
     if (!Z.nyitva || zarul) return; D.el.classList.remove("kint"); await fut(220, (k) => { D.cv.style.opacity = 1 - lag(k); }); D.el.classList.remove("tolt"); kijelol(null); felrak(x); cc.set(0, .6, 0); c.copy(cc); N.max = tavolsag(N.A, N.E) * 1.35; N.G = tavolsag(N.A, N.E); N.d = N.G * 1.12; N.a = N.A; N.e = N.E; allas(N.a, N.e, N.d, c, C.position, C.quaternion); R.compile(J, C); D.el.classList.add("kint"); await fut(380, (k) => { D.cv.style.opacity = lag(k); N.d = N.G * (1.12 - .12 * lag(k)); allas(N.a, N.e, N.d, c, C.position, C.quaternion); }); piszok = true;
   }
+  /* merre nézzen a belépő: arra, amire koppintott (ha az legalább egy lépésre van a helytől), különben a hely megszokott irányába */
+  function irany(h, p) { if (p) { const v = p.clone().sub(h.p); if (Math.hypot(v.x, v.z) > .9) { v.applyQuaternion(h.q.clone().invert()); return Math.atan2(v.z, v.x) / (2 * PI); } } return K.irany(h.id); }
   /* belépés egy helyre: a kamera beszáll a szobába, közben betöltődik a 360°-os fotó, és a makett átadja a helyét neki */
-  async function belep(id, vissza) {
+  async function belep(id, vissza, pont) {
     if (zarul || !X) return; const h = X.hely.find((o) => o.id === id); if (!h) return; zarul = true; if (ut) ut = null; N.magatol = false; kijelol(null); D.el.classList.remove("kint");
-    const kam = K.kamera(), u = K.irany(id), th = (.75 - u) * 2 * PI, q = vissza ? kam.q : new T.Quaternion(0, Math.sin(th / 2), 0, Math.cos(th / 2)), f = vissza ? kam.fov : K.fov(), kesz = vissza ? Promise.resolve(null) : K.elotolt(id).catch(() => null);
+    const kam = K.kamera(), u = irany(h, pont), th = (.75 - u) * 2 * PI, q = vissza ? kam.q : new T.Quaternion(0, Math.sin(th / 2), 0, Math.cos(th / 2)), f = vissza ? kam.fov : K.fov(), kesz = vissza ? Promise.resolve(null) : K.elotolt(id).catch(() => null);
     const cel = fotobol(h, q, f), nyugodt = K.nyugodt(); if (!nyugodt) await repul(mostani(), cel, 2000);
     const tex = await kesz; if (!vissza) { if (!K.atvesz(id, tex, th)) { azonnalZar(); K.ugrik(id); return; } } K.szunet(false); await new Promise((r) => setTimeout(r, 90));
     await fut(nyugodt ? 200 : 420, (k) => atlatszo(1 - lag(k), 1 - lag(k))); azonnalZar();

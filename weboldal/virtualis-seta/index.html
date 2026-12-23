@@ -161,7 +161,7 @@ button { font: inherit; }
 .cube-swoosh .hd { fill: #e9f7ff; filter: drop-shadow(0 0 4px rgba(140,210,255,.9)); }
 .cube-swoosh g { animation: swoosh 2.4s ease-in-out infinite; }
 @keyframes swoosh { 0%, 100% { transform: translateX(-4px); opacity: .8; } 50% { transform: translateX(5px); opacity: 1; } }
-@keyframes glint { from { background-position: -220px 0, 0 0, 0 0, 0 0, 0 0; } to { background-position: 320px 0, 0 0, 0 0, 0 0, 0 0; } }
+
 /* tartalék kocka (ha nincs WebGL): nem térbeli lapok egymáson – mindig csak a felénk néző lap látszik, lapozó animációval.
    (Egyes böngészők, pl. Safari, a CSS-3D lapokat egymásra csúsztatták.) */
 .cube-stage:not(.is3d) .cube { transform: none !important; transform-style: flat; }
@@ -412,6 +412,7 @@ button { font: inherit; }
   pointer-events: none; transition: opacity .6s ease; white-space: nowrap;
 }
 .hint.gone { opacity: 0; }
+:root[data-device="pc"] body.zx .hint { top: 86px; transform: translateX(-50%); font-size: 14.5px; }
 
 .loader {
   position: fixed; inset: 0; z-index: 20; background: var(--night);
@@ -586,7 +587,7 @@ body.has-vr .sun-panel { top: calc(266px + env(safe-area-inset-top, 0px)); }
 .sun-panel .sp-x { position: absolute; right: 10px; top: 10px; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.4); background: rgba(255,255,255,.1); color: #fff; font-size: 18px; cursor: pointer; }
 body.walk-on .sun-panel, body.in-vr .sun-panel, body.world-on .sun-panel { display: none; }
 
-body.world-on > *:not(#stage):not(#worldHud):not(.zfb):not(#worldPick):not(.zx-board) { visibility: hidden !important; }
+body.world-on > *:not(#stage):not(#worldHud):not(.zfb) { visibility: hidden !important; }
 body.world-on #stage { visibility: visible !important; }
 
 /* ---------- Eszköz mód (PC / Táblagép / Telefon) ---------- */
@@ -1525,7 +1526,7 @@ body.nav-edit .zx-book, body.nav-edit .hint { display: none !important; }
 :root[data-device="phone"] .zx-vr .zx-t { display: none; }
 .zx-book:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .zx-book svg { width: 18px; height: 18px; stroke: #07182C; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-:root:not([data-device="pc"]) body.zx .hint { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); font-family: Inter, sans-serif; background: rgba(7,24,44,.75); border-radius: 12px; }
+:root:not([data-device="pc"]) body.zx .hint { top: auto; bottom: calc(112px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); font-size: 15px; font-family: Inter, sans-serif; background: rgba(7,24,44,.75); border-radius: 12px; }
 /* a mini vitorlásverseny csak az asztali nézetben látszik (2026-11-10: visszaállítva) */
 :root:not([data-device="pc"]) .regatta { display: none !important; }
 :root[data-device="pc"] body.zx .regatta { bottom: calc(var(--zx-bh, 176px) - 6px); }
@@ -1644,6 +1645,7 @@ body.in-vr #tools, body.world-on #tools { display: none !important; }
 .wr-gomb button:hover { background: rgba(255,255,255,.22); } .wr-gomb button.wr-fo { color: #07182C; background: linear-gradient(180deg, #E8C26C, #D4A13A); box-shadow: inset 0 1px 0 rgba(255,255,255,.5); } .wr-gomb button.wr-fo:hover { filter: brightness(1.07); }
 .wr-gomb button:focus-visible, .wr-dot:focus-visible, .lepo button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .wr-gomb svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; } .wr-gomb svg .t { fill: currentColor; stroke-linejoin: round; stroke-width: 2; }
+.wr-ki svg { display: none; } @media (max-width: 560px) { .wr-gomb button.wr-ki { width: 46px; min-height: 46px; padding: 0; justify-content: center; } .wr-ki svg { display: block; } .wr-ki span { display: none; } .wr-top { gap: 10px; } .wr-nev b { font-size: 19px; line-height: 1.15; white-space: normal; } }
 .wr-line { position: relative; height: 4px; margin: 0 8px; border-radius: 4px; background: rgba(221,232,242,.28); }
 .wr-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 4px; background: linear-gradient(90deg, #D4A13A, #F0D48A); transition: width 1.1s ease; }
 .wr-dot { all: unset; cursor: pointer; position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #0b2f5e; border: 2px solid rgba(221,232,242,.7); box-sizing: border-box; transition: background .3s, border-color .3s, transform .2s; } .wr-dot::after { content: ""; position: absolute; inset: -14px -10px; } .wr-dot:hover { transform: scale(1.35); }
@@ -1967,7 +1969,7 @@ body.zx-places .lepo, body.nav-edit .lepo { display: none !important; }
 </div>
 
 <script src="../foglalas/zephyr-foglalo.js?v=959ab6b765"></script>
-<script src="terjaro.js?v=0"></script>
+<script src="terjaro.js?v=4610e75816"></script>
 <script>
 /* ==========================================================================
    TÚRA ADATOK
@@ -2420,6 +2422,15 @@ Object.keys(PLAN_DIMS).forEach((k) => { if (PLANS[k]) PLANS[k].dims = PLAN_DIMS[
     if (P.box) { P.box = [P.box[0], P.box[1], +(P.box[2] - (4.4 - d)).toFixed(2), +(P.box[3] - .45).toFixed(2)]; }
   });
 })();
+/* A lakások fotóhelyei a fotókból visszamért, valódi helyükön (2026-12-23; forras/terjaro). Korábban szemre voltak berajzolva: a Fregatt konyhapontja
+   például 3,3 méterrel odébb, a nappali végében szerepelt. A séta közben mozgó piros jel ezeken halad végig. */
+Object.entries({
+  "korvett-eloszoba": [2.25, 5.71], "korvett-furdo": [0.86, 5.43], "korvett-halo": [0.84, 2.56], "korvett-konyha": [3.94, 5.01], "korvett-nappali": [3.49, 2.91], "korvett-halo2": [1.24, 1.41],
+  "dingi-ablak": [0.88, 3.42], "dingi-eloter": [3.71, 2.36], "dingi-konyha": [2.5, 4.46], "dingi-ulosarok": [1.23, 2.24], "dingi-furdo": [3.23, 0.54],
+  "fregatt-bejarat": [2.42, 6.55], "fregatt-eloszoba": [2.3, 5.48], "fregatt-furdo": [0.49, 4.95], "fregatt-halo-ajto": [2.29, 4.15], "fregatt-nappali": [4.09, 2.3], "fregatt-halo": [1.55, 1.78], "fregatt-halo2": [1.09, 1.56], "fregatt-konyha": [4.62, 4.64],
+  "kaloz-bejarat": [4.49, 2.5], "kaloz-eloter": [3.44, 2.53], "kaloz-asztal": [1.44, 1.67], "kaloz-konyha": [2.56, 4.48], "kaloz-szoba": [0.86, 3.24], "kaloz-furdo": [3.47, 0.72],
+  "schooner-eloter": [3.15, 5.67], "schooner-furdo": [0.9, 5.59], "schooner-haloajto": [1.85, 2.07], "schooner-konyha": [4.44, 4.91], "schooner-nappali": [2.58, 3.31], "schooner-nappali2": [3.52, 3.41], "schooner-halo": [3.04, 1.28]
+}).forEach(([k, m]) => { if (SCENES[k]) SCENES[k].m = m.concat((SCENES[k].m || []).slice(2)); });
 PLANS.kadett.title = "Kadett alaprajz";
 /* A belső tér egy az egyben a Schoonerét követi; csak a terasz más: nem fedett, kicsit nagyobb,
    bal sarkában csigalépcső a tetőteraszra, jobb oldalán érkezik fel a Schooner teraszáról induló lépcső */
@@ -4046,6 +4057,8 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     sceneEl.addEventListener("enter-vr", () => { if (sceneEl.is("vr-mode") || sceneEl.is("ar-mode")) vrEnter(); });
     sceneEl.addEventListener("exit-vr", () => vrExit());
     return new Promise((res) => sceneEl.hasLoaded ? res() : sceneEl.addEventListener("loaded", res, { once: true })).then(() => {
+      /* az egér és az ujj sugara csak a ténylegesen látható jelölőket találhatja el: az elrejtett régi nyilak és táblák korábban láthatatlanul is elkapták a kattintást, és rossz helyre vittek */
+      const sug = sceneEl.components.raycaster && sceneEl.components.raycaster.raycaster; if (sug) { const mind = sug.intersectObjects.bind(sug); sug.intersectObjects = (o, r, c) => mind(o.filter(isShown), r, c); }
       const fm = fade.getObject3D("mesh");
       if (fm) { fm.renderOrder = 999; fm.material.depthWrite = false; }
       vrButton(); worldButton(); sunButton();
@@ -6327,7 +6340,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     el.querySelector("small").textContent = g.no ? `${g.no} · ${g.name}` : vT(g.name);
     el.querySelector("b").textContent = TS.vege ? vT("Vége a sétának") : vT(SCENES[TS.ut[TS.i]].n);
     const fo = el.querySelector('[data-t="fo"]'); fo.innerHTML = TS.vege ? (g.no ? `<span>${vT("Foglalás")}</span>` : `${tsIkon.megy}<span>${vT("Újra")}</span>`) : TS.all ? `${tsIkon.megy}<span>${vT("Folytatás")}</span>` : `${tsIkon.all}<span>${vT("Szünet")}</span>`;
-    el.querySelector('[data-t="ki"]').textContent = vT("Bezárás"); el.querySelector(".wr-fill").style.width = k + "%"; el.querySelector(".wr-boat").style.left = k + "%";
+    const ki = el.querySelector('[data-t="ki"]'); if (!ki.firstChild) { ki.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span></span>`; ki.className = "wr-ki"; } ki.lastChild.textContent = vT("Bezárás"); ki.setAttribute("aria-label", vT("Bezárás")); el.querySelector(".wr-fill").style.width = k + "%"; el.querySelector(".wr-boat").style.left = k + "%";
     el.querySelectorAll(".wr-dot").forEach((d, i) => { d.classList.toggle("on", i <= TS.i); d.title = vT(SCENES[TS.ut[i]].n); d.setAttribute("aria-label", d.title); });
   }
   function tsVege() { TS = null; tsSav(); if (TER) TER.megall(); }
@@ -6346,9 +6359,9 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
         for (let v = 0; busy && v < 60; v++) await sleep(100);
         if (current !== id) await go(id, false, null, { szabad: true, lassu: true, sebesseg: 1.5 });
         if (TS !== jel || TS.all || TS.ugras != null) continue;
-        /* merre megyünk tovább: a körbenézés ott ér véget, így egyből indulhatunk */
+        /* merre megyünk tovább: a körbenézés ott ér véget, így egyből indulhatunk; az utolsó helyen a megszokott, legszebb nézetben */
         const kov = TS.ut[TS.i + 1], ut = kov && TER && TER.kesz ? TER.utvonal(current, kov, 40) : null, e = ut && TER.el(ut[0], ut[1]), th = rig.object3D.rotation.y + terFej();
-        let d = e ? wrapPi(Math.atan2(-e.t.x, -e.t.z) - th) : 1.7; if (TURA_KORBE.has(id) && Math.abs(d) < 1.75) d = d > 0 ? d - 2 * Math.PI : d + 2 * Math.PI;
+        let d = e ? wrapPi(Math.atan2(-e.t.x, -e.t.z) - th) : kov ? 1.7 : wrapPi((.75 - (SCENES[id].s ?? .75)) * 2 * Math.PI - th); if (!kov && Math.abs(d) < .9) d = d > 0 ? d - 2 * Math.PI : d + 2 * Math.PI; if (TURA_KORBE.has(id) && Math.abs(d) < 1.75) d = d > 0 ? d - 2 * Math.PI : d + 2 * Math.PI;
         await sleep(250); if (!await tsNez(d, jel)) continue;
         if (TS !== jel) return; if (TS.i >= TS.ut.length - 1) { TS.vege = true; tsSav(); break; } TS.i++;
       }
@@ -6699,7 +6712,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
 
   /* ---------- 3D ALAPRAJZ (makett.js, 2026-12-23): a lakás körbeforgatható mása a fotókból ----------
      A modul és az adatai csak az első megnyitáskor töltődnek be. */
-  const MAKETT_V = "0", MAKETT_L = ["korvett", "dingi", "fregatt", "kaloz", "schooner"];
+  const MAKETT_V = "1f04bf9e7a", MAKETT_L = ["korvett", "dingi", "fregatt", "kaloz", "schooner"];
   let makettP = null, makettAll = false;
   const makettKell = () => makettP || (makettP = new Promise((ok, nem) => { const s = document.createElement("script"); s.src = "makett.js?v=" + MAKETT_V; s.onload = () => { window.ZephyrMakett.v = MAKETT_V; ok(window.ZephyrMakett); }; s.onerror = () => { makettP = null; s.remove(); nem(new Error("makett.js")); }; document.head.appendChild(s); }));
   const makettNyitva = () => !!(window.ZephyrMakett && ZephyrMakett.nyitva), makettVan = (g) => MAKETT_L.includes(g) && !flat;
@@ -9452,7 +9465,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
   /* ---- „ÚJ VÁLTOZAT” GOMB (2026-11-11, tulajdonos a szemüvegből: „nagyon nehezen tudom az új oldalt megnyitni” – a Quest böngészője a régit mutatja) ----
      Az oldal betöltés után (és 3 percenként, valamint visszatéréskor) megnézi a verzio.json-t; ha a szerveren újabb változat van, nagy arany gomb jelenik meg:
      egy koppintás, és a legfrissebb oldal töltődik be – címet gépelni nem kell. */
-  { const BV = "7e6cb8d35f"; let shown = false; window.ZEPHYR_BV = BV;
+  { const BV = "f09f46c92a"; let shown = false; window.ZEPHYR_BV = BV;
     /* 2026-11-12 01:04: a tulajdonos a szemüvegben órákig a RÉGI változatot látta (VR-ben a gomb nem jelenik meg, és az oldalt nem töltötte újra).
        A TESZTOLDALON (github.io) ezért az oldal MAGÁTÓL frissül, ha a szerveren újabb változat van – VR-en kívül, betöltéskor, visszatéréskor és VR-ből kilépve.
        Az éles oldalon marad a gomb (ott egy vendég foglalás közben lehet). A VR játékok panelje kiírja a futó változat jelét. */
@@ -9715,7 +9728,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
   function buildStrip(gid) {
     const strip = $("strip");
     strip.textContent = "";
-    if (TURA[gid] && TURA[gid].filter(isVisible).length > 1) {   /* a sor elején: „Vezetett séta” (2026-12-23) */
+    if (!flat && TURA[gid] && TURA[gid].filter(isVisible).length > 1) {   /* a sor elején: „Vezetett séta” (2026-12-23) */
       const v = document.createElement("button"); v.className = "thumb th-tura"; v.type = "button"; v.id = "btnTura"; v.title = vT("Vezetett séta");
       v.innerHTML = `<i class="th-orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 5.6 18.4 12l-9.8 6.4z"/></svg></i><span>${vT("Vezetett séta")}</span>`;
       v.addEventListener("click", () => tsIndul(gid)); strip.appendChild(v);
@@ -10448,6 +10461,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
   /* „Itt vagy” jel: fénykúp mutatja, merre nézel; séta közben a pont a térképen is végigmegy az úton */
   const ITT = { el: null, kup: null, g: null, r: 0, kep: "", kupF: 0, seta: null };
   function ittRajz(svg, g, r) {
+    if (flat) return;   /* a 2D tartalék nézetben nincs irány: ott a piros pont jelöli a helyet */
     const df = svgEl("defs", {}, svg), gr = svgEl("radialGradient", { id: "ittG", gradientUnits: "userSpaceOnUse", cx: 0, cy: 0, r: r * 9 }, df);
     [["0", .85], [".35", .5], ["1", 0]].forEach(([o, a]) => svgEl("stop", { offset: o, "stop-opacity": a, class: "itt-st" }, gr));
     ITT.el = svgEl("g", { class: "itt", "pointer-events": "none" }, svg); ITT.kup = svgEl("path", { fill: "url(#ittG)" }, ITT.el);
@@ -10612,7 +10626,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       else if (track.scrollLeft < max * .25) track.scrollLeft += max;
     });
     current = null;
-    goFlat(id);
+    goFlat(id); buildStrip(SCENES[id].g);   /* a 3D-s gombok (vezetett séta, 3D alaprajz) itt nem élnek */
   }
   function goFlat(id, lookX) {
     if (!isVisible(id)) return;
