@@ -2060,3 +2060,12 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 **2026-12-22 18:26 – ÉLESÍTVE:** Balázs „tetszik töltsd fel” szavára az új vendéglevél és a tesztlink (8512723) átvezetve a `vendegkezeles` ágra és FileZillával feltöltve (34 sikeres, 0 hibás). Feltöltés előtt az élő fájlok mérete egyezett a bfca314-gyel. Az élő JS/HTML ujjlenyomata egyezik. Élő tesztfoglalás végigment (ZB-261222-24B7, Balázs Gmailjére), 0 JS-hiba. Mac: BALATONI_UDULES.hu/ELIN-FELTOLTES-2026-12-22/.
 - **SÜRGŐS NYITOTT: az élő adminban a bankszámla-adatok ÜRESEK** (kedvezményezett, bank, számlaszám), a Barion sincs beállítva – a valódi vendég levelében nincs hová fizetni. Balázs írja be az admin Beállításokban.
 - Döntésre vár: a kulcsok helye fizetés előtt is a levélben legyen-e (most benne van).
+
+---
+
+## 2026-12-23 20:50 – MINI VITORLÁSVERSENY MEGÚJÍTÁSA (a kezdőoldal alján futó dekorációs verseny) – KÉPSOROK KÉSZ, JÓVÁHAGYÁSRA VÁR
+- **Külön ág:** `mini-verseny-2026-12-23` (a `vendegkezeles` 4bff042 állapotából). Átadó jegyzet: ott `forras/mini-verseny/ATADO.md`, a képsorok mellette (`kepsorok-2026-12-23/`). A Mac-en: `BALATONI_UDULES.hu/kepek-chatgpt/mini-verseny-kepsorok-2026-12-23/`.
+- **Bemutató lap:** https://claude.ai/artifact/DW6fPfqieP8HURUEi85MA4
+- **Etalon az eredetiről:** Mac, `ETALONOK/Etalon Mini vitorlasverseny eredeti Ver 1.0 2026-12-23 2025.zip`.
+- **Program még nincs, élesítve semmi.** Balázs döntésére vár: (1) mehetnek-e a képsorok, (2) melyik új jelenetek kellenek a 12-ből, (3) a szörny elengedje vagy lehúzza a hajót, (4) mind a négy helyen lecseréljük-e (kezdőoldal, programajánló fejléce, képnagyító, 3D bejárás).
+- Ugyanekkor másik beszélgetésben készül a fejléc és a stégjátékos regatta: azokhoz innen nem nyúlunk.
