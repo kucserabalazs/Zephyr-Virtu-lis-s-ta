@@ -329,7 +329,7 @@
     kezdo() {
       const a = A(), van = new Set(szobai().flatMap((h) => lapos(h))), gy = [...F.gyors.filter((t) => van.has(t)), "microwave", "shower", "towelrad"].filter((t, i, l) => van.has(t) && l.indexOf(t) === i).slice(0, 6), z = F.hazirend.zaszlok;
       return { cim: a.udv, hely: a.kepek.nappali || a.kepek.szoba, h: a.kepek.nappali ? "nappali" : "szoba", sodr: true, html: `
-        <header class="udv"><div><h1 class="cim">${esc(a.udv)}</h1>${a.zarva ? `<span class="meg">${esc(a.zarva)}</span>` : ""}</div><div class="viz" aria-hidden="true"><i class="h2"></i><img class="hajo" src="../uj/img/kartya/hajo-${S.id}.webp" alt=""><i></i></div></header>
+        <header class="udv"><div><h1 class="cim">${esc(a.udv)}</h1>${a.zarva ? `<span class="meg">${esc(a.zarva)}</span>` : ""}</div><div class="viz" aria-hidden="true"><img class="hajo" src="../uj/img/kartya/hajo-${S.id}.webp" alt=""></div></header>
         <div class="kereso">${IK.nagyito}<input type="search" id="keres" placeholder=" " aria-label="Mit keresel?" enterkeyhint="search" autocomplete="off"><span class="kerd" aria-hidden="true" data-noi18n>${esc(T("Mit keresel?")).replace(/\s*[?？؟]/, (q) => `<b>${q}</b>`)}</span><button type="button" class="mik" data-tett="hang" aria-label="Keresés hanggal" aria-pressed="false">${MIK}</button></div><div id="talalat" hidden></div>
         <div id="otthon">${wifiKartya()}${napSor()}
           <h2 class="csop">Így működik</h2>${mozaik(gy)}
