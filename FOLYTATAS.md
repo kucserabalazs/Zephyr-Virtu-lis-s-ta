@@ -3,6 +3,12 @@
 Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelző, visszajátszás-javítás – lásd a legfelső pontot); előtte reggel (etalon-mentés, egyetlen Szünet gomb, bemérés csak egyszer, a házak bővítése – lásd a legfelső pontot; a Magyar Ízek Háza és a Természetvédelmi ház valódi fotókkal, a fotórendszer leírása ugyanott); előtte hajnalban (hajómozgás, fotók Claude-hoz); előtte 2026. november 15. este (Balaton Sailing VR verseny-fejlesztés); korábban 2026. november 9. (VR 2.0 – lásd a 0. pontot); korábban: 2026. november 6. hajnal (a `main` ágon; lásd a 23. pontot – VR-javítások, forgás kézzel, teljes foglalás a VR-ben) · Ezt a fájlt olvasd el először egy új munkamenet elején.
 
 
+## 2026-12-24 00:15 – FEJLÉC Ver 1.3: ÉLES (Balázs: „Mehet”)
+- Egyetlen élő fájl változott: `/web/uj/index.html` (1 373 224 bájt, sha256 e214008254046ad1…). Egy stílussor: arab és urdu nyelven 1240 képponttól a logó jobbra, a menü a nyelvválasztó mellé kerül; a „Foglalás” gomb nem takarja a logót. A többi 22 nyelv változatlan. A Ver 1.2-nél nyitottként felírt hiba ezzel lezárva.
+- `vendegkezeles` ág: 7fbd407 = az élő állapot; minden új munka ebből induljon, régebbi `uj/index.html`-t tartalmazó csomagot nem szabad feltölteni.
+- Visszaállítás (Ver 1.2): Mac `ELIN-FELTOLTES-FEJLEC-Ver-1-3-2026-12-24/VISSZAALLITO/uj/index.html` → `/web/uj/`.
+- Ellenőrzéskor: a tárhely nem ad tárolási utasítást (nincs Cache-Control) az oldalhoz, ezért a böngésző egy ideig a régi példányt mutathatja; frissítés vagy `?v=…` a cím végén segít.
+
 ## 2026-12-23 23:53 – FEJLÉC Ver 1.2: ÉLES (Balázs: „Mehet”)
 - Egyetlen élő fájl változott: `/web/uj/index.html` (1 373 160 bájt, sha256 bf33d9ae3605425b…). Alapja a foglalás-szépítés 23:47-kor feltöltött változata (7bbeb7d), azzal összefésülve.
 - Tartalma: a „Foglalás” gomb nem nyomódik össze keskeny ablakban; a betöltéskor látszó három kis hajó (`heroBoats`) törölve.
