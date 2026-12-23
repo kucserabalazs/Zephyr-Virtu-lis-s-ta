@@ -192,7 +192,7 @@ export class Race {
     const h = brg(tx - b.x, tz - b.z), d = hyp(tx - b.x, tz - b.z); return { q, x: tx, z: tz, brg: h, rec: sail(this, b, h), d };
   }
   /* a hátralévő mezőny gyors lejátszása a végeredményhez */
-  finishAll(max) { let n = 0; const me = this.me; if (me && !me.fin) { me.dnf = true; me.fin = 99; me.finT = this.t; me.gone = true; me.pl = this.boats.length; } while (!this.over && n < (max || 420) * 20) { this.step(1 / 20, null); n++; if (me && me.dnf && this.nf >= this.boats.length - 1) break; if (this.first && this.t > this.first + 420) break; } if (!this.over) { for (const b of this.ord) if (!b.fin) { b.fin = ++this.nf; b.finT = this.t; b.dnf = true; b.pl = b.fin; } this.over = true; } if (me && me.dnf) me.fin = me.pl = this.boats.length; }
+  finishAll(max, cb) { let n = 0; const me = this.me; if (me && !me.fin) { me.dnf = true; me.fin = 99; me.finT = this.t; me.gone = true; me.pl = this.boats.length; } while (!this.over && n < (max || 420) * 20) { this.step(1 / 20, null); n++; if (cb) cb(); if (me && me.dnf && this.nf >= this.boats.length - 1) break; if (this.first && this.t > this.first + 420) break; } if (!this.over) { for (const b of this.ord) if (!b.fin) { b.fin = ++this.nf; b.finT = this.t; b.dnf = true; b.pl = b.fin; } this.over = true; } if (me && me.dnf) me.fin = me.pl = this.boats.length; }
 }
 function C_route(R0, b) { const q = R0.C.route[b.leg], n = R0.C.route[b.leg + 1]; if (!q) return null; if (q.twaN == null) q.twaN = n ? n.twa : 0; return q; }
 /* célpont egy szakaszhoz: a bóját a jó oldalról, érintő mentén közelítjük; közel érve köríven megyünk körbe */

@@ -8,7 +8,7 @@ export class Water {
     this.w = []; const u = this.u = {
       uWA: { value: Array.from({ length: NW }, () => new THREE.Vector4()) }, uWB: { value: Array.from({ length: NW }, () => new THREE.Vector4()) }, uO: { value: new THREE.Vector2() }, uTm: { value: 0 }, uRip: { value: tex.rip }, uNoise: { value: tex.noise }, uEnv: { value: sky.eq.texture }, uRefl: { value: null }, uReflM: { value: new THREE.Matrix4() }, uReflK: { value: 1 },
       uWake: { value: null }, uWakeR: { value: new THREE.Vector4(0, 0, 1, 1) }, uGust: { value: null }, uGustR: { value: new THREE.Vector4(0, 0, 1, 1) }, uWind: { value: new THREE.Vector2(1, 0) }, uKn: { value: 10 }, uLite: { value: q.lite ? 1 : 0 },
-      uDeep: { value: new THREE.Vector3(.006, .070, .088) }, uScat: { value: new THREE.Vector3(.030, .215, .205) }, uAmb: sky.u.uMid, uZen: sky.u.uZen, uHor: sky.u.uHor, uFog: sky.u.uFog, uKey: { value: new THREE.Vector3(0, 1, 0) }, uKeyC: { value: new THREE.Vector3(1, 1, 1) }, uNight: sky.u.uNight, uHaze: sky.u.uHaze, uDark: sky.u.uDark, uLum: { value: 1 }, uGustV: { value: 1 }
+      uDeep: { value: new THREE.Vector3(.006, .070, .088) }, uScat: { value: new THREE.Vector3(.030, .215, .205) }, uAmb: sky.u.uMid, uZen: sky.u.uZen, uHor: sky.u.uHor, uFog: sky.u.uFog, uKey: { value: new THREE.Vector3(0, 1, 0) }, uKeyC: { value: new THREE.Vector3(1, 1, 1) }, uNight: sky.u.uNight, uHaze: sky.u.uHaze, uDark: sky.u.uDark, uLum: { value: 1 }, uGustV: { value: 1 }, uHzK: { value: 1 }
     };
     const rings = q.lite ? 96 : 170, seg = q.lite ? 128 : 224, p = [], ix = []; const rad = (i) => { const t = i / rings; return i === 0 ? 0 : .35 * i + 2600 * Math.pow(t, 5.2); };
     for (let i = 0; i <= rings; i++) for (let j = 0; j < seg; j++) { const a = (j + (i % 2) * .5) / seg * TAU, r = rad(i); p.push(Math.sin(a) * r, 0, Math.cos(a) * r); }
@@ -33,7 +33,7 @@ export class Water {
 #include <lights_pars_begin>
 #include <shadowmap_pars_fragment>
 #endif
-      uniform vec4 uWA[${NW}],uWB[${NW}]; uniform float uTm,uReflK,uKn,uNight,uHaze,uDark,uLum,uLite,uGustV; uniform sampler2D uRip,uNoise,uEnv,uRefl,uWake,uGust; uniform vec4 uWakeR,uGustR; uniform vec2 uWind; uniform vec3 uDeep,uScat,uAmb,uZen,uHor,uFog,uKey,uKeyC; varying vec2 vP; varying vec3 vW; varying vec4 vR; varying float vH; ${COMMON}
+      uniform vec4 uWA[${NW}],uWB[${NW}]; uniform float uTm,uReflK,uKn,uNight,uHaze,uDark,uLum,uLite,uGustV,uHzK; uniform sampler2D uRip,uNoise,uEnv,uRefl,uWake,uGust; uniform vec4 uWakeR,uGustR; uniform vec2 uWind; uniform vec3 uDeep,uScat,uAmb,uZen,uHor,uFog,uKey,uKeyC; varying vec2 vP; varying vec3 vW; varying vec4 vR; varying float vH; ${COMMON}
       vec2 rs(vec2 p,float s,vec2 o){ return (texture2D(uRip,p*s+o).xy-.5)*2.; }
       void main(){
         vec3 toC=cameraPosition-vW; float dist=length(toC); vec3 V=toC/dist; vec2 p=vP;
@@ -64,7 +64,7 @@ export class Water {
         float ft=texture2D(uRip,p*.31+N.xz*.02).a*.62+texture2D(uRip,p*.83+.4).a*.5; float wc=smoothstep(15.,27.,kn); /* tarajok: a hullám gerincén, a szélre merőlegesen elnyújtva; elöl tömör, hátul csipkésen foszló hab */ vec2 cq=vec2(q.x*.085-uTm*.018,q.y*.030); float cn=texture2D(uNoise,cq).b*.62+texture2D(uNoise,cq*2.7+.37).a*.38; float cap=smoothstep(.70-.20*wc,.92-.12*wc,sat(vH*1.25+.40)+(cn-.5)*1.15)*wc*(1.-smoothstep(90.,420.,dist)*.6);
         float fm=wk.r; float foam=smoothstep(1.02-fm*1.05,1.30-fm*.62,ft+.28)*step(.012,fm)+fm*fm*.34; float ftf=texture2D(uNoise,p*.42).a*.55+texture2D(uNoise,p*1.13).b*.45; foam=max(foam,smoothstep(.62,.98,cap+(ftf-.5)*.55)*.95+smoothstep(.12,.6,cap)*smoothstep(.50,.95,ft*.75+ftf*.55)*.38); foam=sat(foam);
         vec3 fc=(am*.85+uKeyC*(.18+.62*dl)*mix(.35,1.,sun1))*.92; c=mix(c,fc,foam*.92);
-        float hz=1.-exp(-pow(dist*(.00042+uHaze*.0005),1.35)); c=mix(c,mix(uHor,uFog,.5),hz*.82);
+        float hz=1.-exp(-pow(dist*(.00042+uHaze*.0005),1.35)); c=mix(c,mix(uHor,uFog,.5),hz*.82*uHzK);
         gl_FragColor=vec4(max(c,0.)*uLum,1.); }` });
     this.mesh = new THREE.Mesh(g, this.m); this.mesh.receiveShadow = !!q.shadow; this.mesh.frustumCulled = false; this.mesh.renderOrder = -10; this.setWind(10, 0);
   }

@@ -36,7 +36,7 @@ export class Sound {
   stopLoops() { this.want = false; const L = this.L; this.L = null; if (!L || !this.a) return; const t = this.a.currentTime; for (const n in L) L[n].g.gain.setTargetAtTime(0, t, .15); setTimeout(() => { for (const n in L) try { L[n].s.stop(); L[n].g.disconnect(); } catch (e) {} }, 900); }
   frame(dt, G, racing) {
     if (!this.a) return; this._q = (this._q || 0) - dt; if (this.dT > 0) { this.dT -= dt; if (this.dT <= 0) { this.duck = 1; this.opt(); } } if (this._q > 0) return; this._q = .08; const L = this.L, a = this.a, t = a.currentTime; if (!L) return;
-    const b = G.me, m = racing || G.mode === "vissza" ? 1 : 0, set = (n, v, r, f) => { const l = L[n]; if (!l) return; l.g.gain.setTargetAtTime(v * m, t, .22); if (r) l.s.playbackRate.setTargetAtTime(r, t, .35); if (f) l.f.frequency.setTargetAtTime(f, t, .5); }; if (!b) return;
+    const b = G.me, m = racing || (G.mode === "vissza" && G.rp && G.rp.on) ? 1 : 0, set = (n, v, r, f) => { const l = L[n]; if (!l) return; l.g.gain.setTargetAtTime(v * m, t, .22); if (r) l.s.playbackRate.setTargetAtTime(r, t, .35); if (f) l.f.frequency.setTargetAtTime(f, t, .5); }; if (!b) return;
     const v = Math.max(0, b.v), aw = b.aws, tw = Math.abs(b.twa) / R, hi = 1 - .62 * sstep(.35, 1, G.cam.h); /* messzebbről halkabb a víz */
     set("viz", hi * clamp(Math.pow(v / 5.2, 1.35) * .62, 0, .95), .84 + v * .035); set("viz_gyors", hi * sstep(5.2, 8.6, v) * .50, .92 + v * .02);
     set("szel", clamp((aw - 5) / 20, .04, 1) * .62, .90 + aw * .008, 480 + aw * aw * 11); set("hajo", hi * .30);

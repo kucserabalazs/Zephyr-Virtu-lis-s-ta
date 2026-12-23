@@ -17,10 +17,14 @@ export class Wind {
     c.s = c.lull ? -this.amp * r.r(.55, .95) : this.amp * r.r(.6, 1.15); c.ra = r.r(30, 62) * (c.lull ? 1.15 : 1); c.rb = c.ra * r.r(1.15, 1.9);   /* ra: keresztben, rb: a szél mentén */
     c.life = r.r(34, 74); c.age = 0; c.k = 0; c.fan = r.r(5, 11) * R; c.v = r.r(.72, .95); c.sd = r.r(0, 100);
   }
-  step(dt) {
-    this.t += dt; const t = this.t;
+  /* a szél alapiránya és ereje az idő függvényében */
+  clock() {
+    const t = this.t;
     this.dir = this.d0 + this.sh * (.72 * Math.sin(t * TAU / this.T1 + this.p1) + .34 * Math.sin(t * TAU / this.T2 + this.p2));
     this.spd = this.kn * (1 + .07 * Math.sin(t * TAU / this.T3 + this.p3) + .035 * Math.sin(t * TAU / 17 + this.p1));
+  }
+  step(dt) {
+    this.t += dt; this.clock();
     const vx = -fx(this.dir) * this.spd * .514 * 1.05, vz = -fz(this.dir) * this.spd * .514 * 1.05;
     for (const c of this.cells) {
       c.age += dt; c.x += vx * c.v * dt; c.z += vz * c.v * dt;
