@@ -31,16 +31,28 @@ def arcuv(uv, f):
 def fej(nev, w, vz, ruhak, bor, szem, haj, hajszin, szemold, sapkas=True, hajlod=(9000, 2600), utan=None):
     a = Alak({**w, **MOS}, ARC, vz)
     for r in ruhak: a.ratet(r)
-    L, f = borlap(bor, szem); arc = a.bor(FEJ, arc=True); arc['uv'] = arcuv(arc['uv'], f); arc['k'][:, 1] = .52; kez = a.bor(KEZ, kez=True); kez['uv'] = f['kez'](kez['uv']); kez['k'][:, 1] = .58
+    L, f = borlap(bor, szem); arc = a.bor(FEJ, arc=True); arc['u0'] = arc['uv'][:, 0].copy(); arc['uv'] = arcuv(arc['uv'], f); arc['k'][:, 1] = .52; kez = a.bor(KEZ, kez=True); kez['uv'] = f['kez'](kez['uv']); kez['k'][:, 1] = .58
     sz = attetszo(a.ratet('eyes_high-poly', arc=True), szem); sz['uv'] = f['szem'](sz['uv']); sz['k'][:, 1] = .10; sz['k'][:, 2] = 1; fg = a.ratet('teeth_teeth_base', arc=True); fg['uv'] = f['fog'](fg['uv']); fg['k'][:, 1] = .3; ny = a.ratet('tongue_tongue01', arc=True); ny['uv'] = f['nyelv'](ny['uv']); ny['k'][:, 1] = .35
-    N = Nyers('fej_' + nev); N.H['sk'] = vaz(vz, a.T); N.resz('fej', [lod(arc, 6200, 2200, .004), lod(sz, 640, 200, .01), lod(fg, 2400, 260, .01), lod(ny, 160, 40, .03)]); N.resz('kez', lod(kez, 4400, 1300, .004)); N.kep('bor', utan(L.im, arc) if utan else L.im, 86)
+    N = Nyers('fej_' + nev); N.H['sk'] = vaz(vz, a.T); hv = a.ratet(haj); N.resz('fej', [lod(arc, 6200, 2200, .004), lod(sz, 640, 200, .01), lod(fg, 2400, 260, .01), lod(ny, 160, 40, .03)]); N.resz('kez', lod(kez, 4400, 1300, .004))
     # haj, szemöldök, szempilla: átlátszó lap
-    H = Lap(1024, 768, True); hi = szinez(u8(haj + '.png', 'RGBA'), hajszin); fh = H.tesz(hajkep(hi), (0, 0, 2048, 2048), (0, 0, 768, 768)); s0 = szinez(u8(szemold + '.png', 'RGBA'), [min(1, c * 1.25 + .02) for c in hajszin]); fs = H.tesz(hajkep(s0), (0, 0, 512, 512), (768, 0, 256, 256)); fp = H.tesz(hajkep(u8('eyelashes_eyelashes01.png', 'RGBA')), (0, 0, 512, 512), (768, 256, 256, 256))
-    hv = a.ratet(haj); hv['uv'] = fh(hv['uv']); hv['k'][:, 1] = .62; so = a.ratet(szemold, arc=True); so['uv'] = fs(so['uv']); sp_ = a.ratet('eyelashes_eyelashes01', arc=True); sp_['uv'] = fp(sp_['uv'])
+    H = Lap(1024, 768, True); hi = szinez(u8(haj + '.png', 'RGBA'), hajszin); fh = H.tesz(hajkep(hi), (0, 0, 2048, 2048), (0, 0, 768, 768)); s0 = szinez(u8(szemold + '.png', 'RGBA'), [min(1, c * (1.25 if max(hajszin) < .35 else .62) + .02) for c in hajszin]); fs = H.tesz(hajkep(s0), (0, 0, 512, 512), (768, 0, 256, 256)); fp = H.tesz(hajkep(u8('eyelashes_eyelashes01.png', 'RGBA')), (0, 0, 512, 512), (768, 256, 256, 256))
+    hu0 = hv['uv'].copy(); hv['k'][:, 1] = .62; so = a.ratet(szemold, arc=True); so['uv'] = fs(so['uv']); sp_ = a.ratet('eyelashes_eyelashes01', arc=True); sp_['uv'] = fp(sp_['uv'])
+    hajszel(L.im, arc, hv, hi, hajszin, .872 if nev[0] == 'm' else .828); hv['uv'] = fh(hv['uv']); N.kep('bor', utan(L.im, arc) if utan else L.im, 86); so['k'][:, 3] = sp_['k'][:, 3] = 1
     # sapka a fej alakjára, alatta lesimuló haj (4. alakváltozat)
     b = a.bor(FEJ, mind=True); FE = sp.Fej(b['v'], b['ix'], vz[0][4][1] + .055, vz[0][4][2] + .012); y0 = b['v'][:, 1].max(); yf, yb = y0 - .078, y0 - .118; z = np.zeros_like(hv['v']); hv['m'] = [(z, z)] * 3 + [(sp.nyomas(hv['v'], FE, yf, yb), z)]; N.resz('haj', [lod(hv, *hajlod, .01), so, sp_])
     if sapkas: S, _ = sp.sapka(FE, yf, yb, NB); N.resz('sapka', [lod(S[0], 2000, 500, .004)] + S[1:])
     N.kep('haj', H.im, 84); N.ki(); return a, FE, y0
+def hajszel(im, arc, hv, hkep, szin, also):
+    """a haj széle alatt és közvetlenül mellette a fejbőr a haj színébe megy át, apró szálakkal – így nem éles vonal a hajhatár"""
+    from scipy.spatial import cKDTree
+    al = hkep[..., 3]; h, w = al.shape; T = hv['ix']; P = []; r = np.random.default_rng(8)
+    for _ in range(9): b = r.random((len(T), 2)); b[b.sum(1) > 1] = 1 - b[b.sum(1) > 1]; q = np.c_[1 - b.sum(1), b][:, :, None]; p = (hv['v'][T] * q).sum(1); u = (hv['uv'][T] * q).sum(1); k = al[np.clip((u[:, 1] * h).astype(int), 0, h - 1), np.clip((u[:, 0] * w).astype(int), 0, w - 1)] > 110; P.append(p[k])
+    tr = cKDTree(np.concatenate(P)); d = np.minimum(tr.query(arc['v'])[0] + .03 * ss(also - .02, also + .012, arc['u0']), .05); H, W = im.shape[:2]; U = arc['uv'] * [W, H]; M = np.full((H, W), .05, np.float32)
+    for t in arc['ix'][d[arc['ix']].min(1) < .035]:
+        a_, b_, c_ = U[t]; x0, y0 = np.floor(U[t].min(0)).astype(int); x1, y1 = np.ceil(U[t].max(0)).astype(int); D = (b_[1] - c_[1]) * (a_[0] - c_[0]) + (c_[0] - b_[0]) * (a_[1] - c_[1])
+        if abs(D) < 1e-9 or x0 < 0 or y0 < 0 or x1 >= W or y1 >= H: continue
+        X, Y = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1)); u = ((b_[1] - c_[1]) * (X - c_[0]) + (c_[0] - b_[0]) * (Y - c_[1])) / D; v = ((c_[1] - a_[1]) * (X - c_[0]) + (a_[0] - c_[0]) * (Y - c_[1])) / D; z = 1 - u - v; k = (u > -.05) & (v > -.05) & (z > -.05); q = u * d[t[0]] + v * d[t[1]] + z * d[t[2]]; M[y0:y1 + 1, x0:x1 + 1][k] = q[k]
+    n = cv2.GaussianBlur(r.random((H, W)).astype(np.float32), (0, 0), sigmaX=5., sigmaY=.75); n = (n - n.mean()) / n.std(); g = np.clip(1 - (M - .0055 + n * .0016) / .0075, 0, 1); g = cv2.GaussianBlur(g, (0, 0), .8)[..., None] * .86; c = np.array(szin, np.float32) * 255 * (.62 + .10 * np.clip(n, -2, 2)[..., None]); im[:] = np.clip(im * (1 - g) + c * g, 0, 255).astype(np.uint8)
 def attetszo(r, kepnev):
     """a teljesen átlátszó képrészre eső lapok (pl. a szaruhártya külső héja) elhagyása"""
     al = u8(kepnev, 'RGBA')[..., 3]; h, w = al.shape; c = r['uv'][r['ix']].mean(1); k = al[np.clip((c[:, 1] * h).astype(int), 0, h - 1), np.clip((c[:, 0] * w).astype(int), 0, w - 1)] > 60; r['ix'] = r['ix'][k]; return r
@@ -132,7 +144,7 @@ def kapitany():
     L, f = borlap('skin_old_caucasian_male.jpg', 'eyes_blue.png'); arc = a.bor(FEJ, arc=True); uv0 = arc['uv'].copy(); arc['uv'] = arcuv(arc['uv'], f); arc['k'][:, 1] = .55; kez = a.bor(KEZ, kez=True); kez['uv'] = f['kez'](kez['uv']); kez['k'][:, 1] = .6
     sz = attetszo(a.ratet('eyes_high-poly', arc=True), 'eyes_blue.png'); sz['uv'] = f['szem'](sz['uv']); sz['k'][:, 1] = .10; sz['k'][:, 2] = 1; fg = a.ratet('teeth_teeth_base', arc=True); fg['uv'] = f['fog'](fg['uv']); fg['k'][:, 1] = .3
     N.resz('fej', [lod(arc, 6600, 2200, .004), lod(sz, 640, 200, .01), lod(fg, 1600, 160, .01)]); N.resz('kez', lod(kez, 4400, 1300, .004)); H = Lap(1024, 768, True); feher = [.86, .86, .86]; hn = 'hair_short02'; fh = H.tesz(hajkep(szinez(u8(hn + '.png', 'RGBA'), [.80, .80, .81])), (0, 0, 2048, 2048), (0, 0, 768, 768)); fe = H.tesz(hajkep(szinez(u8('eyebrows_eyebrow003.png', 'RGBA'), [.80, .80, .80])), (0, 0, 512, 512), (768, 0, 256, 256)); fp = H.tesz(hajkep(u8('eyelashes_eyelashes01.png', 'RGBA')), (0, 0, 512, 512), (768, 256, 256, 256)); fz = H.tesz(sp.szalcsikok(), (0, 0, 256, 256), (768, 512, 256, 256))
-    hv = a.ratet(hn); hv['uv'] = fh(hv['uv']); hv['k'][:, 1] = .62; so = a.ratet('eyebrows_eyebrow003', arc=True); so['uv'] = fe(so['uv']); pi = a.ratet('eyelashes_eyelashes01', arc=True); pi['uv'] = fp(pi['uv']); b = a.bor(FEJ, mind=True); FE = sp.Fej(b['v'], b['ix'], vz[0][4][1] + .055, vz[0][4][2] + .012); y0 = b['v'][:, 1].max(); yf, yb = y0 - .080, y0 - .112; z = np.zeros_like(hv['v']); hv['m'] = [(z, z)] * 3 + [(sp.nyomas(hv['v'], FE, yf, yb), z)]
+    hv = a.ratet(hn); hv['uv'] = fh(hv['uv']); hv['k'][:, 1] = .62; so = a.ratet('eyebrows_eyebrow003', arc=True); so['uv'] = fe(so['uv']); pi = a.ratet('eyelashes_eyelashes01', arc=True); pi['uv'] = fp(pi['uv']); so['k'][:, 3] = pi['k'][:, 3] = 1; b = a.bor(FEJ, mind=True); FE = sp.Fej(b['v'], b['ix'], vz[0][4][1] + .055, vz[0][4][2] + .012); y0 = b['v'][:, 1].max(); yf, yb = y0 - .080, y0 - .112; z = np.zeros_like(hv['v']); hv['m'] = [(z, z)] * 3 + [(sp.nyomas(hv['v'], FE, yf, yb), z)]
     bs, d = sp.szakall(arc, uv0, FE.o, NB); bs['uv'] = fz(bs['uv']); N.resz('haj', [lod(hv, 4000, 1400, .01), so, pi, lod(bs, 9000, 9000)])
     # a szakáll alatt a bőr is fehérlik
     P, K = L.im.astype(np.float32), None; D_ = np.zeros((1536, 1024), np.float32); tri = arc['ix']; U = arc['uv'] * [1024, 1536]

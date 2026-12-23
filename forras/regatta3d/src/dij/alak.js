@@ -23,7 +23,11 @@ export function mat(kind, U, o) {
   const inj = (sh, dep) => { Object.assign(sh.uniforms, u); sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\n" + VS(nm, inst)); if (!dep) sh.vertexShader = sh.vertexShader.replace("#include <beginnormal_vertex>", SK(nm) + " vec3 objectNormal=normalize(mat3(sk)*normalize(oN));"); sh.vertexShader = sh.vertexShader.replace("#include <begin_vertex>", (dep ? SK(nm) : "") + " vec3 transformed=(sk*vec4(oP,1.)).xyz;" + (inst ? " vTi=vec3(aRow.y,aRow.z,aRow.w);" : "")); if (dep) return;
     let f = sh.fragmentShader.replace("#include <common>", "#include <common>\n" + fr); const rep = (a, b) => { if (!f.includes(a)) console.warn("hiányzó árnyaló-részlet", a); f = f.replace(a, b); };
     rep("#include <map_fragment>", `#include <map_fragment>
- gFem=vK.x; ${inst ? "diffuseColor.rgb*=mix(vec3(1.),vTi,vK.w);" : ""}
+ gFem=vK.x;
+#ifdef BOR
+ diffuseColor.rgb*=mix(vec3(1.05,.95,.87),vec3(1.),vK.z);
+#endif
+ ${inst ? "diffuseColor.rgb*=mix(vec3(1.),vTi,vK.w);" : ""}
 #ifdef MASZK
  vec3 mk=texture2D(uMask,vMapUv).rgb; diffuseColor.rgb*=mix(vec3(1.),uTint[0],mk.r); diffuseColor.rgb*=mix(vec3(1.),uTint[1],mk.g); gFem=max(gFem,smoothstep(.45,.6,mk.b));
 #endif
@@ -33,6 +37,6 @@ export function mat(kind, U, o) {
     rep("#include <lights_fragment_end>", `#include <lights_fragment_end>
  { /* lágy derítő fény a néző felől (nem vet árnyékot) és a tűzijáték villanása */ float a=max(0.,dot(normal,normalize(uFiD))*.72+.28); reflectedLight.directDiffuse+=diffuseColor.rgb*(1.-metalnessFactor)*uFiC*a*a*.318; float b=max(0.,dot(normal,normalize(vec3(-.25,.75,-.35)))*.6+.4); reflectedLight.directDiffuse+=diffuseColor.rgb*(1.-metalnessFactor)*uViC*b*.318; }`); if (kind === "bor") rep("#include <lights_fragment_end>", `#include <lights_fragment_end>
  { /* a bőr alatt szóródó fény: a fény–árnyék határán meleg derengés */ vec3 L=normalize(uSunV); float nl=dot(normal,L),w=max(0.,(nl+.45)/1.45); w=w*w-max(nl,0.)*max(nl,0.); reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(.50,.14,.07)*max(w,0.)*.32*(1.-vK.z)*directionalLights[0].color; }`); if (kind === "haj") rep("#include <normal_fragment_begin>", "float faceDirection=1.; vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;"); if (kind === "haj") rep("#include <lights_fragment_end>", `#include <lights_fragment_end>
- { vec3 L=normalize(uSunV),V=normalize(vViewPosition); float b=pow(max(dot(-L,V),0.),3.); reflectedLight.directDiffuse+=diffuseColor.rgb*b*.55*directionalLights[0].color; }`); sh.fragmentShader = f; };
+ { vec3 L=normalize(uSunV),V=normalize(vViewPosition); float b=pow(max(dot(-L,V),0.),3.); reflectedLight.directDiffuse+=diffuseColor.rgb*b*.42*(1.-vK.w)*directionalLights[0].color; }`); sh.fragmentShader = f; };
   m.onBeforeCompile = (sh) => inj(sh, false); const key = kind + nm + (inst ? "i" : "") + (o.mask ? "m" : "") + (o.alpha ? "a" : "") + (o.nrm ? "n" : ""); m.customProgramCacheKey = () => "alak-" + key; const d = new THREE.MeshDepthMaterial({ side: o.two ? THREE.DoubleSide : THREE.FrontSide }); if (o.alpha) { d.map = o.map; d.alphaTest = .5; } d.onBeforeCompile = (sh) => inj(sh, true); d.customProgramCacheKey = () => "alak-d-" + key; m.userData.d = d; return m;
 }
