@@ -15,6 +15,7 @@ for i, x in enumerate(L):
             continue
         if re.match(r'\.apts? |\.apt[:.-]|\.apts \{|@keyframes apt(Orb|Kor)', x) or 'sarokban' in x and '.apt' in x or x.startswith('/* 360°-os üveggömb az apartmankártyákon') or '.apt-orb' in x or 'a „Képek” gomb ugyanolyan kidolgozott' in x or '@keyframes flagWave' in x: continue
     ki.append(x)
+ki = [x.replace('#14437f', 'var(--s1, #14437f)').replace('#0a2a55', 'var(--s2, #0a2a55)') if x.startswith(('.nz-ny', '.nz-ut')) else x for x in ki]   # az apartmanok saját színe a közös elemeken is
 s = '\n'.join(ki)
 a = s.index('  /* forgó 360°-os üveggömb az apartmanképek jobb felső sarkában'); b = s.index('\n', s.index('const APT_ORB', a)) + 1; s = s[:a] + s[b:]
 s = re.sub(r'  const KORK = [^\n]*\n', '', s)

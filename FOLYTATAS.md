@@ -5,6 +5,7 @@ Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelz
 
 ## 2026-12-23 délelőtt – apartmandobozok a „Nézz körül nálunk” mintájára (`regi-kinezet` ág, élesben NINCS)
 - Minden apartman teljes szélességű doboz: élő körkép csúszkával, alatta a helyiségek forgó 360°-os üveggömbökben, négy álló fénykép kék sávban, szellős érmék, külön kék foglalási mező (a futó képsor megszűnt). A Kadettnél a saját fényképei (nincs róla 360°-os felvétel).
+- Apartmanonként saját szín és táj: Korvett bordó – siófoki békeangyal; Dingi smaragd – Badacsony; Fregatt tengerészkék – Tihany; Kalóz szilva – Szigliget; Schooner petrol – boglári gömbkilátó; Kadett rézbarna – zamárdi Kőhegyi kilátó. Képek: `img/tajak` (`tajak.py`), eredetik a Macen: `kepek-chatgpt/apartman-tajak-2026-12-23`. A felszereltség tömör, a 4 fősöknél mosógéppel; új szó 24 nyelven: „Felszereltség”.
 - Forrás: `forras/apartman-dobozok/` (stilus.css, kisebb.css, dobozok.js; `beepit.py` az `5522f35` index.html-jére építi be; `gombkepek.py` a gömbök képei). Új mappa: `weboldal/uj/img/gomb360`; törölt: `img/korkep`.
 - A kalóz egyelőre csak az Információs pultnál látszik (`jojjon()` üres). Az oldal 1280 px fölött 1480 px széles (a fejléc és a nyitókép változatlan).
 

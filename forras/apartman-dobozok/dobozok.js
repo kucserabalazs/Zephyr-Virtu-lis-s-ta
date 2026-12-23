@@ -11,6 +11,8 @@
   };
   /* a négy álló fénykép a kék sávban (a képek sorszáma a galériában) */
   const FOKEP = { korvett: [0, 2, 4, 8], dingi: [0, 4, 5, 6], fregatt: [0, 3, 4, 7], kaloz: [0, 4, 2, 7], schooner: [0, 2, 4, 8], kadett: [0, 2, 4, 7] };
+  /* mosógép csak a 4 fős apartmanokban van (Balázs, 2026-12-23) */
+  const MOSOGEP = `<li><img src="img/kartya/erem-mosogep.webp" alt="" width="132" height="132" loading="lazy"><span>mosógép</span></li>`;
   const GOMBK = { @@GOMBK@@ };
   const utvonal = (n) => { const l = 1200 / n; let d = `M0 104C${l * .12} 62 ${l * .3} 60 ${l / 2} 75`; for (let i = 0; i < n - 1; i++) { const x = l * (i + .5), y = i % 2 ? 130 : 20; d += `S${x + l * .74} ${y} ${x + l} 75`; } return d + `S${1200 - l * .1} 112 1200 60`; };
   $("apts").innerHTML = APTS.map((a) => { const R = HELYEK[a.id], elo = !a.off; return `
@@ -35,7 +37,7 @@
       <div class="ap-kepek">${FOKEP[a.id].map((i, n) => `<button type="button" data-gal="${a.id}" data-i="${i}" aria-label="${esc(a.name)} – ${esc(a.pics[i].cap)}"><img src="${KEPN(a.pics[i])}" alt="" loading="lazy">${n === 3 ? `<span>+${a.pics.length - 4} kép</span>` : ""}</button>`).join("")}</div>
       <div class="ap-adat">
         <ul class="apt-erem">${EREM(a.cap === 2 ? "kanape" : "agy", a.tud[0]) + EREM("terasz", a.tud[1]) + EREM("klima", "Klíma") + EREM("parkolo", "Parkoló")}</ul>
-        <div class="apt-minden"><h4>Minden apartmanban</h4><ul>${MINDEN}</ul></div>
+        <div class="apt-minden"><h4>Felszereltség</h4><ul>${MINDEN}${a.cap === 4 ? MOSOGEP : ""}</ul></div>
       </div>
       <div class="ap-vesz">
         ${a.off ? `<div class="apt-ar"><b>Jelenleg nem kiadó</b></div>` : `<div class="ap-fo"><div class="apt-ar" data-ar="${a.id}" hidden><b></b><small>/ éj</small></div>
