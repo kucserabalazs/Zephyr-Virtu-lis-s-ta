@@ -11,6 +11,7 @@ export const RULE = {
   18: ["Hely a bójánál", "A bója 3 hajóhosszas körzetében a külső vagy hátsó hajó helyet ad a belsőnek."],
   21: ["Büntetőforduló, korai rajt", "Aki büntetőfordulót tesz vagy korai rajt után visszatér, kitér a többiek elől."],
   23: ["Befutás után", "Aki már befutott, nem zavarhatja a még versenyzőket."],
+  28: ["A pálya teljesítése", "Minden bóját sorrendben, a megadott oldalról teljesen meg kell kerülni. Aki hibázik, visszamehet és kijavíthatja, de a befutója csak így érvényes."],
   31: ["A bója érintése", "A bójához és a zsűrihajóhoz nem szabad hozzáérni."]
 };
 export const HAIL = { 10: "Jobbcsapás!", 11: "Szél alatt vagyok!", 12: "Elöl vagyok!", 13: "Még fordulsz, térj ki!", 15: "Helyet kérek!", 16: "Tartsd az irányt!", 18: "Helyet a bójánál!", 21: "Térj ki!", 23: "Térj ki!" };

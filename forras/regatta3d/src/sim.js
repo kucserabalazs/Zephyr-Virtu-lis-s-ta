@@ -27,10 +27,12 @@ export class Race {
     const C = this.C, P = o.place; this.W = new Wind({ kn: P.kn, dir: C.ax, sh: P.sh * R, gust: P.g, box: C.box, seed: (o.seed || 1) * 31 + P.i });
     this.t = -(o.prep || 30); this.prep = o.prep || 30; this.ev = []; this.nf = 0; this.zone = new Map(); this.cool = new Map(); this.over = false; this.first = 0; this.log = [];
     this.marks = C.marks.map((m) => ({ ...m, ox: m.x, oz: m.z, vx: 0, vz: 0, hit: 0 }));
-    this.sm = [{ ...C.start.a, ox: C.start.a.x, oz: C.start.a.z, vx: 0, vz: 0, hit: 0, k: "rajt" }, { ...C.finish.a, ox: C.finish.a.x, oz: C.finish.a.z, vx: 0, vz: 0, hit: 0, k: "cel" }, { ...C.finish.b, ox: C.finish.b.x, oz: C.finish.b.z, vx: 0, vz: 0, hit: 0, k: "cel" }];
+    this.sm = [{ ...C.start.a, ox: C.start.a.x, oz: C.start.a.z, vx: 0, vz: 0, hit: 0, k: "rajt" }, { ...C.finish.a, ox: C.finish.a.x, oz: C.finish.a.z, vx: 0, vz: 0, hit: 0, k: "cel" }];
     C.route.forEach((q) => { if (q.m) q.mk = this.marks[q.m.i]; if (q.gate) q.gk = q.gate.map((g) => this.marks[g.i]); });
     /* a zsűrihajó a rajtvonal jobb végén, a vonalon kívül horgonyoz, a széllel szemben */
     const rx = Math.cos(C.ax), rz = Math.sin(C.ax); this.rc = { x: C.start.b.x + rx * 3.6, z: C.start.b.z + rz * 3.6, h: C.ax, L: 5.6, r: 2.2 };
+    /* a célhajó a befutóvonal másik végén, szintén a széllel szemben horgonyoz */
+    { const F = C.finish, l = hyp(F.b.x - F.a.x, F.b.z - F.a.z), nx = (F.b.x - F.a.x) / l, nz = (F.b.z - F.a.z) / l, al = Math.abs(nx * fx(C.ax) + nz * fz(C.ax)), of = lerp(4.6, 8.5, al); this.fc = { x: F.b.x + nx * of, z: F.b.z + nz * of, h: C.ax, L: 5.6, r: 2.2 }; } this.cb = [this.rc, this.fc];
     this.obst = [...this.marks, ...this.sm];
     /* rajthelyek: a mezőny jobbcsapáson, a vonal alatt sorakozik */
     const slots = []; for (let i = 0; i < N; i++) slots.push(-C.L / 2 + 9 + (C.L - 18) * (i + .5) / N);
@@ -96,17 +98,17 @@ export class Race {
     const f = (x, z) => (x - L.a.x) * L.dx + (z - L.a.z) * L.dz, a = f(x0, z0), b = f(x1, z1); if (a * b > 0 || a === b) return 0; const k = a / (a - b), X = lerp(x0, x1, k), Z = lerp(z0, z1, k), ux = L.b.x - L.a.x, uz = L.b.z - L.a.z, u = ((X - L.a.x) * ux + (Z - L.a.z) * uz) / (ux * ux + uz * uz); if (u < 0 || u > 1) return 0; return b > a ? 1 : -1;
   }
   progress(b, dt) {
-    const T = this.t, C = this.C, bow = 3.9, x1 = b.x + fx(b.h) * bow, z1 = b.z + fz(b.h) * bow, x0 = b.px == null ? x1 : b.px, z0 = b.px == null ? z1 : b.pz; b.px = x1; b.pz = z1; if (b.fin) return;
+    const T = this.t, C = this.C, bow = 3.9, x1 = b.x + fx(b.h) * bow, z1 = b.z + fz(b.h) * bow, x0 = b.px == null ? x1 : b.px, z0 = b.px == null ? z1 : b.pz; b.px = x1; b.pz = z1; const ox = b.qx, oz = b.qz; b.cx = ox; b.cz = oz; b.qx = b.x; b.qz = b.z; if (b.fin) return;
     if (T < 0) return;
     if (b.ocs && this.lineV(b, 4) < -.2) { b.ocs = false; if (this.lv === "v") this.say("ocsOk", { b }); }
     if (!b.started) { if (!b.ocs && this.crossSeg(x0, z0, x1, z1, C.start) > 0 || (this.lv === "sz" && !b.ocs && T < 1 && this.lineV(b, 4) > 0)) { b.started = true; b.startT = T; b.leg = 0; b.st = 0; this.say("cross", { b }); } return; }
     const q = C.route[b.leg]; if (!q) return;
     if (q.m) {
-      const mk = q.m, f = (x, z, d) => (x - mk.x) * d[0] + (z - mk.z) * d[1], side = (d, n) => { const a = f(x0, z0, d), c = f(x1, z1, d); if (a * c > 0 || a === c) return 0; const k = a / (a - c), X = lerp(x0, x1, k), Z = lerp(z0, z1, k); if (f(X, Z, n) < 0) return 0; return c > a ? 1 : -1; };
-      if (b.st === 0) { if (side(q.d1, q.n1) > 0) b.st = 1; }
-      else if (side(q.d1, q.n1) < 0) b.st = 0;
-      if (b.st === 1 && (q.pass || side(q.d2, q.n2) > 0)) this.nextLeg(b);
-    } else if (q.gate) { const G = { a: q.gate[0], b: q.gate[1], dx: q.d1[0], dz: q.d1[1] }; if (this.crossSeg(x0, z0, x1, z1, G) > 0) this.nextLeg(b); }
+      /* bójakerülés: a hajó útja (a „kifeszített zsinór”) a bója körül mért elfordulás szerint. Csak az számít teljesítettnek, aki a megadott
+         oldalról, teljesen megkerülte: 90° az érkezés oldalába, plusz a két szakasz közti szög. Rossz oldalról elmenve vissza kell fordulni. */
+      const a = brg(b.x - q.x, b.z - q.z); if (b.swl !== b.leg) { b.swl = b.leg; b.sw = angd(a - brg(-q.d1[0], -q.d1[1])); b.wrong = false; } else b.sw += angd(a - b.sa); b.sa = a; const g = -b.sw * q.s, need = Math.PI / 2 + q.turnOk;
+      b.st = g >= Math.PI / 2 ? 1 : 0; if (g < -Math.PI / 2 && !b.wrong) { b.wrong = true; this.say("wrong", { b, m: q.m }); } else if (g > 0) b.wrong = false; if (g >= need) this.nextLeg(b);
+    } else if (q.gate) { /* kapu: a hajótest közepének kell a két bója között átmennie */ const G = { a: q.gate[0], b: q.gate[1], dx: q.d1[0], dz: q.d1[1] }, cx = b.cx == null ? b.x : b.cx, cz = b.cx == null ? b.z : b.cz; if (this.crossSeg(cx, cz, b.x, b.z, G) > 0) this.nextLeg(b); }
     else if (q.fin) { if (this.crossSeg(x0, z0, x1, z1, C.finish) > 0) { if (b.pen > 0 && this.lv === "v") { if ((b.fpT || -9) < T - 4) { b.fpT = T; this.say("finPen", { b }); } } else { b.fin = ++this.nf; b.finT = T; b.pl = b.fin; if (!this.first) this.first = T; this.say("finish", { b, pl: b.fin }); if (this.nf === this.boats.length) { this.over = true; this.say("over"); } } } }
   }
   nextLeg(b) { b.leg++; b.st = 0; b.legT = this.t; this.say("round", { b, leg: b.leg }); }
@@ -132,7 +134,7 @@ export class Race {
       for (const m of this.obst) { const px = m.x - a.x, pz = m.z - a.z; if (px * px + pz * pz > 40) continue; const rad = m.k === "kerulo" ? .95 : .55, u = clamp((px * fx(a.h) + pz * fz(a.h)) / hl, -1, 1), qx = a.x + ax * u, qz = a.z + az * u; let nx = m.x - qx, nz = m.z - qz; const l = hyp(nx, nz) || .01, g = l - HB - rad; if (g > 0) continue; nx /= l; nz /= l;
         m.x += nx * -g; m.z += nz * -g; const vn = (fx(a.h) * a.v) * nx + (fz(a.h) * a.v) * nz; if (vn > 0) { m.vx += nx * vn * .7; m.vz += nz * vn * .7; a.v *= 1 - clamp(vn * .035, 0, .16); }
         if (m.hit <= 0) { this.say("markHit", { b: a, m }); if (this.lv === "v" && T > 0 && !a.fin && (a.mkT || -9) < T - 5) { a.mkT = T; this.foul(a, null, 31, "jel"); } } m.hit = 2.4; }
-      { const o = this.rc, hx = fx(o.h) * o.L, hz = fz(o.h) * o.L, px = o.x - a.x, pz = o.z - a.z; if (px * px + pz * pz < 200) { const q = segDist(a.x - ax, a.z - az, a.x + ax, a.z + az, o.x - hx, o.z - hz, o.x + hx, o.z + hz), g = q[0] - HB - o.r; if (g < 0) { a.x += q[1] * g; a.z += q[2] * g; const vn = fx(a.h) * a.v * q[1] + fz(a.h) * a.v * q[2]; if (vn > 0) { a.bx -= q[1] * vn * .8; a.bz -= q[2] * vn * .8; a.v *= 1 - clamp(vn * .05, 0, .3); } if ((a.rcT || -9) < T - 4) { a.rcT = T; this.say("rcHit", { b: a, f: vn }); if (this.lv === "v" && T > 0 && !a.fin) this.foul(a, null, 31, "zsuri"); } } } }
+      for (const o of this.cb) { const hx = fx(o.h) * o.L, hz = fz(o.h) * o.L, px = o.x - a.x, pz = o.z - a.z; if (px * px + pz * pz < 200) { const q = segDist(a.x - ax, a.z - az, a.x + ax, a.z + az, o.x - hx, o.z - hz, o.x + hx, o.z + hz), g = q[0] - HB - o.r; if (g < 0) { a.x += q[1] * g; a.z += q[2] * g; const vn = fx(a.h) * a.v * q[1] + fz(a.h) * a.v * q[2]; if (vn > 0) { a.bx -= q[1] * vn * .8; a.bz -= q[2] * vn * .8; a.v *= 1 - clamp(vn * .05, 0, .3); } if ((a.rcT || -9) < T - 4) { a.rcT = T; this.say("rcHit", { b: a, f: vn }); if (this.lv === "v" && T > 0 && !a.fin) this.foul(a, null, 31, "zsuri"); } } } }
     }
   }
   /* ---------------- szabályok ---------------- */
@@ -190,7 +192,7 @@ export class Race {
     const h = brg(tx - b.x, tz - b.z), d = hyp(tx - b.x, tz - b.z); return { q, x: tx, z: tz, brg: h, rec: sail(this, b, h), d };
   }
   /* a hátralévő mezőny gyors lejátszása a végeredményhez */
-  finishAll(max) { let n = 0; const me = this.me; if (me && !me.fin) me.auto = true; while (!this.over && n < (max || 420) * 30) { this.step(1 / 30, null); n++; if (this.first && this.t > this.first + 420) break; } if (!this.over) { for (const b of this.ord) if (!b.fin) { b.fin = ++this.nf; b.finT = this.t; b.dnf = true; b.pl = b.fin; } this.over = true; } }
+  finishAll(max) { let n = 0; const me = this.me; if (me && !me.fin) { me.dnf = true; me.fin = 99; me.finT = this.t; me.gone = true; me.pl = this.boats.length; } while (!this.over && n < (max || 420) * 20) { this.step(1 / 20, null); n++; if (me && me.dnf && this.nf >= this.boats.length - 1) break; if (this.first && this.t > this.first + 420) break; } if (!this.over) { for (const b of this.ord) if (!b.fin) { b.fin = ++this.nf; b.finT = this.t; b.dnf = true; b.pl = b.fin; } this.over = true; } if (me && me.dnf) me.fin = me.pl = this.boats.length; }
 }
 function C_route(R0, b) { const q = R0.C.route[b.leg], n = R0.C.route[b.leg + 1]; if (!q) return null; if (q.twaN == null) q.twaN = n ? n.twa : 0; return q; }
 /* célpont egy szakaszhoz: a bóját a jó oldalról, érintő mentén közelítjük; közel érve köríven megyünk körbe */
@@ -200,6 +202,7 @@ export function aim(R0, b, q, rr) {
   const px = q.x - b.x, pz = q.z - b.z, D = hyp(px, pz), B = brg(px, pz), s = q.s;
   const al = -(px * q.d1[0] + pz * q.d1[1]), on = (-px) * q.n1[0] + (-pz) * q.n1[1];       /* al > 0: már túl a bóján; on > 0: a jó oldalon */
   if (b.st === 0 && al > 0 && on < 0) return { x: q.x - q.d1[0] * 14 + q.n1[0] * 12, z: q.z - q.d1[1] * 14 + q.n1[1] * 12, back: true };   /* rossz oldalon ment el: vissza elé */
+  if (b.st === 1 && D > rr * 1.7) { /* már túl van rajta, de messze: a kerülő kör 65 fokkal előrébb lévő pontja felé */ const a = brg(-px, -pz) - s * 65 * R; return { x: q.x + fx(a) * rr, z: q.z + fz(a) * rr }; }
   if (b.st === 1 || D < rr * 1.45) { const tx = s * -pz / D, tz = s * px / D; let h = brg(tx, tz); h += -s * clamp((D - rr) * .13, -.75, .95); if (b.st === 0 && D > rr) { const h2 = B + s * Math.asin(clamp(rr / D, 0, 1)); h = h2 + angd(h - h2) * .45; } return { x: q.x, z: q.z, h, arc: true }; }
   const h = B + s * Math.asin(clamp(rr / D, 0, 1)); return { x: b.x + fx(h) * D, z: b.z + fz(h) * D };
 }

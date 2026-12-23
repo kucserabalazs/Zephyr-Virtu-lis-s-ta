@@ -44,7 +44,7 @@ function risk(S, b, h, ease, all) {
     if (n.o.gone) s *= 1.2; if (s > wc) { wc = s; WHO = n; } c += s;
   }
   for (const m of S.obst) { const d = hyp(m.x - b.x, m.z - b.z); if (d > 40) continue; const rad = m.k === "kerulo" ? 2.95 : 2.4; for (let k = 0; k < 7; k++) { const x = P.x[k], z = P.z[k], q = Math.min(hyp(m.x - x, m.z - z), hyp(m.x - x - fx(P.h[k]) * 3, m.z - z - fz(P.h[k]) * 3), hyp(m.x - x + fx(P.h[k]) * 2.6, m.z - z + fz(P.h[k]) * 2.6)); if (q < rad) c += ((rad - q) / rad) * 30 * (1.1 - TT[k] / 7); } }
-  { const o = S.rc, d = hyp(o.x - b.x, o.z - b.z); if (d < 55) for (let k = 0; k < NK; k++) for (let i = -1; i <= 1; i++) { const q = hyp(o.x + fx(o.h) * 4.6 * i - P.x[k], o.z + fz(o.h) * 4.6 * i - P.z[k]); if (q < 6.2) c += (6.2 - q) * 9 * (1.1 - TT[k] / 9); } }
+  for (const o of S.cb) { const d = hyp(o.x - b.x, o.z - b.z); if (d < 55) for (let k = 0; k < NK; k++) for (let i = -1; i <= 1; i++) { const q = hyp(o.x + fx(o.h) * 4.6 * i - P.x[k], o.z + fz(o.h) * 4.6 * i - P.z[k]); if (q < 6.8) c += (6.8 - q) * 14 * (1.12 - TT[k] / 9); } }
   return c;
 }
 function best(S, b, des, ease) {
