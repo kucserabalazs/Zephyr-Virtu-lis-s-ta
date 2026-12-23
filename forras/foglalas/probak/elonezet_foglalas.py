@@ -11,5 +11,7 @@ s=s.replace(p,'<div id="zksHely"></div><p style="margin:0;padding:18vw 24px;text
 x='<section id="infopult" style="min-height:42.85vw">'; assert s.count(x)==1; s=s.replace(x,'<section id="infopult">').replace('padding:18vw 24px','padding:70px 24px')
 s=re.sub(r'(<title>[^<]*</title>)',lambda m:m.group(1)+'\n<meta name="claude:search" content="A Zephyr Apartmanház (Zamárdi, Balaton) kezdőlapjának előnézete. Apartmanok, foglalás bemutató adatokkal, szolgáltatások, programok, kapcsolat. A foglaló ablakban az időpont és a létszám megadása után kész ajánlatok és másik időpontok választhatók. Weboldal-előnézet, szállásfoglaló oldal.">',s,count=1) if 'claude:search' not in s else s
 import shutil; [shutil.copy(R+'/weboldal/nyelv/'+l+'.json',K+'/nyelv/') for l in ('en','de')]
+# csak az előnézetben: a hivatkozás végére írt #foglalas rögtön a foglalót nyitja (Balázsnak közvetlen indítási link)
+s=s.rstrip()+'\n<script>(function(){function n(){if(location.hash==="#foglalas"&&window.ZephyrBooking&&!ZephyrBooking.isOpen())ZephyrBooking.open({})}addEventListener("load",function(){setTimeout(n,600)});addEventListener("hashchange",n)})()</script>\n'
 open(K+'/index.html','w',encoding='utf-8').write(s)
 print({f:os.path.getsize(os.path.join(K,f)) for f in ('index.html','virtualis-seta/index.html')}, len(os.listdir(K+'/nyelv')))
