@@ -9205,3 +9205,21 @@ ZephyrKapitany.gyakori({"cs":["a","i","je","jsou","jsem","jsme","jste","být","b
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();
 </script>
+<script>
+/* VISSZA UGYANODA (Balázs, 2026-12-23): az apartmankalauzból (../felszereles/) visszatérve ugyanaz a rész áll ugyanott a képernyőn, ahonnan a vendég elment.
+   Csak ezt teszi: elmenetelkor az előzményekbe írja a megnyomott gomb helyét, visszatéréskor odagörget. Ha a vendég közben görget vagy koppint, abbahagyja. */
+(() => {
+  const L = 'a[href*="felszereles/"]', lista = (h) => [...document.querySelectorAll(L)].filter((x) => x.getAttribute("href") === h && !x.closest("#zkPanel"));
+  addEventListener("click", (e) => { const a = e.target.closest && e.target.closest(L); if (!a) return; const h = a.getAttribute("href"); try { history.replaceState(Object.assign({}, history.state, { kal: { h, n: lista(h).indexOf(a), t: a.getBoundingClientRect().top, y: scrollY } }), ""); } catch (x) {} }, true);
+  const k = history.state && history.state.kal; if (!k) return;
+  const regi = history.scrollRestoration; history.scrollRestoration = "manual";
+  let el = false; const veg = performance.now() + 3500, allj = () => { el = true; };
+  ["wheel", "touchstart", "pointerdown", "keydown"].forEach((n) => addEventListener(n, allj, { once: true, passive: true }));
+  (function igazit() {
+    if (el || performance.now() > veg) { history.scrollRestoration = regi; try { const s = Object.assign({}, history.state); delete s.kal; history.replaceState(s, ""); } catch (x) {} return; }
+    const a = k.n < 0 ? null : lista(k.h)[k.n], d = a && a.getClientRects().length ? a.getBoundingClientRect().top - k.t : k.y - scrollY;
+    if (Math.abs(d) > 1) scrollTo({ top: scrollY + d, behavior: "instant" });
+    requestAnimationFrame(igazit);
+  })();
+})();
+</script>

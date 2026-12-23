@@ -29,6 +29,7 @@
   const IK = {
     nagyito: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.800"/><path d="m20.500 20.500-5-5"/></svg>',
     nyil: '<svg class="ny" viewBox="0 0 11 19" aria-hidden="true"><path d="m1.500 1.500 8 8-8 8"/></svg>',
+    nyil: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H4M11 4.500 3.500 12l7.500 7.500"/></svg>',
     balra: '<svg viewBox="0 0 12 20" aria-hidden="true"><path d="m10 2-8 8 8 8"/></svg>',
     le: '<svg viewBox="0 0 22 14" aria-hidden="true"><path d="m2 2 9 9 9-9"/></svg>',
     x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>',
@@ -58,14 +59,23 @@
     const h = elsoCim, foglalas = /[#&]vissza=foglalas\b/.test(h) || /(^|[?&])honnan=foglalas\b/.test(location.search), s = /[#&]vissza=seta(?:-([\w-]+))?/.exec(h);
     if (foglalas) {   /* a foglaló oldal címe a munkamenet-tárolóban van; ott a félbehagyott foglalás magától újra megnyílik (foglalas/zephyr-foglalo.js) */
       let ut = ""; try { ut = sessionStorage.getItem("zephyr-bk-ut") || ""; const u = ut ? new URL(ut, location.href) : null; if (!u || u.origin !== location.origin || u.protocol !== location.protocol || !/^(https?|file):$/.test(u.protocol)) ut = ""; } catch (e) { ut = ""; }
-      return { felirat: "‹ Vissza a foglaláshoz", megy: () => { location.href = ut || HONLAP; } };
+      return { felirat: "Vissza a foglaláshoz", megy: () => { location.href = ut || HONLAP; } };
     }
-    if (s) return { felirat: "‹ Vissza a sétába", megy: () => { location.href = SETA + (s[1] ? "#" + s[1] : ""); } };
+    if (s) return { felirat: "Vissza a sétába", megy: () => { location.href = SETA + (s[1] ? "#" + s[1] : ""); } };
     return null;
   })();
   const farok = (() => { const m = /&vissza=[\w-]+/.exec(elsoCim); return m ? m[0] : ""; })();
   let hazai = false; try { hazai = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
   const belepoHossz = history.length;
+  /* visszanyíl: pontosan oda visz, ahonnan a vendég belépett (ugyanarra az oldalra, ugyanahhoz a részhez). A kalauzban megtett lépések száma a böngésző előzményeiben, a „zk” jelben van. */
+  let mely = history.state && history.state.zk >= 0 ? history.state.zk : 0;
+  const jelol = () => { try { history.replaceState(Object.assign({}, history.state, { zk: mely }), ""); } catch (e) {} };
+  jelol(); addEventListener("hashchange", () => { if (history.state && history.state.zk >= 0) mely = history.state.zk; else { mely++; jelol(); } });
+  function visszaOda() {
+    if (vissza) { vissza.megy(); return; } if (!hazai) { location.href = HONLAP; return; }
+    let el = false; addEventListener("pagehide", () => { el = true; }, { once: true });
+    history.go(-(mely + 1)); setTimeout(() => { if (!el) location.href = document.referrer; }, 1500);
+  }
   function bezar() { if (vissza) vissza.megy(); else if (hazai && history.length === belepoHossz && history.length > 1) history.back(); else location.href = HONLAP; }
 
   /* ---------- hol járunk ---------- */
@@ -573,7 +583,7 @@
   const verem = [], hely0 = {}; let elso = true;
   function rajzol() {
     const u = olvas(), kulcs = [u.id, ...u.ut].join("/");
-    if (u.kod) { history.replaceState(null, "", location.pathname + location.search + "#" + kulcs + farok); if (u.id) wifiNyit(u.id, u.kod).then((d) => { if (d && S.id === u.id) ujWifi(); }); }
+    if (u.kod) { history.replaceState(history.state, "", location.pathname + location.search + "#" + kulcs + farok); if (u.id) wifiNyit(u.id, u.kod).then((d) => { if (d && S.id === u.id) ujWifi(); }); }
     const elozoKulcs = [S.id, ...S.ut].join("/"); if (!elso) hely0[elozoKulcs] = hol();
     const visszafele = verem.length > 1 && verem[verem.length - 2] === kulcs; if (visszafele) verem.pop(); else if (verem[verem.length - 1] !== kulcs) verem.push(kulcs); if (verem.length > 60) verem.shift();
     const ujApt = S.id !== u.id; S.id = u.id; S.ut = u.ut; H.classList.remove("nagyszin"); $("#kinagyit").innerHTML = IK.nagyit; qrZar();
@@ -615,7 +625,7 @@
   function rajzolUjra() { const e = elso; elso = false; const k = verem[verem.length - 1]; rajzol(); if (verem[verem.length - 1] !== k) verem.push(k); elso = e; }
 
   /* fejléc */
-  { const f = $("#fej"); if (vissza) { const b = $("#visszagomb"); b.hidden = false; b.textContent = vissza.felirat; b.addEventListener("click", vissza.megy); } $("#nagyito").innerHTML = $("#nagyito2").innerHTML = IK.nagyito; $("#bezar").innerHTML = IK.x; $("#aptvalt").insertAdjacentHTML("beforeend", IK.le); $("#aptvalt").addEventListener("click", () => { location.hash = farok ? "#" + farok : "#"; }); if (window.ZI18N) ZI18N.mountPicker($("#nyelv")); $("#setagomb").insertAdjacentHTML("afterbegin", IK.seta); }
+  { const f = $("#fej"); { const b = $("#visszagomb"), n = vissza ? vissza.felirat : "Vissza"; b.innerHTML = `${IK.nyil}<span>${esc(n)}</span>`; b.setAttribute("aria-label", n); b.addEventListener("click", visszaOda); const mer = () => { const l = $("#logo").getBoundingClientRect(); if (l.width) H.style.setProperty("--cimbal", Math.round(document.documentElement.dir === "rtl" ? innerWidth - l.left : l.right) + 26 + "px"); }; mer(); addEventListener("resize", mer); if (window.ResizeObserver) new ResizeObserver(mer).observe(b); } $("#nagyito").innerHTML = $("#nagyito2").innerHTML = IK.nagyito; $("#bezar").innerHTML = IK.x; $("#aptvalt").insertAdjacentHTML("beforeend", IK.le); $("#aptvalt").addEventListener("click", () => { location.hash = farok ? "#" + farok : "#"; }); if (window.ZI18N) ZI18N.mountPicker($("#nyelv")); $("#setagomb").insertAdjacentHTML("afterbegin", IK.seta); }
   SZIN.meretez(); rajzol();
   window.Kalauz = { SZIN, TERKEP, S, keresSor };
 })();

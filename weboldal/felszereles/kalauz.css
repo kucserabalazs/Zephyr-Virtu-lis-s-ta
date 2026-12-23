@@ -109,7 +109,9 @@ ul,ol{list-style:none}
 #fej .zi-menu{font-family:var(--sz)}
 #aptvalt{flex:none;display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:14px;color:#fff;font:900 25px/1 var(--cim);letter-spacing:.01em;background:linear-gradient(180deg,var(--f),var(--m));border:1.5px solid #e9bf66;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 #aptvalt svg{width:13px;height:9px;fill:none;stroke:#ffd978;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-#visszagomb{padding:0 16px;width:auto;font:800 16px/1 var(--sz);white-space:nowrap}
+#visszagomb{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;height:48px;padding:0 16px 0 13px;border-radius:14px;color:var(--m);font:900 17px/1 var(--sz);white-space:nowrap;background:linear-gradient(160deg,#fff0bd,#e9bf66 45%,#c48c31);border:2px solid var(--m);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#visszagomb svg{flex:none;width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+[dir=rtl] #visszagomb svg{transform:scaleX(-1)}
 
 /* ======================================================================================================
    A LAP (papír)
@@ -499,7 +501,7 @@ html:not([data-elrendezes=szeles]) .papir svg.vitorla{display:none}
 [data-elrendezes=szeles] #aptvalt{height:54px;font-size:32px;padding:0 18px;gap:13px}
 [data-elrendezes=szeles] .fgomb,[data-elrendezes=szeles] #fej .zi-btn{height:54px;background:linear-gradient(180deg,#fffdf7,#f4e4c3);color:var(--m);border-color:#cf9f47;box-shadow:0 4px 12px rgba(80,50,10,.18);backdrop-filter:none}
 [data-elrendezes=szeles] .fgomb{width:54px}
-[data-elrendezes=szeles] #visszagomb{width:auto}
+[data-elrendezes=szeles] #visszagomb{height:54px}
 [data-elrendezes=szeles] #fej .zi-btn{box-shadow:inset 0 0 0 1.5px #cf9f47,0 4px 12px rgba(80,50,10,.18)}
 [data-elrendezes=szeles] #fej .zi-car{border-top-color:var(--f)}
 [data-elrendezes=szeles] #szinnev{bottom:calc(var(--dokk) + 6px);inset-inline-start:34px}
@@ -547,7 +549,7 @@ html:not([data-elrendezes=szeles]) .papir svg.vitorla{display:none}
 [data-elrendezes=szeles] #terkep .nagyit{inset-inline-end:calc(var(--iv) + 8px);top:auto;bottom:calc(var(--dokk) + 12px)}
 [data-elrendezes=szeles] #uzenet{left:auto;right:calc(var(--lapw)/2 - 40px);transform:translate(50%,30px)}
 [data-elrendezes=szeles] #uzenet.lat{transform:translate(50%,0)}
-[data-elrendezes=szeles] #valaszto header{padding:26px 34px 20px 230px;display:flex;align-items:center;min-height:98px}
+[data-elrendezes=szeles] #valaszto header{padding-block:26px 20px;padding-inline:var(--cimbal,340px) 160px;display:flex;align-items:center;min-height:98px}
 [data-elrendezes=szeles] #valaszto h1{font-size:54px}
 [data-elrendezes=szeles] #valaszto ul{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(170px,1fr)}
 [data-elrendezes=szeles] .va{padding:20px 38px}
@@ -568,7 +570,7 @@ html:not([data-elrendezes=szeles]) .papir svg.vitorla{display:none}
 @media (max-height:560px){
   html[data-elrendezes=szeles]{--dokk:70px}
   [data-elrendezes=szeles] #fej{height:60px;padding:8px 12px 0}
-  [data-elrendezes=szeles] .fgomb,[data-elrendezes=szeles] #fej .zi-btn,[data-elrendezes=szeles] #aptvalt{height:46px}
+  [data-elrendezes=szeles] .fgomb,[data-elrendezes=szeles] #fej .zi-btn,[data-elrendezes=szeles] #aptvalt,[data-elrendezes=szeles] #visszagomb{height:46px}
   [data-elrendezes=szeles] .fgomb{width:46px}
   [data-elrendezes=szeles] #aptvalt{font-size:24px}
   [data-elrendezes=szeles] #logo{width:auto;height:46px}[data-elrendezes=szeles] #logo img{height:30px}
@@ -610,8 +612,14 @@ html[data-elrendezes=allo] .keszulek{display:flex;flex-direction:column;align-it
   [data-elrendezes=allo] #setagomb{width:48px;padding:0}
   [data-elrendezes=allo] #fej .zi-btn{padding:0 9px}[data-elrendezes=allo] #fej .zi-btn span:nth-child(2){display:none}
   #fej{gap:6px;padding-inline:8px}#logo{padding-inline:6px}#logo img{height:30px}
+  #visszagomb{width:48px;padding:0}#visszagomb span{display:none}
   #terkep .nagyit{grid-auto-flow:column;top:auto;bottom:44px}
 }
+@media (max-width:460px){#fej{gap:5px;padding-inline:6px}#logo{padding-inline:4px}#logo img{height:23px}#aptvalt{padding:0 10px;gap:7px;font-size:22px}#visszagomb,#fej .fgomb{width:45px}}
+@media (max-width:389px){#fej{gap:4px;padding-inline:5px}#logo{padding-inline:3px}#logo img{height:20px}#aptvalt{padding:0 8px;gap:5px;font-size:19px}#visszagomb,#fej .fgomb{width:42px}[data-elrendezes=allo] #fej .zi-btn{padding:0 6px}}
+@media (max-width:366px){#logo img{height:18px}#aptvalt{font-size:18px}#aptvalt svg{display:none}}
+@media (max-width:340px){#logo{display:none}}
+@media (min-width:700px) and (max-width:899px){#visszagomb{width:48px;padding:0}#visszagomb span{display:none}}
 @media (max-width:699px){.elo{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.elo li:not(.vihar){grid-template-columns:1fr;justify-items:center;text-align:center;padding:12px 4px}.elo b{font-size:27px}}
 @media (max-width:349px){#logo{display:none}}
 /* a szoba kinagyítva (telefon) */
