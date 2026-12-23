@@ -3191,5 +3191,19 @@
  "A mosdókagylón, pumpás adagolóban.": "洗面台のポンプボトルにあります。",
  "Gyors takarításhoz.": "簡単な掃除に。",
  "A WC mellett": "トイレの横に",
- "Vissza a sétába": "ツアーに戻る"
+ "Vissza a sétába": "ツアーに戻る",
+ "Vezetett séta": "ガイドツアー",
+ "Vége a sétának": "ツアーの終わり",
+ "Folytatás": "続ける",
+ "Szünet": "一時停止",
+ "Előre": "前へ",
+ "Arra nincs tovább. Fordulj egy ajtó vagy tábla felé.": "そちらへは進めません。ドアか案内板の方を向いてください。",
+ "Húzd a képet a körbenézéshez · koppints oda, ahová menni szeretnél": "画像をドラッグして見回す · 行きたい場所をタップ",
+ "Húzd a képet a körbenézéshez · kattints oda, ahová menni szeretnél · W A S D: séta · görgő: közelítés": "画像をドラッグして見回す · 行きたい場所をクリック · W A S D: 歩く · ホイール：ズーム",
+"3D alaprajz": "3D間取り図",
+"Felülnézet": "上から見る",
+"itt vagy": "現在地",
+"Forgasd körbe, nagyíts bele, és koppints arra a helyre, ahová be szeretnél lépni.": "回転や拡大をして、入りたい場所をタップしてください。",
+"A 3D alaprajz betöltése…": "3D間取り図を読み込み中…",
+"A 3D alaprajzot most nem sikerült betölteni.": "3D間取り図を読み込めませんでした。"
 }

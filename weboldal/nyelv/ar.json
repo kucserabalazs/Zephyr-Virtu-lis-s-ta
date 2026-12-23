@@ -3191,5 +3191,19 @@
  "A mosdókagylón, pumpás adagolóban.": "على المغسلة، في عبوة بمضخة.",
  "Gyors takarításhoz.": "للتنظيف السريع.",
  "A WC mellett": "بجانب المرحاض",
- "Vissza a sétába": "العودة إلى الجولة"
+ "Vissza a sétába": "العودة إلى الجولة",
+ "Vezetett séta": "جولة بصحبة مرشد",
+ "Vége a sétának": "نهاية الجولة",
+ "Folytatás": "متابعة",
+ "Szünet": "إيقاف مؤقت",
+ "Előre": "إلى الأمام",
+ "Arra nincs tovább. Fordulj egy ajtó vagy tábla felé.": "لا يمكن المتابعة من هناك. استدر نحو باب أو لافتة.",
+ "Húzd a képet a körbenézéshez · koppints oda, ahová menni szeretnél": "اسحب الصورة للتجول · المس المكان الذي تريد الذهاب إليه",
+ "Húzd a képet a körbenézéshez · kattints oda, ahová menni szeretnél · W A S D: séta · görgő: közelítés": "اسحب الصورة للتجول · انقر على المكان الذي تريد الذهاب إليه · W A S D: المشي · العجلة: تكبير",
+"3D alaprajz": "مخطط ثلاثي الأبعاد",
+"Felülnézet": "منظر من الأعلى",
+"itt vagy": "أنت هنا",
+"Forgasd körbe, nagyíts bele, és koppints arra a helyre, ahová be szeretnél lépni.": "أدر المخطط وكبّره ثم المس المكان الذي تريد الدخول إليه.",
+"A 3D alaprajz betöltése…": "جارٍ تحميل المخطط ثلاثي الأبعاد…",
+"A 3D alaprajzot most nem sikerült betölteni.": "تعذّر تحميل المخطط ثلاثي الأبعاد الآن."
 }

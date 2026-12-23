@@ -3193,5 +3193,19 @@
  "A mosdókagylón, pumpás adagolóban.": "On the washbasin, in a pump dispenser.",
  "Gyors takarításhoz.": "For a quick clean-up.",
  "A WC mellett": "Next to the toilet",
- "Vissza a sétába": "Back to the tour"
+ "Vissza a sétába": "Back to the tour",
+ "Vezetett séta": "Guided tour",
+ "Vége a sétának": "End of the tour",
+ "Folytatás": "Continue",
+ "Szünet": "Pause",
+ "Előre": "Forward",
+ "Arra nincs tovább. Fordulj egy ajtó vagy tábla felé.": "You can't go further that way. Turn towards a door or a sign.",
+ "Húzd a képet a körbenézéshez · koppints oda, ahová menni szeretnél": "Drag the image to look around · tap where you want to go",
+ "Húzd a képet a körbenézéshez · kattints oda, ahová menni szeretnél · W A S D: séta · görgő: közelítés": "Drag the image to look around · click where you want to go · W A S D: walk · wheel: zoom",
+"3D alaprajz": "3D floor plan",
+"Felülnézet": "Top view",
+"itt vagy": "you are here",
+"Forgasd körbe, nagyíts bele, és koppints arra a helyre, ahová be szeretnél lépni.": "Rotate it, zoom in, and tap the place you want to step into.",
+"A 3D alaprajz betöltése…": "Loading the 3D floor plan…",
+"A 3D alaprajzot most nem sikerült betölteni.": "The 3D floor plan could not be loaded right now."
 }

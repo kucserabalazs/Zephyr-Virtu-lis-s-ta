@@ -271,6 +271,8 @@ button { font: inherit; }
 .map .dot:hover { fill: var(--signal); }
 .map .dot.on { fill: var(--signal); stroke: var(--sail); }
 .map .halo { fill: none; stroke: var(--signal); opacity: .7; }
+.map .itt-p { fill: var(--signal); stroke: var(--sail); }
+.map .itt-st { stop-color: var(--signal); }
 .map .furn > rect, .map .furn > path, .map .furn > ellipse { fill: rgba(214, 228, 236, .22); stroke: rgba(236, 244, 250, .95); stroke-width: .03; }
 .map .furn line { stroke: rgba(236, 244, 250, .8); stroke-width: .025; }
 .map .furn .f-soft { fill: rgba(214, 228, 236, .32); stroke: none; }
@@ -1523,14 +1525,15 @@ body.nav-edit .zx-book, body.nav-edit .hint { display: none !important; }
 :root[data-device="phone"] .zx-vr .zx-t { display: none; }
 .zx-book:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .zx-book svg { width: 18px; height: 18px; stroke: #07182C; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-:root:not([data-device="pc"]) body.zx .hint { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); font-family: Inter, sans-serif; background: rgba(7,24,44,.75); border-radius: 12px; }
+:root:not([data-device="pc"]) body.zx .hint { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); font-family: Inter, sans-serif; background: rgba(7,24,44,.75); border-radius: 12px; }
 /* a mini vitorlásverseny csak az asztali nézetben látszik (2026-11-10: visszaállítva) */
 :root:not([data-device="pc"]) .regatta { display: none !important; }
 :root[data-device="pc"] body.zx .regatta { bottom: calc(var(--zx-bh, 176px) - 6px); }
 body.in-vr .zx-bar, body.in-vr .zx-book, body.world-on .zx-bar, body.world-on .zx-book { display: none !important; }
+@media (max-width: 1180px) { .zx-brand b, .zx-brand i, .zx-place::before, .zx-place::after { display: none; } }
 @media (max-width: 760px) {
   .zx-bar { height: calc(56px + env(safe-area-inset-top, 0px)); gap: 8px; }
-  .zx-brand b, .zx-brand i, .zx-place::before, .zx-place::after, .zx-place small { display: none; }
+  .zx-place small { display: none; }
   .zx-brand img { height: 28px; }
   .zx-place span { font-size: 17px; }
   body.zx .zx-right .vr-btn > span:last-child, body.zx .zx-right .vr-btn b, .zx-btn .zx-t { display: none; }
@@ -1557,7 +1560,8 @@ body.in-vr .zx-bar, body.in-vr .zx-book, body.world-on .zx-bar, body.world-on .z
    fényképes helyszínsor, fölötte a mini vitorlásverseny. Az új, vékony fejléc (logó, a hely neve, Foglalás, VR, 3D, Nap, nyelv)
    marad felül. A jobb oldali „Helyek” fiók itt nem kell (a fényképsor mindig látszik) – telefonon és táblagépen változatlan. */
 :root[data-device="pc"] body.zx .cubebox { --S: 118px; --H: 73px; --gp: 8px; position: fixed; z-index: 7; top: calc(45px + env(safe-area-inset-top, 0px)); left: calc(-14px + env(safe-area-inset-left, 0px)); pointer-events: auto; }   /* 2026-11-10: jóval kisebb (az eredeti 186 px helyett 118 px), szorosan a bal felső sarokban, közvetlenül a fejléc alatt (a tulajdonos kérése) */
-:root[data-device="pc"] body.zx .map { top: calc(170px + env(safe-area-inset-top, 0px)); max-height: calc(100% - 342px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+:root[data-device="pc"] body.zx .cube-swoosh { margin-top: calc(var(--H) * .17); }
+:root[data-device="pc"] body.zx .map { top: calc(188px + env(safe-area-inset-top, 0px)); max-height: calc(100% - 360px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
 :root[data-device="pc"] body.zx #zxPlacesBtn { display: none !important; }
 
 /* ===================== FEJLÉC: CSAK „FOGLALÁS” + „MENÜ” (2026-11-10, a tulajdonos kérése) ===================== */
@@ -1652,6 +1656,11 @@ body.in-vr .walk-route, body.world-on .walk-route, body.in-vr .lepo, body.world-
 .th-tura .th-orb { place-items: center; } .th-tura .th-orb svg { width: 34px; height: 34px; position: relative; z-index: 1; fill: #fff; filter: drop-shadow(0 1px 2px rgba(80,40,0,.6)); }
 :root[data-device="pc"] body.zx .th-tura .th-orb { display: grid; background: radial-gradient(circle at 40% 30%, #F7DC96, #D4A13A 58%, #9a6c17); } :root[data-device="pc"] body.zx .th-tura:hover .th-orb { animation: none; }
 :root:not([data-device="pc"]) body.zx .th-tura { display: none; }
+.th-mk .th-orb svg .v { fill: none; stroke: #fff; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; } :root[data-device="pc"] body.zx .th-mk .th-orb { background: radial-gradient(circle at 40% 30%, #9CCBEE, #2F75AE 58%, #143F66); }
+/* a térkép alján: a rajzból egy kattintással a 3D alaprajz */
+.map .map-mk { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 9px; margin-top: 8px; min-height: 38px; padding: 0 12px; border-radius: 10px; font: 650 14px/1 Inter, system-ui, sans-serif; color: #07182C; background: linear-gradient(180deg, #E8C26C, #D4A13A); flex: none; } .map .map-mk[hidden] { display: none; } .map .map-mk svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; } .map .map-mk:hover { filter: brightness(1.07); } .map .map-mk:focus-visible { outline: 3px solid #9fdcff; outline-offset: 2px; }
+:root:not([data-device="pc"]) .map .map-mk { min-height: 48px; font-size: 16.5px; }
+body.mk-nyitva .hint, body.mk-nyitva .toast + .hint { display: none !important; }
 /* telefon, táblagép: alsó gombsor */
 .lepo { display: none; }
 :root:not([data-device="pc"]) body.zx .lepo { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: 1fr 1.15fr 1fr; width: min(440px, calc(100vw - 20px)); box-sizing: border-box; padding: 6px; gap: 4px; border-radius: 22px; background: rgba(7,24,44,.78); border: 1px solid rgba(228,187,99,.42); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 10px 28px rgba(0,0,0,.38); transition: opacity .3s; }
@@ -1659,6 +1668,7 @@ body.in-vr .walk-route, body.world-on .walk-route, body.in-vr .lepo, body.world-
 .lepo svg { width: 24px; height: 24px; fill: none; stroke: #E4BB63; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; } .lepo svg .t { fill: #E4BB63; }
 .lepo .fo { font-size: 17px; font-weight: 750; color: #07182C; background: linear-gradient(180deg, #E8C26C, #D4A13A); box-shadow: inset 0 1px 0 rgba(255,255,255,.5); transition: transform .12s, filter .12s; } .lepo .fo svg { stroke: #07182C; width: 26px; height: 26px; } .lepo .fo.on { transform: scale(.95); filter: brightness(1.12); } .lepo .fo.nincs { animation: lepoNem .4s ease; }
 @keyframes lepoNem { 25% { transform: translateX(-6px); } 60% { transform: translateX(5px); } }
+.lepo [data-l="makett"] { display: none; } :root:not([data-device="pc"]) body.zx .lepo.van-mk { grid-template-columns: 1fr 1.15fr 1fr 1fr; width: min(500px, calc(100vw - 16px)); } .lepo.van-mk [data-l="makett"] { display: grid; }
 body.zx-places .lepo, body.nav-edit .lepo { display: none !important; }
 
 
@@ -1935,6 +1945,7 @@ body.zx-places .lepo, body.nav-edit .lepo { display: none !important; }
   </div>
   <div id="mapSvg" style="min-height:0"></div>
   <p id="mapNote">Kattints egy pontra az odaugráshoz.</p>
+  <button type="button" class="map-mk" id="mapMk" hidden></button>
 </aside>
 
 <!-- a kis regatta-sáv (versenyző vitorlások a kép alján): 2026. nov. 9-én félreértésből kikerült, nov. 10-én a tulajdonos kérésére visszakerült – csak az asztali nézetben látszik -->
@@ -1944,7 +1955,7 @@ body.zx-places .lepo, body.nav-edit .lepo { display: none !important; }
   <nav class="strip" id="strip" aria-label="Helyszínek"></nav>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
-<div class="hint" id="hint">Húzd a képet a körbenézéshez · kattints a piros nyilakra</div>
+<div class="hint" id="hint">Húzd a képet a körbenézéshez · koppints oda, ahová menni szeretnél</div>
 
 <div class="loader" id="loader">
   <div>
@@ -2503,8 +2514,8 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
   }
   function hintText() {
     return device === "pc"
-      ? "Húzd egérrel a képet a körbenézéshez · ← → billentyűk · kattints a piros nyilakra"
-      : "Húzd az ujjad bármerre a körbenézéshez · koppints a piros nyilakra";
+      ? "Húzd a képet a körbenézéshez · kattints oda, ahová menni szeretnél · W A S D: séta · görgő: közelítés"
+      : "Húzd a képet a körbenézéshez · koppints oda, ahová menni szeretnél";
   }
   function defaultMapOpen() {
     if (device === "pc") return true;
@@ -4015,6 +4026,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       const base = sceneEl.render; let last = 0; const q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion();
       r.setAnimationLoop((t, frame) => {
         if (frame || inVR || sceneEl.is("vr-mode") || sceneEl.is("ar-mode")) return base(t, frame);
+        if (makettAll) return;   /* a 3D alaprajz van elöl: a séta képe áll */
         const inWorld = document.body.classList.contains("world-on") || !!(window.ZephyrWorld && ZephyrWorld.active);
         const now = performance.now(), act = now < zvWakeT || busy || walking || autoRotate || EDIT || inWorld;
         if (!act && now - last < 125) return;
@@ -6668,18 +6680,46 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       fov: () => { const c = camObj(); return c ? c.fov : deviceFov(); }, fovBe: setFov, fovCel: deviceFov,
       lab: () => sndStep(.3),
       kezd: () => { hiDrop(); spots.object3D.visible = false; },
-      halad: () => {},
-      megjott: (id, tex, yaw, dol) => {
-        const mesh = sky.getObject3D("mesh"), old = skyTex, lc = terLook();
-        mesh.material.map = tex; mesh.material.color.set(0xffffff); mesh.material.needsUpdate = true; skyTex = tex;
-        const g = terFej() - (lc && lc.yawObject ? lc.yawObject.rotation.y : 0);   /* a telefon forgatásából jövő rész */
-        if (lc && lc.yawObject) { lc.yawObject.rotation.y = 0; if (!gyroOn) lc.pitchObject.rotation.x = dol; }
-        cam.object3D.rotation.y = g; rig.object3D.position.set(0, 0, 0); rig.object3D.quaternion.identity(); rig.object3D.rotation.set(0, yaw - g, 0);
-        if (old && old !== tex) old.dispose();
-        megerkezes(id, tex);
-      },
-      megszakadt: (yaw) => { rig.object3D.position.set(0, 0, 0); rig.object3D.quaternion.identity(); rig.object3D.rotation.set(0, yaw - terFej(), 0); spots.object3D.visible = true; }
+      halad: (a, b, k, irany) => { ITT.seta = { a, b, f: k, irany }; ittLep(); },
+      megjott: (id, tex, yaw, dol) => { ITT.seta = null; atvesz(id, tex, yaw, dol); },
+      megszakadt: (yaw) => { ITT.seta = null; rig.object3D.position.set(0, 0, 0); rig.object3D.quaternion.identity(); rig.object3D.rotation.set(0, yaw - terFej(), 0); spots.object3D.visible = true; }
     }).then((ok) => { if (ok && current) TER.erkezes(current); });
+  }
+  /* kész fotó azonnali kitétele, adott nézési iránnyal (yaw, dőlés radiánban) – a térjáró és a 3D alaprajz érkezésekor */
+  function atvesz(id, tex, yaw, dol) {
+    const mesh = sky.getObject3D("mesh"), old = skyTex, lc = terLook();
+    if (tex) { mesh.material.map = tex; mesh.material.color.set(0xffffff); mesh.material.needsUpdate = true; skyTex = tex; }
+    const g = terFej() - (lc && lc.yawObject ? lc.yawObject.rotation.y : 0);   /* a telefon forgatásából jövő rész */
+    if (lc && lc.yawObject) { lc.yawObject.rotation.y = 0; if (!gyroOn) lc.pitchObject.rotation.x = dol; }
+    cam.object3D.rotation.y = g; rig.object3D.position.set(0, 0, 0); rig.object3D.quaternion.identity(); rig.object3D.rotation.set(0, yaw - g, 0);
+    if (!tex) return;
+    if (old && old !== tex) old.dispose();
+    megerkezes(id, tex);
+  }
+
+  /* ---------- 3D ALAPRAJZ (makett.js, 2026-12-23): a lakás körbeforgatható mása a fotókból ----------
+     A modul és az adatai csak az első megnyitáskor töltődnek be. */
+  const MAKETT_V = "0", MAKETT_L = ["korvett", "dingi", "fregatt", "kaloz", "schooner"];
+  let makettP = null, makettAll = false;
+  const makettKell = () => makettP || (makettP = new Promise((ok, nem) => { const s = document.createElement("script"); s.src = "makett.js?v=" + MAKETT_V; s.onload = () => { window.ZephyrMakett.v = MAKETT_V; ok(window.ZephyrMakett); }; s.onerror = () => { makettP = null; s.remove(); nem(new Error("makett.js")); }; document.head.appendChild(s); }));
+  const makettNyitva = () => !!(window.ZephyrMakett && ZephyrMakett.nyitva), makettVan = (g) => MAKETT_L.includes(g) && !flat;
+  const makettKapcs = {
+    get THREE() { return THREE; }, t: (s) => vT(s), uzenet: (s) => toast(s, 3200), telefon: () => device !== "pc", nyugodt: () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+    itt: () => current, lathato: isVisible, nev: (id) => vT(SCENES[id].n), lakasNev: (g) => (GROUPS.find((x) => x.id === g) || {}).name || g, lakasok: () => MAKETT_L.filter((g) => visibleGroups.some((x) => x.id === g)),
+    irany: (id) => SCENES[id].s ?? .75, fov: () => deviceFov(), kamera: () => ({ q: camObj().getWorldQuaternion(new THREE.Quaternion()), fov: camObj().fov }),
+    elotolt: (id) => (id === current ? Promise.resolve(null) : loadTexture(id)), ugrik: (id) => go(id),
+    atvesz: (id, tex, yaw) => { if (id !== current && !tex) return false; NEZ.z = NEZ.zc = 1; setFov(deviceFov()); if (id !== current) { hiDrop(); busy = true; } atvesz(id, id !== current ? tex : null, yaw, 0); return true; },
+    szunet: (be) => { makettAll = be; document.body.classList.toggle("mk-nyitva", be); if (!be) zvWake(2500); }
+  };
+  /* a telefonos sáv gombja csak ott látszik, ahol van 3D alaprajz; gépen pár másodperc után a háttérben előre letöltjük az adatait, hogy azonnal nyíljon */
+  let makettT = 0;
+  function makettKozel(g) {
+    const s = $("lepoSav"); if (s) s.classList.toggle("van-mk", makettVan(g)); clearTimeout(makettT);
+    if (device === "pc" && makettVan(g) && !(navigator.connection && navigator.connection.saveData)) makettT = setTimeout(() => { if (currentGroup === g && !inVR) makettKell().then((m) => m.elotolt(g)).catch(() => {}); }, 6000);
+  }
+  async function makettNyit(g) {
+    if (busy || walking || inVR || EDIT || makettNyitva()) return; if (TS) tsVege(); $("hint").classList.add("gone"); closePhoneMap();
+    try { const m = await makettKell(); await m.nyit(makettKapcs, g || currentGroup); } catch (e) { toast(vT("A 3D alaprajzot most nem sikerült betölteni."), 3200); }
   }
   async function terTo(id, sc, lookX, opt) {
     if (!TER || !TER.kesz || !current || matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
@@ -6696,7 +6736,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
      • ← → vagy A D: folyamatos fordulás · ↑ ↓ vagy W S nyomva tartva: séta előre / hátra · R F (Page Up / Down): fel-le nézés · Shift: gyorsabb. */
   const NEZ = { vx: 0, vy: 0, z: 1, zc: 1, b: new Set(), eger: null, fog: null, u: new Map(), t: 0, ko: 0 };
   const NEZ_BILL = { ArrowLeft: "bal", KeyA: "bal", ArrowRight: "jobb", KeyD: "jobb", ArrowUp: "elore", KeyW: "elore", ArrowDown: "hatra", KeyS: "hatra", KeyR: "fel", PageUp: "fel", KeyF: "le", PageDown: "le", ShiftLeft: "gyors", ShiftRight: "gyors" };
-  const nezSzabad = () => !inVR && !flat && !worldOn() && !(window.ZephyrBooking && ZephyrBooking.isOpen && ZephyrBooking.isOpen());
+  const nezSzabad = () => !inVR && !flat && !worldOn() && !makettNyitva() && !(window.ZephyrBooking && ZephyrBooking.isOpen && ZephyrBooking.isOpen());
   function nezSugar(x, y) {   /* képernyőpont → irány a mostani panoráma terében */
     const c = camObj(), cv = sceneEl && sceneEl.canvas; if (!c || !cv) return null; const r = cv.getBoundingClientRect();
     return new THREE.Vector3(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1, .5).unproject(c).sub(c.getWorldPosition(new THREE.Vector3())).normalize();
@@ -6764,6 +6804,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       else if (NEZ.mut) TER.mutat(null);
       NEZ.mut = szab && !!(mk || NEZ.eger); TER.lep(dt);
     }
+    if (!ITT.seta) ittLep();
   }
 
   /* bent vagyunk-e egy apartmanban (és melyikben). A lakások terasza KINT van: az üdvözlés a lakás ajtajánál történik.
@@ -7733,7 +7774,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       const cl = src.cloneNode(true), A = src.querySelectorAll("*"), B = cl.querySelectorAll("*");
       const PR = ["fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-linecap", "stroke-linejoin", "opacity", "fill-opacity", "stroke-opacity", "font-family", "font-size", "font-weight", "font-style", "text-anchor", "dominant-baseline", "letter-spacing", "display", "visibility", "paint-order"];
       for (let i = 0; i < A.length && i < B.length; i++) { const tg = A[i].tagName.toLowerCase(); if (tg === "defs" || tg === "pattern" || tg === "title") continue; const cs = getComputedStyle(A[i]); let st = ""; PR.forEach((q) => { let v = cs.getPropertyValue(q); if (v) { v = v.replace(/url\("?[^"#)]*#/g, 'url("#').replace(/"/g, "'"); st += q + ":" + v + ";"; } }); B[i].setAttribute("style", st); }
-      cl.querySelectorAll(".dot, .halo, title").forEach((e) => e.remove());
+      cl.querySelectorAll(".dot, .halo, .itt, title").forEach((e) => e.remove());
       const k = Math.min(1500 / vb[2], 1500 / vb[3]), w = Math.round(vb[2] * k), h = Math.round(vb[3] * k);
       cl.setAttribute("xmlns", "http://www.w3.org/2000/svg"); cl.setAttribute("width", w); cl.setAttribute("height", h); cl.removeAttribute("class"); cl.removeAttribute("style");
       const img = new Image();
@@ -9641,18 +9682,20 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
   }
 
   /* ---------- Felület ---------- */
-  /* telefonon és táblagépen: alsó gombsor hüvelykujjal – Helyek · Előre (nyomva tartva folyamatos séta) · Vezetett séta */
+  const MAKETT_JEL = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="v" d="M12 2.8 20.5 7.4v9.2L12 21.2 3.5 16.6V7.4zM3.5 7.4 12 12l8.5-4.6M12 12v9.2M7.8 9.7v4.9l4.2 2.3"/></svg>`;
+  /* telefonon és táblagépen: alsó gombsor hüvelykujjal – Helyek · Előre (nyomva tartva folyamatos séta) · Vezetett séta · 3D alaprajz (ahol van) */
   function lepoSav() {
     const el = document.createElement("div"); el.className = "lepo"; el.id = "lepoSav";
     el.innerHTML = `<button type="button" data-l="hely"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12zM12 9.6a.6.6 0 1 0 0-.01"/></svg><span>${vT("Helyek")}</span></button>
       <button type="button" data-l="elore" class="fo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l7-7 7 7M5 20l7-7 7 7"/></svg><span>${vT("Előre")}</span></button>
-      <button type="button" data-l="tura"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="t" d="M8 5l11 7-11 7z"/></svg><span>${vT("Vezetett séta")}</span></button>`;
-    const e = el.querySelector('[data-l="elore"]'); let nyom = 0;
-    e.addEventListener("pointerdown", (ev) => { ev.preventDefault(); try { e.setPointerCapture(ev.pointerId); } catch (x) {} nyom = performance.now(); NEZ.b.add("elore"); e.classList.add("on"); tsSzunet(); if (!nezLep(false) && !busy) { e.classList.add("nincs"); setTimeout(() => e.classList.remove("nincs"), 420); toast(vT("Arra nincs tovább. Fordulj egy ajtó vagy tábla felé."), 2200); } });
+      <button type="button" data-l="tura"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="t" d="M8 5l11 7-11 7z"/></svg><span>${vT("Vezetett séta")}</span></button>
+      <button type="button" data-l="makett">${MAKETT_JEL}<span>${vT("3D alaprajz")}</span></button>`;
+    const e = el.querySelector('[data-l="elore"]');
+    e.addEventListener("pointerdown", (ev) => { ev.preventDefault(); try { e.setPointerCapture(ev.pointerId); } catch (x) {} NEZ.b.add("elore"); e.classList.add("on"); tsSzunet(); if (!nezLep(false) && !busy) { e.classList.add("nincs"); setTimeout(() => e.classList.remove("nincs"), 420); toast(vT("Arra nincs tovább. Fordulj egy ajtó vagy tábla felé."), 2200); } });
     ["pointerup", "pointercancel", "lostpointercapture"].forEach((n) => e.addEventListener(n, () => { NEZ.b.delete("elore"); e.classList.remove("on"); }));
     e.addEventListener("contextmenu", (ev) => ev.preventDefault());
     e.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); nezLep(false); } });
-    el.addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (!b) return; if (b.dataset.l === "hely") { ev.stopPropagation(); const z = $("zxPlacesBtn"); if (z) z.click(); } else if (b.dataset.l === "tura") tsIndul(currentGroup); });
+    el.addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (!b) return; if (b.dataset.l === "hely") { ev.stopPropagation(); const z = $("zxPlacesBtn"); if (z) z.click(); } else if (b.dataset.l === "tura") tsIndul(currentGroup); else if (b.dataset.l === "makett") makettNyit(currentGroup); });
     document.body.appendChild(el);
   }
   function buildTabs() {
@@ -9676,6 +9719,11 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       const v = document.createElement("button"); v.className = "thumb th-tura"; v.type = "button"; v.id = "btnTura"; v.title = vT("Vezetett séta");
       v.innerHTML = `<i class="th-orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 5.6 18.4 12l-9.8 6.4z"/></svg></i><span>${vT("Vezetett séta")}</span>`;
       v.addEventListener("click", () => tsIndul(gid)); strip.appendChild(v);
+    }
+    if (makettVan(gid)) {
+      const v = document.createElement("button"); v.className = "thumb th-tura th-mk"; v.type = "button"; v.id = "btnMakett"; v.title = vT("3D alaprajz");
+      v.innerHTML = `<i class="th-orb" aria-hidden="true">${MAKETT_JEL}</i><span>${vT("3D alaprajz")}</span>`;
+      v.addEventListener("click", () => makettNyit(gid)); strip.appendChild(v);
     }
     Object.keys(SCENES).filter((k) => SCENES[k].g === gid).forEach((k) => {
       const b = document.createElement("button");
@@ -10130,6 +10178,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     back.hidden = isSite(g);
     back.title = "Vissza a házvázlathoz és a közös terekhez";
     back.onclick = () => g.entry ? go(g.back || "utca") : buildMap(GROUPS.find((q) => q.id === currentGroup) || GROUPS[0]);
+    const mk = $("mapMk"); mk.hidden = !makettVan(g.id); if (!mk.firstChild) mk.innerHTML = `${MAKETT_JEL}<span>${vT("3D alaprajz")}</span>`; mk.onclick = () => makettNyit(g.id);
     $("mapNote").hidden = isSite(g) || !!plan.icons;
     $("mapNote").textContent = isSite(g)
       ? "Színes sáv: lakás (felül emelet, alul földszint), kattintásra megnyílik. Pont: helyszín. Sárga címke: látnivaló."
@@ -10368,6 +10417,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       c.addEventListener("click", (ev) => { if (EDIT) { ev.stopPropagation(); mapSel = { type: "dot", key: k, name: SCENES[k].n }; buildMap(g); renderEdit(); return; } go(k); });
       c.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(k); } });
     });
+    if (SCENES[current] && SCENES[current].g === g.id && !SCENES[current].nomap) ittRajz(svg, g, r);
     if (EDIT) svg.addEventListener("click", (ev) => {
       if (!mapSel) return;
       const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
@@ -10393,6 +10443,27 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     $("map").classList.toggle("wide", !!plan.wide);
     box.textContent = ""; box.appendChild(svg);
     fitSiteMap(site && !plan.wide, bw, bh);
+  }
+
+  /* „Itt vagy” jel: fénykúp mutatja, merre nézel; séta közben a pont a térképen is végigmegy az úton */
+  const ITT = { el: null, kup: null, g: null, r: 0, kep: "", kupF: 0, seta: null };
+  function ittRajz(svg, g, r) {
+    const df = svgEl("defs", {}, svg), gr = svgEl("radialGradient", { id: "ittG", gradientUnits: "userSpaceOnUse", cx: 0, cy: 0, r: r * 9 }, df);
+    [["0", .85], [".35", .5], ["1", 0]].forEach(([o, a]) => svgEl("stop", { offset: o, "stop-opacity": a, class: "itt-st" }, gr));
+    ITT.el = svgEl("g", { class: "itt", "pointer-events": "none" }, svg); ITT.kup = svgEl("path", { fill: "url(#ittG)" }, ITT.el);
+    svgEl("circle", { class: "itt-p", r: r * 1.02, "stroke-width": r * .42 }, ITT.el); ITT.g = g.id; ITT.r = r; ITT.kep = ""; ITT.kupF = 0; ittLep();
+  }
+  function ittLep() {
+    if (!ITT.el || !ITT.el.isConnected || !current || !rig) return;
+    const t = ITT.seta, c = camObj(); let x, y, irany = null;
+    if (t) {   /* séta közben: a két fotóhely térképi pontja között, a valódi nézési iránnyal */
+      const A = SCENES[t.a], B = SCENES[t.b], a = A && A.g === ITT.g && !A.nomap ? A.m : null, b = B && B.g === ITT.g && !B.nomap ? B.m : null; if (!a && !b) return;
+      const p = a || b, q = b || a; x = p[0] + (q[0] - p[0]) * t.f; y = p[1] + (q[1] - p[1]) * t.f; irany = t.irany;
+    } else { const s = SCENES[current]; if (!s || s.g !== ITT.g) return; [x, y] = s.m; const e = TER && TER.kesz ? TER.tajolas(current) : null; if (e != null) irany = Math.PI * 1.5 - (rig.object3D.rotation.y + terFej()) - e; }
+    const kep = x.toFixed(2) + "," + y.toFixed(2) + "," + (irany == null ? "" : irany.toFixed(2)); if (kep === ITT.kep) return; ITT.kep = kep;
+    ITT.el.setAttribute("transform", `translate(${x.toFixed(3)} ${y.toFixed(3)}) rotate(${((irany || 0) * 180 / Math.PI).toFixed(1)})`); ITT.kup.style.display = irany == null ? "none" : "";
+    const fv = c ? Math.atan(Math.tan(c.fov * Math.PI / 360) * (c.aspect || 1.6)) : .7, k = Math.min(1.05, Math.max(.22, fv));
+    if (Math.abs(k - ITT.kupF) > .03) { ITT.kupF = k; const R = ITT.r * 9, px = (R * Math.cos(k)).toFixed(3), py = (R * Math.sin(k)).toFixed(3); ITT.kup.setAttribute("d", `M0 0L${px} ${-py}A${R} ${R} 0 0 1 ${px} ${py}Z`); }
   }
 
   /* Vissza (kocka 3. oldala): a bejárt helyek listája – a séta közbeni átmeneti képek nélkül */
@@ -10421,7 +10492,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-current", b.dataset.g === g.id ? "true" : "false"));
       const t = $("tab-" + g.id); if (t) t.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
-    buildMap(g);
+    buildMap(g); makettKozel(g.id);
     document.querySelectorAll(".thumb").forEach((b) => b.setAttribute("aria-current", b.dataset.id === id ? "true" : "false"));
     const a = document.querySelector('.thumb[aria-current="true"]');
     if (a) a.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
@@ -10820,6 +10891,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
         const now = Date.now();
         if (now - (window.__zbPop || 0) < 400) return;   /* a foglalási ablak kezelte */
         if (window.ZephyrDoc && ZephyrDoc.busy()) return;   /* a dokumentumnéző kezelte */
+        if (makettNyitva()) { ZephyrMakett.zar(); try { history.pushState({ zephyrGuard: 1 }, "", location.href); } catch (e) {} return; }
         const ov = $("setPanel") ? () => $("setPanel").remove() : null;
         if (ov) { ov(); try { history.pushState({ zephyrGuard: 1 }, "", location.href); } catch (e) {} return; }
         if (now - lastPop < 2500) { history.back(); return; }

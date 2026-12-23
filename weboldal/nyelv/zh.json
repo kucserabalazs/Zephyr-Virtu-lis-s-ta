@@ -3191,5 +3191,19 @@
  "A mosdókagylón, pumpás adagolóban.": "在洗手盆上的按压瓶里。",
  "Gyors takarításhoz.": "用于快速清扫。",
  "A WC mellett": "在马桶旁边",
- "Vissza a sétába": "返回导览"
+ "Vissza a sétába": "返回导览",
+ "Vezetett séta": "导览漫步",
+ "Vége a sétának": "导览结束",
+ "Folytatás": "继续",
+ "Szünet": "暂停",
+ "Előre": "前进",
+ "Arra nincs tovább. Fordulj egy ajtó vagy tábla felé.": "那边无法继续前行，请转向一扇门或指示牌。",
+ "Húzd a képet a körbenézéshez · koppints oda, ahová menni szeretnél": "拖动图片即可环视 · 轻点想去的地方",
+ "Húzd a képet a körbenézéshez · kattints oda, ahová menni szeretnél · W A S D: séta · görgő: közelítés": "拖动图片即可环视 · 点击想去的地方 · W A S D: 行走 · 滚轮：缩放",
+"3D alaprajz": "3D 平面图",
+"Felülnézet": "俯视图",
+"itt vagy": "您在这里",
+"Forgasd körbe, nagyíts bele, és koppints arra a helyre, ahová be szeretnél lépni.": "旋转、放大，然后点按您想进入的位置。",
+"A 3D alaprajz betöltése…": "正在加载 3D 平面图…",
+"A 3D alaprajzot most nem sikerült betölteni.": "暂时无法加载 3D 平面图。"
 }

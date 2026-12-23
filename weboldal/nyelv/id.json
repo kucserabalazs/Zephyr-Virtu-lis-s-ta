@@ -3191,5 +3191,19 @@
  "A mosdókagylón, pumpás adagolóban.": "Di wastafel, dalam botol pompa.",
  "Gyors takarításhoz.": "Untuk bersih-bersih cepat.",
  "A WC mellett": "Di samping toilet",
- "Vissza a sétába": "Kembali ke tur"
+ "Vissza a sétába": "Kembali ke tur",
+ "Vezetett séta": "Tur berpemandu",
+ "Vége a sétának": "Akhir tur",
+ "Folytatás": "Lanjutkan",
+ "Szünet": "Jeda",
+ "Előre": "Maju",
+ "Arra nincs tovább. Fordulj egy ajtó vagy tábla felé.": "Tidak bisa lebih jauh ke arah itu. Menghadaplah ke pintu atau papan petunjuk.",
+ "Húzd a képet a körbenézéshez · koppints oda, ahová menni szeretnél": "Geser gambar untuk melihat sekeliling · ketuk tempat yang ingin Anda tuju",
+ "Húzd a képet a körbenézéshez · kattints oda, ahová menni szeretnél · W A S D: séta · görgő: közelítés": "Geser gambar untuk melihat sekeliling · klik tempat yang ingin Anda tuju · W A S D: berjalan · roda mouse: zoom",
+"3D alaprajz": "Denah 3D",
+"Felülnézet": "Tampak atas",
+"itt vagy": "Anda di sini",
+"Forgasd körbe, nagyíts bele, és koppints arra a helyre, ahová be szeretnél lépni.": "Putar, perbesar, lalu ketuk tempat yang ingin Anda masuki.",
+"A 3D alaprajz betöltése…": "Memuat denah 3D…",
+"A 3D alaprajzot most nem sikerült betölteni.": "Denah 3D tidak dapat dimuat saat ini."
 }

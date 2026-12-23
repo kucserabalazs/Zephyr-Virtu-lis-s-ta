@@ -3193,5 +3193,19 @@
  "A mosdókagylón, pumpás adagolóban.": "Na umývadle, v dávkovači s pumpičkou.",
  "Gyors takarításhoz.": "Na rýchle upratanie.",
  "A WC mellett": "Vedľa WC",
- "Vissza a sétába": "Späť na prehliadku"
+ "Vissza a sétába": "Späť na prehliadku",
+ "Vezetett séta": "Prehliadka so sprievodcom",
+ "Vége a sétának": "Koniec prehliadky",
+ "Folytatás": "Pokračovať",
+ "Szünet": "Pauza",
+ "Előre": "Vpred",
+ "Arra nincs tovább. Fordulj egy ajtó vagy tábla felé.": "Tadiaľ sa ďalej nedá. Otočte sa k dverám alebo k tabuľke.",
+ "Húzd a képet a körbenézéshez · koppints oda, ahová menni szeretnél": "Ťahajte obraz a rozhliadajte sa · ťuknite tam, kam chcete ísť",
+ "Húzd a képet a körbenézéshez · kattints oda, ahová menni szeretnél · W A S D: séta · görgő: közelítés": "Ťahajte obraz a rozhliadajte sa · kliknite tam, kam chcete ísť · W A S D: chôdza · koliesko: priblíženie",
+"3D alaprajz": "3D pôdorys",
+"Felülnézet": "Pohľad zhora",
+"itt vagy": "ste tu",
+"Forgasd körbe, nagyíts bele, és koppints arra a helyre, ahová be szeretnél lépni.": "Otáčajte, približujte a ťuknite na miesto, kam chcete vstúpiť.",
+"A 3D alaprajz betöltése…": "Načítava sa 3D pôdorys…",
+"A 3D alaprajzot most nem sikerült betölteni.": "3D pôdorys sa teraz nepodarilo načítať."
 }

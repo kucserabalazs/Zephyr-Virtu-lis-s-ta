@@ -3193,5 +3193,19 @@
  "A mosdókagylón, pumpás adagolóban.": "Na umywalce, w dozowniku z pompką.",
  "Gyors takarításhoz.": "Do szybkiego sprzątania.",
  "A WC mellett": "Obok WC",
- "Vissza a sétába": "Powrót do spaceru"
+ "Vissza a sétába": "Powrót do spaceru",
+ "Vezetett séta": "Spacer z przewodnikiem",
+ "Vége a sétának": "Koniec spaceru",
+ "Folytatás": "Kontynuuj",
+ "Szünet": "Pauza",
+ "Előre": "Do przodu",
+ "Arra nincs tovább. Fordulj egy ajtó vagy tábla felé.": "Tam nie da się przejść dalej. Obróć się w stronę drzwi lub tabliczki.",
+ "Húzd a képet a körbenézéshez · koppints oda, ahová menni szeretnél": "Przeciągnij obraz, aby się rozejrzeć · dotknij miejsca, do którego chcesz pójść",
+ "Húzd a képet a körbenézéshez · kattints oda, ahová menni szeretnél · W A S D: séta · görgő: közelítés": "Przeciągnij obraz, aby się rozejrzeć · kliknij miejsce, do którego chcesz pójść · W A S D: chodzenie · kółko: zbliżenie",
+"3D alaprajz": "Plan 3D",
+"Felülnézet": "Widok z góry",
+"itt vagy": "jesteś tutaj",
+"Forgasd körbe, nagyíts bele, és koppints arra a helyre, ahová be szeretnél lépni.": "Obracaj, przybliżaj i dotknij miejsca, do którego chcesz wejść.",
+"A 3D alaprajz betöltése…": "Wczytywanie planu 3D…",
+"A 3D alaprajzot most nem sikerült betölteni.": "Nie udało się teraz wczytać planu 3D."
 }

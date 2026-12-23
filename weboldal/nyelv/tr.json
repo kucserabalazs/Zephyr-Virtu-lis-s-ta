@@ -3191,5 +3191,19 @@
  "A mosdókagylón, pumpás adagolóban.": "Lavaboda, pompalı şişede.",
  "Gyors takarításhoz.": "Hızlı temizlik için.",
  "A WC mellett": "Tuvaletin yanında",
- "Vissza a sétába": "Tura dön"
+ "Vissza a sétába": "Tura dön",
+ "Vezetett séta": "Rehberli tur",
+ "Vége a sétának": "Turun sonu",
+ "Folytatás": "Devam et",
+ "Szünet": "Duraklat",
+ "Előre": "İleri",
+ "Arra nincs tovább. Fordulj egy ajtó vagy tábla felé.": "O yönde ilerlenemiyor. Bir kapıya veya tabelaya doğru dönün.",
+ "Húzd a képet a körbenézéshez · koppints oda, ahová menni szeretnél": "Etrafa bakmak için görüntüyü sürükleyin · gitmek istediğiniz yere dokunun",
+ "Húzd a képet a körbenézéshez · kattints oda, ahová menni szeretnél · W A S D: séta · görgő: közelítés": "Etrafa bakmak için görüntüyü sürükleyin · gitmek istediğiniz yere tıklayın · W A S D: yürüme · tekerlek: yakınlaştırma",
+"3D alaprajz": "3D kat planı",
+"Felülnézet": "Üstten görünüm",
+"itt vagy": "buradasınız",
+"Forgasd körbe, nagyíts bele, és koppints arra a helyre, ahová be szeretnél lépni.": "Döndürün, yakınlaştırın ve girmek istediğiniz yere dokunun.",
+"A 3D alaprajz betöltése…": "3D kat planı yükleniyor…",
+"A 3D alaprajzot most nem sikerült betölteni.": "3D kat planı şu anda yüklenemedi."
 }
