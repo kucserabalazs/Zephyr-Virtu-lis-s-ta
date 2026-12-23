@@ -68,5 +68,13 @@ export class Sound {
   spin(up) { if (up) { this.play("spi_fel", .85); this.play("csorlo", .30, 1.05, .1); } else this.play("spi_le", .8); }
   cheer() { this.play("taps", .60, 1, .25); }
   /* éremátadás: díszzene és éljenzés, közben a játék zenéje elhalkul */
-  fanfare() { const a = this.ctx(); if (!a) return; this.duck = .12; this.dT = 19; this.opt(); this.load("diszzene").then(() => this.play("diszzene", .8)); this.load("eljenzes").then(() => this.play("eljenzes", .55, 1, 1.2)); }
+  fanfare() { const a = this.ctx(); if (!a) return; this.duck = .12; this.dT = 19; this.opt(); this.load("diszzene").then(() => { this.dz = this.play("diszzene", .8); }); this.load("eljenzes").then(() => this.play("eljenzes", .55, 1, 1.2)); }
+  /* folyamatos taps a közönségtől, lágyan be- és kiúsztatva */
+  applause(on) {
+    const a = this.a; if (!on) { this.apW = false; const q = this.ap; this.ap = null; if (this.dz && a) { try { this.dz.g.gain.setTargetAtTime(0, a.currentTime, .8); } catch (e) {} this.dz = null; } if (q && a) { q.g.gain.setTargetAtTime(0, a.currentTime, .7); setTimeout(() => { try { q.s.stop(); q.g.disconnect(); } catch (e) {} }, 4000); } return; }
+    if (this.ap || this.apW || !this.set.snd || !this.ctx()) return; this.apW = true; this.load("taps").then((b) => { if (!b || !this.apW || this.ap) return; const c = this.a, s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; s.loopStart = 1.2; s.loopEnd = b.duration - 1.6; g.gain.value = 0; g.gain.setTargetAtTime(.34, c.currentTime, .9); s.connect(g); g.connect(this.fx); s.start(0, .2); this.ap = { s, g }; });
+  }
+  /* konfettiágyú és távoli tűzijáték: a kifeszülő vitorla mély puffanása lelassítva, utána apró pattogás */
+  pukk() { this.play("spi_telik", .75, .62); this.play("koppan", .35, .5, .02); }
+  petard(i) { const p = [-.1, .5, -.3, .6, .1, .3, -.5, .4][i % 8], d = .38 + (i % 3) * .05; this.play("spi_telik", .95, .30 + (i % 4) * .025, d, p); this.play("spi_telik", .40, .52, d + .02, p); for (let k = 0; k < 7; k++) this.play("koppan", .05 + Math.random() * .05, 2.1 + Math.random() * 1.5, d + .5 + k * .10 + Math.random() * .09, p); }
 }
