@@ -1399,3 +1399,10 @@ Nyitott kérdés: végszámla (hátralék) automatikus kiállítása még nincs 
 9. Online fizetések: a kiállításra váró számla csak a Több menü mélyén látszik → jelzés a Ma képernyőn + szám a Több gombon.
 10. Kis szürke szövegek (12–13 px) → 14–15 px. (látható)
 11. Bemutató adat és a beállítás mintaszövege 14:00-t ír érkezésre → 15:00 (az éles program 15:00-t használ, api/index.php 55. sor).
+
+## ÁLLÁS 2026-12-23 18:15 – INFORMÁCIÓS PULT + APARTMANKALAUZ ÖSSZEFÉSÜLVE (ág: informacios-pult-2026-12-23, alapja a regi-kinezet fcb6df9)
+- Új mappa: `weboldal/info-pult/` – a 3D Kalózkapitány pultja. A kezdőlapban csak a `KALOZ:sarok` jelek közti rész cserélődött egy sorra (`beepit.py`, visszavonás: `beepit.py weboldal vissza`). A nyitóképhez, a fejléchez és a Pizza a kacsáknak játékhoz nem nyúltunk.
+- Ellenőrzés: minden JS, PHP, JSON, HTML szintaxis és hivatkozás; 7 oldal gépen (1440) és telefonméretben (390): 0 JS-hiba, 0 törött kép; 24 nyelv; próbafoglalás végig gépen és telefonméretben (helyi kiszolgálón); az admin 15 füle; naptárszinkron-teszt 24/24, programajánló-teszt 22/22.
+- Ártalmatlan maradék: a Pizza a kacsáknak indulásakor egy `img/pizza/null.webp` kérés 404-et kap. Etalon, ezért nem javítottuk.
+- Élesítéskor feltöltendő: `felszereles/`, `uj/`, `foglalas/`, `nyelv/`, `info-pult/`, `virtualis-seta/index.html`, `virtualis-seta/api/foglalasom.php`.
+- Nyitott: a régi, járkáló 2D kapitány maradjon-e; a diktáláshoz mondat az adatkezelési tájékoztatóba; Wi-Fi-adatok (tulajdonos.html); X gomb; sampon/testápoló; Schooner vízforraló.
