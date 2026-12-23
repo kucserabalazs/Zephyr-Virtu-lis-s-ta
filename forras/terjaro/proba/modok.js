@@ -1,0 +1,12 @@
+// szerkesztő módok, 2D tartalék, nyelvek, telefonos fekvő nézet – betöltés és hibák: node modok.js
+const {indit,kapocs,kesz}=require('./kozos');(async()=>{
+const szur=l=>l.filter(l=>!/GPU stall|fonts.googleapis|ERR_FAILED|useLegacy|WebGL-|swiftshader/i.test(l));
+const eset=async(nev,url,o,f)=>{const {b,c,p,log}=await indit(o||{vp:{width:1280,height:760}});await kapocs(c);try{await p.goto('http://127.0.0.1:8099/virtualis-seta/'+url,{waitUntil:'load'});await kesz(p,70000);await p.waitForTimeout(1500);const r=f?await f(p,c):'';await p.screenshot({path:`mk2/mod-${nev}.jpg`,type:'jpeg',quality:80});console.log(nev.padEnd(14),'jelenlegi:',await p.evaluate(()=>__T.ev('current')),r||'','| hibák:',szur(log).slice(0,5).join(' ¦ ')||'nincs');}catch(e){console.log(nev,'HIBA',e.message.slice(0,300),szur(log).slice(0,6).join(' ¦ '));await p.screenshot({path:`mk2/mod-${nev}.jpg`,type:'jpeg',quality:80}).catch(()=>{});}await b.close();};
+const mit=(process.argv[2]||'szerkeszto,szerkesztes,sik,nemet,fekvo,hely').split(',');
+if(mit.includes('szerkeszto'))await eset('szerkeszto','#szerkeszto',null,async p=>{return 'nav-edit: '+await p.evaluate(()=>document.body.classList.contains('nav-edit'));});
+if(mit.includes('szerkesztes'))await eset('szerkesztes','#szerkesztes',null,async p=>'EDIT: '+await p.evaluate(()=>__T.ev('EDIT')));
+if(mit.includes('sik'))await eset('sik','#korvett-konyha',{vp:{width:1280,height:760}},async p=>{await p.evaluate(()=>__T.ev('switchToFlat(current)'));await p.waitForTimeout(1200);await p.evaluate(()=>__T.go('korvett-nappali'));await p.waitForTimeout(1500);return 'sík: '+await p.evaluate(()=>__T.ev('flat'))+' 3D gomb: '+await p.evaluate(()=>[...document.querySelectorAll('#btnMakett,#mapMk,[data-l="makett"]')].map(e=>getComputedStyle(e).display+':'+!!e.offsetParent).join(','));});
+if(mit.includes('nemet'))await eset('nemet','?lang=de',{vp:{width:390,height:844},touch:true,mobile:true},async p=>{await p.waitForTimeout(2500);return await p.evaluate(()=>[...document.querySelectorAll('.lepo button span')].map(e=>e.textContent).join(' / ')+' ## '+document.getElementById('hint').textContent);});
+if(mit.includes('fekvo'))await eset('fekvo','#korvett-nappali',{vp:{width:844,height:390},touch:true,mobile:true,ua:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'});
+if(mit.includes('hely'))await eset('hely','#fregatt-nappali');
+})();
