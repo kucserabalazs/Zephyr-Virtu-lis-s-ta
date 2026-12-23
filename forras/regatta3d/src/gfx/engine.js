@@ -8,8 +8,8 @@ import { COMMON } from "./glsl.js";
 const FSV = `varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 /* fokozatok: 0 = kímélő (régi telefon), 1 = telefon, 2 = gép, 3 = legszebb */
 export const QUAL = [
-  { dpr: 1, lite: 1, msaa: 0, refl: 0, bloom: 0, shadow: 0, wake: 512, near: 3 }, { dpr: 1.5, lite: 1, msaa: 4, refl: .33, bloom: 1, shadow: 1024, wake: 1024, near: 5 },
-  { dpr: 1.75, lite: 0, msaa: 4, refl: .5, bloom: 1, shadow: 2048, wake: 1024, near: 9 }, { dpr: 2, lite: 0, msaa: 4, refl: .75, bloom: 1, shadow: 4096, wake: 2048, near: 16 }
+  { sims: 1, px: .95e6, dpr: 1, lite: 1, msaa: 0, refl: 0, bloom: 0, shadow: 0, wake: 512, near: 3 }, { sims: 3, px: 1.5e6, dpr: 1.5, lite: 1, msaa: 4, refl: .33, bloom: 1, shadow: 1024, wake: 1024, near: 5 },
+  { sims: 8, px: 2.5e6, dpr: 1.75, lite: 0, msaa: 4, refl: .5, bloom: 1, shadow: 2048, wake: 1024, near: 9 }, { sims: 16, px: 3.3e6, dpr: 2, lite: 0, msaa: 4, refl: .75, bloom: 1, shadow: 4096, wake: 2048, near: 16 }
 ];
 export class Engine {
   constructor(canvas, q) {
