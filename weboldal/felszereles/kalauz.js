@@ -72,9 +72,13 @@
   const jelol = () => { try { history.replaceState(Object.assign({}, history.state, { zk: mely }), ""); } catch (e) {} };
   jelol(); addEventListener("hashchange", () => { if (history.state && history.state.zk >= 0) mely = history.state.zk; else { mely++; jelol(); } });
   function visszaOda() {
-    if (vissza) { vissza.megy(); return; } if (!hazai) { location.href = HONLAP; return; }
+    if (vissza) { vissza.megy(); return; }
+    let innen = false; try { innen = !!sessionStorage.getItem("zephyr-kal"); if (innen) sessionStorage.setItem("zephyr-kal-vissza", "1"); } catch (e) {}
+    const elonezet = /(^|\.)(claude\.ai|claudeusercontent\.com|anthropic\.com)$/i.test(location.hostname), id = (/^#(\w+)/.exec(elsoCim) || [])[1];
+    const haza = () => { location.href = HONLAP + ((innen || hazai || elonezet) && APT.includes(id) ? "#vissza-" + id : ""); };
+    if (!hazai || elonezet) { haza(); return; }
     let el = false; addEventListener("pagehide", () => { el = true; }, { once: true });
-    history.go(-(mely + 1)); setTimeout(() => { if (!el) location.href = document.referrer; }, 1500);
+    history.go(-(mely + 1)); setTimeout(() => { if (!el) haza(); }, 1500);
   }
   function bezar() { if (vissza) vissza.megy(); else if (hazai && history.length === belepoHossz && history.length > 1) history.back(); else location.href = HONLAP; }
 
