@@ -1411,3 +1411,5 @@ Nyitott kérdés: végszámla (hátralék) automatikus kiállítása még nincs 
 - A mikrofonhoz tájékoztató mondat 24 nyelven a kérdező lap alján (Balázs jóváhagyta). A `beepit.py` a `forras/info-pult/` mappába került.
 - Beolvasztva a `vendegkezeles` 5f98319 (`weboldal/proba/`, az élő oldalról nem törölhető).
 - Az élő `stegjatekok/index.html` a 3276324-es állapot volt: a két decemberi 19-i javítás (iPhone-hang a néma kapcsoló mellett, oklevél nagyban) nem került fel, most pótoljuk.
+
+**2026-12-23 18:40 – ÉLESÍTVE** (Balázs kérése 17:57: teljes mentés, GitHub, ELIN): 455 fájl FileZillával a /web alá (felszereles, foglalas, info-pult, nyelv, stegjatekok/index.html, uj, virtualis-seta/index.html és api/foglalasom.php), 0 hibás. Feltöltés előtt az élő fájlok egyeztek a 8512723 állapottal (a stegjatekok/index.html a 3276324-gyel). Utána 1122 élő fájl ujjlenyomata összevetve: 1113 azonos, 9 kép csak kísérőadatban (C2PA) tér el. A `vendegkezeles` ág = az élő állapot. Visszaállítás: a 5f98319 állapot fájljai. Mac: `ELIN-FELTOLTES-2026-12-23/`, teljes mentés: `Zephyr_weboldal_TELJES_mentes_2026-12-23_1840_…_11caab1.zip`.
