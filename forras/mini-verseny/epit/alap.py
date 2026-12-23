@@ -174,3 +174,58 @@ class Csomag:
     def nyers(s, nev, tomb, **kw): s.d[nev] = dict(o=s._be(tomb), n=int(tomb.size), **kw)
     def ir(s, fajl):
         j = json.dumps(s.d, separators=(',', ':')).encode(); j += b' ' * ((4 - len(j) % 4) % 4); open(fajl, 'wb').write(b'MV01' + struct.pack('<I', len(j)) + j + bytes(s.b)); return 8 + len(j) + len(s.b)
+def loft(all_, n=28, bont=1, zar=True, e=2.0):   # áramvonalas test keresztmetszetekből: állomás = (x, yközép, fel, le, félszélesség[, kitevő]); tengely: x
+    S = np.array([list(q) + ([e] if len(q) < 6 else []) for q in all_], float)
+    if bont > 1: S = gorbe(S, (len(S) - 1)*bont); S[:, 2:5] = np.maximum(S[:, 2:5], .002)
+    a = np.arange(n)*2*np.pi/n; R = []
+    for x, y, f, l, w, k in S:
+        c, s = np.cos(a), np.sin(a); pc = np.sign(c)*np.abs(c)**(2/k); ps = np.sign(s)*np.abs(s)**(2/k); R.append(np.c_[np.full(n, x), y + np.where(ps > 0, f, l)*ps, w*pc])
+    V, F = racs(np.array(R), zart_v=True); m = len(R)
+    if zar: F = F + [tuple(range(n)), tuple(range((m-1)*n, m*n))[::-1]]
+    return kifele(V, F)
+def kivag(VF, jo):   # lapok elhagyása: jo(középpontok) -> megtartandók
+    V, F = VF; c = np.array([V[list(f)].mean(0) for f in F]); j = jo(c); return V, [f for f, q in zip(F, j) if q]
+def rud_(a, b, r, n=6): return cso([a, b], r, n)
+def kapaszkodo(m, pts, r=.02, c='#dfe5ea', lab=None, y0=None, **k):   # korlát: cső + lábak
+    P = gorbe(pts, max(6, 6*len(pts))) if len(pts) > 2 else np.array(pts, float); m.ad(cso(P, r, 6), c, 'fem', ao=False, **k)
+    for x in (lab or []): i = int(round(x*(len(P) - 1))); q = P[i]; m.ad(cso([(q[0], y0 if y0 is not None else q[1] - .6, q[2]), q], r*.9, 5), c, 'fem', ao=False, **k)
+def vag(VF, *fgv):   # háromszögek szétvágása a megadott függvények nulla-vonalán, hogy a színhatár éles legyen; fgv(P[n,3]) -> előjeles érték
+    V = [tuple(q) for q in np.asarray(VF[0], float)]; T = [(f[0], f[k], f[k+1]) for f in VF[1] for k in range(1, len(f) - 1)]
+    for fn in fgv:
+        P = np.asarray(V); d = np.asarray(fn(P), float); d = np.where(abs(d) < 1e-5, 1e-5, d); C = {}; U = []
+        def metsz(a, b):
+            k = (min(a, b), max(a, b))
+            if k not in C:
+                lo, hi = (a, b) if d[a] < 0 else (b, a); pa, pb = P[lo], P[hi]
+                for _ in range(14):
+                    m = (pa + pb)/2
+                    if fn(m[None])[0] < 0: pa = m
+                    else: pb = m
+                C[k] = len(V); V.append(tuple((pa + pb)/2))
+            return C[k]
+        for a, b, c in T:
+            s = (d[a] > 0, d[b] > 0, d[c] > 0)
+            if s[0] == s[1] == s[2]: U.append((a, b, c)); continue
+            while not (s[0] != s[1] and s[0] != s[2]): a, b, c = b, c, a; s = (s[1], s[2], s[0])
+            p, q = metsz(a, b), metsz(a, c); U += [(a, p, q), (p, b, c), (p, c, q)]
+        T = U
+    return np.asarray(V), T
+def ablak(x0, x1, y0, y1): return lambda P: np.minimum(np.minimum(P[:, 0] - x0, x1 - P[:, 0]), np.minimum(P[:, 1] - y0, y1 - P[:, 1]))
+def surit(VF, h):   # hosszú élek felezése, hogy a szín- és ablakhatár pontos lehessen
+    V = [tuple(q) for q in np.asarray(VF[0], float)]; T = [(f[0], f[k], f[k+1]) for f in VF[1] for k in range(1, len(f) - 1)]
+    for _ in range(6):
+        P = np.asarray(V); C = {}; U = []; ny = False
+        def fel(a, b):
+            k = (min(a, b), max(a, b))
+            if k not in C: C[k] = len(V); V.append(tuple((P[a] + P[b])/2))
+            return C[k]
+        for a, b, c in T:
+            L = [np.linalg.norm(P[a] - P[b]) > h, np.linalg.norm(P[b] - P[c]) > h, np.linalg.norm(P[c] - P[a]) > h]
+            if not any(L): U.append((a, b, c)); continue
+            ny = True; m = [fel(a, b) if L[0] else None, fel(b, c) if L[1] else None, fel(c, a) if L[2] else None]
+            if all(L): U += [(a, m[0], m[2]), (m[0], b, m[1]), (m[2], m[1], c), (m[0], m[1], m[2])]
+            else:
+                poly = [a] + ([m[0]] if m[0] is not None else []) + [b] + ([m[1]] if m[1] is not None else []) + [c] + ([m[2]] if m[2] is not None else []); k = next(i for i, q in enumerate(poly) if q in (m[0], m[1], m[2])); poly = poly[k:] + poly[:k]; U += [(poly[0], poly[i], poly[i+1]) for i in range(1, len(poly) - 1)]
+        T = U
+        if not ny: break
+    return np.asarray(V), T

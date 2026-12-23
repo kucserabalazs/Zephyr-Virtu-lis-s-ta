@@ -1,5 +1,5 @@
 /* ================= INDÍTÁS: egyetlen élő vászon, amely mindig ott fut, ahol éppen látszik ================= */
-const nappal = (v, o = {}) => { const L = v.L || (v.L = (() => { const q = [-.52, .62, .58], l = Math.hypot(...q); return q.map((x) => x / l); })()); return Object.assign({ L, nap: [1.75, 1.62, 1.38], fel: [.24, .33, .46], al: [.07, .12, .17], hor: [.066, .155, .275], zen: [.016, .05, .115], viz: [.0036, .0245, .044], cs: [-.18, .38, -.9, 5], t: v.t % 3600, exp: .62, szel: v.szel, arny: .92, hullam: .3, csx: v.csx || 0, csw: 46, halv: .56, vizTeto: 64, lokes: [v.lok.x, v.lok.z, v.lok.r, v.lok.e] }, o); };
+const nappal = (v, o = {}) => { const L = v.L || (v.L = (() => { const q = [-.52, .62, .58], l = Math.hypot(...q); return q.map((x) => x / l); })()); return Object.assign({ L, nap: [1.75, 1.62, 1.38], fel: [.24, .33, .46], al: [.07, .12, .17], hor: [.066, .155, .275], zen: [.016, .05, .115], viz: [.0036, .0245, .044], cs: [-.18, .38, -.9, 5], t: v.t % 3600, exp: .62, szel: v.szel, arny: .92, hullam: .3, csx: v.csx || 0, csw: 46, halv: .56, vizTeto: 64, lokes: [v.lok.x, v.lok.z, v.lok.r, v.lok.e], ...(v.fenyek ? v.fenyek() : {}) }, o); };
 /* A színhely (vászonhely) magasságához igazodó kamera: 130 képpontos sávban 7,3 képpont egy méter */
 const kamerahoz = (h) => { const k = h / 130; return { S: 7.3 * k, alap: 22 * k + (h < 90 ? 1 : 0), teto: 64 * k + (h < 90 ? 3 : 0) }; };
 class MiniVerseny {
@@ -21,7 +21,7 @@ class MiniVerseny {
     if (this.hely === h) return; const reg = this.hely; if (reg) { const e = reg.el; try { const g = e.getContext("2d"); e.width = this.c.width; e.height = this.c.height; g.drawImage(this.c, 0, 0); } catch (q) { void q; } e.style.display = ""; }
     this.meretez(h); this.hely = h; const e = h.el; this.c.className = e.className; this.c.style.cssText = h.stilus || ""; e.parentNode.insertBefore(this.c, e.nextSibling); e.style.display = "none"; this.rajzol();
   }
-  rajzol() { const m = this.mo; if (this.hely && this.hely.nagy) this.kam(); m.kepkocka(nappal(this.v, { vizTeto: this.k.teto, csw: this.v.fel * .42, csx: -this.v.fel * .12, ...(this.v.fenyek ? this.v.fenyek() : {}) })); }
+  rajzol() { const m = this.mo; if (this.hely && this.hely.nagy) this.kam(); m.kepkocka(nappal(this.v, { vizTeto: this.k.teto, csw: this.v.fel * .42, csx: -this.v.fel * .12 })); }
   indul() { if (this.fut || this.elveszett) return; this.fut = true; this.elo = 0; const lep = (t) => { if (!this.fut) return; this.raf = requestAnimationFrame(lep); if (document.hidden) { this.elo = 0; return; } const h = this.valaszt(); if (!h) { this.elo = 0; return; } if (h !== this.hely) this.koltoz(h); if (!this.elo) { this.elo = t; return; } const kell = this.telefon || this.min > 1 ? 30 : 6; const d = t - this.elo; if (d < kell - 2) return; this.elo = t; if (!(this.sz = ((this.sz || 0) + 1) % 40)) this.meretez(h); this.v.lep(Math.min(.05, d / 1000)); this.rajzol(); this.merleg(d); }; this.raf = requestAnimationFrame(lep); }
   all() { this.fut = false; cancelAnimationFrame(this.raf); }
   /* ha a gép nem bírja, kisebb felbontással folytatja */

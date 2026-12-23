@@ -41,7 +41,7 @@ class Hajo {
     const mo = V.mo; this.V = V; this.o = o; this.m = V.M[o.modell || 'hajo']; this.rig = o.rig || RIG; this.nagy = o.nagy || 1; this.Mb = V.M[o.bum || 'bum']; this.Mr = V.M[o.rud || 'rud']; this.ph = o.ph || 0; this.x = 0; this.z = 0; this.y = 0; this.th = .7; this.v = 2.6; this.heel = 0; this.hv = 0; this.b = 0; this.lob = 0; this.hg = 1; this.f = { g: 0, h: 1, l: 0, ro: 0, fe: 1 }; this.s = { fel: 0, ny: 0, old: 1, lb: 0 }; this.kor = 0; this.t = V.t; this.R = new Float32Array(160); for (let i = 0; i < 10; i++) this.R.set(M4.egy(), i * 16);
     this.G = new Vaszon(mo, 12, 16); this.F = new Vaszon(mo, 12, 16); this.S = new Vaszon(mo, 18, 18); this.T = new Float32Array(18).fill(1); if (o.test) { this.T.set(hex(o.test), 0); this.T.set(hex(o.csik), 3); } const v = "rgba(110,120,132,.34)";
     this.K = { g: mo.kepbol(groszKep({ szin: o.grosz, varrat: v, lec: "rgba(70,80,92,.45)", savok: o.gsav })), f: mo.kepbol(fockKep({ szin: o.fock, varrat: v, csikok: o.fcsik, szel: o.fszel })), s: o.spikep || mo.kepbol(spiKep({ savok: o.spi, kozep: o.skozep, kocka: o.skocka, varrat: "rgba(20,30,60,.28)" })), j: o.szam == null ? null : mo.kepbol(vlap(256, 256, (g, w) => { hullamJel(g, w / 2, 58, 52, o.jel); g.fillStyle = o.jel; g.textAlign = "center"; g.font = '900 74px "Saira Semi Condensed","Arial Narrow",Arial'; g.fillText("HUN-" + o.szam, w / 2, 196, w * .98); })) };
-    this.tag = o.nagy ? [] : (o.letszam === 4 ? [0, 1, 2, 4] : [0, 1, 2, 3, 4]).map((i, n) => { const r = { ...RUHA[(i + (o.ruha || 0)) % 5], nagy: 1.05 }; if (o.polo && r.polo === "#c4202a") r.polo = o.polo; return new Tag(V.E.szereplo(r), n); }); this.M = M4.egy(); this.gombok = [];
+    this.tag = o.nagy ? [] : (o.letszam === 4 ? [0, 1, 2, 4] : [0, 1, 2, 3, 4]).map((i, n) => { const r = { ...RUHA[(i + (o.ruha || 0)) % 5], nagy: 1.05 }; if (o.polo && r.polo === "#c4202a") r.polo = o.polo; const g = new Tag(V.E.szereplo(r), n); g.ruha = r; return g; }); this.M = M4.egy(); this.gombok = [];
   }
   oldal() { return Math.sin(this.th) >= 0 ? 1 : -1; }   /* honnan fúj: +1 jobbról (a hajó jobb oldala felől) */
   /* vitorlák: a szélirányhoz igazodnak */
@@ -52,7 +52,7 @@ class Hajo {
     /* orrvitorla: szembeszélben előrelobog, a túloldalon behúzzák */
     const f = this.f; const fc = -q * (aa < 1.2 ? .225 : lerp(.225, .95, sima(1.2, 2.5, aa))), lb = 1 - sima(.2, .62, aa); f.l = kozelit(f.l, Math.max(lb, vad * .7, this.bajos || 0, f.fe < .98 && f.fe > .05 ? .8 : 0), lb > f.l ? 6 : 1.9, dt); f.g = kozelit(f.g, aa < .3 ? fc * .25 : fc, 2.6, dt); f.h = kozelit(f.h, aa < .16 ? 0 : -q * (1 - lb * .8), 4.5, dt); if (Math.abs(f.h) < .02) f.h = -.02 * q; f.ro = kozelit(f.ro, lb * .55, 4, dt);
     f.fe = kozelitLin(f.fe, this.fockFel === false ? 0 : 1, dt / (this.fockFel === false ? 2.2 : 2.8));
-    const s = this.s, fel = !!this.spiFel; s.fel = kozelitLin(s.fel, fel ? 1 : 0, dt / (fel ? 2.4 : 3.1)); const nyc = fel ? sima(.72, 1, s.fel) : s.fel > .9 ? .55 : 0; s.ny = kozelitLin(s.ny, nyc, dt / (fel ? 1.7 : .9)); s.old = q; s.lb = kozelit(s.lb, clamp((man ? .12 : 0) + vad * .8 + (.5 + .5 * Math.sin(t * .37 + this.ph)) * .10 + (this.bajos || 0) * .6), 2, dt); void lok;
+    const s = this.s, fel = !!this.spiFel; s.fel = kozelitLin(s.fel, fel ? 1 : 0, dt / (fel ? 2.4 : 3.1)); const gub = Math.max(this.gubanc || 0, vad > .45 ? sima(.45, .9, vad) * (.5 + .5 * Math.sin(t * .9 + this.ph * 3)) * .75 : 0), nyc = fel ? sima(.72, 1, s.fel) * (1 - .82 * gub) : s.fel > .9 ? .55 : 0; s.ny = kozelitLin(s.ny, nyc, dt / (fel ? 1.7 : .9)); s.old = q; s.lb = kozelit(s.lb, clamp((man ? .12 : 0) + vad * .8 + (.5 + .5 * Math.sin(t * .37 + this.ph)) * .10 + (this.bajos || 0) * .6), 2, dt); void lok;
   }
   dolesszog(dt) { const V = this.V, a = szogkul(this.th, 0), aa = Math.abs(a), q = a >= 0 ? 1 : -1, ero = (1 - this.lob * .92) * (.8 + .32 * V.szelnel(this.x, this.z)) * (1 + V.viharnal(this.x) * .75), alap = aa < .2 ? 0 : aa < 1.3 ? 15.5 : lerp(15.5, 3.5, sima(1.3, 2.5, aa)); const cel = -q * alap * ero * RAD + Math.sin(V.t * 1.15 + this.ph) * (.022 + (aa > 2 ? .025 : 0)) + Math.sin(V.t * .71 + this.ph * 2) * .012 + (this.dolRa || 0); const w = 2.3; this.hv += ((cel - this.heel) * w * w - this.hv * 2 * .5 * w) * dt; this.heel += this.hv * dt; }
   /* legénység: melyik fordulónál ki hova megy */
@@ -60,7 +60,7 @@ class Hajo {
     const V = this.V, E = V.E, t = V.t, T = this.tag, q = this.oldal(), aa = Math.abs(szogkul(this.th, 0)), le = this.s.fel > .02 || this.spiFel, n = T.length, M = this.M, hatszel = aa > 1.75, man = this.man;
     const ki = clamp(Math.abs(this.heel) / .3) * (.75 + .25 * V.szelnel(this.x, this.z)); const RX = [.62, -.02, -.68, -1.36];
     T.forEach((p, i) => {
-      let P; p.lep(dt); if (this.kulsoPoz && (P = this.kulsoPoz(p, i, dt))) { E.ad(p.k, M, P, p.em, dt); return; }
+      let P; if (p.nincs) return; p.lep(dt); if (this.kulsoPoz && (P = this.kulsoPoz(p, i, dt))) { if (P !== true) E.ad(p.k, M, P, p.em, dt); return; }
       if (i === 0) {   /* kormányos */
         if (p.q == null) p.q = q; const cq = hatszel ? 1 : q; if (p.q !== cq && (!man || man.k > .3)) p.q = cq; P = kormanyos(p.q * (hatszel ? .5 : 1), this.kor, -this.heel, t + p.ph, .55, hatszel ? [9, 8, 0] : null); E.ad(p.k, M, P, p.em, dt); return; }
       const j = i - 1;
