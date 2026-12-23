@@ -2,7 +2,7 @@
 """Állomásképek a valódi 360°-os fotókból + arany gomb VR-szemüveggel + iránytű. python3 -I kepek.py <weboldal> <gombok.png> <latvanyterv.png> <hatter.png>"""
 import sys, numpy as np, cv2
 W, G, L = sys.argv[1:4]; O = W + "/uj/img/nezz/"; web = [cv2.IMWRITE_WEBP_QUALITY, 86]
-for k, u, p, fov in (("kapu", .385, 14, 95), ("sup", .695, -20, 72), ("korvett-nappali", .71, -8, 95), ("kert", .30, -6, 85), ("biciklik", .36, -8, 85), ("steg", .43, -4, 80)):
+for k, u, p, fov in (("kapu", .385, 14, 95), ("korvett-nappali", .71, -8, 95), ("kert", .30, -6, 85), ("steg", .43, -4, 80)):
     e = cv2.imread(f"{W}/virtualis-seta/img/{k}.jpg"); H, B = e.shape[:2]; n = 300; f = .5 / np.tan(np.radians(fov / 2))
     y, x = np.mgrid[0:n, 0:n]; x = (x + .5) / n - .5; y = .5 - (y + .5) / n; a = np.radians(p); d = np.sqrt(x * x + y * y + f * f)
     Y = (y * np.cos(a) + f * np.sin(a)) / d; Z = f * np.cos(a) - y * np.sin(a); lon = u + np.arctan2(x, Z) / 2 / np.pi; lat = np.arcsin(Y)
@@ -22,3 +22,5 @@ h = cv2.imread(sys.argv[4]).astype("float32")
 def ment(n, r, a=None, q=84):
     r = r if a is None else np.dstack([r, np.broadcast_to(a[:, None] * 255, r.shape[:2])]); cv2.imwrite(O + n + ".webp", r.clip(0, 255).astype("uint8"), [cv2.IMWRITE_WEBP_QUALITY, q])
 ment("fej", h[:330], np.clip((330 - np.arange(330)) / 28, 0, 1)); ment("lab", h[820:], np.clip(np.arange(204) / 40, 0, 1)); ment("papir", h[340:800]); ment("fej-mobil", h[0:236, 830:1536])
+for n, f, (x, y, m) in (("sup", "szolg-sup-naplemente-xl", (.31, .43, .46)), ("biciklik", "kerekpar0", (.33, .02, .98))):   # valódi fotók kivágása (bal, felső, oldalhossz a magassághoz)
+    e = cv2.imread(f"{W}/uj/img/szolg/{f}.jpg"); H, B = e.shape[:2]; X, Y, M = int(x * B), int(y * H), int(m * H); cv2.imwrite(O + n + ".webp", cv2.resize(e[Y:Y + M, X:X + M], (300, 300), interpolation=cv2.INTER_AREA), web)
