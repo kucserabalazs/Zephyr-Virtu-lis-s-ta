@@ -3248,5 +3248,11 @@
  "Hányan?": "몇 분이 오시나요?",
  "Létszám jóváhagyva": "인원이 확정됨",
  "Válasszon ajánlatot!": "추천을 선택해 주세요!",
- "Válasszon időpontot!": "날짜를 선택해 주세요!"
+ "Válasszon időpontot!": "날짜를 선택해 주세요!",
+ "Sikeres foglalás!": "예약이 완료되었습니다!",
+ "Lefoglaltuk Önnek:": "예약하신 숙소:",
+ "Hátralévő teendők": "남은 할 일",
+ "Előleg befizetése": "선금 결제",
+ "Ha az előleg eddig nem érkezik meg, a foglalás automatikusan törlődik.": "그때까지 선금이 입금되지 않으면 예약이 자동으로 취소됩니다.",
+ "Vendégbejelentő lap kitöltése": "투숙객 등록서 작성"
 }

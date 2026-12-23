@@ -3248,5 +3248,11 @@
  "Hányan?": "كم عددكم؟",
  "Létszám jóváhagyva": "تم تأكيد العدد",
  "Válasszon ajánlatot!": "اختر عرضًا!",
- "Válasszon időpontot!": "اختر موعدًا!"
+ "Válasszon időpontot!": "اختر موعدًا!",
+ "Sikeres foglalás!": "تم الحجز بنجاح!",
+ "Lefoglaltuk Önnek:": "حجزنا لكم:",
+ "Hátralévő teendők": "الخطوات المتبقية",
+ "Előleg befizetése": "دفع العربون",
+ "Ha az előleg eddig nem érkezik meg, a foglalás automatikusan törlődik.": "إذا لم يصل العربون حتى ذلك الموعد، يُلغى الحجز تلقائيًا.",
+ "Vendégbejelentő lap kitöltése": "تعبئة استمارة تسجيل النزلاء"
 }

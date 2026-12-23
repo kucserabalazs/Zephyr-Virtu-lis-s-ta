@@ -3248,5 +3248,11 @@
  "Hányan?": "कितने लोग?",
  "Létszám jóváhagyva": "संख्या की पुष्टि हुई",
  "Válasszon ajánlatot!": "एक सुझाव चुनें!",
- "Válasszon időpontot!": "तारीख चुनें!"
+ "Válasszon időpontot!": "तारीख चुनें!",
+ "Sikeres foglalás!": "बुकिंग सफल रही!",
+ "Lefoglaltuk Önnek:": "आपके लिए बुक किया गया:",
+ "Hátralévő teendők": "अब क्या करना बाकी है",
+ "Előleg befizetése": "अग्रिम राशि का भुगतान करें",
+ "Ha az előleg eddig nem érkezik meg, a foglalás automatikusan törlődik.": "यदि तब तक अग्रिम राशि नहीं मिलती, तो बुकिंग अपने आप रद्द हो जाएगी।",
+ "Vendégbejelentő lap kitöltése": "अतिथि पंजीकरण फ़ॉर्म भरें"
 }

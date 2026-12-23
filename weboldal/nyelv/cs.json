@@ -3250,5 +3250,11 @@
  "Hányan?": "Kolik vás bude?",
  "Létszám jóváhagyva": "Počet osob potvrzen",
  "Válasszon ajánlatot!": "Vyberte nabídku!",
- "Válasszon időpontot!": "Vyberte termín!"
+ "Válasszon időpontot!": "Vyberte termín!",
+ "Sikeres foglalás!": "Rezervace byla úspěšná!",
+ "Lefoglaltuk Önnek:": "Rezervovali jsme pro vás:",
+ "Hátralévő teendők": "Co ještě zbývá udělat",
+ "Előleg befizetése": "Zaplacení zálohy",
+ "Ha az előleg eddig nem érkezik meg, a foglalás automatikusan törlődik.": "Pokud záloha do té doby nedorazí, rezervace se automaticky zruší.",
+ "Vendégbejelentő lap kitöltése": "Vyplnění registračního formuláře"
 }

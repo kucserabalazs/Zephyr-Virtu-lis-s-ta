@@ -3251,5 +3251,11 @@
  "Hányan?": "Сколько вас?",
  "Létszám jóváhagyva": "Число гостей подтверждено",
  "Válasszon ajánlatot!": "Выберите предложение!",
- "Válasszon időpontot!": "Выберите даты!"
+ "Válasszon időpontot!": "Выберите даты!",
+ "Sikeres foglalás!": "Успешно забронировано!",
+ "Lefoglaltuk Önnek:": "Для Вас забронировано:",
+ "Hátralévő teendők": "Что осталось сделать",
+ "Előleg befizetése": "Внести предоплату",
+ "Ha az előleg eddig nem érkezik meg, a foglalás automatikusan törlődik.": "Если предоплата не поступит к этому сроку, бронирование будет автоматически отменено.",
+ "Vendégbejelentő lap kitöltése": "Заполнить анкету гостя"
 }

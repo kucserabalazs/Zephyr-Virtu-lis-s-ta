@@ -3248,5 +3248,11 @@
  "Hányan?": "کتنے افراد؟",
  "Létszám jóváhagyva": "تعداد کی تصدیق ہو گئی",
  "Válasszon ajánlatot!": "ایک پیشکش منتخب کریں!",
- "Válasszon időpontot!": "تاریخ منتخب کریں!"
+ "Válasszon időpontot!": "تاریخ منتخب کریں!",
+ "Sikeres foglalás!": "بکنگ کامیاب ہو گئی!",
+ "Lefoglaltuk Önnek:": "آپ کے لیے بک کیا گیا:",
+ "Hátralévő teendők": "اب کیا کرنا باقی ہے",
+ "Előleg befizetése": "پیشگی رقم ادا کریں",
+ "Ha az előleg eddig nem érkezik meg, a foglalás automatikusan törlődik.": "اگر اس وقت تک پیشگی رقم نہ پہنچی تو بکنگ خود بخود منسوخ ہو جائے گی۔",
+ "Vendégbejelentő lap kitöltése": "مہمان رجسٹریشن فارم پُر کریں"
 }

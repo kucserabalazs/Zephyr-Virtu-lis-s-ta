@@ -3248,5 +3248,11 @@
  "Hányan?": "Kaç kişisiniz?",
  "Létszám jóváhagyva": "Kişi sayısı onaylandı",
  "Válasszon ajánlatot!": "Bir teklif seçin!",
- "Válasszon időpontot!": "Tarih seçin!"
+ "Válasszon időpontot!": "Tarih seçin!",
+ "Sikeres foglalás!": "Rezervasyon başarılı!",
+ "Lefoglaltuk Önnek:": "Sizin için ayırdık:",
+ "Hátralévő teendők": "Kalan adımlar",
+ "Előleg befizetése": "Ön ödemeyi yapın",
+ "Ha az előleg eddig nem érkezik meg, a foglalás automatikusan törlődik.": "Ön ödeme bu tarihe kadar ulaşmazsa rezervasyon otomatik olarak iptal edilir.",
+ "Vendégbejelentő lap kitöltése": "Konuk kayıt formunu doldurun"
 }

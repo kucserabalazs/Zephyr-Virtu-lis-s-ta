@@ -3252,5 +3252,11 @@
  "Hányan?": "Quanti siete?",
  "Létszám jóváhagyva": "Numero confermato",
  "Válasszon ajánlatot!": "Scegli un'offerta!",
- "Válasszon időpontot!": "Scegli le date!"
+ "Válasszon időpontot!": "Scegli le date!",
+ "Sikeres foglalás!": "Prenotazione effettuata!",
+ "Lefoglaltuk Önnek:": "Prenotato per te:",
+ "Hátralévő teendők": "Cosa resta da fare",
+ "Előleg befizetése": "Paga l'acconto",
+ "Ha az előleg eddig nem érkezik meg, a foglalás automatikusan törlődik.": "Se l'acconto non arriva entro questa scadenza, la prenotazione viene annullata automaticamente.",
+ "Vendégbejelentő lap kitöltése": "Compila il modulo di registrazione"
 }

@@ -3248,5 +3248,11 @@
  "Hányan?": "Bao nhiêu người?",
  "Létszám jóváhagyva": "Đã xác nhận số người",
  "Válasszon ajánlatot!": "Hãy chọn một đề xuất!",
- "Válasszon időpontot!": "Hãy chọn ngày!"
+ "Válasszon időpontot!": "Hãy chọn ngày!",
+ "Sikeres foglalás!": "Đặt phòng thành công!",
+ "Lefoglaltuk Önnek:": "Đã đặt cho bạn:",
+ "Hátralévő teendők": "Những việc còn lại",
+ "Előleg befizetése": "Thanh toán tiền đặt cọc",
+ "Ha az előleg eddig nem érkezik meg, a foglalás automatikusan törlődik.": "Nếu đến lúc đó chưa nhận được tiền đặt cọc, đặt phòng sẽ tự động bị hủy.",
+ "Vendégbejelentő lap kitöltése": "Điền phiếu khai báo lưu trú"
 }

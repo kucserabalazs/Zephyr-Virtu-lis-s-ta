@@ -5884,7 +5884,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
 })();
 
 </script>
-<script src="../foglalas/zephyr-foglalo.js?v=876ea87a0a"></script>
+<script src="../foglalas/zephyr-foglalo.js?v=165f86c60b"></script>
 <script>/* árak az apartmankártyákon – ugyanabból a forrásból, mint a foglalóban */
 (function () { const B = window.ZephyrBooking; if (!B || !B.arak) return;
   B.arak().then((c) => { if (!c) return; c.apartments.forEach((a) => { const e = document.querySelector('[data-ar="' + a.id + '"]'); if (e && a.price) { e.querySelector("b").textContent = String(a.price).replace(/\B(?=(\d{3})+$)/g, "\u00a0") + " Ft-tól"; e.hidden = false; } });

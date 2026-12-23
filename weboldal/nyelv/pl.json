@@ -3251,5 +3251,11 @@
  "Hányan?": "Ile osób?",
  "Létszám jóváhagyva": "Liczba osób potwierdzona",
  "Válasszon ajánlatot!": "Wybierz ofertę!",
- "Válasszon időpontot!": "Wybierz termin!"
+ "Válasszon időpontot!": "Wybierz termin!",
+ "Sikeres foglalás!": "Rezerwacja udana!",
+ "Lefoglaltuk Önnek:": "Zarezerwowaliśmy dla Ciebie:",
+ "Hátralévő teendők": "Co jeszcze trzeba zrobić",
+ "Előleg befizetése": "Wpłata zaliczki",
+ "Ha az előleg eddig nem érkezik meg, a foglalás automatikusan törlődik.": "Jeśli zaliczka nie wpłynie do tego czasu, rezerwacja zostanie automatycznie anulowana.",
+ "Vendégbejelentő lap kitöltése": "Wypełnienie karty meldunkowej"
 }

@@ -3252,5 +3252,11 @@
  "Hányan?": "Câți sunteți?",
  "Létszám jóváhagyva": "Număr confirmat",
  "Válasszon ajánlatot!": "Alegeți o ofertă!",
- "Válasszon időpontot!": "Alegeți perioada!"
+ "Válasszon időpontot!": "Alegeți perioada!",
+ "Sikeres foglalás!": "Rezervare reușită!",
+ "Lefoglaltuk Önnek:": "Rezervat pentru dvs.:",
+ "Hátralévő teendők": "Ce mai aveți de făcut",
+ "Előleg befizetése": "Plata avansului",
+ "Ha az előleg eddig nem érkezik meg, a foglalás automatikusan törlődik.": "Dacă avansul nu ajunge până atunci, rezervarea se anulează automat.",
+ "Vendégbejelentő lap kitöltése": "Completarea fișei de înregistrare"
 }

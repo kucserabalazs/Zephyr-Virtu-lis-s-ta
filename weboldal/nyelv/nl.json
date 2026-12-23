@@ -3252,5 +3252,11 @@
  "Hányan?": "Met hoeveel?",
  "Létszám jóváhagyva": "Aantal bevestigd",
  "Válasszon ajánlatot!": "Kies een aanbieding!",
- "Válasszon időpontot!": "Kies de data!"
+ "Válasszon időpontot!": "Kies de data!",
+ "Sikeres foglalás!": "Boeking geslaagd!",
+ "Lefoglaltuk Önnek:": "Voor je gereserveerd:",
+ "Hátralévő teendők": "Wat je nog moet doen",
+ "Előleg befizetése": "Aanbetaling doen",
+ "Ha az előleg eddig nem érkezik meg, a foglalás automatikusan törlődik.": "Als de aanbetaling dan nog niet binnen is, wordt de boeking automatisch geannuleerd.",
+ "Vendégbejelentő lap kitöltése": "Gast­registratie­formulier invullen"
 }

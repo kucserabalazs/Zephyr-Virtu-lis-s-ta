@@ -35,6 +35,12 @@ def foglalo(ut):
             for f in sorted(os.listdir(os.path.join(F, d))):
                 if f.endswith((".webp", ".woff2")): kt[d + "/" + f] = "data:" + m + ";base64," + base64.b64encode(open(os.path.join(F, d, f), "rb").read()).decode()
         js, n = re.subn(r"\n  const zfdF = [^\n]*", lambda m: "\n  const zfdF = (n) => (" + json.dumps(kt) + ")[n] || n;", js, count=1); assert n == 1, "a foglaló képei"
+    # a címkitöltés adatai (irányítószám, település, a 6 nagyváros utcái, 2026-12-23): az élesben a szerver adja (api/index.php?r=irsz), az előnézet mögött nincs szerver
+    if "function cimGet(f) {" in js:
+        A = os.path.join(ROOT, "weboldal", "virtualis-seta", "api", "irsz")
+        kt = {k: open(os.path.join(A, f + ".json"), encoding="utf-8").read() for k, f in [("t", "telepulesek")] + [(v, "utcak-" + v) for v in ("budapest", "debrecen", "gyor", "miskolc", "pecs", "szeged")]}
+        js, n = re.subn(r'\n    const u = apiUrl\("/irsz\?f=" \+ f\);', lambda m: '\n    if (IRSZ_MINTA[f]) return Promise.resolve(JSON.parse(IRSZ_MINTA[f]));' + m.group(0), js, count=1); assert n == 1, "címlista"
+        js = "const IRSZ_MINTA = " + json.dumps(kt, ensure_ascii=False) + ";\n" + js
     js = js.replace("</script", "<\\/script")
     return js
 

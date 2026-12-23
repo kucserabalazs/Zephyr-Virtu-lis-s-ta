@@ -3248,5 +3248,11 @@
  "Hányan?": "কতজন?",
  "Létszám jóváhagyva": "সংখ্যা নিশ্চিত হয়েছে",
  "Válasszon ajánlatot!": "একটি প্রস্তাব বেছে নিন!",
- "Válasszon időpontot!": "তারিখ বেছে নিন!"
+ "Válasszon időpontot!": "তারিখ বেছে নিন!",
+ "Sikeres foglalás!": "বুকিং সফল হয়েছে!",
+ "Lefoglaltuk Önnek:": "আপনার জন্য বুক করা হয়েছে:",
+ "Hátralévő teendők": "আর যা যা করতে হবে",
+ "Előleg befizetése": "অগ্রিম পরিশোধ করুন",
+ "Ha az előleg eddig nem érkezik meg, a foglalás automatikusan törlődik.": "এই সময়ের মধ্যে অগ্রিম না পৌঁছালে বুকিং নিজে থেকেই বাতিল হয়ে যাবে।",
+ "Vendégbejelentő lap kitöltése": "অতিথি নিবন্ধন ফর্ম পূরণ করুন"
 }

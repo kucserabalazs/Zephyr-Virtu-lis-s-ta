@@ -3248,5 +3248,11 @@
  "Hányan?": "几个人？",
  "Létszám jóváhagyva": "人数已确认",
  "Válasszon ajánlatot!": "请选择一个推荐！",
- "Válasszon időpontot!": "请选择日期！"
+ "Válasszon időpontot!": "请选择日期！",
+ "Sikeres foglalás!": "预订成功！",
+ "Lefoglaltuk Önnek:": "已为您预订：",
+ "Hátralévő teendők": "还需完成的步骤",
+ "Előleg befizetése": "支付定金",
+ "Ha az előleg eddig nem érkezik meg, a foglalás automatikusan törlődik.": "若定金未在此之前到账，预订将自动取消。",
+ "Vendégbejelentő lap kitöltése": "填写住客登记表"
 }

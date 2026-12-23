@@ -3248,5 +3248,11 @@
  "Hányan?": "Berapa orang?",
  "Létszám jóváhagyva": "Jumlah tamu dikonfirmasi",
  "Válasszon ajánlatot!": "Pilih penawaran!",
- "Válasszon időpontot!": "Pilih tanggal!"
+ "Válasszon időpontot!": "Pilih tanggal!",
+ "Sikeres foglalás!": "Pemesanan berhasil!",
+ "Lefoglaltuk Önnek:": "Dipesan untuk Anda:",
+ "Hátralévő teendők": "Yang masih perlu dilakukan",
+ "Előleg befizetése": "Bayar uang muka",
+ "Ha az előleg eddig nem érkezik meg, a foglalás automatikusan törlődik.": "Jika uang muka belum diterima sampai saat itu, pemesanan akan dibatalkan secara otomatis.",
+ "Vendégbejelentő lap kitöltése": "Isi formulir registrasi tamu"
 }
