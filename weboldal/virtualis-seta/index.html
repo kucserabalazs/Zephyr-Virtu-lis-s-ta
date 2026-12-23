@@ -1987,12 +1987,12 @@ body.in-vr #tools, body.world-on #tools { display: none !important; }
 const GROUPS = [
   { id: "strand",   name: "Strand és stég", sub: "Séta a Balatonhoz", plan: "strand", entry: "strand-ut1", site: 1 },
   { id: "haz",      name: "Ház és kert", sub: "Közös terek", plan: "site",  entry: "utca" },
-  { id: "korvett",  name: "Korvett",  no: 1, sub: "1 · családi", plan: "korvett",  entry: "korvett-eloszoba", where: "Első, földszint", back: "fedett-bejaro" },
-  { id: "dingi",    name: "Dingi",    no: 2, sub: "2 · stúdió",  plan: "dingi", entry: "dingi-eloter",    where: "Középső, földszint", back: "fedett-bejaro" },
-  { id: "fregatt",  name: "Fregatt",  no: 3, sub: "3 · családi", plan: "fregatt",  entry: "fregatt-bejarat", where: "Első, emelet", back: "folyoso-fregatt" },
-  { id: "kaloz",    name: "Kalóz",    no: 4, sub: "4 · stúdió",  plan: "kaloz", entry: "kaloz-bejarat",   where: "Középső, emelet", back: "folyoso-kaloz" },
-  { id: "schooner", name: "Schooner", no: 5, sub: "5 · családi", plan: "hatso", entry: "schooner-eloter", where: "Hátsó, földszint", back: "hatso-lepcso" },
-  { id: "kadett",   name: "Kadett",   no: 6, sub: "6 · családi", lock: 1, plan: "kadett", entry: "kadett-eloter", where: "Hátsó, emelet", back: "schooner-terasz2" }
+  { id: "korvett",  name: "Korvett",  no: 1, sub: "1 · családi", plan: "korvett",  entry: "korvett-eloszoba", where: "Földszint", back: "fedett-bejaro" },
+  { id: "dingi",    name: "Dingi",    no: 2, sub: "2 · stúdió",  plan: "dingi", entry: "dingi-eloter",    where: "Földszint", back: "fedett-bejaro" },
+  { id: "fregatt",  name: "Fregatt",  no: 3, sub: "3 · családi", plan: "fregatt",  entry: "fregatt-bejarat", where: "Emelet", back: "folyoso-fregatt" },
+  { id: "kaloz",    name: "Kalóz",    no: 4, sub: "4 · stúdió",  plan: "kaloz", entry: "kaloz-bejarat",   where: "Emelet", back: "folyoso-kaloz" },
+  { id: "schooner", name: "Schooner", no: 5, sub: "5 · családi", plan: "hatso", entry: "schooner-eloter", where: "Földszint", back: "hatso-lepcso" },
+  { id: "kadett",   name: "Kadett",   no: 6, sub: "6 · családi", lock: 1, plan: "kadett", entry: "kadett-eloter", where: "Emelet", back: "schooner-terasz2" }
 ];
 
 const SCENES = {
@@ -2029,7 +2029,7 @@ const SCENES = {
   "biciklik":       { g: "haz", n: "Kompresszor · Kerti hűtő · Kerti konyha", s: .5, m: [9.68, -7.84], t: [[.55, .545, "Kerti hűtőszekrény"], [.637, .53, "Kompresszor"]], l: [["kert", .5, .64, "Grillező", 0, "grill"], ["sup", .75, .66, "SUP-ok"]] },
   "sup":            { g: "haz", n: "SUP és kerékpár", s: 0.751, m: [4.16, -10.26], l: [["kert", .5, .62, "Grillező", 0, "grill"], ["biciklik", .25, .66, "Kerékpárok, hűtőszekrény, kompresszor", 0, "combo:bike,fridge,compressor"]] },
 
-  /* ---- 1 · Korvett (Első, földszint) ---- */
+  /* ---- 1 · Korvett (Földszint) ---- */
   "korvett-eloszoba":  { g: "korvett", n: "Előszoba", s: .61, m: [2.2, 5.3], l: [["korvett-furdo", .26, .6, "Fürdőszoba"], ["korvett-nappali", .55, .62, "Nappali"], ["korvett-konyha", .78, .66, "Konyha"], ["fedett-bejaro", .93, .62, "Ki"]] },
   "korvett-furdo":     { g: "korvett", n: "Fürdőszoba", s: .306, m: [0.85, 5.35], l: [["korvett-eloszoba", .45, .6, "Előszoba"]] },
   "korvett-konyha":    { g: "korvett", n: "Konyha", s: .635, m: [3.6, 4.7], l: [["korvett-eloszoba", .519, .635, "Előszoba"], ["korvett-terasz", .73, .557, "Terasz"], ["fedett-bejaro", .41, .55, "Ki"], ["korvett-furdo", .47, .56, "Fürdőszoba"], ["korvett-nappali", .75, .66, "Nappali"], ["korvett-halo", .645, .6, "Hálószoba"]] },
@@ -2039,14 +2039,14 @@ const SCENES = {
   "korvett-halo2":     { g: "korvett", n: "Hálószoba · ablak", s: .755, m: [1.6, 1.3], l: [["korvett-nappali", .665, .6, "Nappali"], ["korvett-halo", .781, .746, "Ágy felől"]] },
   "korvett-terasz":    { g: "korvett", n: "Korvett Apartman terasz", s: .354, m: [2.5, -0.75], t: [[.693, .57, "Kerti csap"]], l: [["korvett-nappali", .255, .62, "Korvett Apartman"], ["kapu", .94, .68, "Kapu"]] },
 
-  /* ---- 2 · Dingi (Középső, földszint) ---- */
+  /* ---- 2 · Dingi (Földszint) ---- */
   "dingi-eloter":   { g: "dingi", n: "Előtér", s: .711, m: [3.85, 2.45], l: [["dingi-konyha", .66, .62, "Szoba"], ["dingi-furdo", .935, .6, "Fürdőszoba"], ["fedett-bejaro", .29, .6, "Ki a teraszra"]] },
   "dingi-furdo":    { g: "dingi", n: "Fürdőszoba", s: .932, m: [3.75, 1.0], l: [["dingi-eloter", .735, .6, "Vissza"]] },
   "dingi-konyha":   { g: "dingi", n: "Szoba · konyha", s: .769, m: [2.8, 3.6], l: [["dingi-ablak", .25, .7, "Ágy · ablak"], ["dingi-ulosarok", .4, .64, "Ülősarok"], ["dingi-furdo", .575, .58, "Fürdőszoba"], ["dingi-eloter", .625, .6, "Előtér"]] },
   "dingi-ulosarok": { g: "dingi", n: "Szoba · ülősarok", s: .703, m: [0.95, 3.6], l: [["dingi-eloter", .52, .62, "Előtér"], ["dingi-konyha", .615, .64, "Konyha"], ["dingi-ablak", .79, .68, "Ágy · ablak"]] },
   "dingi-ablak":    { g: "dingi", n: "Szoba · ablak", s: .863, m: [2.6, 4.85], l: [["dingi-konyha", .065, .62, "Konyha"], ["dingi-ulosarok", .802, .694, "Ülősarok"], ["dingi-eloter", .932, .596, "Előtér"]] },
 
-  /* ---- 3 · Fregatt (Első, emelet) ---- */
+  /* ---- 3 · Fregatt (Emelet) ---- */
   "fregatt-bejarat":    { g: "fregatt", n: "Bejárat", s: .74, m: [2.2, 6.6], l: [["fregatt-eloszoba", .699, .597, "Be"], ["folyoso-fregatt", .25, .64, "Folyosó"], ["fregatt-furdo", .655, .57, "Fürdőszoba", -45], ["fregatt-halo", .74, .55, "Hálószoba"], ["fregatt-nappali", .81, .53, "Nappali"], ["fregatt-konyha", .845, .64, "Konyha", 45]] },
   "fregatt-eloszoba":   { g: "fregatt", n: "Előszoba", s: .611, m: [2.2, 5.25], l: [["fregatt-furdo", .26, .6, "Fürdőszoba"], ["fregatt-halo-ajto", .52, .6, "Hálószoba"], ["fregatt-nappali", .68, .64, "Nappali"], ["fregatt-konyha", .82, .68, "Konyha"], ["fregatt-bejarat", .04, .62, "Ki"]] },
   "fregatt-furdo":      { g: "fregatt", n: "Fürdőszoba", s: .315, m: [1.15, 5.75], l: [["fregatt-eloszoba", .44, .6, "Előszoba"]] },
@@ -2059,7 +2059,7 @@ const SCENES = {
   "fregatt-erkely2":    { g: "fregatt", n: "Erkély · kilátás", s: .7, m: [3.24, -0.8], l: [["fregatt-nappali", .2, .62, "Nappali"], ["fregatt-erkely", .62, .72, "Vissza"], ["fregatt-erkely-halo", .04, .7, "Hálószoba felé"]] },
   "fregatt-erkely-halo":{ g: "fregatt", n: "Erkély · hálószoba", s: .75, m: [2.08, -0.75], l: [["fregatt-halo", .3, .62, "Hálószoba"], ["fregatt-erkely2", .96, .72, "Erkély"]] },
 
-  /* ---- 4 · Kalóz (Középső, emelet) ---- */
+  /* ---- 4 · Kalóz (Emelet) ---- */
   "kaloz-bejarat": { g: "kaloz", n: "Bejárat", s: .251, m: [4.8, 2.4], l: [["kaloz-eloter", .241, .635, "Be"], ["folyoso-kaloz", .65, .64, "Folyosó"]] },
   "kaloz-eloter":  { g: "kaloz", n: "Előtér", s: .961, m: [3.85, 2.45], l: [["kaloz-furdo", .29, .6, "Fürdőszoba"], ["kaloz-konyha", .781, .633, "Konyha"], ["kaloz-asztal", .922, .603, "Szoba"], ["folyoso-kaloz", .53, .62, "Ki"]] },
   "kaloz-furdo":   { g: "kaloz", n: "Fürdőszoba", s: .3, m: [3.75, 1.0], l: [["kaloz-eloter", .05, .6, "Előtér"]] },
@@ -2067,7 +2067,7 @@ const SCENES = {
   "kaloz-szoba":   { g: "kaloz", n: "Szoba · ágy", s: .94, m: [1.6, 3.7], l: [["kaloz-konyha", .08, .64, "Konyha"], ["kaloz-asztal", .868, .609, "Asztal"], ["kaloz-eloter", .96, .62, "Előtér"], ["kaloz-furdo", .945, .543, "Fürdőszoba", -90], ["folyoso-kaloz", .984, .551, "Ki"]] },
   "kaloz-asztal":  { g: "kaloz", n: "Szoba · szekrény", s: .963, m: [2.5, 2.2], l: [["kaloz-szoba", .033, .633, "Ágy"], ["kaloz-konyha", .933, .618, "Konyha"]] },
 
-  /* ---- 5 · Schooner (Hátsó, földszint) ---- */
+  /* ---- 5 · Schooner (Földszint) ---- */
   "schooner-eloter":   { g: "schooner", n: "Előtér · konyha", s: .511, m: [2.7, 5.55], l: [["schooner-furdo", .23, .6, "Fürdőszoba"], ["schooner-nappali2", .43, .62, "Szoba"], ["schooner-terasz2", .05, .62, "Ki"]] },
   "schooner-furdo":    { g: "schooner", n: "Fürdőszoba", s: .2, m: [1.0, 5.25], l: [["schooner-eloter", .35, .6, "Kifelé"]] },
   "schooner-konyha":   { g: "schooner", n: "Szoba · ágy", s: .086, m: [3.9, 4.7], l: [["schooner-eloter", .315, .6, "Bejárat"], ["schooner-furdo", .4, .6, "Fürdőszoba"], ["schooner-haloajto", .585, .6, "Hálószoba"], ["schooner-nappali", .632, .698, "Konyha"]] },
@@ -2410,7 +2410,7 @@ Object.keys(PLAN_DIMS).forEach((k) => { if (PLANS[k]) PLANS[k].dims = PLAN_DIMS[
     P.rooms = rooms;
     Object.keys(SCENES).forEach((k) => { const sc = SCENES[k]; if (sc.g === gid && sc.m) { const x = sc.m[0], y = sc.m[1]; sc.m = [+fx(x, y).toFixed(3), +fy(x, y).toFixed(3)].concat(sc.m.slice(2)); } });
   }
-  /* Korvett (Első, földszint): hálószoba 2,0 m, nappali-konyha 3,3 m, fürdő 1,5 m széles (a rajzolt változat a fölötte lévő Fregattét követte) */
+  /* Korvett (Földszint): hálószoba 2,0 m, nappali-konyha 3,3 m, fürdő 1,5 m széles (a rajzolt változat a fölötte lévő Fregattét követte) */
   if (PLANS.korvett) {
     const top = pw([[0, 2.575, 0, 2.0], [2.575, 2.675, 2.0, 2.1], [2.675, 5.3, 2.1, 5.4]]);
     const bot = pw([[0, 1.6, 0, 1.5], [1.6, 1.7, 1.5, 1.55], [1.7, 2.675, 1.55, 2.1], [2.675, 5.3, 2.1, 5.4]]);
