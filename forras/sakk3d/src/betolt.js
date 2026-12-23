@@ -14,6 +14,8 @@ async function kep(url, bajt) {
   if (window.createImageBitmap) { try { return await createImageBitmap(bl, { premultiplyAlpha: "none", colorSpaceConversion: "none" }); } catch (e) { /* régi böngésző: marad az <img> */ } }
   return await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(bl); });
 }
+/* sima kép a kezelőfelülethez */
+export async function kepElem(url, bajt) { const b = await letolt(url, bajt), i = new Image(); i.src = URL.createObjectURL(new Blob([b], { type: "image/webp" })); await new Promise((ok, no) => { i.onload = ok; i.onerror = no; }); return i; }
 /* színes kép -> textúra */
 export async function szinkep(url, o = {}, bajt) {
   const k = await kep(url, bajt), t = new THREE.Texture(k); t.flipY = false; t.colorSpace = o.lin ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.wrapS = o.ws || THREE.RepeatWrapping; t.wrapT = o.wt || THREE.RepeatWrapping; t.anisotropy = o.an || 4; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;

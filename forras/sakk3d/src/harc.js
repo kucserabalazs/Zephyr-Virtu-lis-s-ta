@@ -12,7 +12,7 @@ export class Harc {
   constructor(v, mu, tk, atl, hang) { this.v = v; this.mu = mu; this.tk = tk; this.h = hang; this.fx = new Reszek(v.fxk, atl); this.lo = new Lokes(v); this.ny = new Nyomok(v); this.megy = false; this.T = new THREE.Group(); v.fxk.add(this.T); this.torl = []; }
   /* o: { a: {t, cs, x, z}, b: {t, cs, x, z, ry}, jel, mag, kesz, matt } */
   indit(o) {
-    this.o = o; this.megy = true; this.t = -.95; this.vt = 0; this.seb = 1; this.esem = []; this.raztr = 0; this.K = null; this.torl = []; this.sim = []; this.tl = []; this.hal = []; this.r = mag(o.mag || 7); const v = this.v, r = this.r;
+    this.o = o; this.megy = true; this.t = -.95; this.vt = 0; this.seb = 1; this.esem = []; this.raztr = 0; this.K = null; this.kv = null; this.kk = null; this.torl = []; this.sim = []; this.tl = []; this.hal = []; this.r = mag(o.mag || 7); const v = this.v, r = this.r;
     const ax = o.a.x, az = o.a.z, bx = o.b.x, bz = o.b.z, d = Math.hypot(bx - ax, bz - az) || 1, dx = (bx - ax) / d, dz = (bz - az) / d; { const jl = (o.jel && J[o.jel]) || J[o.a.t + "-" + o.b.t] || J.alap; this.D = o.D || jl.D || D0; } this.O = V(bx - dx * this.D / 2, 0, bz - dz * this.D / 2); this.ang = Math.atan2(-dz, dx); this.T.position.copy(this.O); this.T.rotation.y = this.ang; this.T.updateMatrixWorld(true);
     /* a két szereplő saját, hatásokkal felszerelt példánya */
     this.A = this.szerep(o.a.t, o.a.cs); this.B = this.szerep(o.b.t, o.b.cs); this.a0 = this.be(V(ax, 0, az)); const by = o.b.ry == null ? null : o.b.ry - this.ang; this.A.G.position.copy(this.a0); this.B.G.position.set(this.D / 2, 0, 0); this.A.ry0 = o.a.ry == null ? this.nezA(o.a.t) : szogk(o.a.ry - this.ang); this.B.ry0 = by == null ? this.nezB(o.b.t) : szogk(by); this.A.ry = this.nezA(o.a.t); this.B.ry = this.nezB(o.b.t); this.A.G.rotation.y = this.A.ry0; this.B.G.rotation.y = this.B.ry0; this.T.updateMatrixWorld(true);
@@ -88,14 +88,20 @@ nyomok(f, n = 5) { const L = [], k = f.r.kerek; for (let i = 0; i < n; i++) { co
     this.kamera(t, el, vi, dt0); this.fx.lep(dt); this.lo.lep(dt, v.cam); if (t > d + .8) this.vege();
   }
   halvany(k) { for (const kl in this.mu.an) this.mu.an[kl].userData.U.uAt.value = k; this.v.babuk.visible = k > .004; }
-  fenyIr(c) { const v = this.v; v.sc.environmentIntensity = v.envE * c.env; v.nap.intensity = 0; v.napE = 3.0 * c.nap; v.U.uVih.value = c.vih; v.vizU.uSot.value = c.sot; v.sz.uSz.value.set(...c.szin); v.sz.uEx.value = c.ex; v.sz.uSa.value = c.sa; v.sz.uB.value = c.iz; v.sz.uV.value = c.vi; }
+  fenyIr(c) { const v = this.v; v.sc.environmentIntensity = v.envE * c.env; v.nap.intensity = 0; v.napE = 3.0 * c.nap; v.U.uVih.value = c.vih; v.vizU.uSot.value = c.sot; v.bT.uSot2.value = kor(Math.max(c.sot, c.vih) * .85); v.sz.uSz.value.set(...c.szin); v.sz.uEx.value = c.ex; v.sz.uSa.value = c.sa; v.sz.uB.value = c.iz; v.sz.uV.value = c.vi; }
   kamera(t, el, vi, dt) {
     const v = this.v, K = this.K, a = v.pw / v.ph; let i = 0; while (i < K.length - 1 && K[i + 1].t <= t) i++; const k0 = K[i], k1 = K[i + 1]; let p, l, f, r; if (!k1 || k1.v || t <= k0.t) { p = k0.p; l = k0.l; f = k0.f; r = k0.r || 0; } else { const q = (k1.e || kb2)(kor((t - k0.t) / (k1.t - k0.t))); const m = (x, y) => x.map((u, j) => lp(u, y[j], q)); p = m(k0.p, k1.p); l = m(k0.l, k1.l); f = lp(k0.f, k1.f, q); r = lp(k0.r || 0, k1.r || 0, q); }
     if (this.sc.kam) { const o = this.sc.kam(t, { p: p.slice(), l: l.slice(), f, r }); if (o) { p = o.p; l = o.l; f = o.f; r = o.r || 0; } }
     /* keskeny képernyőn a teljes jelenet szélességben is elfér */
-    const kell = this.sc.sz || 1.12, tf = Math.tan(f * Math.PI / 360) * Math.max(1, kell / a); f = Math.atan(Math.min(tf, 1.25)) * 360 / Math.PI;
-    const P = this.W(...p), L2 = this.W(...l), k = v.kam, e = el - vi; if (P.y < .12) P.y = .12; k.p.lerpVectors(this.kam0.p, P, e); if (e > .001 && e < .999) k.p.y += Math.sin(e * Math.PI) * .6; k.l.lerpVectors(this.kam0.l, L2, e); k.fov = lp(this.kam0.fov, f, e); k.r = r * e; k.elt = this.kam0.elt ? this.kam0.elt.map((x) => x * (1 - e)) : null;
+    let kell = Math.max(this.sc.sz || 0, 1.12), elt = 0; if (a < 1.12) { const ker = this.keret(p, l, f); if (K[i] !== this.kv && (k0.v || !this.kv)) this.kk = null; this.kv = K[i]; if (ker) { const cel = [kor(ker[0], .82, 1.6), kor(ker[1], -.7, .7)]; if (!this.kk) this.kk = cel; else { const q = 1 - Math.exp(-dt * 3.2); this.kk = this.kk.map((x, j) => lp(x, cel[j], q)); } } if (this.kk) { kell = this.kk[0]; elt = this.kk[1] / (2 * kell); } }
+    const tf = Math.tan(f * Math.PI / 360) * Math.max(1, kell / a); f = Math.atan(Math.min(tf, 1.25)) * 360 / Math.PI;
+    const P = this.W(...p), L2 = this.W(...l), k = v.kam, e = el - vi; if (P.y < .12) P.y = .12; k.p.lerpVectors(this.kam0.p, P, e); if (e > .001 && e < .999) k.p.y += Math.sin(e * Math.PI) * .6; k.l.lerpVectors(this.kam0.l, L2, e); k.fov = lp(this.kam0.fov, f, e); k.r = r * e; { const z = this.kam0.elt || [0, 0]; k.elt = [z[0] * (1 - e) + elt * e, z[1] * (1 - e) + (a < 1.12 ? (this.eltY || 0) * e : 0)]; }
     this.raztr = Math.max(0, this.raztr - dt * 1.7); const s = this.raztr * this.raztr, n = this.vt * 23; v.raz(V(zaj1(n) * .055 * s, zaj1(n + 40) * .055 * s, zaj1(n + 80) * .055 * s), _q.setFromEuler(_e.set(zaj1(n + 120) * .016 * s, zaj1(n + 160) * .016 * s, zaj1(n + 200) * .022 * s)));
+  }
+  /* álló képernyő: mekkora vízszintes látószög kell, hogy a küzdők kiférjenek, és hol a közepük (a függőleges félszög egységében) */
+  keret(p, l, f) {
+    const P = _w.set(...p), D = _w2.set(...l).sub(P).normalize(), rx = -D.z, rz = D.x, rl = Math.hypot(rx, rz) || 1, th = Math.tan(f * Math.PI / 360); let x0 = 1e9, x1 = -1e9; for (const g of [this.A, this.B]) { if (!g.G.visible) continue; const q = g.G.position, vx = q.x - P.x, vy = q.y + .6 - P.y, vz = q.z - P.z, z = vx * D.x + vy * D.y + vz * D.z; if (z < .4) continue; const X = (vx * rx + vz * rz) / rl / z / th, r = ((g === this.B ? this.sc.rB : this.sc.rA) || .47) / z / th; if (Math.abs(X) > 1.5) continue; x0 = Math.min(x0, X - r); x1 = Math.max(x1, X + r); }
+    return x1 < x0 ? null : [(x1 - x0) / 2 * 1.04, (x0 + x1) / 2];
   }
   /* a támadó elfoglalja a mezőt */
   bevonul(t, t0, t1, fgv) { const k = kb(sz(t, t0, t1)); this.A.G.position.x = lp(-this.D / 2, this.D / 2, k); if (this.A.t === "n") this.A.G.position.y = Math.sin(k * Math.PI) * .30; if (fgv) fgv(k); }

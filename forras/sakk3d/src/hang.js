@@ -30,4 +30,12 @@ export class Hang {
   harang(v = 1, k = 0, f = 880) { [1, 2.01, 2.99, 4.2, 5.43].forEach((m, i) => this.hangz("sine", [[0, f * m]], [[.002, v * .12 / (1 + i)], [.4, v * .05 / (1 + i)], [2.2 / (1 + i * .3), 0]], k)); }
   nyek(v = 1, d = .6, k = 0) { this.zaj("bandpass", [[0, 380], [d * .5, 700], [d, 340]], 14, [[d * .2, v * .55], [d * .8, v * .35], [d, 0]], k); this.zaj("bandpass", [[0, 900], [d, 1500]], 18, [[d * .3, v * .22], [d, 0]], k); }
   hajto(v = 1, d = 1.2, k = 0, a = 60, b = 420) { this.hangz("sawtooth", [[0, a], [d, b]], [[d * .7, v * .09], [d, 0]], k, { lp: 1400 }); this.zaj("bandpass", [[0, 300], [d, 2600]], 1.4, [[d * .9, v * .26], [d, 0]], k); }
+  /* --- a tábla hangjai --- */
+  csuszik(v = 1, d = .4) { this.zaj("bandpass", [[0, 320], [d * .5, 620], [d, 300]], .9, [[d * .25, v * .16], [d * .8, v * .12], [d, 0]]); this.zaj("highpass", [[0, 2600]], .6, [[d * .3, v * .018], [d, 0]]); }
+  letesz(v = 1, k = 0) { this.hangz("sine", [[0, 190], [.06, 96]], [[.002, v * .26], [.13, 0]], k); this.zaj("bandpass", [[0, 1500], [.05, 640]], 1.2, [[.001, v * .26], [.055, 0]], k); this.fem(v * .16, 830 + Math.random() * 160, .32, k); }
+  /* halk vízcsobogás a háttérben */
+  tenger(be) {
+    const a = this.ac && this.ac(); if (this.te) { const t = this.te; this.te = null; try { t.g.gain.setTargetAtTime(0, a.currentTime, .3); setTimeout(() => { t.L.forEach((q) => { try { q.stop(); } catch (e) {} }); t.g.disconnect(); }, 1600); } catch (e) {} } if (!be || !a || !this.be) return;
+    const g = a.createGain(), L = []; g.gain.value = 0; g.gain.setTargetAtTime(.055, a.currentTime + .4, 1.4); g.connect(a.destination); [[420, .10, .55, 0], [900, .17, .22, 1.7], [240, .06, .7, 3.1]].forEach(([f, lf, e, kes]) => { const s = a.createBufferSource(); s.buffer = this.zajT(4); s.loop = true; s.playbackRate.value = .8 + Math.random() * .3; const b = a.createBiquadFilter(); b.type = "bandpass"; b.frequency.value = f; b.Q.value = .6; const q = a.createGain(); q.gain.value = e * .6; const o = a.createOscillator(), og = a.createGain(); o.frequency.value = lf; og.gain.value = e * .5; o.connect(og); og.connect(q.gain); s.connect(b); b.connect(q); q.connect(g); s.start(a.currentTime, kes); o.start(); L.push(s, o); }); this.te = { g, L };
+  }
 }
