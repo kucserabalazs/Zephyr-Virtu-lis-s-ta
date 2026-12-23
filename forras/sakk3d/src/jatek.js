@@ -8,7 +8,7 @@ import { Harc, J } from "./harc.js";
 import { Melegito } from "./melegit.js";
 import { KE } from "./hatas.js";
 import "./jelenet-p.js"; import "./jelenet-n.js"; import "./jelenet-b.js"; import "./jelenet-r.js"; import "./jelenet-q.js"; import "./jelenet-k.js";
-import { Hang } from "./hang.js";
+import { Hang, csend } from "./hang.js";
 import { V, kor, lp, sima, kb2, tul, TAU } from "./kozos.js";
 import { M, gondol, rang } from "./szabaly.js";
 import { T, harcCim } from "./szotar.js";
@@ -18,14 +18,14 @@ import { Felulet, SANS, SER, ARANY } from "./felulet.js";
 const KEY = "zephyr-sakk", BKEY = "zephyr-sakk-beall";
 const NAME = { p: "gyalog (kikötőbak)", n: "huszár (csikóhal)", b: "futó (kormánykerék)", r: "bástya (világítótorony)", q: "vezér (királynő)", k: "király (kapitány)" };
 const BABU = { p: "Gyalog", n: "Huszár", b: "Futó", r: "Bástya", q: "Vezér", k: "Király" };
-const FAJL = { "modellek.bin": 3755287, "pano.webp": 150686, "marvany-v.webp": 54674, "marvany-k.webp": 106980, "fa.webp": 85056, "deszka.webp": 246770, "fx.webp": 209732, "ui.webp": 177486, "t-kapitany.webp": 686174, "t-kiralyno.webp": 486596, "t-csiko.webp": 621862, "t-sapka.webp": 283074, "t-korona.webp": 391558, "t-agyu.webp": 470324, "t-csap.webp": 290976 };
+const FAJL = { "modellek.bin": 3755287, "pano.webp": 150686, "marvany-v.webp": 54674, "marvany-k.webp": 106980, "fa.webp": 85056, "deszka.webp": 246770, "fx.webp": 209732, "ui.webp": 176130, "t-kapitany.webp": 686174, "t-kiralyno.webp": 486596, "t-csiko.webp": 621862, "t-sapka.webp": 283074, "t-korona.webp": 391558, "t-agyu.webp": 470324, "t-csap.webp": 290976 };
 const { isW, colorOf, sqName, VAL } = M, GOLY = { p: .31, n: .35, b: .40, r: .37, q: .39, k: .41 };
 /* minőségi lépcsők: [szint, képpontszorzó] – a program a készülékhez igazítja */
 const LEPCSO = [[2, 1], [2, .82], [1, 1], [1, .82], [0, 1], [0, .8], [0, .62], [0, .48]];
 const jsonBe = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
 
 /* ---------------- a 3D-s világ: egyszer épül fel, bezárás után kis idővel lebomlik ---------------- */
-let W3 = null;
+let W3 = null, GAZDA = null;   /* GAZDA: az a játékpéldány, amelyik épp használja a világot */
 const mobil = () => { try { return matchMedia("(pointer: coarse)").matches || /iPhone|iPad|Android/i.test(navigator.userAgent); } catch (e) { return false; } };
 function kezdoLepcso(gl) {
   let n = ""; try { const e = gl.getExtension("WEBGL_debug_renderer_info"); n = String(gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); } catch (e) {}
@@ -42,12 +42,12 @@ async function vilagEpit(env, hal) {
   return { cv, v, mu, h, HC, lep: l, fel: new Felulet(ui), kep: null };
 }
 const szunet = () => new Promise((ok) => setTimeout(ok, 0));
-function vilagBont() { if (!W3) return; const w = W3; W3 = null; try { w.h.tenger(false); w.HC.megy && w.HC.ugrik(); w.cv.remove(); w.v.R.dispose(); w.v.R.forceContextLoss(); } catch (e) {} }
+function vilagBont() { if (!W3 || GAZDA) return; const w = W3; W3 = null; try { w.h.tenger(false); w.h.vege(); w.HC.megy && w.HC.ugrik(); w.cv.remove(); w.v.R.dispose(); w.v.R.forceContextLoss(); } catch (e) {} }
 
 window.ZSakk = function (env) {
   /* --------------- játékállapot (a mentés formája a régi: a megkezdett játszmák folytathatók) --------------- */
   const S = { s: M.initial(), hist: [], keys: [], sel: -1, moves: [], last: null, capW: [], capB: [], st: "play", msg: "", kiir: "", lvl: 1, maxLvl: 1, human: "w", two: false, thinking: false, promo: null, btn: [], t: 0, hint: null, menu: null, flip: false, conf: [], won: false, anim: 0 };
-  const B = Object.assign({ harc: 1, hang: 1 }, jsonBe(BKEY) || {}); const bMent = () => { try { localStorage.setItem(BKEY, JSON.stringify(B)); } catch (e) {} };
+  const B = Object.assign({ harc: 1, hang: 1 }, jsonBe(BKEY) || {}); const NEMA = window.ZSAKK_PROBA === 2, hangos = () => !!B.hang && !NEMA;   /* 2: némított próbamód */ const bMent = () => { try { localStorage.setItem(BKEY, JSON.stringify(B)); } catch (e) {} };
   function save() { try { localStorage.setItem(KEY, JSON.stringify({ s: S.s, hist: S.hist, keys: S.keys, capW: S.capW, capB: S.capB, lvl: S.lvl, maxLvl: S.maxLvl, ver: 2, won: S.won, human: S.human, two: S.two, last: S.last, st: S.st, msg: S.msg })); } catch (e) {} }
   function load() { const v = jsonBe(KEY); if (!(v && v.s && v.s.b && v.s.b.length === 64)) return false; Object.assign(S, { s: v.s, hist: v.hist || [], keys: v.keys || [], capW: v.capW || [], capB: v.capB || [], lvl: v.ver === 2 ? Math.max(1, Math.min(24, v.lvl | 0)) : [3, 8, 14][v.lvl == null ? 1 : v.lvl] || 3, human: v.human || "w", two: !!v.two, last: v.last || null, st: v.st || "play", msg: v.msg || "", won: !!v.won }); S.maxLvl = Math.max(S.lvl, Math.min(24, (v.maxLvl | 0) || S.lvl)); return true; }
   /* az állás értékelése: csak számol, a kiírás és az ünneplés az animáció végén jön */
@@ -124,7 +124,7 @@ window.ZSakk = function (env) {
   function lezar() {
     if (S.st === "over" && S.matt) { mattJelenet(() => { kiir(); unnep(); save(); }); return; } kiir(S.thinking ? "A gép gondolkodik…" : null); if (S.st === "over") unnep(); else if (S.sakk) { h.harang(.7, 0, 660); h.nehez(.3); } maybeAI();
   }
-  function unnep() { gyozelem(1); if (S.matt && (S.two || S.won)) { env.kattan && B.hang && env.gyozelem && env.gyozelem(); konfetti(); G.tz = .2; } }
+  function unnep() { gyozelem(1); if (S.matt && (S.two || S.won)) { hangos() && env.gyozelem && env.gyozelem(); konfetti(); G.tz = .2; } }
   function konfetti() { for (let k = 0; k < 70; k++) S.conf.push({ x: Math.random(), y: -Math.random() * .3, vx: (Math.random() - .5) * .1, vy: .12 + Math.random() * .2, r: Math.random() * TAU, vr: (Math.random() - .5) * 6, f: k % 4 }); }
   /* matt: a sakkot adó figura külön jelenetben győzi le a királyt */
   function mattJelenet(utan) {
@@ -184,7 +184,7 @@ window.ZSakk = function (env) {
   /* a megérintett mező: a figura teste is számít, de a gyűrűs célmező közepe mindig elsőbbséget kap */
   function mezo(x, y) { const c = celpont(x, y), jo = (i) => i >= 0 && S.moves.some((m) => m.t === i); if (jo(c.sik) && (c.koz < .34 || !jo(c.test))) { if (c.test >= 0 && c.test !== c.sik && c.koz >= .34 && S.s.b[c.test] !== "." && colorOf(S.s.b[c.test]) === S.s.turn) return c.test; return c.sik; } if (jo(c.test)) return c.test; return c.test >= 0 ? c.test : c.sik; }
   const sajat = (i) => i >= 0 && S.s.b[i] !== "." && colorOf(S.s.b[i]) === S.s.turn, johet = () => kesz && S.st === "play" && !S.anim && !S.thinking && (S.two || S.s.turn === S.human);
-  function valaszt(i) { S.sel = i; S.moves = M.legal(S.s).filter((m) => m.f === i); S.hint = null; if (B.hang && env.pukk) env.pukk(); const n = NAME[S.s.b[i].toLowerCase()]; kiir(`${n[0].toUpperCase() + n.slice(1)} – ${S.moves.length ? S.moves.length + " lehetséges lépés" : "nem léphet"}`); }
+  function valaszt(i) { S.sel = i; S.moves = M.legal(S.s).filter((m) => m.f === i); S.hint = null; if (hangos() && env.pukk) env.pukk(); const n = NAME[S.s.b[i].toLowerCase()]; kiir(`${n[0].toUpperCase() + n.slice(1)} – ${S.moves.length ? S.moves.length + " lehetséges lépés" : "nem léphet"}`); }
   function lepjen(i) { const tg = S.moves.filter((m) => m.t === i); if (!tg.length) return false; if (tg.length > 1 && tg[0].promo) { S.promo = { m: tg[0], list: tg }; return true; } doMove(tg[0]); return true; }
 
   /* --------------- kezelőfelület --------------- */
@@ -295,27 +295,30 @@ window.ZSakk = function (env) {
     cancel(e) { G.ptr.clear(); G.csip = null; if (G.huz && G.huz.f && G.huz.akt) visszatesz(G.huz); G.huz = null; },
     wheel(dy) { if (!kesz || HC.megy) return; G.tet = performance.now(); KA.z = kor(KA.z * Math.exp(dy * .0011), .55, 1.3); },
     key(k, down) { if (!down || !kesz) return; if (env.proba && probaBill(k)) return; if (env.proba && (k === "d" || k === "D")) { PR.k = (PR.k + 1) % MIND.length; bemutat(MIND[PR.k], k === "d" ? "w" : "b"); return; } if (HC.megy && (k === " " || k === "Enter")) { HC.ugrik(); return; } if (k === "u" || k === "Backspace") undo(); if (k === "n") newGame(); if (k === "h") hint(); if (k === "f") gomb("flip"); if (k === "Escape") S.menu = null; if (k === "ArrowLeft") KA.y = kor(KA.y - .16, -1.35, 1.35); if (k === "ArrowRight") KA.y = kor(KA.y + .16, -1.35, 1.35); if (k === "ArrowUp") KA.e = kor(KA.e + .08, .22 - L.alap.e, 1.45 - L.alap.e); if (k === "ArrowDown") KA.e = kor(KA.e - .08, .22 - L.alap.e, 1.45 - L.alap.e); G.tet = performance.now(); },
-    close() { zarva = true; if (kesz) { befejez(); szinkronRejt(); h.tenger(false); h.vege(); w.bont = setTimeout(vilagBont, 20000); w.cv.style.display = "none"; } window.removeEventListener("visibilitychange", lathato); }
+    close() { zarva = true; document.removeEventListener("visibilitychange", lathato); window.removeEventListener("pagehide", csend); PR.sorozat = null; csend(); try { if (kesz) { befejez(); szinkronRejt(); } } finally { kesz = false; csend(); elenged(); } }
   };
   const kulcs2 = () => [Math.round(env.top()), Math.round(env.hd().right), Math.round(env.hd().bottom), S.lvl, (window.ZI18N && ZI18N.lang) || "hu"].join("|");
   function visszatesz(q = G.huz) { const f = q && q.f; if (!f) return; const i = F.indexOf(f); if (i < 0) return; lep(f, pos(i), { ido: .24, nema: 1, ugr: 0 }); }
   function szinkronRejt() { for (let i = 0; i < 64; i++) if (F[i]) { F[i].torol(); F[i] = null; } }
   function gomb(id) {
-    if (B.hang && env.kattan) env.kattan(); if (id === "menu") { S.menu = S.menu === "main" ? null : "main"; return; } if (id === "lvlm") { S.menu = S.menu === "lvl" ? null : "lvl"; return; } if (id === "legend" || id === "close") { S.menu = id === "legend" ? "legend" : null; return; } if (/^L\d+$/.test(id)) { setLvl(+id.slice(1)); return; }
-    if (id === "harcok") { B.harc = B.harc ? 0 : 1; bMent(); return; } if (id === "hang") { B.hang = B.hang ? 0 : 1; h.be = !!B.hang; if (!B.hang) h.vege(); h.tenger(!!B.hang); bMent(); return; } S.menu = null;
+    if (hangos() && env.kattan) env.kattan(); if (id === "menu") { S.menu = S.menu === "main" ? null : "main"; return; } if (id === "lvlm") { S.menu = S.menu === "lvl" ? null : "lvl"; return; } if (id === "legend" || id === "close") { S.menu = id === "legend" ? "legend" : null; return; } if (/^L\d+$/.test(id)) { setLvl(+id.slice(1)); return; }
+    if (id === "harcok") { B.harc = B.harc ? 0 : 1; bMent(); return; } if (id === "hang") { B.hang = B.hang ? 0 : 1; h.be = hangos(); if (!hangos()) h.vege(); h.tenger(hangos()); bMent(); return; } S.menu = null;
     if (id === "new") newGame(); else if (id === "undo") undo(); else if (id === "hint") hint(); else if (id === "next") setLvl(S.lvl + 1); else if (id === "same") setLvl(S.lvl); else if (id === "easier") setLvl(S.lvl - 1); else if (id === "alapnezet") kameraVissza(); else if (id === "flip") { if (!S.anim && !S.thinking) fordit(1); }
     else if (id.startsWith("opp_")) { if (id === "opp_2") S.two = true; else { S.two = false; S.human = id === "opp_w" ? "w" : "b"; } const fl = !S.two && S.human === "b"; save(); status(); kiir(); if (fl !== S.flip) fordit(1); else maybeAI(); }
   }
-  const lathato = () => { if (document.hidden) h && h.tenger(false); else if (kesz && !zarva && B.hang) h.tenger(true); };
+  const lathato = () => { if (document.hidden) csend(); else if (kesz && !zarva && hangos()) h.tenger(true); };
+  /* kilépés: a világ elrejtve pihen, és ha 20 másodpercig senki nem nyitja újra, lebomlik */
+  const EN = {}, pihen = () => { if (GAZDA || !W3) return; W3.cv.style.display = "none"; clearTimeout(W3.bont); W3.bont = setTimeout(vilagBont, 20000); };
+  function elenged() { if (GAZDA === EN) GAZDA = null; pihen(); }
 
   /* --------------- indulás --------------- */
   async function indit() {
-    hiba = null; toltes = 0; try { if (W3) { clearTimeout(W3.bont); } else { if (!vilagEpit.fut) vilagEpit.fut = vilagEpit(env, (k) => { vilagEpit.k = k; }).then((x) => { W3 = x; vilagEpit.fut = null; }, (e) => { vilagEpit.fut = null; throw e; }); const f = setInterval(() => { toltes = (vilagEpit.k || 0) * .96; }, 60); try { await vilagEpit.fut; } finally { clearInterval(f); } } if (zarva) { if (W3) W3.bont = setTimeout(vilagBont, 20000); return; }
-      w = W3; ({ v, mu, HC, h } = w); FE = w.fel; toltes = .97; w.cv.style.display = "block"; env.cv.parentNode.insertBefore(w.cv, env.cv); h.be = !!B.hang; w.cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); if (W3 !== w) return; kesz = false; W3 = null; try { w.cv.remove(); } catch (x) {} for (let i = 0; i < 64; i++) F[i] = null; AN = []; S.anim = 0; G.harc = null; if (!zarva) setTimeout(indit, 300); });
-      v.yaw(0); v.fordit(S.flip); v.tabla.rotation.y = 0; L = null; const W = env.cv.clientWidth, H = env.cv.clientHeight; L = elrendez(W, H); L.kul = kulcs2(); MW = 0; meretez(W, H); await szunet(); if (!w.kep) { w.kep = belyegkepek(v, mu); } KEP = w.kep; toltes = .985; await szunet(); if (!w.mel) { w.mel = new Melegito(v, mu, mu.t, HC.fx.m.uniforms.tA.value); [mu.t.agyu, mu.t.csap, HC.fx.m.uniforms.tA.value].forEach((q) => { try { v.R.initTexture(q); } catch (e) {} }); } toltes = .99; await szunet(); szinkron(0); G.be = 0; kamera(0); jelol(); if (v.R.compileAsync) { v.R.setRenderTarget(v.rt); try { await Promise.race([v.R.compileAsync(v.sc, v.cam), new Promise((ok) => setTimeout(ok, 6000))]); } catch (e) {} v.R.setRenderTarget(null); } if (zarva) return; v.rajz(); await gyorsmeres(); if (zarva) return; kesz = true; toltes = 1; G.be = 0; G.tet = performance.now(); G.gyo = S.st === "over" ? 1 : 0; G.gyoK = 0; if (B.hang) h.tenger(true); kiir(); maybeAI(); env.kesz && env.kesz();
+    hiba = null; toltes = 0; GAZDA = EN; try { if (W3) { clearTimeout(W3.bont); } else { if (!vilagEpit.fut) vilagEpit.fut = vilagEpit(env, (k) => { vilagEpit.k = k; }).then((x) => { W3 = x; vilagEpit.fut = null; }, (e) => { vilagEpit.fut = null; throw e; }); const f = setInterval(() => { toltes = (vilagEpit.k || 0) * .96; }, 60); try { await vilagEpit.fut; } finally { clearInterval(f); } } if (zarva) { elenged(); return; }
+      w = W3; ({ v, mu, HC, h } = w); FE = w.fel; toltes = .97; w.cv.style.display = "block"; env.cv.parentNode.insertBefore(w.cv, env.cv); h.be = hangos(); const w0 = w; w0.cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); w0.h.tenger(false); w0.h.vege(); if (W3 !== w0) return; if (GAZDA !== EN) { if (!GAZDA) { clearTimeout(w0.bont); W3 = null; w0.cv.remove(); } return; } kesz = false; W3 = null; try { w.cv.remove(); } catch (x) {} for (let i = 0; i < 64; i++) F[i] = null; AN = []; S.anim = 0; G.harc = null; if (!zarva) setTimeout(indit, 300); });
+      v.yaw(0); v.fordit(S.flip); v.tabla.rotation.y = 0; L = null; const W = env.cv.clientWidth, H = env.cv.clientHeight; L = elrendez(W, H); L.kul = kulcs2(); MW = 0; meretez(W, H); await szunet(); if (!w.kep) { w.kep = belyegkepek(v, mu); } KEP = w.kep; toltes = .985; await szunet(); if (!w.mel) { w.mel = new Melegito(v, mu, mu.t, HC.fx.m.uniforms.tA.value); [mu.t.agyu, mu.t.csap, HC.fx.m.uniforms.tA.value].forEach((q) => { try { v.R.initTexture(q); } catch (e) {} }); } toltes = .99; await szunet(); szinkron(0); G.be = 0; kamera(0); jelol(); if (v.R.compileAsync) { v.R.setRenderTarget(v.rt); try { await Promise.race([v.R.compileAsync(v.sc, v.cam), new Promise((ok) => setTimeout(ok, 6000))]); } catch (e) {} v.R.setRenderTarget(null); } if (zarva) { elenged(); return; } v.rajz(); await gyorsmeres(); if (zarva) { elenged(); return; } kesz = true; toltes = 1; G.be = 0; G.tet = performance.now(); G.gyo = S.st === "over" ? 1 : 0; G.gyoK = 0; if (hangos()) h.tenger(true); kiir(); maybeAI(); env.kesz && env.kesz();
     } catch (e) { console.warn(e); hiba = e && e.nincs ? "Ez a készülék vagy böngésző nem tudja megjeleníteni a 3D-s sakkot." : "Nem sikerült betölteni. Ellenőrizd az internetkapcsolatot!"; }
   }
-  if (!load()) uresre(); else status(); S.flip = !S.two && S.human === "b"; kiir(); document.addEventListener("visibilitychange", lathato); indit();
+  if (!load()) uresre(); else status(); S.flip = !S.two && S.human === "b"; kiir(); document.addEventListener("visibilitychange", lathato); window.addEventListener("pagehide", csend); indit();
   if (env.proba) window.__sakk = { S, F, G, KA, B, M, get v() { return v; }, get HC() { return HC; }, get L() { return L; }, get kesz() { return kesz; }, get w() { return w; }, doMove, szinkron, newGame, undo, gomb, bemutat, PR, pos, celpont, mezo, befejez, get AN() { return AN; }, J1, merj, mero, kiir, status, save };
   return J1;
 };

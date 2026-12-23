@@ -392,6 +392,7 @@ html.zi-rtl body { text-align: start; }`;
     { id: "mahj", n: "Balatoni Vitorlás Mahjong", d: "Párosítsd az egyforma lapokat! Ha nem pár, a felső tározóba kerül – ha megtelik, vége.", c: "#0f7a6c" },
     { id: "chess", n: "Vitorlás sakk", d: "Luxus tengerészeti sakk: ezüst és arany figurák – kikötőbak, csikóhal, kormánykerék, világítótorony, királynő, kapitány – a gép ellen vagy ketten!", c: "#1f5fa8" }
   ];
+  let gmNyitas = 0;   /* hányszor nyitottak játékot – a késve lefutó elrejtés így nem érintheti az újranyitott játékot */
   let gmEl = null, gmCv = null, gmG = null, gmRaf = 0, gmGame = null, gmLast = 0, gmInput = 0;
   const gmClamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const gmRnd = (a, b) => a + Math.random() * (b - a);
@@ -2827,17 +2828,13 @@ html.zi-rtl body { text-align: start; }`;
     };
   }
 
-  /* ---------------- 6. Vitorlás sakk (2026. nov. 6., a tulajdonos ötlete) ----------------
-     A tábla a Balaton vize (két árnyalatú, hullámzó, csillogó mezők) egy fa pontonon, kötéllel, bikákkal, koordinátákkal a deszkákon.
-     A bábuk hajók – a méretük és alakjuk mondja meg, melyik mi:
-       gyalog = evezős csónak (két evezővel, evezőssel) · huszár = lófejes orrdíszű hajó (csíkos négyszögvitorla)
-       futó = karcsú versenyvitorlás hegyes, „püspöksüveg” vitorlával · bástya = világítótorony egy kis sziklaszigeten (éjjel-nappal villog)
-       vezér = kétárbócos szkúner koronás lobogóval · király = a legnagyobb, háromárbócos hajó koronával és kereszttel.
-     Világos: elefántcsont test, fehér vitorla, arany díszítés · Sötét: sötétkék test, bordó vitorla, sárgaréz.
+  /* ---------------- 6. Vitorlás sakk (2026. nov. 6., a tulajdonos ötlete; 2026-12-23: új, háromdimenziós változat) ----------------
+     Naplementés balatoni stég, márványtábla, ezüst (világos) és arany (sötét) figurák a borítókép szerint:
+       gyalog = kikötőbak kötéllel · huszár = csikóhal · futó = kormánykerék · bástya = világítótorony · vezér = királynő · király = kapitány.
+     Minden ütés más és más harcjelenet: 30 ütés + 5 matt = 35 külön jelenet, a támadó és a leütött figura párosa szerint.
      Teljes szabályok (sakk, matt, patt, sáncolás, en passant, átváltozás választással, háromszori ismétlés, 50 lépés, kevés anyag),
-     gép elleni játék három szinten (alfa-béta keresés, nyugalmi keresés, mezőtáblák) vagy két játékos egy eszközön. Mentés a böngészőbe. */
-  /* 2026-12-23 (Balázs): új, háromdimenziós Vitorlás sakk a borítókép figuráival; minden ütés más és más harcjelenet (35 féle).
-     Külön csomagban van: sakk/sakk.js – csak a játék indításakor töltődik le; forrása: forras/sakk3d. A megkezdett játszmák és az elért szintek megmaradnak. */
+     gép elleni játék 24 szinten vagy két játékos egy eszközön. Mentés a böngészőbe – a megkezdett játszmák és az elért szintek megmaradnak.
+     Külön csomagban van (sakk/sakk.js + képek, modellek), csak a játék indításakor töltődik le; forrása: forras/sakk3d. */
   function gameChess() {
     const SER = 'Georgia, "Times New Roman", serif', bor = new Image(); bor.src = (window.ZS_IMG && window.ZS_IMG.chess) || "img/jatekok/chess.webp"; let j = null, hiba = false, zart = false, t0 = 0;
     const alja = (() => { let v = 0, w = -1; return () => { if (w !== innerWidth) { w = innerWidth; const d = document.createElement("i"); d.style.cssText = "position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom,0px)"; document.body.appendChild(d); v = parseFloat(getComputedStyle(d).paddingBottom) || 0; d.remove(); } return v; }; })();
@@ -2856,7 +2853,7 @@ html.zi-rtl body { text-align: start; }`;
     }
     const env = { alap: window.ZSAKK_ALAP || "sakk/", cv: gmCv, hd: () => GM_HD, top: () => GM_TOP, alja, ac, tolto, kattan: () => gmSnd.click(), pukk: () => gmSnd.pop(), gyozelem: () => gmSnd.win(), kesz: () => { const h = gmEl.querySelector(".gm-help"); h && h.classList.remove("show"); }, proba: !!window.ZSAKK_PROBA || /sakkteszt/.test(location.hash + location.search) };
     const indit = () => { if (zart || j) return; try { j = window.ZSakk(env); } catch (e) { console.warn(e); hiba = true; } };
-    const betolt = () => { hiba = false; if (window.ZSakk) return indit(); const s = document.createElement("script"); s.src = env.alap + "sakk.js?v=20261223a"; s.onload = indit; s.onerror = () => { s.remove(); hiba = true; }; document.head.appendChild(s); };
+    const betolt = () => { hiba = false; if (window.ZSakk) return indit(); const s = document.createElement("script"); s.src = env.alap + "sakk.js?v=20261224a"; s.onload = indit; s.onerror = () => { s.remove(); hiba = true; }; document.head.appendChild(s); };
     betolt();
     return {
       title: "Vitorlás sakk",
@@ -2894,7 +2891,7 @@ html.zi-rtl body { text-align: start; }`;
       gmEl.addEventListener("keydown", (e) => { if (e.key === "Escape") return gmClose(); gmInput = performance.now(); if (gmGame && gmGame.key) { gmGame.key(e.key, true); if (e.key.startsWith("Arrow") || e.key === " ") e.preventDefault(); } e.stopPropagation(); });
       gmEl.addEventListener("keyup", (e) => { if (gmGame && gmGame.key) gmGame.key(e.key, false); e.stopPropagation(); });
     }
-    document.documentElement.classList.remove("zgv-boot"); gmEl.hidden = false; document.body.classList.add("gm-on"); requestAnimationFrame(() => gmEl.classList.add("on")); gmEl.focus();
+    gmNyitas++; document.documentElement.classList.remove("zgv-boot"); gmEl.hidden = false; document.body.classList.add("gm-on"); requestAnimationFrame(() => gmEl.classList.add("on")); gmEl.focus();
     gmStart(id || "duck"); gmMenu(false); gmInput = performance.now(); gmLast = performance.now();
     cancelAnimationFrame(gmRaf); gmRaf = requestAnimationFrame(gmFrame);
   }
@@ -2926,7 +2923,7 @@ html.zi-rtl body { text-align: start; }`;
     if (!gmEl || gmEl.hidden) return;
     gmCloseNow();
   }
-  function gmCloseNow() { if (!gmEl) return; try { gmGame && gmGame.close && gmGame.close(); } catch (e) {} gmEl.classList.remove("on"); document.body.classList.remove("gm-on"); zgvOpen();   /* 2026-12-19, tulajdonos: a játékból MINDIG a jóváhagyott játékválasztóba lépünk vissza (a kezdőlapról indított játékból is); onnan a Vissza visz a weboldalra */ cancelAnimationFrame(gmRaf); setTimeout(() => { if (gmEl) gmEl.hidden = true; }, 280); }
+  function gmCloseNow() { if (!gmEl) return; try { gmGame && gmGame.close && gmGame.close(); } catch (e) {} gmEl.classList.remove("on"); document.body.classList.remove("gm-on"); zgvOpen();   /* 2026-12-19, tulajdonos: a játékból MINDIG a jóváhagyott játékválasztóba lépünk vissza (a kezdőlapról indított játékból is); onnan a Vissza visz a weboldalra */ cancelAnimationFrame(gmRaf); const ny = gmNyitas; setTimeout(() => { if (gmEl && gmNyitas === ny) gmEl.hidden = true; }, 280);   /* 2026-12-24: ha közben újra megnyitották, nem rejtjük el a futó játékot (különben a hangja kilépés után is szólt) */ }
 
   /* ===== kis nyerőautomata-dísz (2026-12-18): a karját meg lehet húzni, a három henger pörög; nem játék, nincs pont, nincs tét ===== */
   (function () {
