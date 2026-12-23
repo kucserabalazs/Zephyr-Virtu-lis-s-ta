@@ -9,7 +9,7 @@ Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelz
 - **Feliratok:** „4 fős családi apartman”, „2 fős stúdió apartman”, „Földszint” / „Emelet” (a foglalóban is, 24 nyelven).
 - **Nézz körül nálunk** (`forras/nezz-korul/beepit.py`, `kepek.py`): élő 360°-os körkép, állomások: Épület, SUP, Apartmanok, Grillező, Kerékpárok, Napozóstég (a SUP és a Kerékpárok sima fénykép).
 - **Előnézet:** https://claude.ai/artifact/WehAkHNWGr8toMUp1vQyPJ (`forras/eszkozok/elonezet.py`). ChatGPT-képek a Mac-en: `BALATONI_UDULES.hu/kepek-chatgpt/gombok-2026-12-23`, `nezz-korul-2026-12-23`, `lux-diszek-2026-12-23`.
-- **Nyitott kérdések Balázshoz:** 1) a „Nézz körül nálunk” alatti mondat átírása (épület, kert, grillező, SUP-ok, kerékpárok); 2) mehet-e élesre.
+- **2026-12-23 01:37, Balázs:** a „Nézz körül nálunk” alatti mondat átírva (épület, kert, grillező, SUP-ok, kerékpárok; 24 nyelv). Élesre NEM mehet még – másnap folytatjuk.
 - **Élesítéskor feltöltendő:** `weboldal/uj/` (index.html, img/kartya, img/gomb, img/korkep, img/nezz), `weboldal/foglalas/zephyr-foglalo.js`, `weboldal/nyelv/*.json`. Tabu: fejléc, nyitókép.
 - **Hiányzó próba:** valódi telefon (körkép, képsor simasága), éles szerver (árak).
 
