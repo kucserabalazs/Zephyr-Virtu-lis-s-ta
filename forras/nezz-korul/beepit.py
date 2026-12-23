@@ -2,13 +2,13 @@
 """„Nézz körül nálunk” – élő körkép valódi 360°-os fotókkal, útvonallal (ChatGPT látványterve szerint). A weboldal/uj/index.html-be épít."""
 import re
 p = 'weboldal/uj/index.html'; s = open(p, encoding='utf-8', newline='').read()
-A = [("kapu", "Kapu", .43, -2), ("lepcsohaz", "Lépcsőház", .74, 2), ("korvett-nappali", "Apartmanok", .655, -13), ("kert", "Grillező", .32, -7), ("biciklik", "Kerékpárok", .40, -6), ("steg", "Napozóstég", .44, -5)]
+A = [("kapu", "Épület", .385, 8), ("sup", "SUP", .68, -21), ("korvett-nappali", "Apartmanok", .655, -13), ("kert", "Grillező", .32, -7), ("biciklik", "Kerékpárok", .40, -6), ("steg", "Napozóstég", .44, -5)]
 i = s.index('    <a class="tour-banner"'); j = s.index('</a>\n', i) + 5; szoveg = re.search(r'<p>(Nézd meg a kaput.*?)</p>', s[i:j]).group(1)
 s = s[:i] + f'''    <div class="nezz" id="nezz">
       <div class="nz-fej"><img class="nz-irany" src="img/nezz/iranytu.webp" alt="" width="204" height="204"><div><h3>Nézz körül nálunk indulás előtt</h3><p>{szoveg}</p></div></div>
       <div class="nz-ablak">
         <canvas id="nzVaszon" tabindex="0" role="img" aria-label="Fogd és húzd a képet a körbenézéshez"></canvas>
-        <div class="nz-hol"><b id="nzHol">Kapu</b><span>VALÓDI 360°-OS FÉNYKÉP</span></div>
+        <div class="nz-hol"><b id="nzHol">Épület</b><span>VALÓDI 360°-OS FÉNYKÉP</span></div>
         <div class="nz-kez" aria-hidden="true"><svg viewBox="0 0 120 92" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26Q60 2 106 26M14 26l5-13M14 26l14 1M106 26l-5-13M106 26l-14 1"/><path d="M52 84c-6-8-12-14-17-22-3-6 4-10 9-5l6 6V34c0-7 10-7 10 0v18c0-6 10-6 10 0v3c0-6 10-6 10 0v3c0-5 9-5 9 1v12c0 7-3 10-5 15" fill="rgba(7,29,56,.45)"/></svg><span>Fogd és húzd a képet a körbenézéshez</span></div>
         <button type="button" class="nz-ny bal" aria-label="Balra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
         <button type="button" class="nz-ny jobb" aria-label="Jobbra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>

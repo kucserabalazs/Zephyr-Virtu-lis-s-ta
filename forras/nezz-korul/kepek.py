@@ -2,7 +2,7 @@
 """Állomásképek a valódi 360°-os fotókból + arany gomb VR-szemüveggel + iránytű. python3 -I kepek.py <weboldal> <gombok.png> <latvanyterv.png> <hatter.png>"""
 import sys, numpy as np, cv2
 W, G, L = sys.argv[1:4]; O = W + "/uj/img/nezz/"; web = [cv2.IMWRITE_WEBP_QUALITY, 86]
-for k, u, p, fov in (("kapu", .44, 6, 85), ("lepcsohaz", .76, 0, 95), ("korvett-nappali", .71, -8, 95), ("kert", .30, -6, 85), ("biciklik", .36, -8, 85), ("steg", .43, -4, 80)):
+for k, u, p, fov in (("kapu", .385, 14, 95), ("sup", .695, -20, 72), ("korvett-nappali", .71, -8, 95), ("kert", .30, -6, 85), ("biciklik", .36, -8, 85), ("steg", .43, -4, 80)):
     e = cv2.imread(f"{W}/virtualis-seta/img/{k}.jpg"); H, B = e.shape[:2]; n = 300; f = .5 / np.tan(np.radians(fov / 2))
     y, x = np.mgrid[0:n, 0:n]; x = (x + .5) / n - .5; y = .5 - (y + .5) / n; a = np.radians(p); d = np.sqrt(x * x + y * y + f * f)
     Y = (y * np.cos(a) + f * np.sin(a)) / d; Z = f * np.cos(a) - y * np.sin(a); lon = u + np.arctan2(x, Z) / 2 / np.pi; lat = np.arcsin(Y)
