@@ -1413,3 +1413,17 @@ Nyitott kérdés: végszámla (hátralék) automatikus kiállítása még nincs 
 - Az élő `stegjatekok/index.html` a 3276324-es állapot volt: a két decemberi 19-i javítás (iPhone-hang a néma kapcsoló mellett, oklevél nagyban) nem került fel, most pótoljuk.
 
 **2026-12-23 18:40 – ÉLESÍTVE** (Balázs kérése 17:57: teljes mentés, GitHub, ELIN): 455 fájl FileZillával a /web alá (felszereles, foglalas, info-pult, nyelv, stegjatekok/index.html, uj, virtualis-seta/index.html és api/foglalasom.php), 0 hibás. Feltöltés előtt az élő fájlok egyeztek a 8512723 állapottal (a stegjatekok/index.html a 3276324-gyel). Utána 1122 élő fájl ujjlenyomata összevetve: 1113 azonos, 9 kép csak kísérőadatban (C2PA) tér el. A `vendegkezeles` ág = az élő állapot. Visszaállítás: a 5f98319 állapot fájljai. Mac: `ELIN-FELTOLTES-2026-12-23/`, teljes mentés: `Zephyr_weboldal_TELJES_mentes_2026-12-23_1840_…_11caab1.zip`.
+
+## ÁLLÁS 2026-12-23 20:20 – FOGLALÓ JAVÍTVA, LÁTVÁNYTERV KÉSZ (ág: `foglalas-javitas-2026-12-23`, alapja a `vendegkezeles` 4bff042) – NEM ÉLES, Balázs „mehet”-jére vár
+**A javítás (külön élesíthető, a szépítés előtt):** `weboldal/foglalas/zephyr-foglalo.js`
+- Létszám mindig a ház férőhelyéig (16) állítható, apartman lapjáról és az apartman saját naptáránál is; ott a beírt létszám megmarad (eddig az apartman férőhelyére csökkent). 16-nál kiírja, hogy nagyobb társasággal hívjanak, telefongombbal.
+- Dátum + létszám jóváhagyása után „Ajánlatunk N főre” doboz: legfeljebb 3 összeállítás teljes árral (`offers()`), egy koppintással választható. Az első: a legkevesebb apartman; ha egy apartman lapjáról indult a vendég, az benne van; mindig köztük van a legolcsóbb.
+- Ha nincs elég hely: legközelebbi korábbi és későbbi időszak, ugyanazok a napok másik héten, rövidebb idő (`altDates()`); ha csak a választott apartman foglalt: a többi ugyanazokra a napokra + a választott legközelebbi szabad napjai.
+- A foglalt nap is megkoppintható a naptárban (zárt és múltbeli nap nem); a továbblépő gomb mindig él (`nextBtn()`).
+- FOGLALT zászló csak a valóban foglalt apartmanon (`aptState()`).
+- Közben talált és javított hibák: a foglalt apartman „Mikor szabad?” gombja eddig KIVÁLASZTOTTA a foglalt apartmant; ha beküldéskor derül ki, hogy közben lefoglalták (409), friss naptárral a szabad lehetőségekhez visz; a 2026-12-19-i létszám-jóváhagyás szövegei nem voltak lefordítva (23 nyelv pótolva); arab/urdu nyelven az ár számjegyei fordítva látszottak a kártyákon.
+- A kinézet szabályai a programban (`ofrCss()`), gép és telefon külön szabálycsoportban. Szerveroldal nem változott.
+**Próba:** `forras/foglalas/probak/` – `logika.py` (1872 ellenőrzés nyers erővel számolt mintához), `vegig.py` (31 teljes foglalás, 1–16 fő, a szerver áraival egyeztetve), `ui.py` (52 kezelési próba), `nyelvek.py` (24 nyelv, gép és telefon), `meretek.py` (képek). Valódi iPhone-on és az élő szerveren még nincs próbálva.
+**Élesítéskor feltöltendő (26 fájl):** `foglalas/zephyr-foglalo.js`, `nyelv/*.json` (23 nyelv), `uj/index.html`, `virtualis-seta/index.html` (ez a kettő csak a változatjel miatt: `forras/foglalas/verzio.sh`). Mac: `ELIN-FELTOLTES-FOGLALAS-2026-12-23/`. Utána élő próbafoglalás. Visszaállítás: a 4bff042 állapot ugyanezen fájljai.
+**Előnézet:** https://claude.ai/artifact/WehAkHNWGr8toMUp1vQyPJ (`forras/foglalas/probak/elonezet_foglalas.py`, bemutató adatokkal; az Információs pult itt nem fut).
+**Szépítés:** látványterv a ChatGPT-vel: `forras/foglalas/latvanyterv/` (gép + telefon). KÓD CSAK Balázs „mehet” szava után.

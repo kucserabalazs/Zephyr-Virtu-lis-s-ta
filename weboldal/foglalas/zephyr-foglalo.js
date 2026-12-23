@@ -473,7 +473,7 @@
     else {
       put(find(-1, 1), "Korábban"); put(find(1, 1), "Később");
       if (st.pre) { put(find(-1, 1, st.pre), OWN_TAG); put(find(1, 1, st.pre), OWN_TAG); }
-      if (n <= 4) put([find(-1, 7), find(1, 7)].filter(Boolean).sort((x, y) => Math.abs(x.k) - Math.abs(y.k))[0], "Ugyanezeken a hétköznapokon");
+      if (n <= 4) put([find(-1, 7), find(1, 7)].filter(Boolean).sort((x, y) => Math.abs(x.k) - Math.abs(y.k))[0], "Ugyanezek a napok, másik héten");
       for (let len = n - 1, ok = false; !ok && len >= Math.max(cfg.min_nights || 1, Math.ceil(n / 2)); len--) for (let i = 0; !ok && i + len <= n; i++) { const ci = addD(st.ci, i), co = addD(ci, len); if (ci >= first && fits(ci, co)) { ok = true; put({ ci, co }, "Rövidebb ideig"); } }
     }
     L.sort((x, y) => (x.k ? 0 : 1) - (y.k ? 0 : 1) || Math.abs(x.k) - Math.abs(y.k));
