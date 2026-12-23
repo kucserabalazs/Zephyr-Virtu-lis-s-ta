@@ -1,0 +1,18 @@
+/* Szövegek egy helyen; a T() a weboldal szótárából fordít, ha más nyelv van kiválasztva */
+export const T = (s) => { try { return window.ZI18N && ZI18N.lang !== "hu" && ZI18N.t ? ZI18N.t(s) : s; } catch (e) { return s; } };
+/* szabályok: [név, magyarázat] */
+export const RULE = {
+  10: ["Ellentétes csapáson", "A balcsapáson haladó hajó tér ki a jobbcsapáson haladó elől."],
+  11: ["Azonos csapáson, fedésben", "A szél felőli hajó tér ki a szél alatti elől."],
+  12: ["Azonos csapáson, fedés nélkül", "A hátul haladó hajó tér ki az előtte haladó elől."],
+  13: ["Fordulás közben", "Aki átfordul a szélen, az új csapáson élesre érésig mindenki elől kitér."],
+  15: ["Útjog szerzése", "Aki most szerezte meg az útjogot, először helyet ad a másiknak a kitérésre."],
+  16: ["Irányváltoztatás", "Az útjogos hajó sem fordulhat rá a másikra úgy, hogy az ne tudjon kitérni."],
+  18: ["Hely a bójánál", "A bója 3 hajóhosszas körzetében a külső vagy hátsó hajó helyet ad a belsőnek."],
+  21: ["Büntetőforduló, korai rajt", "Aki büntetőfordulót tesz vagy korai rajt után visszatér, kitér a többiek elől."],
+  23: ["Befutás után", "Aki már befutott, nem zavarhatja a még versenyzőket."],
+  31: ["A bója érintése", "A bójához és a zsűrihajóhoz nem szabad hozzáérni."]
+};
+export const HAIL = { 10: "Jobbcsapás!", 11: "Szél alatt vagyok!", 12: "Elöl vagyok!", 13: "Még fordulsz, térj ki!", 15: "Helyet kérek!", 16: "Tartsd az irányt!", 18: "Helyet a bójánál!", 21: "Térj ki!", 23: "Térj ki!" };
+export const POINT = (a, side, ez) => a < 30 ? ["Szélben állsz!", "Fordulj ki a szélből!"] : a < 56 ? ["Cirkálás", side > 0 ? "jobbcsapás" : "balcsapás"] : a < 78 ? ["Éles félszél", side > 0 ? "jobbcsapás" : "balcsapás"] : a < 104 ? ["Félszél", side > 0 ? "jobbcsapás" : "balcsapás"] : a < 150 ? ["Raum", side > 0 ? "jobbcsapás" : "balcsapás"] : ["Hátszél", side > 0 ? "jobbcsapás" : "balcsapás"];
+export const SAILN = { fel: "cirkálás", le: "hátszél" };

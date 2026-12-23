@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { TAU, R, clamp, lerp, sstep, damp, dampAng, toward, angd } from "../util.js";
 import { hullGeo, D } from "./boatgeo.js";
 import { Geo } from "./geo.js";
+import { Ropes } from "./ropes.js";
 const f1 = (v) => { const s = String(v); return /[.e]/.test(s) ? s : s + "."; };
 export const ROTY = `vec3 rY(vec3 p,vec3 o,float a){p-=o;float c=cos(a),s=sin(a);return vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z)+o;} vec3 rN(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);}`;
 const HV = `attribute vec3 aC; attribute vec4 aM; attribute vec3 aU; attribute vec4 iA; attribute vec4 iD; attribute vec3 iC1,iC2,iC3; varying vec3 vC; varying vec4 vM; varying vec3 vU; varying vec3 vL; varying vec3 vC2; varying vec3 vC3; varying vec4 vD; uniform float uT; ${ROTY}
@@ -22,13 +23,20 @@ const JIBF = `vec3 sP(vec2 q){ float u=max(q.x,0.),v=clamp(q.y,0.,1.),cs=iS.y,h=
   float dr=1.-h; float A=(fl*.42+dr*.35)*pow(u,1.1)*(1.-.35*v)+.006*u; o+=n*cs*.09*sin(3.1416*v)*(1.-dr); vec3 p=o+dA(a)*(u*c)+n*(cs*d*f+A*flut(u,v,iJ.w+3.,w)); p.y+=u*.16*(1.-v)+dr*(sin(v*23.+u*3.)*.07-.25*v*u); return p; }`;
 const SAILB = `vec3 transformed=pP;`, SAILN = `vec2 q0=uv; vec3 pP=sP(q0); float e=.012; vec3 du=sP(q0+vec2(e,0.))-sP(q0-vec2(e,0.)),dv=sP(q0+vec2(0.,e))-sP(q0-vec2(0.,e)); vec3 objectNormal=normalize(cross(du,dv)); vQ=q0; vC1=iC1; vC2=iC2; vDD=iD; vFl=iS.z;`;
 /* a vitorlavászon festése: panelvarratok, lécek, erősítések, rajtszám, embléma */
-const CLOTH = `varying vec2 vQ; varying vec3 vC1,vC2; varying vec4 vDD; varying float vFl; uniform sampler2D uAtl; uniform float uTr,uNightK; 
+const FADE = `
+#ifdef SIMA
+#define FADEOUT(k) diffuseColor.a=1.-k;
+#else
+#define FADEOUT(k) if(k>by4(gl_FragCoord.xy)) discard;
+#endif
+float by4(vec2 p){vec2 q=mod(floor(p),4.);float a=mod(q.x+q.y*2.,4.);return (mod(q.x*2.+q.y*3.+floor(a*.5),4.)*4.+mod(q.x+q.y*2.,4.)+.5)/16.;}`;
+const CLOTH = FADE + `varying vec2 vQ; varying vec3 vC1,vC2; varying vec4 vDD; varying float vFl; uniform sampler2D uAtl; uniform float uTr,uNightK,uT; 
 float ln(float x,float c,float w){float f=fwidth(x)+1e-5;return 1.-smoothstep(w,w+f*1.2,abs(x-c));}
 vec4 dc(vec2 q,vec4 r,vec2 o,vec2 s){ vec2 t=(q-r.xy)/(r.zw-r.xy); if(t.x<0.||t.y<0.||t.x>1.||t.y>1.) return vec4(0.); if(!gl_FrontFacing) t.x=1.-t.x; return texture2D(uAtl,vDD.xy+(o+vec2(t.x,1.-t.y)*s)*vDD.z); }`;
-const MAINC = `vec2 q=vQ; vec3 cc=vC1; float shd=1.; for(int k=1;k<8;k++){ float y=float(k)/8.; shd-=ln(q.y-q.x*.035,y,.0011)*.17; } for(int k=0;k<4;k++){ float y=.17+float(k)*.205; float len=.42+.10*float(k); float yy=q.y+q.x*.03; float in1=smoothstep(1.-len-.01,1.-len,q.x); shd-=ln(yy,y,.0042)*in1*.10; shd-=(ln(yy,y+.0055,.0008)+ln(yy,y-.0055,.0008))*in1*.20; } for(int k=0;k<3;k++){ float y=.34+float(k)*.22; cc=mix(cc,vec3(.05,.06,.09),ln(q.y,y,.0011)*step(.04,q.x)*step(q.x,.93)*.55); }
+const MAINC = `FADEOUT(vDD.w) vec2 q=vQ; vec3 cc=vC1; float shd=1.; for(int k=1;k<8;k++){ float y=float(k)/8.; shd-=ln(q.y-q.x*.035,y,.0011)*.17; } for(int k=0;k<4;k++){ float y=.17+float(k)*.205; float len=.42+.10*float(k); float yy=q.y+q.x*.03; float in1=smoothstep(1.-len-.01,1.-len,q.x); shd-=ln(yy,y,.0042)*in1*.10; shd-=(ln(yy,y+.0055,.0008)+ln(yy,y-.0055,.0008))*in1*.20; } for(int k=0;k<3;k++){ float y=.34+float(k)*.22; cc=mix(cc,vec3(.05,.06,.09),ln(q.y,y,.0011)*step(.04,q.x)*step(q.x,.93)*.55); }
  vec2 cr=q*vec2(1.,2.6); float pc=min(min(length(cr),length(cr-vec2(1.,0.))),length((q-vec2(.4,1.))*vec2(.6,3.2))); float rg=1.-smoothstep(.17,.172,pc); shd-=rg*.05+ln(pc,.172,.0016)*.16+ln(pc,.115,.0012)*rg*.12; shd-=(ln(q.x,.012,.004)+ln(q.x,.986,.003))*.14; cc=mix(cc,vC2,smoothstep(.862,.8635,q.y));
- vec4 nd=dc(q,vec4(.14,.545,.80,.645),vec2(0.,.28),vec2(1.,.22)); cc=mix(cc,nd.rgb,nd.a*.96); vec4 bd=dc(q,vec4(.20,.225,.70,.412),vec2(0.,.5),vec2(.5,.5)); cc=mix(cc,bd.rgb,bd.a*.97); vec4 hd=dc(q,vec4(.10,.095,.84,.168),vec2(0.,.0),vec2(1.,.20)); cc=mix(cc,mix(hd.rgb,vC2,1.),hd.a*.95); diffuseColor.rgb=cc*shd;`;
-const JIBC = `vec2 q=vQ; vec3 cc=vC1; float shd=1.; for(int k=1;k<8;k++){ float y=float(k)/8.; shd-=ln(q.y+q.x*.05,y,.0013)*.15; } for(int k=0;k<2;k++){ float y=.33+float(k)*.27; cc=mix(cc,vec3(.05,.06,.09),ln(q.y,y,.0012)*step(.06,q.x)*step(q.x,.9)*.5); } vec2 cr=q*vec2(1.,2.6); float pc=min(length(cr),length(cr-vec2(1.,0.))); float rg=1.-smoothstep(.2,.202,pc); shd-=rg*.05+ln(pc,.202,.0016)*.15; shd-=(ln(q.x,.012,.005)+ln(q.x,.985,.004))*.12; cc=mix(cc,vC2,ln(q.x,.968,.012)*.0); diffuseColor.rgb=cc*shd;`;
+ vec4 nd=dc(q,vec4(.14,.545,.80,.645),vec2(0.,.28),vec2(.5,.22)); cc=mix(cc,nd.rgb,nd.a*.96); vec4 bd=dc(q,vec4(.20,.240,.70,.392),vec2(0.,.5),vec2(.5,.5)); cc=mix(cc,bd.rgb,bd.a*.97); vec4 hd=dc(q,vec4(.10,.100,.84,.152),vec2(0.,.0),vec2(1.,.20)); cc=mix(cc,mix(hd.rgb,vC2,1.),hd.a*.95); diffuseColor.rgb=cc*shd;`;
+const JIBC = `FADEOUT(vDD.w) vec2 q=vQ; vec3 cc=vC1; float shd=1.; for(int k=1;k<8;k++){ float y=float(k)/8.; shd-=ln(q.y+q.x*.05,y,.0013)*.15; } for(int k=0;k<2;k++){ float y=.33+float(k)*.27; cc=mix(cc,vec3(.05,.06,.09),ln(q.y,y,.0012)*step(.06,q.x)*step(q.x,.9)*.5); } vec2 cr=q*vec2(1.,2.6); float pc=min(length(cr),length(cr-vec2(1.,0.))); float rg=1.-smoothstep(.2,.202,pc); shd-=rg*.05+ln(pc,.202,.0016)*.15; shd-=(ln(q.x,.012,.005)+ln(q.x,.985,.004))*.12; /* áramlásjelző szálak: simán hátrafelé, élesedéskor felkapja őket a szél */ for(int k=0;k<3;k++){ float fk=float(k),x=(q.x-.15)/.14; if(x>0.&&x<1.){ float up=vFl*(1.5+.7*sin(uT*8.5+fk*2.1))+.10*sin(uT*7.+fk*1.9+x*4.)*x; float yy=.27+fk*.19+x*.034*up-x*.004; cc=mix(cc,gl_FrontFacing?vec3(.72,.03,.03):vec3(.02,.42,.10),ln(q.y,yy,.0013)); } } diffuseColor.rgb=cc*shd;`;
 const TRANS = `#include <lights_fragment_end>
 #if NUM_DIR_LIGHTS > 0
 { vec3 Ld=directionalLights[0].direction; float tl=max(dot(-normal,Ld),0.); float sT=1.;
@@ -36,17 +44,18 @@ const TRANS = `#include <lights_fragment_end>
  { DirectionalLightShadow ds=directionalLightShadows[0]; sT=receiveShadow?getShadow(directionalShadowMap[0],ds.shadowMapSize,ds.shadowIntensity,ds.shadowBias,ds.shadowRadius,vDirectionalShadowCoord[0]):1.; }
 #endif
  vec3 tc=diffuseColor.rgb; tc=tc*mix(vec3(1.),tc,.45); reflectedLight.directDiffuse+=tc*directionalLights[0].color*(.75*tl+.10)*uTr*sT*.3183; }
-#endif`;
-export function sailMat(kind, U) {
-  const F = kind === "main" ? MAINF : JIBF, C = kind === "main" ? MAINC : JIBC, m = new THREE.MeshStandardMaterial({ roughness: .72, metalness: 0, side: THREE.DoubleSide, envMapIntensity: .8 });
-  m.onBeforeCompile = (sh) => inj(sh, U, SAILV + F, SAILN, SAILB, CLOTH, [["#include <color_fragment>", "#include <color_fragment>\n" + C], ["#include <lights_fragment_end>", TRANS]]); m.customProgramCacheKey = () => "sail-" + kind;
+#endif
+ reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.,.86,.66)*uNightK*mix(.085,.018,vQ.y);`;
+export function sailMat(kind, U, a2c) {
+  const F = kind === "main" ? MAINF : JIBF, C = kind === "main" ? MAINC : JIBC, m = new THREE.MeshStandardMaterial({ roughness: .72, metalness: 0, side: THREE.DoubleSide, envMapIntensity: .8 }); if (a2c) { m.alphaToCoverage = true; m.defines = { ...m.defines, SIMA: 1 }; }
+  m.onBeforeCompile = (sh) => inj(sh, U, SAILV + F, kind === "main" ? SAILN : SAILN.replace("vFl=iS.z", "vFl=iJ.z"), SAILB, CLOTH, [["#include <color_fragment>", "#include <color_fragment>\n" + C], ["#include <lights_fragment_end>", TRANS]]); m.customProgramCacheKey = () => "sail-" + kind;
   const d = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }); d.onBeforeCompile = (sh) => inj(sh, U, SAILV + F, null, "vQ=uv;vC1=iC1;vC2=iC2;vDD=iD;vFl=iS.z; vec3 transformed=sP(uv);"); d.customProgramCacheKey = () => "sail-d-" + kind; return [m, d];
 }
-export function hullMat(U) {
-  const m = new THREE.MeshStandardMaterial({ roughness: .4, metalness: 0, envMapIntensity: 1 }); m.onBeforeCompile = (sh) => inj(sh, U, HV, "float hA; vec3 hp=hP(position,hA); vec3 objectNormal=rN(normal,hA); vL=position; vM=aM; vU=aU; vC=aM.z>.5&&aM.z<1.5||aM.z>5.5&&aM.z<6.5?iC1:aC; vC2=iC2; vC3=iC3; vD=iD;", "vec3 transformed=hp;",
-    `varying vec3 vC; varying vec4 vM; varying vec3 vU; varying vec3 vL; varying vec3 vC2; varying vec3 vC3; varying vec4 vD; uniform sampler2D uAtl; uniform float uNightK; float bnd(float x,float a,float b){float f=fwidth(x)+1e-5;return smoothstep(a-f,a+f,x)*(1.-smoothstep(b-f,b+f,x));}`,
+export function hullMat(U, a2c) {
+  const m = new THREE.MeshStandardMaterial({ roughness: .4, metalness: 0, envMapIntensity: 1 }); if (a2c) { m.alphaToCoverage = true; m.defines = { ...m.defines, SIMA: 1 }; } m.onBeforeCompile = (sh) => inj(sh, U, HV, "float hA; vec3 hp=hP(position,hA); vec3 objectNormal=rN(normal,hA); vL=position; vM=aM; vU=aU; vC=aM.z>.5&&aM.z<1.5||aM.z>5.5&&aM.z<6.5?iC1:aC; vC2=iC2; vC3=iC3; vD=iD;", "vec3 transformed=hp;",
+    `varying vec3 vC; varying vec4 vM; varying vec3 vU; varying vec3 vL; varying vec3 vC2; varying vec3 vC3; varying vec4 vD; uniform sampler2D uAtl; uniform float uNightK; ${FADE} float bnd(float x,float a,float b){float f=fwidth(x)+1e-5;return smoothstep(a-f,a+f,x)*(1.-smoothstep(b-f,b+f,x));}`,
     [["#include <color_fragment>", `#include <color_fragment>
-      vec3 cc=vC; float z=floor(vM.z+.5); float em=0.; if(z==1.&&vL.y<.34){ cc=mix(cc,vC2,bnd(vL.y,.105,.172)); cc=mix(cc,vC3,bnd(vL.y,.192,.216)); cc=mix(vec3(.03,.045,.08),cc,smoothstep(.018,.030,vL.y)); }
+      FADEOUT(vD.w) vec3 cc=vC; float z=floor(vM.z+.5); float em=0.; if(z==1.&&vL.y<.34){ cc=mix(cc,vC2,bnd(vL.y,.105,.172)); cc=mix(cc,vC3,bnd(vL.y,.192,.216)); cc=mix(vec3(.03,.045,.08),cc,smoothstep(.018,.030,vL.y)); }
       if(z==5.){ float dd=length(vViewPosition); float gr=sin(vL.x*260.)*sin(vL.z*260.); cc=vec3(.50,.52,.545)*(1.+gr*.10*(1.-smoothstep(3.,14.,dd))); }
       if(z==6.){ vec4 t=texture2D(uAtl,vD.xy+vec2(vU.x,(1.-vU.y)*.20)*vD.z); cc=mix(cc,t.rgb,t.a); if(vL.y<.34) cc=mix(cc,vC,0.); }
       if(z==7.){ cc=vec3(.01,.02,.03); em=.55*step(.5,fract(vL.y*31.+.1))*step(.25,fract(vL.x*24.)); }
@@ -60,7 +69,7 @@ export function makeAtlas(list, me, big) {
   list.forEach((b, i) => {
     const x = (i % 4) * C, y = (i >> 2) * C, k = C / 512; const lum = (h) => { const n = parseInt(h.slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11; }; const dark = lum(b.hull) > 140 ? b.s1 && lum(b.s1) < 150 ? b.s1 : "#12295c" : "#ffffff"; g.textAlign = "center"; g.textBaseline = "middle";
     if (b.logo) { const im = b.logo, h = 92 * k, w = h * im.width / im.height; g.drawImage(im, x + C / 2 - Math.min(w, 490 * k) / 2, y + 5 * k, Math.min(w, 490 * k), Math.min(h, 490 * k * im.height / im.width)); } else { g.fillStyle = dark; fit(b.n, 480 * k, 78 * k, "italic 900"); g.fillText(b.n, x + C / 2, y + 53 * k); }
-    g.fillStyle = b.numc || (lum(b.main) > 140 ? "#14233f" : "#ffffff"); fit(b.num, 480 * k, 104 * k, "900"); g.fillText(b.num, x + C / 2, y + 202 * k);
+    g.fillStyle = b.numc || (lum(b.main) > 140 ? "#14233f" : "#ffffff"); fit(b.num, 244 * k, 104 * k, "900"); g.fillText(b.num, x + C / 4, y + 202 * k);
     /* jelvény: a játékosnál arckép, a többieknél a hajó jele */
     const bx = x + 128 * k, by = y + 384 * k, r = 116 * k; if (b.face) { g.save(); g.beginPath(); g.arc(bx, by, r, 0, 7); g.clip(); g.drawImage(b.face, bx - r, by - r, r * 2, r * 2); g.restore(); g.lineWidth = 11 * k; g.strokeStyle = "#ffffff"; g.beginPath(); g.arc(bx, by, r - 5 * k, 0, 7); g.stroke(); } else if (!b.me) badge(g, bx, by, r * .92, b, i);
   });
@@ -74,11 +83,11 @@ const lin = (h) => Geo.col(h);
 export class Fleet {
   constructor(E, boats, o) {
     this.E = E; this.b = boats; const N = this.N = boats.length, Q = E.Q; this.g = new THREE.Group(); this.U = { uT: { value: 0 }, uAtl: { value: null }, uTr: { value: .85 }, uNightK: { value: 0 } }; this.setAtlas(o && o.atlas); this.nNear = Q.near;
-    const hi = hullGeo(false), lo = hullGeo(true); this.triHi = hi.userData.tris; this.triLo = lo.userData.tris; const [hm, hd] = hullMat(this.U); const mk = (geo, mat, dep, n, at) => { const g = geo; at.forEach(([k, s]) => g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(n * s), s).setUsage(THREE.DynamicDrawUsage))); const m = new THREE.InstancedMesh(g, mat, n); m.customDepthMaterial = dep; m.frustumCulled = false; m.castShadow = m.receiveShadow = !!Q.shadow; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.g.add(m); return m; };
+    const hi = hullGeo(false), lo = hullGeo(true); this.triHi = hi.userData.tris; this.triLo = lo.userData.tris; const [hm, hd] = hullMat(this.U, Q.msaa > 1); const mk = (geo, mat, dep, n, at) => { const g = geo; at.forEach(([k, s]) => g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(n * s), s).setUsage(THREE.DynamicDrawUsage))); const m = new THREE.InstancedMesh(g, mat, n); m.customDepthMaterial = dep; m.frustumCulled = false; m.castShadow = m.receiveShadow = !!Q.shadow; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.g.add(m); return m; };
     const HA = [["iA", 4], ["iD", 4], ["iC1", 3], ["iC2", 3], ["iC3", 3]], SA = [["iS", 4], ["iJ", 4], ["iD", 4], ["iC1", 3], ["iC2", 3]]; this.hi = mk(hi, hm, hd, N, HA); this.lo = mk(lo, hm, hd, N, HA); this.lo.castShadow = false;
-    const sg = (a, b) => { const p = new THREE.PlaneGeometry(1, 1, a, b); p.translate(.5, .5, 0); return p; }, L = Q.lite; const [mm, md] = sailMat("main", this.U), [jm, jd] = sailMat("jib", this.U); this.main = mk(sg(L ? 12 : 20, L ? 18 : 30), mm, md, N, SA); this.jib = mk(sg(L ? 9 : 14, L ? 14 : 24), jm, jd, N, SA);
+    const sg = (a, b) => { const p = new THREE.PlaneGeometry(1, 1, a, b); p.translate(.5, .5, 0); return p; }, L = Q.lite; const [mm, md] = sailMat("main", this.U, Q.msaa > 1), [jm, jd] = sailMat("jib", this.U, Q.msaa > 1); this.main = mk(sg(L ? 12 : 20, L ? 18 : 30), mm, md, N, SA); this.jib = mk(sg(L ? 9 : 14, L ? 14 : 24), jm, jd, N, SA);
     { const l = new Geo(), y = .79, w = .80; l.quad([-w, y, 3.96], [w, y, 3.96], [w, y + .02, .5], [-w, y + .02, .5]); l.quad([-w, -.4, 3.965], [w, -.4, 3.965], [w, y, 3.965], [-w, y, 3.965]); this.lid = new THREE.InstancedMesh(l.build(), new THREE.MeshBasicMaterial({ colorWrite: false }), N); this.lid.frustumCulled = false; this.lid.renderOrder = -15; this.g.add(this.lid); E.hideRefl.push(this.lid); }
-    for (const m of [this.hi, this.lo, this.main, this.jib]) m.renderOrder = -20; this.M = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.e = new THREE.Euler(0, 0, 0, "YXZ"); this.v = new THREE.Vector3(); this.s1 = new THREE.Vector3(1, 1, 1); this.wv = {};
+    this.rp = new Ropes(E, boats, L ? 2 : 6); this.g.add(this.rp.m); for (const m of [this.hi, this.lo, this.main, this.jib]) m.renderOrder = -20; this.M = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.e = new THREE.Euler(0, 0, 0, "YXZ"); this.v = new THREE.Vector3(); this.s1 = new THREE.Vector3(1, 1, 1); this.wv = {};
     boats.forEach((b, i) => { const c = b.look; b.col = { h: lin(c.hull), s1: lin(c.s1), s2: lin(c.s2), main: lin(c.main), mb: lin(c.mb), jib: lin(c.jib), sp: c.spin.map(lin) }; b.vis = Object.assign({ cs: b.side, fl: 0, jf: 0, ja: .2, jh: 1, y: 0, pitch: 0, roll: 0, seed: i * 2.37, k: 0, m: new THREE.Matrix4(), cell: [(i % 4) / 4, (i >> 2) / 4, .25, 0] }, {}); });
   }
   setAtlas(t) { if (t) { if (this.U.uAtl.value) this.U.uAtl.value.dispose(); this.U.uAtl.value = t; } }
@@ -91,9 +100,9 @@ export class Fleet {
   update(dt, t, cam) {
     const B = this.b, U = this.U; U.uT.value = t; U.uNightK.value = this.E.sky.st.night || 0; const cp = cam.position; const ord = B.map((b, i) => { this.anim(b, dt, t); b.cd = Math.hypot(b.x - cp.x, b.z - cp.z, cp.y - 2); return i; }).sort((a, b) => B[a].cd - B[b].cd); let nh = 0, nl = 0;
     const set3 = (a, k, c) => { a.array[k * 3] = c[0]; a.array[k * 3 + 1] = c[1]; a.array[k * 3 + 2] = c[2]; }, set4 = (a, k, p, q, r, s) => { a.array[k * 4] = p; a.array[k * 4 + 1] = q; a.array[k * 4 + 2] = r; a.array[k * 4 + 3] = s; };
-    ord.forEach((i, r) => { const b = B[i], v = b.vis, c = b.col;  this.e.set(v.pitch, -b.h, v.roll); this.q.setFromEuler(this.e); this.v.set(b.x, v.y, b.z); this.M.compose(this.v, this.q, this.s1); v.m.copy(this.M); this.lid.setMatrixAt(r, this.M); const near = r < this.nNear && b.cd < 95; const H = near ? this.hi : this.lo, k = near ? nh++ : nl++, G = H.geometry.attributes; H.setMatrixAt(k, this.M); set4(G.iA, k, b.boom, b.rud * .52, b.awa, v.seed); set4(G.iD, k, v.cell[0], v.cell[1], v.cell[2], 0); set3(G.iC1, k, c.h); set3(G.iC2, k, c.s1); set3(G.iC3, k, c.s2);
-      for (const m of [this.main, this.jib]) { const g = m.geometry.attributes; m.setMatrixAt(r, this.M); set4(g.iS, r, b.boom, v.cs, v.fl, b.aws); set4(g.iJ, r, v.ja, v.jh, clamp(v.jf, 0, 1), v.seed); set4(g.iD, r, v.cell[0], v.cell[1], v.cell[2], 0); set3(g.iC1, r, m === this.main ? c.main : c.jib); set3(g.iC2, r, c.mb); } });
-    this.hi.count = nh; this.lo.count = nl; this.main.count = this.jib.count = B.length; this.ndraw = [nh, nl]; this.lid.instanceMatrix.needsUpdate = true;
+    ord.forEach((i, r) => { const b = B[i], v = b.vis, c = b.col;  this.e.set(v.pitch, -b.h, v.roll); this.q.setFromEuler(this.e); this.v.set(b.x, v.y, b.z); this.M.compose(this.v, this.q, this.s1); v.m.copy(this.M); this.lid.setMatrixAt(r, this.M); const near = r < this.nNear && b.cd < 95; const H = near ? this.hi : this.lo, k = near ? nh++ : nl++, G = H.geometry.attributes; H.setMatrixAt(k, this.M); set4(G.iA, k, b.boom, b.rud * .52, b.awa, v.seed); set4(G.iD, k, v.cell[0], v.cell[1], v.cell[2], v.fade || 0); set3(G.iC1, k, c.h); set3(G.iC2, k, c.s1); set3(G.iC3, k, c.s2);
+      for (const m of [this.main, this.jib]) { const g = m.geometry.attributes; m.setMatrixAt(r, this.M); set4(g.iS, r, b.boom, v.cs, v.fl, b.aws); set4(g.iJ, r, v.ja, v.jh, clamp(v.jf, 0, 1), v.seed); set4(g.iD, r, v.cell[0], v.cell[1], v.cell[2], v.fade || 0); set3(g.iC1, r, m === this.main ? c.main : c.jib); set3(g.iC2, r, c.mb); } });
+    this.rp.update(ord); this.hi.count = nh; this.lo.count = nl; this.main.count = this.jib.count = B.length; this.ndraw = [nh, nl]; this.lid.instanceMatrix.needsUpdate = true;
     for (const m of [this.hi, this.lo, this.main, this.jib]) { m.instanceMatrix.needsUpdate = true; const a = m.geometry.attributes; for (const k in a) if (a[k].isInstancedBufferAttribute) a[k].needsUpdate = true; }
   }
   free() { this.g.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material) m.material.dispose(); if (m.customDepthMaterial) m.customDepthMaterial.dispose(); m.dispose && m.dispose(); }); this.U.uAtl.value && this.U.uAtl.value.dispose(); }

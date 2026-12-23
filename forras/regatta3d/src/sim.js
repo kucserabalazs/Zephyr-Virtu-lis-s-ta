@@ -164,7 +164,7 @@ export class Race {
     this.foul(g, s, r, "ütközés");
   }
   foul(off, vic, rule, why) {
-    const T = this.t; if (this.lv !== "v" || off.fin || (off.foulT || -9) > T - 6.5) return; off.foulT = T; off.pen++; const f = { t: T, rule, why, vic, off, side: off.side, vside: vic ? vic.side : 0 }; off.pens.push(f); off.ai.penAt = T + 1.6 + this.r() * 2; this.say("foul", f);
+    const T = this.t; if (this.lv !== "v" || off.fin || (off.foulT || -9) > T - 6.5) return; if (rule === 31 && (off.pen > 0 || off.spin || (off.penEnd || -9) > T - 4)) return;    /* 44.1(a): ugyanabban az esetben a bója érintéséért nem jár külön büntetés */ off.foulT = T; off.pen++; const f = { t: T, rule, why, vic, off, side: off.side, vside: vic ? vic.side : 0 }; off.pens.push(f); off.ai.penAt = T + 1.6 + this.r() * 2; this.say("foul", f);
   }
   rules(dt) {
     this._rz = (this._rz || 0) - dt; if (this._rz > 0) return; this._rz = .12; this.zones(); const B = this.boats, T = this.t;

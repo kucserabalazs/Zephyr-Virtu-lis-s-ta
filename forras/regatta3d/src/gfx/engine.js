@@ -40,7 +40,7 @@ export class Engine {
   }
   light(hr, sky, t, force) {
     const o = this.sky.set(hr, sky, t); this.shore.set(o); const k = o.key, I = o.sunI * (o.isMoon ? 1.15 : 1.0); this.sun.color.setRGB(o.sun[0], o.sun[1], o.sun[2], THREE.LinearSRGBColorSpace); this.sun.intensity = I * 1.15; this._k = k; this.hemi.color.setRGB(o.amb[0], o.amb[1], o.amb[2], THREE.LinearSRGBColorSpace); this.hemi.groundColor.setRGB(.05 + o.amb[0] * .15, .10 + o.amb[1] * .22, .10 + o.amb[2] * .2, THREE.LinearSRGBColorSpace); this.hemi.intensity = .62;
-    const w = this.sky.eu.uWat.value; w.set(.03 + o.amb[0] * .10, .08 + o.amb[1] * .22, .09 + o.amb[2] * .22); this.exp = lerp(1.0, 2.35, o.night) * (o.dark ? 1.12 : 1) * lerp(1, 1.25, clamp((3.2 - o.sunI) / 3.2, 0, 1) * (1 - o.night));
+    const w = this.sky.eu.uWat.value; w.set(.03 + o.amb[0] * .10, .08 + o.amb[1] * .22, .09 + o.amb[2] * .22); this.exp = lerp(1.0, 2.5, o.night) * (o.dark ? 1.12 : 1) * lerp(1, 1.25, clamp((3.2 - o.sunI) / 3.2, 0, 1) * (1 - o.night));
     this._bk = (this._bk || 0) - 1; if (force || this._bk <= 0) { this._bk = this.Q.lite ? 50 : 24; this.sky.bake(true); this.sc.environment = this.sky.envRT.texture; } this.sc.environmentIntensity = lerp(.85, 1.1, o.night); return o;
   }
   setShadow(x, z, r) { const k = this._k || [0, 1, 0]; this.sun.target.position.set(x, 2, z); this.sun.position.set(x + k[0] * 70, 2 + k[1] * 70, z + k[2] * 70); if (this.Q.shadow) { const c = this.sun.shadow.camera, q = r || 22; if (Math.abs(c.right - q) > .5) { c.left = c.bottom = -q; c.right = c.top = q; c.updateProjectionMatrix(); } } }
