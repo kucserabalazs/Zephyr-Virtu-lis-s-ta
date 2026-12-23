@@ -61,6 +61,8 @@ class Motor {
   tiszta() { this.vN = 0; if (this.bubok) this.bubok.length = 0; this.korongok.length = this.matricak.length = this.lista.length = this.vasznak.length = this.eg.length = this.utan.length = 0; }
   test(m, M, o = {}) { this.lista.push({ m, M, R: o.R, T: o.T, haj: o.haj, ki: o.ki, a: o.a == null ? 1 : o.a, arny: o.arny !== false, tuk: o.tuk !== false, huz: o.huz == null ? 1 : o.huz }); }
   vaszon(g, M, o) { this.vasznak.push({ g, M, ...o }); }
+  /* áttetsző fólia vagy kivágott szélű zászló: a víz után, átlátszósággal keverve rajzolódik */
+  atlatszo(g, M, o) { this.utan.push((mo, tukor) => { const gl = mo.gl, l = mo.vasznak; mo.vasznak = [{ g, M, ...o, at: -(o.at == null ? .55 : o.at) - .001 }]; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); mo._vasznak(mo.P.vaszon); mo.vasznak = l; if (tukor) { gl.disable(gl.BLEND); gl.depthMask(true); } }); }
   _testek(P, mely, tukor) {
     const gl = this.gl, u = P.u; gl.useProgram(P.p);
     for (const q of this.lista) { if (mely ? !q.arny || q.a < 1 : tukor && !q.tuk) continue; gl.uniformMatrix4fv(u.uM, false, q.M); gl.uniform3fv(u.uK, q.m.K); gl.uniform3fv(u.uF, q.m.F); if (u.uR) gl.uniformMatrix4fv(u.uR, false, q.R || this.R0); if (u.uHaj) gl.uniform4fv(u.uHaj, q.haj || [0, 0, 0, 0]); if (!mely) { if (u.uT) gl.uniform3fv(u.uT, q.T || (this.T0 || (this.T0 = new Float32Array(18).fill(1)))); gl.uniform4f(u.uKi, ...(q.ki || this.egy), q.a); } gl.bindVertexArray(q.m.vao); gl.drawElements(gl.TRIANGLES, q.m.n, q.m.tip, 0); }

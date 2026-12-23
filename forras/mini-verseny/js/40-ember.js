@@ -16,14 +16,14 @@ const EMB_ANYAG = "int[29](8,8,8,8,8,8,8,8,6,6,6,0,1,4,6,6,6,6,6,3,6,12,6,6,1,4,
 const VS_EMBER = GL_FEJ + GL_KOZOS + `
 layout(location=0) in vec3 p; layout(location=1) in uvec2 rt; layout(location=2) in vec3 n; layout(location=3) in float ao; layout(location=4) in uvec4 bi; layout(location=5) in vec4 bw;
 uniform sampler2D uBon, uPal; uniform int uAlap; const int EA[29] = ${EMB_ANYAG};
-out vec3 vN, vC, vW; out vec4 vA; out float vAo; flat out int vM;
-void main() { int r = uAlap + gl_InstanceID; vec4 e = texelFetch(uBon, ivec2(57, r), 0); uint m = uint(e.x) | (uint(e.y) << 16); vN = vC = vW = vec3(0.); vA = vec4(0.); vAo = 1.; vM = 0; if (((m >> rt.x) & 1u) == 0u) { gl_Position = vec4(2., 2., 2., 1.); return; }
+out vec3 vN, vC, vW; out vec4 vA; out float vAo, vCs; flat out int vM;
+void main() { vCs = 0.; int r = uAlap + gl_InstanceID; vec4 e = texelFetch(uBon, ivec2(57, r), 0); uint m = uint(e.x) | (uint(e.y) << 16); vN = vC = vW = vec3(0.); vA = vec4(0.); vAo = 1.; vM = 0; if (((m >> rt.x) & 1u) == 0u) { gl_Position = vec4(2., 2., 2., 1.); return; }
   vec4 a = vec4(0.), b = vec4(0.), c = vec4(0.); for (int i = 0; i < 4; i++) { float w = bw[i]; if (w > 0.) { int k = int(bi[i]) * 3; a += w * texelFetch(uBon, ivec2(k, r), 0); b += w * texelFetch(uBon, ivec2(k + 1, r), 0); c += w * texelFetch(uBon, ivec2(k + 2, r), 0); } }
   vec4 q = vec4(p * 2., 1.); vec4 w = vec4(dot(a, q), dot(b, q), dot(c, q), 1.); vW = w.xyz;
 #ifdef MELYSEG
   gl_Position = uAVP * w;
 #else
-  vN = vec3(dot(a.xyz, n), dot(b.xyz, n), dot(c.xyz, n)); vec4 pc = texelFetch(uPal, ivec2(int(rt.x), int(e.z)), 0); float t = float(rt.y) / 212.5; vC = pow(pc.rgb, vec3(2.2)) * t * (1. - .45 * e.w * step(8., float(rt.x))); vAo = ao; vM = e.w > .5 && rt.x > 7u ? 9 : EA[int(rt.x)]; if (rt.x == 24u && t < .3) vC = vec3(.012, .02, .03);
+  vN = vec3(dot(a.xyz, n), dot(b.xyz, n), dot(c.xyz, n)); vec4 pc = texelFetch(uPal, ivec2(int(rt.x), int(e.z)), 0); float t = float(rt.y) / 212.5; vC = pow(pc.rgb, vec3(2.2)) * t * (1. - .45 * e.w * step(8., float(rt.x))); vAo = ao; vCs = pc.a < .75 ? 20. + p.y * 38. : 0.; vM = e.w > .5 && rt.x > 7u ? 9 : EA[int(rt.x)]; if (rt.x == 24u && t < .3) vC = vec3(.012, .02, .03);
   vA = uAVP * w; gl_Position = (uVi.z > .5 ? uTVP : uVP) * w;
 #endif
 }`;
@@ -31,7 +31,7 @@ const REG = { fej: 0, torzs: 1, felkar: 2, alkar: 3, kez: 4, comb: 5, szar: 6, l
 class Emberek {
   constructor(mo, cs, max = 64) {
     const gl = mo.gl; this.mo = mo; this.max = max; this.cs = cs.fej.csontok; this.alakok = ["ferfi", "no", "gyerek"]; this.sor = [[], [], []]; this.adat = new Float32Array(64 * 4 * max * 3); this.pal = new Uint8Array(32 * 256 * 4); this.palN = 0; this.L = {};
-    const FSE = FS_TEST.replace("uniform vec4 uKi;", "const vec4 uKi = vec4(1.);"); this.P = mo.prog("ember", VS_EMBER, FSE); this.PM = mo.prog("emberM", VS_EMBER.replace("#ifdef MELYSEG", "#if 1"), FS_MELY);
+    const FSE = FS_TEST.replace("uniform vec4 uKi;", "const vec4 uKi = vec4(1.); in float vCs;").replace("feny(vC *", "feny((vCs > .5 ? mix(vC, vec3(.020, .035, .10), smoothstep(-.25, .25, sin(vCs * 6.2832))) : vC) *");   /* vCs: matrózcsíkos ruha */ this.P = mo.prog("ember", VS_EMBER, FSE); this.PM = mo.prog("emberM", VS_EMBER.replace("#ifdef MELYSEG", "#if 1"), FS_MELY);
     for (const n of ["ember", "emberkis", "embermini"]) if (cs.fej[n + "_i"]) { const I = cs.fej[n + "_i"], B = cs.fej[n + "_b"]; this.L[n] = this.alakok.map((a) => { const e = cs.fej[n + "_" + a]; return { v: mo.vao([[cs.bajt(e.o, e.n * 12), [[0, 3, gl.SHORT, true, 12, 0], [1, 2, gl.UNSIGNED_BYTE, false, 12, 6, true], [2, 3, gl.BYTE, true, 12, 8], [3, 1, gl.UNSIGNED_BYTE, true, 12, 11]]], [cs.bajt(B.o, B.n), [[4, 4, gl.UNSIGNED_BYTE, false, 8, 0, true], [5, 4, gl.UNSIGNED_BYTE, true, 8, 4]]]], cs.bajt(I.o, I.n * 2)).v, n: I.n }; }); }
     const tx = (w, h, b, f, t) => { const q = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, q); gl.texStorage2D(gl.TEXTURE_2D, 1, b, w, h); for (const [a, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, v); void f; void t; return q; };
     gl.activeTexture(gl.TEXTURE0); this.tB = tx(64, max * 3, gl.RGBA32F); this.tP = tx(32, 256, gl.RGBA8); this.ny = this.alakok.map((a) => this._nyugalom(a)); this.fokep = this.L.emberkis ? "emberkis" : "ember"; this.kicsi = this.L.embermini ? "embermini" : this.fokep; mo.emberek = this;
@@ -42,7 +42,7 @@ class Emberek {
   }
   /* szereplő: o = {alak, bor, haj, polo, ujj:0|1|2, nadrag, hosszu, cipo, sapka, kalap, sisak, plexi, szemuveg, melleny, felfujt, heveder, szoknya, lofarok, szakall, cilinder, nagy, nedves} – a megadott színű darabok látszanak */
   szereplo(o) {
-    const s = this.palN++, P = this.pal, R = REG; let m = 0; const be = (r, c) => { const h = c.replace("#", ""), i = (s * 32 + r) * 4; P[i] = parseInt(h.slice(0, 2), 16); P[i + 1] = parseInt(h.slice(2, 4), 16); P[i + 2] = parseInt(h.slice(4, 6), 16); P[i + 3] = 255; m |= 1 << r; };
+    const s = this.palN++, P = this.pal, R = REG; let m = 0; const be = (r, c) => { const h = c.replace("#", ""), i = (s * 32 + r) * 4; P[i] = parseInt(h.slice(0, 2), 16); P[i + 1] = parseInt(h.slice(2, 4), 16); P[i + 2] = parseInt(h.slice(4, 6), 16); P[i + 3] = o.csikos && (r === R.polo || r === R.ujj || r === R.hosszu) ? 0 : 255; m |= 1 << r; };
     const b = o.bor || "#d9a27e"; be(R.fej, b); be(R.kez, o.kesztyu || b); be(R.szem, "#e9ecec"); if (!o.polo) { be(R.torzs, b); be(R.felkar, b); be(R.alkar, b); } else { be(R.polo, o.polo); const u = o.ujj == null ? 1 : o.ujj, uc = o.ujjszin || o.polo; if (u > 0) be(R.ujj, uc); else be(R.felkar, b); if (u > 1) be(R.hosszu, uc); else be(R.alkar, b); if (u === 0) be(R.torzs, b); }
     if (o.nadrag && o.hosszu) be(R.nadrag, o.nadrag); else { if (o.nadrag) be(R.rovid, o.nadrag); else if (!o.szoknya) be(R.comb, b); if (!o.szoknya) be(R.szar, b); } if (o.cipo) be(R.cipo, o.cipo); else be(R.lab, b);
     if (o.labnelkul) for (const r of [R.comb, R.szar, R.lab, R.rovid, R.nadrag, R.cipo]) m &= ~(1 << r);

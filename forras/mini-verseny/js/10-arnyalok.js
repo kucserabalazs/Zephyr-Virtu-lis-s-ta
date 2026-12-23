@@ -60,12 +60,12 @@ void main() { vec4 w = uM * vec4(p, 1.); vW = w.xyz; vN = mat3(uM) * n; vU = u;
 }`;
 const FS_VASZON = GL_FEJ + GL_FENY + `
 in vec3 vN, vW; in vec2 vU; in vec4 vA; uniform sampler2D uKep, uJel; uniform vec4 uJk; uniform vec2 uAt; uniform vec4 uBelso; out vec4 o;   /* uJk: a jel helye a vásznon (közép u, v, fél méret u, v); uAt: átderengés, átlátszóság; uBelso: esti belső fény */
-void main() { if (uVi.z > .5 && vW.y < -.02) discard; vec3 N = normalize(vN); float el = gl_FrontFacing ? 1. : -1.; N *= el; vec4 k = texture(uKep, vU); vec3 alb = pow(k.rgb, vec3(2.2));
+void main() { if (uVi.z > .5 && vW.y < -.02) discard; vec3 N = normalize(vN); float el = gl_FrontFacing ? 1. : -1.; N *= el; vec4 k = texture(uKep, vU); float op = 1.; if (uAt.x < 0.) { if (k.a < .02) discard; op = k.a; k = vec4(k.rgb / k.a, 1.); } float ate = abs(uAt.x); vec3 alb = pow(k.rgb, vec3(2.2));   /* uAt.x < 0: a kép átlátszósága számít (fólia, szakadt szélű zászló) */
   vec2 j = (vU - uJk.xy) / uJk.zw; j.x *= el; if (uJk.z > 0. && abs(j.x) < 1. && abs(j.y) < 1.) { vec4 q = texture(uJel, j * .5 + .5); alb = mix(alb, pow(q.rgb / max(q.a, .01), vec3(2.2)), q.a); }
   float bo = borus(vW.x), nl = dot(N, uL.xyz), sh = arnyek(vA, abs(nl)) * (1. - .84 * bo); vec3 V = uV.xyz; float elo = max(nl, 0.), hat = max(-nl, 0.);
   vec3 amb = mix(uAl.rgb, uFel.rgb, N.y * .5 + .5) + uHor.rgb * .5 * max(dot(N, V), 0.); amb *= 1. - .30 * bo; float vi = uVi.y * exp(-abs(vW.x - uVi.x) * .035); amb += vec3(.75, .85, 1.25) * vi;
-  vec3 c = alb * (amb * k.a + uNap.rgb * sh * (elo * (1. - uAt.x * .35) + hat * uAt.x * alb * 1.05)); vec3 H = normalize(uL.xyz + V); c += uNap.rgb * sh * pow(max(dot(N, H), 0.), 26.) * .09 * step(0., nl);
-  c += alb * uBelso.rgb * (1. - vU.y * uBelso.a); o = vec4(kep(c), 1.) * uAt.y; }`;
+  vec3 c = alb * (amb * k.a + uNap.rgb * sh * (elo * (1. - ate * .35) + hat * ate * alb * 1.05)); vec3 H = normalize(uL.xyz + V); c += uNap.rgb * sh * pow(max(dot(N, H), 0.), 26.) * .09 * step(0., nl);
+  c += alb * uBelso.rgb * (1. - vU.y * uBelso.a); o = vec4(kep(c), 1.) * uAt.y * op; }`;
 /* ---- matrica: kép a testeken (logó, felirat) ---- */
 const FS_MATRICA = GL_FEJ + GL_FENY + `
 in vec3 vN, vW; in vec2 vU; in vec4 vA; uniform sampler2D uKep; uniform vec4 uMt; out vec4 o;

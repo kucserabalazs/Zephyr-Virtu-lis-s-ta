@@ -37,7 +37,12 @@ class Verseny {
   gorbe(k, tip) { return tip === "fordulo" ? sima(.1, .82, k) + .07 * Math.sin(Math.PI * sima(.62, 1, k)) : sima(.02, .98, k) * .75 + k * .25; }
   kanyar(b, tip, th1, T, z1) { const th0 = b.th, e = this._elore(b, th0, th1, T, tip); b.man = { tip, t: 0, T, k: 0, th0, th1, kz: Math.abs(e[1]) > .4 ? (z1 - b.z) / e[1] : 0, z0: b.z, z1 }; }
   /* a kívánt sáv úgy tolódik, hogy a mentés, az úszók, a lassú járművek mellett hely maradjon; a két irány sávja nem keveredik */
-  savhely(b, z, fel) { const ir = Math.sign(Math.cos(b.th)) || 1; for (const v of this.veszelyek || []) { const dx = (v.x - b.x) * ir, r = v.r || 5; if (v.all || dx < -9 || dx > 48) continue; if (fel) { if (v.csakhatra) { if (v.z - z < r) z = v.z - r; } else if (Math.abs(v.z - z) < r) z = v.z - r < 1 || (b.z > v.z && v.z + r < 9.7) ? v.z + r : v.z - r; } else if (v.z < -2 + r && z > v.z - r && v.z > -8) z = v.z - r; } return fel ? clamp(z, 1.0, 9.6) : clamp(z, -10.6, -5.9); }
+  savhely(b, z, fel) {
+    const ir = Math.sign(Math.cos(b.th)) || 1; if (!fel) { for (const v of this.veszelyek || []) { const dx = (v.x - b.x) * ir, r = v.r || 5; if (v.all || dx < -9 || dx > 48) continue; if (v.z < -2 + r && z > v.z - r && v.z > -8) z = v.z - r; } return clamp(z, -10.6, -5.9); }
+    /* élesen: a tiltott sávokon kívül a kívánthoz legközelebbi hely; ha sehol sincs szabad, ott megy, ahol a legtöbb a tér */
+    const T = []; for (const v of this.veszelyek || []) { if (v.b === b) continue; const dx = (v.x - b.x) * ir, r = v.r || 5; if (v.all || dx < -9 || dx > 48) continue; T.push(v.csakhatra ? [v.z - r, 99] : [v.z - r, v.z + r]); } if (!T.length) return clamp(z, 1.0, 9.6);
+    let jo = null, jk = 1e9; for (let i = 0; i <= 43; i++) { const q = 1 + i * .2; let ki = 0; for (const [a, c] of T) if (q > a && q < c) ki = Math.max(ki, Math.min(q - a, c - q)); const k = ki * 40 + Math.abs(q - z) * (1 + .15 * (Math.sign(q - z) !== Math.sign(b.z - z))) + Math.abs(q - b.z) * .35; if (k < jk) { jk = k; jo = q; } } return jo;
+  }
   /* van-e hely b körül a saját sávjában (jelenet indításához) */
   hely(b, hat = 28, elol = 15) { return this.hajok.every((h) => h === b || h.z < -3 !== b.z < -3 || (h.x - b.x) * Math.sign(Math.cos(b.th)) < -hat || (h.x - b.x) * Math.sign(Math.cos(b.th)) > elol); }
   mozgat(b, dt) {
@@ -45,7 +50,7 @@ class Verseny {
     if (m) { m.t += dt; m.k = Math.min(1, m.t / m.T); b.th = m.th0 + (m.th1 - m.th0) * this.gorbe(m.k, m.tip); kz = m.kz; }
     else if (b.fazis === "fel") {
       const s = b.szak[b.sz]; b.th = kozelit(b.th, s.q * (.72 + .035 * Math.sin(t * .31 + b.ph) + .03 * Math.sin(t * .77 + b.ph * 2)), 1.2, dt); const hat = Math.max(4, s.x1 - b.x), vz = -Math.sin(b.th) * b.v; const zc = this.savhely(b, s.z1, true), kell = (zc - b.z) / (hat / (Math.cos(b.th) * b.v)) + (zc !== s.z1 ? clamp((zc - b.z) * .18, -.7, .7) : 0); kz = Math.abs(vz) > .2 ? clamp(kell / vz, zc !== s.z1 ? -.6 : -.1, .6) : 0;
-      if (b.sz < b.szak.length - 1) { if (b.x >= s.x1 - 6.5 && b.v > 1.6) { b.sz++; this.kanyar(b, "fordulo", b.szak[b.sz].q * .72, 5.8, b.z); b.man.kz = .2; } }
+      if (b.sz < b.szak.length - 1) { if (b.x >= s.x1 - 6.5 && b.v > 1.6 && !b.nemfordul) { b.sz++; this.kanyar(b, "fordulo", b.szak[b.sz].q * .72, 5.8, b.z); b.man.kz = .2; } }
       if (zc !== s.z1) b.z += clamp(zc - b.z, -.55, .55) * dt; if (b.sz >= b.szak.length - 1 && b.x >= this.xf + 4.6) { b.fazis = "fbo"; b.sav = this.v(0, 1) < .5 ? -6.4 : -8.8; this.kanyar(b, "boja", 2.76, 8.8, -6.2); }
     } else if (b.fazis === "hat") { b.th = kozelit(b.th, 2.80 + .07 * Math.sin(t * .21 + b.ph) + .04 * Math.sin(t * .53 + b.ph), .8, dt); const cz = this.savhely(b, b.x < this.xa + 40 ? -6 : b.sav, false), vz = -Math.sin(b.th) * b.v; kz = vz ? clamp((cz - b.z) * .12, -.45, .45) / vz : 0; if (b.x <= this.xa + 4.8) { b.fazis = "abo"; this.kanyar(b, "boja", 2 * Math.PI - .72, 8.6, 3.0); } }
     if (m && m.k >= 1) { b.man = null; if (b.fazis === "fbo") b.fazis = "hat"; else if (b.fazis === "abo") { b.fazis = "fel"; b.th -= TAU; this.ujSzakaszok(b, b.x); } }
