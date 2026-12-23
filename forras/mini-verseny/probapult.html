@@ -5,10 +5,11 @@ main > *:not(.hero), main ~ *:not(#mvp):not(#mvN):not(script):not(style), body >
 #mvpNagy { background: #f2b63c; color: #0d2236; } #mvpJg { background: #0d2947; color: #fff; } #mvpJ { position: absolute; left: 0; top: 52px; width: 330px; max-height: 60vh; overflow: auto; padding: 10px; border-radius: 13px; background: rgba(8,24,46,.95); display: none; grid-template-columns: 1fr 1fr; gap: 7px; } #mvpJ.nyit { display: grid; } #mvp #mvpJ button { background: #23456f; color: #fff; text-align: left; font-size: 15px; box-shadow: none; padding: 11px 12px; }
 #mvN { position: fixed; z-index: 99998; inset: 0; display: none; background: linear-gradient(180deg, #17375f 0, #0f2947 55%, #0b1f3a 100%); } #mvN.nyit { display: block; } #mvN canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #mvNl { position: absolute; left: 0; right: 0; top: 14px; z-index: 2; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 0 12px; } #mvNl button { font: 700 16px/1 Manrope, Arial, sans-serif; padding: 12px 15px; border: 0; border-radius: 10px; background: rgba(255,255,255,.16); color: #fff; cursor: pointer; } #mvNl button.v, #mvNj button.v { background: #f2b63c; color: #0d2236; }
+#mvNk { position: absolute; right: 14px; top: 74px; z-index: 2; font: 600 14px/1.3 Manrope, Arial, sans-serif; color: rgba(255,255,255,.72); }
 #mvNj { position: absolute; left: 0; right: 0; bottom: 14px; z-index: 2; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 0 12px; } #mvNj button { font: 700 15px/1 Manrope, Arial, sans-serif; padding: 11px 13px; border: 0; border-radius: 10px; background: rgba(11,60,110,.82); color: #fff; cursor: pointer; }
 @media (max-width: 700px) { #mvp { top: 70px; } #mvp button { font-size: 15px; padding: 11px 12px; } #mvpJ { width: calc(100vw - 28px); } #mvNl button, #mvNj button { font-size: 14px; padding: 10px 11px; } }
 </style>
-<div id="mvN"><canvas id="mvNc"></canvas><div id="mvNl"></div><div id="mvNj"></div></div>
+<div id="mvN"><canvas id="mvNc"></canvas><div id="mvNl"></div><div id="mvNj"></div><div id="mvNk"></div></div>
 <div id="mvp"><button type="button" id="mvpNagy">Nézd meg közelről</button><button type="button" id="mvpJg" hidden>Jelenetek</button><div id="mvpJ"></div></div>
 <script type="module">
 const $ = (i) => document.getElementById(i), p = $("mvp"), N = $("mvN"); let kit = 0; $("mvpJg").onclick = () => $("mvpJ").classList.toggle("nyit");
@@ -17,6 +18,7 @@ let kert = null, elo = null;
 m.helyek.unshift({ el: $("mvNc"), lathat: () => N.classList.contains("nyit"), nagy: (v, w, h) => { if (kit === "jel") { const j = v.jelnagy(w, h, kert); if (j) { j.ugr = elo !== kert; elo = kert; return j; } if (elo) { elo = null; } } const b = v.hajok[kit === "jel" ? v.hajok.length - 1 : kit] || v.hajok[0], s = Math.min(w / 21, h / 17.5); return { S: s, alap: h * .2 + s * (b.z || 0) * .1564, teto: h * .5, x: b.x }; } });
 const G = (hova, t, v, f) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; if (v) b.className = "v"; b.onclick = f; hova.append(b); return b; };
 const lista = () => { const L = $("mvNl"), J = $("mvNj"); L.innerHTML = J.innerHTML = ""; m.v.hajok.forEach((b, i) => G(L, b.zephyr ? "Zephyr" : nevek[i], kit === i, () => { kit = i; lista(); })); G(L, "✕ Bezár", false, () => { N.classList.remove("nyit"); p.style.display = ""; }); for (const [k, t] of m.v.jelenetlista || []) G(J, t, kit === "jel" && kert === k, () => { kert = k; kit = "jel"; m.v.kerjen(k); lista(); }); };
+let kd = 0, kt = performance.now(); const mer = () => { kd++; const t = performance.now(); if (t - kt > 1000) { $("mvNk").textContent = "képfrissítés: " + Math.round(kd * 1000 / (t - kt)) + " / mp"; kd = 0; kt = t; } }; { const r = m.rajzol.bind(m); m.rajzol = () => { r(); mer(); }; }
 $("mvpNagy").onclick = () => { kit = m.v.hajok.findIndex((b) => b.zephyr); N.classList.add("nyit"); p.style.display = "none"; lista(); };
 for (const [k, t] of m.v.jelenetlista || []) { $("mvpJg").hidden = false; G($("mvpJ"), t, false, () => { m.v.kerjen(k); $("mvpJ").classList.remove("nyit"); }); }
 </script>
