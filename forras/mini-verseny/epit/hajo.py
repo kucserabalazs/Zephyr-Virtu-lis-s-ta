@@ -147,7 +147,7 @@ def versenyhajo():
     m.ad(forgas([(.001, 0), (.16, 0), (.15, .05), (.001, .06)], 14), '#343b42', 'fem', t=(1.05, ym0 - .02, 0))
     for z in (.1, -.1): m.ad(tegla(.03, .2, .15, .01), '#0c1218', 'uveg', t=(.9, ym0 + .55 + (.24 if z < 0 else 0), 0))
     tokesuly(m); kormanylap(m, -4.15, -.1, -1.6)
-    m.pont('nyak', .9, 2.0, 0).pont('fej', .98, 12.15, 0).pont('elo_al', 4.78, 1.55, 0).pont('elo_fel', 1.12, 11.3, 0).pont('kerek', -3.52, 1.0, 0).pont('sin', -2.95, .6, 0)
+    m.pont('nyak', .9, 2.85, 0).pont('fej', .98, 12.15, 0).pont('elo_al', 4.78, 1.55, 0).pont('elo_fel', 1.12, 11.3, 0).pont('kerek', -3.52, 1.0, 0).pont('sin', -2.95, .6, 0)
     return m.kesz(sugar=80, tav=2.6)
 def bum(nev='bum', L=3.95, r=.075, c='#1b2026', anyag='karbon', zsak=None):   # bum: a nyaktól hátra (−x), az origóban forog
     m = Modell(nev); m.ad(nagyit(cso([(-.02, 0, 0), (-L*.6, 0, 0), (-L, .02, 0)], [r, r, r*.8], 10), (1, 1.25, .85)), c, anyag)
