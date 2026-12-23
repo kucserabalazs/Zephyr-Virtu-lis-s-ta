@@ -48,6 +48,28 @@
       </div>
     </article>`; }).join("");
 
+  /* élő hajók az érmékben (Balázs, 2026-12-23): ugyanaz a rajz, de a hajó a hullámok ütemére ringatózik, és a rajzolt víz is hullámzik. [vízvonal, a dőlés középpontja x, y] a rajz képpontjaiban */
+  { const VIZ = { korvett: [374, 232, 352], dingi: [340, 205, 322], fregatt: [398, 230, 374], kaloz: [414, 232, 392], schooner: [407, 252, 388], kadett: [422, 235, 400] }, L = [];
+    let raf = 0;
+    const rajz = (h, t) => {
+      const { c, g, i, v } = h, w = i.naturalWidth, m = i.naturalHeight, d = Math.min(2, devicePixelRatio || 1), S = c.clientWidth; if (!S || !w) return;
+      const px = Math.round(S * d); if (c.width !== px) c.width = c.height = px;
+      const ie = h.kep.clientWidth || h.iw, im = h.kep.clientHeight || h.im; h.iw = ie; h.im = im; const k = Math.min(ie / w, im / m), x0 = (S - w * k) / 2, y0 = (S - m * k) / 2;
+      const be = Math.min(1, t / 1800), hul = (x) => be * S / 156 * (1.500 * Math.sin(x / S * 9.400 - t / 640) + .600 * Math.sin(x / S * 17 - t / 410 + 1));   /* a hullám magassága képpontban */
+      const kx = x0 + v[1] * k, fel = .24 * w * k, emel = (hul(kx - fel) + hul(kx) + hul(kx + fel)) / 3 * 1.150, dol = be * (.068 * Math.sin(t / 900 + h.f) + .020 * Math.sin(t / 520 + h.f * 2));
+      g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, S, S); g.imageSmoothingQuality = "high";
+      g.save(); g.translate(kx, y0 + v[2] * k + emel); g.rotate(dol); g.drawImage(i, 0, 0, w, v[0] + 2, -v[1] * k, -v[2] * k, w * k, (v[0] + 2) * k); g.restore();
+      /* a víz: egyszer kicsinyítve, aztán képpontnyi oszloponként emelve-süllyesztve (így nincs illesztési csík) */
+      const X = Math.round(x0 * d), vw = Math.round(w * k * d), vh = Math.ceil((m - v[0]) * k * d); if (!h.viz || h.viz.width !== vw) { h.viz = document.createElement("canvas"); h.viz.width = vw; h.viz.height = vh + 2; const q = h.viz.getContext("2d"); q.imageSmoothingQuality = "high"; q.drawImage(i, 0, v[0], w, m - v[0], 0, 1, vw, (m - v[0]) * k * d); }
+      g.setTransform(1, 0, 0, 1, 0, 0); const y1 = (y0 + v[0] * k) * d - 1; for (let j = 0; j < vw; j++) g.drawImage(h.viz, j, 0, 1, vh + 2, X + j, y1 + hul((X + j) / d) * d, 1, vh + 2);
+    };
+    const kor = (t) => { raf = 0; let el = false; for (const h of L) if (h.lat && h.kesz && !document.hidden) { if (h.t0 == null) h.t0 = t - (h.ido || 0); h.ido = t - h.t0; rajz(h, h.ido); if (!h.c.classList.contains("el")) { h.c.classList.add("el"); h.kep.style.visibility = "hidden"; } el = true; } if (el) raf = requestAnimationFrame(kor); };
+    const indit = () => { if (!raf) raf = requestAnimationFrame(kor); };
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll(".apt").forEach((l, n) => {
+      const kep = l.querySelector(".ap-medal img"), c = document.createElement("canvas"), i = new Image(), h = { c, g: c.getContext("2d"), i, kep, v: VIZ[l.dataset.k], f: n * 1.700, lat: false, kesz: false }; kep.after(c); L.push(h);
+      new IntersectionObserver((e) => { h.lat = e[0].isIntersecting; if (!h.lat) { h.t0 = null; return; } if (!i.src) { i.onload = () => { h.kesz = true; indit(); }; i.src = kep.src; } indit(); }, { rootMargin: "80px" }).observe(c.parentNode); });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) { L.forEach((h) => (h.t0 = null)); indit(); } }); }
+
   /* közös WebGL-rajzoló az összes doboznak (egyetlen rejtett vászon): alul a gömbök sora, fölötte a nagy körkép; onnan másolódik a látható vásznakra */
   const KOR = (() => {
     const c = document.createElement("canvas"), gl = c.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true }); if (!gl) return null;
