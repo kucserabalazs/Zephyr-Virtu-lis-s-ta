@@ -45,10 +45,10 @@ function epit() {
   const pult = el('div', {className: 'ip-pult'}, el('div', {className: 'ip-szin'}, lemez), lap, gombok, ujra, uz); S.replaceChildren(pult); S.setAttribute('aria-labelledby', 'ipCim');
 
   // ---- a meglévő kérdező a vászonra költözik
-  const panel = $('zkPanel'), fej = el('h3', {className: 'ip-fej'}); let mik = null;
+  const panel = $('zkPanel'), fej = el('h3', {className: 'ip-fej'}); let mik = null, adat = null;
   if (panel) {
     lap.append(panel); panel.hidden = false; panel.removeAttribute('role'); $('zkLap').prepend(fej); const ap = panel.querySelector('.zk-apro'); if (ap) $('zkGorg').append(ap);
-    mik = el('button', {type: 'button', className: 'ip-mik', innerHTML: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8.5 22h7"/></svg>'}); $('zkAsk').append(mik); diktalas();
+    mik = el('button', {type: 'button', className: 'ip-mik', innerHTML: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8.5 22h7"/></svg>'}); $('zkAsk').append(mik); adat = el('p', {className: 'zk-apro ip-adat', textContent: sz[21]}); $('zkGorg').append(adat); diktalas();
     $('zkAsk').addEventListener('submit', () => { panel.classList.remove('ip-targy'); jelol(null); cim(); nyit(); }, true);
     $('zkQs').addEventListener('click', e => { if (e.isTrusted && e.target.closest('button')) { panel.classList.remove('ip-targy'); jelol(null); cim(); } });
   }
@@ -80,7 +80,7 @@ function epit() {
 
   // ---- diktálás: a böngésző saját, ingyenes beszédfelismerője, az oldal nyelvén; a kimondott kérdést azonnal elküldi
   function diktalas() {
-    const BF = window.SpeechRecognition || window.webkitSpeechRecognition, be = $('zkIn'); let hall = null; if (!BF) { mik.hidden = true; return; } mik.setAttribute('aria-pressed', 'false');
+    const BF = window.SpeechRecognition || window.webkitSpeechRecognition, be = $('zkIn'); let hall = null; if (!BF) { mik.hidden = adat.hidden = true; return; } mik.setAttribute('aria-pressed', 'false');
     mik.onclick = () => {
       if (hall) { hall.stop(); return; } const r = hall = new BF(), helyo = be.placeholder; let kesz_ = '', hiba = ''; r.lang = BESZED[document.documentElement.lang] || 'hu-HU'; r.interimResults = true; r.maxAlternatives = 1;
       const vege = () => { hall = null; mik.setAttribute('aria-pressed', 'false'); be.placeholder = helyo; };
@@ -93,7 +93,7 @@ function epit() {
 
   // ---- feliratok az oldal nyelvén
   const illeszt = () => { const u = lemez.clientWidth / 1916; if (!u) return; for (const [e, m] of [...cimkek.map(c => [c, c._max]), [tabla, 390]]) { e.style.setProperty('--k', 1); const w = (e === tabla ? tabla.scrollWidth : e.offsetWidth) / u; if (w > m) e.style.setProperty('--k', (m / w).toFixed(3)); } };
-  function nyelv() { sz = SZ(document.documentElement.lang); tabla.textContent = sz[0]; cimkek.forEach(c => { c.textContent = sz[c._i]; }); gombok.querySelectorAll('button').forEach(b => { b.lastChild.textContent = sz[b._i]; b.setAttribute('aria-label', sz[b._i]); }); if (mik) { mik.title = sz[17]; mik.setAttribute('aria-label', sz[17]); } ujraFel(); if (panel) { panel.classList.remove('ip-targy'); jelol(null); setTimeout(() => cim(), 60); } illeszt(); }
+  function nyelv() { sz = SZ(document.documentElement.lang); tabla.textContent = sz[0]; cimkek.forEach(c => { c.textContent = sz[c._i]; }); gombok.querySelectorAll('button').forEach(b => { b.lastChild.textContent = sz[b._i]; b.setAttribute('aria-label', sz[b._i]); }); if (mik) { adat.textContent = sz[21]; mik.title = sz[17]; mik.setAttribute('aria-label', sz[17]); } ujraFel(); if (panel) { panel.classList.remove('ip-targy'); jelol(null); setTimeout(() => cim(), 60); } illeszt(); }
   addEventListener('zephyr-lang', () => setTimeout(nyelv, 30)); kesz.then(() => (document.fonts ? document.fonts.ready : 0)).then(illeszt); new ResizeObserver(illeszt).observe(pult);
 
   // ---- a belépő jelenet

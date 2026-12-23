@@ -1407,3 +1407,7 @@ Nyitott kérdés: végszámla (hátralék) automatikus kiállítása még nincs 
 - Élesítéskor feltöltendő: `felszereles/`, `uj/`, `foglalas/`, `nyelv/`, `info-pult/`, `virtualis-seta/index.html`, `virtualis-seta/api/foglalasom.php`.
 - Nyitott: a régi, járkáló 2D kapitány maradjon-e; a diktáláshoz mondat az adatkezelési tájékoztatóba; Wi-Fi-adatok (tulajdonos.html); X gomb; sampon/testápoló; Schooner vízforraló.
 - Javítva 2026-12-23 18:25: a 24 nyelv szótárait a böngésző a gyorsítótárból vette (force-cache), ezért a visszatérő külföldi vendég a régit kapta volna. Most mindig ellenőrzi, van-e frissebb (no-cache) – kezdőlap, 3D bejárás, apartmankalauz. A stégjátékokhoz nem nyúltunk (etalon).
+- 2026-12-23 18:35 (Balázs döntése: „Kerüljön ki”): a régi rajzolt 2D kapitány a kódból és a képek közül is törölve (`forras/info-pult/regi-kapitany-ki.py`); a kérdés–válasz program maradt, az Információs pult használja. A pult visszavonása ezután a GitHub előző állapotából történik.
+- A mikrofonhoz tájékoztató mondat 24 nyelven a kérdező lap alján (Balázs jóváhagyta). A `beepit.py` a `forras/info-pult/` mappába került.
+- Beolvasztva a `vendegkezeles` 5f98319 (`weboldal/proba/`, az élő oldalról nem törölhető).
+- Az élő `stegjatekok/index.html` a 3276324-es állapot volt: a két decemberi 19-i javítás (iPhone-hang a néma kapcsoló mellett, oklevél nagyban) nem került fel, most pótoljuk.
