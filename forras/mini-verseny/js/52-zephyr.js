@@ -15,7 +15,8 @@ class Zephyr extends Hajo {
     if (!p) {   /* ül a szél felőli padon, keze a rúdon */
       const x = -3.0, z = o * .62, w = Math.sin(t * .9) * .02, hat = aa > 1.8; P = { h: [x, .945, z], yaw: o * .45 + w, dol: -.08, hajl: .2 + w, old: -this.heel * .5, kJ: null, kB: null, lJ: { c: [x + .42, .55, z - o * .36 + .1], p: [.6, 1, -o * .4] }, lB: { c: [x + .30, .55, z - o * .42 - .08], p: [.6, 1, -o * .4] }, nez: hat ? [8, 6, 1] : [12, 4.6, o * 2], seb: 5, sebh: 4 };
       const tolv = { c: rv, p: [-.5, -.8, o * .3] }, sz = { c: [x + .34, 1.18, z + o * .02], p: [-.4, -.8, o * .5] }; if (o > 0) { P.kB = tolv; P.kJ = sz; } else { P.kJ = tolv; P.kB = sz; }
-      if (this.intesul) { const a = Math.sin(t * 7.2) * .32; const k = { d1: [.25, .5, 1], d2: [.1 + a * .4, 1, .15 + a], t: .3 }; if (this.kepernyo() > 0) P.kJ = k; else P.kB = { d1: [.25, .5, -1], d2: [.1 + a * .4, 1, -.15 - a], t: -.3 }; P.nez = this.nezore(); P.seb = 8; }
+      if (this.intesul || this.atul) {   /* a túloldali padon, a néző felé fordulva ül; egyik keze a rúdon, a másikkal integet */
+        const k = this.kepernyo(), f = Math.sin(t * 7.2), xx = -2.98, zz = -.60 * k; P.h = [xx, .945, zz]; P.yaw = -k * (Math.PI / 2 - .22); P.old = this.heel * 0; P.csav = 0; P.hajl = .12; P.lJ = { c: [xx - .13 * k, .55, zz + .46 * k], p: [.1, 1, k * .7] }; P.lB = { c: [xx + .13 * k, .55, zz + .46 * k], p: [.1, 1, k * .7] }; const kar = { d1: [.20, .50, -k], d2: [.14, 1, -k * (.18 + f * .5)], t: -.25 * k }, rud = { c: [-3.24, 1.15, -Math.sin(this.rudsz) * .6], p: [-.5, -1, k * .2] }, pih = { c: [xx + .16, 1.17, zz + .36 * k], p: [.5, -1, 0] }; if (k > 0) { P.kJ = rud; P.kB = this.intesul ? kar : pih; } else { P.kB = rud; P.kJ = this.intesul ? kar : pih; } P.nez = this.nezore(); P.seb = 6; P.sebh = 3.2; }
     } else P = this.integet(p, t);
     V.E.ad(this.b1, this.M, P, this.em, dt); this.fejhely = M4.pont(this.M, V.E.csont(4).slice());
   }

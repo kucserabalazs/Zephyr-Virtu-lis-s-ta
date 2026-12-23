@@ -9,7 +9,7 @@ class Csap {   /* egy csáp: 14 gerincpont; szabad alak: ívesen felágaskodó, 
 }
 class Szorny extends Jelenet {
   constructor(V) {
-    super(V); const f = V.fel * .55; const b = V.hajok.filter((h) => !h.zephyr && !h.kulso && h.fazis === "fel" && !h.man && h.x > -f && h.x < f * .75 && Math.sin(h.th) > 0 && h.z < 6.5).sort((p, q) => Math.abs(p.x + 5) - Math.abs(q.x + 5))[0]; if (!b) { this.nemjo = true; return; } this.b = b; const gl = V.mo.gl; if (!V.mo.P.polip) { V.mo.prog("polip", VS_POLIP, FS_POLIP); V.mo.prog("polipM", VS_POLIP.replace("#ifdef MELYSEG", "#if 1"), FS_MELY); } void gl;
+    super(V); const f = V.fel * .55; const b = V.hajok.filter((h) => !h.zephyr && !h.kulso && h.fazis === "fel" && !h.man && h.x > -f && h.x < f * .75 && Math.sin(h.th) > 0 && h.z < 6.5 && V.hely(h, 32, 22)).sort((p, q) => Math.abs(p.x + 5) - Math.abs(q.x + 5))[0]; if (!b) { this.nemjo = true; return; } this.b = b; const gl = V.mo.gl; if (!V.mo.P.polip) { V.mo.prog("polip", VS_POLIP, FS_POLIP); V.mo.prog("polipM", VS_POLIP.replace("#ifdef MELYSEG", "#if 1"), FS_MELY); } void gl;
     this.fejy = -5.2; this.hej = 0; this.cs = [new Csap({ dx: -8.6, dz: 1.6, L: 9, r: .66, az: .15, ph: 0, kun: 2.9 }), new Csap({ dx: 6.6, dz: -.6, L: 7.4, r: .52, az: 2.9, ph: 1.3, kun: 2.8 }), new Csap({ dx: -6.6, dz: 3.8, L: 11, r: .80, az: .35, ph: 2.1, kun: 2.5 }), new Csap({ dx: -3.4, dz: -4.4, L: 12, r: .74, az: 1.1, ph: 3.4, kun: 2.7 }), new Csap({ dx: 8.2, dz: -3.4, L: 10, r: .62, az: 3.6, ph: 4.4, kun: 2.7 })]; this.R = new Float32Array(160); for (let i = 0; i < 10; i++) this.R.set(M4.egy(), i * 16); this.sx = b.x + 14; this.z0 = b.z; this.mz = b.z - 2.5; V.mo.polip = this; this.tilt = 0;
   }
   megszakit() { const b = this.b; b.kulso = null; b.kulsoPoz = null; b.bajos = 0; b.sull = 0; b.dolRa = b.bolRa = 0; b.nincshab = false; this.vege(); }
@@ -22,7 +22,7 @@ class Szorny extends Jelenet {
     return allas(fx, i === 4 ? .46 : .74, (i % 2 ? .55 : .75) * q, Math.PI + .2 * (i - 2), { m: .64 + .05 * a, dol: .25, hajl: .4, sz: .25, kJ: this.sz >= 4 && i === 2 ? { d1: [.3, 1, .4], d2: [.1, 1, a * .4] } : { c: [fx + .3, 1.25, .95] }, kB: this.sz >= 4 && i === 2 ? { d1: [.3, 1, -.4], d2: [.1, 1, -a * .4] } : { c: [fx + .25, 1.3, .3] }, nez: [-9, 3.5, 1.5], seb: 9 });
   }
   lep(dt) {
-    const V = this.V, t = V.t, b = this.b, H = V.hab, c = this.cs; this.x = this.sx - 3; this.z = b.z; V.veszelyek.push({ x: this.sx, z: b.z + 1, r: 9, csakhatra: false });
+    const V = this.V, t = V.t, b = this.b, H = V.hab, c = this.cs; this.x = this.sx - 3; this.z = b.z; V.veszelyek.push({ x: this.sx, z: b.z + 1, r: 9, all: true });
     if (this.sz === 0) {   /* árnyék és buborékok a hajó előtt */
       const e = sima(0, 2.5, this.k); for (let i = 0; i < 3; i++) if (V.R() < dt * 14 * e) { const x = this.sx + (V.R() - .6) * 12, z = b.z + (V.R() - .5) * 5; H.folt(x, z, .12 + V.R() * .2, .5, .9, .8); if (V.R() < .4) H.be({ x, y: .03, z, vx: 0, vy: .5 + V.R() * .7, vz: 0, m: .06 + V.R() * .08, e: .5, sz: [.85, .95, 1], a: .7, f: 0, g: 2 }); } H.arnyek(this.sx - 2, b.z - 1.5, 7.5, .62 * e, 1.25); if (b.x > this.sx - 1.2 || this.k > 7) { this.sx = b.x + .3; b.kulso = (q, d) => this.hajoall(q, d); b.kulsoPoz = (p, i, d) => this.legeny(p, i, d); this.kov(1); } }
     if (this.sz >= 1) { this.sx = b.x; const S = (i, cel, seb) => { c[i].fel = kozelit(c[i].fel, cel, seb, dt); }; const el = [0, 0, 0, 0, 0]; if (this.sz >= 1 && this.sz < 7) { el[0] = this.sz === 1 ? .48 : .62; el[1] = this.sz === 1 ? .42 : .55; } if (this.sz >= 3 && this.sz < 7) { el[2] = .86; el[3] = .95; el[4] = .8; } if (this.sz >= 7) { el[0] = this.k < 3.6 ? .42 : 0; }
@@ -47,4 +47,4 @@ class Szorny extends Jelenet {
     gl.uniform1f(u.uCsap, 1); gl.uniform3fv(u.uK, C.K); gl.uniform3fv(u.uF, C.F); gl.bindVertexArray(C.vao); for (const q of this.cs) if (q.fel > .02 || q.fk > 0) { gl.uniform4fv(u.uG, q.G); gl.uniform4fv(u.uN, q.N); gl.drawElements(gl.TRIANGLES, C.n, C.tip, 0); }
   }
 }
-JEL.szorny = { suly: 1.1, cim: "Óriáspolip", oszt: Szorny, nagy: true, tilos: ["mentes", "vihar"] };
+JEL.szorny = { suly: 1.1, kozel: 0.8, cim: "Óriáspolip", oszt: Szorny, nagy: true, tilos: ["mentes", "vihar"] };

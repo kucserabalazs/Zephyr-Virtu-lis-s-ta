@@ -2,7 +2,7 @@
 const MENTO = { polo: "#dd3f1c", ujj: 2, nadrag: "#dd3f1c", hosszu: true, cipo: "#15181c", sisak: "#f2d21e", plexi: "#0f1820", heveder: "#23272d", kesztyu: "#1b1e22", nagy: 1.12 };
 class Mentes extends Jelenet {
   constructor(V) {
-    super(V); const f = V.fel * .5; let b = V.hajok.filter((h) => !h.zephyr && !h.kulso && h.fazis === "fel" && !h.man && h.x > -f && h.x < f * .8 && h.tag.length > 3).sort((p, q) => Math.abs(p.x) - Math.abs(q.x))[0]; if (!b) b = V.hajok.filter((h) => !h.zephyr && !h.kulso && h.fazis === "hat" && Math.abs(h.x) < f && h.tag.length > 3)[0]; if (!b) { this.nemjo = true; return; }
+    super(V); const f = V.fel * .5; let b = V.hajok.filter((h) => !h.zephyr && !h.kulso && h.fazis === "fel" && !h.man && h.x > -f && h.x < f * .8 && h.tag.length > 3 && V.hely(h, 26, 8)).sort((p, q) => Math.abs(p.x) - Math.abs(q.x))[0]; if (!b) b = V.hajok.filter((h) => !h.zephyr && !h.kulso && h.fazis === "hat" && Math.abs(h.x) < f && h.tag.length > 3)[0]; if (!b) { this.nemjo = true; return; }
     this.b = b; this.p = b.tag[b.tag.length - 1]; this.ruha = { ...this.p.ruha, melleny: null, sapka: null, szemuveg: null, cipo: null, felfujt: null, nadrag: "#7d858d", polo: "#21314f", ujj: 2, haj: this.p.ruha.haj || "#2c211a", nagy: 1.12 }; this.heli = null; this.ho = 0; this.sw = 0; this.swv = 0;
     this.p.menj([[-1.4, b.oldal() * (FED.b(-1.4) - .2)], [-1.9, b.oldal() * .75], [-4.45, b.oldal() * .25]], 1.7, .25, null); b.kulsoPoz = (p, i, dt) => this.hajon(p, dt);
   }
@@ -51,6 +51,6 @@ class Mentes extends Jelenet {
   }
 }
 const V_CSORLO = [-.1, 2.36, 1.38];
-JEL.mentes = { suly: 1.7, cim: "Mentés helikopterrel", oszt: Mentes, nagy: true, tilos: ["szorny", "vihar"] };
+JEL.mentes = { suly: 1.7, kozel: 0.8, cim: "Mentés helikopterrel", oszt: Mentes, nagy: true, tilos: ["szorny", "vihar"] };
 Verseny.prototype.kesobb = function (mp, f) { (this.halasztott || (this.halasztott = [])).push([this.t + mp, f]); };
 { const r = Verseny.prototype.szervez; Verseny.prototype.szervez = function (dt) { const H = this.halasztott; if (H) for (let i = H.length - 1; i >= 0; i--) if (this.t >= H[i][0]) { H[i][1](); H.splice(i, 1); } r.call(this, dt); }; }
