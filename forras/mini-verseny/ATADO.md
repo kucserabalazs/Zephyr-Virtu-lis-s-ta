@@ -12,14 +12,14 @@ A Zephyr Apartman dekorációs mini vitorlásversenye legyen sokkal részletgazd
 ## Állás
 - KÉSZ: átnézés; etalon az eredetiről a Mac-en: `ETALONOK/Etalon Mini vitorlasverseny eredeti Ver 1.0 2026-12-23 2025.zip`.
 - KÉSZ: ChatGPT-képsorok (ebben a mappában: `kepsorok-2026-12-23/`), vitorlás szempontból ellenőrizve és javíttatva. A szél mindenhol jobbról balra fúj.
-- PROGRAM MÉG NINCS. Balázs szabálya szerint a „mehet” előtt egy sor kód sem írható a mozdulatokhoz és a jelenetekhez.
+- „MEHET” megvan (2026-12-23 20:51). Az építés elkezdődött: saját mappa `weboldal/mini-verseny/`, források `forras/mini-verseny/`.
 - ÉLESÍTVE SEMMI.
 
-## Balázs döntésére vár
-1. Mehetnek-e a képsorok?
-2. A 12 új jelenetötletből (11-otletek.jpg) melyik kell?
-3. A szörny elengedje a hajót (képsor), vagy lehúzza a mélybe (mostani)?
-4. Mind a négy helyen lecseréljük, vagy csak a kezdőoldalon?
+## Balázs döntései (2026-12-23 20:48 és 20:51)
+1. A képsorok MEHETNEK (minden jelenet, 02–10).
+2. A 12 új jelenet MIND mehet (11-otletek.jpg). A mozdulataikhoz a szabálya szerint még több kockás ChatGPT-képsor kell, bemutatással.
+3. A szörny ELVISZI a hajót („vigye csak el”), nem engedi el: az 1–5. kocka után lehúzza a mélybe, mint a régi változatban.
+4. Mind a négy helyen cserélni kell: kezdőoldal, programajánló fejléce, képnagyító, 3D bejárás.
 
 ## Megkötések
 - A sáv helye és mérete nem változik. A nyitóképhez (szerkezet, háttérvideó, vezérlés) és a fejléchez tilos nyúlni; a fejlécen egy másik beszélgetés dolgozik, a stégjátékos regattán egy harmadik.
