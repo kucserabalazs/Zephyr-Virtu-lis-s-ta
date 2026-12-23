@@ -48,7 +48,7 @@ export class Cso {
   }
   torol() { this.mesh.removeFromParent(); this.g.dispose(); }
 }
-const _a = V(0, 0, 0), _b = V(0, 0, 0), _c = V(0, 0, 0), _d = V(0, 0, 0), _u = V(0, 1, 0), _e = V(0, 0, 0);
+const _a = V(0, 0, 0), _b = V(0, 0, 0), _c = V(0, 0, 0), _d = V(0, 0, 0), _u = V(0, 1, 0), _e = V(0, 0, 0), _z = V(0, 0, 1);
 /* ---------------------------------------------------------------- kötél: pontlánc távolságtartással */
 export class Kotel {
   constructor(a, b, n, o = {}) { this.n = n; this.p = []; this.o = []; for (let i = 0; i < n; i++) { const q = a.clone().lerp(b, i / (n - 1)); this.p.push(q); this.o.push(q.clone()); } this.L = o.L || a.distanceTo(b); this.g = o.g == null ? 7 : o.g; this.rog = {}; this.aka = []; this.cs = o.csill == null ? .985 : o.csill; this.r = o.r || .02; }
@@ -72,7 +72,7 @@ export class Villam {
 /* ---------------------------------------------------------------- fénynyaláb / energiasugár: a -> b, sugarak */
 export function nyalab(o = {}) {
   const g = new THREE.CylinderGeometry(1, 1, 1, o.sg || 36, 12, true); g.translate(0, .5, 0); g.rotateX(Math.PI / 2); const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, ...OSSZEAD, uniforms: { uC: { value: new THREE.Vector3(...(o.sz || [1, .85, .5])) }, uA: { value: 1 }, uR: { value: new THREE.Vector2(.1, .3) }, uT: KOZ.uT, tZ3: KOZ.tZ3, uE: { value: o.el || 1.6 }, uK: { value: o.mag || 0 }, uL: { value: 1 }, uZ: { value: o.zaj == null ? .5 : o.zaj }, uV: { value: o.vege == null ? .25 : o.vege }, uW: { value: .93 } }, vertexShader: `uniform vec2 uR; varying vec3 vN,vP; varying float vK; varying vec2 vA; void main(){ float k=position.z; float r=mix(uR.x,uR.y,k); vec3 p=vec3(position.xy*r,position.z); vK=k; vA=position.xy; vN=normalize(mat3(modelViewMatrix)*vec3(position.xy,0.)); vec4 q=modelViewMatrix*vec4(p,1.); vP=q.xyz; gl_Position=projectionMatrix*q; }`, fragmentShader: `varying vec3 vN,vP; varying float vK; varying vec2 vA; uniform vec3 uC; uniform float uA,uT,uE,uK,uL,uZ,uV,uW; uniform highp sampler3D tZ3; void main(){ float f=pow(abs(dot(normalize(vN),normalize(-vP))),uE); float n=texture(tZ3,vec3(vA*.35,vK*uL*.18-uT*.35)).r; float e=smoothstep(0.,.02,vK)*mix(1.,uV,vK)*smoothstep(1.,uW,vK); float m=pow(f,5.)*uK; gl_FragColor=vec4((uC*f*(1.-uZ+uZ*1.7*n)+vec3(1.)*m)*uA*e,1.); }` }); const q = new THREE.Mesh(g, m); q.frustumCulled = false; q.renderOrder = 22;
-  q.allit = (a, b, r0, r1, al) => { q.position.copy(a); q.lookAt(b); q.scale.set(1, 1, a.distanceTo(b)); m.uniforms.uR.value.set(r0, r1); m.uniforms.uL.value = a.distanceTo(b); m.uniforms.uA.value = al; q.visible = al > .003; }; q.anyag = m; return q;
+  q.allit = (a, b, r0, r1, al) => { q.position.copy(a); q.quaternion.setFromUnitVectors(_z, _c.copy(b).sub(a).normalize()); q.scale.set(1, 1, a.distanceTo(b)); m.uniforms.uR.value.set(r0, r1); m.uniforms.uL.value = a.distanceTo(b); m.uniforms.uA.value = al; q.visible = al > .003; }; q.visible = false; q.anyag = m; return q;
 }
 /* ---------------------------------------------------------------- vízfelület-anyag (hullám, oszlop, örvény, sugár) */
 export function vizAnyag(v, o = {}) {

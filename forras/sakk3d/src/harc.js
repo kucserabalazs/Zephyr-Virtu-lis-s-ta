@@ -18,7 +18,10 @@ export class Harc {
     this.A = this.szerep(o.a.t, o.a.cs); this.B = this.szerep(o.b.t, o.b.cs); this.a0 = this.be(V(ax, 0, az)); const by = o.b.ry == null ? null : o.b.ry - this.ang; this.A.G.position.copy(this.a0); this.B.G.position.set(this.D / 2, 0, 0); this.A.ry0 = o.a.ry == null ? this.nezA(o.a.t) : szogk(o.a.ry - this.ang); this.B.ry0 = by == null ? this.nezB(o.b.t) : szogk(by); this.A.ry = this.nezA(o.a.t); this.B.ry = this.nezB(o.b.t); this.A.G.rotation.y = this.A.ry0; this.B.G.rotation.y = this.B.ry0; this.T.updateMatrixWorld(true);
     /* környezet elforgatása: a kamera mögött mindig a legszebb panoráma legyen */
     this.y0 = v.yw || 0; const vx = dz, vz = -dx; this.y1 = this.y0 + szogk(Math.atan2(vx, -vz) - this.y0); this.nap0 = Object.assign({}, v.napIr); this.kam0 = { p: v.kam.p.clone(), l: v.kam.l.clone(), fov: v.kam.fov, elt: v.kam.elt }; this.sz0 = { uB: v.sz.uB.value, uV: v.sz.uV.value, uSa: v.sz.uSa.value, uEx: v.sz.uEx.value }; this.leg = { env: 1, nap: 1, vih: 0, szin: [1, 1, 1], sot: 0, ex: 1, sa: 1.10, iz: .34, vi: .42 }; this.legc = Object.assign({}, this.leg);
-    this.jel = (o.jel && J[o.jel]) || J[o.a.t + "-" + o.b.t] || J.alap; const s = this.sc = this.jel(this); this.d = s.d; this.hat = s; return this;
+    this.jel = (o.jel && J[o.jel]) || J[o.a.t + "-" + o.b.t] || J.alap; const s = this.sc = this.jel(this); this.d = s.d; this.hat = s;
+    /* a kellékek már a bevezetés alatt is a jelenet nulladik pillanatának állapotában legyenek (semmi ne lógjon ki előre) */
+    if (s.f && !s.elo && !s.nemNulla) { const m = [this.A.G, this.B.G].map((g) => [g, g.position.clone(), g.quaternion.clone(), g.scale.clone(), g.visible]); s.f(0, 1e-4); m.forEach(([g, p, q, k, v2]) => { g.position.copy(p); g.quaternion.copy(q); g.scale.copy(k); g.visible = v2; }); this.raztr = 0; }
+    return this;
   }
   szerep(t, cs) { const f = this.mu.uj(t, cs, this.v.q > 0 ? 0 : 1, {}); this.T.add(f.G); f.t = t; f.minden = (g) => { for (const n in f.hat) g(f.hat[n], n); }; f.G.traverse((q) => { q.frustumCulled = false; }); return f; }
   /* alap nézési irányok: a mellszobrok fejfordulata miatt mindkét arc látszik */

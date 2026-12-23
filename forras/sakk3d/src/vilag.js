@@ -83,7 +83,7 @@ void main(){ vec3 v=vW-cameraPosition; float L=length(v); v/=L; vec2 p=vW.xz; fl
     const K = this.K, U = this.bT = { tMv: { value: K.mv }, tMk: { value: K.mk }, tFa: { value: K.fa }, tTuk: { value: null }, uTukE: { value: 1 }, uRes: { value: new THREE.Vector2(1, 1) }, tJel: { value: null }, uDek: { value: SOK(4) }, uDek2: { value: SOK(4) }, uLyuk: { value: new THREE.Vector4(0, 0, 0, 0) }, uAjt: { value: SOK(3) }, uNed: { value: 0 }, uKif: { value: 0 }, uFord: { value: 1 }, uSot2: { value: 0 } };
     this.jel = new Float32Array(8 * 8 * 4); const jt = this.jelT = new THREE.DataTexture(this.jel, 8, 8, THREE.RGBAFormat, THREE.FloatType); jt.minFilter = jt.magFilter = THREE.NearestFilter; jt.needsUpdate = true; U.tJel.value = jt;
     const TUKF = `vec3 tukr(vec3 N_, float ero){ vec2 uv=gl_FragCoord.xy/uRes; vec2 el=(viewMatrix*vec4(N_,0.)).xy*vec2(.05,.05); vec4 q=vec4(0.); float w=0.; for(int i=0;i<5;i++){ float a=float(i)*2.4+gl_FragCoord.x*.7+gl_FragCoord.y*1.3; vec2 o=vec2(cos(a),sin(a))*sqrt(float(i)/5.)*ero; vec4 t=texture2D(tTuk,uv+el+o); q+=t; w+=1.; } return vec3(0.)+(q/w).rgb; }
-vec4 tukr4(vec2 el, float ero){ vec2 uv=gl_FragCoord.xy/uRes; vec4 q=vec4(0.); for(int i=0;i<6;i++){ float a=float(i)*2.4+fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))*6.28; vec2 o=vec2(cos(a),sin(a)*1.6)*sqrt((float(i)+.3)/6.)*ero; q+=texture2D(tTuk,uv+el+o); } return q/6.; }`;
+vec4 tukr4(vec2 el, float ero){ vec2 uv=gl_FragCoord.xy/uRes; vec4 q=vec4(0.); for(int i=0;i<6;i++){ float a=float(i)*2.4+fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))*6.28; vec2 o=vec2(cos(a),sin(a)*1.6)*sqrt((float(i)+.3)/6.)*ero; q+=min(texture2D(tTuk,uv+el+o),vec4(5.)); } return q/6.; }`;
     /* ---- mezők ---- */
     const g = new THREE.PlaneGeometry(8, 8, 1, 1); g.rotateX(-Math.PI / 2); const m = new THREE.MeshStandardMaterial({ roughness: .14, metalness: 0 }); m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, U, KOZ); s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vB;").replace("#include <begin_vertex>", "vec3 transformed=position; vB=position;");
@@ -202,5 +202,5 @@ void main(){ vec2 u=v; if(uD>0.) u+=(texture2D(d,v).rg)*uD; vec3 c;
 }
 const VENY = /* glsl */`
 #include <lights_fragment_begin>
-for(int i_=0;i_<3;i_++){ if(uPl[i_].w>0.){ vec3 L_=(viewMatrix*vec4(uPl[i_].xyz,1.)).xyz-geometryPosition; float d2=dot(L_,L_); IncidentLight dl; dl.direction=normalize(L_); dl.color=uPc[i_]*uPl[i_].w/(.18+d2); dl.visible=true; RE_Direct(dl,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight); } }
+float r0_=material.roughness; material.roughness=max(r0_,.36); for(int i_=0;i_<3;i_++){ if(uPl[i_].w>0.){ vec3 L_=(viewMatrix*vec4(uPl[i_].xyz,1.)).xyz-geometryPosition; float d2=dot(L_,L_); IncidentLight dl; dl.direction=normalize(L_); dl.color=uPc[i_]*uPl[i_].w/(.18+d2); dl.visible=true; RE_Direct(dl,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight); } } material.roughness=r0_;
 `;

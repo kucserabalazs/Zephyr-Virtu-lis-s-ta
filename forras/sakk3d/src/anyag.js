@@ -126,10 +126,10 @@ const FRAG_H = /* glsl */`
 `;
 const FENY = /* glsl */`
 #include <lights_fragment_begin>
-for(int i_=0;i_<3;i_++){ if(uPl[i_].w>0.){ vec3 L_=(viewMatrix*vec4(uPl[i_].xyz,1.)).xyz-geometryPosition; float d2=dot(L_,L_); IncidentLight dl; dl.direction=normalize(L_); dl.color=uPc[i_]*uPl[i_].w/(.18+d2); dl.visible=true; RE_Direct(dl,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight); } }
+float r0_=material.roughness; material.roughness=max(r0_,.24); for(int i_=0;i_<3;i_++){ if(uPl[i_].w>0.){ vec3 L_=(viewMatrix*vec4(uPl[i_].xyz,1.)).xyz-geometryPosition; float d2=dot(L_,L_); IncidentLight dl; dl.direction=normalize(L_); dl.color=uPc[i_]*uPl[i_].w/(.18+d2); dl.visible=true; RE_Direct(dl,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight); } } material.roughness=r0_;
 `;
 const ARNY = /* glsl */`
-{ float nv=saturate(dot(geometryNormal,geometryViewDir)); float ao=saturate(arny); reflectedLight.indirectDiffuse*=ao; float so=saturate(pow(nv+ao,exp2(-12.*material.roughness-1.))-1.+ao); reflectedLight.indirectSpecular*=mix(so,1.,.06); reflectedLight.directSpecular*=mix(.35,1.,smoothstep(0.,.5,ao)); }
+{ float nv=saturate(dot(geometryNormal,geometryViewDir)); float ao=saturate(arny); reflectedLight.indirectDiffuse*=ao; float so=saturate(pow(nv+ao,exp2(-12.*material.roughness-1.))-1.+ao); reflectedLight.indirectSpecular*=mix(so,1.,.06); reflectedLight.directSpecular*=mix(.35,1.,smoothstep(0.,.5,ao))*(uTuk<0.?.30:1.); }
 `;
 let sorsz = 0;
 /* hatás-értékek alapállása */
@@ -173,7 +173,7 @@ varying float vSzH;
 #endif
 ${FRAG_P}`)
       .replace("vec4 diffuseColor = vec4( diffuse, opacity );", `#ifndef ATTETSZO
-if(uAt<.999){ float q=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); if(q>=uAt) discard; }
+if(uAt<.999){ float q=fract(52.9829189*fract(dot(gl_FragCoord.xy+5.588238*floor(mod(uT*60.,64.)),vec2(.06711056,.00583715)))); if(q>=uAt) discard; }
 #endif
 vec4 diffuseColor=vec4(1.); ${FRAG_M}${o.kod || ""}`)
       .replace("#include <envmap_physical_pars_fragment>", THREE.ShaderChunk.envmap_physical_pars_fragment.replace(/envMapRotation \* (worldNormal|reflectVec)/g, "envMapRotation * ($1*vec3(1.,uTuk,1.))").replace("#ifdef USE_ENVMAP", "uniform float uTuk;\n#ifdef USE_ENVMAP"))
@@ -187,7 +187,7 @@ vec4 diffuseColor=vec4(1.); ${FRAG_M}${o.kod || ""}`)
 #ifdef ATTETSZO
 diffuseColor.a=uAt;
 #endif
-diffuseColor.rgb=alap; float roughnessFactor=clamp(erd,.045,1.); float metalnessFactor=femes; totalEmissiveRadiance+=izz;`)
+diffuseColor.rgb=alap; float roughnessFactor=clamp(erd,uTuk<0.?.26:.045,1.); float metalnessFactor=femes; totalEmissiveRadiance+=izz;`)
       .replace("#include <lights_fragment_begin>", FENY).replace("#include <aomap_fragment>", ARNY);
   };
   /* árnyék: ugyanazzal az alaktorzítással / szilánkokkal */
