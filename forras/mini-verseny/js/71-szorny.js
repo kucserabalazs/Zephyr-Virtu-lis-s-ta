@@ -49,4 +49,4 @@ class Szorny extends Jelenet {
     gl.uniform1f(u.uCsap, 1); gl.uniform3fv(u.uK, C.K); gl.uniform3fv(u.uF, C.F); gl.bindVertexArray(C.vao); for (const q of this.cs) if (q.fel > .02 || q.fk > 0) { gl.uniform4fv(u.uG, q.G); gl.uniform4fv(u.uN, q.N); gl.drawElements(gl.TRIANGLES, C.n, C.tip, 0); }
   }
 }
-JEL.szorny = { suly: 1.1, kozel: 0.8, cim: "Óriáspolip", oszt: Szorny, nagy: true, tilos: ["mentes", "vihar"] };
+JEL.szorny = { sav: "k", suly: 1.1, kozel: 0.8, cim: "Óriáspolip", oszt: Szorny, nagy: true, tilos: ["mentes", "vihar"] };

@@ -51,6 +51,6 @@ class Mentes extends Jelenet {
   }
 }
 const V_CSORLO = [-.1, 2.36, 1.38];
-JEL.mentes = { suly: 1.7, kozel: 0.8, cim: "Mentés helikopterrel", oszt: Mentes, nagy: true, tilos: ["szorny", "vihar"] };
+JEL.mentes = { sav: "kf", suly: 1.7, kozel: 0.8, cim: "Mentés helikopterrel", oszt: Mentes, nagy: true, tilos: ["szorny", "vihar"] };
 Verseny.prototype.kesobb = function (mp, f) { (this.halasztott || (this.halasztott = [])).push([this.t + mp, f]); };
 { const r = Verseny.prototype.szervez; Verseny.prototype.szervez = function (dt) { const H = this.halasztott; if (H) for (let i = H.length - 1; i >= 0; i--) if (this.t >= H[i][0]) { H[i][1](); H.splice(i, 1); } r.call(this, dt); }; }

@@ -4,7 +4,7 @@ import numpy as np, ctypes, json, struct, os, subprocess
 ITT = os.path.dirname(os.path.abspath(__file__))
 if not os.path.exists('/tmp/ao.so'): subprocess.check_call(['gcc', '-O3', '-march=native', '-shared', '-fPIC', ITT + '/ao.c', '-o', '/tmp/ao.so', '-lm'])
 _ao = ctypes.CDLL('/tmp/ao.so')
-ANYAG = dict(matt=0, fenyes=1, fem=2, gumi=3, uveg=4, fa=5, szovet=6, lampa=7, bor=8, nedves=9, karbon=10, kendo=11, tomlo=12, vaszon=13)
+ANYAG = dict(matt=0, fenyes=1, fem=2, gumi=3, uveg=4, fa=5, szovet=6, lampa=7, bor=8, nedves=9, karbon=10, kendo=11, tomlo=12, vaszon=13, ballon=14)   # ballon: az AO-csatorna a belső fény erőssége
 def szin(h):
     if isinstance(h, str): h = h.lstrip('#'); return np.array([int(h[i:i+2], 16) / 255 for i in (0, 2, 4)])
     return np.asarray(h, float)

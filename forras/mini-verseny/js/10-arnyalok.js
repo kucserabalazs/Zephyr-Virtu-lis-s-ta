@@ -9,7 +9,7 @@ float borus(float x) { float d = (x - uSt.x) / uSt.y; return uSt.z * exp(-d * d 
 `;
 const GL_FENY = GL_KOZOS + `
 uniform sampler2DShadow uArny;
-const vec4 AN[14] = vec4[14](vec4(.85,0.,.5,0.), vec4(.22,0.,1.,0.), vec4(.3,.55,3.,0.), vec4(.7,0.,.6,0.), vec4(.06,0.,1.6,0.), vec4(.34,0.,1.,0.), vec4(.95,0.,.25,.25), vec4(.5,0.,1.,0.), vec4(.55,0.,.7,.35), vec4(.16,0.,1.5,.15), vec4(.3,0.,1.1,0.), vec4(.55,0.,.5,0.), vec4(.45,0.,.8,.1), vec4(.7,0.,.4,.5));   /* érdesség, fémesség, tükrösség, átderengés */
+const vec4 AN[15] = vec4[15](vec4(.85,0.,.5,0.), vec4(.22,0.,1.,0.), vec4(.3,.55,3.,0.), vec4(.7,0.,.6,0.), vec4(.06,0.,1.6,0.), vec4(.34,0.,1.,0.), vec4(.95,0.,.25,.25), vec4(.5,0.,1.,0.), vec4(.55,0.,.7,.35), vec4(.16,0.,1.5,.15), vec4(.3,0.,1.1,0.), vec4(.55,0.,.5,0.), vec4(.45,0.,.8,.1), vec4(.7,0.,.4,.5), vec4(.6,0.,.6,.45));   /* érdesség, fémesség, tükrösség, átderengés */
 vec3 eg(vec3 r, float e) { float u = r.y; vec3 c = mix(uHor.rgb, uZen.rgb, smoothstep(0., .75, u)); c = mix(uViz.rgb * 1.6, c, smoothstep(-.12 - e * .5, .06 + e * .5, u)); float s = max(dot(r, uL.xyz), 0.); c += uNap.rgb * (pow(s, mix(420., 12., e)) * mix(5., .35, e)); return c; }
 float arnyek(vec4 p, float nl) { vec3 q = p.xyz * .5 + .5; if (q.x < .002 || q.x > .998 || q.y < .002 || q.y > .998 || q.z > 1.) return 1.; q.z -= .0011 + .0016 * (1. - nl); vec2 t = 1. / vec2(textureSize(uArny, 0)); float s = 0.;
   s += texture(uArny, q + vec3(-.6, -.6, 0.) * vec3(t, 1.)); s += texture(uArny, q + vec3(.6, -.6, 0.) * vec3(t, 1.)); s += texture(uArny, q + vec3(-.6, .6, 0.) * vec3(t, 1.)); s += texture(uArny, q + vec3(.6, .6, 0.) * vec3(t, 1.)); return mix(1., s * .25, uE.w); }
@@ -41,7 +41,7 @@ void main() { int r = int(rm.x), mt = int(rm.y) & 31, t = int(rm.y) >> 5; vec3 q
 const FS_TEST = GL_FEJ + GL_FENY + `
 in vec3 vN, vC, vW; in vec4 vA; in float vAo; flat in int vM; uniform vec4 uKi; out vec4 o;   /* uKi: rgb ráadás fény (lámpák), a: átlátszóság */
 void main() { if (uVi.z > .5 && vW.y < -.02) discard; vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N; float sh = arnyek(vA, max(dot(N, uL.xyz), 0.)); vec4 mt = AN[vM]; float ned = smoothstep(.28, .0, vW.y) * step(-.4, vW.y);
-  mt.x = mix(mt.x, .15, ned * .6); vec3 c = feny(vC * (1. - ned * .22), N, vAo, mt, sh, vW); if (vM == 7) c = vC * uKi.rgb + c * .3; o = vec4(kep(c), 1.) * uKi.a; }`;
+  mt.x = mix(mt.x, .15, ned * .6); vec3 c = feny(vC * (1. - ned * .22), N, vM == 14 ? 1. : vAo, mt, sh, vW); if (vM == 7) c = vC * uKi.rgb + c * .3; if (vM == 14) c += vC * uKi.rgb * vAo;   /* ballon: belülről megvilágított selyem */  o = vec4(kep(c), 1.) * uKi.a; }`;
 const FS_MELY = GL_FEJ + `void main() {}`;
 /* ---- kötelek, drótok ---- */
 const VS_HUZAL = GL_FEJ + GL_KOZOS + `

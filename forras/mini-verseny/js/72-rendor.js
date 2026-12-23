@@ -42,4 +42,4 @@ class Kajakosok extends Jelenet {
     K.forEach((k) => k.lep(dt)); this.hajo(dt); void t;
   }
 }
-JEL.kajakosok = { suly: 1.6, kozel: 1.0, cim: "Kajakosok és rendőrség", oszt: Kajakosok, tilos: ["vihar", "zsuri"] };
+JEL.kajakosok = { sav: "e", suly: 1.6, kozel: 1.0, cim: "Kajakosok és rendőrség", oszt: Kajakosok, tilos: ["vihar", "zsuri"] };

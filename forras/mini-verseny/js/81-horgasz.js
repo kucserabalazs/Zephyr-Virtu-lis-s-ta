@@ -28,4 +28,4 @@ class Horgasz extends Jelenet {
   }
   helyi(p) { return M4.pont(M4.inv(this.M), p); }
 }
-JEL.horgasz = { suly: 1.5, kozel: 1.35, cs2: 1, cim: "Horgász és a harcsa", oszt: Horgasz, tilos: ["kajakosok", "zsuri", "banan", "optimist", "joga", "befuto", "szorf", "vihar"] };
+JEL.horgasz = { sav: "e", suly: 1.5, kozel: 1.35, cs2: 1, cim: "Horgász és a harcsa", oszt: Horgasz, tilos: ["kajakosok", "zsuri", "banan", "optimist", "joga", "befuto", "szorf", "vihar"] };

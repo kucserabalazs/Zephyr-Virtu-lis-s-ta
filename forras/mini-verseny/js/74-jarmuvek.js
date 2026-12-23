@@ -43,7 +43,7 @@ class Gozos extends Jelenet {
     if (this.x > V.fel + 14) this.vege();
   }
 }
-JEL.gozos = { suly: 1.2, kozel: 0.74, cim: "A Balaton gőzös", oszt: Gozos, tilos: ["sub", "vihar", "komp", "rib"] };
+JEL.gozos = { sav: "h", suly: 1.2, kozel: 0.74, cim: "A Balaton gőzös", oszt: Gozos, tilos: ["sub", "vihar", "komp", "rib"] };
 /* ---- 2. Tengeralattjáró: periszkóp, felbukkanás, távcsövező kapitány, alámerülés ---- */
 class Tengeralattjaro extends Jelenet {
   constructor(V) { super(V); this.x = V.v(.12, .5) * V.fel + 8; this.z = -14.5; this.y = -8.6; this.p = 0; this.v = 1.5; this.ki = 0; }
@@ -62,7 +62,7 @@ class Tengeralattjaro extends Jelenet {
     if (this.sz < 4 && this.x < -V.fel + 6 && this.sz >= 2) this.kov(this.ki > 0 ? 3 : 4); if (this.x < -V.fel - 16) this.vege();
   }
 }
-JEL.sub = { suly: 1, kozel: 0.62, cim: "Tengeralattjáró", oszt: Tengeralattjaro, tilos: ["gozos", "vihar", "komp", "periszkop", "rib"] };
+JEL.sub = { sav: "h", suly: 1, kozel: 0.62, cim: "Tengeralattjáró", oszt: Tengeralattjaro, tilos: ["gozos", "vihar", "komp", "periszkop", "rib"] };
 /* ---- 3. Periszkóp: felbukkan a mezőny közepén, körülnéz, eltűnik ---- */
 class Periszkop extends Jelenet {
   constructor(V) { super(V); for (let i = 0; i < 12; i++) { this.x = V.v(-.55, .6) * V.fel; if (V.bojak.every((b) => Math.abs(b.x - this.x + 3) > 9)) break; } this.z = -2.6; this.y = -3.6; this.yaw = Math.PI; this.cy = Math.PI; }
@@ -72,7 +72,7 @@ class Periszkop extends Jelenet {
     /* csepeg róla a víz; a lencse megcsillan, amikor felénk néz */ if (this.k < 4 && V.R() < dt * 22) { const p = M4.pont(M, [.1, .4 + V.R() * 1.2, .16]); H.be({ x: p[0], y: p[1], z: p[2] + .1, vx: 0, vy: 0, vz: .2, m: .035, e: .7, sz: [.92, .97, 1], a: .8, f: 0 }); } const fe = Math.pow(clamp(-Math.sin(this.yaw)), 6) * (.5 + .5 * Math.sin(t * 2.4)); if (fe > .05 && this.y > -.8) { const l = M4.pont(M, V.M.periszkop.p.szem); H.feny(l[0], l[1], l[2] + .1, .85, [1, .82, .5], fe * .55); H.feny(l[0], l[1], l[2] + .12, .16, [1, 1, .95], fe); for (const g of [0, Math.PI / 2]) H.feny(l[0], l[1], l[2] + .13, .05, [1, .95, .8], fe * .9, 8, g + .4, 16); }
   }
 }
-JEL.periszkop = { suly: 1, kozel: 1.5, cim: "Periszkóp", oszt: Periszkop, tilos: ["sub", "rib"] };
+JEL.periszkop = { sav: "k", suly: 1, kozel: 1.5, cim: "Periszkóp", oszt: Periszkop, tilos: ["sub", "rib"] };
 /* ---- 4. Zsűrihajó: jelzőlobogók, rajtágyú, távcsöves versenybíró, jegyző ---- */
 const ZSURI = [{ haj: "#6a6a68", polo: "#f3f5f6", ujj: 2, nadrag: "#1c2942", hosszu: true, cipo: "#e6e9ec", sapka: "#f6f7f8", melleny: "#1c2942", nagy: 1.12 }, { haj: "#2c211a", polo: "#1c2942", ujj: 2, nadrag: "#dfd6c2", hosszu: true, cipo: "#5a4030", sapka: "#1c2942", nagy: 1.12 }, { alak: "no", haj: "#8a5a30", lofarok: "#8a5a30", polo: "#f3f5f6", ujj: 1, nadrag: "#1c2942", cipo: "#e6e9ec", sapka: "#f6f7f8", szemuveg: "#11151a", nagy: 1.08 }, { haj: "#4a3222", polo: "#f3f5f6", ujj: 1, nadrag: "#1c2942", hosszu: true, cipo: "#e6e9ec", sapka: "#c4202a", nagy: 1.1 }];
 class Zsurihajo extends Jelenet {
@@ -89,7 +89,7 @@ class Zsurihajo extends Jelenet {
   }
   loves(M) { const V = this.V, H = V.hab, p = M4.pont(M, V.M.zsuri.p.agyu); this.lo++; this.lok = V.t; this.ru = .035; for (let i = 0; i < 30; i++) { const a = V.R(), s = 4 + a * 7; H.be({ x: p[0] + a * .6, y: p[1] + a * .12, z: p[2] + (V.R() - .5) * .2, vx: s, vy: s * .22 + (V.R() - .35) * 1.6, vz: (V.R() - .5) * 1.6, m: .16 + V.R() * .16, no: .85 - a * .3, e: 2.4 + V.R() * 2.2, sz: [.90, .91, .93], a: .72, f: 2, g: -.12, le: 2.4, sod: 1.0, sg: V.R() * 9, sv: (V.R() - .5) * .6, hal: .15 }); } for (let i = 0; i < 14; i++) H.be({ x: p[0], y: p[1], z: p[2], vx: 7 + V.R() * 7, vy: 1.4 + V.R() * 3, vz: (V.R() - .5) * 3, m: .035 + V.R() * .03, e: .45 + V.R() * .3, sz: [1, .72, .25], a: 1, f: 3, g: 5, le: 1.2 }); H.be({ x: p[0] + .5, y: p[1] + .1, z: p[2], vx: 0, vy: 0, vz: 0, m: 1.7, e: .16, sz: [1, .78, .35], a: 1, f: 7, g: 0, be: 0, hal: .3 }); }
 }
-JEL.zsuri = { suly: 1.2, kozel: 0.95, cim: "Zsűrihajó, rajtágyú", oszt: Zsurihajo, tilos: ["kajakosok", "kalozok", "banan"] };
+JEL.zsuri = { sav: "e", suly: 1.2, kozel: 0.95, cim: "Zsűrihajó, rajtágyú", oszt: Zsurihajo, tilos: ["kajakosok", "kalozok", "banan"] };
 /* ---- 5. Gumicsónak: bójafogó rúddal átteszi a hármas bóját ---- */
 const RENDEZO = [{ haj: "#2c211a", polo: "#ec641a", ujj: 2, nadrag: "#22282f", hosszu: true, cipo: "#14171b", sapka: "#6b7480", melleny: "#23292f", nagy: 1.12 }, { haj: "#5a4030", polo: "#ec641a", ujj: 2, nadrag: "#22282f", hosszu: true, cipo: "#14171b", sapka: "#6b7480", melleny: "#23292f", szakall: "#5a4030", nagy: 1.12 }];
 class Bojatolas extends Jelenet {
@@ -109,7 +109,7 @@ class Bojatolas extends Jelenet {
     if (this.sz === 0 && d < .7 && m.v < .3) this.kov(1); if (this.sz === 4 && (m.x < -V.fel - 7 || this.k > 40)) this.vege();
   }
 }
-JEL.rib = { suly: 1.1, kozel: 1.25, cim: "Bójaáthelyezés", oszt: Bojatolas, tilos: ["periszkop", "szorny", "mentes", "gozos", "sub", "komp"] };
+JEL.rib = { sav: "hk", suly: 1.1, kozel: 1.25, cim: "Bójaáthelyezés", oszt: Bojatolas, tilos: ["periszkop", "szorny", "mentes", "gozos", "sub", "komp"] };
 /* ---- 7. Léghajó: lassan úszik a mezőny fölött ---- */
 class Leghajo extends Jelenet {
   constructor(V) { super(V); this.ir = V.R() < .5 ? 1 : -1; this.x = -this.ir * (V.fel + 10); this.z = -15.5; this.y = 9.3; this.ky = 5.6; this.f = 0; }
@@ -118,7 +118,7 @@ class Leghajo extends Jelenet {
     if (t % 1.6 < .1) { const p = M4.pont(M, [0, -2.72, 0]); H.feny(p[0], p[1], p[2], 1.0, [1, .3, .2], .9); } { const p = M4.pont(M, [7.05, .78, 0]), q = Math.pow(.5 + .5 * Math.sin(t * .8), 8); if (q > .05) { H.feny(p[0], p[1], p[2] + 1.2, 1.1, [1, .9, .65], q * .55); H.feny(p[0], p[1], p[2] + 1.2, .28, [1, 1, .95], q); } } if (Math.abs(this.x) > V.fel + 11 && this.k > 5) this.vege();
   }
 }
-JEL.leghajo = { suly: 1, kozel: 0.72, cim: "Léghajó", oszt: Leghajo, tilos: ["vihar", "mentes", "hoballon", "repulo"] };
+JEL.leghajo = { sav: "f", suly: 1, kozel: 0.72, cim: "Léghajó", oszt: Leghajo, tilos: ["vihar", "mentes", "hoballon", "repulo"] };
 /* ---- 8. Repülő négy kondenzcsíkkal ---- */
 const VS_CSIK = GL_FEJ + GL_KOZOS + `layout(location=0) in vec4 p; layout(location=1) in vec4 q; out vec4 vQ; void main() { vQ = q; vec4 w = vec4(p.xyz, 1.); gl_Position = (uVi.z > .5 ? uTVP : uVP) * w; }   /* q: keresztben -1..1, út, kor 0..1, erő */`;
 const FS_CSIK = GL_FEJ + GL_KOZOS + GL_TM + `in vec4 vQ; uniform sampler2D uHul; out vec4 o; void main() { float u = vQ.y, v = vQ.x, k = vQ.z; float n = texture(uHul, vec2(u * .16, v * .10 + .2)).b, n2 = texture(uHul, vec2(u * .47, v * .26 + .6)).b; float s = v + (n - .5) * 1.5 * (.3 + k); float a = exp(-s * s * mix(4.5, 2.4, k)) * smoothstep(.18, .62, n * .55 + n2 * .45 + .28 - k * .22) * smoothstep(1., .55, k) * smoothstep(0., .012, k) * vQ.w; vec3 c = uFel.rgb * 1.3 + uNap.rgb * (.42 + .22 * n2); o = vec4(kep(c), 1.) * a * .72; }`;
@@ -132,7 +132,7 @@ class Repulo extends Jelenet {
     this.n = k; V.mo.eg.push((mo, tukor) => { if (tukor) return; const gl = mo.gl, P = mo.P.csik; gl.useProgram(P.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.bindBuffer(gl.ARRAY_BUFFER, this.B); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.A, 0, this.n * 8); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, mo.tex.hul); gl.uniform1i(P.u.uHul, 0); gl.bindVertexArray(this.v_); gl.drawArrays(gl.TRIANGLES, 0, this.n); gl.depthMask(true); gl.disable(gl.BLEND); });
   }
 }
-JEL.repulo = { suly: 1, kozel: 0.62, cim: "Repülőgép", oszt: Repulo, tilos: ["vihar", "leghajo"] };
+JEL.repulo = { sav: "f", suly: 1, kozel: 0.62, cim: "Repülőgép", oszt: Repulo, tilos: ["vihar", "leghajo"] };
 /* ---- 9. Sirályok: csapkodva és siklva szállnak, egyikük leszáll egy bójára ---- */
 class Siraly {
   constructor(V, o) { Object.assign(this, { x: 0, y: 8, z: 0, vx: 6, vy: 0, vz: 0, nagy: 1.75, ph: V.R() * 9, f: V.R() * 6, am: 1, csuk: 0, lab: 0, hossz: 0, y0: 8 }, o); this.V = V; this.R = ujR(); this.kv = V.v(1, 3); this.siklik = false; this.yaw = this.vx > 0 ? 0 : Math.PI; this.do = 0; }

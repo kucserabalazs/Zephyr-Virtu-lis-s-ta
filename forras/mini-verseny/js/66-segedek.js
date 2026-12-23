@@ -14,3 +14,10 @@ Object.assign(Verseny.prototype, {
 function froccs(V, x, z, vx, vz, n, m, h, o = {}) { for (let i = 0; i < n; i++) V.hab.be({ x: x + (V.R() - .5) * (o.sz || .5), y: .08 + V.R() * .15, z: z + (V.R() - .5) * (o.sz || .5), vx: vx + (V.R() - .5) * 2, vy: h * (.5 + V.R()), vz: vz + (V.R() - .5) * 2, m: m * (.6 + V.R()), no: .12, e: .5 + V.R() * .4, sz: [.94, .98, 1], a: .85, f: V.R() < .3 ? 1 : 0, le: .5 }); }
 /* Tárgy ráültetése egy ember csontjára: a tárgy a csont ízületéhez képest, nyugalmi állásban, méterben van megadva */
 function raultet(V, k, i, M, nev, o = {}) { const B = M4.szor(M, V.E.csontM(k, i)); V.mo.test(V.M[nev], o.T ? M4.lanc(B, ...o.T) : B, o.test || {}); return B; }
+/* lobogó szalag (sál, kendő vége): p0 a rögzített vége, d az iránya (a szülő rendszerében), L hossza, w szélessége, lo: lobogás */
+class Szalag {
+  constructor(V, L, w, szin, csik) { this.V = V; this.L = L; this.w = w; this.S = new Vaszon(V.mo, 10, 2); this.kep = V.mo.kepbol(vlap(32, 8, (g, a, b) => { g.fillStyle = szin; g.fillRect(0, 0, a, b); if (csik) { g.fillStyle = csik; g.fillRect(0, 0, a, 1); g.fillRect(0, b - 1, a, 1); g.fillRect(a - 2, 0, 2, b); } })); this.ph = V.R() * 9; this.d = null; }
+  rajz(M, p0, d, dt, lo = 1) { const V = this.V, t = V.t * 1.0 + this.ph, L = this.L, w = this.w, e = egys(d); if (!this.d) this.d = e.slice(); for (let i = 0; i < 3; i++) this.d[i] = kozelit(this.d[i], e[i], 3, dt); const D = egys(this.d), n = meroleges([0, 0, 1], D), f = meroleges([0, 1, 0], D); this.S.szamol((u, v, p) => { const a = lo * u * L * .16, s = Math.sin(u * 7.5 - t * 9), c = Math.sin(u * 5 - t * 6.3 + 1), q = (v - .5) * w * (1 - .15 * u), h = -(1 - lo) * u * u * L * .3; for (let i = 0; i < 3; i++) p[i] = p0[i] + D[i] * u * L + f[i] * (q + a * c * .8) + n[i] * a * s * 1.1; p[1] += h; p[3] = u; p[4] = v; }); V.mo.vaszon(this.S, M, { kep: this.kep, at: .5 }); }
+}
+/* szalmakalap a fejen */
+const kalapol = (V, k, M, dol = -.05) => raultet(V, k, 4, M, "szalmakalap", { T: [M4.tol(-.005, .128, 0), M4.fz(dol), M4.nagy(1.04)] });

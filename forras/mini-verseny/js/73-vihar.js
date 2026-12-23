@@ -35,4 +35,4 @@ class Vihar extends Jelenet {
     if (u > .80 && !this.ivx) this.ivx = clamp(this.x + this.w * 1.9, -V.fel * .55, V.fel * .55); if (this.ivx != null) { this.ivk = (this.ivk || 0) + dt; this.iv = sima(0, 3, this.ivk) * (1 - sima(9, 13, this.ivk)); } if (u >= 1 && (this.ivk || 99) > 13) this.vege(); this.z = -4;
   }
 }
-JEL.vihar = { suly: 1.4, kozel: 0.42, cim: "Vihar", oszt: Vihar, nagy: true, tilos: ["mentes", "szorny", "kajakosok", "hoballon"] };
+JEL.vihar = { sav: "ehkf", suly: 1.4, kozel: 0.42, cim: "Vihar", oszt: Vihar, nagy: true, tilos: ["mentes", "szorny", "kajakosok", "hoballon"] };

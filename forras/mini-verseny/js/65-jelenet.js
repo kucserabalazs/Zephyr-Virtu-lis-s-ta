@@ -7,11 +7,13 @@ class Jelenet {   /* közös alap: lépések egymás után; sz: hányadik lépé
   em(i) { const E = this._em || (this._em = {}); return E[i] || (E[i] = {}); }
   ember(kulcs, o, M, P, dt) { this.V.E.ad(this.szer(kulcs, o), M, P, this.em(kulcs), dt); }
 }
+/* két jelenet nem futhat együtt, ha ugyanazt a vízsávot használja (sav: e elöl, k a bójáknál, h hátul, f a levegőben), vagy ha külön tiltottuk */
+const utkozik = (V, a, b) => { const p = JEL[a], q = JEL[b], S = (o) => (typeof o.sav === "function" ? o.sav(V) : o.sav || ""); return a === b || (p.tilos || []).includes(b) || (q.tilos || []).includes(a) || [...S(p)].some((c) => S(q).includes(c)); };
 const JEL = {};   /* név -> { suly, cim, oszt, nagy: a fő helyet foglalja, tilos: mivel nem mehet együtt, lehet(V) } */
 Object.assign(Verseny.prototype, {
   szervez(dt) {
     this.veszelyek = []; if (this.varo && this.t > this.varo.t) { const j = this.jelenet(this.varo.n); if (j) { this.varo = null; this.kovJel = this.t + 40; } else this.varo.t = this.t + .5; } for (const j of this.jelenetek.slice()) { j.k += dt; j.lep(dt); } if (this.jelenetTiltva) return; if (this.kovJel == null) this.kovJel = this.t + this.v(16, 28); if (this.t < this.kovJel || this.jelenetek.length >= 2) return;
-    const nagy = this.jelenetek.some((j) => JEL[j.nev].nagy), utobbi = this.utobbi || (this.utobbi = []); const L = Object.keys(JEL).filter((n) => { const q = JEL[n]; return q.suly && !(q.cs2 && !this.cs2) && !(q.nagy && nagy) && !utobbi.includes(n) && !this.jelenetek.some((j) => j.nev === n || (q.tilos || []).includes(j.nev)) && (!q.lehet || q.lehet(this)); });
+    const nagy = this.jelenetek.some((j) => JEL[j.nev].nagy), utobbi = this.utobbi || (this.utobbi = []); const L = Object.keys(JEL).filter((n) => { const q = JEL[n]; return q.suly && !(q.cs2 && !this.cs2) && !(q.nagy && nagy) && !utobbi.includes(n) && !this.jelenetek.some((j) => utkozik(this, n, j.nev)) && (!q.lehet || q.lehet(this)); });
     if (L.length) { let s = L.reduce((a, n) => a + JEL[n].suly, 0) * this.R(); const n = L.find((k) => (s -= JEL[k].suly) < 0) || L[0]; if (!this.jelenet(n)) { this.kovJel = this.t + 2.5; return; } } this.kovJel = this.t + this.v(26, 58) * (this.jelenetek.length > 1 ? 1.6 : 1);
   },
   jelenet(n) { if (!JEL[n] || (JEL[n].cs2 && !this.cs2)) return null; const j = new JEL[n].oszt(this); j.nev = n; if (j.nemjo) return null; j.x = j.x || 0; this.jelenetek.push(j); (this.utobbi || (this.utobbi = [])).unshift(n); this.utobbi.length = Math.min(this.utobbi.length, 5); return j; },

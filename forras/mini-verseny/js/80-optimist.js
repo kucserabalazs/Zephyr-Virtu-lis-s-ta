@@ -48,4 +48,4 @@ class Optimistek extends Jelenet {
   }
   kozel(M, o) { return M4.pont(M4.inv(M), [o.x, 1.4, o.z]); }
 }
-JEL.optimist = { suly: 1.5, kozel: 1.25, cs2: 1, cim: "Optimistek és hattyúk", oszt: Optimistek, tilos: ["kajakosok", "zsuri", "banan", "horgasz", "joga", "befuto", "szorf", "vihar"] };
+JEL.optimist = { sav: "e", suly: 1.5, kozel: 1.25, cs2: 1, cim: "Optimistek és hattyúk", oszt: Optimistek, tilos: ["kajakosok", "zsuri", "banan", "horgasz", "joga", "befuto", "szorf", "vihar"] };
