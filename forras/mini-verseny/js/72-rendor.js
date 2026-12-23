@@ -32,7 +32,7 @@ class Kajakosok extends Jelenet {
   }
   lep(dt) {
     const V = this.V, K = this.K, t = V.t; this.x = K[0].x; this.z = 9; for (const k of K) V.veszelyek.push({ x: k.x, z: k.z, r: 5, csakhatra: true }); if (this.r) V.veszelyek.push({ x: this.r.x, z: this.r.z, r: 5.5, csakhatra: true });
-    if (this.sz === 0) { if (K[0].x > this.cel - 16 && !this.r) this.r = { x: V.fel + 9, z: 8.4, th: Math.PI, v: 10.5, cel: this.cel + 9.5, pit: .08 }; if (K[0].x > this.cel) this.kov(1); }
+    if (this.sz === 0) { if (K[0].x > this.cel - 16 && !this.r) this.r = { x: V.fel + 9, z: 8.4, th: Math.PI, v: 10.5, cel: this.cel + 12, pit: .08 }; if (K[0].x > this.cel) this.kov(1); }
     else if (this.sz === 1) { K.forEach((k) => { k.v = kozelit(k.v, .12, .9, dt); k.ero = kozelit(k.ero, 0, 1.6, dt); k.nez = this.r ? [this.r.x + (this.r.x > k.x ? -2 : 2), 1.8, this.r.z] : null; }); if (this.r && this.r.v < 1.0 && this.k > 1.6) this.kov(2); }
     else if (this.sz === 2) { this.meg = kozelit(this.meg || 0, this.k < 7.4 ? 1 : 0, 5, dt); const a = (e, v) => sima(e, e + .25, this.k) * (1 - sima(v - .25, v, this.k)); if (this.szaj) { V.buborek(["Rendőrség! Állj meg!"], this.szaj[0], this.szaj[1] + .2, this.szaj[2], a(.5, 3.4)); V.buborek(["Ez versenypálya!", "Azonnal hagyd el!"], this.szaj[0], this.szaj[1] + .2, this.szaj[2], a(3.7, 7.2)); } if (this.k > 7.9) this.kov(3); }
     else if (this.sz === 3) { K[0].emel = sima(0, .5, this.k) * (1 - sima(1.5, 2.1, this.k)); K.forEach((k) => { k.v = kozelit(k.v, .1, 1, dt); }); if (this.k > 2.0) { K.forEach((k) => { k.nez = null; k.emel = 0; }); this.kov(4); } }

@@ -61,6 +61,6 @@ def zaszlo(nev, savok, w=.72, h=.46, rud=0.0, rudszin='#e9eef2'):   # lobog√≥ z√
         P = [[(w*i/n, y - h*a*j, 0) for j in (0, 1)] for i in range(n + 1)]; V, F = racs(P); m.ad((V, F), c, 'vaszon', hajl=lambda V: np.clip(V[:, 0]/w, 0, 1)**.8, ao=False, el=80); y -= h*a
     if rud: m.ad(cso([(0, -rud, 0), (0, h/2 + .06, 0)], .02, 5), rudszin, 'fem', ao=False)
     return m.kesz(sugar=0)
-def zaszlok(): return [zaszlo('zaszloHU', [(1/3, '#cd2a3e'), (1/3, '#f7f7f5'), (1/3, '#436f4d')]), zaszlo('zaszloP', [(1, '#d8262c')], .8, .5)]
+def zaszlok(): return [zaszlo('zaszloHU', [(1/3, '#cd2a3e'), (1/3, '#f7f7f5'), (1/3, '#436f4d')]), zaszlo('zaszloP', [(1, '#d8262c')], .8, .5), zaszlo('zaszloO', [(1, '#ff7a14')], 1.5, 1.0)]
 if __name__ == '__main__':
     m = zephyr(); print(m.info())
