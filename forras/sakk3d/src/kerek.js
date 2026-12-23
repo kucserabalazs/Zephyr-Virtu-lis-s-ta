@@ -1,6 +1,6 @@
 /* a kormánykerék (futó) szabad repülése és fényívei */
 import * as THREE from "three";
-import { V, kor, lp, sima, TAU } from "./kozos.js";
+import { V, kor, lp, sima, TAU, OSSZEAD } from "./kozos.js";
 import { SK, YC } from "./figura.js";
 import { KOZ } from "./anyag.js";
 import { kerekSejt, osszetett } from "./torik.js";
@@ -12,7 +12,7 @@ const Z = V(0, 0, 1), qz = new THREE.Quaternion();
 export function allas(m, n, szog, dol = 0) { const N = n.clone().normalize(), U = V(0, 1, 0).addScaledVector(N, -N.y); if (U.lengthSq() < 1e-4) U.set(0, 0, -1); U.normalize(); const X = U.clone().cross(N); const M = new THREE.Matrix4().makeBasis(X, U, N); m.quaternion.setFromRotationMatrix(M); if (dol) m.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), dol)); return m.quaternion.multiply(qz.setFromAxisAngle(Z, szog)); }
 /* forgó fényívek a kerék körül (a képsor arany karikái) */
 export function fenyiv(c, sz = [2.4, 1.35, .42], R = .62) {
-  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uC: { value: new THREE.Vector3(...sz) }, uA: { value: 0 }, uT: KOZ.uT, uD: { value: 1 }, uV: { value: 1 } }, vertexShader: `varying vec2 v; void main(){ v=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`, fragmentShader: `varying vec2 v; uniform vec3 uC; uniform float uA,uT,uD,uV; void main(){ float r=length(v),a=atan(v.y,v.x)/6.28318; float s=0.; for(int i=0;i<5;i++){ float f=float(i); float ri=.66+.068*f+.012*sin(uT*2.+f*2.); float wi=.0065+.004*mod(f*1.7,2.); float ai=fract(a*uD+uT*uV*(1.25+.33*mod(f*2.3,3.))+f*.37); float d=(r-ri)/wi; s+=(exp(-d*d)+.22*exp(-abs(d)*.32))*pow(ai,2.6)*smoothstep(1.,.985,ai)*(.55+.45*mod(f,2.)); } gl_FragColor=vec4(uC*s*uA*smoothstep(1.,.93,r),1.); }` });
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, ...OSSZEAD, uniforms: { uC: { value: new THREE.Vector3(...sz) }, uA: { value: 0 }, uT: KOZ.uT, uD: { value: 1 }, uV: { value: 1 } }, vertexShader: `varying vec2 v; void main(){ v=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`, fragmentShader: `varying vec2 v; uniform vec3 uC; uniform float uA,uT,uD,uV; void main(){ float r=length(v),a=atan(v.y,v.x)/6.28318; float s=0.; for(int i=0;i<5;i++){ float f=float(i); float ri=.66+.068*f+.012*sin(uT*2.+f*2.); float wi=.0065+.004*mod(f*1.7,2.); float ai=fract(a*uD+uT*uV*(1.25+.33*mod(f*2.3,3.))+f*.37); float d=(r-ri)/wi; s+=(exp(-d*d)+.22*exp(-abs(d)*.32))*pow(ai,2.6)*smoothstep(1.,.985,ai)*(.55+.45*mod(f,2.)); } gl_FragColor=vec4(uC*s*uA*smoothstep(1.,.93,r),1.); }` });
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.scale.setScalar(R); q.frustumCulled = false; q.renderOrder = 18; q.visible = false; c.tesz(q); c.takar(() => { q.geometry.dispose(); m.dispose(); });
   /* k: a követett kerék, a: erősség, irány */
   return (k, a, ir = 1, R2) => { q.visible = a > .01; if (!q.visible) return; q.position.copy(k.position); const e = new THREE.Matrix4().makeRotationFromQuaternion(k.quaternion), X = V(0, 0, 0), Y = V(0, 0, 0), N = V(0, 0, 0); e.extractBasis(X, Y, N); q.quaternion.setFromUnitVectors(Z, N); m.uniforms.uA.value = a; m.uniforms.uD.value = ir; if (R2) q.scale.setScalar(R2); };

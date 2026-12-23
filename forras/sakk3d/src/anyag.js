@@ -50,7 +50,7 @@ attribute float aSz; uniform highp sampler2D tSz; uniform float uSzN;
 vec3 qrot(vec4 q, vec3 v){ return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v); }
 `;
 const HAT_FP = /* glsl */`
-uniform vec4 uHo; uniform vec4 uHo2; uniform vec4 uJeg; uniform vec4 uKov; uniform vec4 uRep; uniform vec3 uRepC; uniform vec4 uFos; uniform vec3 uFosC; uniform vec4 uKor; uniform vec4 uVil; uniform vec4 uHaj3;
+uniform vec4 uHo; uniform vec4 uHo2; uniform vec4 uJeg; uniform vec4 uKov; uniform vec4 uRep; uniform vec3 uRepC; uniform vec4 uFos; uniform vec3 uFosC; uniform vec4 uKor; uniform vec4 uVil; uniform vec4 uHaj3; uniform vec4 uOlv;
 vec3 izzas(float t){ t=clamp(t,0.,1.4); float e=pow(t,2.3); return e*vec3(6.2,1.75*t,.34*t*t*t); }
 `;
 /* ---------------- a képpontprogram ---------------- */
@@ -103,6 +103,8 @@ const FRAG_H = /* glsl */`
 #ifdef HATAS
 {
   vec3 Lp=vLp; float z1=zajos(nzp*1.6+1.3), z2=zajos(nzp*5.1+7.7); vec4 tz=texture(tZ3,nzp*1.15);
+  /* olvadás: a részletek folyékony fémmé simulnak össze */
+  if(uOlv.x>0.){ float m=smoothstep(.22,.72,uOlv.x); alap=mix(alap,uMC[0].rgb*(.80+.35*z1),m); femes=mix(femes,1.,m); erd=mix(erd,.09+.12*z1,m); arny=mix(arny,1.,m); vec3 up=normalize((viewMatrix*vec4(normalize(vec3((z1-.5)*.55+.10*sin(Lp.x*9.+uT*1.7),1.,(z2-.5)*.30+.10*sin(Lp.z*8.-uT*1.3))),0.)).xyz); normal=normalize(mix(normal,up,smoothstep(.55,.92,uOlv.x)*.92)); }
   /* repedések, belülről fénylő */
   if(uRep.x>0.){ vec4 q=texture(tZ3,Lp*uRep.y+uRep.z); float v=1.-smoothstep(0.,uRep.w,q.b+(z2-.5)*.05); float k=v*uRep.x; izz+=uRepC*k*(2.2+1.5*z2); }
   /* jég */

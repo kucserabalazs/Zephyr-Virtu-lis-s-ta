@@ -1,7 +1,7 @@
 /* a csaták rendezője: helyszín, kamera, fények, hatások, idő – a jelenetek (jelenet-*.js) erre épülnek */
 import * as THREE from "three";
 import { A, KOZ, figAnyag, hatU, tab } from "./anyag.js";
-import { Reszek, KE, Lokes, Nyomok, Cso, Kotel, Villam, nyalab, vizAnyag, torzGomb, Sav, vagasAnyag, Raj } from "./hatas.js";
+import { Reszek, KE, Lokes, Nyomok, Cso, Kotel, Villam, nyalab, vizAnyag, torzGomb, Sav, vagasAnyag, Raj, Uszaly } from "./hatas.js";
 import { Torott, voronoi, szeletek, cikkek, magpontok, talajM } from "./torik.js";
 import { SK, MAG, YC, HELY, CSN } from "./figura.js";
 import { mag, V, kor, lp, sima, sz, kb, kb2, ki2, ki3, be2, be3, TAU, zaj1, kulcs } from "./kozos.js";
@@ -12,7 +12,7 @@ export class Harc {
   constructor(v, mu, tk, atl, hang) { this.v = v; this.mu = mu; this.tk = tk; this.h = hang; this.fx = new Reszek(v.fxk, atl); this.lo = new Lokes(v); this.ny = new Nyomok(v); this.megy = false; this.T = new THREE.Group(); v.fxk.add(this.T); this.torl = []; }
   /* o: { a: {t, cs, x, z}, b: {t, cs, x, z, ry}, jel, mag, kesz, matt } */
   indit(o) {
-    this.o = o; this.megy = true; this.t = -.95; this.vt = 0; this.seb = 1; this.esem = []; this.raztr = 0; this.K = null; this.kv = null; this.kk = null; this.torl = []; this.sim = []; this.tl = []; this.hal = []; this.r = mag(o.mag || 7); const v = this.v, r = this.r;
+    this.o = o; this.megy = true; this.t = -.95; this.vt = 0; this.seb = 1; this.esem = []; this.raztr = 0; this.K = null; this.kv = null; this.kk = null; this.vv = null; this.fosz = new Map(); this.csM = 0; this.csH = 0; this.torl = []; this.sim = []; this.tl = []; this.hal = []; this.r = mag(o.mag || 7); const v = this.v, r = this.r;
     const ax = o.a.x, az = o.a.z, bx = o.b.x, bz = o.b.z, d = Math.hypot(bx - ax, bz - az) || 1, dx = (bx - ax) / d, dz = (bz - az) / d; { const jl = (o.jel && J[o.jel]) || J[o.a.t + "-" + o.b.t] || J.alap; this.D = o.D || jl.D || D0; } this.O = V(bx - dx * this.D / 2, 0, bz - dz * this.D / 2); this.ang = Math.atan2(-dz, dx); this.T.position.copy(this.O); this.T.rotation.y = this.ang; this.T.updateMatrixWorld(true);
     /* a két szereplő saját, hatásokkal felszerelt példánya */
     this.A = this.szerep(o.a.t, o.a.cs); this.B = this.szerep(o.b.t, o.b.cs); this.a0 = this.be(V(ax, 0, az)); const by = o.b.ry == null ? null : o.b.ry - this.ang; this.A.G.position.copy(this.a0); this.B.G.position.set(this.D / 2, 0, 0); this.A.ry0 = o.a.ry == null ? this.nezA(o.a.t) : szogk(o.a.ry - this.ang); this.B.ry0 = by == null ? this.nezB(o.b.t) : szogk(by); this.A.ry = this.nezA(o.a.t); this.B.ry = this.nezB(o.b.t); this.A.G.rotation.y = this.A.ry0; this.B.G.rotation.y = this.B.ry0; this.T.updateMatrixWorld(true);
@@ -81,17 +81,28 @@ nyomok(f, n = 5) { const L = [], k = f.r.kerek; for (let i = 0; i < n; i++) { co
     if (t >= 0 || this.sc.elo) this.sc.f && this.sc.f(Math.min(t, d + 9), dt);
     this.A.elet && t < 0 && this.A.elet(KOZ.uT.value); if (t < 0) this.B.elet(KOZ.uT.value);
     /* a maradványok a jelenet végén szétfoszlanak */
-    const mk = 1 - sima(d - .62, d - .08, t); if (mk < 1) { this.tl.forEach((q) => q.m.forEach((m) => { m.material.userData.U.uAt.value = mk; })); for (const n in this.B.any) this.B.any[n].userData.U.uAt.value = mk; this.hal.forEach((m) => { if (m.userData.U) m.userData.U.uAt.value = mk; else if (m.uniforms && m.uniforms.uA) m.uniforms.uA.value *= mk; }); }
+    const fz = sima(d - 1.05, d - .28, t); if (fz > 0 && !this.sc.sajatVeg) { const c = this.B.cs === "w" ? [.80, .95, 1.25] : [1.35, .80, .24], f = (u) => { if (!u || !u.uFos) return; if (!this.fosz.has(u)) this.fosz.set(u, u.uFos.value.x > 0); if (this.fosz.get(u)) return; u.uFos.value.set(fz * .999, 0, 0, 0); u.uFosC.value.set(c[0], c[1], c[2]); }; this.tl.forEach((q) => f(q.hat)); for (const n in this.B.hat) f(this.B.hat[n]); this.csillamlik(dt, t, d, c); }
+    const mk = 1 - sima(d - .85, d - .25, t); if (mk < 1) { this.hal.forEach((m) => { if (m.userData.U) m.userData.U.uAt.value = mk; else if (m.uniforms && m.uniforms.uA) m.uniforms.uA.value *= mk; }); }
     /* fényhangulat */
     const L = this.leg, c = this.legc, kk = Math.min(1, dt0 * 5.5); const cel = vi > 0 ? { env: 1, nap: 1, vih: 0, szin: [1, 1, 1], sot: 0, ex: 1, sa: 1.10, iz: .34, vi: .34 } : L; for (const n of ["env", "nap", "vih", "sot", "ex", "sa", "iz", "vi"]) c[n] = lp(c[n], cel[n], kk); c.szin = c.szin.map((x, i) => lp(x, cel.szin[i], kk)); this.fenyIr(c);
     const ya = this.y0 + (this.y1 - this.y0) * (el - vi); v.yaw(ya); v.napIr.az = lp(this.nap0.az, -112, el - vi); v.napIr.el = lp(this.nap0.el, 44, el - vi); const fk = el - vi; const sc = v.nap.shadow.camera, sr = lp(7.2, 3.4, fk); if (Math.abs(sc.right - sr) > .001) { sc.left = sc.bottom = -sr; sc.right = sc.top = sr; sc.updateProjectionMatrix(); } v.napAllit(ya, _v.copy(this.O).multiplyScalar(fk));
     this.kamera(t, el, vi, dt0); this.fx.lep(dt); this.lo.lep(dt, v.cam); if (t > d + .8) this.vege();
   }
+  /* a szétfoszló maradványokból felszálló csillámpor */
+  csillamlik(dt, t, d, c) {
+    if (t > d - .30) return; const r = this.r, fx = this.fx, H = []; this.tl.forEach((q) => { if (q.G.visible) q.t.forEach((b) => { if (b.el && b.p.y > -.3) H.push([b.p, Math.min(.16, b.r * .7)]); }); }); if (this.B.G.visible && this.B.r.test && this.B.r.test.visible) for (let i = 0; i < 10; i++) H.push([this.ki(this.pont(this.B, r.p() * .8, .3 + r() * 1.0, r.p() * .8)), .06]); if (!H.length) return;
+    this.csM = (this.csM || 0) + dt * 150; if (!this.csH) { this.csH = 1; this.h.varazs(.30, 1.0, 0, this.B.cs === "w" ? 988 : 784); } while (this.csM >= 1) { this.csM--; const [p, s] = H[r.e(H.length)]; fx.uj({ p: [p.x + r.p() * s, Math.max(.02, p.y + r.p() * s), p.z + r.p() * s], v: [r.p() * .22, .25 + r() * .55, r.p() * .22], g: -.25, le: .9, k: r() < .30 ? KE.CSILLAG : KE.PONT, e: .55 + r() * .55, s: [.020 + r() * .026, .004], sz: [c[0] * 2.6, c[1] * 2.6, c[2] * 2.6], add: 1, ka: .8, f: [.12, .5] }); }
+  }
+  /* egy tárgy támaszpontjai a szülőcsoport terében: így bármilyen állásban pontosan felfekszik a táblára */
+  tamaszok(o, g) { g.updateMatrixWorld(true); o.updateWorldMatrix(true, false); const M = g.matrixWorld.clone().invert().multiply(o.matrixWorld), P = o.geometry.attributes.position, L = [], p = V(0, 0, 0), D = Array.from({ length: 40 }, (_, i) => { const y = 1 - (i + .5) / 20, q = Math.sqrt(1 - y * y), a = i * 2.39996; return V(Math.cos(a) * q, y, Math.sin(a) * q); }), mx = D.map(() => -1e9); for (let i = 0; i < P.count; i++) { p.fromBufferAttribute(P, i).applyMatrix4(M); D.forEach((q, k) => { const e = q.dot(p); if (e > mx[k]) { mx[k] = e; L[k] = p.clone(); } }); } return L; }
+  alj(L, q) { let m = 1e9; for (const p of L) { _w.copy(p).applyQuaternion(q); if (_w.y < m) m = _w.y; } return m; }
   halvany(k) { for (const kl in this.mu.an) this.mu.an[kl].userData.U.uAt.value = k; this.v.babuk.visible = k > .004; }
   fenyIr(c) { const v = this.v; v.sc.environmentIntensity = v.envE * c.env; v.nap.intensity = 0; v.napE = 3.0 * c.nap; v.U.uVih.value = c.vih; v.vizU.uSot.value = c.sot; v.bT.uSot2.value = kor(Math.max(c.sot, c.vih) * .85); v.sz.uSz.value.set(...c.szin); v.sz.uEx.value = c.ex; v.sz.uSa.value = c.sa; v.sz.uB.value = c.iz; v.sz.uV.value = c.vi; }
   kamera(t, el, vi, dt) {
     const v = this.v, K = this.K, a = v.pw / v.ph; let i = 0; while (i < K.length - 1 && K[i + 1].t <= t) i++; const k0 = K[i], k1 = K[i + 1]; let p, l, f, r; if (!k1 || k1.v || t <= k0.t) { p = k0.p; l = k0.l; f = k0.f; r = k0.r || 0; } else { const q = (k1.e || kb2)(kor((t - k0.t) / (k1.t - k0.t))); const m = (x, y) => x.map((u, j) => lp(u, y[j], q)); p = m(k0.p, k1.p); l = m(k0.l, k1.l); f = lp(k0.f, k1.f, q); r = lp(k0.r || 0, k1.r || 0, q); }
     if (this.sc.kam) { const o = this.sc.kam(t, { p: p.slice(), l: l.slice(), f, r }); if (o) { p = o.p; l = o.l; f = o.f; r = o.r || 0; } }
+    /* záró kép: a győztes teljes alakja a sávok között, a nap és a hegyek előtt */
+    if (!this.sc.sajatVeg) { if (this.vv == null) { this.vv = this.d - 1.75; K.forEach((q) => { if (q.v && q.t < this.d) this.vv = Math.max(this.vv, q.t); }); } const w = kb2(sz(t, this.vv, this.d - .45)); if (w > 0) { const h = MAG[this.A.t] * SK[this.A.t], X = this.D / 2, m = (x, y) => x.map((u, j) => lp(u, y[j], w)); p = m(p, [X * .28, .98, Math.max(4.1, h * 2.66)]); l = m(l, [X * .50, Math.max(.56, h * .5 + .02), 0]); f = lp(f, 32, w); r = lp(r, 0, w); } }
     /* keskeny képernyőn a teljes jelenet szélességben is elfér */
     let kell = Math.max(this.sc.sz || 0, 1.12), elt = 0; if (a < 1.12) { const ker = this.keret(p, l, f); if (K[i] !== this.kv && (k0.v || !this.kv)) this.kk = null; this.kv = K[i]; if (ker) { const cel = [kor(ker[0], .82, 1.6), kor(ker[1], -.7, .7)]; if (!this.kk) this.kk = cel; else { const q = 1 - Math.exp(-dt * 3.2); this.kk = this.kk.map((x, j) => lp(x, cel[j], q)); } } if (this.kk) { kell = this.kk[0]; elt = this.kk[1] / (2 * kell); } }
     const tf = Math.tan(f * Math.PI / 360) * Math.max(1, kell / a); f = Math.atan(Math.min(tf, 1.25)) * 360 / Math.PI;
@@ -112,7 +123,7 @@ export const szogk = (a) => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; retu
 const _w = V(0, 0, 0), _w2 = V(0, 0, 0), _q3 = new THREE.Quaternion();
 const _v = V(0, 0, 0), _q = new THREE.Quaternion(), _e = new THREE.Euler();
 /* gyakori kellékek */
-export { A, KOZ, KE, figAnyag, hatU, tab, Cso, Kotel, Villam, nyalab, vizAnyag, torzGomb, Sav, vagasAnyag, Raj, Torott, voronoi, szeletek, cikkek, magpontok, talajM, SK, MAG, YC, HELY, CSN, THREE, V, mag, kor, lp, sima, sz, kb, kb2, ki2, ki3, be2, be3, TAU, zaj1, kulcs };
+export { A, KOZ, KE, figAnyag, hatU, tab, Cso, Kotel, Villam, nyalab, vizAnyag, torzGomb, Sav, vagasAnyag, Raj, Uszaly, Torott, voronoi, szeletek, cikkek, magpontok, talajM, SK, MAG, YC, HELY, CSN, THREE, V, mag, kor, lp, sima, sz, kb, kb2, ki2, ki3, be2, be3, TAU, zaj1, kulcs };
 /* sima görbe pontokon át -> n pont */
 export function gorb(P, n) { const c = new THREE.CatmullRomCurve3(P, false, "centripetal"), o = []; for (let i = 0; i < n; i++) o.push(c.getPoint(i / (n - 1))); return o; }
 /* belógó kötél a és b között */

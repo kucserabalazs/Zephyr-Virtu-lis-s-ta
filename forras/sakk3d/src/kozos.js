@@ -1,5 +1,7 @@
 /* közös segédek: átmenetek, véletlen, vektorok */
 import * as THREE from "three";
+/* fényhatások keverése: a szín hozzáadódik, az átlátszóság (a tükörkép takarása) nem változik */
+export const OSSZEAD = { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
 export const TAU = Math.PI * 2, PI = Math.PI;
 export const kor = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
 export const lp = (a, b, k) => a + (b - a) * k;
