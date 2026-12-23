@@ -4,6 +4,20 @@ Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelz
 
 
 
+
+## 2026-12-24 – 3D BEJÁRÁS: átvizsgálás, hibajavítás, valódi térbeli séta, 3D alaprajz (ág: `bejaras-3d-2026-12-23`) – NEM éles, Balázs „mehet”-jére vár
+- **Balázs kérése (2026-12-23):** a 3D bejárás teljes átvizsgálása, hibák és régi kód ki; sokkal látványosabb és használhatóbb közlekedés, a legfejlettebb megoldásokkal; javaslatok. Az ágban benne van a 7fbd407 (Fejléc Ver 1.3, új foglaló).
+- **Térbeli séta** (`weboldal/virtualis-seta/terjaro.js` + `ter/`): a fotóhelyek között a kamera valóban végigmegy a szobán (75 átjárás, minden fotóból mélységtérkép). Kattintás / koppintás a padlóra vagy bármire; W A S D és nyilak; telefonon nyomva tartható „Előre” gomb; görgő / két ujj: közelítés. VR-ben nem fut (ott a régi váltás maradt). Ha az adat nem töltődik be, a régi lágy áttűnés működik.
+- **Vezetett séta**: a lakást, a házat, a kertet és a stégig vezető utat magától végigjárja, alul vitorlás mutatja, hol tart.
+- **3D alaprajz** (`makett.js` + `makett/`): az öt kiadó lakás körbeforgatható mása; a mostani fotóból emelkedik ki a kamera, koppintásra oda száll be.
+- **Alaprajzok:** a fotóhelyek mért, valódi helyükön (a Fregatt konyhapontja 3,3 m-rel odébb volt); a piros jel mutatja, merre nézünk.
+- **Javított hibák (az élőben most is megvannak):** elrejtett régi nyilak láthatatlanul elkapták a kattintást, és rossz helyre vittek; a program nem jegyezte meg, melyik lakásban vagyunk (`const currentGroup`), ezért a képsor minden lépésnél visszaugrott; telefonon, táblagépen a súgó nagy sötét dobozként ült a kép közepén; függőleges varrat a fotókon (91 kép).
+- **Törölve:** kb. 100 000 karakternyi nem használt kód és stílus, `img/kapu` (18 fájl); a VR-verseny régi hangjai a `forras/vr-verseny-hangok` mappába kerültek.
+- **Készítő programok, leírás:** `forras/terjaro/OLVASS-EL.md`. Változatszám minden módosítás után: `python3 forras/tools/foglalo_verzio.py` (már a két új modulét is írja).
+- **Élesítéskor feltöltendő:** `weboldal/virtualis-seta/` → `index.html`, `verzio.json`, `terjaro.js`, `makett.js`, `ter/`, `makett/`, `img/` (91 kép, 190 MB); `weboldal/nyelv/` (23 szótár). Előbb az új mappák és a képek, utoljára az `index.html` és a `verzio.json`.
+- **Ütközhet:** a `mini-verseny-2026-12-23` ág a séta `regatta()` részét cseréli; összefésüléskor figyelni.
+- **Hátra:** valódi telefon és Quest-próba.
+
 ## 2026-12-23 – APARTMANKALAUZ a felszerelési jegyzék helyén (`weboldal/felszereles/`) – előnézetben, NEM éles
 - Ugyanaz a cím (`…/felszereles/#korvett`), a régi hivatkozások (kártya, foglaló, levél, séta) változatlanul működnek. A régi `rajzok.js` és a régi háttér- és hajóképek törölve.
 - Fent/balra a valódi szoba 360°-os képe, amely a keresett tárgyhoz fordul; alatta/jobbra a tudnivaló. Öt rész: Kezdőlap, Jegyzék, A ház, Környék, Segítség.
