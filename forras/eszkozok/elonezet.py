@@ -35,7 +35,8 @@ def seta(kimenet):
     """A séta lapja az előnézethez (virtualis-seta/index.html): beágyazott foglaló, a kezdőoldal a ../index.html."""
     s = open(os.path.join(ROOT, "weboldal", "virtualis-seta", "index.html"), encoding="utf-8").read()
     s, n = re.subn(r'<script src="\.\./foglalas/zephyr-foglalo\.js[^"]*"></script>', lambda m: "<script>\n" + foglalo("../") + "\n</script>", s); assert n == 1
-    assert s.count('"../uj/"') == 3, s.count('"../uj/"'); s = s.replace('"../uj/"', '"../index.html"')
+    assert s.count('"../uj/"') == 2, s.count('"../uj/"'); s = s.replace('"../uj/"', '"../index.html"')
+    s = s.replace('"../felszereles/#"', '"../felszereles/index.html#"').replace('location.replace("../felszereles/" +', 'location.replace("../felszereles/index.html" +')
     os.makedirs(os.path.dirname(kimenet), exist_ok=True); open(kimenet, "w", encoding="utf-8").write(s); print("séta:", len(s))
 
 def jatekok(kimenet):
@@ -67,6 +68,23 @@ def jatekok(kimenet):
     s, n = re.subn(r'<script src="regatta\.js[^"]*"></script>', lambda m: "<script>\n" + rj.replace("</script", "<\\/script") + "\n</script>", s); assert n == 1, "regatta.js"
     open(kimenet, "w", encoding="utf-8").write(s); print("stégjátékok:", len(s))
 
+def felszereles(kimenet):
+    """2026-12-23: a felszerelési jegyzék önálló oldala az előnézethez – egyetlen fájl: az adatok, a rajzok és (kisebbre vett) képek beágyazva."""
+    import io
+    from PIL import Image
+    G = os.path.join(ROOT, "weboldal", "felszereles"); s = open(os.path.join(G, "index.html"), encoding="utf-8").read(); kt = {}
+    for f in sorted(os.listdir(os.path.join(G, "img"))):
+        k = Image.open(os.path.join(G, "img", f)); k = k.convert("RGBA" if k.mode in ("RGBA", "LA", "P") else "RGB"); k.thumbnail((660, 660)); b = io.BytesIO(); k.save(b, "WEBP", quality=76)
+        kt["img/" + f] = "data:image/webp;base64," + base64.b64encode(b.getvalue()).decode()
+    a = s.index("<script>\n/* a két adatfájl"); e = s.index("</script>\n", a) + 10
+    s = s[:a] + "".join("<script>\n" + open(os.path.join(G, f), encoding="utf-8").read().replace("</script", "<\\/script") + "</script>\n" for f in ("adatok.js", "rajzok.js")) + s[e:]
+    for x, y in (('HONLAP = "../uj/"', 'HONLAP = "../index.html"'), ('SETA = "../virtualis-seta/"', 'SETA = "../virtualis-seta/index.html"'), ('url("img/hatter-${id}.webp")', 'url("${KT[`img/hatter-${id}.webp`]}")'),
+                 ('src="img/hajo-${id}.webp"', 'src="${KT[`img/hajo-${id}.webp`]}"'), ('src="img/zephyr-logo-s.png"', 'src="${KT["img/zephyr-logo-s.png"]}"'), ("? `img/${E.foto}-${g}.jpg`", "? KT[`img/${E.foto}-${g}.jpg`]")):
+        assert s.count(x) == 1, x; s = s.replace(x, y)
+    s = s.replace("url(../uj/fonts/", "url(../fonts/")
+    s = s.replace("<head>", "<head>\n<script>window.ZEPHYR_I18N_BASE = '../nyelv/'; const KT = " + json.dumps(kt) + ";</script>", 1)
+    os.makedirs(os.path.dirname(kimenet), exist_ok=True); open(kimenet, "w", encoding="utf-8").write(s); print("felszerelési jegyzék:", len(s))
+
 def main(lista, kimenet):
     art = set(x.strip() for x in open(lista, encoding="utf-8") if x.strip())
     s = open(os.path.join(UJ, "index.html"), encoding="utf-8").read()
@@ -80,6 +98,8 @@ def main(lista, kimenet):
     # 2. a séta útvonala
     s = s.replace("../virtualis-seta/", "virtualis-seta/")
 
+    s = s.replace("../felszereles/index.html", "felszereles/index.html").replace("../felszereles/", "felszereles/")   # 2026-12-23: a jegyzék saját oldala
+    s = s.replace('"felszereles/"]', '"felszereles/index.html"]')
     # 2b. 2026-12-18: a Stégjátékok szakasz képei (virtualis-seta/img/jatekok) beágyazva; a nyerőautomata-dísz a window.ZS_IMG-ből veszi a jeleit
     s = s.replace("../stegjatekok/", "stegjatekok/")   # 2026-12-19: a játékok saját mappája
     J = os.path.join(ROOT, "weboldal", "stegjatekok", "img", "jatekok")
@@ -114,3 +134,4 @@ def main(lista, kimenet):
 if __name__ == "__main__":
     D = os.path.join(os.path.dirname(os.path.abspath(sys.argv[2])), "virtualis-seta")
     main(sys.argv[1], sys.argv[2]); seta(os.path.join(D, "index.html")); G = os.path.join(os.path.dirname(os.path.abspath(sys.argv[2])), "stegjatekok"); os.makedirs(G, exist_ok=True); jatekok(os.path.join(G, "index.html"))
+    felszereles(os.path.join(os.path.dirname(os.path.abspath(sys.argv[2])), "felszereles", "index.html"))

@@ -11,8 +11,8 @@
 require_once __DIR__ . '/foglalasom-nyelv.php';
 
 function my_link($b, $l = '') { return api_self_url() . '?r=foglalasom&b=' . rawurlencode($b['id']) . '&k=' . guest_key($b) . ($l ? '&l=' . $l : ''); }
-/* „Mi van az apartmanban?” – az apartman felszerelési jegyzéke a virtuális sétában (…/virtualis-seta/#leltar-<apartman>) */
-function inv_link($apt, $l = '') { return preg_replace('#api/[^/]*$#', '', api_self_url()) . ($l ? '?lang=' . $l : '') . '#leltar-' . preg_replace('/[^a-z]/', '', (string) $apt); }
+/* „Mi van az apartmanban?” – az apartman felszerelési jegyzéke a saját oldalán (…/felszereles/#<apartman>); a régi levelek #leltar-linkjeit a séta oldala átirányítja */
+function inv_link($apt, $l = '') { return preg_replace('#[^/]+/api/[^/]*$#', 'felszereles/', api_self_url()) . ($l ? '?lang=' . $l : '') . '#' . preg_replace('/[^a-z]/', '', (string) $apt); }
 
 /* a levelek sima szöveges változatába: a „Foglalásom” link (a képes levélben a vendeglevel.php teszi ki; a levelek magyar nyelvűek) */
 function my_text($b) {

@@ -1,4 +1,4 @@
-  const leltar = (id) => (PREVIEW ? TOUR_PREVIEW : TOUR) + "#leltar-" + id;
+  const leltar = (id) => "../felszereles/" + (PREVIEW ? "index.html" : "") + "#" + id;   /* a felszerelési jegyzék saját oldala */
   const KEPN = (p) => p.th.replace("-k.jpg", ".jpg");
   /* 2026-12-23 (Balázs): az apartmandobozok a „Nézz körül nálunk” formájára. Helyiségek: [felirat, 360°-os jelenet, irány, dőlés] – a Kadettről nincs 360°-os felvétel, ott a saját fényképei: [felirat, kép sorszáma] */
   const HELYEK = {

@@ -290,23 +290,20 @@
     });
     return { demo: !!cfg.demo, apts };
   }
-  /* ---------- „Mi van az apartmanban?” – az apartman felszerelési jegyzéke (a virtuális sétában él) ----------
-     A sétában és a játékoldalon helyben nyílik, és bezárva a foglaláshoz visz vissza. A kezdőoldalról a sétába visz
-     (…/virtualis-seta/#leltar-<apartman>&vissza=foglalas); onnan a „Vissza a foglaláshoz” gomb ide hoz vissza,
+  /* ---------- „Mi van az apartmanban?” – az apartman felszerelési jegyzéke (2026-12-23 óta saját oldalán: ../felszereles/) ----------
+     Minden oldalról a jegyzék oldalára visz (…/felszereles/#<apartman>&vissza=foglalas); onnan a „Vissza a foglaláshoz” gomb ide hoz vissza,
      és a félbehagyott foglalás (időpont, apartmanok, beírt adatok) magától újra megnyílik. */
   const INV_BACK = "zephyr-bk-vissza", INV_WAY = "zephyr-bk-ut";
-  const tourUrl = () => "../virtualis-seta/" + (/(^|\.)(claude\.ai|claudeusercontent\.com|anthropic\.com)$/i.test(location.hostname) || !/^https?:$/.test(location.protocol) ? "index.html" : "");
-  const invUrl = (id, back) => tourUrl() + "#leltar-" + id + (back ? "&vissza=foglalas" : "");
+  const jegyzekUrl = () => "../felszereles/" + (/(^|\.)(claude\.ai|claudeusercontent\.com|anthropic\.com)$/i.test(location.hostname) || !/^https?:$/.test(location.protocol) ? "index.html" : "");
+  const invUrl = (id, back) => jegyzekUrl() + "#" + id + (back ? "&vissza=foglalas" : "");
   async function reopen(apt2) { await open({}); if (apt2 && st && st.step === 1 && cfg && cfg.apartments.some((a) => a.id === apt2)) enterApt(apt2); }
   function openInv(id, done) {
     if (!cfg || !cfg.apartments.some((a) => a.id === id)) return;
-    const inTour = !!(window.ZephyrTour && typeof ZephyrTour.openInv === "function");
-    /* a „kész” oldalról (a kérés már elment): a sétában helyben, máshol új lapon – a visszaigazolás így nem vész el */
-    if (done) { if (inTour) { close("noret"); setTimeout(() => ZephyrTour.openInv(id), 80); } else window.open(invUrl(id, false), "_blank", "noopener"); return; }
+    /* a „kész” oldalról (a kérés már elment): új lapon – a visszaigazolás így nem vész el */
+    if (done) { window.open(invUrl(id, false), "_blank", "noopener"); return; }
     const apt2 = st && st.step === 2 ? id : null;   /* az apartman saját naptárából nyitva oda térünk vissza */
     draftSave();
-    if (inTour) { close("noret"); setTimeout(() => ZephyrTour.openInv(id, () => reopen(apt2), "‹ Vissza a foglaláshoz"), 80); return; }
-    try { sessionStorage.setItem(INV_WAY, location.href.split("#")[0]); sessionStorage.setItem(INV_BACK, JSON.stringify({ t: Date.now(), p: location.pathname, apt2 })); } catch (e) {}
+    try { sessionStorage.setItem(INV_WAY, location.href.split("#")[0] + (window.ZephyrTour && ZephyrTour._t ? "#" + ZephyrTour._t.cur() : ""));   /* a sétából: ugyanarra a helyszínre */ sessionStorage.setItem(INV_BACK, JSON.stringify({ t: Date.now(), p: location.pathname, apt2 })); } catch (e) {}
     location.href = invUrl(id, true);
   }
   /* visszatérés a jegyzékből: ha ez az oldal indította (fél órán belül), a foglalás újra megnyílik ott, ahol abbamaradt */

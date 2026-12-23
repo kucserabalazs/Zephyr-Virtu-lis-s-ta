@@ -24,4 +24,8 @@ js = ol('dobozok.js'); k = sorted(set(re.findall(r'"((?:korvett|dingi|fregatt|ka
 s = s[:a] + js.replace('@@GOMBK@@', ', '.join(f'"{x}": "img/gomb360/{x}.webp"' for x in k)).rstrip() + '\n\n' + s[b:]
 # a kalóz: nem járkál az oldalon, csak a saját helyén, az Információs pultnál látható
 a = s.index('  async function jojjon()'); b = s.index('\n', a); s = s[:a] + '  /* 2026-12-23 (Balázs): egyelőre nem járkál végig az oldalon, csak a saját helyén, az Információs pultnál látható */\n  async function jojjon() {}' + s[b:]
+# 2026-12-23: a felszerelési jegyzék saját oldalra költözött (weboldal/felszereles/)
+r = '"../virtualis-seta/?honnan=kezdolap#leltar"'; assert s.count(r) == 1; s = s.replace(r, '"../felszereles/"')
+import hashlib   # a közös foglaló program új változatának jele
+v = hashlib.md5(open('weboldal/foglalas/zephyr-foglalo.js', 'rb').read()).hexdigest()[:10]; s = re.sub(r'(zephyr-foglalo\.js\?v=)[0-9a-f]+', lambda m: m.group(1) + v, s)
 open(p, 'w', encoding='utf-8', newline='').write(s)

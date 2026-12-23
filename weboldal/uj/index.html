@@ -3574,7 +3574,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
   const HAJOK = { korvett: "img/kartya/hajo-korvett.webp", dingi: "img/kartya/hajo-dingi.webp", fregatt: "img/kartya/hajo-fregatt.webp", kaloz: "img/kartya/hajo-kaloz.webp", schooner: "img/kartya/hajo-schooner.webp", kadett: "img/kartya/hajo-kadett.webp" };
   const EREM = (k, t) => `<li><img src="${EREMK[k]}" alt="" width="120" height="120" loading="lazy"><span>${t}</span></li>`;
   const HELY = { korvett: "Nappali · Konyha és étkező · Hálószoba · Fürdőszoba · Saját terasz", dingi: "Szoba · Konyhasarok · Reggelizősarok · Fürdőszoba · Előtér · Fedett terasz", fregatt: "Nappali · Konyha és étkező · Hálószoba · Fürdőszoba · Erkély", kaloz: "Szoba · Konyhasarok · Fürdőszoba · Emeleti terasz", schooner: "Nappali · Konyha · Étkező · Hálószoba · Fürdőszoba · Fedett terasz", kadett: "Nappali · Konyha · Étkező · Hálószoba · Fürdőszoba · Emeleti terasz" };
-  const leltar = (id) => (PREVIEW ? TOUR_PREVIEW : TOUR) + "#leltar-" + id;
+  const leltar = (id) => "../felszereles/" + (PREVIEW ? "index.html" : "") + "#" + id;   /* a felszerelési jegyzék saját oldala */
   const KEPN = (p) => p.th.replace("-k.jpg", ".jpg");
   /* 2026-12-23 (Balázs): az apartmandobozok a „Nézz körül nálunk” formájára. Helyiségek: [felirat, 360°-os jelenet, irány, dőlés] – a Kadettről nincs 360°-os felvétel, ott a saját fényképei: [felirat, kép sorszáma] */
   const HELYEK = {
@@ -5920,7 +5920,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
 })();
 
 </script>
-<script src="../foglalas/zephyr-foglalo.js?v=80fe6201d4"></script>
+<script src="../foglalas/zephyr-foglalo.js?v=959ab6b765"></script>
 <script>/* árak az apartmankártyákon – ugyanabból a forrásból, mint a foglalóban */
 (function () { const B = window.ZephyrBooking; if (!B || !B.arak) return;
   B.arak().then((c) => { if (!c) return; c.apartments.forEach((a) => { const e = document.querySelector('[data-ar="' + a.id + '"]'); if (e && a.price) { e.querySelector("b").textContent = String(a.price).replace(/\B(?=(\d{3})+$)/g, "\u00a0") + " Ft-tól"; e.hidden = false; } });
@@ -8829,7 +8829,7 @@ ZephyrKapitany.gyakori({"cs":["a","i","je","jsou","jsem","jsme","jste","být","b
   const $ = (i) => document.getElementById(i), sec = $("kapitany"); if (!sec) return;
   const CATS = [["fogl", "Foglalás"], ["fiz", "Fizetés"], ["erk", "Érkezés"], ["apt", "Apartmanok"], ["baba", "Gyerekekkel"], ["part", "Strand, kert"], ["korny", "Környék"], ["jatek", "Séta, játékok"]];
   /* gombok a válasz alatt */
-  const B = ["Foglalás megnyitása", "book"], TEL = ["+36 20 536 3120", "tel:+36205363120"], INV = ["Mi van az apartmanban?", "../virtualis-seta/?honnan=kezdolap#leltar"], SETA = ["Virtuális séta", "../virtualis-seta/?honnan=kezdolap"], JAT = ["Játékok", "../stegjatekok/"], PROG = ["Programajánló", "#rendezvenyek"], LAT = ["Látnivalók", "#latnivalok"], BIZT = ["Biztonság", "#biztonsag"], APT = ["Apartmanok", "#apartmanok"];
+  const B = ["Foglalás megnyitása", "book"], TEL = ["+36 20 536 3120", "tel:+36205363120"], INV = ["Mi van az apartmanban?", "../felszereles/"], SETA = ["Virtuális séta", "../virtualis-seta/?honnan=kezdolap"], JAT = ["Játékok", "../stegjatekok/"], PROG = ["Programajánló", "#rendezvenyek"], LAT = ["Látnivalók", "#latnivalok"], BIZT = ["Biztonság", "#biztonsag"], APT = ["Apartmanok", "#apartmanok"];
   const TERK = (nev, mit) => [nev, "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(mit)], U1830 = ["1830 – orvosi ügyelet", "tel:1830"];
   /* [téma, kérdés, válasz, azonosító (a szótár erre mutat, lásd agy.js), gombok] */
   const QA = [

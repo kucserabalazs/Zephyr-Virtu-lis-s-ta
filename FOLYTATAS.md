@@ -3,6 +3,15 @@
 Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelző, visszajátszás-javítás – lásd a legfelső pontot); előtte reggel (etalon-mentés, egyetlen Szünet gomb, bemérés csak egyszer, a házak bővítése – lásd a legfelső pontot; a Magyar Ízek Háza és a Természetvédelmi ház valódi fotókkal, a fotórendszer leírása ugyanott); előtte hajnalban (hajómozgás, fotók Claude-hoz); előtte 2026. november 15. este (Balaton Sailing VR verseny-fejlesztés); korábban 2026. november 9. (VR 2.0 – lásd a 0. pontot); korábban: 2026. november 6. hajnal (a `main` ágon; lásd a 23. pontot – VR-javítások, forgás kézzel, teljes foglalás a VR-ben) · Ezt a fájlt olvasd el először egy új munkamenet elején.
 
 
+
+## 2026-12-23 – a FELSZERELÉSI JEGYZÉK önálló oldal (`weboldal/felszereles/`) – előnézetben, NEM éles
+- Balázs kérése: ne a 3D bejárás része legyen, külön szerkeszthető legyen, mint a játékok.
+- `adatok.js` = a teljes tartalom (apartmanok, helyiségek, tételek, elérhetőség; a fájl elején magyar útmutató), `rajzok.js` = mozgó rajzok és hangok, `img/` = fotók (a `virtualis-seta/img/eszk` ide költözött), `index.html` = kinézet és működés.
+- A sétából a jegyzék kódja, adatai, képei és a VR-es lapja kikerült; a kocka „Eszközök” oldala és a konyhapulti mappa az új oldalra visz, onnan „Vissza a sétába”. A régi `#leltar…` linkeket a séta átirányítja.
+- Átállítva: apartmankártyák, kalózkapitány, foglaló (`foglalas/zephyr-foglalo.js`), vendéglevelek (`virtualis-seta/api/foglalasom.php`).
+- ÉLESÍTÉSKOR feltöltendő: az egész `felszereles/` mappa ELŐBB, utána `uj/`, `foglalas/`, `nyelv/`, `virtualis-seta/index.html`, `virtualis-seta/api/foglalasom.php`.
+- Régi hiány: a tételek részletes leírásai és útmutatói (kb. 470 szöveg) nincsenek lefordítva, idegen nyelven magyarul látszanak.
+- A Wi-Fi kártya rejtve, amíg az adatok.js-ben nincs jelszó.
 ## 2026-12-23 délelőtt – apartmandobozok a „Nézz körül nálunk” mintájára (`regi-kinezet` ág, élesben NINCS)
 - Minden apartman teljes szélességű doboz: élő körkép csúszkával, alatta a helyiségek forgó 360°-os üveggömbökben, négy álló fénykép kék sávban, szellős érmék, külön kék foglalási mező (a futó képsor megszűnt). A Kadettnél a saját fényképei (nincs róla 360°-os felvétel).
 - Apartmanonként saját szín és táj: Korvett bordó – siófoki békeangyal; Dingi smaragd – Badacsony; Fregatt tengerészkék – Tihany; Kalóz szilva – Szigliget; Schooner petrol – boglári gömbkilátó; Kadett rézbarna – zamárdi Kőhegyi kilátó. Képek: `img/tajak` (`tajak.py`), eredetik a Macen: `kepek-chatgpt/apartman-tajak-2026-12-23`. A felszereltség tömör, a 4 fősöknél mosógéppel; új szó 24 nyelven: „Felszereltség”.
