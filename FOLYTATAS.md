@@ -3,6 +3,12 @@
 Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelző, visszajátszás-javítás – lásd a legfelső pontot); előtte reggel (etalon-mentés, egyetlen Szünet gomb, bemérés csak egyszer, a házak bővítése – lásd a legfelső pontot; a Magyar Ízek Háza és a Természetvédelmi ház valódi fotókkal, a fotórendszer leírása ugyanott); előtte hajnalban (hajómozgás, fotók Claude-hoz); előtte 2026. november 15. este (Balaton Sailing VR verseny-fejlesztés); korábban 2026. november 9. (VR 2.0 – lásd a 0. pontot); korábban: 2026. november 6. hajnal (a `main` ágon; lásd a 23. pontot – VR-javítások, forgás kézzel, teljes foglalás a VR-ben) · Ezt a fájlt olvasd el először egy új munkamenet elején.
 
 
+## 2026-12-23 18:20 – TESZT INDÍTÓOLDAL VIBERHEZ, MESSENGERHEZ: ÉLES
+- Új mappa: `weboldal/proba/` (index.html, kartya.jpg, fejlec.jpg) → élőben https://balatoni-udules.hu/proba/ (a végén a / jel kell). Más élő fájl nem változott.
+- `vendegkezeles` ág: 5f98319 (előtte 8512723). Mac: Downloads/BALATONI_UDULES.hu/ELIN-FELTOLTES-2026-12-23/proba. Ugyanebben a mappában a többi almappa a másik beszélgetés (informacios-pult) saját feltöltése.
+- Végleges élesítéskor: ZB_TESZT_H kiürítése ÉS a /web/proba mappa levétele, Balázs engedélyével.
+- Zamárdi domainek (zamardifelsoert.hu, zamardikikoto.hu): 18:01-kor még „Igényelt”. ELIN 12-22 21:53: a név volt hibás, javították, elbírálásra várnak.
+
 ## ITT FOLYTASD – ÉLESÍTÉS (2026-12-17 22:45, kalóz + fizetés + elsősegély-javítás)
 **FRISSÍTÉS 2026-12-17 23:55 – EZ A LEGFRISSEBB:** `vendegkezeles`: b04d954 (új: kidolgozott „Képek” gomb; a kapitány eltűnik, ha a Zephyr feliratra kattintva újraindul a nyitóműsor; sima visszagörgetéskor marad – Balázs döntése). Előnézet: 1797545661-69e5. Teljes mentés: GitHub `mentes-teljes-2026-12-17-2320`, Mac `Zephyr_weboldal_TELJES_mentes_2026-12-17_2320_b04d954.zip`.
 **Független teszt kész:** `FUGGETLEN-TESZT-2026-12-17.md` – ítélete: így még NE kerüljön a régi oldal helyére (5 súlyos, 17 közepes, 15 kicsi hiba). JAVÍTÁS NEM INDULT, Balázs jelére vár. A 4. hibánál (kapitány visszagörgetéskor) Balázs úgy döntött, hogy marad.
