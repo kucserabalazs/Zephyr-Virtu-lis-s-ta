@@ -168,7 +168,7 @@
   /* ---------- állapot ---------- */
   let el = null, cfg = null, st = null;
   /* menet: 1. időpont és létszám (a vendég szabadsága fix) → 2. az abban az időszakban szabad apartmanok → 3. adatok → 4. kész */
-  function reset(apt) { st = { step: 1, pre: apt || null, apt: null, apts: [], maps: {}, days: null, map: {}, ci: null, co: null, adults: 2, children: 0, paxOk: false, month: 0, form: {}, result: null, loading: false, err: "", view: "list" }; }   /* 2026-12-10 (23. pont): egy összevont nézet – fotós kártya, a sarkában a kis hajóval */
+  function reset(apt) { st = { step: 1, pre: apt || null, apt: null, apts: [], maps: {}, days: null, map: {}, ci: null, co: null, adults: 2, children: 0, paxOk: false, month: 0, form: {}, result: null, loading: false, err: "", view: "list", scr: 1 }; }   /* 2026-12-10 (23. pont): egy összevont nézet – fotós kártya, a sarkában a kis hajóval */
 
   /* visszalépés: bármelyik lépésből vissza oda, ahonnan a foglalást megnyitották (séta, játék, beállítások, kezdőoldal) */
   let backTo = null, histPushed = false, ignorePop = false;
@@ -176,7 +176,11 @@
   window.addEventListener("popstate", () => {
     if (ignorePop) { ignorePop = false; window.__zbPop = Date.now(); return; }
     if (ZephyrDoc.busy()) { window.__zbPop = Date.now(); return; }   /* a vissza-lépés a dokumentumnézőt zárta be – a foglalás nyitva marad */
-    if (isOpen()) { histPushed = false; window.__zbPop = Date.now(); close(); }
+    if (isOpen()) {
+      window.__zbPop = Date.now();
+      if (vissza()) { try { history.pushState({ zfb: 1 }, "", location.href); } catch (e) {} histPushed = true; return; }   /* telefonon a vissza-mozdulat egy képernyőt lép */
+      histPushed = false; close();
+    }
   });
   let direct = false;   /* a galériából közvetlenül az apartmanba nyitva: a fejléc Vissza gombja oda visz vissza */
   async function open(opts) {
@@ -208,7 +212,7 @@
       st.ci = opts.ci; st.co = opts.co; st.adults = Math.max(1, +opts.adults || 2); st.children = Math.max(0, +opts.children || 0);
       const m0 = pd(cfg.today), m1 = pd(opts.ci); st.month = Math.max(0, (m1.getFullYear() - m0.getFullYear()) * 12 + m1.getMonth() - m0.getMonth());
       st.apts = (opts.apts || []).filter(aptFree); sortApts();
-      if (st.apts.length && capTotal() >= st.adults + st.children) { st.back = 1; st.step = 3; }
+      if (st.apts.length && capTotal() >= st.adults + st.children) { st.back = 1; st.step = 3; } else st.scr = 2;
       render();
     }
   }
@@ -320,17 +324,23 @@
     if (b && mode !== "noret") setTimeout(() => { try { b(); } catch (e) {} }, 320);
   }
   function build() {
-    el = document.createElement("div"); el.className = "zfb"; el.hidden = true; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Szállásfoglalás – Zephyr Apartmanház");
-    el.innerHTML = `<div class="zfb-bg"></div><div class="zfb-card"><header class="zfb-hd"><button type="button" class="zfb-back" aria-label="Vissza oda, ahonnan a foglalást megnyitotta">‹ <span>Vissza</span></button><div class="zfb-logo"><b>ZEPHYR</b><span>Apartmanház · Zamárdi</span></div><ol class="zfb-steps"></ol><button type="button" class="zfb-x" aria-label="Bezárás">×</button></header><div class="zfb-body"></div><footer class="zfb-ntak"></footer></div>`;
+    el = document.createElement("div"); el.className = "zfb zfd"; el.hidden = true; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Szállásfoglalás – Zephyr Apartmanház");
+    el.innerHTML = `<div class="zfb-bg"></div><div class="zfb-card"><header class="zfb-hd"><button type="button" class="zfb-back" aria-label="Vissza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5L7.5 12l7.5 7.5"/></svg> <span>Vissza</span></button><div class="zfb-logo"><b>ZEPHYR</b><span>Apartmanház · Zamárdi</span></div><ol class="zfb-steps"></ol><button type="button" class="zfb-x" aria-label="Bezárás"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>${HULLAM_GEP}</header><div class="zfb-body"></div><div class="zfb-selbar" hidden></div><footer class="zfb-ntak"></footer></div>`;
     document.body.appendChild(el);
     el.querySelector(".zfb-bg").addEventListener("click", () => close());
     el.querySelector(".zfb-x").addEventListener("click", () => close());
-    el.querySelector(".zfb-back").addEventListener("click", () => { if (st && st.step === 2 && !direct) toLake(); else close(); });
+    el.querySelector(".zfb-back").addEventListener("click", () => { if (vissza()) return; if (st && st.step === 2 && !direct) toLake(); else close(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && el && !el.hidden) close(); });
     el.addEventListener("click", onClick); el.addEventListener("submit", (e) => { e.preventDefault(); submit(); }); el.addEventListener("input", onInput); el.addEventListener("change", onInput);
-    cimBind(); ofrCss();
+    cimBind(); zfdCss();
   }
-  function paint(html) { const nt = el.querySelector(".zfb-ntak"); el.querySelector(".zfb-body").innerHTML = html + (nt && nt.innerHTML ? `<div class="zfb-ntak-in">${nt.innerHTML}</div>` : ""); }
+  /* sav: az alsó sáv tartalma – a görgetett rész ALATT van, ezért semmit nem takar el */
+  function paint(html, sav) {
+    const nt = el.querySelector(".zfb-ntak"), S = el.querySelector(".zfb-selbar");
+    el.dataset.step = st ? st.step : 0; el.dataset.scr = st && st.step < 3 ? st.scr : 0; el.dataset.dated = st && hasDates() ? 1 : 0;
+    el.querySelector(".zfb-body").innerHTML = html + (nt && nt.innerHTML ? `<div class="zfb-ntak-in">${nt.innerHTML}</div>` : "") + (sav ? `<div class="zfd-wave" aria-hidden="true"></div>` : "");
+    S.innerHTML = sav || ""; S.hidden = !sav; S.classList.toggle("on", !!sav);
+  }
   /* 20. pont: a naptár csak a nyitvatartási hónapokat mutatja (season_from / season_to: „HH-NN”, az admin Beállításaiból) */
   function monthOpen(y, m) {
     const f = cfg.season_from, t = cfg.season_to; if (!f || !t) return true;
@@ -497,25 +507,25 @@
   }
   function ofrHtml() {
     if (!ofrOn()) return "";
-    const nd = need(), n = diff(st.ci, st.co), p = preApt(), R = offers(st.ci, st.co), sel = st.apts.join("+"), fa = freeApts(), A = { A: p ? p.name : "" };
+    const nd = need(), n = diff(st.ci, st.co), p = preApt(), R = offers(st.ci, st.co), sel = st.apts.join("+"), fa = freeApts(), A = { A: p ? p.name : "" }; let vanTag = false;
     const wd = (d) => new Intl.DateTimeFormat(zxLang(), { weekday: "long" }).format(pd(d));
-    const tag = (t) => t ? `<em class="zfo-tag">${esc(zxA(t, A))}</em>` : "";
-    const ph = (as) => `<span class="zfo-ph">${as.map((a) => `<i style="--ac:${a.color}${bkPic(a.id) ? `;background-image:url('${bkPic(a.id)}')` : ""}"><b>${a.no}</b></i>`).join("")}</span>`;
+    const tag = (t) => t ? `<em class="zfo-tag${t === "Legkedvezőbb ár" ? " fo" : ""}">${t === "Legkedvezőbb ár" ? ik("star") : ""}<span>${esc(zxA(t, A))}</span></em>` : vanTag ? `<em class="zfo-tag ures"></em>` : "";
+    const ph = (as) => `<span class="zfo-ph">${as.map((a) => `<i${bkPic(a.id) ? ` style="background-image:url('${bkPic(a.id)}')"` : ""}></i>`).join("")}</span>`;
     const nm = (as) => esc(as.map((a) => a.name).join(" + "));
     const inf = (o) => esc(o.as.length === 1 ? zxT(capT(o.as[0])) : zxT(o.as.length + " apartman") + " · " + zxT(o.cap + " férőhely"));
     const pr = (o, k) => `<span class="zfo-pr"><b>${money(o.tot)}</b><small>${esc(zxT(k + " éjszaka"))}</small></span>`;
-    const card = (o) => { const on = o.key === sel; return `<button type="button" class="zfo-c${on ? " sel" : ""}" data-ofr="${o.key}" aria-pressed="${on}">${tag(o.tag)}${ph(o.as)}<span class="zfo-nm">${nm(o.as)}</span><span class="zfo-in">${inf(o)}</span>${pr(o, n)}<span class="zfo-go">${esc(zxT(on ? "✓ Kiválasztva" : "Ezt választom"))}</span></button>`; };
+    const card = (o) => { const on = o.key === sel; return `<button type="button" class="zfo-c${on ? " sel" : ""}" data-ofr="${o.key}" aria-pressed="${on}">${tag(o.tag)}${ph(o.as)}<span class="zfo-nm">${nm(o.as)}</span><span class="zfo-in">${inf(o)}</span>${pr(o, n)}<span class="zfo-go">${on ? ik("chk") : ""}<span>${esc(zxT(on ? "✓ Kiválasztva" : "Ezt választom").replace(/^✓\s*/, ""))}</span></span></button>`; };
     const alt = (x) => {
       const k = Math.abs(x.k), when = !x.k ? "" : k === 1 ? zxT(x.k < 0 ? "(1 nappal korábban)" : "(1 nappal később)") : zxT(x.k < 0 ? "({N} nappal korábban)" : "({N} nappal később)", { N: k });
       return `<button type="button" class="zfo-c alt" data-alt="${x.ci}|${x.co}|${x.o.key}">${tag(x.tag)}${ph(x.o.as)}<span class="zfo-nm">${esc(zxSpan(x.ci, x.co))}</span><span class="zfo-in">${esc(wd(x.ci) + " – " + wd(x.co) + (when ? " " + when : ""))}</span><span class="zfo-ap">${nm(x.o.as)}<small>${inf(x.o)}</small></span>${pr(x.o, diff(x.ci, x.co))}<span class="zfo-go">${esc(zxT("Ezt az időpontot kérem"))}</span></button>`;
     };
-    const grid = (l, f) => `<div class="zfo-g" data-n="${l.length}">${l.map(f).join("")}</div>`;
+    const grid = (l, f) => { vanTag = l.some((o) => o.tag); return `<div class="zfo-g${vanTag ? "" : " nincstag"}" data-n="${l.length}">${l.map(f).join("")}</div>`; };
     const btns = (to, felirat) => `<div class="zfo-b"><button type="button" class="zfb-btn ghost" data-jump="${to}">${esc(zxT(felirat))}</button>${telBtn()}</div>`;
     let h, t, body;
     if (R.length && p && !aptFree(p.id)) {   /* a választott apartman foglalt, de más szabad ugyanazokon a napokon */
       const L = altDates(p.id);
       h = zxA("A(z) {A} apartman ezeken a napokon foglalt", A); t = zxT("Ugyanezeken a napokon ezeket ajánljuk:");
-      body = grid(R, card) + (L.length ? `<h4 class="zfo-h zfo-h2">${esc(zxA("A(z) {A} apartman a legközelebb ekkor szabad:", A))}</h4>` + grid(L, alt) : "");
+      body = grid(R, card) + (L.length ? `<h4 class="zfo-h2">${esc(zxA("A(z) {A} apartman a legközelebb ekkor szabad:", A))}</h4>` + grid(L, alt) : "");
     } else if (R.length) {
       h = zxT(`Ajánlatunk ${nd} főre`); t = (p && nd > p.cap ? zxA("A(z) {A} apartman önmagában kevés ennyi vendégnek.", A) + " " : "") + zxT("Az ár a teljes ár, idegenforgalmi adóval együtt.");
       body = grid(R, card);
@@ -528,7 +538,7 @@
       t = (fa.length ? zxT(`Ekkor legfeljebb ${cap} fő fér el.`) + " " : "") + zxT(L.length ? "A legközelebbi szabad időpontok:" : "A következő hónapokban ennyi vendégnek nincs szabad időpont. Hívjon minket, segítünk!");
       body = (L.length ? grid(L, alt) : "") + btns("cal", "Más napokat választok ›");
     }
-    return `<section class="zfo" data-noi18n aria-label="${esc(h)}">${st.elkelt ? `<p class="zfb-err" role="alert">${esc(zxT("Közben valaki lefoglalta. Ezek a most szabad lehetőségek – a beírt adatai megmaradtak."))}</p>` : ""}<p class="zfo-d">${esc(zxSpan(st.ci, st.co) + " · " + zxT(n + " éjszaka") + " · " + zxT(nd + " fő"))}</p><h3 class="zfo-h">${esc(h)}</h3><p class="zfo-s">${esc(t)}</p>${body}</section>`;
+    return `<section class="zfo" data-noi18n aria-label="${esc(h)}">${st.elkelt ? `<p class="zfb-err" role="alert">${esc(zxT("Közben valaki lefoglalta. Ezek a most szabad lehetőségek – a beírt adatai megmaradtak."))}</p>` : ""}${fej(3, esc(h), "bed", true)}<p class="zfo-s"><b>${esc(zxSpan(st.ci, st.co) + " · " + zxT(n + " éjszaka") + " · " + zxT(nd + " fő"))}</b> <span>${esc(t)}</span></p>${body}</section>`;
   }
   /* a továbblépő gomb mindig él: ha még hiányzik valami, oda visz, ahol pótolható */
   function nextBtn(err) {
@@ -540,41 +550,380 @@
     return `<button type="button" class="zfb-btn" data-next="3">Tovább az adatokhoz ›</button>`;
   }
   function jump(to, ms) {
-    const q = { cal: ".zfb-mnav", pax: ".zfb-pax", ofr: ".zfo" }[to], t = q && el.querySelector(q); if (!t) return;
-    setTimeout(() => t.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: to === "pax" ? "center" : "start" }), ms || 0);
+    if (PH()) { const n = { cal: 1, pax: 2, ofr: 3 }[to]; if (n && n !== st.scr) return goScr(n); }
+    const q = { cal: ".zfb-cal", pax: ".zfb-pax", ofr: ".zfo" }[to], t = q && el.querySelector(q); if (!t) return;
+    setTimeout(() => { t.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: to === "pax" ? "center" : "start" }); const n = PH() && !ms ? el.querySelector(to === "ofr" ? ".zfo-g" : to === "cal" ? ".zfb-months" : ".zfb-need") : null; if (n) { n.classList.remove("zfd-int"); void n.offsetWidth; n.classList.add("zfd-int"); } }, ms || 0);
   }
-  /* gépen a fejléc a hosszabb tartalomtól összenyomódik – az ajánlatok doboza miatt ne legyen alacsonyabb, mint nélküle */
-  function headFix() {
-    const hd = el.querySelector(".zfb-hd"), z = el.querySelector(".zfo"); if (!z) { hd.style.minHeight = ""; return; }
-    if (hd.style.minHeight) return; z.style.display = "none"; const h = hd.offsetHeight; z.style.display = ""; hd.style.minHeight = h + "px";
-  }
-  /* az ajánlatok és a másik időpontok kinézete – a foglaló meglévő kártyáihoz és színeihez igazítva */
-  function ofrCss() {
-    if (document.getElementById("zfo-css")) return;
-    const s = document.createElement("style"); s.id = "zfo-css";
-    s.textContent = /* ===== GÉP (és közös alap) ===== */
-      ".zfo{margin:22px 0 4px;padding:20px;border-radius:20px;background:linear-gradient(180deg,#fff,#fbfaf6);border:2px solid #E4BB63;box-shadow:0 10px 26px rgba(20,32,42,.08);scroll-margin-top:12px}" +
-      ".zfo-d{margin:0 0 6px;font:700 15px/1.35 Inter,Manrope,sans-serif;color:#8A6416}" +
-      ".zfo-h{margin:0;font:800 23px/1.25 Inter,Manrope,sans-serif;color:#0B2F5E}.zfo-h2{margin:24px 0 12px;font-size:18px}" +
-      ".zfo-s{margin:6px 0 16px;font:600 15.5px/1.45 Manrope,sans-serif;color:#4a5a6c}" +
-      ".zfo-g{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}.zfo-g[data-n='1']{grid-template-columns:minmax(0,480px)}.zfo-g[data-n='2'],.zfo-g[data-n='4']{grid-template-columns:repeat(2,minmax(0,1fr))}" +
-      ".zfo-c{all:unset;box-sizing:border-box;position:relative;cursor:pointer;display:flex;flex-direction:column;border-radius:18px;background:#fff;border:2px solid #E1E8F0;overflow:hidden;box-shadow:0 8px 22px rgba(11,47,94,.08);transition:border-color .2s,box-shadow .2s,transform .2s}" +
-      ".zfo-c:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(11,47,94,.14)}.zfo-c:focus-visible{outline:3px solid #D4A13A;outline-offset:2px}" +
-      ".zfo-c.sel{border-color:#D4A13A;box-shadow:0 0 0 3px rgba(212,161,58,.35),0 14px 30px rgba(11,47,94,.14)}" +
-      ".zfo-ph{display:flex;gap:3px;height:124px;background:#fff}.zfo-ph i{position:relative;flex:1;min-width:0;background:#0B2F5E center/cover no-repeat}" +
-      ".zfo-ph b{position:absolute;left:8px;bottom:8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--ac);font:800 15px/1 Inter,sans-serif;box-shadow:0 0 0 3px var(--ac)}" +
-      ".zfo-tag{align-self:flex-start;margin:14px 16px 10px;padding:7px 12px;border-radius:999px;background:#FFF3D3;color:#6B4A07;font:750 14px/1.15 Inter,Manrope,sans-serif;font-style:normal}" +
-      ".zfo-nm,.zfo-in,.zfo-ap,.zfo-pr{margin-left:16px;margin-right:16px}" +
-      ".zfo-nm{margin-top:14px;font:750 20px/1.25 Inter,Manrope,sans-serif;color:#0B2F5E}.zfo-in{margin-top:4px;font:500 15px/1.4 Inter,Manrope,sans-serif;color:#4a5a6c}" +
-      ".zfo-ap{margin-top:10px;font:700 16px/1.35 Inter,Manrope,sans-serif;color:#07182C}.zfo-ap small{display:block;font:500 15px/1.4 Inter,Manrope,sans-serif;color:#4a5a6c}" +
-      ".zfo-pr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-top:10px;margin-bottom:14px}.zfo-pr b{font:800 24px/1.15 Inter,sans-serif;color:#07182C}.zfo-pr small{font:500 15px/1.2 Inter,Manrope,sans-serif;color:#4a5a6c}" +
-      ".zfo-go{margin:auto 16px 16px;padding:14px 10px;border-radius:12px;text-align:center;background:#0B2F5E;color:#fff;box-shadow:inset 0 0 0 2px #D4A13A;font:700 16px/1.2 Inter,Manrope,sans-serif}.zfo-c.sel .zfo-go{background:#D4A13A;color:#07182C}" +
-      ".zfo-b{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}.zfo-b .zfb-btn,.zfb-pax a.zfb-btn,.zfb-side>a.zfb-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}" +
-      ".zfb-paxmax{margin:0;font:700 15px/1.4 Manrope,sans-serif;color:#0B2F5E}html.zi-rtl .zfo-pr b,html.zi-rtl .zbl-pr b,html.zi-rtl .zfb-selpr{direction:ltr;unicode-bidi:isolate}.zfb-d.busy.ask{cursor:pointer}.zfb-near{text-align:center;font-weight:700}" +
-      /* ===== TELEFON (≤700 px) – KÜLÖN SZABÁLYCSOPORT ===== */
-      "@media (max-width:700px){.zfo{margin:18px -4px 4px;padding:16px 12px}.zfo-d{font-size:16px}.zfo-h{font-size:23px}.zfo-h2{font-size:20px}.zfo-s{font-size:17px}" +
-      ".zfo-g,.zfo-g[data-n]{grid-template-columns:minmax(0,1fr)}.zfo-ph{height:112px}.zfo-tag{font-size:16px}.zfo-nm{font-size:22px}.zfo-in,.zfo-ap small,.zfo-pr small{font-size:17px}.zfo-ap{font-size:18px}.zfo-pr b{font-size:27px}.zfo-go{font-size:18px;padding:17px 10px}" +
-      ".zfo-b .zfb-btn{flex:1 0 100%}.zfb-paxmax{font-size:17px}}";
+  /* telefon: a három képernyő külön szabályai (a gépes nézethez egyik sem nyúl) */
+  const zfdTel = (kep) => `@media (max-width:700px){
+.zfd{--cs:108px;--ch:56px}
+.zfd .zfb-card{background:var(--kr)}
+.zfd .zfb-card>.zfb-hd{display:flex;align-items:center;gap:7px;box-sizing:border-box;min-height:calc(60px + env(safe-area-inset-top,0px));padding:calc(6px + env(safe-area-inset-top,0px)) 9px 6px;background:linear-gradient(90deg,#061D3A,#0A2A55 70%)}
+.zfd .zfd-hw{display:none}
+.zfd .zfb-card>.zfb-hd .zfb-logo{display:block;min-width:0;flex:0 1 auto;padding-inline-start:3px}
+.zfd .zfb-card>.zfb-hd .zfb-logo b{display:block;font-size:clamp(19px,5.75vw,24px)!important;line-height:1.1!important;letter-spacing:.035em!important}
+.zfd .zfb-card>.zfb-hd .zfb-back,.zfd .zfb-card>.zfb-hd .zfb-x{flex:none;box-sizing:border-box;width:44px!important;height:44px!important;margin:0;padding:0;display:grid;place-items:center;border-radius:50%;border:1.5px solid rgba(255,255,255,.62);background:rgba(255,255,255,.07);box-shadow:none}
+.zfd .zfb-back span{display:none}.zfd .zfb-back svg,.zfd .zfb-x svg{width:24px;height:24px}
+.zfd .zfb-card>.zfb-hd .zfb-steps{flex:none;margin:0;margin-inline-start:auto;gap:0;padding-inline-end:2px}
+.zfd .zfb-steps li,.zfd .zfb-steps li.done{gap:0;opacity:1;color:#CBD8E8}
+.zfd .zfb-steps li i{box-sizing:border-box;width:28px;height:28px;font:700 16px/1 Inter,sans-serif;border:2px solid rgba(203,216,232,.8)}
+.zfd .zfb-steps li.on i{color:#1D1503;border-color:#F0C24A;background:linear-gradient(180deg,#FBDC78,#E9B32A);transform:scale(1.12);box-shadow:0 0 0 3px rgba(240,194,74,.28)}
+.zfd .zfb-steps li.done i{color:#fff;background:#2C9A57;border-color:#2C9A57}
+.zfd .zfb-card>.zfb-hd .zfb-steps li+li::before{width:7px;margin:0 2.5px;border-top:2px solid rgba(203,216,232,.6)}
+.zfd .zfb-steps li.on::after{left:auto;inset-inline-start:3px;top:-15px}.zfd .zfb-steps li+li.on::after{inset-inline-start:15px}
+/* a három képernyő */
+.zfd[data-step="1"] .zfb-body,.zfd[data-step="2"] .zfb-body{display:flex;flex-direction:column;padding:0 14px;overflow-x:hidden}
+.zfd[data-step="1"] .zfb-body>*,.zfd[data-step="2"] .zfb-body>*{flex:none}
+.zfd[data-step="1"] .zfb-cal-wrap,.zfd[data-step="2"] .zfb-cal-wrap{display:block}
+.zfd[data-scr="1"] .zfb-side,.zfd[data-scr="1"] .zfo,.zfd[data-scr="1"][data-dated="1"] .zbl,.zfd[data-scr="2"] .zfb-cal,.zfd[data-scr="2"] .zfo,.zfd[data-scr="2"] .zbl,.zfd[data-scr="3"] .zfb-cal-wrap{display:none}
+.zfd .zfb-body.zfd-lep>*{animation:zfdLep .24s ease-out}
+@keyframes zfdLep{from{opacity:0;transform:translateX(16px)}}
+/* tihanyi képsáv */
+.zfd .zfd-taj{position:relative;height:var(--cs);margin:0 -14px;background:${kep("fejlec-tel")} center top/100% auto no-repeat,#1C64B4}
+.zfd .zfd-taj svg{position:absolute;left:0;bottom:-1px;width:100%;height:32px;display:block}
+.zfd .zfd-g{display:none}
+.zfd .zfb-demo{font-size:15px}.zfd[data-step="1"] .zfb-demo,.zfd[data-step="2"] .zfb-demo{margin:8px 0 0}
+.zfd .zfd-h{--ir:42px;gap:0 12px;margin:9px 0 6px;font-size:clamp(24px,7.15vw,28px);line-height:1.14}
+.zfd .zfd-h>.zfi{width:39px;height:39px;stroke-width:1.75}
+/* 1. képernyő: időpont */
+.zfd .zfb-cal{display:flex;flex-direction:column}
+.zfd .zfb-cal>*{order:9}.zfd .zfb-cal>.zfa-ban{order:0;margin:2px -4px 4px;padding:9px 14px 13px}.zfd .zfa-boat{width:84px;height:54px}.zfd .zfb-cal>.zfa-inv{order:7;margin:18px 0 0}.zfd .zfb-cal>.zfa-sw{order:8;margin:14px 0 0;gap:9px}.zfd .zfa-sw>span{font-size:17px}.zfd .zfa-sw button{padding:10px 15px 10px 9px;font-size:18px}.zfd .zfa-sw button i{width:27px;height:27px;font-size:15px}.zfd .zfb-cal>.zfa-back{align-self:stretch;justify-content:center;margin:20px 0 0;font-size:18px}
+.zfd[data-step="2"]{--cs:27px}.zfd[data-step="2"] .zfd-taj{background:#0A2A55}
+.zfd .zfb-cal>.zfd-h{order:1;flex-wrap:wrap;margin-bottom:2px}.zfd .zfb-cal>.zfd-h .zfd-w{flex:1 0 100%;margin:2px 6px 4px}
+.zfd .zfd-tip{display:contents}.zfd .zfd-tip p,.zfd .zfb-common{order:2;margin:0 2px 9px;font-size:17px;line-height:1.4}
+.zfd .zfb-months{order:3}
+.zfd .zfb-cal>.zfd-torl{order:4;margin:13px 0 2px;padding:7px 12px;font-size:18px;align-self:center}
+.zfd .zfd-tip .zfb-open{order:5;margin:14px 2px 0;font-size:18px}.zfd .zfd-tip .zfb-open svg{width:25px;height:25px}
+.zfd .zfb-cal>.zfb-legend{order:6;gap:10px 20px!important;margin:14px 2px 0!important;font-size:17px!important}.zfd .zfb-legend i{width:25px!important;height:25px!important}
+.zfd .zfb-cal>.zfd-info{order:7}.zfd .zfb-cal>.zfd-note{order:8;margin:14px 2px 0;font-size:17px}
+.zfd .zfd-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:16px 0 0}
+.zfd .zfd-info li{gap:9px;min-width:0;padding:10px 9px;border:1px solid #EDD9A6;border-radius:13px;background:linear-gradient(180deg,#FFFAEE,#FDF2DB);font:650 16.5px/1.2 Inter,sans-serif;color:#14284A}
+.zfd .zfd-info .zfi{width:26px;height:26px;stroke:#B07F17;stroke-width:1.9}
+.zfd .zfb-month{--hz:4px;margin:0 -5px;padding:5px 8px 11px;border-radius:21px}
+.zfd .zfb-mnav{grid-template-columns:52px minmax(0,1fr) 52px}.zfd .zfb-mnav button{width:52px;height:50px}.zfd .zfb-mnav svg{width:32px;height:32px}
+.zfd .zfb-month h4{font-size:27px!important;line-height:1.15!important}
+.zfd .zfb-wd,.zfd .zfb-days{gap:4px var(--hz)!important}
+.zfd .zfb-wd span{font-size:16px!important;letter-spacing:0;padding:1px 0 7px!important}
+.zfd .zfb-d{height:var(--ch);gap:5px}.zfd .zfb-d b{font-size:22px!important}.zfd .zfb-d small{font-size:15.5px!important}
+/* 2. képernyő: létszám */
+.zfd[data-step="1"] .zfb-side,.zfd[data-step="2"] .zfb-side{position:static;display:block;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.zfd .zfb-side>.zfd-h{margin:12px 0 9px;font-size:30px}.zfd .zfb-side>.zfd-h .zfi{width:46px;height:46px;stroke-width:1.6}.zfd .zfb-side>.zfd-h .zfd-w b{background-size:100% 14px,0 0}
+.zfd .zfd-lap{gap:14px;margin:0 -4px;padding:16px 13px;border:1px solid #DCE5EE;border-radius:22px;background:#fff;box-shadow:0 8px 24px rgba(11,47,94,.10)}
+.zfd .zfb-dwrap .zfb-dates{grid-template-columns:repeat(2,minmax(0,1fr))}
+.zfd .zfb-dwrap .zfb-dates div{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:10px;align-content:center;padding:2px 0 2px 2px}
+.zfd .zfb-dwrap .zfb-dates div+div{border-inline-start:1.5px solid #CFD9E4;padding-inline-start:13px}
+.zfd .zfb-dwrap .zfb-dates .zfi{grid-row:1/4;align-self:center;width:33px;height:33px;color:#0A2A55}
+.zfd .zfd-dl{font-size:18px;font-weight:500;line-height:1.25}.zfd .zfb-dwrap .zfb-dates b{font-size:21px;line-height:1.2}.zfd .zfb-dwrap .zfb-dates em{font-size:18px;line-height:1.25;color:#4F5F73}
+.zfd .zfb-dates.hosszu .zfi{display:none}.zfd .zfb-dwrap .zfb-dates.hosszu div{grid-template-columns:minmax(0,1fr)}
+.zfd .zfd-n{min-height:54px;margin-top:14px;font-size:25px}.zfd .zfd-n .zfi{width:46px;height:46px}
+.zfd .zfb-pax{gap:0}.zfd .zfb-pax>*{margin-top:0}
+.zfd .zfb-step{padding:13px 2px}.zfd .zfb-step+.zfb-step{border-top:1.5px solid #E4BC57}
+.zfd .zfb-step b{font-size:25px}.zfd .zfb-step small{font-size:18.5px}
+.zfd .zfb-st-c{gap:12px}.zfd .zfb-st-c button{width:56px;height:56px;font-size:35px}.zfd .zfb-st-c output{min-width:44px;font-size:37px}
+.zfd .zfb-paxok{min-height:64px;margin-top:8px!important;padding:8px 12px;font-size:22px;border-radius:17px}
+.zfd .zfb-needmsg{font-size:18px;text-align:center}.zfd .zfb-paxmax{margin:4px 0 10px!important;font-size:18px;line-height:1.4}.zfd .zfb-pax a.zfb-btn{margin-bottom:10px!important}
+.zfd .zfb-tip{font-size:17px;line-height:1.45}.zfd .zfb-ok{font-size:18px}
+.zfd .zfb-sum{font-size:17px}
+/* 3. képernyő: ajánlatok */
+.zfd .zfo{margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.zfd .zfo>.zfd-h{margin:12px 0 4px;font-size:29px}.zfd .zfo>.zfd-h .zfi{width:46px;height:46px}.zfd .zfo>.zfd-h .zfd-w{display:none}.zfd .zfo>.zfd-h.hosszu{font-size:24px}.zfd .zfo>.zfd-h.hosszu .zfi{display:none}
+.zfd .zfo-s{margin:0 1px 13px;font-size:17px}.zfd .zfo-s b{display:block}.zfd .zfo-s b::after{content:none}
+.zfd .zfo-h2{margin:24px 1px 12px;font-size:23px;line-height:1.2}
+.zfd .zfo-g,.zfd .zfo-g[data-n]{grid-template-columns:minmax(0,1fr);gap:17px}
+.zfd .zfo-c{padding:0 9px 11px;border-radius:21px}
+.zfd .zfo-tag{align-self:flex-start;margin:9px 0 8px 9px;min-height:36px;padding:2px 17px;border-radius:12px;font-size:19px}.zfd .zfo-tag.ures{display:none}.zfd .zfo-tag.ures+.zfo-ph{margin-top:9px}
+.zfd .zfo-ph{height:112px}
+.zfd .zfo-nm,.zfd .zfo-in,.zfd .zfo-ap,.zfd .zfo-pr{margin-left:9px;margin-right:9px}
+.zfd .zfo-nm{margin-top:9px;font-size:27px}.zfd .zfo-in{margin-top:2px;font-size:18.5px}.zfd .zfo-ap{margin-top:8px;font-size:20px}.zfd .zfo-ap small{font-size:18.5px}
+.zfd .zfo-pr{justify-content:space-between;margin-top:5px;margin-bottom:10px}.zfd .zfo-pr b{font-size:31px}.zfd .zfo-pr small{font-size:18.5px}
+.zfd .zfo-go{min-height:56px;font-size:23px;border-radius:16px}
+.zfd .zfo-b{margin-top:16px}.zfd .zfo-b .zfb-btn{flex:1 0 100%;box-sizing:border-box}
+.zfd .zbl{margin:26px 0 0}.zfd .zfd-lh .zfd-h{margin:0 0 4px}.zfd .zfd-lh .zfd-h .zfi{display:none}.zfd .zfd-lh .zbl-tip{margin:0 1px 14px;font-size:17px;color:#3A4A5E}
+.zfd[data-step="1"] .zfb-ntak-in,.zfd[data-step="2"] .zfb-ntak-in{margin:24px 0 0;border:0;text-align:center;font-size:14px}
+.zfd .zfd-wave{height:74px;margin:auto -14px 0}
+/* alsó sáv */
+.zfd .zfb-card>.zfb-selbar{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:9px;margin:0;padding:11px 14px calc(13px + env(safe-area-inset-bottom,0px))}
+.zfd .zfd-bi{justify-content:center;gap:13px}.zfd .zfd-bi>.zfi{width:35px;height:35px;color:#0A2A55}.zfd .zfd-bi b{font-size:21px}.zfd .zfd-bi small{margin-top:2px;font-size:16.5px}
+.zfd .zfb-card>.zfb-selbar .zfb-btn{width:100%;box-sizing:border-box;min-height:60px;padding:8px 14px;border-radius:17px!important;font:750 24px/1.1 Inter,sans-serif!important}
+.zfd .zfd-bi.hosszu b{font-size:17.5px;font-weight:700;line-height:1.3}
+.zfd .zfd-ket{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:13px}
+.zfd .zfd-ket .zfd-bi{justify-content:flex-start;gap:10px}.zfd .zfd-ket:has(.halk){grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.zfd .zfd-ket:has(.halk) .zfd-bi b{font-size:20px}.zfd .zfd-ket .zfi-coin{color:#9A6E12}.zfd .zfd-ket .zfd-bi b{font-size:23px}
+.zfd .zfd-ket .zfd-bi small{max-width:132px;font-size:15.5px;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.zfd .zfb-card>.zfb-selbar .zfd-ket .zfb-btn{min-height:66px;font-size:21px!important;line-height:1.15!important}
+}
+/* telefon, a böngésző saját sávjaival (kb. 660–759 képpont magas): alacsonyabb képsáv, sűrűbb naptár, a gomb az időpont mellett */
+@media (max-width:700px) and (max-height:779px){
+.zfd{--cs:76px;--ch:49px}
+.zfd .zfd-taj{background:linear-gradient(90deg,#0A2A55 0,rgba(10,42,85,.72) 5%,rgba(10,42,85,.2) 12%,rgba(10,42,85,0) 17%) right top/271px 82px no-repeat,${kep("fejlec-tel")} right top/271px 82px no-repeat,#0A2A55}
+.zfd[data-scr="2"],.zfd[data-scr="3"]{--cs:27px}.zfd:is([data-scr="2"],[data-scr="3"]) .zfd-taj{background:#0A2A55}
+.zfd .zfd-taj svg{height:25px}
+.zfd .zfb-cal>.zfd-h{flex-wrap:nowrap;margin:3px 0 3px}.zfd .zfb-cal>.zfd-h .zfd-w{flex:1 1 0;margin:0}
+.zfd .zfb-mnav button{height:44px}.zfd .zfb-wd span{padding-bottom:4px!important}.zfd .zfb-month{padding:2px 8px 9px}
+.zfd[data-scr="1"] .zfb-card>.zfb-selbar{flex-direction:row;flex-wrap:nowrap;align-items:center;gap:12px;padding-top:9px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.zfd[data-scr="1"] .zfb-selbar .zfd-bi{flex:1 1 auto;justify-content:flex-start;gap:11px}.zfd[data-scr="1"] .zfb-selbar .zfd-bi b{font-size:19.5px;line-height:1.2}
+.zfd[data-scr="1"] .zfb-card>.zfb-selbar .zfb-btn{flex:none;width:auto;max-width:56%;min-height:56px;padding:8px 22px;font-size:22px!important}
+.zfd .zfb-side>.zfd-h{margin:0 0 5px}.zfd .zfb-side>.zfd-h .zfi{width:40px;height:40px}.zfd .zfb-need{padding:9px 11px}.zfd .zfb-needmsg{font-size:17px;line-height:1.25}.zfd .zfd-lap{gap:10px;padding:11px 12px}.zfd .zfd-n{min-height:46px;margin-top:10px;font-size:23px}.zfd .zfb-step{padding:9px 2px}.zfd .zfb-paxok{min-height:58px;margin-top:6px!important}
+.zfd .zfo>.zfd-h{margin-top:5px}
+}
+/* egészen alacsony telefonképernyő (pl. iPhone SE a böngésző sávjaival): kép helyett csak az aranyhullám, hogy a naptár és a jóváhagyó gomb is kiférjen */
+@media (max-width:700px) and (max-height:619px){
+.zfd,.zfd[data-scr="2"],.zfd[data-scr="3"]{--cs:27px;--ch:45px}.zfd .zfd-taj{background:#0A2A55}
+.zfd .zfb-mnav button{height:40px}.zfd .zfb-d{gap:3px}.zfd .zfb-d b{font-size:21px!important}
+.zfd .zfb-cal>.zfd-h{margin:0 0 2px}.zfd .zfd-n,.zfd .zfb-dwrap .zfb-dates em{display:none}.zfd .zfd-lap{gap:8px;padding:9px 11px}.zfd .zfb-step{padding:6px 2px}.zfd .zfb-st-c button{width:52px;height:52px}.zfd .zfb-paxok{min-height:54px}
+.zfd .zfb-card>.zfb-selbar .zfb-btn{min-height:54px}
+}
+@media (max-width:374px){
+.zfd .zfb-card>.zfb-hd{gap:5px;padding-inline:7px}.zfd .zfb-card>.zfb-hd .zfb-logo b{font-size:20px!important;letter-spacing:.03em!important}
+.zfd .zfb-card>.zfb-hd .zfb-back,.zfd .zfb-card>.zfb-hd .zfb-x{width:42px!important;height:42px!important}
+.zfd .zfb-steps li i{width:25px;height:25px;font-size:14px}.zfd .zfb-card>.zfb-hd .zfb-steps li+li::before{width:5px;margin:0 2px}
+.zfd .zfd-h,.zfd .zfb-side>.zfd-h,.zfd .zfo>.zfd-h{font-size:24px}.zfd .zfd-h>.zfi{width:33px;height:33px}
+.zfd .zfb-d b{font-size:20px!important}.zfd .zfb-d small{font-size:13.5px!important}.zfd .zfb-month{--hz:3px;padding-inline:5px}
+.zfd .zfb-step b{font-size:22px}.zfd .zfb-st-c{gap:7px}.zfd .zfb-st-c button{width:52px;height:52px}.zfd .zfb-st-c output{min-width:38px;font-size:33px}
+.zfd .zfd-ket .zfd-bi>.zfi{display:none}.zfd .zfd-info li{font-size:15px}
+}`;
+  /* ---------- a foglaló teljes kinézete (a két oldal régi foglaló-stílusai fölé kerül; máshol az oldalon semmit nem módosít) ---------- */
+  const ZFD = ((document.currentScript && document.currentScript.src) || "").replace(/[^/]*$/, "");
+  const zfdF = (n) => ZFD + n;   /* az előnézet-építő ezt a sort beágyazott fájlokra cseréli */
+  function zfdCss() {
+    if (document.getElementById("zfd-css")) return;
+    const s = document.createElement("style"); s.id = "zfd-css"; const kep = (n) => `url("${zfdF("kep/" + n + ".webp")}")`;
+    const betu = [["vietnamese", "U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB"], ["greek", "U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF"], ["cyrillic", "U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116"],
+      ["latin-ext", "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF"], ["latin", "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"]];
+    const vonal = (w, h, d) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} ${h}' preserveAspectRatio='none'><defs><linearGradient id='a' x1='0' x2='1' y1='0' y2='0'><stop offset='0' stop-color='#C08A1E'/><stop offset='.45' stop-color='#E3B23C'/><stop offset='1' stop-color='#C6912A'/></linearGradient></defs><path d='${d}' fill='url(#a)'/></svg>`)}")`;
+    s.textContent = betu.map(([n, u]) => `@font-face{font-family:"Zephyr Talpas";font-style:normal;font-weight:700;font-display:swap;src:url("${zfdF("betu/source-serif-4-" + n + "-700-normal.woff2")}") format("woff2");unicode-range:${u}}`).join("\n") + `
+/* ===== KÖZÖS ALAP ===== */
+.zfd{--tal:"Zephyr Talpas",Georgia,"Times New Roman",serif;--n0:#061D3A;--n1:#0A2A55;--ar:#E2B84F;--kr:#FFFDF8}
+.zfd .zfi{flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.zfd .zfb-hd{flex:none;color:#fff;border:0;background:var(--n1)}
+.zfd .zfb-hd::after{content:none}
+.zfd .zfb-back svg,.zfd .zfb-x svg,.zfd .zfb-mnav svg{fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+html.zi-rtl .zfd .zfb-back svg,html.zi-rtl .zfd .zfb-mnav svg{transform:scaleX(-1)}
+.zfd .zfb-back:focus-visible,.zfd .zfb-x:focus-visible,.zfd .zfb-mnav button:focus-visible,.zfd .zfb-d:focus-visible,.zfd .zfb-btn:focus-visible,.zfd .zfb-paxok:focus-visible,.zfd .zfb-st-c button:focus-visible{outline:3px solid #2A86D0;outline-offset:2px}
+.zfd .zfb-logo b{font-family:var(--tal)!important;font-weight:700!important;background:linear-gradient(180deg,#FFF0BC 0,#EBC25A 48%,#C9922A 100%);-webkit-background-clip:text;background-clip:text;color:transparent;animation:none;white-space:nowrap}
+.zfd .zfb-body{flex:1 1 auto;min-height:0;font-size:17px;background:linear-gradient(180deg,#FFFEFB 0,#FEFCF8 45%,#F3F9FD 100%)!important}
+.zfd .zfb-h{font-family:var(--tal);font-weight:700;letter-spacing:-.005em;color:var(--n1)}
+.zfd .zfb-sec{font-family:var(--tal);font-weight:700;font-size:21px}.zfd .zfb-sec small{font-family:Inter,Manrope,sans-serif}
+.zfd .zfd-h{display:flex;align-items:center;margin:0}
+.zfd .zfd-h>.zfi{color:#B9861B}
+.zfd .zfd-ht{flex:0 1 auto;min-width:0;text-wrap:balance}
+.zfd .zfd-w{container-type:inline-size;flex:1 1 0;min-width:0;align-self:center;overflow:hidden}
+.zfd .zfd-w b{display:block;background:${vonal(420, 16, "M0 9C70 -1 150 1 226 7 300 13 356 11 420 5 360 15 298 16.500 222 10.500 146 4.500 74 3.500 0 9Z")} left center/calc(100% - var(--ir) - 14px) 15px no-repeat,${kep("iranytu")} right center/var(--ir) var(--ir) no-repeat;height:var(--ir)}
+html.zi-rtl .zfd .zfd-w b{transform:scaleX(-1)}
+@container (max-width:150px){.zfd .zfd-w b{background-size:0 0,var(--ir) var(--ir)}}
+@container (max-width:70px){.zfd .zfd-w b{background:none}}
+.zfd .zfd-tip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 18px;color:#3A4A5E}
+.zfd .zfd-tip p{margin:0;font-family:Inter,Manrope,sans-serif;font-weight:550}
+.zfd .zfd-tip .zfb-link,.zfd .zfd-torl,.zfd .zfb-common .zfb-link{font-size:inherit;font-weight:650;color:#0B2F5E;text-underline-offset:3px}
+.zfd .zfb-open{gap:8px;font-family:Inter,Manrope,sans-serif}.zfd .zfb-open b{font-family:inherit;font-weight:700}
+.zfd .zfb-open svg{stroke:#B9861B;width:21px;height:21px}
+.zfd .zfd-int{animation:zfdInt .5s ease-in-out 2}
+@keyframes zfdInt{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* naptár */
+.zfd .zfb-months{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.zfd .zfb-months[data-n="1"]{grid-template-columns:minmax(0,1fr)}
+.zfd .zfb-month{border:1px solid #DCE5EE;background:#fff;box-shadow:0 8px 24px rgba(11,47,94,.10),0 1px 3px rgba(11,47,94,.06)}
+.zfd .zfb-mnav{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;align-items:center;margin:0}
+.zfd .zfb-mnav button{width:46px;height:46px;border-radius:50%;background:none;color:var(--n1);display:grid;place-items:center;transition:background .15s}
+.zfd .zfb-mnav button:hover:not(:disabled){background:#EEF3F9}.zfd .zfb-mnav button:disabled{opacity:.22}
+.zfd .zfb-mnav svg{width:27px;height:27px}
+.zfd .zfb-month h4{display:block;margin:0!important;text-align:center;font-family:var(--tal)!important;font-weight:700!important;letter-spacing:0;color:#0A2140;text-transform:capitalize}
+.zfd .zfb-month h4::before,.zfd .zfb-month h4::after{content:none}
+.zfd .zfb-wd{margin:0;border-bottom:1px solid #E3EAF1}
+.zfd .zfb-wd span{font-family:Inter,sans-serif;font-weight:700;color:#42526A!important}
+.zfd .zfb-days{isolation:isolate;padding-top:6px}
+.zfd .zfb-d{aspect-ratio:auto;overflow:visible;border-radius:14px!important;border:1px solid #E1E8F0!important;background:#fff!important;box-shadow:0 1px 2px rgba(11,47,94,.05)}
+.zfd .zfb-d b{font-weight:750;line-height:1;color:#0A2140;letter-spacing:-.01em}
+.zfd .zfb-d small{font-weight:700;line-height:1;color:#157A34!important;letter-spacing:-.01em}
+.zfd .zfb-days .zfb-d:is(:nth-child(7n),:nth-child(7n - 1)):not(.empty):not(.busy):not(.off):not(.in):not(.ci):not(.co):not(.outday){background:#fff!important;border-color:#E1E8F0!important}
+.zfd .zfb-days .zfb-d.outday:nth-child(n):not(.empty):not(.busy):not(.off):not(.in):not(.ci):not(.co){background:linear-gradient(135deg,#F8CDC8 0,#FBE3E0 22%,#fff 46%)!important}
+.zfd .zfb-d:hover:not(:disabled):not(.ci):not(.co):not(.in){transform:none;border-color:#D4A13A!important;box-shadow:0 0 0 2px rgba(212,161,58,.35)}
+.zfd .zfb-d:hover:not(:disabled){transform:none}
+.zfd .zfb-d.empty{background:none!important;border:0!important;box-shadow:none}
+.zfd .zfb-d.off{background:#F1F4F8!important;border-color:transparent!important}.zfd .zfb-d.off b{color:#A6B2C0;font-weight:600}
+.zfd .zfb-d.busy{background:#FBE1DE!important;border-color:#FBE1DE!important;box-shadow:none}.zfd .zfb-d.busy b{color:#A4544B;font-weight:650;text-decoration:none}
+/* a kiválasztott napok: egybefüggő arany szalag, a két végén sötétkék nap */
+.zfd .zfb-d.in{background:none!important;border-color:transparent!important;box-shadow:none}
+.zfd .zfb-d.in::before,.zfd .zfb-d.rng::before{content:"";position:absolute;z-index:-1;inset:-1px calc(var(--hz)/-2 - 1px);width:auto;height:auto;opacity:1;border-radius:0;background:linear-gradient(180deg,#FFECB0,#FBD978)}
+.zfd .zfb-d.rng.ci::before{inset-inline-start:50%}.zfd .zfb-d.rng.co::before{inset-inline-end:50%}
+.zfd .zfb-d.rng.ci:nth-child(7n)::before,.zfd .zfb-d.rng.co:nth-child(7n + 1)::before,.zfd .zfb-d:not(.rng).ci::before{content:none}
+.zfd .zfb-d.in:nth-child(7n)::before{inset-inline-end:-1px;border-start-end-radius:14px;border-end-end-radius:14px}
+.zfd .zfb-d.in:nth-child(7n + 1)::before{inset-inline-start:-1px;border-start-start-radius:14px;border-end-start-radius:14px}
+.zfd .zfb-d.in b{color:#2A1D02}.zfd .zfb-d.in small{color:#11662A!important}
+.zfd .zfb-d.ci,.zfd .zfb-d.co{background:linear-gradient(180deg,#123F7A,#071F41)!important;border-color:#071F41!important;border-radius:14px!important;box-shadow:0 5px 12px rgba(7,31,65,.32)!important}
+.zfd .zfb-d.ci b,.zfd .zfb-d.co b{color:#fff}.zfd .zfb-d.ci small,.zfd .zfb-d.co small{color:#FFD769!important}
+.zfd .zfb-legend{display:flex!important;flex-wrap:wrap;padding:0;border:0;background:none;box-shadow:none;font-family:Inter,Manrope,sans-serif;font-weight:600;color:#3A4A5E!important}
+.zfd .zfb-legend span{gap:8px}.zfd .zfb-legend i{width:21px!important;height:21px!important}
+.zfd .zfb-legend .lf{background:#fff!important}.zfd .zfb-legend .lb{background:#FBE1DE!important;border-color:#F3C9C4!important}
+.zfd .zfb-legend .ls{background:linear-gradient(180deg,#123F7A,#071F41)!important}.zfd .zfb-legend .lo{background:linear-gradient(135deg,#F8CDC8 0,#FBE3E0 26%,#fff 52%)!important}
+.zfd .zfd-note{margin:0;font-family:Inter,Manrope,sans-serif;font-weight:550;line-height:1.45;color:#3A4A5E}
+/* napok és létszám */
+.zfd .zfd-lap{display:flex;flex-direction:column}
+.zfd .zfb-dwrap .zfb-dates{border:0;border-radius:0;overflow:visible}
+.zfd .zfb-dwrap .zfb-dates div{border:0;color:#0A2140;font-family:Inter,Manrope,sans-serif}
+.zfd .zfb-dwrap .zfb-dates div::before{content:none}
+.zfd .zfd-dl::after{content:":"}
+.zfd .zfb-dwrap .zfb-dates b{font-weight:750}
+.zfd .zfd-n{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0 0;border-radius:14px;background:linear-gradient(180deg,#FFF4D8,#FBE5AC);color:#5E430C;font-family:Inter,Manrope,sans-serif}
+.zfd .zfd-n .zfi{stroke-width:2.1;color:#7A5712}.zfd .zfd-n b{font-weight:750}
+.zfd .zfb-step{gap:10px}.zfd .zfb-step b{font-weight:750;line-height:1.2;color:#0A2140}.zfd .zfb-step small{font-weight:550;color:#4F5F73}
+.zfd .zfb-st-c{flex:none}
+.zfd .zfb-st-c button{border:2px solid var(--n1);color:var(--n1);background:#fff;font-weight:500;line-height:1}
+.zfd .zfb-st-c output{font-family:Inter,sans-serif;font-weight:800;color:#0A2140;line-height:1}
+.zfd .zfb-paxok{display:flex;align-items:center;justify-content:center;gap:12px;border:0;border-radius:15px;color:#fff;background:linear-gradient(180deg,#123F7A,#0A2A55);font-family:Inter,Manrope,sans-serif;font-weight:750;line-height:1.15;text-align:center;box-shadow:0 6px 16px rgba(10,42,85,.25)}
+.zfd .zfb-paxok:hover{background:linear-gradient(180deg,#17508F,#0E376D)}
+.zfd .zfb-paxok.on{border:2px solid #37A265;color:#11542B;background:linear-gradient(180deg,#EDF9F0,#DDF3E3);box-shadow:none}
+.zfd .zfb-paxok .zfi{width:1.35em;height:1.35em;stroke-width:3.2;color:#16803C}
+.zfd .zfb-need{padding:12px}.zfd .zfb-needmsg{font-family:Inter,Manrope,sans-serif;font-weight:750}
+.zfd .zfb-ok{margin:0;padding:0;background:none;color:#1A6B38;font-family:Inter,Manrope,sans-serif;font-weight:700;text-align:center}
+.zfd .zfb-side a.zfb-btn,.zfd .zfo-b .zfb-btn,.zfd .zfb-selbar a.zfb-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.zfd .zfb-paxmax{margin:0;font-family:Inter,Manrope,sans-serif;font-weight:700;color:var(--n1)}
+/* ajánlatok */
+.zfd .zfo{scroll-margin-top:0}
+.zfd .zfo-s{margin:0;font-family:Inter,Manrope,sans-serif;font-weight:550;line-height:1.4;color:#3A4A5E}.zfd .zfo-s b{font-weight:750;color:#0A2140}.zfd .zfo-s b::after{content:" · ";font-weight:500}
+.zfd .zfo-h2{font-family:var(--tal);font-weight:700;color:var(--n1)}
+.zfd .zfo-g{display:grid}
+.zfd .zfo-c{all:unset;box-sizing:border-box;position:relative;cursor:pointer;display:flex;flex-direction:column;background:#fff;box-shadow:0 0 0 1px #DCE5EE,0 8px 22px rgba(11,47,94,.10);transition:box-shadow .2s,transform .2s}
+.zfd .zfo-c:hover{transform:translateY(-2px);box-shadow:0 0 0 1px #DCB65A,0 14px 30px rgba(11,47,94,.16)}
+.zfd .zfo-c:focus-visible{outline:3px solid #2A86D0;outline-offset:4px}
+.zfd .zfo-c.sel{box-shadow:0 0 0 3.5px #E2AE2C,0 14px 30px rgba(11,47,94,.14)}
+.zfd .zfo-tag{align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:9px;text-align:center;font-family:Inter,Manrope,sans-serif;font-weight:750;font-style:normal;line-height:1.15;color:#4A3305;background:linear-gradient(180deg,#FFF3D2,#FBE6B0)}
+.zfd .nincstag .zfo-ph{margin-top:10px}.zfd .zfo-tag.fo{color:#2B1E02;background:linear-gradient(180deg,#FBDC78,#ECB934)}.zfd .zfo-tag.ures{visibility:hidden}
+.zfd .zfo-tag .zfi{width:1.3em;height:1.3em}
+.zfd .zfo-ph{display:flex;gap:5px}
+.zfd .zfo-ph i{flex:1;min-width:0;border-radius:3px;background:#0B2F5E center/cover no-repeat}
+.zfd .zfo-nm{font-family:var(--tal);font-weight:700;line-height:1.2;color:#0A2140}
+.zfd .zfo-in{font-family:Inter,Manrope,sans-serif;font-weight:550;line-height:1.35;color:#4F5F73}
+.zfd .zfo-ap{font-family:Inter,Manrope,sans-serif;font-weight:750;line-height:1.35;color:#0A2140}.zfd .zfo-ap small{display:block;font-weight:550;color:#4F5F73}
+.zfd .zfo-pr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.zfd .zfo-pr b{font-family:Inter,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.1;color:#07182C;white-space:nowrap}
+.zfd .zfo-pr small{font-family:Inter,Manrope,sans-serif;font-weight:550;color:#4F5F73}
+.zfd .zfo-go{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;border-radius:14px;color:#fff;background:linear-gradient(180deg,#123F7A,#0A2A55);font-family:Inter,Manrope,sans-serif;font-weight:750;line-height:1.15}
+.zfd .zfo-go .zfi{width:1.35em;height:1.35em;stroke-width:3.2}
+.zfd .zfo-c.sel .zfo-go{color:#1D1503;background:linear-gradient(180deg,#F8D364,#E5AF27)}
+.zfd .zfo-b{display:flex;flex-wrap:wrap;gap:12px}
+html.zi-rtl .zfd .zfo-pr b,html.zi-rtl .zbl-pr b,html.zi-rtl .zfb-selpr{direction:ltr;unicode-bidi:isolate}
+.zfd .zfb-d.busy.ask{cursor:pointer}
+/* apartmanlista: a kártyák változatlanok, csak a cím igazodik */
+.zfd .zfd-lh .zbl-tip{max-width:none}
+.zfd .zfd-wave{flex:none;background:${kep("hullam")} center bottom/100% 100% no-repeat;pointer-events:none}
+/* alsó sáv */
+.zfd .zfb-card>.zfb-selbar{position:relative;bottom:auto;z-index:5;flex:none;margin:0;border:0;border-top:2px solid var(--ar);border-radius:0;background:var(--kr);box-shadow:0 -10px 26px rgba(11,47,94,.10);backdrop-filter:none;-webkit-backdrop-filter:none;color:#0A2140;font-family:Inter,Manrope,sans-serif}
+.zfd .zfb-card>.zfb-selbar[hidden]{display:none}
+.zfd .zfd-bi{display:flex;align-items:center;min-width:0}.zfd .zfd-bi>div{min-width:0}
+.zfd .zfd-bi b{font-weight:750;line-height:1.25}.zfd .zfd-bi b span{font-weight:inherit}.zfd .zfd-bi b span+span{white-space:nowrap}
+.zfd .zfd-bi small{display:block;font-weight:550;line-height:1.35;color:#4F5F73}.zfd .zfd-bi small.zfb-selerr{color:#A3281E;font-weight:650}
+.zfd .zfb-selpr{white-space:nowrap}
+.zfd .zfb-btn:not(.ghost){background:linear-gradient(180deg,#F8D364 0,#EBB931 55%,#E0A823 100%)!important;color:#1D1503!important;box-shadow:0 7px 18px rgba(200,145,30,.34),inset 0 1px 0 rgba(255,255,255,.55)!important}
+.zfd .zfb-btn.halk:not(.ghost){background:#F3E7C6!important;color:#5E4A16!important;box-shadow:inset 0 0 0 1.5px #E2C987!important}
+/* ===== GÉP (701 képponttól) ===== */
+@media (min-width:701px){
+.zfd .zfb-hd{--fh:150px;--sh:66px;position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:var(--fh) var(--sh);grid-template-areas:"l l l" "b s x";align-items:center;gap:0 24px;padding:0 24px;border-bottom:2px solid var(--ar);--kh:calc(var(--fh) + 20px);--kw:calc(var(--kh)*4.3716);background:linear-gradient(90deg,var(--n0) 0,var(--n0) 1%,rgba(6,29,58,.78) 14%,rgba(6,29,58,.32) 32%,rgba(6,29,58,0) 52%) 100% 0/var(--kw) var(--kh) no-repeat,${kep("fejlec-gep")} 100% 0/var(--kw) var(--kh) no-repeat,var(--n0)}
+.zfd .zfb-hd::before{content:"";position:absolute;left:0;right:0;top:calc(var(--fh) + 14px);bottom:0;background:#0A2A55}
+.zfd .zfd-hw{position:absolute;left:0;top:calc(var(--fh) - 50px);width:100%;height:66px;display:block}
+.zfd .zfb-hd>*:not(.zfd-hw){position:relative;z-index:2}
+.zfd .zfb-logo{grid-area:l;justify-self:start;direction:ltr;display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:28px;padding:0 0 30px 34px}
+html.zi-rtl .zfd .zfb-logo{justify-self:end}
+.zfd .zfb-logo::before{content:"";grid-row:1/3;width:104px;height:85px;background:${kep("vitorla")} center/contain no-repeat}
+.zfd .zfb-logo b{align-self:end;font-size:52px!important;line-height:1!important;letter-spacing:.115em!important}
+.zfd .zfb-logo span{display:block;align-self:start;margin:7px 0 0 3px;font:650 16.5px/1.1 Inter,sans-serif;letter-spacing:.105em;color:#F6D98A;opacity:1}
+.zfd .zfb-back{grid-area:b;height:46px;box-sizing:border-box;gap:10px;padding:0 20px 0 14px;border-radius:999px;border:1.5px solid rgba(246,217,138,.8);background:rgba(6,29,58,.4);box-shadow:none;font:700 17px/1 Inter,sans-serif}
+.zfd .zfb-back:hover{background:#164A86}.zfd .zfb-back svg{width:20px;height:20px}.zfd .zfb-back span{display:inline}
+.zfd .zfb-steps{grid-area:s;justify-self:start;margin:0;gap:0;min-width:0;flex-wrap:nowrap}
+.zfd .zfb-steps li{gap:10px;min-width:0;font:650 18px/1.1 Inter,sans-serif;color:#B4C4D9;opacity:1}
+.zfd .zfb-steps li span{display:inline}
+.zfd .zfb-steps li.on,.zfd .zfb-steps li.done{color:#fff;opacity:1}.zfd .zfb-steps li.on{font-weight:750}
+.zfd .zfb-steps li i{flex:none;width:38px;height:38px;font:700 18px/1 Inter,sans-serif;border:2.5px solid rgba(180,196,217,.8)}
+.zfd .zfb-steps li.on i{transform:none;color:#1D1503;border-color:#F0C24A;background:linear-gradient(180deg,#FBDC78,#E9B32A);box-shadow:0 0 0 4px rgba(240,194,74,.22)}
+.zfd .zfb-steps li.done i{color:#fff;background:#2C9A57;border-color:#2C9A57}
+.zfd .zfb-steps li+li::before{flex:none;width:18px;margin:0 10px;border-top:2.5px solid rgba(180,196,217,.65)}
+.zfd .zfb-steps li.on::after{left:auto;inset-inline-start:8px;top:-15px}.zfd .zfb-steps li+li.on::after{inset-inline-start:46px}
+.zfd .zfb-x{grid-area:x;width:48px!important;height:48px!important;margin:0;box-sizing:border-box;border:1.5px solid rgba(246,217,138,.8);background:rgba(6,29,58,.4)}
+.zfd .zfb-x svg{width:24px;height:24px}
+.zfd[data-step="1"] .zfb-body,.zfd[data-step="2"] .zfb-body{padding:0 24px}
+.zfd .zfb-ntak-in,.zfd .zfd-taj{display:none}
+.zfd .zfd-info{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0;margin:0 -24px;padding:0 14px;min-height:54px;background:linear-gradient(180deg,#FFFAEE,#FDF1D8);border-bottom:1.5px solid #EACB80}
+.zfd .zfd-info li{position:relative;gap:11px;margin:0;padding:5px 26px;border:0;border-radius:0;background:none;font:650 17px/1.2 Inter,sans-serif;color:#14284A}
+.zfd .zfd-info li+li::before{content:"";position:absolute;inset-inline-start:0;top:15%;height:70%;border-inline-start:2px solid #C4A763}
+.zfd .zfd-info .zfi{width:26px;height:26px;stroke:#B07F17;stroke-width:1.9}
+.zfd[data-step="1"] .zfb-demo,.zfd[data-step="2"] .zfb-demo{margin:14px 0 0}
+.zfd[data-step="1"] .zfb-cal-wrap,.zfd[data-step="2"] .zfb-cal-wrap{grid-template-columns:minmax(0,1fr) 340px;gap:20px;padding-top:12px}
+.zfd .zfd-h{--ir:58px;gap:20px;font-size:33px;line-height:1.14;min-height:58px}
+.zfd .zfd-h>.zfi{display:none}
+.zfd .zfd-tip{margin:2px 2px 12px;font-size:16px}.zfd .zfd-tip p{font-size:16px;line-height:1.35}.zfd .zfb-open{margin:0;font-size:16px}
+.zfd .zfb-months{gap:14px}
+.zfd .zfb-month{--hz:4px;padding:8px 9px 13px;border-radius:20px}
+.zfd .zfb-month h4{font-size:24px!important;line-height:1.2!important}
+.zfd .zfb-wd,.zfd .zfb-days{gap:5px var(--hz)!important}
+.zfd .zfb-wd span{font-size:14px!important;padding:3px 0 9px!important}
+.zfd .zfb-d{height:50px;gap:4px}.zfd .zfb-d b{font-size:19px!important}.zfd .zfb-d small{font-size:13.5px!important}
+.zfd .zfb-legend{gap:7px 20px!important;margin:13px 4px 0!important;font-size:14.5px!important}
+.zfd .zfd-note{margin:9px 4px 0;font-size:15px}
+.zfd[data-step="1"] .zfb-side,.zfd[data-step="2"] .zfb-side{top:12px;gap:8px;padding:8px 18px 18px;border:2px solid #E4BC57;border-radius:24px;background:linear-gradient(180deg,#FFFEFA,#FFFBF0);box-shadow:0 10px 28px rgba(11,47,94,.11)}
+.zfd .zfb-side .zfd-w b{background-position:left center;background-size:100% 13px,0 0}
+.zfd .zfd-lap{gap:13px}
+.zfd .zfb-dwrap .zfb-dates{grid-template-columns:minmax(0,1fr);gap:9px}
+.zfd .zfb-dwrap .zfb-dates div{flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 9px;padding:0;font-size:19px;line-height:1.25}
+.zfd .zfb-dwrap .zfb-dates .zfi{width:27px;height:27px;margin-inline-end:4px;color:#0A2A55}
+.zfd .zfb-dwrap .zfb-dates b{font-size:19px}.zfd .zfb-dwrap .zfb-dates em{display:none}.zfd .zfd-dl{font-weight:500}
+.zfd .zfd-n{height:50px;font-size:21px}.zfd .zfd-n .zfi{width:37px;height:37px}
+.zfd .zfb-pax{gap:14px;padding-top:14px;border-top:1.5px solid #E4BC57;border-radius:0}
+.zfd .zfb-pax.zfb-need{border-top:0;border-radius:16px;padding:12px}.zfd .zfb-needmsg{font-size:15.5px}
+.zfd .zfb-step b{font-size:20px}.zfd .zfb-step small{font-size:15px}
+.zfd .zfb-st-c{gap:11px}.zfd .zfb-st-c button{width:50px;height:50px;font-size:31px}.zfd .zfb-st-c output{min-width:36px;font-size:30px}
+.zfd .zfb-paxok{min-height:56px;padding:8px 12px;font-size:19px}
+.zfd .zfb-ok{font-size:15.5px}.zfd .zfd-torl{font-size:15px}.zfd .zfb-paxmax{font-size:15.5px;line-height:1.4}
+.zfd .zfo{margin:18px -24px 0;padding:6px 24px 8px;border:0;border-radius:0;box-shadow:none;background:linear-gradient(180deg,rgba(214,234,248,0),rgba(214,234,248,.55) 40%,rgba(214,234,248,0))}
+.zfd .zfo-s{margin:2px 2px 14px;font-size:16.5px}
+.zfd .zfo-h2{margin:26px 2px 14px;font-size:25px;line-height:1.2}
+.zfd .zfo-g{gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}.zfd .zfo-g[data-n="1"]{grid-template-columns:minmax(0,480px)}.zfd .zfo-g[data-n="2"],.zfd .zfo-g[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.zfd .zfo-c{padding:0 9px 11px;border-radius:20px}
+.zfd .zfo-tag{margin:10px 0;min-height:38px;padding:2px 20px;border-radius:12px;font-size:17.5px}
+.zfd .zfo-ph{height:148px}.zfd .zfo-g[data-n="2"] .zfo-ph,.zfd .zfo-g[data-n="4"] .zfo-ph{height:170px}
+.zfd .zfo-nm,.zfd .zfo-in,.zfd .zfo-ap,.zfd .zfo-pr{margin-left:9px;margin-right:9px}
+.zfd .zfo-nm{margin-top:12px;font-size:25px}.zfd .zfo-in{margin-top:3px;font-size:16.5px}.zfd .zfo-ap{margin-top:9px;font-size:17.5px}.zfd .zfo-ap small{font-size:16px}
+.zfd .zfo-pr{margin-top:7px;margin-bottom:12px}.zfd .zfo-pr b{font-size:28px}.zfd .zfo-pr small{font-size:16.5px}
+.zfd .zfo-go{min-height:54px;font-size:19px}
+.zfd .zfo-b{margin-top:18px}
+.zfd .zbl-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.zfd .zbl{margin:16px 0 0}.zfd .zfd-lh .zbl-tip{margin:2px 2px 14px;font-size:16px;color:#3A4A5E}
+.zfd .zfd-wave{height:86px;margin:14px -24px 0}
+.zfd .zfb-card>.zfb-selbar{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:22px;padding:14px 24px}
+.zfd .zfd-bi{gap:20px}.zfd .zfd-bi>.zfi{width:50px;height:50px;color:#0A2A55}.zfd .zfd-bi b{font-size:25px}.zfd .zfd-bi small{font-size:16.5px}
+.zfd .zfb-selbar .zfb-btn{flex:none;box-sizing:border-box;min-height:64px;padding:8px 34px;border-radius:16px!important;font:750 22px/1.1 Inter,sans-serif!important;max-width:46%}
+.zfd .zfb-card>.zfb-ntak{flex:none;align-items:center;border:0;padding:9px 24px;font:600 13.5px/1.3 Inter,sans-serif;color:#0A2A55;background:${kep("hullam")} center 0/100% 170% no-repeat,linear-gradient(180deg,#E4F3FC,#C5E4F6)}.zfd .zfb-ntak b{color:#0A2140}
+}
+@media (min-width:761px){.zfd .zfb-card{width:min(1124px,calc(100vw - 32px));border-radius:26px;border:1.5px solid rgba(226,184,79,.75);background:var(--kr)}}
+/* gép, közepes magasságú ablak (laptop): alacsonyabb fejléc és sávok, hogy a naptár kiférjen */
+@media (min-width:701px) and (max-height:1000px){
+.zfd .zfb-hd{--fh:88px;--sh:56px}
+.zfd .zfd-hw{top:calc(var(--fh) - 30px);height:44px}
+.zfd .zfb-logo{column-gap:20px;padding:0 0 18px 26px}.zfd .zfb-logo::before{width:68px;height:56px}.zfd .zfb-logo b{font-size:35px!important}.zfd .zfb-logo span{margin-top:5px;font-size:12.5px}
+.zfd .zfb-back{height:40px;font-size:16px}.zfd .zfb-x{width:44px!important;height:44px!important}
+.zfd .zfb-steps li{font-size:16.5px;gap:9px}.zfd .zfb-steps li i{width:33px;height:33px;font-size:16px}.zfd .zfb-steps li.on::after{inset-inline-start:5px;top:-15px}.zfd .zfb-steps li+li.on::after{inset-inline-start:43px}
+.zfd .zfd-info{min-height:44px}.zfd .zfd-info li{font-size:16px;padding:3px 24px}.zfd .zfd-info .zfi{width:23px;height:23px}
+.zfd .zfd-h{--ir:50px;font-size:30px;min-height:50px}
+.zfd .zfb-card>.zfb-selbar{padding:10px 24px}.zfd .zfb-selbar .zfb-btn{min-height:56px;font-size:20px!important}.zfd .zfd-bi b{font-size:22px}.zfd .zfd-bi small{font-size:15.5px}.zfd .zfd-bi>.zfi{width:42px;height:42px}
+.zfd .zfb-card>.zfb-ntak{padding:7px 24px;font-size:13px}
+}
+/* gép, alacsony ablak: egysoros fejléc, kép nélkül */
+@media (min-width:701px) and (max-height:740px){
+.zfd .zfb-hd{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-rows:60px;grid-template-areas:"b l s x";gap:0 18px;background:linear-gradient(90deg,var(--n0),#0B2F5E)}
+.zfd .zfd-hw,.zfd .zfb-hd::before{display:none}
+.zfd .zfb-logo,html.zi-rtl .zfd .zfb-logo{justify-self:start;column-gap:12px;padding:0}.zfd .zfb-logo::before{grid-row:1;width:44px;height:36px}.zfd .zfb-logo b{font-size:25px!important;align-self:center}.zfd .zfb-logo span{display:none}
+.zfd .zfb-steps{justify-self:end}.zfd .zfb-steps li{font-size:15px;gap:7px}.zfd .zfb-steps li i{width:30px;height:30px;font-size:15px}.zfd .zfb-steps li+li::before{width:10px;margin:0 7px}.zfd .zfb-steps li.on::after{top:-14px;inset-inline-start:4px}.zfd .zfb-steps li+li.on::after{inset-inline-start:28px}
+.zfd .zfb-back{height:38px;font-size:15px;padding:0 15px 0 10px}
+.zfd .zfb-card>.zfb-selbar{padding:8px 24px}.zfd .zfb-selbar .zfb-btn{min-height:50px}
+}
+/* keskenyebb gép / tábla: a létszám a naptár alá kerül */
+@media (min-width:701px) and (max-width:940px){
+.zfd[data-step="1"] .zfb-cal-wrap,.zfd[data-step="2"] .zfb-cal-wrap{grid-template-columns:minmax(0,1fr)}
+.zfd[data-step="1"] .zfb-side,.zfd[data-step="2"] .zfb-side{position:static}
+.zfd .zfo-g,.zfd .zfo-g[data-n],.zfd .zbl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.zfd .zfb-steps li:not(.on) span{display:none}.zfd .zfb-steps li+li::before{width:12px;margin:0 7px}
+.zfd .zfd-info li{padding-inline:14px;font-size:15.5px}
+}
+@media (prefers-reduced-motion:reduce){.zfd .zfd-int,.zfd .zfd-lep{animation:none!important}.zfd .zfo-c,.zfd .zfb-d{transition:none}}
+/* ===== TELEFON (≤700 képpont) – KÜLÖN SZABÁLYCSOPORT ===== */
+${zfdTel(kep)}`;
     document.head.appendChild(s);
   }
   /* valódi szobafotó a választáshoz (a séta 360°-os képeiből), és átjárás a sétába */
@@ -682,6 +1031,7 @@
     const tax = st.adults * n * cfg.tax, total = acc + tax, dep = depSum(byApt, st.apts, st.adults, n);
     return { n, per, acc, byApt, tax, total, dep, rest: total - dep };
   }
+  const PAX_KER = "Kérjük, állítsa be, hányan érkeznek, és nyomja meg a „Létszám jóváhagyása” gombot.";
   function selError() {
     if (!st.ci) return "Válassza ki az érkezés napját a naptárban.";
     if (!st.co) return "Ezután válassza ki a távozás napját.";
@@ -693,7 +1043,7 @@
     if (need() > cap) return `Ebben az időszakban legfeljebb ${cap} főnek van szabad helyünk.`;
     if (!fits(st.ci, st.co)) return "Minden apartmanhoz legalább egy felnőtt vendég kell.";
     if (st.step === 2 && st.pre && !aptFree(st.pre)) return "Ebben az időszakban ez az apartman már foglalt – válasszon másik időpontot, vagy nézze meg a többi apartmant.";
-    if (!st.paxOk) return "Kérjük, állítsa be, hányan érkeznek, és nyomja meg a „Létszám jóváhagyása” gombot.";
+    if (!st.paxOk) return PAX_KER;
     return "";
   }
   /* Balázs, 2026-12-19: a létszámot is jóvá kell hagyni (nem elég a beállított 2 fő) – továbblépni csak a dátum ÉS a létszám
@@ -704,24 +1054,82 @@
         ${stepper("adults", st.adults, 1, cap - st.children, "Felnőtt", "18 év felett")}
         ${stepper("children", st.children, 0, cap - st.adults, "Gyermek", "18 év alatt")}
         ${need() >= cap ? `<p class="zfb-paxmax">A házban egyszerre ${cap} vendég fér el. Nagyobb társasággal hívjon minket!</p>${telBtn()}` : ""}
-        <button type="button" class="zfb-paxok${st.paxOk ? " on" : ""}" data-paxok="1">${st.paxOk ? `✓ Létszám jóváhagyva: ${st.adults} felnőtt${st.children ? ", " + st.children + " gyermek" : ""}` : "Létszám jóváhagyása"}</button></div>`;
+        <button type="button" class="zfb-paxok${st.paxOk ? " on" : ""}" data-paxok="1">${st.paxOk ? `${ik("chk")}<span>Létszám jóváhagyva</span>` : "<span>Létszám jóváhagyása</span>"}</button></div>`;
   }
   function datesBox() {
-    const need = st.paxOk && !(st.ci && st.co);
-    return `<div class="zfb-dwrap${need ? " zfb-need" : ""}">${need ? `<p class="zfb-needmsg" role="alert">${st.ci ? "Válassza ki a távozás napját a naptárban!" : "Válassza ki az érkezés és a távozás napját a naptárban!"}</p>` : ""}<div class="zfb-dates"><div><small>Érkezés</small><b>${st.ci ? huDate(st.ci) : "–"}</b><em>${esc(cfg.checkin)}-tól</em></div><div><small>Távozás</small><b>${st.co ? huDate(st.co) : "–"}</b><em>${esc(cfg.checkout)}-ig</em></div></div></div>`;
+    const need = st.paxOk && !(st.ci && st.co), sor = (l, d, t) => `<div>${ik("cal")}<span class="zfd-dl">${l}</span><b data-noi18n>${d ? esc(zxDay(d)) : "–"}</b><em>${t}</em></div>`;
+    return `<div class="zfb-dwrap${need ? " zfb-need" : ""}">${need ? `<p class="zfb-needmsg" role="alert">${st.ci ? "Válassza ki a távozás napját a naptárban!" : "Válassza ki az érkezés és a távozás napját a naptárban!"}</p>` : ""}<div class="zfb-dates${[st.ci, st.co].some((d) => d && zxDay(d).length > 11) ? " hosszu" : ""}">${sor("Érkezés", st.ci, esc(cfg.checkin) + "-tól")}${sor("Távozás", st.co, esc(cfg.checkout) + "-ig")}</div>${hasDates() ? `<p class="zfd-n">${ik("bed")}<b>${diff(st.ci, st.co)} éjszaka</b></p>` : ""}</div>`;
   }
   /* foglalt napot választott érkezésnek: mondjuk meg előre, mi következik */
   const askTip = () => st.ci && !st.co && st.map[st.ci] && !st.map[st.ci].free ? "Ez a nap foglalt. Válassza ki a távozás napját is, és megmutatjuk a legközelebbi szabad időpontokat." : "";
   const longTel = () => hasDates() && diff(st.ci, st.co) > cfg.max_nights ? telBtn() : "";   /* a leghosszabb online foglalásnál is tovább: egy koppintással hívható */
   /* az apartmanválasztás hibája (2. lépés) */
   const aptMsg = (cap) => `A kiválasztott ${st.apts.length > 1 ? "apartmanokban" : "apartmanban"} legfeljebb ${cap} fő fér el – ${need()} főhöz válasszon még egy apartmant.`;
+  const APT_KER = "Válasszon egy vagy több szabad apartmant.";
   function aptError() {
-    if (!st.apts.length) return "Válasszon egy vagy több szabad apartmant.";
+    if (!st.apts.length) return APT_KER;
     if (capTotal() < need()) return aptMsg(capTotal());
     if (st.apts.length > st.adults) return "Minden apartmanhoz legalább egy felnőtt vendég kell.";
     return "";
   }
 
+  /* ================= A FOGLALÓ KINÉZETE (2026-12-23, a Balázs által jóváhagyott ChatGPT-látványterv szerint) =================
+     Gépen egy lap, számozott részekkel: 1. Mikor érkeznének? – 2. Hányan? – 3. Ajánlatunk. Telefonon ugyanez három külön,
+     nagybetűs képernyő (st.scr: 1–3), alul mindig egy nagy gombbal. A képek és a talpas címbetű a foglalas/kep és foglalas/betu mappában. */
+  const PHQ = window.matchMedia ? window.matchMedia("(max-width: 700px)") : { matches: false }, PH = () => !!PHQ.matches;
+  if (PHQ.addEventListener) PHQ.addEventListener("change", () => { if (isOpen() && st && cfg && st.step < 3 && st.ready) render(); });
+  const IK = {
+    cal: '<rect x="3.2" y="5" width="17.6" height="15.8" rx="3"/><path d="M3.2 10h17.6M8 2.8v4.4M16 2.8v4.4M9.2 15.4h5.6"/>',
+    bed: '<path d="M2.8 5.6v13M2.8 15.6h18.4v3M21.2 15.6v-2.3a3.5 3.5 0 0 0-3.5-3.5h-6.5v5.8"/><circle cx="7" cy="11.7" r="2.1"/>',
+    ppl: '<circle cx="12" cy="7" r="3.3"/><path d="M5.8 20.6c0-4 2.7-6.7 6.2-6.7s6.2 2.7 6.2 6.7z"/><circle cx="4.7" cy="10.7" r="2.2"/><circle cx="19.3" cy="10.7" r="2.2"/><path d="M1.3 18.4c0-2.3 1.1-3.8 2.9-4.3M22.7 18.4c0-2.3-1.1-3.8-2.9-4.3"/>',
+    coin: '<ellipse cx="12" cy="5.4" rx="7.6" ry="2.9"/><path d="M4.4 5.4v4.4c0 1.6 3.4 2.9 7.6 2.9s7.6-1.3 7.6-2.9V5.4M4.4 9.8v4.4c0 1.6 3.4 2.9 7.6 2.9s7.6-1.3 7.6-2.9V9.8M4.4 14.2v4.4c0 1.6 3.4 2.9 7.6 2.9s7.6-1.3 7.6-2.9v-4.4"/>',
+    star: '<path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.4 1.1 6.3L12 17.2l-5.7 3 1.1-6.3L2.8 9.5l6.4-.9z"/>',
+    zap: '<path d="M13.4 2.4L4.6 13.6h6l-1.3 8 9.1-11.6h-6.2z"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6.8V12l3.4 2.1"/>',
+    card: '<rect x="2.6" y="5" width="18.8" height="14" rx="2.6"/><path d="M2.6 9.8h18.8"/>', chk: '<path d="M4.4 12.8l5 5L19.8 6.8"/>' };
+  const ik = (n) => `<svg class="zfi zfi-${n}" viewBox="0 0 24 24" aria-hidden="true">${IK[n]}</svg>`;
+  /* rövid nap: „június 10.” (az évet a naptár mutatja) */
+  const zxDay = (s) => zxLang() === "hu" ? HU_M[pd(s).getMonth()] + " " + pd(s).getDate() + "." : new Intl.DateTimeFormat(zxLang(), { month: "long", day: "numeric" }).format(pd(s));
+  /* számozott, talpas betűs cím arany hullámvonallal és iránytűvel */
+  const fej = (no, t, ic, kesz) => `<h2 class="zfb-h zfd-h zfd-h${no}${t.length > 25 ? " hosszu" : ""}">${ik(ic)}<span class="zfd-ht"${kesz ? " data-noi18n" : ""}>${no ? `<span>${no}. </span>` : ""}<span>${t}</span></span><i class="zfd-w" aria-hidden="true"><b></b></i></h2>`;
+  /* az arany szalaghullám: gépen a fejléc képe alatt, telefonon a tihanyi képsáv alján */
+  const ARANY = (id) => '<linearGradient id="' + id + '" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#C98F1E"/><stop offset=".18" stop-color="#F9DF8E"/><stop offset=".42" stop-color="#E0AC33"/><stop offset=".62" stop-color="#FBE7A4"/><stop offset=".84" stop-color="#D79D27"/><stop offset="1" stop-color="#F6D472"/></linearGradient>';
+  const HULLAM_GEP = `<svg class="zfd-hw" viewBox="0 0 1124 72" preserveAspectRatio="none" aria-hidden="true"><defs>${ARANY("zfdA")}</defs><path d="M0 14C90 38 190 51 300 47 430 42 520 14 650 14 800 14 900 55 1010 53 1060 52 1095 42 1124 27V73H0Z" fill="#0A2A55"/><path d="M0 10C90 34 190 47 300 43 430 38 520 9 650 9 800 9 900 51 1010 49 1060 48 1095 38 1124 22V29C1095 45 1060 56 1010 57 900 59 800 18 650 18 520 18 430 46 300 51 190 55 90 42 0 18Z" fill="url(#zfdA)"/></svg>`;
+  const taj = () => PH() ? `<div class="zfd-taj" aria-hidden="true"><svg viewBox="0 0 390 44" preserveAspectRatio="none"><defs>${ARANY("zfdB")}</defs><path d="M0 9C62 8 122 31 206 31 288 31 338 8 390 11V45H0Z" fill="#FFFDF8"/><path d="M0 9C62 8 122 31 206 31 288 31 338 8 390 11V25C338 24 288 41 206 41 122 41 62 26 0 26Z" fill="#CFE6F6"/><path d="M0 9C62 8 122 31 206 31 288 31 338 8 390 11V19C338 17 288 36 206 36 122 36 62 19 0 20Z" fill="#0A2A55"/><path d="M0 6C62 5 122 28 206 28 288 28 338 5 390 8V13C338 11 288 33 206 33 122 33 62 13 0 13Z" fill="url(#zfdB)"/></svg></div>` : "";
+  /* fontos tudnivalók: gépen keskeny sáv a fejléc alatt, telefonon a naptár alatt */
+  const tudni = () => `<ul class="zfb-rules zfd-info" aria-label="Fontos tudnivalók">${INST() ? `<li>${ik("zap")}<span>Azonnali foglalás</span></li>` : ""}<li>${ik("clock")}<span>Érkezés 15:00-tól</span></li><li>${ik("clock")}<span>Távozás 10:00-ig</span></li><li class="zfb-csak-hu">${ik("card")}<span>SZÉP-kártya</span></li></ul>`;
+  const TORLES = `<button type="button" class="zfb-link zfd-torl" data-clear="1">dátumok törlése</button>`;
+  /* a látható hónapok, a lapozó nyilak a hónap neve mellett */
+  function honapok() {
+    const base = pd(cfg.today), per = window.innerWidth < 760 ? 1 : 2, os = openOffs(), l = os.filter((o) => o >= st.month).slice(0, per);
+    const nyil = (k) => `<button type="button" data-m="${k}"${os.some((o) => k < 0 ? o < st.month : o > st.month) ? "" : " disabled"} aria-label="${k < 0 ? "Előző hónap" : "Következő hónap"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${k < 0 ? "M15 4.5L7.5 12l7.5 7.5" : "M9 4.5l7.5 7.5L9 19.5"}"/></svg></button>`;
+    return `<div class="zfb-months" data-n="${l.length}">` + l.map((o, i) => { const d = new Date(base.getFullYear(), base.getMonth() + o, 1); return monthGrid(d.getFullYear(), d.getMonth(), i ? "" : nyil(-1), i === l.length - 1 ? nyil(1) : ""); }).join("") + `</div>`;
+  }
+  const jelek = (egy) => `<div class="zfb-legend"><span><i class="lf"></i>${egy ? "szabad (ár / éj, ezer Ft)" : "van szabad apartman (legkedvezőbb ár / éj, ezer Ft)"}</span><span><i class="lb"></i>${egy ? "foglalt" : "minden apartman foglalt"}</span><span><i class="ls"></i>kiválasztva</span><span><i class="lo"></i>távozási nap – ${esc(cfg.checkin || "15:00")}-tól szabad</span></div>`;
+  /* ---- telefon: a három képernyő közti váltás; a fejléc ‹ gombja és a készülék vissza-mozdulata egy képernyővel lép vissza ---- */
+  function goScr(n) {
+    st.scr = n; render(); const B = el.querySelector(".zfb-body"); B.scrollTop = 0;
+    if (PH()) { B.classList.remove("zfd-lep"); void B.offsetWidth; B.classList.add("zfd-lep"); }
+  }
+  function vissza() {
+    if (!PH() || !st || !cfg || !st.days || st.step > 3) return false;
+    if (st.loading) return true;   /* küldés közben nem lépünk el */
+    if (st.step === 3) { st.step = st.back || 1; st.err = ""; st.addOpen = false; goScr(st.step === 2 ? 2 : 3); return true; }
+    if (st.scr > 1) { goScr(st.scr - 1); return true; }
+    if (st.step === 2 && !direct) { toLake(); return true; }
+    return false;
+  }
+  /* ALSÓ SÁV – gépen a választott összeállítás és a továbblépő gomb; telefonon képernyőnként a következő lépés */
+  function barHtml() {
+    if (!st.days || st.err) return "";
+    const err = selError() || aptError(), ajanl = err === APT_KER && ofrOn() && roomFor(cfg.apartments) ? (offers(st.ci, st.co).length ? "Válasszon ajánlatot!" : "Válasszon időpontot!") : "", q = err ? null : quote(), n = hasDates() ? diff(st.ci, st.co) : 0, sel = selApts(), rossz = hasDates() && (n < cfg.min_nights || n > cfg.max_nights);
+    const sor = (ic, b, s, hiba) => `<div class="zfd-bi${b.replace(/<[^>]*>/g, "").length > 58 ? " hosszu" : ""}">${ik(ic)}<div><b>${b}</b>${s ? `<small${hiba ? ' class="zfb-selerr"' : ""}>${s}</small>` : ""}</div></div>`;
+    const nap = hasDates() ? `<span data-noi18n>${esc(zxSpan(st.ci, st.co))}</span> · <span>${n} éjszaka</span>` : "", nevek = `<span data-noi18n>${esc(sel.map((a) => a.name).join(" + "))}</span>`;
+    const go = (k, t, c) => `<button type="button" class="zfb-btn${c || ""}" data-scr="${k}">${t}</button>`, ar = q ? `<span class="zfb-selpr">${money(q.total)}</span>` : "";
+    if (!PH()) return (q ? sor("bed", `<span>${sel.length} apartman</span> · <span>${need()} fő</span> · ${ar}`, `${nevek} · ${nap}`) : nap ? sor("cal", nap + (st.paxOk ? ` · <span>${need()} fő</span>` : ""), esc(ajanl || err), err !== PAX_KER && !ajanl) : sor("cal", esc(askTip() || err))) + nextBtn(err);
+    if (st.scr === 1) return !hasDates() ? sor("cal", esc(askTip() || selError())) + `<button type="button" class="zfb-btn halk" data-jump="cal">Tovább ›</button>` : rossz ? sor("cal", nap, esc(selError()), 1) + (longTel() || go(1, "Időpont választása ›", " ghost")) : sor("cal", nap) + go(2, "Tovább ›");
+    if (st.scr === 2) return !hasDates() || rossz ? go(1, "Időpont választása ›") : !st.paxOk ? `<button type="button" class="zfb-btn halk" data-jump="pax">Ajánlatok megnézése ›</button>` : st.step === 2 && q ? `<div class="zfd-ket">${sor("coin", ar)}${nextBtn("")}</div>` : go(3, offers(st.ci, st.co).length || !roomFor(cfg.apartments) ? "Ajánlatok megnézése ›" : "Szabad időpontok ›");
+    return q ? `<div class="zfd-ket">${sor("coin", ar, nevek)}${nextBtn("")}</div>` : ajanl ? `<div class="zfd-ket">${sor("bed", ajanl)}<button type="button" class="zfb-btn halk" data-jump="ofr">Tovább az adatokhoz ›</button></div>` : sor("bed", esc(err)) + nextBtn(err);
+  }
   /* ---------- megjelenítés ---------- */
   const DRAFT = "zephyr-bk-draft";
   function draftSave() { try { if (!st || !cfg || !st.ready || st.step === 4) return; const f = Object.assign({}, st.form); delete f.accept; delete f.website; localStorage.setItem(DRAFT, JSON.stringify({ t: Date.now(), ci: st.ci, co: st.co, apts: st.apts, adults: st.adults, children: st.children, paxOk: !!st.paxOk, step: st.step === 3 ? 3 : 1, billOwn: !!st.billOwn, form: f })); } catch (e) {} }
@@ -742,8 +1150,8 @@
   function render() {
     steps(); draftSave();
     const bl = el.querySelector(".zfb-back span"); if (bl) { if (!bl.dataset.orig) bl.dataset.orig = bl.textContent; bl.textContent = st.step === 2 && !direct ? "Vissza a tóhoz" : bl.dataset.orig; }
-    if (st.step === 1) { paint(viewCal()); headFix(); return lakeAnim(); }
-    if (st.step === 2) { paint(viewAptCal()); return headFix(); }
+    if (st.step === 1) { paint(viewCal(), barHtml()); return lakeAnim(); }
+    if (st.step === 2) return paint(viewAptCal(), barHtml());
     if (st.step === 3) { paint(viewForm()); el.querySelectorAll(".zxt-scroll").forEach((sc) => { const c = sc.querySelector(".zxt-c.s") || sc.querySelector(".zxt-c.o"); if (c && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = Math.max(0, c.offsetLeft - sc.clientWidth / 3); }); return; }
     if (st.step === 4) return paint(viewDone());
   }
@@ -757,9 +1165,9 @@
     const f = cfg.season_from, t = cfg.season_to, k = d.slice(5); if (st.common || !st.map[d] || d < firstDay()) return false;
     return !f || !t || (f <= t ? k >= f && k <= t : k >= f || k <= t);
   }
-  function monthGrid(y, m) {
+  function monthGrid(y, m, bal, jobb) {
     const first = new Date(y, m, 1), start = (first.getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
-    let html = `<div class="zfb-month"><h4>${y}. ${HU_M[m]}</h4><div class="zfb-wd">${HU_WD.map((w) => `<span data-i18n="nap:${w}">${w}</span>`).join("")}</div><div class="zfb-days">`;
+    let html = `<div class="zfb-month"><div class="zfb-mnav">${bal || "<i></i>"}<h4>${y}. ${HU_M[m]}</h4>${jobb || "<i></i>"}</div><div class="zfb-wd">${HU_WD.map((w) => `<span data-i18n="nap:${w}">${w}</span>`).join("")}</div><div class="zfb-days">`;
     for (let i = 0; i < start; i++) html += `<span class="zfb-d empty"></span>`;
     for (let d = 1; d <= days; d++) {
       const ds = ymd(new Date(y, m, d)), x = st.map[ds], prev = st.map[addD(ds, -1)];
@@ -768,7 +1176,7 @@
       if (past || !x) { cls += " off"; dis = !coOk && !ask; }
       else if (!free) { cls += ask ? " busy ask" : " busy"; dis = !coOk && !ask; if (prev && prev.free && !(st.ci && !st.co)) cls += " half"; }
       else if (prev && !prev.free && prev.d >= cfg.today && !(st.ci && !st.co)) cls += " outday";   /* távozási nap: délelőtt még az előző vendég, 15:00-tól újra szabad */
-      if (st.ci === ds) cls += " ci"; if (st.co === ds) cls += " co";
+      if (st.ci === ds) cls += " ci"; if (st.co === ds) cls += " co"; if (st.ci && st.co && (st.ci === ds || st.co === ds)) cls += " rng";
       if (st.ci && st.co && ds > st.ci && ds < st.co) cls += " in";
       if (st.ci && !st.co && ds > st.ci) cls += coOk ? " can" : " cant";
       if (ds === cfg.today) cls += " today";
@@ -920,7 +1328,7 @@
     </g></svg><b class="zfl-collar"></b></span><span class="zfl-splash"><i></i><i></i><i></i></span>`;
   const ZBL_SUNK = new Map(), ZBL_RISE = new Map();
   function lakeHtml() {
-    const dated = !!(st.ci && st.co), n = dated ? diff(st.ci, st.co) : 0, sel = selApts(), err = dated ? (selError() || aptError()) : "";
+    const dated = !!(st.ci && st.co), n = dated ? diff(st.ci, st.co) : 0;
     {
       /* LISTA (alapértelmezett, a ChatGPT-vel közös terv szerint): valódi szobafotó, nagy név, létszám, a választott időszak teljes ára, állapot */
       const order = cfg.apartments.slice().sort((x, y) => (dated ? (aptState(x).down ? 1 : 0) - (aptState(y).down ? 1 : 0) : 0));
@@ -938,12 +1346,11 @@
           <button type="button" class="zbl-main" data-float="${a.id}" data-down="${s2.down ? 1 : ""}" aria-label="${esc(a.name)} – naptár és részletek">
             <span class="zbl-ph"${bkPic(a.id) ? ` style="background-image:url('${bkPic(a.id)}')"` : ""}><i class="zbl-no">${a.no}</i>${s2.down && dated ? `<em class="zbl-tag">${esc(s2.why)}</em>` : on ? `<em class="zbl-tag ok">✓ Kiválasztva</em>` : s2.why && dated ? `<em class="zbl-tag">${esc(s2.why)}</em>` : ""}</span>
             <span class="zbl-t"><b class="zbl-nm">${esc(a.name)}</b><span class="zbl-cap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.2 5 2.4 5 5.8"/></svg>${capT(a)}</span><span class="zbl-pr">${price}</span></span></button>
-          <div class="zbl-act">${ph ? `<button type="button" class="zbl-360" data-pano="${ph}">Megnézem 360°-ban</button>` : ""}${!s2.down && dated ? `<button type="button" class="zbl-pick" data-float="${a.id}" data-pick="1" aria-pressed="${on}"><span class="zbl-sea" aria-hidden="true"><span class="zbl-boat">${shipArt(a.id, a.color, "")}</span>${dn || rising ? HAND : ""}<i class="zbl-wv"></i><b class="zbl-bub"><i></i><i></i><i></i><i></i></b></span>${on ? "✓ Kiválasztva" : "Kiválasztom"}</button><button type="button" class="zbl-more" data-goapt="${a.id}">Naptár és részletek ›</button>` : `<button type="button" class="zbl-pick ghost" data-float="${a.id}"><span class="zbl-sea" aria-hidden="true"><span class="zbl-boat">${shipArt(a.id, a.color, "")}</span>${dn || rising ? HAND : ""}<i class="zbl-wv"></i><b class="zbl-bub"><i></i><i></i><i></i><i></i></b></span>${dated ? "Mikor szabad? ›" : "Szabad napok ›"}</button>`}<button type="button" class="zbl-more zbl-inv" data-jegyzek="${a.id}">Mi van az apartmanban? ›</button></div></div>`; }).join("");
-      return `<section class="zbl"><div class="zbl-hd"><div><h3 class="zfl-h">Apartmanjaink</h3><p class="zbl-tip">${dated ? "Felül azok, amelyek erre az időszakra szabadok. Koppintson egy kártyára a kiválasztáshoz – nagyobb társaság több apartmant is kijelölhet." : "Adja meg az időpontot – utána a teljes árat látja. Egy kártyára koppintva az apartman saját naptára nyílik."}</p></div></div>
+          <div class="zbl-act">${ph ? `<button type="button" class="zbl-360" data-pano="${ph}">Megnézem 360°-ban</button>` : ""}${!s2.down && dated ? `<button type="button" class="zbl-pick" data-float="${a.id}" data-pick="1" aria-pressed="${on}"><span class="zbl-sea" aria-hidden="true"><span class="zbl-boat">${shipArt(a.id, a.color, "")}</span>${dn || rising ? HAND : ""}<i class="zbl-wv"></i><b class="zbl-bub"><i></i><i></i><i></i><i></i></b></span>${on ? "✓ Kiválasztva" : "Kiválasztom"}</button><button type="button" class="zbl-more" data-goapt="${a.id}">Naptár és részletek ›</button>` : `<button type="button" class="zbl-pick ghost" data-float="${a.id}"><span class="zbl-sea" aria-hidden="true"><span class="zbl-boat">${shipArt(a.id, a.color, "")}</span>${dn || rising ? HAND : ""}<i class="zbl-wv"></i><b class="zbl-bub"><i></i><i></i><i></i><i></i></b></span>${dated ? "Mikor szabad? ›" : "Szabad napok ›"}</button>`}<button type="button" class="zbl-more zbl-inv" data-jegyzek="${a.id}">Mi van az apartmanban? ›</button></div></div>${PH() && st.want === a.id ? wantHtml() : ""}`; }).join("");
+      return `<section class="zbl"><div class="zfd-lh">${fej(0, "Apartmanjaink", "bed")}<p class="zbl-tip">${dated ? "Felül azok, amelyek erre az időszakra szabadok. Koppintson egy kártyára a kiválasztáshoz – nagyobb társaság több apartmant is kijelölhet." : "Adja meg az időpontot – utána a teljes árat látja. Egy kártyára koppintva az apartman saját naptára nyílik."}</p></div>
         <div class="zbl-grid">${cards}${cfg.apartments.some((a) => a.id === "kadett") ? "" : `<div class="zbl-c priv" style="--ac:#f08a24" aria-disabled="true" title="A Kadett saját használatú – nem foglalható, nem látogatható">
           <span class="zbl-ph zbl-ph-priv"><i class="zbl-no">6</i><svg class="zbl-lock" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 22v-6a9 9 0 0 1 18 0v6"/><rect x="11" y="22" width="26" height="19" rx="4"/><circle cx="24" cy="31" r="2.6"/></svg><em class="zbl-tag">Privát</em></span>
-          <span class="zbl-t"><b class="zbl-nm">Kadett</b><span class="zbl-cap">4 fős családi apartman · Emelet</span><span class="zbl-pr"><small>Saját használatú lakás – nem foglalható, és a sétában sem látogatható.</small></span></span></div>`}</div></section>
-      <div class="zfb-selbar${sel.length ? " on" : ""}"><span>${sel.length ? `<b>${sel.length} apartman</b> · <span>${sel.map((a) => esc(a.name)).join(" + ")}</span> · <span>${capTotal()} férőhely / ${need()} fő</span>${!err && quote() ? ` · <b class="zfb-selpr">${money(quote().total)}</b>` : ""}${err ? `<br><small class="zfb-selerr">${esc(err)}</small>` : ""}` : dated ? esc(selError() || "Jelöljön ki egy vagy több apartmant") : "Előbb adja meg az időpontot"}</span>${nextBtn(err)}</div>`;
+          <span class="zbl-t"><b class="zbl-nm">Kadett</b><span class="zbl-cap">4 fős családi apartman · Emelet</span><span class="zbl-pr"><small>Saját használatú lakás – nem foglalható, és a sétában sem látogatható.</small></span></span></div>`}</div></section>`;
     }
   }
   /* süllyedés/emelkedés: az előző állapotból indul, két képkocka múlva vált */
@@ -972,57 +1379,56 @@
     if (st.ci && st.co && !freeAll(id, st.ci, st.co)) { st.ci = st.co = null; }
     const m0 = pd(cfg.today), m1 = pd(st.ci || cfg.today); st.month = Math.max(0, (m1.getFullYear() - m0.getFullYear()) * 12 + m1.getMonth() - m0.getMonth());
     if (!st.ci) firstFreeMonth();
-    st.step = 2; st.err = ""; fixSel(); render(); el.querySelector(".zfb-body").scrollTop = 0;
+    st.step = 2; st.err = ""; fixSel(); goScr(1);
   }
-  function toLake() { direct = false; st.pre = null; buildMap(); fixSel(); st.step = 1; render(); el.querySelector(".zfb-body").scrollTop = 0; }
+  function toLake() { direct = false; st.pre = null; buildMap(); fixSel(); st.step = 1; goScr(hasDates() ? (st.paxOk ? 3 : 2) : 1); }
   function viewAptCal() {
     const a = preApt() || apt(); if (!a) return viewCal();
-    const base = pd(cfg.today), months = [], per = window.innerWidth < 760 ? 1 : 2;
-    openOffs().filter((o) => o >= st.month).slice(0, per).forEach((o) => { const d = new Date(base.getFullYear(), base.getMonth() + o, 1); months.push(monthGrid(d.getFullYear(), d.getMonth())); });
     const err = selError(), fit = need() <= a.cap, q = !err && fit ? quote() : null;
-    return demoNote() + `<div class="zfb-cal-wrap">
-      <div class="zfb-cal">
+    return taj() + demoNote() + `<div class="zfb-cal-wrap">
+      <section class="zfb-cal">
         ${direct ? `<button type="button" class="zfa-back" data-closeback="1"><span>‹</span> Vissza a képekhez</button>` : `<button type="button" class="zfa-back" data-lake="1"><span>‹</span> Vissza a tóhoz – másik apartman</button>`}
         <div class="zfa-ban" style="--ac:${a.color}"><div class="zfa-boat">${shipArt(a.id, a.color, "")}</div><div class="zfa-t"><small>Most itt jár:</small><b>${esc(a.name)} apartman</b><span>${a.no}. apartman · ${capT(a)} · ${money(a.price)}-tól / éj</span></div></div>
         <p class="zfa-inv"><button type="button" class="zfb-link" data-jegyzek="${a.id}">Mi van az apartmanban? ›</button></p>
         <div class="zfa-sw"><span>Másik apartman:</span>${cfg.apartments.filter((x) => x.id !== a.id).map((x) => `<button type="button" data-goapt="${x.id}" style="--ac:${x.color}"><i>${x.no}</i>${esc(x.name)}</button>`).join("")}</div>
-        ${openLine()}<div class="zfb-mnav"><button type="button" data-m="-1" ${!openOffs().some((o) => o < st.month) ? "disabled" : ""} aria-label="Előző hónap">‹</button><span>Válassza ki az érkezés, majd a távozás napját</span><button type="button" data-m="1" ${!openOffs().some((o) => o > st.month) ? "disabled" : ""} aria-label="Következő hónap">›</button></div>
-        <div class="zfb-months">${months.join("")}</div>
-        <div class="zfb-legend"><span><i class="lf"></i>szabad (ár / éj, ezer Ft)</span><span><i class="lb"></i>foglalt</span><span><i class="ls"></i>kiválasztva</span><span><i class="lo"></i>távozási nap – ${esc(cfg.checkin || "15:00")}-tól szabad</span></div>
-      </div>
+        ${fej(1, "Mikor érkeznének?", "cal")}
+        <div class="zfd-tip"><p class="zfd-g">Válassza ki az érkezés, majd a távozás napját</p>${openLine()}</div>
+        ${honapok()}
+        ${jelek(true)}
+        ${PH() && st.ci ? TORLES : ""}
+      </section>
       <aside class="zfb-side">
-        ${datesBox()}
+        ${fej(2, "Hányan?", "ppl")}
+        <div class="zfd-lap">${datesBox()}
         ${paxBox()}
-        ${err ? `<p class="zfb-tip">${esc(askTip() || err)}</p>${longTel()}` : fit ? breakdown(q) : `<p class="zfb-tip">${esc(aptMsg(a.cap))}</p>`}
-        ${nextBtn(err || !fit)}
-        ${st.ci ? `<button type="button" class="zfb-link" data-clear="1">dátumok törlése</button>` : ""}
+        ${!hasDates() || err === PAX_KER ? "" : err ? `<p class="zfb-tip">${esc(err)}</p>${longTel()}` : fit ? breakdown(q) : `<p class="zfb-tip">${esc(aptMsg(a.cap))}</p>`}
+        ${!PH() && st.ci ? TORLES : ""}</div>
       </aside></div>` + ofrHtml();
   }
   function viewCal() {
     const pa = preApt();
     if (st.err) return `<p class="zfb-err">${esc(st.err)}</p>${st.off ? `<a class="zfb-btn" href="tel:${esc(String(cfg.phone || "+36205363120").replace(/[^+\d]/g, ""))}">📞 ${esc(cfg.phone || "+36 20 536 3120")}</a>` : ""}<button type="button" class="zfb-btn ghost" data-close="1">Bezárás</button>`;
     if (!st.days) return `<div class="zfb-loading"><i></i><span>Szabad napok betöltése…</span></div>`;
-    const base = pd(cfg.today), months = [];
-    const per = window.innerWidth < 760 ? 1 : 2;
-    openOffs().filter((o) => o >= st.month).slice(0, per).forEach((o) => { const d = new Date(base.getFullYear(), base.getMonth() + o, 1); months.push(monthGrid(d.getFullYear(), d.getMonth())); });
     const err = selError(), van = hasDates() && freeApts().length, noFit = hasDates() && !st.paxOk && !fits(st.ci, st.co);
-    return demoNote() + `<div class="zfb-cal-wrap">
-      <div class="zfb-cal">
-        <p class="zfb-trust">${INST() ? `<span>Azonnali foglalás – a foglalás rögtön érvényes.</span><span>Utána azonnal fizethet: ${cfg.card ? "bankkártya, Apple Pay, Google Pay vagy átutalás" : "átutalás"}.</span>` : `<span>A foglalás a szállásadó visszaigazolásával válik érvényessé.</span><span>24 órán belül válaszolunk.</span>`}</p>
-        <h2 class="zfb-h">Mikor érkeznének, és hányan?</h2>
-        <ul class="zfb-rules" aria-label="Fontos tudnivalók"><li><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18"/></svg>Érkezés 15:00-tól</li><li><svg viewBox="0 0 24 24"><path d="M10 17l-5-5 5-5M5 12h11M14 4h5v16h-5"/></svg>Távozás 10:00-ig</li><li class="zfb-csak-hu"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>SZÉP-kártya</li></ul>
-        <p class="zfb-multi-tip">${pa ? `A(z) <b>${esc(pa.name)}</b> apartman szabad napjait látja. <button type="button" class="zfb-link" data-allapt="1">összes apartman naptára</button>` : "Adja meg az érkezés és a távozás napját, valamint a létszámot – lent rögtön látja, melyik apartman szabad, elférnek-e benne, és mennyibe kerül."}</p>
-        ${openLine()}${st.common ? `<p class="zfb-common"><span data-noi18n>${esc(zxT("Közös naptár: csak azok a napok szabadok, amikor {A} egyszerre szabad. Az ár a kiválasztott apartmanok együttes ára.", { A: st.apts.map((id) => (cfg.apartments.find((a) => a.id === id) || {}).name || id).join(" + ") }))}</span> <button type="button" class="zfb-link" data-common="0">vissza az összes apartman naptárához</button></p>` : ""}<div class="zfb-mnav"><button type="button" data-m="-1" ${!openOffs().some((o) => o < st.month) ? "disabled" : ""} aria-label="Előző hónap">‹</button><span>Válassza ki az érkezés, majd a távozás napját</span><button type="button" data-m="1" ${!openOffs().some((o) => o > st.month) ? "disabled" : ""} aria-label="Következő hónap">›</button></div>
-        <div class="zfb-months">${months.join("")}</div>
-        <div class="zfb-legend"><span><i class="lf"></i>${pa ? "szabad (ár / éj, ezer Ft)" : "van szabad apartman (legkedvezőbb ár / éj, ezer Ft)"}</span><span><i class="lb"></i>${pa ? "foglalt" : "minden apartman foglalt"}</span><span><i class="ls"></i>kiválasztva</span><span><i class="lo"></i>távozási nap – ${esc(cfg.checkin || "15:00")}-tól szabad</span></div>
-      </div>
+    return taj() + (PH() ? "" : tudni()) + demoNote() + `<div class="zfb-cal-wrap">
+      <section class="zfb-cal">
+        ${fej(1, "Mikor érkeznének?", "cal")}
+        <div class="zfd-tip"><p${pa ? "" : ' class="zfd-g"'}>${pa ? `A(z) <b>${esc(pa.name)}</b> apartman szabad napjait látja. <button type="button" class="zfb-link" data-allapt="1">összes apartman naptára</button>` : "Válassza ki az érkezés, majd a távozás napját"}</p>${openLine()}</div>
+        ${st.common ? `<p class="zfb-common"><span data-noi18n>${esc(zxT("Közös naptár: csak azok a napok szabadok, amikor {A} egyszerre szabad. Az ár a kiválasztott apartmanok együttes ára.", { A: st.apts.map((id) => (cfg.apartments.find((a) => a.id === id) || {}).name || id).join(" + ") }))}</span> <button type="button" class="zfb-link" data-common="0">vissza az összes apartman naptárához</button></p>` : ""}
+        ${honapok()}
+        ${jelek(!!pa)}
+        ${PH() && st.ci ? TORLES : ""}
+        ${PH() ? tudni() : ""}
+        <p class="zfd-note">${INST() ? `<span>Azonnali foglalás – a foglalás rögtön érvényes.</span> <span>Utána azonnal fizethet: ${cfg.card ? "bankkártya, Apple Pay, Google Pay vagy átutalás" : "átutalás"}.</span>` : `<span>A foglalás a szállásadó visszaigazolásával válik érvényessé.</span> <span>24 órán belül válaszolunk.</span>`}</p>
+      </section>
       <aside class="zfb-side">
-        ${datesBox()}
+        ${fej(2, "Hányan?", "ppl")}
+        <div class="zfd-lap">${datesBox()}
         ${paxBox()}
-        ${err ? `<p class="zfb-tip">${esc(askTip() || err)}</p>${longTel()}` : `<p class="zfb-ok">✓ ${van} apartman szabad erre az időszakra</p>`}
-        ${noFit ? `<p class="zfb-tip">Hagyja jóvá a létszámot, és megmutatjuk a legközelebbi szabad időpontokat.</p>` : ofrOn() && roomFor(cfg.apartments) ? `<button type="button" class="zfb-near" data-jump="ofr">${offers(st.ci, st.co).length ? "Ajánlatok megnézése ›" : "Szabad időpontok ›"}</button>` : ""}
-        ${wantHtml()}
-        ${st.ci ? `<button type="button" class="zfb-link" data-clear="1">dátumok törlése</button>` : ""}
+        ${!hasDates() ? "" : err && err !== PAX_KER ? `<p class="zfb-tip">${esc(err)}</p>${longTel()}` : `<p class="zfb-ok">✓ ${van} apartman szabad erre az időszakra</p>`}
+        ${noFit ? `<p class="zfb-tip">Hagyja jóvá a létszámot, és megmutatjuk a legközelebbi szabad időpontokat.</p>` : ""}
+        ${PH() ? "" : wantHtml()}
+        ${!PH() && st.ci ? TORLES : ""}</div>
       </aside></div>` + ofrHtml() + lakeHtml();
   }
   /* ---- Magyar címjavaslat a számlázási címhez (Balázs, 2026-12-19) – ugyanaz, mint a vendég-adatlapon:
@@ -1327,6 +1733,7 @@
       const i = st.apts.indexOf(id); if (i >= 0) st.apts.splice(i, 1); else st.apts.push(id);
       st.apts.sort((x, y) => cfg.apartments.findIndex((a) => a.id === x) - cfg.apartments.findIndex((a) => a.id === y)); st.apt = st.apts[0] || null; return render();
     }
+    if (b.dataset.scr) return goScr(+b.dataset.scr);
     if (b.dataset.jump) { jump(b.dataset.jump); return; }
     if (b.dataset.ofr || b.dataset.alt) {   /* kész ajánlat vagy másik időpont: egy koppintás beállítja a napokat és az apartmanokat */
       const [ci, co, k] = b.dataset.alt ? b.dataset.alt.split("|") : [st.ci, st.co, b.dataset.ofr], ids = k.split("+"), uj = !!b.dataset.alt || st.step === 2;
@@ -1341,13 +1748,14 @@
     if (b.dataset.addapt) { const id = b.dataset.addapt; if (aptFree(id) && !st.apts.includes(id)) { st.apts.push(id); st.auto = false; sortApts(); } return render(); }
     if (b.dataset.shift) { const [id, ci, co] = b.dataset.shift.split("|"); if (st.apts.concat(id).every((x) => freeAll(x, ci, co))) { st.ci = ci; st.co = co; st.sw = {}; st.want = null; st.auto = false; if (!st.apts.includes(id)) st.apts.push(id); sortApts(); const m0 = pd(cfg.today), m1 = pd(ci); st.month = Math.max(0, (m1.getFullYear() - m0.getFullYear()) * 12 + m1.getMonth() - m0.getMonth()); } return render(); }
     if (b.dataset.rmapt) { st.apts = st.apts.filter((x) => x !== b.dataset.rmapt); st.apt = st.apts[0]; const cap = capTotal(); st.adults = Math.min(st.adults, cap); st.children = Math.min(st.children, cap - st.adults); return render(); }
-    if (b.dataset.go) { st.step = +b.dataset.go; st.err = ""; st.addOpen = false; return render(); }
+    if (b.dataset.go) { st.step = +b.dataset.go; st.err = ""; st.addOpen = false; return goScr(st.step === 2 ? 2 : 3); }
     if (b.dataset.close) return close();
     if (b.dataset.m) { const os = openOffs(), nx = +b.dataset.m > 0 ? os.find((o) => o > st.month) : os.filter((o) => o < st.month).pop(); if (nx != null) st.month = nx; return render(); }
-    if (b.dataset.clear) { st.ci = st.co = null; st.apts = []; st.want = null; st.common = false; buildMap(); return render(); }
-    if (b.dataset.common) { st.common = b.dataset.common === "1"; if (st.common) { st.ci = st.co = null; if (st.want && !st.apts.includes(st.want)) { st.apts.push(st.want); sortApts(); } st.want = null; } buildMap(); if (st.common) firstFreeMonth(); render(); el.querySelector(".zfb-body").scrollTop = 0; return; }
+    if (b.dataset.clear) { st.ci = st.co = null; st.apts = []; st.want = null; st.common = false; st.scr = 1; buildMap(); return render(); }
+    if (b.dataset.common) { st.common = b.dataset.common === "1"; if (st.common) { st.ci = st.co = null; if (st.want && !st.apts.includes(st.want)) { st.apts.push(st.want); sortApts(); } st.want = null; } buildMap(); if (st.common) firstFreeMonth(); return goScr(1); }
     if (b.dataset.paxok) {
       st.paxOk = true; fixSel(); render();
+      if (PH()) return;   /* telefonon a zöld jelzés után az alsó gomb visz tovább */
       if (ofrOn()) jump("ofr", 280);
       else if (!(st.ci && st.co)) { const dw = el.querySelector(".zfb-dwrap"); if (dw) dw.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
       return;
@@ -1359,6 +1767,7 @@
       else if (rangeOk(st.ci, d) || (diff(st.ci, d) <= cfg.max_nights && askable(addD(d, -1)))) st.co = d;   /* foglalt napokon át is: ilyenkor a legközelebbi szabad időpontokat kínáljuk */
       else if (pick) { st.ci = d; st.co = null; }
       st.want = null; st.elkelt = false; fixSel(); render();
+      if (PH()) return;
       if (ofrOn()) jump("ofr", 280);
       else if (st.ci && st.co && !st.paxOk) { const px = el.querySelector(".zfb-pax"); if (px) setTimeout(() => px.scrollIntoView({ block: "nearest", behavior: "smooth" }), 120); }
       return;
@@ -1405,7 +1814,7 @@
     st.loading = false;
     if (elkelt) {   /* 2026-12-23: közben lefoglalták – friss naptár, és rögtön a most szabad lehetőségek (a beírt adatok megmaradnak) */
       st.memo = {}; await loadAll(); if (st.err) return;
-      st.step = 1; st.auto = true; st.elkelt = true; st.addOpen = false; fixSel(); render(); jump("ofr", 120); return;
+      st.step = 1; st.auto = true; st.elkelt = true; st.addOpen = false; fixSel(); st.scr = 3; render(); jump("ofr", 120); return;
     }
     render();
     if (st.err && st.errField) { const i = el.querySelector(`[name="${st.errField}"]`); if (i) { i.focus({ preventScroll: true }); (i.closest("label") || i).scrollIntoView({ block: "center", behavior: "smooth" }); } }

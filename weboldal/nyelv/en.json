@@ -3246,5 +3246,11 @@
  "Közben valaki lefoglalta. Ezek a most szabad lehetőségek – a beírt adatai megmaradtak.": "Someone booked it in the meantime. These options are free now – the details you entered are kept.",
  "A(z)": "",
  "A kiválasztott apartmanban legfeljebb {#} fő fér el – {#} főhöz válasszon még egy apartmant.": "The selected apartment sleeps at most {#} – for {#} guests, please choose one more apartment.",
- "A kiválasztott apartmanokban legfeljebb {#} fő fér el – {#} főhöz válasszon még egy apartmant.": "The selected apartments sleep at most {#} – for {#} guests, please choose one more apartment."
+ "A kiválasztott apartmanokban legfeljebb {#} fő fér el – {#} főhöz válasszon még egy apartmant.": "The selected apartments sleep at most {#} – for {#} guests, please choose one more apartment.",
+ "Azonnali foglalás": "Instant booking",
+ "Mikor érkeznének?": "When would you like to come?",
+ "Hányan?": "How many guests?",
+ "Létszám jóváhagyva": "Guests confirmed",
+ "Válasszon ajánlatot!": "Choose an offer!",
+ "Válasszon időpontot!": "Choose your dates!"
 }

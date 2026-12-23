@@ -3242,5 +3242,11 @@
  "Közben valaki lefoglalta. Ezek a most szabad lehetőségek – a beírt adatai megmaradtak.": "その間にほかの方が予約しました。現在空いているのはこちらです。入力内容は保存されています。",
  "A(z)": "",
  "A kiválasztott apartmanban legfeljebb {#} fő fér el – {#} főhöz válasszon még egy apartmant.": "選択したアパートメントの定員は最大{#}名です。{#}名様の場合は、もう1室お選びください。",
- "A kiválasztott apartmanokban legfeljebb {#} fő fér el – {#} főhöz válasszon még egy apartmant.": "選択したアパートメントの定員は合計で最大{#}名です。{#}名様の場合は、もう1室お選びください。"
+ "A kiválasztott apartmanokban legfeljebb {#} fő fér el – {#} főhöz válasszon még egy apartmant.": "選択したアパートメントの定員は合計で最大{#}名です。{#}名様の場合は、もう1室お選びください。",
+ "Azonnali foglalás": "即時予約",
+ "Mikor érkeznének?": "いつお越しですか？",
+ "Hányan?": "何名様ですか？",
+ "Létszám jóváhagyva": "人数を確定しました",
+ "Válasszon ajánlatot!": "おすすめをお選びください！",
+ "Válasszon időpontot!": "日程をお選びください！"
 }

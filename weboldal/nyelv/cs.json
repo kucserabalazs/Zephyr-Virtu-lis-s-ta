@@ -3244,5 +3244,11 @@
  "Közben valaki lefoglalta. Ezek a most szabad lehetőségek – a beírt adatai megmaradtak.": "Mezitím to někdo rezervoval. Toto jsou nyní volné možnosti – zadané údaje zůstaly zachovány.",
  "A(z)": "",
  "A kiválasztott apartmanban legfeljebb {#} fő fér el – {#} főhöz válasszon még egy apartmant.": "Nejvyšší počet hostů ve vybraném apartmánu: {#}. Hostů celkem: {#} – vyberte ještě jeden apartmán.",
- "A kiválasztott apartmanokban legfeljebb {#} fő fér el – {#} főhöz válasszon még egy apartmant.": "Nejvyšší počet hostů ve vybraných apartmánech: {#}. Hostů celkem: {#} – vyberte ještě jeden apartmán."
+ "A kiválasztott apartmanokban legfeljebb {#} fő fér el – {#} főhöz válasszon még egy apartmant.": "Nejvyšší počet hostů ve vybraných apartmánech: {#}. Hostů celkem: {#} – vyberte ještě jeden apartmán.",
+ "Azonnali foglalás": "Okamžitá rezervace",
+ "Mikor érkeznének?": "Kdy přijedete?",
+ "Hányan?": "Kolik vás bude?",
+ "Létszám jóváhagyva": "Počet osob potvrzen",
+ "Válasszon ajánlatot!": "Vyberte nabídku!",
+ "Válasszon időpontot!": "Vyberte termín!"
 }

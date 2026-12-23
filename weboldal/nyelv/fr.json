@@ -3246,5 +3246,11 @@
  "Közben valaki lefoglalta. Ezek a most szabad lehetőségek – a beírt adatai megmaradtak.": "Quelqu’un vient de réserver. Voici ce qui est libre maintenant – les données saisies sont conservées.",
  "A(z)": "",
  "A kiválasztott apartmanban legfeljebb {#} fő fér el – {#} főhöz válasszon még egy apartmant.": "L’appartement choisi peut accueillir {#} personnes au maximum – pour {#} personnes, choisissez un appartement de plus.",
- "A kiválasztott apartmanokban legfeljebb {#} fő fér el – {#} főhöz válasszon még egy apartmant.": "Les appartements choisis peuvent accueillir {#} personnes au maximum – pour {#} personnes, choisissez un appartement de plus."
+ "A kiválasztott apartmanokban legfeljebb {#} fő fér el – {#} főhöz válasszon még egy apartmant.": "Les appartements choisis peuvent accueillir {#} personnes au maximum – pour {#} personnes, choisissez un appartement de plus.",
+ "Azonnali foglalás": "Réservation immédiate",
+ "Mikor érkeznének?": "Quand venez-vous ?",
+ "Hányan?": "Combien êtes-vous ?",
+ "Létszám jóváhagyva": "Nombre confirmé",
+ "Válasszon ajánlatot!": "Choisissez une offre !",
+ "Válasszon időpontot!": "Choisissez les dates !"
 }
