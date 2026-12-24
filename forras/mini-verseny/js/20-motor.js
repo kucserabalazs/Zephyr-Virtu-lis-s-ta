@@ -7,7 +7,7 @@ class Motor {
   constructor(vaszon, o = {}) {
     const gl = this.gl = vaszon.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: "low-power", depth: true, stencil: false });
     if (!gl) throw new Error("nincs WebGL2");
-    this.v = vaszon; this.P = {}; this.mesh = {}; this.tex = {}; this.telefon = !!o.telefon; this.k = new Float32Array(96); this.lista = []; this.huzalok = []; this.vasznak = []; this.eg = []; this.utan = [];
+    this.v = vaszon; this.P = {}; this.E = {}; this.mesh = {}; this.tex = {}; this.telefon = !!o.telefon; this.k = new Float32Array(96); this.lista = []; this.huzalok = []; this.vasznak = []; this.eg = []; this.utan = [];
     this.ubo = gl.createBuffer(); gl.bindBuffer(gl.UNIFORM_BUFFER, this.ubo); gl.bufferData(gl.UNIFORM_BUFFER, this.k.byteLength, gl.DYNAMIC_DRAW); gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, this.ubo);
     this.egy = [1, 1, 1]; this.R0 = new Float32Array(160); for (let i = 0; i < 10; i++) this.R0.set(M4.egy(), i * 16);
     this.negyzet = this.vao([[new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), [[0, 2, gl.FLOAT, false, 8, 0]]]]);
@@ -18,9 +18,11 @@ class Motor {
     this.tukT = gl.createTexture(); this.tukD = gl.createRenderbuffer(); this.tukF = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     this.tex.hul = this.zajkep(); this.meret(o.w || 300, o.h || 130, o.dpr || 1);
   }
+  /* a csak egyes jelenetekhez kellő rajzolóprogramok előre, a háttérben fordulnak le (állapotkérdés nélkül, így nem akasztják meg az oldalt); a jelenet indulásakor már készen várnak */
+  elore(nev, vs, fs) { if (this.P[nev] || this.E[nev]) return; const gl = this.gl, p = gl.createProgram(); for (const [t, k] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(t); gl.shaderSource(h, k); gl.compileShader(h); gl.attachShader(p, h); } gl.linkProgram(p); this.E[nev] = p; }
   prog(nev, vs, fs) {
     const gl = this.gl, mk = (t, s) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(nev + ": " + gl.getShaderInfoLog(h)); return h; };
-    const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(nev + ": " + gl.getProgramInfoLog(p));
+    let p = this.E[nev]; if (p) delete this.E[nev]; else { p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); } if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(nev + ": " + gl.getProgramInfoLog(p));
     const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); if (a) { const nm = a.name.replace("[0]", ""); u[nm] = gl.getUniformLocation(p, a.name); } }
     const bi = gl.getUniformBlockIndex(p, "Kozos"); if (bi !== gl.INVALID_INDEX) gl.uniformBlockBinding(p, bi, 0); gl.useProgram(p); if (u.uArny) gl.uniform1i(u.uArny, 7); return (this.P[nev] = { p, u });
   }
