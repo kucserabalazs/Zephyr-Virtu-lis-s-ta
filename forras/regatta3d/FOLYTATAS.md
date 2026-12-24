@@ -26,6 +26,9 @@
 | `utkozes.mjs` | összeérések a 12 gépi hajó közt | 20 futam |
 | `vissza.mjs` | a visszanézés pontossága | átlagos eltérés 0,7 cm, legnagyobb 7 cm |
 | `izulet.mjs` | a legénység ízületei minden képkockán | minden szög emberi határon belül |
+| `utem.mjs` | a felbontás igazítása gyenge és erős gépeken | gyors gépen mindig teljes élesség, háttérben töltött idő után is |
+
+Élő mérés Balázs Mac minijén (próbaoldal, 12 hajó, 1765×1246 képpont): 60 kép/mp, a leghosszabb képkocka 17,7 ezredmásodperc.
 
 ## Ami még hátravan
 1. Összefésülés az élő ággal (`vendegkezeles`, 2026-12-24-én fejléc Ver 1.3). A betöltő (`weboldal/stegjatekok/regatta.js`) ezen az ágon már a `regatta3d.js`-t indítja, 3D nélküli készüléken a régi, síkban rajzolt regattát (`regatta2d.js`); a VER számot emelni kell. Az előnézet-készítő (`forras/eszkozok/elonezet.py`) még nem viszi be az új képeket, hangokat, alakokat.
