@@ -1969,7 +1969,7 @@ body.zx-places .lepo, body.nav-edit .lepo { display: none !important; }
 </div>
 
 <script src="../foglalas/zephyr-foglalo.js?v=f92aa30048"></script>
-<script src="terjaro.js?v=acae31c6aa"></script>
+<script src="terjaro.js?v=16692fa5bf"></script>
 <script>
 /* ==========================================================================
    TÚRA ADATOK
@@ -5421,13 +5421,12 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     }
     if (B.size) zvWake(300);
     if (Math.abs(NEZ.zc - NEZ.z) > .0008) { NEZ.z += (NEZ.zc - NEZ.z) * (1 - Math.exp(-dt * 11)); if (Math.abs(NEZ.zc - NEZ.z) <= .0008) NEZ.z = NEZ.zc; if (!busy && !walking) setFov(deviceFov() * NEZ.z); zvWake(200); }
-    /* mutató a padlón / útvonal a jelzőhöz */
+    /* mutató a padlón és az odavezető út */
     if (TER && TER.kesz) {
-      const mk = VRN.hov.mouse, szab = nezSzabad() && !busy && !walking && !EDIT && !navEditOn() && !NEZ.u.size, cu = sceneEl.components.cursor;
-      if (szab && mk && VRN.list.includes(mk)) TER.mutat(null, mk.to);
-      else if (szab && NEZ.eger && !(cu && cu.intersectedEl)) { const c = TER.mutat(nezSugar(NEZ.eger.x, NEZ.eger.y)); sceneEl.canvas.style.cursor = c ? "pointer" : ""; }
+      const szab = nezSzabad() && !busy && !walking && !EDIT && !navEditOn() && !NEZ.u.size, cu = sceneEl.components.cursor;
+      if (szab && NEZ.eger && !(cu && cu.intersectedEl)) { const c = TER.mutat(nezSugar(NEZ.eger.x, NEZ.eger.y)); sceneEl.canvas.style.cursor = c ? "pointer" : ""; }
       else if (NEZ.mut) TER.mutat(null);
-      NEZ.mut = szab && !!(mk || NEZ.eger); TER.lep(dt);
+      NEZ.mut = szab && !!NEZ.eger; TER.lep(dt);
     }
     if (!ITT.seta) ittLep();
     if (csempe && !busy && !walking) csempe.lep(dt);
@@ -5476,13 +5475,13 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     inVR = true;
     if (flat) return;
     if (TER) TER.elenged();   /* a 2D séta célképei VR-ben nem kellenek: több memória marad a szemüvegnek */
-    vrnClear();   /* a szemüvegben saját (a szemmagassághoz igazított) útjelzők épülnek – a lakásokban is, mert ott ezekkel lehet továbblépni */
+    vrnClear();   /* a szemüvegben saját (a szemmagassághoz igazított) jelzők épülnek: rejtve vannak, és ott gyullad ki egy, amerre a kéz mutat */
     document.body.classList.add("in-vr");
     VRS.hands = [];
     xrStart();   /* kéz vagy kontroller: sugár + csippentés/ravasz; ha egyik sincs, fejjel nézés (1,5 mp) */
     setTimeout(() => { if (inVR && !Object.keys(XRP.src).length) addGaze(); }, 1500);
     /* első alkalommal rövid súgó: hogyan mutass, csippents, fordulj */
-    let seen = false; try { seen = localStorage.getItem("zephyr-vr-help4") === "1"; } catch (e) {}
+    let seen = false; try { seen = localStorage.getItem("zephyr-vr-help5") === "1"; } catch (e) {}
     if (!seen) setTimeout(() => { if (inVR && !VRS.panel && !(window.ZephyrWorld && ZephyrWorld.active)) vrOpen("help"); }, 1200);
     vrAudio(true);
     if (current) hiRes(current);
@@ -5498,23 +5497,19 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     if (VRS.after) { const f = VRS.after; VRS.after = null; setTimeout(f, 350); }
   }
   /* ===========================================================================================
-     VR-navigáció (2026-11-06): a szemüvegben a nyilak, táblák helyett csak az látszik, HOVA LEHET MENNI.
-     Minden szomszédos fotóhely egy fénylő jelölő a padlón, pontosan ott, ahol a fotón az a hely van:
-     arany gyűrű lassan lüktetve, benne az irányba áramló nyílhegyek, fölötte halvány fényoszlop és
-     egy úszó névtábla (ikon + a hely neve). Rámutatva kifényesedik, rezzen a kéz; csippentésre átugrasz.
-     Ami fölfelé vezet (pl. lépcső az emeletre), annál a jelölő a levegőben, feléd fordulva lebeg.
+     VR-navigáció (2026-11-06; 2026-12-24 óta rejtve): a szemüvegben a kép tiszta, a hely neve és padlókarikája csak ott gyullad ki, amerre a
+     kezed mutat (vrnArra). Rövid csippentésre odalépsz. Ami fölfelé vezet (pl. lépcső az emeletre), annál a jelölő a levegőben, feléd fordulva lebeg.
      =========================================================================================== */
   /* ---- ZEPHYR WAYPOINTS (VR 2.0, 2026. nov. 9. – a ChatGPT-vel közös „Zephyr Nautical Horizon” terv szerint) ----
-     A régi (nagy tábla + fényoszlop + áramló nyílhegyek) helyett:
      • vékony, 0,6 m-es padlógyűrű pontosan a fotó azon pontján, ahova a hely vezet (a panoráma 1,6 m-es kamera-magasságához
        igazítva – így a fotó padlóján ül, bármilyen magas vagy, és bármilyen messze van);
      • közvetlenül fölötte ALACSONYAN egy kis, sötét üveg címke (ikon + rövid név), függőleges tengely körül feléd fordul,
        a távolságtól függetlenül mindig ugyanakkora látószögben (≈1,4° betűmagasság) → olvasható, de semmit nem takar;
      • NINCS nyíl: a gyűrű maga a cél – nem mutathat rossz irányba;
-     • egyszerre legfeljebb 3 címke: amerre nézel (±38°), a többinél csak a gyűrű halványan; nyitott menünél minden elhalványul;
-     • rámutatva arany lesz és 6%-kal nő, a hosszú leírás második sorban megjelenik; csippentésre rövid jelzés, majd átlépsz;
+     • csak az a gyűrű és címke látszik, amelyik felé mutatsz: arany, a hosszú leírás a második sorban; nyitott menünél egyik sem;
+     • csippentésre rövid jelzés, majd átlépsz; a tulajdonosi szerkesztőben (Útjelzők igazítása) mind látszik és húzható;
      • ami fölfelé vezet (lépcső az emeletre), annál a gyűrű függőlegesen áll a fotó azon pontján, feléd fordulva. */
-  const VRN = { g: null, scene: null, list: [], hov: {}, tex: null, hidden: [] };
+  const VRN = { g: null, scene: null, list: [], hov: {}, tex: null, hidden: [], hy: 0 };
   const ZT = { navy: "#0B2F5E", mid: "#07182C", raise: "#102A44", gold: "#D4A13A", soft: "#E4BB63", pearl: "#F7F9FC", text: "#FFFFFF", sub: "#DDE8F2", red: "#B51F32",
     font: (w, px) => `${w} ${px}px Inter, system-ui, -apple-system, "Segoe UI", sans-serif` };
   const PANO_EYE = 1.6;   /* a 360°-os fotók kamera-magassága (m) */
@@ -5623,13 +5618,12 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     spots.object3D.updateMatrixWorld(true);
     const h = headPos(new THREE.Vector3()), o0 = spots.object3D.localToWorld(new THREE.Vector3(0, 0, 0));
     /* a fotó padlója: 1,6 m-rel a szemed alatt (nem a valódi padlód) – így a gyűrű pontosan a képen látható padlón ül */
-    const floorY = h.y - PANO_EYE;
+    const floorY = h.y - PANO_EYE; VRN.hy = h.y;
     vrnLinks(sc).forEach((link) => {
       const to = link[0], [x, y] = navPt(link, current); const p = dirFrom(x, y, 1); const d = spots.object3D.localToWorld(new THREE.Vector3(p.x, p.y, p.z)).sub(o0).normalize();
       const floor = d.y < -.06; let pos;
       if (floor) { const dist = Math.min(14, PANO_EYE / -d.y); pos = h.clone().addScaledVector(d, dist); pos.y = floorY + .01; }
       else pos = h.clone().addScaledVector(d, 3.2);
-      const dist = Math.hypot(pos.x - h.x, pos.z - h.z);
       const m = new THREE.Group(); m.position.copy(pos); VRN.g.add(m);
       const mats = [], geos = []; const add = (geo, mat, parent) => { geos.push(geo); mats.push(mat); const x2 = new THREE.Mesh(geo, mat); (parent || m).add(x2); return x2; };
       const R = .30;   /* 0,6 m átmérő */
@@ -5638,7 +5632,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       const ringM = new THREE.MeshBasicMaterial({ map: T.ring, transparent: true, depthWrite: false, depthTest: false, color: 0xffffff, fog: false, side: THREE.DoubleSide });
       const ring = add(new THREE.PlaneGeometry(R * 2.5, R * 2.5), ringM, tilt); ring.renderOrder = 960;
       const tt = vrnTitle(link), kind = floor ? vrnKind(link) : (vrnKind(link) === "pin" ? "up" : vrnKind(link));
-      const cvs = document.createElement("canvas"); cvs.width = 1024; cvs.height = 220; const fill = vrnLabelDraw(cvs, tt.t, tt.sub, kind, false);
+      const cvs = document.createElement("canvas"); cvs.width = 1024; cvs.height = 220; const fill = vrnLabelDraw(cvs, tt.t, tt.sub, kind, !navEditOn());
       const lt = new THREE.CanvasTexture(cvs); lt.colorSpace = THREE.SRGBColorSpace; lt.anisotropy = 4;
       const lblM = new THREE.MeshBasicMaterial({ map: lt, transparent: true, depthWrite: false, depthTest: false, fog: false }); mats.push(lblM);
       const lgeo = new THREE.PlaneGeometry(1, cvs.height / cvs.width); geos.push(lgeo);
@@ -5654,7 +5648,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       const lgeo2 = new THREE.PlaneGeometry(1, 1).translate(0, .5, 0); geos.push(lgeo2); const leg = new THREE.Mesh(lgeo2, legM); leg.renderOrder = 985; m.add(leg);
       /* láthatatlan, bőkezű célterület (gyűrű + címke) */
       const hitM = new THREE.MeshBasicMaterial({ visible: false }); const hit = add(new THREE.CylinderGeometry(R * 1.6, R * 1.6, floor ? .9 : R * 3, 12), hitM); hit.position.y = floor ? .4 : 0;
-      const mkr = { link, to, m, ring, lbl, leg, cvs, lt, tt, kind, fill, floor, dist, tilt, hot: 0, hotDrawn: false, vis: 1, t0: Math.random() * 6, hit,
+      const mkr = { link, to, m, ring, lbl, leg, cvs, lt, tt, kind, fill, floor, tilt, hot: 0, hotDrawn: !navEditOn(), vis: 0, t0: Math.random() * 6, hit,
         dispose() { geos.forEach((g2) => g2.dispose()); mats.forEach((q) => { if (q.map && q.map !== T.ring && q.map !== T.pole) q.map.dispose(); q.dispose(); }); } };
       hit.userData.xr = {
         hover: (on, h2, key) => { VRN.hov[key || "x"] = on ? mkr : null; if (on) { try { xrPulse(XRP.src[key] && XRP.src[key].src, .25, 14); } catch (e) {} } },
@@ -5669,14 +5663,15 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       lbl.userData.xr = hit.userData.xr; lbl.userData.navSign = true; XRP.extra.add(lbl);
     });
     /* a betűtípus később töltődhet be: akkor újrarajzoljuk a címkéket */
-    try { if (document.fonts && !VRN.fontOk) document.fonts.load(ZT.font(650, 64), "Á").then(() => { VRN.fontOk = true; VRN.list.forEach((q) => { q.fill = vrnLabelDraw(q.cvs, q.tt.t, q.tt.sub, q.kind, q.hot > .5); q.lt.needsUpdate = true; }); }); } catch (e) {}
+    try { if (document.fonts && !VRN.fontOk) document.fonts.load(ZT.font(650, 64), "Á").then(() => { VRN.fontOk = true; VRN.list.forEach((q) => { q.fill = vrnLabelDraw(q.cvs, q.tt.t, q.tt.sub, q.kind, q.hotDrawn); q.lt.needsUpdate = true; }); }); } catch (e) {}
   }
-  /* a lakások belső terei (szobák, nyitott ajtóban álló képek, erkély); a földszinti teraszokról több felé is el lehet indulni, ott marad az útjelző */
-  const bentVan = (sc) => { const g = GROUPS.find((q) => q.id === sc.g); return !!(g && g.no) && !/^\w+-terasz\d?$/.test(Object.keys(SCENES).find((k) => SCENES[k] === sc) || ""); };
+  /* 2026-12-24 (Balázs): a képen sehol nincs közlekedési tábla, sem a lakásokban, sem kint. Gépen, táblagépen, telefonon oda lépsz, ahová
+     kattintasz; a szemüvegben a hely neve és a padlókarika csak addig látszik, amíg a kezed arra mutat. Az irányok adatai megmaradnak:
+     a szemüveg és a tulajdonosi szerkesztő ezekből dolgozik. */
   function vrnLinks(sc) {
     /* minden kimenő irány: nyilak (l), telefonos nyilak (pl – a tábla sorai pontos helyen), séta-irányok (wl) */
     const out = [], seen = new Set();
-    if (!inVR && bentVan(sc)) return out;   /* 2026-12-24 (Balázs): a lakásokban nincs tábla a képen – oda lépsz, ahová kattintasz */
+    if (!inVR && !navEditOn()) return out;
     /* 2026-11-13: a szerkesztőben törölt (D) és újonnan létrehozott (A) táblák */
     let D = {}, A = {}; try { const id = sc === SCENES[current] ? current : Object.keys(SCENES).find((k) => SCENES[k] === sc); D = tbGet("del", id); A = tbGet("add", id); } catch (e) {}
     [].concat(sc.l || [], sc.pl || [], sc.wl || []).forEach((l) => { if (!l || !isVisible(l[0]) || seen.has(l[0])) return; seen.add(l[0]); if (D[l[0]]) return; out.push(l); });
@@ -5690,13 +5685,27 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     VRN.hidden = VRN.hidden.filter((o) => { const el = o.el; if (el && el.isConnected && vrnOldHide(el)) return true; o.visible = true; return false; });
   }
   function vrnOldHide(el) { return inVR && !worldOn() && el._ix === 0; }
+  /* A szemüvegben a jelzők rejtve vannak: amerre a kéz sugara mutat, ott gyullad ki a legközelebbi továbblépési hely neve és padlókarikája
+     (vízszintesen ±20°; a padlókarika fölé 50°-kal, alá 30°-kal is mutathat, így az ölben pihenő kéz nem gyújt ki semmit; ami már világít,
+     kis előnyt kap, hogy két hely határán ne ugráljon). Csippentésre odalépsz (xrSelect), csippentve oldalra rántva továbbra is fordulsz. */
+  function vrnArra(o, d, eddig) {
+    if (VRN.trans || busy || navEditOn() || worldOn() || VRS.panel) return null;
+    const az = Math.atan2(d.x, d.z), em = Math.asin(Math.max(-1, Math.min(1, d.y))); let jo = null, jp = 1;
+    VRN.list.forEach((mk) => {
+      const q = mk.m.position, x = q.x - o.x, z = q.z - o.z, l = Math.hypot(x, z); let da = Math.abs(Math.atan2(x, z) - az); if (da > Math.PI) da = 2 * Math.PI - da;
+      const a = da / Math.max(.35, Math.atan2(.55, l)), fel = em - Math.atan2(q.y - o.y, l), b = fel / (fel > 0 ? .87 : .52), p = (a * a + b * b) * (mk === eddig ? .7 : 1); if (p < jp) { jp = p; jo = mk; }
+    });
+    return jo;
+  }
+  function vrnFele(key, mk) { const k = "felé" + key; if ((VRN.hov[k] || null) === mk) return; VRN.hov[k] = mk; if (mk) xrPulse(XRP.src[key] && XRP.src[key].src, .15, 10); }
+  /* továbblépés egy jelzőhöz – csak a szemüvegben (gépen, telefonon a kattintás visz tovább: nezKatt) */
   function vrnGo(mk) {
     if (busy) return; const link = mk.link; tsSzunet();
     try { Object.keys(XRP.src).forEach((k) => xrPulse(XRP.src[k].src, .5, 30)); } catch (e) {}
     VRN.leaving = { mk, t: performance.now() };
     /* a haladás iránya (világ-szög): érkezéskor erre fogsz nézni (faceTo) */
     try { const h = headPos(new THREE.Vector3()), p = mk.m.position; VRN.travelYaw = Math.atan2(-(p.x - h.x), -(p.z - h.z)); } catch (e) { VRN.travelYaw = null; }
-    if (link[6] && WALKS[link[6]]) walk(WALKS[link[6]]); else if (inVR) vrnTransition(mk).catch((e) => { console.warn("vrt", e); VRN.trans = false; }); else go(link[0], false, arriveLook(link[0]));
+    if (link[6] && WALKS[link[6]]) walk(WALKS[link[6]]); else vrnTransition(mk).catch((e) => { console.warn("vrt", e); VRN.trans = false; });
   }
   /* ---- Átmenet két fotóhely között (VR): a fotó vázlattá „rajzolódik” (fénylő tusvonalak), előresuhansz egy
      vonalakból álló alagúton a padló-rácson, majd az új hely vázlata kirajzolódik és kitöltődik a valódi fotóval. ---- */
@@ -5789,8 +5798,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       VRT.sky.visible = false; VRT.fx.g.visible = false; U.map.value = null; VRN.trans = false;
     }
   }
-  const NAV2D = true;   /* VR 2.0: az új útjelzők a 2D sétában is (gép, telefon) */
-  function nav2dOn() { return !inVR && NAV2D && !EDIT && !flat; }
+  function nav2dOn() { return !inVR && !EDIT && !flat; }
   function vrnTick() {
     if ((!inVR && !nav2dOn()) || worldOn() || !spots) { if (VRN.g) vrnClear(); return; }
     /* a sárga jelzések a szemüvegben rejtve */
@@ -5799,32 +5807,28 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     if (!VRN.g || VRN.scene !== current) vrnBuild();
     if (!inVR) vrn2dWire();
     if (!VRN.g) return; VRN.g.visible = true;
-    const h = headPos(_vrnH || (_vrnH = new THREE.Vector3())), f = headDir(_vrnF || (_vrnF = new THREE.Vector3())); f.y = 0; if (f.lengthSq() < 1e-6) f.set(0, 0, -1); f.normalize();
+    const h = headPos(_vrnH || (_vrnH = new THREE.Vector3())), szerk = navEditOn();
+    if (inVR && Math.abs(h.y - VRN.hy) > .5) vrnBuild();   /* belépéskor az első képkockán még nincs meg a fej magassága (és felálláskor, leüléskor is): a karikák a fotó padlójára igazodnak */
     const hovSet = new Set(Object.values(VRN.hov).filter(Boolean)), menuOpen = !!(VRS.panel || (typeof SM !== "undefined" && SM.open));
-    /* melyik címke látszik: a nézési irányhoz legközelebbi legfeljebb 3 (±38°), és amire mutatsz */
-    const ang = (mk) => { const dx = mk.m.position.x - h.x, dz = mk.m.position.z - h.z, l = Math.hypot(dx, dz) || 1; return Math.acos(Math.max(-1, Math.min(1, (dx * f.x + dz * f.z) / l))); };
-    const ranked = VRN.list.map((mk) => [mk, ang(mk)]).filter((q) => q[1] < .66).sort((a, b) => a[1] - b[1]).slice(0, 3).map((q) => q[0]);
     const gold = _vrnGold || (_vrnGold = new THREE.Color(ZT.gold)), white = _vrnWhite || (_vrnWhite = new THREE.Color(0xffffff));
     VRN.list.forEach((mk) => {
       const hot = hovSet.has(mk); mk.hot += ((hot ? 1 : 0) - mk.hot) * .25;
-      if ((mk.hot > .5) !== mk.hotDrawn) { mk.hotDrawn = mk.hot > .5; mk.fill = vrnLabelDraw(mk.cvs, mk.tt.t, mk.tt.sub, mk.kind, mk.hotDrawn); mk.lt.needsUpdate = true; }
-      const show = navEditOn() ? 1 : (ranked.includes(mk) || hot) && !menuOpen ? 1 : 0; mk.vis += (show - mk.vis) * .15;
+      const arany = szerk ? mk.hot > .5 : true;   /* rejtve csak a rámutatott (arany, két soros) változat kell */
+      if (arany !== mk.hotDrawn) { mk.hotDrawn = arany; mk.fill = vrnLabelDraw(mk.cvs, mk.tt.t, mk.tt.sub, mk.kind, arany); mk.lt.needsUpdate = true; }
+      const show = szerk || (hot && !menuOpen) ? 1 : 0; mk.vis += (show - mk.vis) * .15;
       const dRing = Math.hypot(mk.m.position.x - h.x, mk.m.position.z - h.z);
       mk.ring.scale.setScalar((1 + Math.max(0, dRing - 2.5) * .16) * (1 + .06 * mk.hot));   /* messze kicsit nagyobb, hogy látható maradjon */ mk.ring.material.color.copy(white).lerp(gold, mk.hot);
-      /* fókusz: a nézési irányhoz legközelebbi (±20°) halványan aranyló; rámutatva teljesen arany */
-      const foc = ranked[0] === mk && ang(mk) < .35 ? 1 : 0; mk.foc = (mk.foc || 0) + (foc - (mk.foc || 0)) * .12;
-      const gl = Math.max(mk.hot, mk.foc * .6); mk.ring.material.color.copy(white).lerp(gold, gl);
-      if (navEditOn()) { const pl = .5 + .5 * Math.sin(performance.now() / 260 + mk.t0); mk.ring.material.color.setRGB(1, .55 + .25 * pl, .15); if (VRN.grab === mk || NE2.grab === mk) mk.ring.material.color.setRGB(1, .9, .3); }   /* igazítás módban narancssárgán pulzál */
-      mk.ring.material.opacity = menuOpen ? .15 : (.55 + .35 * Math.max(mk.vis, mk.hot));
+      if (szerk) { const pl = .5 + .5 * Math.sin(performance.now() / 260 + mk.t0); mk.ring.material.color.setRGB(1, .55 + .25 * pl, .15); if (VRN.grab === mk || NE2.grab === mk) mk.ring.material.color.setRGB(1, .9, .3); }   /* igazítás módban narancssárgán pulzál */
+      mk.ring.material.opacity = menuOpen ? (szerk ? .15 : 0) : .9 * mk.vis; mk.ring.visible = mk.ring.material.opacity > .02;
       /* állandó látószög: a címke mérete a távolsággal arányos (≈1,7°-os betűmagasság) */
       const d3 = Math.max(.8, mk.m.position.distanceTo(h)), W = .64 * d3 * (1 + .06 * mk.hot) * (inVR ? 1 : device === "phone" ? .85 : .55), Hh = W * mk.cvs.height / mk.cvs.width;
-      mk.lbl.scale.set(W, W, 1); mk.lbl.material.opacity = mk.vis * (mk.dist < .45 && !hot && !navEditOn() ? 0 : 1); mk.lbl.visible = mk.lbl.material.opacity > .02;
+      mk.lbl.scale.set(W, W, 1); mk.lbl.material.opacity = mk.vis; mk.lbl.visible = mk.lbl.material.opacity > .02;
       mk.liftCur = (mk.liftCur || 0) + ((mk.liftT || 0) - (mk.liftCur || 0)) * .18;   /* ütközéskerülő emelés (lásd lent), finoman beúszva */
       const legL = (mk.floor ? Math.max(.22, Math.min(1.1, .17 * d3)) : .3) + (mk.floor ? mk.liftCur * d3 : 0), yaw = Math.atan2(h.x - mk.m.position.x, h.z - mk.m.position.z);
       mk.lbl.position.set(0, mk.floor ? legL + Hh * .5 : -(.38 + Hh * .5 + mk.liftCur * d3), 0);
       mk._lay = mk.lbl.visible ? { az: Math.atan2(mk.m.position.x - h.x, mk.m.position.z - h.z), el: Math.atan2(mk.m.position.y + mk.lbl.position.y - mk.liftCur * d3 * (mk.floor ? 1 : -1) - h.y, dRing || .01), aw: W * (mk.fill || .6) / d3, ah: Hh * .62 / d3, d: d3 } : null;
       if (inVR) mk.lbl.rotation.set(0, yaw, 0); else { const c = camObj(); if (c) mk.lbl.quaternion.copy(c.getWorldQuaternion(_vrnQ || (_vrnQ = new THREE.Quaternion()))); }   /* 2D-ben a tábla mindig egyenes, a látómező szélén sem dől meg */
-      mk.leg.visible = mk.floor && mk.lbl.visible; if (mk.leg.visible) { mk.leg.scale.set(.0105 * d3, legL - Hh * .18, 1); mk.leg.rotation.set(0, yaw, 0); mk.leg.material.opacity = .96 * mk.lbl.material.opacity; mk.leg.material.color.copy(white).lerp(gold, gl); }
+      mk.leg.visible = mk.floor && mk.lbl.visible; if (mk.leg.visible) { mk.leg.scale.set(.0105 * d3, legL - Hh * .18, 1); mk.leg.rotation.set(0, yaw, 0); mk.leg.material.opacity = .96 * mk.lbl.material.opacity; mk.leg.material.color.copy(white).lerp(gold, mk.hot); }
     });
     /* A CÍMKÉK NE TAKARJÁK EGYMÁST (2026-11-10): a látszó címkéket közelről távol felé sorra vesszük; ha egy távolabbi címke
        (a nézőből nézve) rálógna egy már elhelyezettre, feljebb emeljük (padlón álló jelzőnél a szára megnyúlik; falon lévőnél lejjebb
@@ -5843,7 +5847,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     });
     VRN.list.forEach((mk) => { if (!mk._lay) mk.liftT = 0; });
   }
-  let _vrnH = null, _vrnF = null, _vrnGold = null, _vrnWhite = null, _vrnQ = null;
+  let _vrnH = null, _vrnGold = null, _vrnWhite = null, _vrnQ = null;
   /* ---- Útjelzők igazítása VR-ben (2026. nov. 9., a tulajdonos kérése: „miközben sétálok, legyen lehetőségem a rendezésére”) ----
      A gyűrűt a sugár és a fotó padlójának (a szem alatt 1,6 m) metszéspontjára húzzuk; elengedéskor a helyét visszaszámoljuk
      a panoráma-koordinátára (x, y), és elmentjük: (1) ezen az eszközön azonnal, (2) ha a tulajdonos be van jelentkezve, a szerverre is
@@ -5857,7 +5861,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     if (fl !== mk.floor) { mk.floor = fl; if (mk.tilt) { if (fl) mk.tilt.rotation.set(-Math.PI / 2, 0, 0); else mk.tilt.rotation.set(0, 0, 0); } if (mk.hit) mk.hit.position.y = fl ? .4 : 0; mk.liftT = mk.liftCur = 0; }
     if (fl) { const t = (floorY - o.y) / d.y; pos = o.clone().addScaledVector(d, t); let dx = pos.x - h.x, dz = pos.z - h.z, L = Math.hypot(dx, dz) || .001; const L2 = Math.max(.5, Math.min(14, L)); pos.x = h.x + dx / L * L2; pos.z = h.z + dz / L * L2; pos.y = floorY + .01; }
     else { pos = h.clone().addScaledVector(d, 3.2); if (mk.tilt) { mk.tilt.rotation.y = Math.atan2(h.x - pos.x, h.z - pos.z); } }
-    mk.m.position.copy(pos); mk.moved = true; mk.dist = Math.hypot(pos.x - h.x, pos.z - h.z);
+    mk.m.position.copy(pos); mk.moved = true;
   }
   function navXY(mk) {
     const h = headPos(new THREE.Vector3()), o0 = spots.object3D.localToWorld(new THREE.Vector3(0, 0, 0));
@@ -6040,7 +6044,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     if (!dev || NE2.on) { if (ED.pill) ED.pill.hidden = true; return; }
     if (!ED.pill) { const p = document.createElement("button"); p.type = "button"; p.textContent = "✎ Szerkesztő"; p.style.cssText = "position:fixed;z-index:59;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:11px 16px;border-radius:999px;border:2px solid rgba(228,187,99,.9);background:rgba(7,28,58,.9);color:#E4BB63;font:700 16px/1 Inter,system-ui,sans-serif;cursor:pointer"; p.addEventListener("click", () => nav2dEdit(true)); document.body.appendChild(p); ED.pill = p; }
     ED.pill.hidden = false; }
-  function nav2dEdit(on) { NE2.on = !!on; NAV_OV_MSG = ""; document.body.classList.toggle("nav-edit", NE2.on); try { sessionStorage.setItem("zephyr-szerk", NE2.on ? "1" : ""); if (NE2.on) localStorage.setItem("zephyr-szerk-eszkoz", "1"); } catch (e) {} nav2dBar(); edPill(); try { tjWireCanvas(); tjRebuild(); } catch (e) {} }
+  function nav2dEdit(on) { NE2.on = !!on; vrnClear(); NAV_OV_MSG = ""; document.body.classList.toggle("nav-edit", NE2.on); try { sessionStorage.setItem("zephyr-szerk", NE2.on ? "1" : ""); if (NE2.on) localStorage.setItem("zephyr-szerk-eszkoz", "1"); } catch (e) {} nav2dBar(); edPill(); try { tjWireCanvas(); tjRebuild(); } catch (e) {} }
   window.addEventListener("zephyr-nav-edit", () => nav2dEdit(true));
   /* ---- A SZERKESZTŐBEN ELMENTETT ÁLLAPOT, BEÉPÍTVE (2026-11-13 03:42, tulajdonos: „végezd el a mentéseket”) ----
      Amit a tulajdonos a szerkesztőben beállított (táblák helye és neve, törölt / új táblák, a képek nézete, sárga jelzések), az itt mindenkinek alapértelmezés.
@@ -6056,7 +6060,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     const rc = _vrnRC || (_vrnRC = new THREE.Raycaster()), c = camObj(); if (!c) return null; rc.setFromCamera({ x, y }, c); return rc.ray;
   }
   function lookEnable(on) { try { cam.setAttribute("look-controls", "enabled", on); } catch (e) {} }
-  /* 2D: egérrel / ujjal is: rámutatás (arany) és kattintás/koppintás a gyűrűre vagy a címkére */
+  /* gépen, telefonon: a szerkesztőben melyik jelzőre mutat az egér / ujj */
   function vrn2dPick(ev) {
     if (!VRN.list.length || !sceneEl || !sceneEl.canvas) return null;
     const r = sceneEl.canvas.getBoundingClientRect(), x = ((ev.clientX - r.left) / r.width) * 2 - 1, y = -((ev.clientY - r.top) / r.height) * 2 + 1;
@@ -6068,13 +6072,13 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
   let _vrnRC = null, _vrnDown = null;
   function vrn2dWire() {
     if (vrn2dWire.ok || !sceneEl || !sceneEl.canvas) return; vrn2dWire.ok = true; const cv = sceneEl.canvas;
-    cv.addEventListener("pointermove", (ev) => { if (!nav2dOn() || ev.pointerType === "touch") return; const mk = vrn2dPick(ev); VRN.hov.mouse = mk; cv.style.cursor = mk ? (navEditOn() ? "grab" : "pointer") : ""; });
+    cv.addEventListener("pointermove", (ev) => { if (!navEditOn() || ev.pointerType === "touch") return; const mk = vrn2dPick(ev); VRN.hov.mouse = mk; cv.style.cursor = mk ? "grab" : ""; });
     cv.addEventListener("pointerdown", (ev) => { _vrnDown = { x: ev.clientX, y: ev.clientY, t: performance.now() };
       if (navEditOn() && !busy) { const mk = vrn2dPick(ev); if (mk) { NE2.grab = mk; mk.moved = false; lookEnable(false); try { cv.setPointerCapture(ev.pointerId); } catch (e) {} ev.stopPropagation(); try { sfx("click"); } catch (e) {} } } }, true);
     cv.addEventListener("pointermove", (ev) => { if (!NE2.grab) return; const ray = nav2dRay(ev); if (ray) navDragTo(NE2.grab, ray.origin, ray.direction); ev.stopPropagation(); }, true);
     const neUp = (ev) => { if (!NE2.grab) return; const mk = NE2.grab; NE2.grab = null; lookEnable(true); if (mk.moved) navDrop(mk); else navRename(mk); mk.moved = false; ev.stopPropagation(); _vrnDown = null; };
     cv.addEventListener("pointerup", neUp, true); cv.addEventListener("pointercancel", neUp, true);
-    cv.addEventListener("pointerup", (ev) => { if (!nav2dOn() || !_vrnDown || busy) return; const d = Math.hypot(ev.clientX - _vrnDown.x, ev.clientY - _vrnDown.y); if (d > 8 || performance.now() - _vrnDown.t > 600) return; if (navEditOn()) return; const mk = vrn2dPick(ev); if (mk) { ev.stopPropagation(); vrnGo(mk); } else nezKatt(ev.clientX, ev.clientY); });
+    cv.addEventListener("pointerup", (ev) => { if (!nav2dOn() || !_vrnDown || busy) return; const d = Math.hypot(ev.clientX - _vrnDown.x, ev.clientY - _vrnDown.y); if (d > 8 || performance.now() - _vrnDown.t > 600 || navEditOn()) return; nezKatt(ev.clientX, ev.clientY); });
   }
   function vrHaptic(h, v, ms) {
     if (!h) { Object.keys(XRP.src).forEach((k) => xrPulse(XRP.src[k].src, v, ms)); return; }
@@ -6268,7 +6272,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     /* VR 2.0 súgó (2026. nov. 9.): az új, egyszerű kézi kezelés – ikonokkal, nagy betűkkel */
     zMotif(g, "sziv", 76, 160, 44, ZT.soft, .9); txt(g, "Így irányítasz – csak a kezeddel", 112, 166, { fs: 40, w: 700, c: ZT.soft });
     const R = [["menu", "Menü: bal tenyér felfelé", "fordítsd a bal tenyered magad felé és nézz rá – a „Menü” korong megtelik, és előtted kinyílik a menü (lenézve a lábad előtt is van egy Menü gomb)"],
-               ["pin", "Lépés: kis gyűrű a padlón", "ahová mehetsz, ott vékony gyűrű és kis címke van – mutass rá (arany lesz) és csippents"],
+               ["pin", "Lépés: mutass arra, amerre mennél", "megjelenik a hely neve és egy gyűrű a padlón – csippents, és odalépsz"],
                ["turnR", "Fordulás: csippents és rántsd oldalra", "csippents a semmibe és rántsd a kezed balra vagy jobbra: 30°-ot fordulsz, egy pillanatra elsötétül – vagy fordulj meg magad"],
                ["eye", "Érkezéskor arra nézel, amerre mentél", "oda- és visszaúton is a haladás irányába fordul a kép"],
                ["gear", "Beállítások", "fordulás szöge (30/45/90°), nagy kezelőfelület, zene – a menü Beállítások gombjában"]];
@@ -6283,7 +6287,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       g.save(); g.font = ZT.font(500, 21); const ws = vT(d).split(" "), ln = [""]; ws.forEach((w) => { const c2 = (ln[ln.length - 1] + " " + w).trim(); if (g.measureText(c2).width > VW - 220 && ln.length < 2) ln.push(w); else ln[ln.length - 1] = c2; }); g.restore();
       ln.forEach((l2, k) => txt(g, l2, 160, y + 58 + k * 26, { fs: 21, w: 500, c: ZT.sub }));
     });
-    btn(g, VW / 2 - 220, VH - 98, 440, 76, "Értem, mehet!", () => { try { localStorage.setItem("zephyr-vr-help4", "1"); } catch (e) {} vrClose(); }, { on: 1, fs: 36 });
+    btn(g, VW / 2 - 220, VH - 98, 440, 76, "Értem, mehet!", () => { try { localStorage.setItem("zephyr-vr-help5", "1"); } catch (e) {} vrClose(); }, { on: 1, fs: 36 });
   }
   /* napállás a VR-ben: nap és óra választása, az égen (vagy a falon át) ☀ jel mutatja az irányt */
   function pSun(g) {
@@ -7451,7 +7455,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
   /* ---------- Kézkövetés és kontroller egységesen (WebXR input source-ok): sugár, rámutatás, csippentés = kattintás ----------
      Meta Quest 2-n kontroller nélkül, saját kézzel: mutass a kezeddel, a csippentés (hüvelyk + mutatóujj) a kattintás.
      Kontrollerrel ugyanez a ravasszal; joystick sehol sem kell. */
-  const XRP = { on: false, session: null, src: {}, ray: {}, hov: {}, press: {}, drag: {}, extra: new Set(), btnPrev: {}, wrist: null, panelUV: null, spin: {}, stick: {}, bar: null, pinch: {} };
+  const XRP = { on: false, session: null, src: {}, ray: {}, hov: {}, press: {}, drag: {}, extra: new Set(), btnPrev: {}, wrist: null, panelUV: null, spin: {}, stick: {}, bar: null, pinch: {}, ures: {} };
   let _rc = null;
   function xrStart() {
     let s = null; try { s = sceneEl.renderer.xr.getSession(); } catch (e) {}
@@ -7470,7 +7474,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     const kill = (o) => { if (!o) return; if (o.parent) o.parent.remove(o); o.traverse((q) => { if (q.geometry) q.geometry.dispose(); if (q.material) { if (q.material.map) q.material.map.dispose(); q.material.dispose(); } }); };
     Object.keys(XRP.ray).forEach((k) => { const r = XRP.ray[k]; if (r) { kill(r.g); kill(r.cur); } });
     XRP.ray = {}; XRP.src = {}; XRP.seen = {};
-    Object.keys(XRP.hov).forEach((k) => xrSetHover(k, null)); XRP.hov = {}; XRP.press = {}; XRP.drag = {};
+    Object.keys(XRP.hov).forEach((k) => xrSetHover(k, null)); XRP.hov = {}; XRP.press = {}; XRP.drag = {}; XRP.ures = {};
     if (XRP.bar) { XRP.bar.items.forEach((m) => { XRP.extra.delete(m); (m.userData.tex || []).forEach((t) => t.dispose()); }); kill(XRP.bar.g); XRP.bar = null; }
     try { xrStripKill(); } catch (e) {}
     XRP.spin = {}; XRP.stick = {}; XRP.tutTried = 0; XRP.tutWait = 0;
@@ -7498,8 +7502,9 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     if (!_hsCache || ++_hsT > 30) { _hsT = 0; _hsCache = Array.from(document.querySelectorAll(".hotspot")); }
     const list = [];
     _hsCache.forEach((el) => { if (el.object3D && el.isConnected && isShown(el.object3D)) list.push(el.object3D); });
-    const panelOpen = !!VRS.panel;   /* 2026-11-11: nyitott panel (pl. foglalási naptár) mellett az útjelzők láthatatlan fogófelülete NEM viheti el a sugarat – ettől volt „nem jelölhető” a naptár nagy része */
-    XRP.extra.forEach((o) => { if (panelOpen && o.userData && o.userData.navSign) return; if (isShown(o)) list.push(o); });
+    /* az útjelzők fogófelülete csak a szerkesztőben él: séta közben rejtve vannak, ott az irány dönt (vrnArra), így nem vehetik el a sugarat az alsó képsor gömbjei vagy egy nyitott panel elől */
+    const jelzok = navEditOn() && !VRS.panel;
+    XRP.extra.forEach((o) => { if (!jelzok && o.userData && o.userData.navSign) return; if (isShown(o)) list.push(o); });
     return list;
   }
   function xrResolve(hit) {
@@ -7525,20 +7530,22 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
   function xrPulse(src, v, ms) { try { const a = src && src.gamepad && src.gamepad.hapticActuators && src.gamepad.hapticActuators[0]; if (a && a.pulse) a.pulse(v, ms); } catch (e) {} }
   function xrSelect(src, down) {
     const key = src.handedness || "none", t = XRP.hov[key];
-    if (src.hand && XRP.src[key] && XRP.src[key].fist) { XRP.press[key] = null; return; }   /* a kézi mozgás koppintása ne legyen csippentés */
+    if (src.hand && XRP.src[key] && XRP.src[key].fist) { XRP.press[key] = XRP.ures[key] = null; return; }   /* a kézi mozgás koppintása ne legyen csippentés */
     XRP.pinch[key] = !!down;   /* a világ-modul két kezes nagyításához */
     if (down) {
-      XRP.press[key] = t || null;
+      XRP.press[key] = t || null; { const mk = !t && VRN.hov["felé" + key]; XRP.ures[key] = mk ? { mk, t: performance.now(), d: XRP.src[key].d.clone() } : null; }
       if (t && t.kind === "obj" && t.h.down) { XRP.drag[key] = t; t.h.down(t.hit, XRP.src[key], key); }
       if (!t && WS.spin) xrSpinStart(key);   /* üres helyre csippentve: a kéz oldalra húzásával fordul a nézet (alapból bekapcsolva, a csuklómenüben kikapcsolható) */   /* üres helyre csippentve: a kéz oldalra húzásával fordul a világ */
       const r = XRP.ray[key]; if (r) r.halo.scale.setScalar(.6);
       return;
     }
     const r = XRP.ray[key]; if (r) r.halo.scale.setScalar(1);
-    if (XRP.spin[key]) { XRP.spin[key] = null; }
+    const u = XRP.ures[key], fordult = XRP.spin[key] && XRP.spin[key].n; XRP.spin[key] = XRP.ures[key] = null;
     const d = XRP.drag[key]; XRP.drag[key] = null;
     if (d && d.h.up) d.h.up(XRP.src[key], key);
     const p = XRP.press[key]; XRP.press[key] = null;
+    /* csippentés, miközben egy hely neve világít: odalépünk (ha a rántás közben fordított a képen, vagy a kéz elhúzott onnan, akkor nem) */
+    if (u && !p && !fordult && performance.now() - u.t < 1500 && XRP.src[key].d.angleTo(u.d) < .35 && VRN.list.includes(u.mk)) { xrPulse(src, .45, 22); vrnGo(u.mk); return; }
     if (!p || !xrSameTarget(p, t)) return;
     xrPulse(src, .45, 22);
     if (t.kind === "el") t.el.emit("click", { intersection: t.hit, cursorEl: null });
@@ -7565,7 +7572,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       const key = src.handedness || "none"; seen[key] = 1; anyPointer = true;
       const pose = frame.getPose(src.targetRaySpace, ref);
       const R = xrRayMesh(key);
-      if (!pose) { R.g.visible = false; R.cur.visible = false; continue; }
+      if (!pose) { R.g.visible = false; R.cur.visible = false; vrnFele(key, null); continue; }
       const m = new THREE.Matrix4().fromArray(pose.transform.matrix).premultiply(parent.matrixWorld);
       const o = new THREE.Vector3().setFromMatrixPosition(m), d = new THREE.Vector3(0, 0, -1).transformDirection(m);
       const S0 = XRP.src[key] || (XRP.src[key] = {});
@@ -7577,7 +7584,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       xrStick(key, src);
       if (src.hand) { try { xrLoco(key, S0); } catch (e) { if (!XRP.lerr) { XRP.lerr = 1; console.warn("loco", e); } } }
       /* ökölbe zárt kéznél (kézi mozgás) nincs sugár és nincs célzás – ne kattintson véletlenül semmire */
-      if (S0.fist) { R.g.visible = false; R.cur.visible = false; xrSetHover(key, null); continue; }
+      if (S0.fist) { R.g.visible = false; R.cur.visible = false; xrSetHover(key, null); vrnFele(key, null); continue; }
       /* húzás közben (pl. kormányrúd, makett forgatása) a fogott tárgy kapja a mozgást */
       const dr = XRP.drag[key];
       if (dr && dr.h.drag) dr.h.drag(S0, key);
@@ -7588,9 +7595,11 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       const hits = tg.length ? _rc.intersectObjects(tg, true) : [];
       { let lo = null; for (const h of hits) { const t = xrResolve(h); if (!t) continue; if (t.kind === "obj" && t.o.userData.lowPri) { if (!lo) lo = [h, t]; continue; } hit = h; tgt = t; break; } if (!tgt && lo) { hit = lo[0]; tgt = lo[1]; } }   /* 2026-11-11: az alsó képsor gömbjei nem takarhatják el a mögöttük lévő nyilat/táblát – ami mögöttük van, az kapja a sugarat */
       xrSetHover(key, tgt, hit);
+      if (!XRP.ures[key]) vrnFele(key, tgt || dr ? null : vrnArra(o, d, VRN.hov["felé" + key]));   /* csippentés közben nem vált (a kéz ilyenkor megrándul) */
+      const arany = !!(tgt || VRN.hov["felé" + key]);
       const len = hit ? hit.distance : (dr ? 1.2 : 3.2);
       R.g.visible = true; R.g.position.copy(o); R.g.quaternion.setFromUnitVectors(_v1.set(0, 0, -1), d); R.beam.scale.set(1, 1, len);
-      R.beamMat.opacity = tgt ? .8 : .42; R.beamMat.color.setHex(tgt ? 0xffd166 : 0xf4f1e6);
+      R.beamMat.opacity = arany ? .8 : .42; R.beamMat.color.setHex(arany ? 0xffd166 : 0xf4f1e6);
       if (hit) { R.cur.visible = true; R.cur.position.copy(hit.point).addScaledVector(d, -.01); R.cur.lookAt(o); const k = Math.max(.6, Math.min(6, hit.distance)); R.cur.scale.setScalar(k * .9); }
       else R.cur.visible = false;
       if (tgt && tgt.kind === "el" && VRS.panel && tgt.el === VRS.panel && hit.uv) XRP.panelUV = { x: hit.uv.x, y: hit.uv.y, t: performance.now() };
@@ -7598,7 +7607,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       const gpd = src.gamepad;
       if (gpd && gpd.buttons) { const pr = [4, 5].some((i) => gpd.buttons[i] && gpd.buttons[i].pressed); if (pr && !XRP.btnPrev[key]) menuButton(); XRP.btnPrev[key] = pr; }
     }
-    Object.keys(XRP.ray).forEach((k) => { if (!seen[k]) { XRP.ray[k].g.visible = false; XRP.ray[k].cur.visible = false; xrSetHover(k, null); } });
+    Object.keys(XRP.ray).forEach((k) => { if (!seen[k]) { XRP.ray[k].g.visible = false; XRP.ray[k].cur.visible = false; xrSetHover(k, null); vrnFele(k, null); XRP.ures[k] = null; } });
     if (anyPointer) { XRP.lastPtr = performance.now(); removeGaze(); }
     else if (inVR && !gaze && performance.now() - (XRP.lastPtr || 0) > 1800) addGaze();
     XRP.seen = seen;
@@ -8057,9 +8066,9 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     AFRAME.registerComponent("zephyr-xr", {
       tick: function (t, dt) {
         try { if (inVR) xrTick(); } catch (e) { if (!XRP.err) { XRP.err = 1; console.warn("xr", e); } }
-        /* VR 2.0: a 2D sétában (gépen, telefonon) is ugyanazok az útjelzők és a látnivalók a horizonton */
+        /* gépen, telefonon: nézelődés és lépés, a szerkesztőben az útjelzők, a parton a látnivalók a horizonton */
         if (!inVR) { try { nezTick(Math.min(.06, (dt || 16) / 1000)); } catch (e) { if (!XRP.err3) { XRP.err3 = 1; console.warn("nez", e); } } }
-        if (!inVR && NAV2D) { try { vrnTick(); } catch (e) { if (!XRP.err2) { XRP.err2 = 1; console.warn("vrn2d", e); } } try { lmTick(); } catch (e) {} }
+        if (!inVR) { try { vrnTick(); } catch (e) { if (!XRP.err2) { XRP.err2 = 1; console.warn("vrn2d", e); } } try { lmTick(); } catch (e) {} }
         try { if (SUN.on && SUN.scene !== current) { sunPlace(); sunPanel2D(true); } } catch (e) {}
         try { if (window.ZephyrWorld && ZephyrWorld.active) ZephyrWorld.tick(Math.min(.1, (dt || 16) / 1000)); } catch (e) { if (!XRP.werr) { XRP.werr = 1; console.warn("world", e); } }
       }
@@ -8075,7 +8084,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
   /* ---- „ÚJ VÁLTOZAT” GOMB (2026-11-11, tulajdonos a szemüvegből: „nagyon nehezen tudom az új oldalt megnyitni” – a Quest böngészője a régit mutatja) ----
      Az oldal betöltés után (és 3 percenként, valamint visszatéréskor) megnézi a verzio.json-t; ha a szerveren újabb változat van, nagy arany gomb jelenik meg:
      egy koppintás, és a legfrissebb oldal töltődik be – címet gépelni nem kell. */
-  { const BV = "b44eb6d865"; let shown = false; window.ZEPHYR_BV = BV;
+  { const BV = "5c75fd6860"; let shown = false; window.ZEPHYR_BV = BV;
     /* 2026-11-12 01:04: a tulajdonos a szemüvegben órákig a RÉGI változatot látta (VR-ben a gomb nem jelenik meg, és az oldalt nem töltötte újra).
        A TESZTOLDALON (github.io) ezért az oldal MAGÁTÓL frissül, ha a szerveren újabb változat van – VR-en kívül, betöltéskor, visszatéréskor és VR-ből kilépve.
        Az éles oldalon marad a gomb (ott egy vendég foglalás közben lehet). A VR játékok panelje kiírja a futó változat jelét. */
@@ -8314,7 +8323,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       <button type="button" data-l="tura"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="t" d="M8 5l11 7-11 7z"/></svg><span>${vT("Vezetett séta")}</span></button>
       <button type="button" data-l="makett">${MAKETT_JEL}<span>${vT("3D alaprajz")}</span></button>`;
     const e = el.querySelector('[data-l="elore"]');
-    e.addEventListener("pointerdown", (ev) => { ev.preventDefault(); try { e.setPointerCapture(ev.pointerId); } catch (x) {} NEZ.b.add("elore"); e.classList.add("on"); tsSzunet(); if (!nezLep(false) && !busy) { e.classList.add("nincs"); setTimeout(() => e.classList.remove("nincs"), 420); toast(vT("Arra nincs tovább. Fordulj egy ajtó vagy tábla felé."), 2200); } });
+    e.addEventListener("pointerdown", (ev) => { ev.preventDefault(); try { e.setPointerCapture(ev.pointerId); } catch (x) {} NEZ.b.add("elore"); e.classList.add("on"); tsSzunet(); if (!nezLep(false) && !busy) { e.classList.add("nincs"); setTimeout(() => e.classList.remove("nincs"), 420); toast(vT("Arra nincs tovább. Fordulj más irányba."), 2200); } });
     ["pointerup", "pointercancel", "lostpointercapture"].forEach((n) => e.addEventListener(n, () => { NEZ.b.delete("elore"); e.classList.remove("on"); }));
     e.addEventListener("contextmenu", (ev) => ev.preventDefault());
     e.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); nezLep(false); } });

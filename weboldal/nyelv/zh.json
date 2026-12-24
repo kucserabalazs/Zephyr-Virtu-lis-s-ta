@@ -3272,5 +3272,8 @@
  "Teraszajtó": "露台门",
  "Dingi Terasz · udvar": "Dingi 露台 · 院子",
  "Terasz · asztal": "露台 · 餐桌",
- "Kijárat": "出口"
+ "Kijárat": "出口",
+ "Lépés: mutass arra, amerre mennél": "移动：指向想去的方向",
+ "megjelenik a hely neve és egy gyűrű a padlón – csippents, és odalépsz": "会出现地点名称和地面圆环 – 捏合即可前往",
+ "Arra nincs tovább. Fordulj más irányba.": "那边无法继续前行，请转向其他方向。"
 }

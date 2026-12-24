@@ -367,10 +367,31 @@
     if (n.y > .72 && p.y < -mag * .8) { fajta = "padlo"; n.set(0, 1, 0); } else if (n.y > .72) fajta = "butor"; else if (n.y < -.72) fajta = "mennyezet"; else { n.y = 0; n.normalize(); }
     return { p, n, r, fajta };
   }
-  /* melyik fotóhelyre visz, ha a látogató ide kattint: a ponthoz legközelebbi elérhető hely, ha az érdemben közelebb van, mint a mostani */
+  /* átmenő hely (lépcsőpihenő) túlsó végén lévő állomás: ott állunk meg, a pihenőn csak végigmegyünk */
+  function tulso(id, e) {
+    const v = _v(), tav = (x) => v.copy(x.t).applyQuaternion(e.q).add(e.t).length();
+    return (szomszed.get(e.to) || []).filter((x) => x.ok && x.to !== id && K.lathato(x.to)).sort((x, y) => tav(y) - tav(x))[0] || null;
+  }
+  /* lépcső: a fokokra (vagy a mellettük lévő falra, korlátra) mutatva a pihenőn át a lépcső túlsó végén lévő hely; táv = milyen messze van a pont a lépcső vonalától */
+  function lepcso(P) {
+    let jo = null, jt = 1;
+    (szomszed.get(ittId) || []).forEach((e) => {
+      const x = e.ok && atmeno(e.to) && tulso(ittId, e), arra = Math.abs(wrap(Math.atan2(P.p.z, P.p.x) - Math.atan2(e.t.z, e.t.x))) < .8; if (!x) return;
+      const pt = [new T.Vector3(0, -ZT.magassag(ittId), 0), e.t.clone(), x.t.clone().applyQuaternion(e.q).add(e.t)]; pt[1].y -= ZT.magassag(e.to); pt[2].y -= ZT.magassag(x.to);
+      for (let k = arra ? 1 : 2; k < 3; k++) {   /* a lépcső innenső szakasza csak akkor, ha tényleg arrafelé mutat (nem a lába elé) */
+        const a = pt[k - 1], b = pt[k], dx = b.x - a.x, dz = b.z - a.z, s = clamp(((P.p.x - a.x) * dx + (P.p.z - a.z) * dz) / (dx * dx + dz * dz || 1), k === 1 ? .25 : 0, 1), y = P.p.y - a.y - (b.y - a.y) * s, d = Math.hypot(P.p.x - a.x - dx * s, P.p.z - a.z - dz * s);
+        if (y > -.6 && y < 2.2 && d < jt) { jt = d; jo = x.to; }
+      }
+    });
+    return jo && { id: jo, tav: jt };
+  }
+  /* melyik fotóhelyre visz, ha a látogató ide kattint: a ponthoz legközelebbi elérhető hely, ha az érdemben közelebb van, mint a mostani.
+     Másik szinten lévő hely csak akkor jöhet szóba, ha a kattintott pont is azon a szinten van (a földszinti fal nem visz fel a felette lévő lakásba). */
   function celpont(P) {
-    if (!AD || !ittId || !P) return null; const lista = kornyek(ittId, 9), tav = Math.hypot(P.p.x, P.p.z); let jo = null, jt = Infinity;
+    if (!AD || !ittId || !P) return null; const mind = kornyek(ittId, 9), tav = Math.hypot(P.p.x, P.p.z), padlo = -ZT.magassag(ittId), sajat = P.p.y > padlo - .7 && P.p.y < padlo + 2.7; let jo = null, jt = Infinity;
+    const lista = mind.filter((c) => { const y = c.p.y - ZT.magassag(c.id), m = P.p.y - y; return Math.abs(y - padlo) < 1.2 || (!sajat && m > -.7 && m < 2.8); });
     lista.forEach((c) => { if (Math.hypot(c.p.x, c.p.z) < IKER) return; const d = Math.hypot(P.p.x - c.p.x, P.p.z - c.p.z) + (c.lat ? 0 : .5); if (d < jt) { jt = d; jo = c; } });
+    const lp = lepcso(P); if (lp && lp.tav < jt) { const c = mind.find((q) => q.id === lp.id); if (c) return c; }
     if (!jo || jt > Math.max(.9, tav * .72)) {
       /* nincs hely a pont közelében: a kattintás irányába eső szomszéd */
       let bi = null, bs = .62; lista.forEach((c) => { const l = Math.hypot(c.p.x, c.p.z); if (!c.lat || l < IKER) return; const k = (P.p.x * c.p.x + P.p.z * c.p.z) / (tav || 1) / l; const sz = Math.acos(clamp(k, -1, 1)); if (sz < bs && l < tav * 1.5 + .4) { bs = sz; bi = c; } });
@@ -381,13 +402,14 @@
     }
     return jo;
   }
-  /* a környező elérhető fotóhelyek a mostani hely terében (több ajtón át is) */
+  /* a környező elérhető fotóhelyek a mostani hely terében (több ajtón át is); a közvetlen szomszéd a távolságától függetlenül benne van
+     (kapu – lépcsőház – hátsó kert: 10 m-nél hosszabb utak, tábla nélkül csak így lehet odakattintani) */
   const kornyekTar = new Map();
   function kornyek(id, max) {
     const kul = id + "|" + max; if (kornyekTar.has(kul)) return kornyekTar.get(kul);
     const ki = [], latott = new Map([[id, 0]]), sor = [{ id, q: new T.Quaternion(), p: new T.Vector3(), l: 0, ut: [id] }];
     while (sor.length) { sor.sort((a, b) => a.l - b.l); const u = sor.shift(); if (u.l > latott.get(u.id)) continue; if (u.id !== id && !atmeno(u.id)) ki.push(u);
-      (szomszed.get(u.id) || []).forEach((e) => { if (!e.ok || !jarhato(e.to)) return; const l = u.l + e.len; if (l > max || l >= (latott.has(e.to) ? latott.get(e.to) : Infinity)) return; latott.set(e.to, l); sor.push({ id: e.to, q: u.q.clone().multiply(e.q), p: e.t.clone().applyQuaternion(u.q).add(u.p), l, ut: u.ut.concat(e.to), lat: u.id === id }); }); }
+      (szomszed.get(u.id) || []).forEach((e) => { if (!e.ok || !jarhato(e.to)) return; const l = u.l + e.len; if ((l > max && u.id !== id) || l >= (latott.has(e.to) ? latott.get(e.to) : Infinity)) return; latott.set(e.to, l); sor.push({ id: e.to, q: u.q.clone().multiply(e.q), p: e.t.clone().applyQuaternion(u.q).add(u.p), l, ut: u.ut.concat(e.to), lat: u.id === id }); }); }
     const legjobb = new Map(); ki.forEach((c) => { const r = legjobb.get(c.id); if (!r || c.l < r.l) legjobb.set(c.id, c); });
     const v = [...legjobb.values()]; kornyekTar.set(kul, v); return v;
   }
@@ -418,15 +440,13 @@
     MU.ut = []; if (!ut) return; const p = utPontok(ut); let maradek = .85;
     for (let k = 1; k < p.length; k++) { const a = p[k - 1], b = p[k], L = Math.hypot(b.x - a.x, b.z - a.z), koz = L > 7 ? .7 : .36; while (maradek < L - (k === p.length - 1 ? .34 : 0)) { const x = a.clone().lerp(b, maradek / L); MU.ut.push({ p: x, lat: !takart(x, .1) }); maradek += koz; if (MU.ut.length >= NYOM) return; } maradek -= L; }
   }
-  /* mutat(irány): az egér iránya a mostani hely terében; null = nincs mutató. jelzo: útjelzőre mutatunk → csak az odavezető út látszik */
-  function mutat(dir, jelzo) {
-    if (!MU) { if (!dir && !jelzo) return null; mutatoEpit(); }
-    let P = null, cel = null;
-    if (jelzo) { const ut = utvonal(ittId, jelzo, 24); if (ut) cel = { id: jelzo, ut }; }
-    else if (dir && itt) { P = pont(dir); cel = P ? celpont(P) : null; }
-    const ujCel = cel ? cel.id : null, regi = MU.cel ? MU.cel.id : null; MU.jelzo = !!jelzo; MU.P = jelzo ? null : P; MU.cel = cel; MU.celEro = P && !jelzo ? 1 : 0;
+  /* mutat(irány): az egér iránya a mostani hely terében; null = nincs mutató */
+  function mutat(dir) {
+    if (!MU) { if (!dir) return null; mutatoEpit(); }
+    const P = dir && itt ? pont(dir) : null, cel = P ? celpont(P) : null;
+    const ujCel = cel ? cel.id : null, regi = MU.cel ? MU.cel.id : null; MU.P = P; MU.cel = cel; MU.celEro = P ? 1 : 0;
     if (ujCel !== regi || (cel && !MU.ut.length)) { lepesnyomok(cel && cel.ut); MU.kezd = performance.now(); }
-    if (P && !jelzo) {
+    if (P) {
       if (MU.ero < .03) { MU.p.copy(P.p); }
       const n = P.n, fel = Math.abs(n.y) > .9 ? new T.Vector3(P.p.x, 0, P.p.z).normalize() : new T.Vector3(0, 1, 0), jobb = new T.Vector3().crossVectors(fel, n).normalize(), f2 = new T.Vector3().crossVectors(n, jobb);
       MU.cq = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(jobb, f2, n));
@@ -444,7 +464,7 @@
     const ut = M.ut, lat = van && !rejt ? 1 : 0; M.utEro = (M.utEro || 0) + (lat - (M.utEro || 0)) * (1 - Math.exp(-dt * 9)); let n = 0; const mx = new T.Matrix4(), sz = new T.Color(), fut = (M.idő * 1.5) % 1.6;
     if (M.utEro > .02) ut.forEach((q, i) => { if (!q.lat) return; const be = clamp((performance.now() - M.kezd) / 1000 * 14 - i, 0, 1), w = Math.max(0, 1 - Math.abs(((i / Math.max(6, ut.length)) - fut) * 4)), r = q.p.length(), m = clamp(.034 * r + .03, .06, .2) * (.75 + .45 * w) * be * M.utEro; mx.makeScale(m, m, m).setPosition(q.p.x, q.p.y + .004, q.p.z); M.nyomok.setMatrixAt(n, mx); sz.set(ARANY).lerp(new T.Color(FEHER), w * .7); M.nyomok.setColorAt(n, sz); n++; });
     M.nyomok.count = n; M.nyomok.visible = n > 0; if (n) { M.nyomok.instanceMatrix.needsUpdate = true; M.nyomok.instanceColor.needsUpdate = true; } M.nyomok.material.opacity = .92;
-    const vp = van && M.cel.ut && !M.jelzo ? utPontok(M.cel.ut).pop() : null; M.erk.visible = !!vp && M.utEro > .02 && !takart(vp, .1);
+    const vp = van && M.cel.ut ? utPontok(M.cel.ut).pop() : null; M.erk.visible = !!vp && M.utEro > .02 && !takart(vp, .1);
     if (M.erk.visible) { M.erk.position.copy(vp); M.erk.position.y += .003; M.erk.quaternion.setFromAxisAngle(new T.Vector3(1, 0, 0), -Math.PI / 2); M.erk.scale.setScalar(.62 + .03 * Math.sin(M.idő * 4)); M.erk.material.color.set(ARANY); M.erk.material.opacity = .55 * M.utEro; }
   }
   /* a legjobb továbbhaladás egy irányba (billentyű, „Előre” gomb): a nézési irányhoz legközelebbi közvetlen szomszéd */
@@ -452,7 +472,7 @@
     let jo = null, jp = Infinity; const f = Math.atan2(d.z, d.x), mer = (e, t) => { if (!e.ok || e.to === kihagy || e.to === id || !jarhato(e.to)) return; const a = Math.abs(wrap(Math.atan2(t.z, t.x) - f)); if (a > (szog || .96)) return; const p = a * 1.6 + e.len * .16; if (p < jp) { jp = p; jo = e; } };
     (szomszed.get(id) || []).forEach((e) => { if (e.len >= IKER) mer(e, e.t); else if (e.ok && e.to !== kihagy) (szomszed.get(e.to) || []).forEach((x) => { if (x.len >= IKER) mer(x, x.t.clone().applyQuaternion(e.q).add(e.t)); }); });
     if (jo && atmeno(jo.to)) {   /* átmenő helyen (lépcsőpihenőn) nem állunk meg: a túlsó végén lévő hely a cél */
-      const e = jo, v = _v(), tul = (szomszed.get(e.to) || []).filter((x) => x.ok && x.to !== id && K.lathato(x.to)).sort((x, y) => v.copy(y.t).applyQuaternion(e.q).add(e.t).length() - v.copy(x.t).applyQuaternion(e.q).add(e.t).length())[0];
+      const e = jo, tul = tulso(id, e);
       return tul ? { to: tul.to, t: e.t, len: e.len + tul.len } : null;
     }
     return jo;

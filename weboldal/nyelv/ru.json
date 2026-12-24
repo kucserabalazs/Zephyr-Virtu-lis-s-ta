@@ -3275,5 +3275,8 @@
  "Teraszajtó": "Дверь на террасу",
  "Dingi Terasz · udvar": "Терраса Dingi · двор",
  "Terasz · asztal": "Терраса · стол",
- "Kijárat": "Выход"
+ "Kijárat": "Выход",
+ "Lépés: mutass arra, amerre mennél": "Шаг: укажите, куда хотите пойти",
+ "megjelenik a hely neve és egy gyűrű a padlón – csippents, és odalépsz": "появятся название места и кольцо на полу – сожмите пальцы, и вы перейдёте туда",
+ "Arra nincs tovább. Fordulj más irányba.": "Дальше туда пройти нельзя. Повернитесь в другую сторону."
 }
