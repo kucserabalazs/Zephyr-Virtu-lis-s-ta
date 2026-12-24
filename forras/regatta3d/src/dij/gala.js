@@ -1,6 +1,6 @@
 /* Az eredményhirdetés lefolyása a játékban: betöltés, hat jelenet feliratokkal és hangokkal, a végén oklevél. A háttérben a mezőny hajói vitorláznak. */
 import { R, clamp } from "../util.js";
-import { T } from "../texts.js";
+import { T, Nth, lang } from "../texts.js";
 import { ICO } from "../ui/draw.js";
 import { makeCert } from "../cert.js";
 import { Dij, HOSSZ } from "./dij.js";
@@ -28,10 +28,10 @@ export class Gala {
   boats(dt) { this.vt += dt; this.par(this.vt, dt); for (const b of this.G.race.boats) this.G.fl.anim(b, dt, this.vt); }
   html() { return `<div class="gala"><div class="fd"></div><div class="cm"></div><div class="nx"><button class="btn na sm" data-a="gnext">${T("Tovább")} ›</button></div></div>`; }
   /* a jelenet felirata */
-  card(o, i, cls) { const G = this.G, me = o.me; return `<div class="nk gls ${cls || ""}"><img src="${G.img("erem_" + EREM[i] + ".webp")}" alt="">${me ? G.face(120) : `<i style="background:${o.c}"></i>`}<div><small>${ROM[i]} ${T("hely")}</small><b>${esc(me ? G.st.d.name || T("Te") : o.k)}</b><span>${esc(o.n)}</span></div></div>`; }
+  card(o, i, cls) { const G = this.G, me = o.me; return `<div class="nk gls ${cls || ""}"><img src="${G.img("erem_" + EREM[i] + ".webp")}" alt="">${me ? G.face(120) : `<i style="background:${o.c}"></i>`}<div><small>${lang() === "hu" ? ROM[i] + " hely" : Nth(i + 1, "hely")}</small><b>${esc(me ? G.st.d.name || T("Te") : o.k)}</b><span>${esc(o.n)}</span></div></div>`; }
   cap(i) {
     const G = this.G, e = G.$(".gala .cm"), O = this.order, me = O.findIndex((q) => q.me), nm = esc(G.st.d.name || ""); if (!e) return; let h = ""; if (i === 0) h = `<div class="ti"><b>${T("Eredményhirdetés")}</b><span>${G.P.i + 1}. ${T("pálya")}: ${esc(G.P.n)}</span></div>`; if (i === 1) h = `<div class="ket">${O[1] ? this.card(O[1], 1) : ""}${O[2] ? this.card(O[2], 2) : ""}</div>`; if (i === 2) h = this.card(O[0], 0, "nagy"); if (i === 3) { const k = me >= 0 ? me : 0; h = `<div class="nk gls sor"><img src="${G.img("erem_" + EREM[k] + ".webp")}" alt=""><div><b>${T(["Az aranyérem átadása", "Az ezüstérem átadása", "A bronzérem átadása"][k])}</b><span>${me >= 0 ? nm || T("Játékos") : esc(O[0].k)}</span></div></div>`; } if (i === 4) h = `<div class="ti al"><b>${me === 0 ? T("Tiéd a kupa!") : `${T("A kupa győztese")}: ${esc(O[0].k)}`}</b></div>`;
-    if (i === 5) h = `<div class="ti veg"><b>${T("Gratulálunk")}${nm ? `, <em>${nm}!</em>` : "!"}</b><span>${G.res.pl}. ${T("hely")} · ${G.res.r.nb} ${T("hajós mezőny")}</span></div><div class="gb"><button class="btn go" data-a="cert">${ICO.erem} ${T("Oklevél")}</button><button class="btn na" data-a="gagain">${ICO.ujra} ${T("Újra")}</button><button class="btn na" data-a="gres">${T("Eredmények")}</button></div>`; e.innerHTML = h; const n = G.$(".gala .nx"); if (n) n.style.display = i === 5 ? "none" : ""; const f = e.firstElementChild; if (f) requestAnimationFrame(() => requestAnimationFrame(() => [...e.children].forEach((c) => c.classList.add("be"))));
+    if (i === 5) h = `<div class="ti veg"><b>${T("Gratulálunk")}${nm ? `, <em>${nm}!</em>` : "!"}</b><span>${Nth(G.res.pl, "hely")} · ${G.res.r.nb} ${T("hajós mezőny")}</span></div><div class="gb"><button class="btn go" data-a="cert">${ICO.erem} ${T("Oklevél")}</button><button class="btn na" data-a="gagain">${ICO.ujra} ${T("Újra")}</button><button class="btn na" data-a="gres">${T("Eredmények")}</button></div>`; e.innerHTML = h; const n = G.$(".gala .nx"); if (n) n.style.display = i === 5 ? "none" : ""; const f = e.firstElementChild; if (f) requestAnimationFrame(() => requestAnimationFrame(() => [...e.children].forEach((c) => c.classList.add("be"))));
   }
   go(i) { this.i = i; this.D.start(i); this.force = 2; this.fo = 0; this.cap(i); const G = this.G; if (i === 2) { G.snd.fanfare(); } if (i === 4) G.snd.pukk(); if (i === 0 || i === 1) G.snd.applause(true); if (i === 5) G.snd.applause(false); }
   next() { if (!this.on || this.fo) return; if (this.i >= HOSSZ.length - 1) return; this.fo = .24; const f = this.G.$(".gala .fd"); if (f) f.classList.add("on"); }

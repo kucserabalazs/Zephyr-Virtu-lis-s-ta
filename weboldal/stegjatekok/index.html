@@ -293,13 +293,15 @@ html.zi-rtl body { text-align: start; }`;
     return box;
   }
 
+  /* kész: az oldal nyelve eldőlt és a szótára is megjött (a regatta ezt várja meg) */
+  let keszOk; const kesz = new Promise((k) => { keszOk = k; });
   function start() {
     const c = detect();
     observe();
-    if (c !== "hu") setLang(c, false); else if (COLLECT) { busy = true; walk(document.body); mo.takeRecords(); busy = false; }
+    if (c !== "hu") setLang(c, false).then(keszOk, keszOk); else { keszOk(); if (COLLECT) { busy = true; walk(document.body); mo.takeRecords(); busy = false; } }
   }
   window.ZI18N = {
-    langs: LANGS, ready: READY, get lang() { return lang; }, setLang: (c) => setLang(c, true), t: (hu) => tr(hu) ?? hu, mountPicker,
+    langs: LANGS, ready: READY, kesz, get lang() { return lang; }, setLang: (c) => setLang(c, true), t: (hu) => tr(hu) ?? hu, mountPicker,
     collected: () => Array.from(seen).sort((a, b) => a.localeCompare(b, "hu")),
     rescan: () => { busy = true; walk(document.body); mo.takeRecords(); busy = false; }
   };
@@ -307,7 +309,7 @@ html.zi-rtl body { text-align: start; }`;
 })();
 
 </script>
-<script src="regatta.js?v=20261224a"></script>
+<script src="regatta.js?v=20261224c"></script>
 <script>
 /* ==========================================================================
    ZEPHYR STÉGJÁTÉKOK – külön oldal (2026-12-18, Balázs: „az összes játékot vedd ki a 3D-s bejárásból, és tedd külön”)

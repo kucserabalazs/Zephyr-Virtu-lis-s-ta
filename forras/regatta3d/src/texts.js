@@ -1,7 +1,15 @@
-/* Szövegek egy helyen. A játék saját szótárból fordít: SZOTAR[nyelv] = { magyar szöveg: fordítás }. Amíg egy nyelv szótára nincs kész, végig magyarul jelenik meg
-   (a weboldal közös szótárában csak néhány általános szó van meg, abból félig idegen, félig magyar képernyők lennének) */
-export const SZOTAR = {};
-export const T = (s) => { try { const d = window.ZI18N && SZOTAR[ZI18N.lang]; return d && d[s] || s; } catch (e) { return s; } };
+/* Szövegek egy helyen. Az idegen nyelvű szótár (img/regatta3d/nyelv/xx.json: a KULCS sorrendjében álló lista) a játék indulása előtt töltődik le, csak a látogató nyelvén;
+   ha nem érhető el, a játék végig magyar. Szövegek gyűjtése, ellenőrzése: eszkozok/szotar.py */
+import KULCS from "./kulcs.json";
+let D = null, L = "hu";
+export const lang = () => L;
+export async function loadLang(env) { D = null; L = "hu"; const l = window.ZI18N && ZI18N.lang; if (!l || l === "hu") return; for (let k = 0; k < 2 && !D; k++) try { const r = await fetch(env.src("img/regatta3d/nyelv/" + l + ".json") + "?v=1"), q = r.ok && await r.json(); if (q && q.length === KULCS.length) { const d = {}; KULCS.forEach((x, i) => { d[x] = q[i]; }); D = d; L = l; } } catch (e) {} }
+export const T = (s) => { if (!D || !s) return s; if (s in D) return D[s]; if (window.__rgh) window.__rgh.add(s); return s; };
+/* sorszámozott szöveg: magyarul „3. hely”; máshol a fordításban a # a szám helye, a #o az angol sorszámnév */
+const ord = (n) => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+export const Nth = (n, k) => { if (!D) return n + ". " + k; const t = T(k); return t.includes("#") ? t.replace("#o", ord(+n || 0)).replace("#", n) : n + ". " + t; };
+export const nextMark = (n) => D ? T("@next").replace("#", n) : (/^[15](\D|$)/.test(n) ? "Következik az " : "Következik a ") + n + ". bója";
+export const certLine = (a, b, c) => D ? T("@cert").replace("#a", a).replace("#b", b).replace("#c", c) : `${a} hajós mezőnyben, ${[1, 5].includes(b) ? "az" : "a"} ${b}. pályán: ${c}`;
 /* szabályok: [név, magyarázat] */
 export const RULE = {
   10: ["Ellentétes csapáson", "A balcsapáson haladó hajó tér ki a jobbcsapáson haladó elől."],

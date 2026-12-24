@@ -1,0 +1,306 @@
+3D-Anzeige startet nicht
+Auf diesem Gerät oder in diesem Browser ist keine 3D-Grafik möglich. Bitte den Browser aktualisieren oder ein anderes Gerät versuchen.
+Der Kurs wird vorbereitet…
+Ton und Musik
+Gib deinen Namen und dein Foto an!
+Rennen
+Kurse
+Rangliste
+Wiederholungen
+Einstellungen
+Regeln
+Kursauswahl
+20 Reviere · immer mindestens 3 Bahnmarken
+Rundungen
+Knoten
+Zurück
+Stufe
+Anzahl der Boote
+Tageszeit
+Steuerhilfe
+Bildqualität
+OK
+Welche Musik soll spielen?
+An
+An
+Aus
+Name und Foto
+Dein Foto erscheint auf dem Podest, der Urkunde, der Rangliste und deinem Segel. Das Bild bleibt auf diesem Gerät.
+Foto ändern
+Foto hochladen
+Dein Name
+Hier deinen Namen eingeben
+Deine Figur auf dem Podest
+Tor
+Boote
+Regattastufe
+Freizeitstufe
+Reihenfolge der Bojen
+Jede Boje muss vollständig an Backbord gerundet werden: Die Boje bleibt links vom Boot und du drehst links um sie herum.
+Am Tor fährst du zwischen den beiden Bojen durch.
+Wer eine auslässt, muss zurück, sonst zählt der Zieldurchgang nicht.
+Regeln:
+Boote auf Backbordbug (Wind von Steuerbord) haben Vorfahrt, und die Boje darfst du nicht berühren. Für einen Regelverstoß musst du vor dem Ziel eine 360°-Drehung machen.
+Zusammenstöße sind erlaubt: keine Strafe, du wirst nur langsamer. Die Crew trimmt die Segel, du musst nur steuern.
+§
+Zum Start
+Warte bis zum Start hinter der Startlinie!
+Überspringen
+Weiter
+Los!
+Pause
+Fortsetzen
+Neu starten
+nach den Wettfahrtregeln Segeln
+Wind von Steuerbord
+der Wind kommt von der rechten Seite des Bootes.
+Wind von Backbord
+der Wind kommt von der linken Seite.
+Strafe
+nach unserer Segelanweisung kostet jeder Verstoß eine volle 360°-Drehung, frei von den anderen. Bis dahin zählt der Zieldurchgang nicht.
+keine Strafen, Zusammenstöße sind erlaubt. Die Computergegner versuchen trotzdem auszuweichen.
+Spieler
+Du
+nicht im Ziel
+Du bist nicht ins Ziel gekommen
+#. Platz
+Kursrekord!
+Deine Regelverstöße
+Ansehen
+Medaillenübergabe
+Siegerehrung
+Urkunde
+Nochmal
+Nächster Kurs
+mit Wind von Steuerbord
+mit Wind von Backbord
+Balaton-Cup – auf jedem Kurs zählt dein letztes Rennen.
+Kurs
+Boot
+Punkte
+Du hast noch kein Rennen beendet. Starte auf dem ersten Kurs!
+Regatta
+Freizeit
+Noch kein Kursrekord.
+Medaillen gibt es für die ersten drei Plätze.
+Die Urkunde wird erstellt…
+Herunterladen
+Drucken
+Schließen
+§
+Löschen?
+Aufnahmen werden geladen…
+deine letzten 30 Rennen auf diesem Gerät
+Löschen
+Noch keine Aufnahme. Jedes beendete Rennen wird hier automatisch gespeichert und kann jederzeit angesehen werden.
+Die Aufnahme wird vorbereitet…
+Start
+START!
+Frühstart, muss zurück.
+Tor geschafft!
+Boje # gerundet!
+gegenüber:
+Eine Drehung erledigt, noch übrig
+Strafe erledigt!
+Du bist auf der falschen Seite an der Boje vorbeigefahren!
+Rums!
+Ziel!
+Wind
+Tempo
+Links
+Rechts
+Wende
+Spinnaker
+Blickhöhe
+Zeit
+10 Sekunden zurück
+Abspielen, anhalten
+10 Sekunden vor
+Geschwindigkeit
+Voriges Boot
+Nächstes Boot
+Kamera
+Ansicht
+Ton eingeschaltet
+Ton ausgeschaltet
+Der Spinnaker kann nur auf Raumschots- und Vorwindkurs gesetzt werden.
+Erst in freies Wasser, dann drehen wir.
+Start in
+Sekunden bis zum Start
+Das Zeitlimit ist abgelaufen.
+Frühstart!
+Fahre ganz hinter die Startlinie zurück und starte neu.
+Du warst zu früh an der Linie – für ein paar Sekunden bist du langsamer.
+In Ordnung, jetzt darfst du starten!
+Du hast die Startlinie überquert, los!
+Auf zum Ziel!
+Als Nächstes: das Tor
+§
+Boje
+Boje #: Dreh um und runde sie an Backbord, sonst zählt dein Zieldurchgang nicht.
+Du hast die Boje berührt.
+Sie gehört nicht zu diesem Schenkel, daher gibt es keine Strafe.
+Strafe: 360°-Drehung
+Regelverstoß
+Mach eine 360°-Drehung!
+hat dich regelwidrig behindert und macht eine Strafdrehung.
+360°-Strafdrehung
+Dein Zieldurchgang zählt noch nicht!
+Mach zuerst die 360°-Drehung und fahre dann erneut ins Ziel.
+Weich aus!
+ist als Erster im Ziel.
+Zurück hinter die Startlinie!
+Startlinie
+Ziel
+Tor
+zurück
+im Ziel
+START
+ZIEL
+URKUNDE
+Zephyr-Segelregatta
+#. PLATZ
+~
+ohne Regelverstoß
+Die Siegerehrung beginnt…
+Die Siegerehrung kann gerade nicht geladen werden.
+Übergabe der Goldmedaille
+Übergabe der Silbermedaille
+Übergabe der Bronzemedaille
+Der Pokal gehört dir!
+Gewinner des Pokals
+Herzlichen Glückwunsch
+Boote am Start
+Ergebnisse
+§
+Auf entgegengesetztem Bug
+Das Boot mit Wind von Backbord weicht dem Boot mit Wind von Steuerbord aus.
+Auf gleichem Bug, überlappt
+Das Luvboot weicht dem Leeboot aus.
+Auf gleichem Bug, nicht überlappt
+Das hintere Boot weicht dem vorderen aus.
+Beim Wenden
+Wer durch den Wind geht, weicht allen aus, bis er auf dem neuen Bug am Wind segelt.
+Erlangen des Wegerechts
+Wer gerade erst Wegerecht erlangt hat, gibt dem anderen zunächst Raum zum Ausweichen.
+Kursänderung
+Auch das Boot mit Wegerecht darf nicht so auf ein anderes zudrehen, dass dieses nicht ausweichen kann.
+Raum an der Bahnmarke
+Innerhalb von 3 Bootslängen um die Boje gibt das äußere oder hintere Boot dem inneren Raum.
+Strafdrehung, Frühstart
+Wer eine Strafdrehung macht oder nach einem Frühstart zurückkehrt, weicht den anderen aus.
+Nach dem Zieldurchgang
+Wer im Ziel ist, darf Boote im Rennen nicht behindern.
+Absegeln der Bahn
+Alle Bojen müssen der Reihe nach und auf der vorgegebenen Seite vollständig gerundet werden. Fehler darfst du korrigieren, erst dann zählt dein Zieldurchgang.
+Berühren einer Boje
+Vor dem Start darfst du die Enden der Startlinie nicht berühren, danach nicht die Bojen des Schenkels, den du gerade segelst.
+Raum!
+Ich bin in Lee!
+Ich bin voraus!
+Du wendest noch, weich aus!
+Gib mir Raum!
+Halte deinen Kurs!
+Raum an der Boje!
+Du stehst im Wind!
+Fall ab, weg vom Wind!
+Am Wind
+Steuerbordwind
+Backbordwind
+Spitzer Halbwind
+Halbwind
+Raumschots
+Vorwind
+§
+Dreieckskurs
+Olympisches Dreieck
+Doppelter Dreieckskurs
+Dreieck – Schenkel – Dreieck
+Up-and-down-Kurs mit Tor
+Up-and-down-Kurs, drei Runden
+Up-and-down-Kurs mit Leeboje
+Up-and-down-Kurs mit Raumschotsziel
+Trapezkurs
+Trapezkurs, äußere Schleife
+Trapezkurs, innere Schleife
+Kreuz zur Boje 1, zwei Raumschotsstrecken über die Halsenboje (2), dann Kreuz ins Ziel.
+Ein Dreieck, danach eine Up-and-down-Runde – der klassische olympische Kurs.
+Zwei volle Runden im Dreieck: je eine Kreuz und zwei Raumschotsstrecken.
+Der längste klassische Kurs: Dreieck, Up-and-down-Runde, noch ein Dreieck.
+Nach Boje 1 ist auch die Ablaufboje 1a zu runden, unten geht es durch das Tor. Ziel vor dem Wind.
+Dreimal gegen den Wind, Ablaufboje, zweimal durch das Tor. Ziel vor dem Wind.
+Zwei Runden um Boje 1, Ablaufboje 1a und Leeboje 2, Ziel an der Kreuz.
+Zwei Runden mit Ablaufboje und Tor, nach der letzten Leeboje eine schnelle Raumschotsstrecke ins Ziel.
+Kreuz, Raumschots, Vorwind, dann Raumschots ins Ziel: Jeder Schenkel verlangt eine andere Segelstellung.
+Nach Boje 1 und 2 folgt die äußere Schleife durch Tor 3, Ziel raumschots.
+Zuerst die innere Schleife durch Tor 4, dann raumschots zur 2, vor dem Wind zur 3, Ziel raumschots.
+§
+Leichter, gleichmäßiger Wind unter dem Kőhegy – ideal zum Aufwärmen.
+Jede Seite des Trapezes verlangt eine andere Segelstellung. Setz auf dem Raumschotskurs den Spinnaker!
+In den dunkleren Wasserflecken ist mehr Wind – es lohnt sich hineinzufahren.
+Wer mit Wind von Backbord zur Luvboje kommt, hat keine Vorfahrt: Achte auf Boote mit Wind von Steuerbord!
+Boje 2 ist zweimal zu runden, dazwischen passt jede Seite des Tors.
+Nachtrennen vor dem Hafen: Die Bojen blinken.
+Leichter, drehender Wind – achte auf den Windmesser!
+Zuerst die innere Schleife, erst danach kommt Boje 2.
+Nach der letzten Leeboje führt eine kurze, schnelle Raumschotsstrecke ins Ziel.
+Zwei Runden im Dreieck: An der Halsenboje musst du halsen.
+Nach dem Dreieck kommt eine volle Up-and-down-Runde, erst dann das Ziel.
+Frischer, böiger Wind nach dem Schauer.
+Nächtlicher Up-and-down-Kurs unter den Lichtern der Talbrücke.
+Starker, böiger Wind vor dem Szent György-hegy und dem Gulács.
+Abendlicher Up-and-down-Kurs bei den Lichtern des Sommerfests.
+Langer Kurs unter dem Szépkilátó: acht Rundungen, teil dir das Risiko ein!
+Up-and-down-Kurs im Mondschein unter dem Aussichtspunkt Óvári.
+Trapezkurs unter der St.-Michael-Kapelle bei zunehmendem Wind.
+Stürmischer Wind! Das Boot ist sehr schnell, aber die Böen sind stark.
+Das große Finale: der längste Kurs, starker Wind unter dem Steilufer.
+§
+Als Nächstes: Boje #
+in einem Feld von #a Booten, Kurs #b: #c
+Zusammenstöße erlaubt, keine Strafe
+Alle Regeln gelten, Strafe: 360°-Drehung
+Passend zum Kurs
+ändert sich auch im Rennen
+Morgendämmerung
+Tag
+Sonnenuntergang
+Nacht
+Zeig mir den richtigen Weg
+grüner Bogen am Windmesser
+Nein, danke
+Automatisch
+Sparsam
+Schön
+Am schönsten
+Geräusche
+Musik
+Mann
+Frau
+Steuern
+Windmesser
+Die nächste Boje
+Balaton-Cup
+Kursrekorde
+Meine Medaillen
+Übertragung
+Hinter dem Boot
+Rundherum
+Ganzer Kurs
+Deck
+Weiter weg
+Zephyr-Melodie
+Fröhliche Ukulele
+Großes Abenteuer
+Höhenflug
+Ruhiges Segeln
+Mit den zwei großen Pfeilen drehst du das Boot nach links und rechts. Die Crew trimmt die Segel.
+Mit den Tasten ← und → oder den zwei großen Pfeilen drehst du das Boot. Die Crew trimmt die Segel.
+Der blaue Pfeil zeigt, woher der Wind weht. In das rote Feld, direkt gegen den Wind, kann man nicht segeln. Dreh dorthin, wohin der grüne Bogen zeigt!
+Hier siehst du deinen Platz, die Zeit und die nächste Boje. Runde die Boje auf der vorgegebenen Seite, Pfeile auf dem Wasser zeigen den Weg.
+Ein Druck, und das Boot wendet auf den anderen Bug.
+Auf der Tastatur: Leertaste.
+Wenn die Taste grün pulsiert, ist es Zeit zu wenden.
+Mit diesem Regler entfernst du die Kamera: vom Deck bis der ganze Kurs vor dir liegt.
+Geht auch mit zwei Fingern.
+Geht auch mit dem Mausrad.
