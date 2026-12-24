@@ -3,6 +3,21 @@
 Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelző, visszajátszás-javítás – lásd a legfelső pontot); előtte reggel (etalon-mentés, egyetlen Szünet gomb, bemérés csak egyszer, a házak bővítése – lásd a legfelső pontot; a Magyar Ízek Háza és a Természetvédelmi ház valódi fotókkal, a fotórendszer leírása ugyanott); előtte hajnalban (hajómozgás, fotók Claude-hoz); előtte 2026. november 15. este (Balaton Sailing VR verseny-fejlesztés); korábban 2026. november 9. (VR 2.0 – lásd a 0. pontot); korábban: 2026. november 6. hajnal (a `main` ágon; lásd a 23. pontot – VR-javítások, forgás kézzel, teljes foglalás a VR-ben) · Ezt a fájlt olvasd el először egy új munkamenet elején.
 
 
+## 2026-12-24 18:05 – 3D BEJÁRÁS: A TÁBLÁK KINT ÉS A SZEMÜVEGBEN IS LEVÉVE – ELŐNÉZETBEN, NEM ÉLES (Balázs „mehet”-jére vár)
+**Ág:** `bejaras-3d-2026-12-23`, utolsó mentés `e1803fa` – egyetlen mentés a már összefésült `78a8944` után. Előnézet: https://claude.ai/artifact/QGp2khF2dr55mgQ3FhjFd2
+**Balázs kérése (16:15, 16:18):** kintről is kerüljön le minden közlekedési tábla, és ha nem muszáj, a szemüvegben se legyenek ott.
+
+**A 78a8944 óta változott (új vagy törölt fájl a weboldalon nincs):**
+- `weboldal/virtualis-seta/index.html`, `terjaro.js`, `verzio.json`;
+- `weboldal/nyelv/`: a 24 szótár végén 3-3 új sor, meglévő szöveg nem változott;
+- `forras/terjaro/`: `OLVASS-EL.md`, `proba/tablanelkul.js` módosult, `proba/mind.js` és `proba/mindvr.js` új.
+- Az `img/`, `ter/`, `makett/`, `cs/` érintetlen. A mini verseny leállása (`ts-on`, `mk-nyitva`) benne maradt.
+
+**Hogyan működik:** gépen, táblagépen, telefonon oda lépsz, ahová kattintasz; a kapu, a hátsó kert és a lépcsőfokok is kattinthatók. A szemüvegben a hely neve és a padlókarika csak addig látszik, amíg a kéz arra mutat, csippentésre odalép.
+A tulajdonosi szerkesztőben minden jelző látszik és húzható, ezért az irányok adatai a kódban maradnak. Megmaradt, mert nem közlekedési tábla: a két kék P, a sárga tárgyjelek (csap, hűtő, kompresszor) és a túlparti látnivalók neve.
+
+**Kipróbálva:** mind a 63 helyről, minden szomszédba, oda és vissza: gépen 151/151, telefonméretben 151/151 lépés jó. Szemüveg utánzott Quest 2-ben (kézzel és kontrollerrel): 63/63 hely tiszta, 178/178 irány kigyullad, 63/63 csippentés jó. Valódi telefonon és valódi Questen NEM próbáltuk.
+
 ## 2026-12-24 16:15 – 3D BEJÁRÁS: KÉSZ AZ ELŐNÉZETBEN, NEM ÉLES (Balázs „mehet”-jére vár) – LEÍRÁS A PÁRHUZAMOS MUNKÁKNAK
 **Ág:** `bejaras-3d-2026-12-23` (3fac057). Benne van az élő állapot (`vendegkezeles` 4388a52): a régi versenykód kikerült a séta oldaláról, a `mini-verseny` jelek közti rész maradt. A `vendegkezeles` ágba most ütközés nélkül beolvad. Előnézet: https://claude.ai/artifact/QGp2khF2dr55mgQ3FhjFd2 (Balázs fiókjából; a foglalás ott nem működik, mert nincs mögötte szerver).
 
@@ -27,7 +42,7 @@ Máshoz nem nyúl: `uj/` (nyitókép, fejléc), `foglalas/`, `felszereles/`, `st
 **Élesítéskor (az összefésülő ablaknak):** 245 fájl, 421 MB. Sorrend: előbb `ter/`, `makett/`, `cs/`, `img/`, `terjaro.js`, `makett.js`, `csempe.js`, `nyelv/`; legutoljára `index.html`, végül `verzio.json`. A `sajat_masolatok.py` 84 másolatot frissítene (153 MB: `felszereles/korkep` 55, `uj/img/korkep` 29); ez külön, később is mehet, addig a mostani másolatok jók.
 **Mentés a Mac-en:** `BALATONI_UDULES.hu/3D_BEJARAS_2026-12-24/` (21 zip, 418 MB; ugyanezek a fájlok, a weboldal mappaszerkezetében).
 
-**Balázs kérései, amelyeket nem szabad visszavonni:** a lakásokon belül nincsenek feliratos táblák (03:13); kint, a lépcsőházban, a folyosón és a szemüvegben megvannak. A 3D alaprajzon a bútorok egyenesek (03:13). Élesbe csak az ő „mehet”-je után.
+**Balázs kérései, amelyeket nem szabad visszavonni:** a képen sehol nincs közlekedési tábla: a lakásokon belül (03:13), kint (16:15) és a szemüvegben sem (16:18), ott csak rámutatáskor látszik a hely neve. A 3D alaprajzon a bútorok egyenesek (03:13). Élesbe csak az ő „mehet”-je után.
 **Nyitott kérdések Balázshoz:** a `korvett-konyha` fotón az ajtóban álló kék pólós ember és a `korvett-halo2` fotón az ágyon álló állvány kikerüljön-e; megvan-e 5 régi fotó eredetije (utca, kapu, parkoló, oldalbejárat, hátsó lépcső).
 **Még nem próbáltuk:** valódi telefonon és Quest szemüvegben. Balázs Mac-jén mérve a séta 59–60 kép/másodperc.
 
