@@ -1460,7 +1460,7 @@ Balázs 20:21-kor jóváhagyta a látványtervet, 20:41-kor „folytasd”. A ja
 - Élő próba teszt-linkkel, asztali méretben: 7 fő, 2027. június 10–14. → Korvett + Fregatt 254 400 Ft; címkitöltés 7634→Pécs, Zamárdi→8621, vissza 7634→Pécs, „Dar”→Darázs dűlő; „Sikeres foglalás!”, előleg 76 400 Ft, fennmaradó 178 000 Ft; a napok szabadok maradtak. JS-hiba 0. A kezdőoldal és a séta foglalója megnyílik. A tesztfoglalások (ZG-261223-359D és a telefonos) 24 óra múlva maguktól törlődnek.
 - Élő próba telefonos méretben (390×844, utánozva): 6 fő, ugyanez az időszak → Korvett + Dingi 222 400 Ft, címkitöltés jó, „Sikeres foglalás!” a lap tetején, előleg 66 700 Ft (ZG-261223-F81E tesztfoglalás). JS-hiba 0.
 - NINCS próbálva: valódi iPhone.
-- Visszaállítás: ugyanez a 26 fájl a 0f5380b-ből (a `foglalas/kep` és `foglalas/betu` maradhat).
+- Visszaállítás és a párhuzamos munkák szabályai: `forras/foglalas/ATADO.md` (régi index.html-t nem szabad visszatenni, azóta új fejléc él).
 - A `vendegkezeles` ág előretekerve erre az állapotra (ez az élő).
 Balázs 22:42: „Nagyon jó minden csak az automata kitöltés nem működik megint … javítsd meg, tedd bele és mindent jóváhagyok. Csak a foglalás végét tedd világosabbá”. A kinézetet ezzel jóváhagyta; az élesítés a két új rész bemutatása után, a „mehet” szavára megy, egyben (a külön „csak javítás” feltöltés okafogyott).
 **Címkitöltés (`cim…` függvények a `weboldal/foglalas/zephyr-foglalo.js`-ben):**

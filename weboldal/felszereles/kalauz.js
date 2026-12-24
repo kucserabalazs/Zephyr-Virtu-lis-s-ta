@@ -11,7 +11,7 @@
    ====================================================================================================== */
 (() => {
   "use strict";
-  const HONLAP = "../uj/", SETA = "../virtualis-seta/", KORKEP = "../virtualis-seta/img/";
+  const HONLAP = "../uj/", SETA = "../virtualis-seta/", KORKEP = "korkep/";
   const F = window.FELSZERELES, J = window.KALAUZ_JELEK || {}, TK = window.KALAUZ_TERKEP, WF = window.KALAUZ_WIFI || {}, MINTA = window.KALAUZ_MINTA || null;
   const $ = (s, el) => (el || document).querySelector(s), $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
   const H = document.documentElement, NYUGI = matchMedia("(prefers-reduced-motion: reduce)");
@@ -336,14 +336,14 @@
   }
   function napSor() {
     const x = (o) => ((o - 6.5) / 18.5 * 100).toFixed(1), m = new Date(), o = m.getHours() + m.getMinutes() / 60, l = [[10, "ikon/ora10", "10:00", "Távozás"], [15, "ikon/ora15", "15:00", "Érkezés"], [22, "zaszlo/csend", "22:00", "Csend"]];
-    return `<ul class="nap" aria-label="A nap rendje"><svg viewBox="0 0 600 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 11${"q12.500-10 25 0t25 0".repeat(12)}" fill="none" stroke="var(--f)" stroke-width="4" vector-effect="non-scaling-stroke"/></svg>${o > 7.5 && o < 24 ? `<img class="most" style="inset-inline-start:${x(o)}%" src="../uj/img/kartya/hajo-${S.id}.webp" alt="">` : ""}${l.map(([h, k, b, s]) => `<li style="inset-inline-start:${x(h)}%"><img src="${kepUt(k)}" alt=""><b data-noi18n>${b}</b><span>${s}</span></li>`).join("")}</ul>`;
+    return `<ul class="nap" aria-label="A nap rendje"><svg viewBox="0 0 600 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 11${"q12.500-10 25 0t25 0".repeat(12)}" fill="none" stroke="var(--f)" stroke-width="4" vector-effect="non-scaling-stroke"/></svg>${o > 7.5 && o < 24 ? `<img class="most" style="inset-inline-start:${x(o)}%" src="img/kartya/hajo-${S.id}.webp" alt="">` : ""}${l.map(([h, k, b, s]) => `<li style="inset-inline-start:${x(h)}%"><img src="${kepUt(k)}" alt=""><b data-noi18n>${b}</b><span>${s}</span></li>`).join("")}</ul>`;
   }
   const MIK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.500" y="2.500" width="7" height="12" rx="3.500"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500v3M8.500 21.500h7"/></svg>';
   const LAPOK = {
     kezdo() {
       const a = A(), van = new Set(szobai().flatMap((h) => lapos(h))), gy = [...F.gyors.filter((t) => van.has(t)), "microwave", "shower", "towelrad"].filter((t, i, l) => van.has(t) && l.indexOf(t) === i).slice(0, 6), z = F.hazirend.zaszlok;
       return { cim: a.udv, hely: a.kepek.nappali || a.kepek.szoba, h: a.kepek.nappali ? "nappali" : "szoba", sodr: true, html: `
-        <header class="udv"><div><h1 class="cim">${esc(a.udv)}</h1>${a.zarva ? `<span class="meg">${esc(a.zarva)}</span>` : ""}</div><div class="viz" aria-hidden="true"><img class="hajo" src="../uj/img/kartya/hajo-${S.id}.webp" alt=""></div></header>
+        <header class="udv"><div><h1 class="cim">${esc(a.udv)}</h1>${a.zarva ? `<span class="meg">${esc(a.zarva)}</span>` : ""}</div><div class="viz" aria-hidden="true"><img class="hajo" src="img/kartya/hajo-${S.id}.webp" alt=""></div></header>
         <div class="kereso">${IK.nagyito}<input type="search" id="keres" placeholder=" " aria-label="Mit keresel?" enterkeyhint="search" autocomplete="off"><span class="kerd" aria-hidden="true" data-noi18n>${esc(T("Mit keresel?")).replace(/\s*[?？؟]/, (q) => `<b>${q}</b>`)}</span><button type="button" class="mik" data-tett="hang" aria-label="Keresés hanggal" aria-pressed="false">${MIK}</button></div><div id="talalat" hidden></div>
         <div id="otthon">${wifiKartya()}${napSor()}
           <h2 class="csop">Így működik</h2>${mozaik(gy)}
@@ -352,7 +352,7 @@
             <a class="kapu" href="${cim("indulas")}"><b>Indulás előtt</b><span class="kp"><img src="${rajz("borond")}" alt=""></span></a>
             <a class="kapu" href="${cim("keresre")}"><b>Külön kérésre</b><span class="kp"><img src="${rajz("crib")}" alt=""></span></a>
             <button type="button" class="kapu" data-tett="oszt"><b>Küldd el a társaidnak</b><span class="kp"><img src="${kepUt("ikon/telefon")}" alt=""></span></button></div>
-          <section class="nevado"><img src="../uj/img/kartya/hajo-${S.id}.webp" alt="" loading="lazy"><div><b>${esc(a.hajo.cim)}</b><p>${esc(a.hajo.szoveg)}</p></div></section>
+          <section class="nevado"><img src="img/kartya/hajo-${S.id}.webp" alt="" loading="lazy"><div><b>${esc(a.hajo.cim)}</b><p>${esc(a.hajo.szoveg)}</p></div></section>
         </div>`, kesz: elo };
     },
     helyiseg(h, t) {
@@ -389,8 +389,8 @@
       const K = F.kornyek, x = K.helyek.find((q) => q.id === k), cs = x ? x.csoport : K.csoportok.some((c) => c.id === k) ? k : "etel", C = K.csoportok.find((c) => c.id === cs), t = (q) => (q.hely ? TERKEP.tavSzoveg(TERKEP.tav(q.hely)) : q.tav || ""), ut = (q) => "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(q.cim);
       return { cim: "Környék", terkep: [cs, x ? x.id : ""], html: `<h1 class="cim">Környék</h1>
         <div class="szurok" role="group" aria-label="Mit keresel?">${K.csoportok.map((c) => `<button type="button" data-tett="szuro" data-k="${c.id}" aria-pressed="${c.id === cs}"><img src="${kepUt("ikon/" + c.ikon)}" alt=""><span>${esc(c.nev)}</span></button>`).join("")}</div>
-        ${x ? `<article class="hkartya">${x.foto ? `<img class="ft" src="../uj/img/latnivalo/${x.foto}.jpg" alt="">` : ""}<div class="bel"><h2 data-noi18n>${esc(T(x.nev))}</h2><p>${esc(x.sor)}</p><ul class="cimkek">${t(x) ? `<li data-noi18n>${esc(T(t(x)))}</li>` : ""}${x.nyitva ? `<li>${esc(x.nyitva)}</li>` : ""}</ul><div class="gombsor"><a class="gomb" href="${esc(ut(x))}" target="_blank" rel="noopener">${IK.ut}<span>Útvonal</span></a>${x.telefon ? `<a class="gomb zold" href="tel:${x.telefon.replace(/\s/g, "")}">${IK.telefon}<span data-noi18n>${esc(x.telefon)}</span></a>` : ""}</div></div></article>` : ""}
-        <h2 class="csop">${esc(C.nev)}</h2><div class="sorok">${K.helyek.filter((q) => q.csoport === cs && q !== x).map((q) => `<a class="sor" href="${cim("kornyek", q.id)}"><span class="kp${q.foto ? " fo" : ""}"><img src="${q.foto ? `../uj/img/latnivalo/${q.foto}.jpg` : kepUt("ikon/" + C.ikon)}" alt="" loading="lazy"></span><span><b>${esc(q.nev)}</b><span>${esc(q.sor)}</span></span><em data-noi18n>${esc(T(t(q)))}</em></a>`).join("")}</div>
+        ${x ? `<article class="hkartya">${x.foto ? `<img class="ft" src="img/latnivalo/${x.foto}.jpg" alt="">` : ""}<div class="bel"><h2 data-noi18n>${esc(T(x.nev))}</h2><p>${esc(x.sor)}</p><ul class="cimkek">${t(x) ? `<li data-noi18n>${esc(T(t(x)))}</li>` : ""}${x.nyitva ? `<li>${esc(x.nyitva)}</li>` : ""}</ul><div class="gombsor"><a class="gomb" href="${esc(ut(x))}" target="_blank" rel="noopener">${IK.ut}<span>Útvonal</span></a>${x.telefon ? `<a class="gomb zold" href="tel:${x.telefon.replace(/\s/g, "")}">${IK.telefon}<span data-noi18n>${esc(x.telefon)}</span></a>` : ""}</div></div></article>` : ""}
+        <h2 class="csop">${esc(C.nev)}</h2><div class="sorok">${K.helyek.filter((q) => q.csoport === cs && q !== x).map((q) => `<a class="sor" href="${cim("kornyek", q.id)}"><span class="kp${q.foto ? " fo" : ""}"><img src="${q.foto ? `img/latnivalo/${q.foto}.jpg` : kepUt("ikon/" + C.ikon)}" alt="" loading="lazy"></span><span><b>${esc(q.nev)}</b><span>${esc(q.sor)}</span></span><em data-noi18n>${esc(T(t(q)))}</em></a>`).join("")}</div>
         <h2 class="csop">Keresés a térképen</h2><div class="keresok">${K.keresok.map(([n, q]) => `<a href="${esc("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q))}" target="_blank" rel="noopener"><span>${esc(n)}</span>${IK.ki}</a>`).join("")}</div>
         <p class="megj">A távolság légvonalban értendő. Indulás előtt nézd meg a nyitvatartást.</p>` };
     },
@@ -410,7 +410,7 @@
     },
     indulas() {
       const v = PIPAK(); return { cim: "Indulás előtt", hely: A().kepek.konyha, h: "konyha", sima: true, html: `${visszaGomb("Kezdőlap")}<h1 class="cim">Indulás előtt</h1><p class="alcim">Távozás 10:00-ig</p>
-        <div class="ut" aria-hidden="true"><div class="hullam h2"></div><img class="vit" src="../uj/img/kartya/hajo-${S.id}.webp" alt=""><div class="hullam"></div></div>
+        <div class="ut" aria-hidden="true"><div class="hullam h2"></div><img class="vit" src="img/kartya/hajo-${S.id}.webp" alt=""><div class="hullam"></div></div>
         <ul class="pipak">${F.indulas.map((q, i) => `<li><button type="button" data-tett="pipa" data-k="${i}" data-t="${q.jel}" aria-pressed="${v.has(i)}"><span class="kp"><img src="${rajz(KEPERE[q.jel] || q.jel)}" alt=""></span><span>${esc(q.nev)}</span><i>${IK.pipa}</i></button></li>`).join("")}</ul><div id="kesz"></div>`, kesz: pipaRajz };
     }
   };
@@ -464,7 +464,7 @@
     F.nemvan.forEach((x) => be(pont(x.nev, x.szavak), { nev: x.nev, sor: x.helyette, nincs: true }));
     F.haz.forEach((x) => be(pont(x.nev, x.szavak, x.tudni.join(" ")), { nev: x.nev, sor: "A ház", href: cim("haz", x.id), kep: x.foto ? x.foto + "-k.jpg" : x.polc.length ? rajz(x.polc[0][0]) : rajz("auto"), fo: !!x.foto }));
     F.hazirend.zaszlok.forEach((x) => be(pont(x.nev, x.szoveg), { nev: x.nev, sor: "Házirend", href: cim("hazirend", x.zaszlo), kep: kepUt("zaszlo/" + x.zaszlo) }));
-    F.kornyek.helyek.forEach((x) => { const c = F.kornyek.csoportok.find((q) => q.id === x.csoport); be(pont(x.nev, c.nev, x.sor, { etel: "enni ebéd vacsora reggeli pizza kaja vendéglő", bolt: "vásárlás élelmiszer zöldség", strand: "fürdés part", lat: "kirándulás program", ut: "vonat busz közlekedés", gyogy: "gyógyszer orvos beteg" }[x.csoport]), { nev: x.nev, sor: c.nev, href: cim("kornyek", x.id), kep: x.foto ? `../uj/img/latnivalo/${x.foto}.jpg` : kepUt("ikon/" + c.ikon), fo: !!x.foto }); });
+    F.kornyek.helyek.forEach((x) => { const c = F.kornyek.csoportok.find((q) => q.id === x.csoport); be(pont(x.nev, c.nev, x.sor, { etel: "enni ebéd vacsora reggeli pizza kaja vendéglő", bolt: "vásárlás élelmiszer zöldség", strand: "fürdés part", lat: "kirándulás program", ut: "vonat busz közlekedés", gyogy: "gyógyszer orvos beteg" }[x.csoport]), { nev: x.nev, sor: c.nev, href: cim("kornyek", x.id), kep: x.foto ? `img/latnivalo/${x.foto}.jpg` : kepUt("ikon/" + c.ikon), fo: !!x.foto }); });
     F.segitseg.bajok.forEach((x) => be(pont(x.nev, x.szavak), { nev: x.nev, sor: "Segítség", href: cim("segitseg", x.id), kep: kepUt(x.ikon) }));
     [["Wi-Fi", "internet jelszó net wifi qr", "", "ikon/wifi", "Kezdőlap"], ["Érkezés 15:00", "bejelentkezés checkin mikor", "", "ikon/ora15", "Kezdőlap"], ["Távozás 10:00", "kijelentkezés checkout mikor indulás elmenni", "indulas", "ikon/ora10", "Indulás előtt"], ["Hívj minket", "telefon szám házigazda kapcsolat balázs elérhetőség segítség", "segitseg", "ikon/telefon", "Segítség"]].forEach(([n, w, h, k, s2]) => be(pont(n, w), { nev: n, sor: s2, href: cim(h), kep: kepUt(k), wifi: n === "Wi-Fi" }));
     return ki.filter((x) => x.van !== 0).sort((a, b) => b.p - a.p).slice(0, 14);
@@ -617,7 +617,7 @@
   }
   function valaszto() {
     H.classList.add("valasztos"); document.body.classList.add("valaszt"); delete H.dataset.apt; const v = $("#valaszto"); v.hidden = false; document.title = T("Apartmankalauz") + " | Zephyr";
-    v.innerHTML = `<header><h1>Melyik apartmanban laksz?</h1></header><ul>${APT.map((id) => { const a = F.apartmanok[id]; return `<li data-apt="${id}"><a class="va" href="#${id}${farok}"><picture><source media="(max-width:699px)" srcset="../uj/img/tajak/mob-${id}.webp"><img class="t" src="../uj/img/tajak/taj-${id}.webp" alt=""></picture><b data-noi18n><i>${a.szam}</i>${esc(a.nev)}</b><span>${esc(a.tipus)}</span>${a.zarva ? `<em>${esc(a.zarva)}</em>` : ""}</a></li>`; }).join("")}</ul>`; window.scrollTo(0, 0);
+    v.innerHTML = `<header><h1>Melyik apartmanban laksz?</h1></header><ul>${APT.map((id) => { const a = F.apartmanok[id]; return `<li data-apt="${id}"><a class="va" href="#${id}${farok}"><picture><source media="(max-width:699px)" srcset="img/tajak/mob-${id}.webp"><img class="t" src="img/tajak/taj-${id}.webp" alt=""></picture><b data-noi18n><i>${a.szam}</i>${esc(a.nev)}</b><span>${esc(a.tipus)}</span>${a.zarva ? `<em>${esc(a.zarva)}</em>` : ""}</a></li>`; }).join("")}</ul>`; window.scrollTo(0, 0);
   }
 
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-tett]"); if (!b || b.tagName === "FORM") return; const f = TETT[b.dataset.tett]; if (f) f(b, e); });

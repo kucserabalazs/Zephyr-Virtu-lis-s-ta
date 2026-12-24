@@ -9,7 +9,7 @@
 .ip-logo{object-fit:contain}
 .ip-cimke{transform:translate(-50%,-50%);white-space:nowrap;font:800 calc(19.5*var(--u)*var(--k,1))/1 var(--display,sans-serif);letter-spacing:.015em;text-transform:uppercase;color:#0b2f5e;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u))}.ip-cimke.also{color:#ffe3a0}
 .ip-feny{transform:translate(-50%,-50%);border-radius:50%;opacity:0;transition:opacity .2s;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));width:calc(var(--w)*var(--u));height:calc(var(--w)*var(--u));background:radial-gradient(closest-side,#fff3c0cc,#ffd76a66 55%,#ffd76a00);mix-blend-mode:screen}.ip-feny.be{opacity:1}.ip-feny.be[data-k=jatek]{opacity:.4}
-.ip-kap{opacity:0}.ip-all .ip-kap{opacity:1}.ip-all .ip-elo{visibility:hidden}
+.ip-kap{opacity:0}.ip-all .ip-kap{opacity:1}.ip-all .ip-elo{visibility:hidden}.ip-elo.ip-elol{position:absolute;inset:0 0 auto;width:100%;height:auto;aspect-ratio:1916/821;pointer-events:none;z-index:1}
 /* a vászon */
 .ip-ablak{overflow:hidden;clip-path:polygon(0 3%,100% 0,100% 100%,0 100%)}.ip-ablak img{position:absolute;left:0;top:0;width:100%;height:auto;transform:translateY(-110%)}
 .ip-vasz{opacity:0}.ip-folt{opacity:0}.ip-kot{opacity:0;transform-origin:50% 0;background-size:300% 100%}
@@ -44,7 +44,7 @@
 /* a tárgyak gombjai */
 .ip-gombok{--u:calc(100cqw/1916)}.ip-gombok button{all:unset;cursor:pointer;position:absolute;transform:translate(-50%,-50%);left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));border-radius:calc(14*var(--u))}.ip-gombok img,.ip-gombok span{display:none}
 .ip button:focus-visible,.ip a:focus-visible,.ip input:focus-visible{outline:3px solid #ffd978!important;outline-offset:2px}
-.ip-ujra{all:unset;cursor:pointer;position:absolute;left:50%;bottom:max(10px,1.6%);transform:translateX(-50%);z-index:2;min-height:44px;display:flex;align-items:center;gap:9px;padding:0 20px;border-radius:99px;background:#061d3cd9;color:#fff;font:800 16px/1 var(--body)}.ip-ujra svg{width:16px;height:16px}.ip-ujra[hidden]{display:none}
+.ip-ujra{all:unset;cursor:pointer;position:absolute;right:48%;bottom:max(10px,1.6%);z-index:2;min-height:44px;display:flex;align-items:center;gap:9px;padding:0 20px;border-radius:99px;background:#061d3cd9;color:#fff;font:800 16px/1 var(--body)}.ip-ujra svg{width:16px;height:16px}.ip-ujra[hidden]{display:none}
 .ip-jelzo{left:50%;bottom:4%;transform:translateX(-50%);padding:9px 20px;border-radius:99px;background:#061d3ce6;color:#fff;font:700 17px/1.2 var(--body);white-space:nowrap}.ip-jelzo i{display:block;height:5px;margin-top:6px;border-radius:3px;background:var(--gold);width:0}.ip-jelzo[hidden]{display:none}
 .ip-uzenet{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;max-width:min(92%,520px);padding:14px 22px;border-radius:14px;background:#14202a;color:#fff;font:700 18px/1.35 var(--body)}.ip-uzenet[hidden]{display:none}
 @container (max-width:1099px){
@@ -61,7 +61,7 @@
  #infopult #zkPanel .zk-ask{flex-wrap:wrap}#infopult #zkPanel .zk-ask input{flex:1 1 60%;height:56px;font-size:18.5px}#infopult .ip-mik{width:56px;height:56px}#infopult #zkPanel .zk-ask .btn{flex:1 1 100%;height:52px;font-size:18px}
  .ip-gombok{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px;padding:16px 10px 20px}.ip-gombok button{position:static;transform:none;width:auto;height:auto;padding:9px 3px 11px;border-radius:14px;background:#123d74;color:#ffe3a0;text-align:center;font:800 19px/1.1 var(--display,sans-serif)}.ip-gombok button.be{background:var(--gold);color:#0b2f5e}
  .ip-gombok img{display:block;width:70px;height:70px;margin:0 auto 6px;border-radius:50%}.ip-gombok span{display:block;text-transform:uppercase;overflow-wrap:anywhere}
- .ip-ujra{bottom:auto;top:calc(min(100cqw,600px) - 72px);left:12px;transform:none}
+ .ip-ujra{bottom:auto;top:calc(min(100cqw,600px) - 72px);left:12px;right:auto;transition:opacity .3s}.ip-ebred .ip-ujra{opacity:0;pointer-events:none}
 }
 @media (prefers-reduced-motion:reduce){.ip *{transition:none!important;animation:none!important}}
 /* amíg az Információs pult látszik, a kapitány oldalon sétáló alakja nem látszik (a pultnál ő maga ül) */

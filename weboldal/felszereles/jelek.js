@@ -1,7 +1,7 @@
 /* ======================================================================================================
    ZEPHYR APARTMANKALAUZ – HOL VAN A TÁRGY A VALÓDI 360°-OS KÉPEN?
    (Ezt a fájlt nem kell kézzel szerkeszteni. A tartalom: adatok.js)
-   Minden sor egy körkép (../virtualis-seta/img/<név>.jpg):
+   Minden sor egy körkép (korkep/<név>.jpg):
      nezet: [irány, magasság, látószög]  – ahogyan a helyiség megnyílik (fokban)
      jelek: "tárgy irány magasság; …"    – a tárgy helye a képen (fokban; 0 = a kép közepe, + = jobbra / fel)
      rejtett: [["hely neve", irány, magasság, "tárgyak"]] – fiókban, szekrényben lévő tárgyak: csak kiválasztva jelenik meg a jel
