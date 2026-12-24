@@ -9,4 +9,11 @@ forras/tools/okol-teszt/node_modules/
 forras/tools/okol-teszt/package*.json
 forras/tools/okol-teszt/ki.json
 forras/tools/leckek.json
+
+# a 3D regatta építéséhez használt csomagok
 forras/regatta3d/node_modules
+
+# a 3D sakk építéséhez használt csomagok
+forras/sakk3d/node_modules
+forras/sakk3d/gyartas/__pycache__/
+forras/sakk3d/gyartas/*.so

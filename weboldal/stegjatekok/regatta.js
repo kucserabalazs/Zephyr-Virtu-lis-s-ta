@@ -5,7 +5,7 @@
    3D-t rajzolni (nincs WebGL2), a korábbi, síkban rajzolt regatta indul (regatta2d.js, képei: img/regatta/).
    ========================================================================== */
 (function () {
-  const VER = "20261223a";
+  const VER = "20261224a";
   const tud3D = () => { try { return !!(window.WebGL2RenderingContext && document.createElement("canvas").getContext("webgl2")); } catch (e) { return false; } };
   const betolt = (u) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = u + "?v=" + VER; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(u)); }; document.head.appendChild(s); });
   function ZRegatta(env) {
