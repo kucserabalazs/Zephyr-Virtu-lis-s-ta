@@ -30,6 +30,7 @@ void main() { if (uVi.z > .5 && vW.y < -.02) discard; float d = length(vS), a = 
   else if (f == 3) { a = pow(max(0., 1. - d), 1.7); c *= 3.4; add = .85; } else if (f == 4) { a = 1.; c *= fe; }
   else if (f == 5) { vec2 w = vW.xz, e = vec2(vK.y * .37, vK.y * .71); float n = texture(uHul, vec2(w.x / 2.9, w.y / 7.1) + e).a, n2 = texture(uHul, vec2(w.x / 1.15, w.y / 2.9) + e.yx).a, n3 = texture(uHul, vec2(w.x / .46, w.y / 1.3) + e * 1.7).a, z = n * .34 + n2 * .38 + n3 * .28, q = vC.a * (1. - d * d * .85) * .74; a = smoothstep(.98 - q * .66, 1.17 - q * .42, z + .21) * min(1., q * 2.6) * smoothstep(1., .7, d + (n2 - .5) * .5); c *= fe * (.70 + .36 * n3); o = vec4(pow(clamp(tm(c * uE.y), 0., 1.), vec3(1. / 2.2)), 1.) * a * .94; return; }
   else if (f == 9) { a = smoothstep(1., .15, d) * vC.a; o = vec4(vec3(.012, .030, .060) * a, a); return; }
+  else if (f == 10) { a = smoothstep(1., .05, d) * vC.a; o = vec4(vC.rgb * a, a * .6); return; }
   else if (f == 6) { a = smoothstep(.16, .0, abs(d - .82)) * (.55 + .45 * texture(uHul, vS * .4 + vK.y).a); c *= fe; } else if (f == 8) { a = pow(max(0., 1. - abs(vS.y)), 1.6) * smoothstep(1., .9, abs(vS.x)); c *= 3.2; add = 1.; } else { a = pow(max(0., 1. - d), 2.2); c *= 2.4; add = 1.; }
   a *= vC.a; c = pow(clamp(tm(c * uE.y), 0., 1.), vec3(1. / 2.2)); o = vec4(c * a, a * (1. - add)); }`;
 class Hab {
