@@ -1,5 +1,6 @@
 # A 3D alaprajz bútorainak pontos mérete és helye a fotókból: a makett éleit minden olyan fotón megkeresi, amelyiken látszanak, és a bútorlistában
 # (makett/berendezes.py) álló számokat a legkisebb hibára állítja; közben a fotók helyét is finomítja.   python3 pontosit.py [lakás…]
+from falak import nemel
 import ast,sys; import modellmely as MM; from modellmely import *
 FAJL='/home/claude/build/makett/berendezes.py'; SZOG={'ford','forg'}; NEM={'vast','be','l','talp','kv','rz','szin','keret','matrac','lab','fejsz','m','H','lecek'}
 def darabok(src,nev):
@@ -77,9 +78,13 @@ def keres(nev,mi=None,nagy=.07):
         uj=josag(d,tel(m),ko[0],ym,K); jo=uj[0]>regi[0]*1.07 and uj[1]>regi[1]*.7; q=tel(m); print('   %-14s %5.2f → %5.2f %s %s'%(d['nev'],regi[0],uj[0],'✓' if jo else '–','  '.join('%.3f→%.3f'%z if abs(z[0]-z[1])>.0095 else '%.2f'%z[0] for z in zip(d['p'],q))),flush=True)
         if jo: d['p']=q; cs+=list(zip(d['hol'],q))
     open(FAJL,'w').write(ir(src,cs)); exec(compile(ast.Module([n for n in ast.parse(open(FAJL).read()).body if isinstance(n,ast.FunctionDef) and n.name==nev],[]),nev,'exec'),BE.__dict__); BE.B[nev]=getattr(BE,nev)
+def haromsz(d,p,P,ym):
+    """a bútordarab háromszögei (a közelítő testek nélkül), az épületmodellel azonos sorrendben"""
+    s=Szoba(ym); eval(d['kod'],{**BE.__dict__,'s':s,'_p':p,'P':P}); s.L=[q for q in s.L if not q.get('kb')]; return haromszogek(s,{},[],ym)[0].reshape(-1,3,3) if s.L else np.zeros((0,3,3))
+def sikja(T): N=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]); N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-12; return N,(N*T[:,0]).sum(1)
 def egyutt(nev,sav,sg,korok=2,ir=''):
     """a lakás fotóinak helye együtt: a vonalak a fotók éleire, a fotópárok közös pontjai egymásra essenek (modellmely.helyek)"""
-    ids,R,p,T,C,E,F=lakas(nev); _,R0,p0,ym=pozok0(nev); lat={}; El={}
+    ids,R,p,T,C,E,F=lakas(nev); _,R0,p0,ym=pozok0(nev); F=[f for f in F if not nemel(nev,f,pozok(nev)[4],ym)]; lat={}; El={}
     for k in ids: Ta,Ea=ajtolapok(nev,k,ym); lat[k]=(np.concatenate([T,Ta]),np.r_[C,np.full(len(Ta),3)]); El[k]=E+Ea
     R,p=helyek(ids,R,p,lat,El,F,parok(ids),sav,sg,korok,R0=R0,p0=p0,ir=ir); return {k:(r,t) for k,r,t in zip(ids,R,p)}
 def ir(src,csere):
@@ -98,24 +103,28 @@ def kotott(d,E,P,ym,Sz):
     return fix,[(a,a+1) for a in range(len(d['p'])-1) if ten[a]>=0 and ten[a]==ten[a+1] and .005<d['p'][a+1]-d['p'][a]<.13]
 if __name__=='__main__':
     if 'keres' in sys.argv: [ (print(n),keres(n,mi=sys.argv[3].split('+') if len(sys.argv)>3 else None,nagy=float(sys.argv[4]) if len(sys.argv)>4 else .07)) for n in sys.argv[2].split('+')]; sys.exit()
-    KOR=((12,6.),(9,4.5),(7,3.2),(7,3.2),(7,3.2)) if 'finom' in sys.argv else ((26,12.),(18,9.),(12,6.),(9,4.5),(7,3.2),(7,3.2),(7,3.2)); sys.argv=[a for a in sys.argv if a!='finom']
+    KOR=((12,6.),(9,4.5),(7,3.2),(7,3.2),(7,3.2)) if 'finom' in sys.argv else ((26,12.),(18,9.),(12,6.),(9,4.5),(7,3.2),(7,3.2),(7,3.2)); LAZA=3. if 'laza' in sys.argv else 1.; sys.argv=[a for a in sys.argv if a not in('finom','laza')]
     for nev in sys.argv[1:] or LAK:
         H=pickle.load(open('modellhely.pkl','rb')); src=open(FAJL).read(); D0,k0=darabok(src,nev); G={}; ym=pozok(nev)[3]; KT=[kotott(d,elek_(d,d['p'],k0[0],ym),k0[0],ym,pozok(nev)[4]) for d in D0]
         for sav,sg in KOR:
             exec(compile(ast.Module([n for n in ast.parse(src).body if isinstance(n,ast.FunctionDef) and n.name==nev],[]),nev,'exec'),BE.__dict__); BE.B[nev]=getattr(BE,nev); D,ko=darabok(src,nev); ids,R,p,T,C,E,F=lakas(nev); ym=pozok(nev)[3]; O=np.arange(-sav,sav+.5,.5)
             El=[elek_(d,d['p'],ko[0],ym) for d in D]; hat=[]      # élek darabonként, az ismétlődők nélkül
             for e in El: k=np.round(np.sort(e,axis=1),3).reshape(len(e),-1) if len(e) else np.zeros((0,6)); hat.append(np.unique(k,axis=0,return_index=True)[1] if len(e) else np.zeros(0,int))
-            ossz=[(j,i) for j,h in enumerate(hat) for i in h]; EE=[tuple(El[j][i]) for j,i in ossz]; mer=[[] for _ in D]; hiba=[]; be=[d['P'] or d['nev'] in ('felso','mikro','s.fali','konyhapult') or sav<=9 for d in D]      # a konyhát nagyobb, a többit (már kimért) bútort csak szűk sávban keresi
+            ossz=[(j,i) for j,h in enumerate(hat) for i in h]; EE=[tuple(El[j][i]) for j,i in ossz]; mer=[[] for _ in D]; hiba=[]; be=[d['P'] or d['nev'] in ('felso','mikro','s.fali','konyhapult') or sav<=9 or LAZA>1 for d in D]      # a konyhát nagyobb, a többit (már kimért) bútort csak szűk sávban keresi
             for k,r,t in zip(ids,R,p):
                 if k not in HELY0: continue
                 Ta,_=ajtolapok(nev,k,ym); g=kep_fel(k); X,De,ix=sugarak(r,t,np.concatenate([T,Ta]),None); L=np.log(De)
                 for ug,ku,s_ in ((True,1.35,1.),(False,1.9,.5)):
                     for x,y,nx,ny,o,h,jo,er,S3,ei,se in elmeres(g,L,r,t,EE,ug,O,sg):
                         if jo and er>ku and be[ossz[ei][0]]: j,i=ossz[ei]; q=np.linspace(0,len(x)-1,min(10,len(x))).round().astype(int); mer[j].append((r,t,i,se[q],nx[q],ny[q],o[q],s_*np.sqrt(min(h,400)/len(q))*min(1.5,er-1)*np.ones(len(q)))); hiba+= [(abs(float(np.mean(o))),h)]
+            lat={k:(lambda Ta:(np.concatenate([T,Ta]),np.r_[C,np.full(len(Ta),3)]))(ajtolapok(nev,k,ym)[0]) for k in ids}; HT=[haromsz(d,d['p'],ko[0],ym) for d in D]; kulcs=lambda T_:[tuple(x) for x in np.round(T_.reshape(len(T_),9),3)]; hol_={x:(j,a) for j,T_ in enumerate(HT) for a,x in enumerate(kulcs(T_))}; pont=[[] for _ in D]; ph=[]
+            for i,j2,A,B,ti,ni,ci in sikpontok(ids,R,p,lat):
+                hv=[hol_.get(x) for x in kulcs(lat[ids[i]][0][ti])]
+                for j in {h[0] for h in hv if h}: m=np.array([h is not None and h[0]==j for h in hv]); pont[j].append((i,j2,A[m],B[m],np.array([h[1] for h in hv if h and h[0]==j]))); ph.append((float(np.median(np.linalg.norm(sikhiba(R[i],p[i],R[j2],p[j2],A[m],B[m],ni[m],ci[m]),axis=1))),int(m.sum())))
             cs=[]; cso=[[j for j,d in enumerate(D) if d['P']]]+[[j] for j,d in enumerate(D) if not d['P']]      # a pulthoz kötött darabok együtt
             for c in cso:
                 sz=[(j,q) for j in c for q in range(len(D[j]['p'])) if not KT[j][0][q]]; kp=[('P',0)] if c and D[c[0]]['P'] else []; v=sz+kp; M=[m+(j,) for j in c for m in mer[j]]
-                if not M or not v: continue
+                if (not M and not any(pont[j] for j in c)) or not v: continue
                 vet2=lambda P_,r,t:vet(P_,r,t)[:2]; J=[]; b=[]; w=[]; alap={j:El[j] for j in c}; h_=[np.radians(1)*57.3*.2 if D[j]['szog'][q] else .002 for j,q in sz]+[.002]*len(kp); El2=[]
                 for (j,q),dd in zip(v,h_):
                     if j=='P': El2.append({a:elek_(D[a],D[a]['p'],ko[0]+dd,ym) for a in c}); continue
@@ -125,14 +134,26 @@ if __name__=='__main__':
                     for a,(e2,dd) in enumerate(zip(El2,h_)):
                         if j in e2 and len(e2[j])==len(alap[j]): x1,y1=vet2(f(e2[j]),r,t); Z[:,a]=(((x1-x0+W_/2)%W_-W_/2)*nx+(y1-y0)*ny)/dd
                     J.append(Z); b.append(o); w.append(ww)
-                J,b,w=np.concatenate(J),np.concatenate(b),np.concatenate(w); most=np.array([D[j]['p'][q] for j,q in sz]+[ko[0]]*len(kp)); reg=np.array([D0[j]['p'][q] for j,q in sz]+[k0[0]]*len(kp)); sp=np.array([2. if D[j]['szog'][q] else .05 if D[j]['P'] or D[j]['nev'] in ('felso','mikro','s.fali','konyhapult') else .022 for j,q in sz]+[.08]*len(kp)); lep=np.array([2. if D[j]['szog'][q] else .05 for j,q in sz]+[.05]*len(kp)); Pr=np.diag(6./sp**2); x=np.zeros(len(v)); hy={z:a for a,z in enumerate(v)}
+                for j in c:
+                    if not pont[j]: continue
+                    n0,c0=sikja(HT[j]); valt=[]
+                    for (jj,q),dd in zip(v,h_):
+                        if jj=='P': valt.append(sikja(haromsz(D[j],D[j]['p'],ko[0]+dd,ym)))
+                        elif jj==j: p2=D[j]['p'].copy(); p2[q]+=dd; valt.append(sikja(haromsz(D[j],p2,ko[0],ym)))
+                        else: valt.append(None)
+                    for i,j2,A,B,a_ in pont[j]:
+                        f=lambda nc:sikhiba(R[i],p[i],R[j2],p[j2],A,B,nc[0][a_],nc[1][a_]).ravel(); e0=f((n0,c0)); Z=np.zeros((len(e0),len(v)))
+                        for a,(nc,dd) in enumerate(zip(valt,h_)):
+                            if nc is not None and len(nc[1])==len(c0): Z[:,a]=(f(nc)-e0)/dd
+                        J.append(Z); b.append(-e0); w.append(np.full(len(e0),45.*np.sqrt(100/max(len(A),25))/3.))
+                J,b,w=np.concatenate(J),np.concatenate(b),np.concatenate(w); most=np.array([D[j]['p'][q] for j,q in sz]+[ko[0]]*len(kp)); reg=np.array([D0[j]['p'][q] for j,q in sz]+[k0[0]]*len(kp)); sp=np.array([2. if D[j]['szog'][q] else LAZA*(.05 if D[j]['P'] or D[j]['nev'] in ('felso','mikro','s.fali','konyhapult') else .022) for j,q in sz]+[.08]*len(kp)); lep=np.array([2. if D[j]['szog'][q] else .05 for j,q in sz]+[.05]*len(kp)); Pr=np.diag(6./sp**2); x=np.zeros(len(v)); hy={z:a for a,z in enumerate(v)}
                 for j in c:
                     for q1,q2 in KT[j][1]:
                         if (j,q1) in hy and (j,q2) in hy: z=np.zeros(len(v)); z[hy[(j,q1)]],z[hy[(j,q2)]]=1,-1; Pr+=np.outer(z,z)*6/.0015**2
                 for _ in range(15): e=b-J@x; q=w**2/(1+(e/1.5)**2); x=np.linalg.solve((J*q[:,None]).T@J+Pr,(J*q[:,None]).T@b-Pr@(most-reg))
                 x=np.clip(x,-lep,lep); uj=most+x; cs+=[(D[j]['hol'][q],uj[a]) for a,(j,q) in enumerate(sz)]+([(ko[1],uj[-1])] if kp else [])
                 for a,(j,q) in enumerate(v): G[(j,q)]=(reg[a],uj[a])
-            hi=np.array(hiba); print('%s  sáv ±%d  élek %d  átlagos eltérés %.2f képpont'%(nev,sav,len(hi),np.average(hi[:,0],weights=np.minimum(hi[:,1],400))),flush=True); src=ir(src,cs)
+            hi=np.array(hiba); print('%s  sáv ±%d  élek %d  átlagos eltérés %.2f képpont, a bútorlapokra vetített közös pontok %.2f képpont (%d pont)'%(nev,sav,len(hi),np.average(hi[:,0],weights=np.minimum(hi[:,1],400)),np.average([q[0] for q in ph],weights=[q[1] for q in ph]) if ph else 0,sum(q[1] for q in ph)),flush=True); src=ir(src,cs)
             exec(compile(ast.Module([n for n in ast.parse(src).body if isinstance(n,ast.FunctionDef) and n.name==nev],[]),nev,'exec'),BE.__dict__); BE.B[nev]=getattr(BE,nev); ids,R,p,T,C,E,F=lakas(nev)
             H.update(egyutt(nev,sav,sg))
             pickle.dump(H,open('modellhely.pkl','wb'))

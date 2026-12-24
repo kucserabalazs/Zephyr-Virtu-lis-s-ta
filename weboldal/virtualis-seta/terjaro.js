@@ -90,25 +90,31 @@
     }
   }
   const SR = "vec3 sr(vec3 c){ return mix(c * 12.92, 1.055 * pow(max(c, vec3(0.)), vec3(1. / 2.4)) - .055, step(vec3(.0031308), c)); }";
-  const TER_V = `in vec2 racs; uniform highp sampler2D mely; uniform vec2 ml; uniform float finom; out vec2 vUv; out vec3 vP; out float vT;
+  const TER_V = `in vec2 racs; uniform highp sampler2D mely; uniform vec2 ml; uniform float finom; out vec2 vUv, vIr; out vec3 vP; out float vT, vPe;
+    vec4 pont(ivec2 p, ivec2 m){ return floor(texelFetch(mely, ivec2((p.x + m.x) % m.x, clamp(p.y, 0, m.y - 1)), 0) * 255. + .5); }
+    float tav(ivec2 p, ivec2 m){ vec4 c = pont(p, m); return c.g * 4. + floor(c.r / 64.); }
     void main(){
-      ivec2 m = textureSize(mely, 0); vec4 c = floor(texelFetch(mely, ivec2(int(racs.x) % m.x, int(racs.y)), 0) * 255. + .5);
-      float r = exp(ml.x + (c.g * 4. + floor(c.r / 64.)) * ml.y);
+      ivec2 m = textureSize(mely, 0), p = ivec2(int(racs.x) % m.x, int(racs.y)); vec4 c = pont(p, m); float k = c.g * 4. + floor(c.r / 64.), r = exp(ml.x + k * ml.y); int l = finom > .5 ? 1 : 2;
+      /* közvetlenül egy közelebbi tárgy széle mellett a fotón még a tárgy színe látszik (1-2 képpont): ott a másik fotó a megbízhatóbb */
+      vec4 sz = vec4(tav(p + ivec2(l, 0), m), tav(p - ivec2(l, 0), m), tav(p + ivec2(0, l), m), tav(p - ivec2(0, l), m));
+      vPe = smoothstep(.07, .16, (k - min(min(sz.x, sz.y), min(sz.z, sz.w))) * ml.y); vIr = vec2(sz.x - sz.y, sz.w - sz.z) * ml.y;   /* vIr: a fotón merre van a távolabbi felület */
       vec2 g = racs + finom * (vec2(floor(c.b / 16.), mod(c.b, 16.)) - 8.) / 7.5;   /* a tárgyak szélén a rácspont a pontos határra csúszik */
       vUv = vec2(g.x / float(m.x), 1. - g.y / float(m.y - 1)); float f = 6.28318530718 * fract(vUv.x), t = 3.14159265359 * (1. - vUv.y);
       vP = vec3(cos(f) * sin(t), cos(t), sin(f) * sin(t)) * r; vec4 q = modelViewMatrix * vec4(vP, 1.); vT = length(q.xyz); gl_Position = projectionMatrix * q; }`;
   /* az átlátszóság-csatorna itt a megbízhatóság: ahol a felület két különböző távolságú dolog között „kifeszül”
      (pl. ajtófélfa és a mögötte lévő szoba közt), ott a másik hely képe veszi át a szerepet */
-  const TER_F = `precision highp float; uniform sampler2D map; uniform float kozel; in vec2 vUv; in vec3 vP; in float vT; layout(location = 0) out vec4 ki0; layout(location = 1) out vec4 ki1;
+  const TER_F = `precision highp float; uniform sampler2D map; uniform float kozel; in vec2 vUv, vIr; in vec3 vP; in float vT, vPe; layout(location = 0) out vec4 ki0; layout(location = 1) out vec4 ki1;
     ${SR}
     void main(){
       vec3 px = dFdx(vP), py = dFdy(vP), n = cross(px, py); float l = length(n), c = l > 0. ? abs(dot(n / l, normalize(vP))) : 0., j = mix(1., smoothstep(.05, .15, c), kozel);
-      vec2 u = vUv; float mip = 0.;
+      vec2 ux = dFdx(vUv), uy = dFdy(vUv); vec3 sz = texture(map, vUv).rgb;
       if (j < .999) {   /* itt a felület egy közeli tárgy széle és a háttér közt feszül: a háttér színét visszük tovább, elmosva */
-        vec2 ux = dFdx(vUv), uy = dFdy(vUv); float d = length(vP), gx = dot(px, vP) / d, gy = dot(py, vP) / d; vec2 ir = ux * gx + uy * gy;
-        float h = length(ir * vec2(2., 1.)); if (h > 0.) u += ir / h * .006 * (1. - j); mip = 4.5 * (1. - j);
+        float h = length(vIr); sz = mix(textureLod(map, vUv + (h > 0. ? vIr / h * vec2(.5, 1.) * .02 : vec2(0.)), log2(float(textureSize(map, 0).x) / 90.)).rgb, sz, j);
       }
-      ki0 = vec4(sr(texture(map, u, mip).rgb), max(j, .012)); ki1 = vec4(clamp(log2(max(vT, .15) / .15) / 8., 0., 1.), 0., 0., 1.); }`;
+      /* egyenesen lefelé a fotón az állvány helye van kipótolva: út közben ott is a másik fotó számít */
+      /* mennyire részletes itt a fotó: egy képernyőpontra a fotó mekkora darabja jut (a legjobban széthúzott irányban) */
+      float si = sin(3.14159265 * vUv.y); vec2 g1 = vec2(ux.x * 2. * si, ux.y), g2 = vec2(uy.x * 2. * si, uy.y); float q = abs(g1.x * g2.y - g1.y * g2.x) / sqrt(dot(g1, g1) + dot(g2, g2) + 1e-20);
+      ki0 = vec4(sr(sz), max(j * (1. - .8 * vPe * kozel) * mix(1., smoothstep(.06, .13, vUv.y), kozel), .012)); ki1 = vec4(clamp(log2(max(vT, .15) / .15) / 8., 0., 1.), clamp(log2(q + 1e-9) / 16. + 1., 0., 1.), 0., 1.); }`;
   const keszlet = [];
   function felulet(d, tex) {
     kozosRacs(); let m = keszlet.pop();
@@ -123,21 +129,43 @@
   function vissza(m) { m.visible = false; m.anyag.uniforms.map.value = m.anyag.uniforms.mely.value = null; keszlet.push(m); }
 
   /* ---------- A két hely képének összeúsztatása (külön-külön kirajzolva, képpontonként keverve) ---------- */
-  let belso = null, vaszon = null; const RT = [null, null]; let parA = null, parB = null;
-  const KEV_F = `precision highp float; uniform sampler2D a, b, ta, tb; uniform float m, pontos; uniform vec3 szin; varying vec2 vUv;
+  let belso = null, vaszon = null; const RT = [null, null], FE = []; let parA = null, parB = null;
+  /* Helyi fényerő-egyeztetés: kis felbontásban megméri, hol mennyivel világosabb az egyik fotó a másiknál (csak ahol mindkettő ugyanazt a felületet látja),
+     elsimítja, és kiterjeszti oda is, amit csak az egyik látott – így a két fotó határán nincs világos-sötét csík */
+  const FENY_F = `precision highp float; uniform sampler2D a, b, ta, tb; uniform vec2 lep; varying vec2 vUv;
+    void main(){ vec4 s = vec4(0.);
+      for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) {
+        vec2 u = vUv + (vec2(float(i), float(j)) - 1.5) * lep; vec4 A = texture2D(a, u), B = texture2D(b, u); float f = max(max(max(A.r, A.g), A.b), max(max(B.r, B.g), B.b));
+        float w = smoothstep(.45, .9, min(A.a, B.a)) * (1. - smoothstep(.16, .56, abs(texture2D(ta, u).r - texture2D(tb, u).r) * 64.)) * (1. - .9 * smoothstep(.93, .99, f));
+        s += vec4(clamp(log2((B.rgb + .04) / (A.rgb + .04)), -1.6, 1.6) * w, w); }
+      gl_FragColor = s / 16.; }`;
+  const SIMA_F = `precision highp float; uniform sampler2D f; uniform vec3 szin; varying vec2 vUv;
+    void main(){ vec4 s = vec4(szin, 1.) * 1e-4; float g = 1.;
+      for (int l = 2; l < 7; l++) { float e = float(l); vec2 h = .5 * exp2(e) / vec2(textureSize(f, 0));
+        s += (textureLod(f, vUv + h * .9, e) + textureLod(f, vUv - h * .9, e) + textureLod(f, vUv + vec2(h.x, -h.y) * .9, e) + textureLod(f, vUv + vec2(-h.x, h.y) * .9, e)) * .25 * g; g *= .35; }
+      gl_FragColor = vec4(s.rgb / s.a, 1.); }`;
+  const KEV_F = `precision highp float; uniform sampler2D a, b, ta, tb, feny; uniform float m, pontos, helyi; uniform vec3 szin; varying vec2 vUv;
     void main(){ vec4 A = texture2D(a, vUv), B = texture2D(b, vUv);
       /* a két fotó fényereje és színe út közben egymáshoz simul: az elején az egyik, a végén a másik a mérvadó */
-      A.rgb = min(A.rgb * exp2(szin * m), 1.); B.rgb = min(B.rgb * exp2(-szin * (1. - m)), 1.);
+      vec3 f = mix(szin, texture2D(feny, vUv).rgb, helyi * pontos); A.rgb = min(A.rgb * exp2(f * m), 1.); B.rgb = min(B.rgb * exp2(-f * (1. - m)), 1.);
+      /* út közben azé a fotóé a szó, amelyik az adott felületet részletesebben (szemből, közelebbről) látta */
+      vec4 Ta = texture2D(ta, vUv), Tb = texture2D(tb, vUv); float ut = clamp(min(m, 1. - m) * 6., 0., 1.) * pontos, mm = clamp(m + clamp((Tb.g - Ta.g) * 16., -3., 3.) * .2 * ut, 0., 1.);
       /* ahol a két kép eltér (pici illesztési hiba), ott gyorsabb a váltás, hogy ne látszódjon kettős kép */
-      float e = clamp(length(A.rgb - B.rgb) * 2.6, 0., 1.) * pontos, k = mix(m, smoothstep(.36, .64, m), e);
+      float e = clamp(length(A.rgb - B.rgb) * 2.6, 0., 1.) * pontos * smoothstep(.1, .6, min(A.a, B.a)), k = mix(mm, smoothstep(.36, .64, mm), e);
       /* ahol a két felület más távolságban van, a közelebbi takar (az út két végén a saját kép az egyedüli) */
-      float d = (texture2D(tb, vUv).r - texture2D(ta, vUv).r) * 8., s = pontos * smoothstep(.12, .34, abs(d)) * clamp(min(m, 1. - m) * 5., 0., 1.) * min(A.a, B.a); k = mix(k, d > 0. ? .04 : .96, s * .9);
+      float d = (Tb.r - Ta.r) * 8., s = smoothstep(.12, .34, abs(d)) * ut * min(A.a, B.a); k = mix(k, d > 0. ? .04 : .96, s * .9);
+      /* amit csak az egyik fotó látott (ajtófélfa, sarok, bútor mögül előbukkanó rész), azt végig az mutatja, nem a másik kifeszülő széle */
+      float r = (B.a - A.a) * pontos; k = mix(k, step(0., r), smoothstep(.04, .34, abs(r)));
+      /* amit egyik sem látott, az biztosan a távolabbi kifeszülő felület mögött van: annak a háttere illik oda */
+      k = mix(k, step(0., d), (1. - smoothstep(.06, .3, max(A.a, B.a))) * ut);
       /* .008 alatti megbízhatóság: csak a háttérgömb látszik – az csak akkor kell, ha egyik felület sem takarja a képpontot */
       float wa = step(.008, A.a) * mix(1., A.a, pontos) * (1. - k), wb = step(.008, B.a) * mix(1., B.a, pontos) * k, w = wa + wb; gl_FragColor = vec4(w > 1e-5 ? (A.rgb * wa + B.rgb * wb) / w : mix(A.rgb, B.rgb, m), 1.); }`;
   function epit() {
     belso = new T.Scene(); belso.matrixWorldAutoUpdate = true;
     const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); g.setAttribute("uv", new T.BufferAttribute(new Float32Array([0, 0, 2, 0, 0, 2]), 2));
-    vaszon = new T.Mesh(g, new T.ShaderMaterial({ uniforms: { a: { value: null }, b: { value: null }, ta: { value: null }, tb: { value: null }, m: { value: 0 }, pontos: { value: 1 }, szin: { value: new T.Vector3() } }, vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }", fragmentShader: KEV_F, depthTest: false, depthWrite: false }));
+    const uj = (fragmentShader, nevek, u) => new T.ShaderMaterial({ uniforms: Object.assign(Object.fromEntries(nevek.map((n) => [n, { value: null }])), u), vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }", fragmentShader, depthTest: false, depthWrite: false, blending: T.NoBlending });
+    vaszon = new T.Mesh(g, uj(KEV_F, ["a", "b", "ta", "tb", "feny"], { m: { value: 0 }, pontos: { value: 1 }, helyi: { value: 0 }, szin: { value: new T.Vector3() } }));
+    const fenyM = uj(FENY_F, ["a", "b", "ta", "tb"], { lep: { value: new T.Vector2() } }), simaM = uj(SIMA_F, ["f"], { szin: { value: new T.Vector3() } }), fenySzin = new T.Scene(), kisLap = new T.Mesh(g, fenyM); kisLap.frustumCulled = false; fenySzin.add(kisLap);
     vaszon.frustumCulled = false; vaszon.renderOrder = -1000; vaszon.visible = false;
     /* háttér: ugyanaz a fotó nagyon messzi gömbön; oda jut, ahol a kamera olyan sarok mögé lát, amit egyik fotó sem örökített meg */
     const hatter = new T.Mesh(new T.SphereGeometry(300, 48, 32), new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: { map: { value: null } }, side: T.BackSide, blending: T.NoBlending,
@@ -153,8 +181,15 @@
       for (let k = 0; k < 2; k++) { if (!RT[k]) RT[k] = new T.WebGLRenderTarget(w, h, { count: 2, samples: K.telefon() || (window.devicePixelRatio || 1) >= 1.5 ? 2 : 4, generateMipmaps: false, resolveDepthBuffer: false }); else if (RT[k].width !== w || RT[k].height !== h) RT[k].setSize(w, h); }
       const cel = r.getRenderTarget(), xr = r.xr.enabled, ac = r.autoClear, al = r.getClearAlpha(); r.getClearColor(szin); r.xr.enabled = false; r.autoClear = true; r.setClearColor(0, 0);
       [parA, parB].forEach((m, k) => { [parA, parB].forEach((q) => { if (q) q.visible = false; }); if (m) { m.visible = true; m.anyag.uniforms.kozel.value = ss(.02, .3, _kp.setFromMatrixPosition(m.matrix).distanceTo(_ko.setFromMatrixPosition(kam.matrixWorld))); hatter.material.uniforms.map.value = m.anyag.uniforms.map.value; hatter.matrix.copy(m.matrix).setPosition(_ko); hatter.matrixWorldNeedsUpdate = true; } hatter.visible = !!m; r.setRenderTarget(RT[k]); r.render(belso, kam); if (m) m.visible = false; hatter.visible = false; });
+      const u = vaszon.material.uniforms, q = fenyM.uniforms; [u, q].forEach((x) => { x.a.value = RT[0].textures[0]; x.b.value = RT[1].textures[0]; x.ta.value = RT[0].textures[1]; x.tb.value = RT[1].textures[1]; });
+      u.helyi.value = +(parA && parB && u.pontos.value > 0 && (r.extensions.has("EXT_color_buffer_float") || r.extensions.has("EXT_color_buffer_half_float")));
+      if (u.helyi.value) {
+        const fm = 4 * Math.max(4, Math.round(16 * h / w)); if (FE[0] && FE[0].height !== fm) { FE.forEach((x) => x.dispose()); FE.length = 0; }
+        if (!FE[0]) FE.push(...[true, false].map((mip) => new T.WebGLRenderTarget(64, fm, { type: T.HalfFloatType, depthBuffer: false, generateMipmaps: mip, minFilter: mip ? T.LinearMipmapLinearFilter : T.LinearFilter, magFilter: T.LinearFilter })));
+        q.lep.value.set(.25 / 64, .25 / fm); kisLap.material = fenyM; r.setRenderTarget(FE[0]); r.render(fenySzin, kam);
+        simaM.uniforms.f.value = FE[0].texture; simaM.uniforms.szin.value.copy(u.szin.value); kisLap.material = simaM; r.setRenderTarget(FE[1]); r.render(fenySzin, kam); u.feny.value = FE[1].texture;
+      }
       r.setRenderTarget(cel); r.xr.enabled = xr; r.autoClear = ac; r.setClearColor(szin, al);
-      const u = vaszon.material.uniforms; u.a.value = RT[0].textures[0]; u.b.value = RT[1].textures[0]; u.ta.value = RT[0].textures[1]; u.tb.value = RT[1].textures[1];
     };
     K.jelenet().add(vaszon);
   }
@@ -337,6 +372,9 @@
     if (!jo || jt > Math.max(.9, tav * .72)) {
       /* nincs hely a pont közelében: a kattintás irányába eső szomszéd */
       let bi = null, bs = .62; lista.forEach((c) => { const l = Math.hypot(c.p.x, c.p.z); if (!c.lat || l < IKER) return; const k = (P.p.x * c.p.x + P.p.z * c.p.z) / (tav || 1) / l; const sz = Math.acos(clamp(k, -1, 1)); if (sz < bs && l < tav * 1.5 + .4) { bs = sz; bi = c; } });
+      if (bi) return bi;
+      /* csukott ajtó: a fotón nem látszik, mi van mögötte – az ajtóra (vagy mellé) kattintva a mögötte lévő helyre visz */
+      bs = .5; (szomszed.get(ittId) || []).forEach((e) => { if (!e.ok || e.len < IKER || !jarhato(e.to) || atmeno(e.to)) return; const v = e.via || e.t, l = Math.hypot(v.x, v.z); if (l < .1) return; const sz = Math.acos(clamp((P.p.x * v.x + P.p.z * v.z) / (tav || 1) / l, -1, 1)); if (sz < bs) { bs = sz; bi = lista.find((c) => c.id === e.to) || null; } });
       return bi;
     }
     return jo;
@@ -423,6 +461,6 @@
     mutat, lep(dt) { if (!S && dt < .05) alap += (dt - alap) * .05; mutatoLep(dt); }, koppan() { if (MU) MU.koppan = 1; }, iranyban, get cel() { return MU && MU.cel; },
     van: (a, b) => { const e = el(a, b); return !!(e && e.ok); }, el, utvonal, hossz, setal, erkezes, pont, celpont, kornyek, takart,
     magassag: (id) => { const h = AD && AD.h[K.kep(id || ittId)]; return h ? h.m : 1.5; },
-    tajolas, megall() { if (S) S.vege = true; }, elenged() { RT.forEach((r) => r && r.dispose()); RT[0] = RT[1] = null; }
+    tajolas, megall() { if (S) S.vege = true; }, elenged() { RT.concat(FE).forEach((r) => r && r.dispose()); RT[0] = RT[1] = null; FE.length = 0; }
   };
 })();

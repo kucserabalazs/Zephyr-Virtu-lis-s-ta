@@ -22,6 +22,9 @@ class Szoba:
         for q,(A,B,C,n) in Q.items():
             if q in ki or (q=='u' and (y0<.06 or 'u' in ki)): continue
             s.lap(A,B-A,C-A,n,('*' in foto and q!='u') or q in foto,szin,cs)
+    def menlampa(s,x,z,meret,d):
+        """mennyezeti lámpatest: csak a séta mélységtérképéhez kell (a felülről nézett maketten nincs mennyezet)"""
+        if getattr(s,'melyseghez',False): m=s.menny[0]; h=meret/2; s.doboz(x-h,x+h,z-h,z+h,m-d,m,(250,248,242),'*')
     def henger(s,x,z,r,y0,y1,szin,foto='',n=20,r2=None,teto=True):
         """henger vagy csonkakúp (r alul, r2 felül)"""
         r2=r if r2 is None else r2; cs=len(s.S); s.S.append(szin); t=np.linspace(0,2*np.pi,n+1); P=lambda q,rr,y:np.array([x+rr*np.cos(q),y,z+rr*np.sin(q)])

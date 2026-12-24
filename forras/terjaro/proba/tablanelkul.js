@@ -8,10 +8,12 @@ const M=await p.evaluate(async()=>{const T=AFRAME.THREE,vis=k=>__T.ev('isVisible
  for(const id of ids){await ZephyrTer.erkezes(id);for(let i=0;i<200&&ZephyrTer.itt!==id;i++)await new Promise(r=>setTimeout(r,20));if(ZephyrTer.itt!==id){ki[id]={nincs:1};continue;}
   const kat={},elo={};let db=0;for(let a=0;a<360;a+=5)for(let v=-60;v<=12;v+=6){const A=a*Math.PI/180,V=v*Math.PI/180,d=new T.Vector3(Math.cos(A)*Math.cos(V),Math.sin(V),Math.sin(A)*Math.cos(V)),P=ZephyrTer.pont(d),t=P&&ZephyrTer.celpont(P);db++;if(t)kat[t.id]=(kat[t.id]||0)+1;}
   for(let a=0;a<360;a+=3){const A=a*Math.PI/180,e=ZephyrTer.iranyban(id,new T.Vector3(Math.cos(A),0,Math.sin(A)));if(e)elo[e.to]=(elo[e.to]||0)+3;}
-  ki[id]={g:__T.SCENES[id].g,bent:__T.ev('bentVan('+JSON.stringify(id)+')')?1:0,tabla:__T.ev('vrnLinks('+JSON.stringify(id)+').length'),kat:Object.fromEntries(Object.entries(kat).map(([k,v])=>[k,+(100*v/db).toFixed(1)])),elo};}
+  ki[id]={g:__T.SCENES[id].g,bent:__T.ev('bentVan(SCENES['+JSON.stringify(id)+'])')?1:0,tabla:__T.ev('vrnLinks(SCENES['+JSON.stringify(id)+']).length'),kint:__T.ev('bentVan(SCENES['+JSON.stringify(id)+'])')?[]:__T.ev('vrnLinks(SCENES['+JSON.stringify(id)+'])').map(l=>l.to||l[0]||String(l)).filter(k=>__T.SCENES[k]),kat:Object.fromEntries(Object.entries(kat).map(([k,v])=>[k,+(100*v/db).toFixed(1)])),elo};}
  return ki;});
-const id=Object.keys(M),eler=(f,h)=>{const L=new Set([h]),s=[h];while(s.length){const u=s.pop();for(const t in (M[u]||{})[f]||{})if(!L.has(t)){L.add(t);s.push(t);}}return L;};
-let hiba=0;for(const f of ['kat','elo'])for(const h of id.filter(k=>M[k].bent)){const L=eler(f,h),hi=id.filter(k=>!M[k].nincs&&!L.has(k));if(hi.length){hiba++;console.log('NEM ÉRHETŐ EL',f,h,'→',hi.join(' '));}}
+const IKREK=await p.evaluate(()=>{const o={},k=Object.keys(__T.SCENES);for(const a of k)for(const b of k)if(a!==b){const e=ZephyrTer.el(a,b);if(e&&e.ok&&e.len<.5)(o[a]=o[a]||[]).push(b);}return o;});
+const id=Object.keys(M),eler=(f,h)=>{const L=new Set([h]),s=[h];while(s.length){const u=s.pop();for(const t of Object.keys((M[u]||{})[f]||{}).concat((M[u]||{}).kint||[]))if(!L.has(t)){L.add(t);s.push(t);}}return L;};
+let hiba=0;for(const f of ['kat','elo'])for(const h of id.filter(k=>M[k].bent)){const L=eler(f,h),hi=id.filter(k=>!M[k].nincs&&!L.has(k)&&!(IKREK[k]||[]).some(q=>L.has(q)));   // 0,5 m-en belüli ikerhely: ugyanaz a hely, a listából és az alaprajzról érhető el
+ if(hi.length){hiba++;console.log('NEM ÉRHETŐ EL',f,h,'→',hi.join(' '));}}
 for(const k of id)if(M[k].bent)console.log(k.padEnd(20),'tábla',M[k].tabla,'| kattintás:',Object.entries(M[k].kat).map(([a,b])=>a+' '+b+'%').join(', '),'| Előre:',Object.entries(M[k].elo).map(([a,b])=>a+' '+b+'°').join(', '));
 console.log('kint táblával:',id.filter(k=>!M[k].bent&&M[k].tabla).map(k=>k+' '+M[k].tabla).join(', '));console.log('mélység nélküli hely:',id.filter(k=>M[k].nincs).join(' ')||'nincs');console.log('hibák:',hiba);
 console.log(log.filter(l=>!/GPU stall|fonts.googleapis|ERR_FAILED|useLegacy/.test(l)).slice(0,8).join('\n'));await b.close();})();

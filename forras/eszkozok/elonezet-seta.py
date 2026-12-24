@@ -16,12 +16,12 @@ def main(ki):
     s, n = re.subn(r"(<title>[^<]*</title>)", r'\1\n<meta name="claude:search" content="A Zephyr Apartmanház (Zamárdi) 360 fokos, térben bejárható virtuális sétája: a látogató a fotók között valóban végigsétál, vezetett sétát indíthat, és a lakásokat körbeforgatható 3D alaprajzon is megnézheti. Virtuális túra, 3D bejárás, Matterport-szerű alaprajz.">', s, count=1); assert n == 1
     s = s.rstrip() + '\n<script src="meres.js"></script>\n'; shutil.copyfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "meres.js"), os.path.join(ki, "meres.js"))   # mérés valódi gépen: #meres-<lakás>
     open(os.path.join(ki, "index.html"), "w", encoding="utf-8").write(s); db = 2
-    lista = [("nyelv", os.path.join(W, "nyelv"))] + [(d, os.path.join(V, d)) for d in ("img", "ter", "makett", "fonts")]
+    lista = [("nyelv", os.path.join(W, "nyelv"))] + [(d, os.path.join(V, d)) for d in ("img", "ter", "makett", "cs", "fonts")]
     for cel, hon in lista:
         for d, _, F in os.walk(hon):
             for f in F:
                 c = os.path.join(ki, cel, os.path.relpath(os.path.join(d, f), hon)); os.makedirs(os.path.dirname(c), exist_ok=True); db += 1
                 if not os.path.exists(c) or os.path.getsize(c) != os.path.getsize(os.path.join(d, f)) or open(c, "rb").read() != open(os.path.join(d, f), "rb").read(): shutil.copyfile(os.path.join(d, f), c)
-    for f in ("terjaro.js", "makett.js", "vilag.js", "verzio.json"): shutil.copyfile(os.path.join(V, f), os.path.join(ki, f)); db += 1
+    for f in ("terjaro.js", "makett.js", "csempe.js", "vilag.js", "verzio.json"): shutil.copyfile(os.path.join(V, f), os.path.join(ki, f)); db += 1
     print("séta-előnézet:", db, "fájl; index.html", os.path.getsize(os.path.join(ki, "index.html")) // 1024, "kB")
 if __name__ == "__main__": main(sys.argv[1])

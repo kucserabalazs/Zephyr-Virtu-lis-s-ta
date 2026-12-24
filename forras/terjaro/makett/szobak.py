@@ -2,17 +2,17 @@
 # szoba: belső falsíkok sokszöge; ajto: (x0,x1,z0,z1) nyílás a falban, 2,05 m magasságig; furdo: a fürdőszoba fotójának helye és a doboz
 from furdok import old
 SZOG={'korvett':-82.4,'dingi':10.4,'kaloz':10.4,'fregatt':100.4,'schooner':4.0}
-MENNYEZET={'korvett':(2.567,2.569),'dingi':(2.528,2.619),'kaloz':(2.550,2.540),'fregatt':(2.514,2.505),'schooner':(2.562,2.484)}      # belmagasság a szobákban és a fürdőben (ter/falpont.py)
+MENNYEZET={'korvett':(2.550,2.517),'dingi':(2.460,2.464),'kaloz':(2.515,2.495),'fregatt':(2.466,2.340),'schooner':(2.530,2.535)}      # belmagasság a szobákban és a fürdőben (ter/falpont.py)
 SZOBA={
- 'korvett':{'halo':[(-.914,-2.663),(1.379,-2.663),(1.379,1.772),(-.914,1.772)],
-            'nappali':[(1.379,-2.663),(4.823,-2.663),(4.823,3.692),(.874,3.692),(.874,1.775),(1.379,1.775)]},
- 'fregatt':{'halo':[(-3.559,-13.923),(-1.02,-13.923),(-1.02,-10.198),(-3.559,-10.198)],
-            'nappali':[(-.93,-14.574),(1.779,-14.574),(1.779,-8.133),(-1.918,-8.133),(-1.918,-9.999),(-.93,-9.999)]},
- 'schooner':{'halo':[(-2.022,-2.312),(3.725,-2.312),(3.725,.173),(-2.022,.173)],
-            'nappali':[(-2.022,.248),(3.47,.248),(3.47,4.432),(-.324,4.432),(-.324,2.418),(.254,2.418),(.254,2.276),(-2.022,2.276)]},
- 'dingi':{'szoba':[(-.859,-2.856),(.676,-2.856),(.676,-2.149),(1.617,-2.149),(1.617,-1.422),(3.159,-1.422),(3.159,2.203),(-.859,2.203)]},
- 'kaloz':{'szoba':[(-.711,-3.549),(.887,-3.549),(.887,-2.569),(1.817,-2.569),(1.817,-1.865),(3.322,-1.865),(3.322,2.024),(-.711,2.024)]}}
-AJTO={'korvett':('z',-.01,.80),'fregatt':('x',-1.80,-1.16),'schooner':('x',-.47,.33)}      # a háló ajtónyílása: melyik irányban fut, és a tok belső élei között mérve; a két falsíkot a szobák adják
+ 'korvett':{'halo':[(-.82,-2.53),(1.25,-2.53),(1.25,1.755),(-.82,1.755)],
+            'nappali':[(1.42,-2.53),(4.73,-2.53),(4.73,3.622),(.92,3.622),(.92,1.772),(1.42,1.772)]},
+ 'fregatt':{'halo':[(-3.72,-14.25),(-1.08,-14.25),(-1.08,-10.15),(-3.72,-10.15)],
+            'nappali':[(-.93,-14.25),(1.692,-14.25),(1.692,-8.19),(-1.92,-8.19),(-1.92,-10.045),(-.93,-10.045)]},
+ 'schooner':{'halo':[(-1.965,-1.985),(3.475,-1.985),(3.475,.142),(-1.965,.142)],
+            'nappali':[(-1.965,.272),(3.475,.272),(3.475,4.415),(-.29,4.415),(-.29,2.43),(.315,2.43),(.315,2.15),(-.42,2.15),(-.42,2.26),(-1.965,2.26)]},
+ 'dingi':{'szoba':[(-.8,-3.03),(.71,-3.03),(.71,-2.085),(1.63,-2.085),(1.63,-1.393),(3.027,-1.393),(3.027,2.25),(-.8,2.25)]},
+ 'kaloz':{'szoba':[(-.682,-3.487),(.88,-3.487),(.88,-2.555),(1.775,-2.555),(1.775,-1.832),(3.262,-1.832),(3.262,1.97),(-.682,1.97)]}}
+AJTO={'korvett':('z',.008,.805),'fregatt':('x',-1.825,-1.155),'schooner':('x',-.487,.345)}      # a háló ajtónyílása: melyik irányban fut, és a tok belső élei között mérve; a két falsíkot a szobák adják
 # bejárati ajtó (és a Korvett teraszajtaja): a nyílás iránya, két széle, a fal síkja (a szobából), melyik oldalon van a szoba, magasság
 def kulso(nev):
     S=SZOBA[nev]; n=S.get('nappali') or S['szoba']; x1=max(q[0] for q in n); z0,z1=min(q[1] for q in n),max(q[1] for q in n)
@@ -29,12 +29,12 @@ def furdo(nev):
     else:
         A,B,C,D=[float(t)*m for t in q[1:5]]; p=[(X-C,Z-D),(X+A,Z-D),(X+A,Z+B),(X-C,Z+B)]; tengely=-q[0]       # q0: az ajtófal iránya a képen -> jobbra (0 fok)
     return [(round(a,3),round(b,3)) for a,b in p],(X,Z),float(tengely),1.6*m
-FAJTO={'korvett':(None,None,2.81,3.475),'fregatt':(None,None,-9.06,-8.33),'schooner':(None,None,3.51,4.185),'dingi':(2.20,2.87,None,None),'kaloz':(2.43,3.10,None,None)}
-FURDOSZOBA={'korvett':[(-.819,1.851),(.754,1.851),(.754,3.692),(-.819,3.692)],
-    'dingi':[(.711,-3.232),(3.2,-3.232),(3.2,-1.422),(1.619,-1.422),(1.619,-2.263),(.711,-2.263)],
-    'kaloz':[(.919,-3.42),(3.34,-3.42),(3.34,-1.911),(1.939,-1.911),(1.939,-2.638),(.919,-2.638)],
-    'fregatt':[(-3.589,-9.896),(-2.143,-9.896),(-2.143,-8.255),(-3.589,-8.255)],
-    'schooner':[(-1.991,2.461),(-.529,2.461),(-.529,4.33),(-1.991,4.33)]}
+FAJTO={'korvett':(None,None,2.76,3.45),'fregatt':(None,None,-9.05,-8.315),'schooner':(None,None,3.528,4.19),'dingi':(2.25,2.875,None,None),'kaloz':(2.465,3.125,None,None)}
+FURDOSZOBA={'korvett':[(-.685,1.878),(.76,1.878),(.76,3.622),(-.685,3.622)],
+    'dingi':[(.821,-3.035),(3.027,-3.035),(3.027,-1.537),(1.73,-1.537),(1.73,-2.22),(.821,-2.22)],
+    'kaloz':[(1.024,-3.487),(3.262,-3.487),(3.262,-1.956),(1.936,-1.956),(1.936,-2.66),(1.024,-2.66)],
+    'fregatt':[(-3.617,-9.939),(-2.045,-9.939),(-2.045,-8.19),(-3.617,-8.19)],
+    'schooner':[(-1.894,2.48),(-.415,2.48),(-.415,4.415),(-1.894,4.415)]}
 def terv(nev,pontos=False):
     """a szobák falai, az ajtónyílások, és a fürdőfotó helye; pontos: a fürdő falai is a fotók vonalaihoz igazítva (ter/falpont.py)"""
     p,c,t,h=furdo(nev); p=FURDOSZOBA.get(nev,p) if pontos else p; Sz=dict(SZOBA[nev]); a=FAJTO[nev]; xs=[q[0] for q in p]; zs=[q[1] for q in p]; n=Sz.get('nappali') or Sz['szoba']; A=[]

@@ -1,6 +1,6 @@
 # A szobák falsíkjainak pontosítása: a sarkok függőleges élei és a mennyezet vonalai minden fotón a helyükre kerülnek (a fotók helyével felváltva).
 # A falhoz simuló bútoroldalakat is a falakkal együtt mozdítja; az eredmény a makett/szobak.py és a makett/berendezes.py fájlba kerül.  python3 falpont.py [lakás…]
-import sys; import pontosit as PO; from pontosit import *; import szobak as Z
+import sys; import pontosit as PO; from pontosit import *; import szobak as Z, shapely
 def eltol(SZ,ir,ert,d): return {n:[tuple(round(c+(d if q==ir and abs(c-ert)<1e-6 else 0),5) for q,c in enumerate(P)) for P in L] for n,L in SZ.items()}
 def szamir(c): t=('%.3f'%c).rstrip('0').rstrip('.'); return '0.' if t in('0','-0') else t.replace('0.','.',1) if abs(c)<1 else t
 def betolt(nev,S,M): Z.MENNYEZET[nev]=tuple(round(float(q),3) for q in M); Z.SZOBA[nev]={n:L for n,L in S.items() if n!='furdo'}; Z.FURDOSZOBA[nev]=S['furdo']
@@ -11,21 +11,21 @@ def sokszogek():
     i=s.index("MENNYEZET={"); j=s.index("      #",i); s=s[:i]+"MENNYEZET={"+",".join("'%s':(%.3f,%.3f)"%(n,*m) for n,m in Z.MENNYEZET.items())+"}"+s[j:]
     i=s.index("FURDOSZOBA={"); j=s.index("def terv(",i); open(p,'w').write(s[:i]+"FURDOSZOBA={"+",\n    ".join("'%s':%s"%(n,f(L)) for n,L in Z.FURDOSZOBA.items())+"}\n"+s[j:])
 def falkovet(nev,REGI,UJ):
-    """a falhoz simuló bútoroldalak a falakkal együtt mozdulnak"""
-    src=open(FAJL).read(); D,ko=darabok(src,nev); ym=pozok(nev)[3]; cs=[]; W=[{},{}]
-    for n in REGI:
-        for P,Q in zip(REGI[n],UJ[n]):
-            for q in (0,1): W[q].setdefault(P[q],[]).append(Q[q]-P[q])
+    """a bútorok a szobájukkal együtt mozdulnak: a fal menti oldal a fallal, a belsejében állók arányosan"""
+    src=open(FAJL).read(); D,ko=darabok(src,nev); ym=pozok(nev)[3]; cs=[]
     for d in D:
-        E=elek_(d,d['p'],ko[0],ym)
+        if not len(d['p']): continue
+        s=Szoba(ym); eval(d['kod'],{**BE.__dict__,'s':s,'_p':d['p'],'P':ko[0]}); V=[q['negy'].reshape(-1,3) if 'negy' in q else np.array([q['P0'],q['P0']+q['U'],q['P0']+q['V']]) if 'P0' in q else np.array([(a,q['y'],b) for a,b in q['poly'].exterior.coords]) for q in s.L+s.M]
+        if not V: continue
+        V=np.concatenate(V); k=V[:,[0,2]].mean(0); sz=min(REGI,key=lambda n:Polygon(REGI[n]).distance(shapely.Point(*k))+(.001 if n=='furdo' else 0)); A,B=np.array(REGI[sz]),np.array(UJ[sz])
         for q in range(len(d['p'])):
-            if d['szog'][q] or not len(E): continue
-            p2=d['p'].copy(); p2[q]+=.01; e=elek_(d,p2,ko[0],ym)
-            if len(e)!=len(E): continue
-            m=np.abs(e-E).reshape(-1,3).max(0); t=int(m.argmax())
-            if m.max()<1e-4 or t==1: continue
-            w=W[0 if t==0 else 1]; k=min(w,key=lambda c:abs(c-d['p'][q]))
-            if abs(k-d['p'][q])<.036: cs.append((d['hol'][q],d['p'][q]+float(np.mean(w[k]))))
+            if d['szog'][q]: continue
+            p2=d['p'].copy(); p2[q]+=.01; s2=Szoba(ym); eval(d['kod'],{**BE.__dict__,'s':s2,'_p':p2,'P':ko[0]}); V2=[c['negy'].reshape(-1,3) if 'negy' in c else np.array([c['P0'],c['P0']+c['U'],c['P0']+c['V']]) if 'P0' in c else np.array([(a,c['y'],b) for a,b in c['poly'].exterior.coords]) for c in s2.L+s2.M]; V2=np.concatenate(V2)
+            if V2.shape!=V.shape: continue
+            e=V2-V; m=np.abs(e).max(0); t=int(m.argmax())
+            if m[t]<1e-4 or t==1 or abs(e[np.abs(e[:,t]).argmax(),t]-.01)>.002: continue      # csak a helyet megadó számok (a szélesség, sugár nem)
+            if np.abs(V[np.abs(e[:,t])>.005,t]-d['p'][q]).min()>.12: continue
+            a=0 if t==0 else 1; u=np.unique(A[:,a]); w=np.array([B[A[:,a]==c,a].mean() for c in u]); cs.append((d['hol'][q],float(np.interp(d['p'][q],u,w)) if u[0]<=d['p'][q]<=u[-1] else float(d['p'][q]+(w[0]-u[0] if d['p'][q]<u[0] else w[-1]-u[-1]))))
     open(FAJL,'w').write(ir(src,cs))
 if __name__=='__main__':
     for nev in sys.argv[1:] or LAK:

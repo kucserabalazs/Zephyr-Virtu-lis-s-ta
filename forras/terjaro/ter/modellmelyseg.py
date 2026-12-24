@@ -43,9 +43,11 @@ def ELK(k):
     return ELKEP[k]
 def modell(nev,k,r,t,Aj,ym,De,DP):
     """a lakás felületei a fotóhoz pontosított ajtókkal"""
-    uj,mag,L,ir=ajtoi(nev,k,r,t,Aj,ym,De,DP); ny,h,Lb,ib=bejaro(nev,k,r,t,ym,De,DP); uj.append(ny); mag.append(h); L=np.concatenate([L,Lb]); ir.append(ib); _,_,_,T,C,E,F=lakas(nev,uj,mag); Tl=np.concatenate([L[:,[0,1,2]],L[:,[0,2,3]]]) if len(L) else np.zeros((0,3,3)); El=[(q[i],q[(i+1)%4]) for q in L for i in range(4)]; return np.concatenate([T,Tl]),np.r_[C,np.full(len(Tl),3)],E+El,ir
+    uj,mag,L,ir=ajtoi(nev,k,r,t,Aj,ym,De,DP); ny,h,Lb,ib=bejaro(nev,k,r,t,ym,De,DP); uj.append(ny); mag.append(h); L=np.concatenate([L,Lb,uveglapok(nev,k,ym)]); ir.append(ib); _,_,_,T,C,E,F=lakas(nev,uj,mag); Tl=np.concatenate([L[:,[0,1,2]],L[:,[0,2,3]]]) if len(L) else np.zeros((0,3,3)); El=[(q[i],q[(i+1)%4]) for q in L for i in range(4)]; return np.concatenate([T,Tl]),np.r_[C,np.full(len(Tl),3)],E+El,ir
 # az ajtóban, kint álló fotók: melyik falnyíláson át látnak be (a fal iránya, a nyílás két széle kis ráhagyással, a fal síkja, melyik oldalon van a szoba, magasság)
-def belato(k): ir,lo,hi,sik,ol,h=Z.kulso(k.split('-')[0])[1 if k.endswith('teraszajto') else 0]; return ir,lo-.03,hi+.03,sik,ol,h+.03
+def belato(k):
+    ir,lo,hi,sik,ol,h=Z.kulso(k.split('-')[0])[1 if k.endswith('teraszajto') else 0]
+    return (ir,lo-.10,hi+.17,sik,ol,h+.03) if k.endswith('teraszajto') else (ir,lo-.03,hi+.03,sik,ol,h+.03)      # a teraszajtó kávája befelé tágul
 def belatas(k,r,t,ym,DM):
     """hol lát be a fotó a nyíláson át a lakásba"""
     ir,lo,hi,sik,ol,h=belato(k); o,s_=(2,0) if ir=='x' else (0,2); d=dir_uv(*np.meshgrid((np.arange(W_)+.5)/W_,(np.arange(H_)+.5)/H_))@r.T; zf=(sik-t[o])/np.where(np.abs(d[...,o])<1e-4,1e-4,d[...,o]); m=(zf>0)&(DM>zf+.02)&(d[...,o]*ol>0); P=t+d*zf[...,None]; m&=(P[...,s_]>lo)&(P[...,s_]<hi)&(P[...,1]<ym+h)&(P[...,1]>ym-.05); return m|((t[o]-sik)*ol>0)&(d[...,o]*ol>-.0)
@@ -56,11 +58,14 @@ if __name__=='__main__':
         for k,r,t in zip(ids,R,p):
             DP=EX.melyseg0(k); DP=cv2.resize(DP,(W_,H_),interpolation=cv2.INTER_NEAREST) if DP.shape!=(H_,W_) else DP
             if KINT(k):      # ajtóban álló fotó: a helye is a modellhez igazodik, és csak a nyíláson át belátható rész jön a modellből
-                ir_,lo,hi,sik,ol,h=belato(k); ny=(lo,hi,*sorted((sik,sik-ol*.12))) if ir_=='x' else (*sorted((sik,sik-ol*.12)),lo,hi); _,_,_,T1,C1,E1,F1=lakas(nev,list(Aj)+[ny],[2.10]*len(Aj)+[h]); _,De,_=sugarak(r,t,T1,C1); uj,mag,L,ir=ajtoi(nev,k,r,t,Aj,ym,De,DP); _,_,_,T,C,E,F=lakas(nev,uj+[ny],mag+[h]); Tl=np.concatenate([L[:,[0,1,2]],L[:,[0,2,3]]]) if len(L) else np.zeros((0,3,3)); T,C,E=np.concatenate([T,Tl]),np.r_[C,np.full(len(Tl),3)],E+[(q[i],q[(i+1)%4]) for q in L for i in range(4)]
+                ir_,lo,hi,sik,ol,h=belato(k); ny=(lo,hi,*sorted((sik,sik-ol*.12))) if ir_=='x' else (*sorted((sik,sik-ol*.12)),lo,hi); _,_,_,T1,C1,E1,F1=lakas(nev,list(Aj)+[ny],[2.10]*len(Aj)+[h]); _,De,_=sugarak(r,t,T1,C1); uj,mag,L,ir=ajtoi(nev,k,r,t,Aj,ym,De,DP); L=np.concatenate([L,uveglapok(nev,k,ym)]); _,_,_,T,C,E,F=lakas(nev,uj+[ny],mag+[h]); Tl=np.concatenate([L[:,[0,1,2]],L[:,[0,2,3]]]) if len(L) else np.zeros((0,3,3)); T,C,E=np.concatenate([T,Tl]),np.r_[C,np.full(len(Tl),3)],E+[(q[i],q[(i+1)%4]) for q in L for i in range(4)]
             else: _,De,_=sugarak(r,t,T0,C0); T,C,E,ir=modell(nev,k,r,t,Aj,ym,De,DP)
             DM,f,lap_,sik_=igazit(k,r,t,T,C,E,True)
-            if KINT(k): f=np.where(belatas(k,r,t,ym,DM),f,-1).astype(f.dtype)
-            D,s=egyesit(DP,DM,f,lap_,sik_)
+            if KINT(k):
+                Q=uveglapok(nev,k,ym); uv=np.zeros(DM.shape,bool)
+                if len(Q): _,Dl,_=sugarak(r,t,np.concatenate([Q[:,[0,1,2]],Q[:,[0,2,3]]]),np.full(2*len(Q),3)); uv=np.abs(Dl-DM)<.012
+                f=np.where(belatas(k,r,t,ym,DM)|uv,f,-1).astype(f.dtype)
+            D,s=egyesit(DP,DM,f,lap_,sik_,kilatas(nev,r,t,DM)); D=targyak(nev,k,r,t,T,C,DP,D,s)
             np.save(f'melyw/{k}.npy',D); np.savez_compressed(f'melyw/{k}-m.npz',s=s,f=f.astype(np.int8)); print('     a modellből %.0f%%   %s'%(100*np.average(s,weights=np.sin(np.pi*(np.arange(H_)+.5)/H_)[:,None]*np.ones((1,W_))),'  '.join(ir)),flush=True)
     pickle.dump(H,open('modellhely.pkl','wb')); MM={}
     for nev in LAK: ids,_,p,*_e=lakas(nev); ym=pozok(nev)[3]; MM.update({k:(nev,float(t[1]-ym)) for k,t in zip(ids,p) if k in H})
