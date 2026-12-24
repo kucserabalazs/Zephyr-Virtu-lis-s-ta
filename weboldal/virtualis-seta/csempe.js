@@ -38,7 +38,7 @@
     return ker();
   }
   async function tolt(id, o, s0, s1, jel) {
-    const m = A.h[id], sor = A.s1 - A.s0 + 1, k0 = 1 + o * sor + s0 - A.s0; let a = 0; for (let k = 1; k < k0; k++) a += m[k];
+    const m = A.h[id], sor = A.s1 - A.s0 + 1, k0 = 1 + o * sor + s0 - A.s0; let a = A.f || 0; for (let k = 1; k < k0; k++) a += m[k];
     let b = a; for (let s = s0; s <= s1; s++) b += m[k0 + s - s0];
     fut++; const l = []; for (let s = s0; s <= s1; s++) { const x = { o, s, m: null, be: 0, hasznalt: performance.now() }; lapok.set(o * 16 + s, x); l.push(x); }
     try {

@@ -5,14 +5,14 @@
 
 A foglaló beágyazva (elonezet.py), a többi oldalra mutató hivatkozás az élő honlapra visz. A változatlan fájlokat
 nem írja újra. Közzététel: publish_files, legfeljebb 256 fájl és 64 MB hívásonként."""
-import os, re, sys, shutil
+import json, os, re, sys, shutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import elonezet as E
 W = os.path.join(E.ROOT, "weboldal"); V = os.path.join(W, "virtualis-seta"); ELO = "https://www.balatoni-udules.hu/"
 def main(ki):
     os.makedirs(ki, exist_ok=True); s = open(os.path.join(V, "index.html"), encoding="utf-8").read()
     s, n = re.subn(r'<script src="\.\./foglalas/zephyr-foglalo\.js[^"]*"></script>', lambda m: "<script>\n" + E.foglalo("../") + "\n</script>", s); assert n == 1
-    for a, b in (('"../nyelv/"', '"nyelv/"'), ('"../uj/"', '"%s"' % ELO), ('"../index.html"', '"%s"' % ELO), ('"../stegjatekok/', '"%sstegjatekok/' % ELO), ('"../felszereles/', '"%sfelszereles/' % ELO), ('"../Zephyr%20', '"%sZephyr%%20' % ELO), ('"../mini-verseny/', '"mini-verseny/'), ('"../virtualis-seta/img/"', '"img/"'), ('"../virtualis-seta/?', '"index.html?')): s = s.replace(a, b)
+    for a, b in (('"../nyelv/"', '"nyelv/"'), ('"../uj/"', '"%s"' % ELO), ('"../index.html"', '"%s"' % ELO), ('"../stegjatekok/', '"%sstegjatekok/' % ELO), ('"../felszereles/', '"%sfelszereles/' % ELO), ('"../Zephyr%20', '"%sZephyr%%20' % ELO), ('"../mini-verseny/', '"./mini-verseny/'), ('"../virtualis-seta/img/"', '"img/"'), ('"../virtualis-seta/?', '"index.html?')): s = s.replace(a, b)
     s, n = re.subn(r"(<title>[^<]*</title>)", r'\1\n<meta name="claude:search" content="A Zephyr Apartmanház (Zamárdi) 360 fokos, térben bejárható virtuális sétája: a látogató a fotók között valóban végigsétál, vezetett sétát indíthat, és a lakásokat körbeforgatható 3D alaprajzon is megnézheti. Virtuális túra, 3D bejárás, Matterport-szerű alaprajz.">', s, count=1); assert n == 1
     s = s.rstrip() + '\n<script src="meres.js"></script>\n'; shutil.copyfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "meres.js"), os.path.join(ki, "meres.js"))   # mérés valódi gépen: #meres-<lakás>
     open(os.path.join(ki, "index.html"), "w", encoding="utf-8").write(s); db = 2
@@ -22,6 +22,11 @@ def main(ki):
             for f in F:
                 c = os.path.join(ki, cel, os.path.relpath(os.path.join(d, f), hon)); os.makedirs(os.path.dirname(c), exist_ok=True); db += 1
                 if not os.path.exists(c) or os.path.getsize(c) != os.path.getsize(os.path.join(d, f)) or open(c, "rb").read() != open(os.path.join(d, f), "rb").read(): shutil.copyfile(os.path.join(d, f), c)
+    # az előnézet tárhelye a .bin kiterjesztésű képeket visszautasítja: itt a csempefájlok elé 16 bájtos fejléc kerül (cs.json: f = az első csempe helye)
+    for f in os.listdir(os.path.join(ki, "cs")):
+        c = os.path.join(ki, "cs", f)
+        if f.endswith(".bin"): open(c, "wb").write(b"ZEPHYRCSEMPE" + bytes(4) + open(os.path.join(V, "cs", f), "rb").read())
+        else: j = json.load(open(os.path.join(V, "cs", f))); j["f"] = 16; json.dump(j, open(c, "w"), separators=(",", ":"))
     for f in ("terjaro.js", "makett.js", "csempe.js", "vilag.js", "verzio.json"): shutil.copyfile(os.path.join(V, f), os.path.join(ki, f)); db += 1
     os.makedirs(os.path.join(ki, "mini-verseny"), exist_ok=True)   # a kis vitorlásverseny (a tömörített modellek elegendők)
     for f in ("verseny.js", "allokep.webp", "modellek.bin.gz", "modellek2.bin.gz"): shutil.copyfile(os.path.join(W, "mini-verseny", f), os.path.join(ki, "mini-verseny", f)); db += 1
