@@ -76,10 +76,13 @@ def szegely(V, H, ero=1.0, sim=3):   # a ruhák széle sík, egyenletes vonal le
         for _ in range(sim): P = P*.5 + (np.roll(P, 1, 0) + np.roll(P, -1, 0))*.25
         V[h] = P
     return V
-def darab(s, faces, regio, arany, tol=0.0, sim=0, fn=None, ton=None, wfn=None, szeg=False):
+RES = dict(no=.0135, ferfi=.0105, gyerek=.010)
+def darab(s, faces, regio, arany, tol=0.0, sim=0, fn=None, ton=None, wfn=None, szeg=False, res=None):
     I = np.unique(np.concatenate([np.array(f) for f in faces])); ide = -np.ones(N, int); ide[I] = np.arange(len(I)); F = [[ide[q] for q in f] for f in faces]; Q = {}; HU = hurkok(F) if szeg else []
     for k in AL:
-        V = AL[k][I]; V = simit(V, F, sim) if sim else V; n = lapnormal(V, F); d = tol(V, k) if callable(tol) else tol; V = V + n*np.asarray(d).reshape(-1, 1); V = szegely(V, HU) if szeg else V; Q[k] = fn(V, k) if fn else V
+        V = AL[k][I]; V0 = V; V = simit(V, F, sim) if sim else V; n = lapnormal(V, F); d = tol(V, k) if callable(tol) else tol; V = V + n*np.asarray(d).reshape(-1, 1)
+        if sim: n0 = lapnormal(V0, F); V = V + n0*np.maximum(0, (res(V0, k) if res else RES.get(k, .010)) - ((V - V0)*n0).sum(1)).reshape(-1, 1)   # a ruha sehol ne menjen a bőr alá
+        V = szegely(V, HU) if szeg else V; Q[k] = fn(V, k) if fn else V
     P, T = ritkit(Q['ferfi'], F, arany); tri = [(f[0], f[a], f[a+1]) for f in F for a in range(1, len(f) - 1)]; bvh = BVHTree.FromPolygons([tuple(v) for v in Q['ferfi']], tri); w = wfn(W0[I]) if wfn else W0[I]; OW = []; O = {k: [] for k in AL}
     for p in P:
         h, _, i, _ = bvh.find_nearest(tuple(p)); a, b, c = tri[i]; A_, B_, C_ = (Q['ferfi'][q] for q in (a, b, c)); v0, v1, v2 = B_ - A_, C_ - A_, np.array(h) - A_; d00, d01, d11, d20, d21 = v0@v0, v0@v1, v1@v1, v2@v0, v2@v1; de = d00*d11 - d01*d01 + 1e-15; y = (d11*d20 - d01*d21)/de; z = (d00*d21 - d01*d20)/de; x = 1 - y - z; OW.append(w[a]*x + w[b]*y + w[c]*z)
@@ -152,7 +155,7 @@ def keszit(q=1.0):   # q: részletesség
     def ranc(V, e=1.0): return e*(.0045*np.sin(V[:, 1]*62 + V[:, 2]*24 + V[:, 0]*18) + .003*np.sin(V[:, 1]*31 - V[:, 2]*55 + 1.7))
     def tors(V, k): h = V[:, 1]/ALAKM[k]; return .012 + .020*np.clip((.63 - h)/.08, 0, 1) + ranc(V)
     ALAKM = {k: SZ[k][0][1]/SZ['ferfi'][0][1]*1.0 for k in AL}
-    darab(s, tor, 'polo', .42*q, tol=tors, sim=6, szeg=True)
+    darab(s, tor, 'polo', .42*q, tol=tors, sim=6, szeg=True, res=lambda V, k: RES[k] + .014*np.clip((1.075 - V[:, 1]/ALAKM[k])/.06, 0, 1))
     def ujj(V, k): return .012 + .006 + ranc(V)
     darab(s, novel(fk, TIG, 2), 'ujj', .5*q, tol=lambda V, k: ujj(V, k)*(1 - .8*np.clip((.215*ALAKM[k]*(1 if k != 'gyerek' else .8) - abs(V[:, 2]))/.05, 0, 1)), sim=3, szeg=True); darab(s, novel(ak, TIG, 1), 'hosszuujj', .45*q, tol=lambda V, k: .011 + ranc(V, .8), sim=3, szeg=True)
     def nadr(V, k): h = V[:, 1]/ALAKM[k]; return .012 + .034*np.clip((.80 - h)/.2, 0, 1) + ranc(V, 1.2)
