@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { csomagBetolt, szinkep, terkep, kepElem } from "./betolt.js";
 import { Vilag } from "./vilag.js";
-import { Muhely, MAG, SK } from "./figura.js";
+import { Muhely } from "./figura.js";
 import { KOZ } from "./anyag.js";
 import { Harc, J } from "./harc.js";
 import { Melegito } from "./melegit.js";
@@ -19,7 +19,7 @@ const KEY = "zephyr-sakk", BKEY = "zephyr-sakk-beall";
 const NAME = { p: "gyalog (kikötőbak)", n: "huszár (csikóhal)", b: "futó (kormánykerék)", r: "bástya (világítótorony)", q: "vezér (királynő)", k: "király (kapitány)" };
 const BABU = { p: "Gyalog", n: "Huszár", b: "Futó", r: "Bástya", q: "Vezér", k: "Király" };
 const FAJL = { "modellek.bin": 3755287, "pano.webp": 150686, "marvany-v.webp": 54674, "marvany-k.webp": 106980, "fa.webp": 85056, "deszka.webp": 246770, "fx.webp": 209732, "ui.webp": 176130, "t-kapitany.webp": 686174, "t-kiralyno.webp": 486596, "t-csiko.webp": 621862, "t-sapka.webp": 283074, "t-korona.webp": 391558, "t-agyu.webp": 470324, "t-csap.webp": 290976 };
-const { isW, colorOf, sqName, VAL } = M, GOLY = { p: .31, n: .35, b: .40, r: .37, q: .39, k: .41 };
+const { isW, colorOf, sqName, VAL } = M;
 /* minőségi lépcsők: [szint, képpontszorzó] – a program a készülékhez igazítja */
 const LEPCSO = [[2, 1], [2, .82], [1, 1], [1, .82], [0, 1], [0, .8], [0, .62], [0, .48]];
 /* ennyi ezredmásodpercnél lassabb átlagos képköz esetén lép eggyel lejjebb a finomság (a nagy teljesítményű gépeken folyamatos 60 kép/mp a cél) */
@@ -150,8 +150,8 @@ window.ZSakk = function (env) {
   function fordit(anim) { befejez(); S.sel = -1; S.moves = []; const cel = !S.flip; if (!kesz) { S.flip = cel; return; } if (!anim) { S.flip = cel; v.fordit(cel); szinkron(0); return; } S.anim = 1; h.csuszik(1.4, 1.1); G.forg = 1; an(1.15, (k) => { v.tabla.rotation.y = kb2(k) * Math.PI; }, () => { G.forg = 0; v.tabla.rotation.y = 0; S.flip = cel; v.fordit(cel); szinkron(0); S.anim = 0; h.letesz(.8); maybeAI(); }).torol = () => { G.forg = 0; v.tabla.rotation.y = 0; }; }
 
   /* --------------- jelölések a táblán --------------- */
-  const SZN = { sel: [1.15, .74, .16], lep: [1.0, .66, .16], ut: [1.5, .16, .10], sakk: [1.5, .10, .08], tipp: [.16, .62, 1.35], utolso: [.85, .55, .14] };
-  function jelol() { const J2 = v.jel, tesz = (i, c, k) => { const j = (S.flip ? 63 - i : i) * 4; J2[j] = c[0]; J2[j + 1] = c[1]; J2[j + 2] = c[2]; J2[j + 3] = k; }; J2.fill(0); if (G.forg || HC.megy) { v.jelT.needsUpdate = true; return; } if (S.last) { tesz(S.last.f, SZN.utolso, 1); tesz(S.last.t, SZN.utolso, 1); } if (S.sakk && !S.anim && S.st === "play") tesz(M.kingSq(S.s, S.s.turn), SZN.sakk, 5); if (S.hint) { if (S.t - S.hint.t0 < 7) { tesz(S.hint.f, SZN.tipp, 4); tesz(S.hint.t, SZN.tipp, 5); } else { S.hint = null; if (!S.anim) kiir(); } } if (S.sel >= 0) { S.moves.forEach((m) => tesz(m.t, m.c !== "." ? SZN.ut : SZN.lep, m.c !== "." ? 3 : 2)); tesz(S.sel, SZN.sel, 4); } v.jelT.needsUpdate = true; }
+  const SZN = { sel: [1.15, .74, .16], lep: [1.0, .66, .16], ut: [1.5, .16, .10], sakk: [1.5, .10, .08], tipp: [.16, .62, 1.35], utolso: [.85, .55, .14], eger: [1.0, .80, .36] };
+  function jelol() { const J2 = v.jel, tesz = (i, c, k) => { const j = (S.flip ? 63 - i : i) * 4; J2[j] = c[0]; J2[j + 1] = c[1]; J2[j + 2] = c[2]; J2[j + 3] = k; }; J2.fill(0); if (G.forg || HC.megy) { v.jelT.needsUpdate = true; return; } if (G.hov >= 0 && G.hov !== S.sel && johet()) tesz(G.hov, SZN.eger, 1); if (S.last) { tesz(S.last.f, SZN.utolso, 1); tesz(S.last.t, SZN.utolso, 1); } if (S.sakk && !S.anim && S.st === "play") tesz(M.kingSq(S.s, S.s.turn), SZN.sakk, 5); if (S.hint) { if (S.t - S.hint.t0 < 7) { tesz(S.hint.f, SZN.tipp, 4); tesz(S.hint.t, SZN.tipp, 5); } else { S.hint = null; if (!S.anim) kiir(); } } if (S.sel >= 0) { S.moves.forEach((m) => tesz(m.t, m.c !== "." ? SZN.ut : SZN.lep, m.c !== "." ? 3 : 2)); tesz(S.sel, SZN.sel, 4); } v.jelT.needsUpdate = true; }
 
   /* --------------- elrendezés és kamera --------------- */
   let L = null; const KA = { y: 0, e: 0, z: 1, cy: 0, ce: 0, cz: 1 };
@@ -181,10 +181,20 @@ window.ZSakk = function (env) {
   /* --------------- mit érint a mutató? --------------- */
   function celpont(x, y) {
     const r = v.sugar(x / L.W, y / L.H), o = r.origin, d = r.direction, t = -o.y / d.y; let sik = -1, pt = null, koz = 9; if (t > 0) { pt = V(o.x + d.x * t, 0, o.z + d.z * t); const c = Math.floor(pt.x + 4), rr = Math.floor(pt.z + 4); if (c >= 0 && c < 8 && rr >= 0 && rr < 8) { const i = rr * 8 + c; sik = S.flip ? 63 - i : i; koz = Math.hypot(pt.x - (c - 3.5), pt.z - (rr - 3.5)); } }
-    let test = -1, tb = 1e9; const a = d.x * d.x + d.z * d.z; for (let i = 0; i < 64; i++) { const f = F[i]; if (!f || !f.G.visible) continue; const p = f.G.position, R = GOLY[f.tip], hh = MAG[f.tip] * SK[f.tip], ox = o.x - p.x, oz = o.z - p.z, tc = -(ox * d.x + oz * d.z) / a, qx = ox + d.x * tc, qz = oz + d.z * tc, q2 = qx * qx + qz * qz; if (q2 > R * R) continue; const s = Math.sqrt((R * R - q2) / a), y1 = o.y + d.y * (tc - s) - p.y, y2 = o.y + d.y * (tc + s) - p.y; if (Math.max(y1, y2) < 0 || Math.min(y1, y2) > hh) continue; if (tc - s < tb) { tb = tc - s; test = i; } } return { sik, test, pt, koz };
+    let test = -1, tb = 1e9; for (let i = 0; i < 64; i++) { const f = F[i]; if (!f || !f.G.visible) continue; const q = mu.talal(o, d, f); if (q >= 0 && q < tb) { tb = q; test = i; } } return { sik, test, pt, koz };
   }
-  /* a megérintett mező: a figura teste is számít, de a gyűrűs célmező közepe mindig elsőbbséget kap */
-  function mezo(x, y) { const c = celpont(x, y), jo = (i) => i >= 0 && S.moves.some((m) => m.t === i); if (jo(c.sik) && (c.koz < .34 || !jo(c.test))) { if (c.test >= 0 && c.test !== c.sik && c.koz >= .34 && S.s.b[c.test] !== "." && colorOf(S.s.b[c.test]) === S.s.turn) return c.test; return c.sik; } if (jo(c.test)) return c.test; return c.test >= 0 ? c.test : c.sik; }
+  /* a soron lévő fél léphető bábui */
+  let lepK = "", lepL = new Set(); function lephetok() { const k = S.s.turn + S.s.b.join("") + S.s.cs + S.s.ep; if (k !== lepK) { lepK = k; lepL = new Set(M.legal(S.s).map((m) => m.f)); } return lepL; }
+  /* a mutatóhoz legközelebbi, a feltételnek megfelelő figura (takarásban is), legfeljebb tu képpontra */
+  function kozeli(x, y, jo, tu) { for (const r of [0, tu * .34, tu * .67, tu]) { const T = new Map(), n = r ? 14 : 1; for (let k = 0; k < n; k++) { const a = k / n * TAU, q = v.sugar((x + Math.cos(a) * r) / L.W, (y + Math.sin(a) * r) / L.H); for (let i = 0; i < 64; i++) if (F[i] && jo(i)) { const t = mu.talal(q.origin, q.direction, F[i]); if (t >= 0) { const e = T.get(i) || { n: 0, t }; e.n++; e.t = Math.min(e.t, t); T.set(i, e); } } } let b = -1, be = null; T.forEach((e, i) => { if (!be || e.n > be.n || (e.n === be.n && e.t < be.t)) { b = i; be = e; } }); if (b >= 0) return b; } return -1; }
+  /* a megérintett mező: elsőként az számít, amit a mutató alatt látni; ha azzal nem lehet lépni, akkor a mögötte vagy mellette álló, léphető bábu */
+  function mezo(x, y, ujj) {
+    const c = celpont(x, y), N = lephetok(), cel = (i) => i >= 0 && S.moves.some((m) => m.t === i), lep = (i) => i >= 0 && N.has(i), tu = (ujj ? 24 : 13) * (c.test >= 0 ? .5 : 1);
+    if (S.sel >= 0 && S.moves.length) { if (cel(c.test)) return c.test; if (cel(c.sik) && (c.koz < .34 || !lep(c.test) || c.test === S.sel)) return c.sik; if (!lep(c.test)) { const k = kozeli(x, y, cel, tu); if (k >= 0) return k; } }
+    if (lep(c.test)) return c.test; if (c.test < 0 && c.sik >= 0 && S.s.b[c.sik] === "." && c.koz < .30) return c.sik; const k = kozeli(x, y, lep, tu); if (k >= 0) return k; if (lep(c.sik)) return c.sik; return c.test >= 0 ? c.test : c.sik;
+  }
+  /* egérrel előre látszik, melyik bábut vagy mezőt választanánk */
+  function eger() { const q = G.eger; let i = -1; if (q && q.x > -900 && johet() && !G.huz && !S.menu && !S.promo && G.be >= 1 && !S.btn.some((b) => inR(b, q.x, q.y))) { i = mezo(q.x, q.y); if (!(lephetok().has(i) || S.moves.some((m) => m.t === i))) i = -1; } if (i !== G.hov) { G.hov = i; G.kell = 1; env.cv.style.cursor = i >= 0 ? "pointer" : ""; } G.eger = null; }
   const sajat = (i) => i >= 0 && S.s.b[i] !== "." && colorOf(S.s.b[i]) === S.s.turn, johet = () => kesz && S.st === "play" && !S.anim && !S.thinking && (S.two || S.s.turn === S.human);
   function valaszt(i) { S.sel = i; S.moves = M.legal(S.s).filter((m) => m.f === i); S.hint = null; if (hangos() && env.pukk) env.pukk(); const n = NAME[S.s.b[i].toLowerCase()]; kiir(`${n[0].toUpperCase() + n.slice(1)} – ${S.moves.length ? S.moves.length + " lehetséges lépés" : "nem léphet"}`); }
   function lepjen(i) { const tg = S.moves.filter((m) => m.t === i); if (!tg.length) return false; if (tg.length > 1 && tg[0].promo) { S.promo = { m: tg[0], list: tg }; return true; } doMove(tg[0]); return true; }
@@ -274,7 +284,7 @@ window.ZSakk = function (env) {
     draw(g, W, H, t) {
       const most = performance.now(), dt = Math.min(.05, (most - (J1.el || most)) / 1000); J1.koz = most - (J1.el || most); J1.el = most;
       if (!kesz) { env.tolto(g, W, H, S.t, toltes, hiba ? T(hiba) : T("A figurák a stégre érkeznek…"), hiba ? T("Újra") : null); return; }
-      if (!L || L.W !== W || L.H !== H || L.kul !== kulcs2()) { L = elrendez(W, H); L.kul = kulcs2(); G.kell = 1; } if (meretez(W, H)) G.kell = 1; const moz = kamera(dt); jelol();
+      if (!L || L.W !== W || L.H !== H || L.kul !== kulcs2()) { L = elrendez(W, H); L.kul = kulcs2(); G.kell = 1; } if (meretez(W, H)) G.kell = 1; const moz = kamera(dt); { const ek = S.hist.length + "/" + S.sel + (S.menu || "") + (johet() ? "+" : "-"); if (ek !== G.ek) { G.ek = ek; if (G.egerU) G.eger = G.egerU; } if (G.eger) eger(); } jelol();
       const folyam = HC.megy || AN.length || HC.fx.L.length || moz || (G.huz && G.huz.akt) || G.kell, tet = (most - G.tet) / 1000, idok = folyam ? 13 : S.sel >= 0 || S.sakk || S.hint || tet < 6 ? 30 : tet < 60 ? 41 : 90, el = most - G.rajzolt;
       if (!folyam && el < idok) { if (G.ures && J1.koz < 120) { (mero.K = mero.K || []).push(J1.koz); if (mero.K.length > 31) mero.K.shift(); } G.ures = 1; } else G.ures = 0;
       if (el >= idok) { v.rajz(); if (folyam && G.elozoF) merj(el); G.elozoF = folyam; G.rajzolt = most; G.kell = 0; }
@@ -284,10 +294,10 @@ window.ZSakk = function (env) {
       G.tet = performance.now(); const id = e ? e.pointerId : 0; if (!kesz) { if (hiba) indit(); return; } if (HC.megy) { if (G.harc && G.harc.t > .5) HC.ugrik(); return; } if (G.be < .7) { G.be = Math.max(G.be, .7); return; } G.ptr.set(id, { x, y, x0: x, y0: y }); if (G.ptr.size === 2) { const [p, q] = [...G.ptr.values()]; if (G.huz && G.huz.f) visszatesz(); G.huz = null; G.csip = { d: Math.hypot(p.x - q.x, p.y - q.y) || 1, z: KA.z }; return; } if (G.ptr.size > 2) return;
       if (S.promo) { for (const b of S.promoBtn || []) if (inR(b, x, y)) { const m = S.promo.list.find((q) => q.promo.toLowerCase() === b.pr); S.promo = null; if (m) doMove(m); return; } S.promo = null; S.sel = -1; S.moves = []; kiir(); return; }
       for (let k = S.btn.length - 1; k >= 0; k--) if (inR(S.btn[k], x, y)) { gomb(S.btn[k].id); return; } if (S.menu) { S.menu = null; return; }
-      G.huz = { x0: x, y0: y, x, y, y1: KA.y, e1: KA.e, f: null, akt: false }; if (!johet()) return; const i = mezo(x, y); if (S.sel >= 0 && S.moves.some((m) => m.t === i)) { G.huz.cel0 = i; return; } if (sajat(i)) { if (S.sel !== i) valaszt(i); G.huz.i = i; G.huz.f = F[i]; } else G.huz.ures = 1;
+      G.huz = { x0: x, y0: y, x, y, y1: KA.y, e1: KA.e, f: null, akt: false }; if (!johet()) return; const i = mezo(x, y, e && e.pointerType === "touch"); if (S.sel >= 0 && S.moves.some((m) => m.t === i)) { G.huz.cel0 = i; return; } if (sajat(i)) { if (S.sel !== i) valaszt(i); G.huz.i = i; G.huz.f = F[i]; } else G.huz.ures = 1;
     },
     move(x, y, W, H, e) {
-      const id = e ? e.pointerId : 0, p = G.ptr.get(id); if (!p || !kesz) return; G.tet = performance.now(); p.x = x; p.y = y; if (G.csip && G.ptr.size >= 2) { const [a, b] = [...G.ptr.values()]; KA.z = kor(G.csip.z * G.csip.d / (Math.hypot(a.x - b.x, a.y - b.y) || 1), .55, 1.3); return; } const q = G.huz; if (!q) return; const d = Math.hypot(x - q.x0, y - q.y0); if (!q.akt && d < 9) return;
+      const id = e ? e.pointerId : 0, p = G.ptr.get(id); if (!p || !kesz) { if (kesz && e && e.pointerType === "mouse") G.eger = G.egerU = { x, y }; return; } G.tet = performance.now(); p.x = x; p.y = y; if (G.csip && G.ptr.size >= 2) { const [a, b] = [...G.ptr.values()]; KA.z = kor(G.csip.z * G.csip.d / (Math.hypot(a.x - b.x, a.y - b.y) || 1), .55, 1.3); return; } const q = G.huz; if (!q) return; const d = Math.hypot(x - q.x0, y - q.y0); if (!q.akt && d < 9) return;
       if (q.f && johet()) { if (!q.akt) { q.akt = true; q.f.mozog = 1; } const c = celpont(x, y); if (c.pt) q.cel = V(kor(c.pt.x, -4.6, 4.6), 0, kor(c.pt.z, -4.6, 4.6)); else q.cel = q.f.G.position.clone(); return; }
       q.akt = true; q.f = null; const s = 3.4 / Math.min(W, H); KA.y = kor(q.y1 - (x - q.x0) * s, -1.35, 1.35); KA.e = kor(q.e1 + (y - q.y0) * s * .7, .22 - L.alap.e, 1.45 - L.alap.e);
     },
@@ -298,7 +308,7 @@ window.ZSakk = function (env) {
     cancel(e) { G.ptr.clear(); G.csip = null; if (G.huz && G.huz.f && G.huz.akt) visszatesz(G.huz); G.huz = null; },
     wheel(dy) { if (!kesz || HC.megy) return; G.tet = performance.now(); KA.z = kor(KA.z * Math.exp(dy * .0011), .55, 1.3); },
     key(k, down) { if (!down || !kesz) return; if (env.proba && probaBill(k)) return; if (env.proba && (k === "d" || k === "D")) { PR.k = (PR.k + 1) % MIND.length; bemutat(MIND[PR.k], k === "d" ? "w" : "b"); return; } if (HC.megy && (k === " " || k === "Enter")) { HC.ugrik(); return; } if (k === "u" || k === "Backspace") undo(); if (k === "n") newGame(); if (k === "h") hint(); if (k === "f") gomb("flip"); if (k === "Escape") S.menu = null; if (k === "ArrowLeft") KA.y = kor(KA.y - .16, -1.35, 1.35); if (k === "ArrowRight") KA.y = kor(KA.y + .16, -1.35, 1.35); if (k === "ArrowUp") KA.e = kor(KA.e + .08, .22 - L.alap.e, 1.45 - L.alap.e); if (k === "ArrowDown") KA.e = kor(KA.e - .08, .22 - L.alap.e, 1.45 - L.alap.e); G.tet = performance.now(); },
-    close() { zarva = true; document.removeEventListener("visibilitychange", lathato); window.removeEventListener("pagehide", csend); PR.sorozat = null; csend(); try { if (kesz) { befejez(); szinkronRejt(); } } finally { kesz = false; csend(); elenged(); } }
+    close() { zarva = true; env.cv.style.cursor = ""; env.cv.removeEventListener("pointerleave", elhagy); document.removeEventListener("visibilitychange", lathato); window.removeEventListener("pagehide", csend); PR.sorozat = null; csend(); try { if (kesz) { befejez(); szinkronRejt(); } } finally { kesz = false; csend(); elenged(); } }
   };
   const kulcs2 = () => [Math.round(env.top()), Math.round(env.hd().right), Math.round(env.hd().bottom), S.lvl, (window.ZI18N && ZI18N.lang) || "hu"].join("|");
   function visszatesz(q = G.huz) { const f = q && q.f; if (!f) return; const i = F.indexOf(f); if (i < 0) return; lep(f, pos(i), { ido: .24, nema: 1, ugr: 0 }); }
@@ -321,7 +331,7 @@ window.ZSakk = function (env) {
       v.yaw(0); v.fordit(S.flip); v.tabla.rotation.y = 0; L = null; const W = env.cv.clientWidth, H = env.cv.clientHeight; L = elrendez(W, H); L.kul = kulcs2(); MW = 0; meretez(W, H); await szunet(); if (!w.kep) { w.kep = belyegkepek(v, mu); } KEP = w.kep; toltes = .985; await szunet(); if (!w.mel) { w.mel = new Melegito(v, mu, mu.t, HC.fx.m.uniforms.tA.value); [mu.t.agyu, mu.t.csap, HC.fx.m.uniforms.tA.value].forEach((q) => { try { v.R.initTexture(q); } catch (e) {} }); } toltes = .99; await szunet(); szinkron(0); G.be = 0; kamera(0); jelol(); if (v.R.compileAsync) { v.R.setRenderTarget(v.rt); try { await Promise.race([v.R.compileAsync(v.sc, v.cam), new Promise((ok) => setTimeout(ok, 6000))]); } catch (e) {} v.R.setRenderTarget(null); } if (zarva) { elenged(); return; } v.rajz(); await gyorsmeres(); if (zarva) { elenged(); return; } kesz = true; toltes = 1; G.be = 0; G.tet = performance.now(); G.gyo = S.st === "over" ? 1 : 0; G.gyoK = 0; if (hangos()) h.tenger(true); kiir(); maybeAI(); env.kesz && env.kesz();
     } catch (e) { console.warn(e); hiba = e && e.nincs ? "Ez a készülék vagy böngésző nem tudja megjeleníteni a 3D-s sakkot." : "Nem sikerült betölteni. Ellenőrizd az internetkapcsolatot!"; }
   }
-  if (!load()) uresre(); else status(); S.flip = !S.two && S.human === "b"; kiir(); document.addEventListener("visibilitychange", lathato); window.addEventListener("pagehide", csend); indit();
+  if (!load()) uresre(); else status(); S.flip = !S.two && S.human === "b"; kiir(); const elhagy = () => { G.egerU = null; G.eger = { x: -999, y: -999 }; }; env.cv.addEventListener("pointerleave", elhagy); document.addEventListener("visibilitychange", lathato); window.addEventListener("pagehide", csend); indit();
   if (env.proba) window.__sakk = { S, F, G, KA, B, M, get v() { return v; }, get HC() { return HC; }, get L() { return L; }, get kesz() { return kesz; }, get w() { return w; }, doMove, szinkron, newGame, undo, gomb, bemutat, PR, pos, celpont, mezo, befejez, get AN() { return AN; }, J1, merj, mero, kiir, status, save };
   return J1;
 };

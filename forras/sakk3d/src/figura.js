@@ -13,9 +13,23 @@ export class Muhely {
   /* egybefüggő, nem mozgó részek */
   geo(nev, v) { const kl = nev + v; if (this.g[kl]) return this.g[kl]; const c = this.cs, G = (n) => ({ g: c.geo(n, v) }); const R = { p: ["talp", "bak"], n: ["talp", "hullam"], b: ["talp", "oszlop"], r: ["talp", "torony"], q: ["talp", "talpq"], k: ["talp", "talpk"] }[nev]; return (this.g[kl] = R ? osszefuz(R.map(G)) : c.geo(nev, v)); }
   anyag(cs, tx, hat) { const kl = cs + (tx || ""); if (hat) return figAnyag({ cs, tex: tx && this.t[tx], maszk: MASZK[tx], hatas: hat, k: .32 }); return this.an[kl] || (this.an[kl] = figAnyag({ cs, tex: tx && this.t[tx], maszk: MASZK[tx], k: .32 })); }
+  /* a figura valódi körvonala: magasság × irány szerinti sugártábla (a pontos érintéshez) */
+  korvonal(f) {
+    const c = this.kv || (this.kv = {}); if (c[f.tip]) return c[f.tip]; const hh = MAG[f.tip] * SK[f.tip] * 1.03, R = new Float32Array(KH * KA), T = new Float32Array(KH * KA), m = new THREE.Matrix4(), v = V(); let rm = 0;
+    for (const n in f.r) { const q = f.r[n], g = q.isSkinnedMesh ? f.lanc.suto() : q.geometry, p = g.attributes.position; q.updateMatrix(); m.makeScale(SK[f.tip], SK[f.tip], SK[f.tip]).multiply(q.matrix); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); const r = Math.hypot(v.x, v.z), j = kor(Math.floor(v.y / hh * KH), 0, KH - 1) * KA + Math.floor((Math.atan2(v.z, v.x) / TAU + 1) * KA) % KA; if (r > R[j]) R[j] = r; } }
+    for (let h = 0; h < KH; h++) for (let a = 0; a < KA; a++) { let r = 0; for (let x = -1; x < 2; x++) for (let y = -1; y < 2; y++) if (h + x >= 0 && h + x < KH) r = Math.max(r, R[(h + x) * KA + (a + y + KA) % KA]); T[h * KA + a] = r; rm = Math.max(rm, r); }
+    return (c[f.tip] = { T, hh, rm });
+  }
+  /* eltalálja-e a sugár a figurát? a távolságot adja vissza, vagy -1-et */
+  talal(o, d, f) {
+    const K = this.korvonal(f), p = f.G.position, a = d.x * d.x + d.z * d.z, ox = o.x - p.x, oy = o.y - p.y, oz = o.z - p.z, tc = -(ox * d.x + oz * d.z) / a, qx = ox + d.x * tc, qz = oz + d.z * tc, q2 = qx * qx + qz * qz; if (q2 > K.rm * K.rm) return -1; const s = Math.sqrt((K.rm * K.rm - q2) / a), ry = f.G.rotation.y;
+    let t0 = tc - s, t1 = tc + s; if (d.y) { const u = -oy / d.y, w = (K.hh - oy) / d.y; t0 = Math.max(t0, Math.min(u, w)); t1 = Math.min(t1, Math.max(u, w)); } if (t0 >= t1) return -1;
+    for (let k = 0; k <= 40; k++) { const t = t0 + (t1 - t0) * k / 40, x = ox + d.x * t, y = oy + d.y * t, z = oz + d.z * t, j = kor(Math.floor(y / K.hh * KH), 0, KH - 1) * KA + Math.floor((Math.atan2(z, x) + ry) / TAU * KA + 4 * KA) % KA; if (Math.hypot(x, z) <= K.T[j]) return t; } return -1;
+  }
   /* új figura; reszl: 0 = részletes, 1 = egyszerű; hat: saját hatásértékek (csatához) */
   uj(tip, cs, reszl = 1, hat = null) { return new Figura(this, tip, cs, reszl, hat); }
 }
+const KH = 44, KA = 28;
 const MASZK = { sapka: [A.KEK, A.VASZON], kapitany: [A.KEK, A.KEK], korona: [A.RUBIN, A.RUBIN], kiralyno: [A.RUBIN, A.RUBIN], agyu: [A.FA, A.FA] };
 const RESZ = { p: [["test", "p"], ["kotel", "bakkotel"]], n: [["test", "n"], ["csiko", "csiko", "csiko"]], b: [["test", "b"], ["kerek", "kerek"]], r: [["test", "r"]], q: [["test", "q"], ["buszt", "kiralyno", "kiralyno"], ["szalag", "szalag"], ["korona", "korona", "korona"]], k: [["test", "k"], ["buszt", "kapitany", "kapitany"], ["sapka", "sapka", "sapka"]] };
 export class Figura {
