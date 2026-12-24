@@ -1,0 +1,4 @@
+const {indit,kapocs,kesz}=require('./kozos');(async()=>{const [,,ki,mod,...H]=process.argv;const O={gep:{vp:{width:1440,height:810}},tel:{vp:{width:390,height:844},dpr:2,touch:true,mobile:true,ua:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'}};
+const {b,c,p,log}=await indit(O[mod]);await kapocs(c);
+for(const h of H){await p.goto('about:blank');await p.goto('http://127.0.0.1:8099/virtualis-seta/#'+h,{waitUntil:'load'});await kesz(p);await p.waitForFunction(()=>window.ZephyrTer&&ZephyrTer.kesz,null,{timeout:60000});await p.waitForTimeout(+(process.env.VAR||4000));await p.screenshot({path:`${ki}/${h}-${mod}.jpg`,type:'jpeg',quality:84});console.log(h,await p.evaluate(()=>__T.ev('current')));}
+console.log(log.filter(l=>!/GPU stall|fonts.googleapis|ERR_FAILED|useLegacy|mini verseny/.test(l)).slice(0,10).join('\n'));await b.close();})();

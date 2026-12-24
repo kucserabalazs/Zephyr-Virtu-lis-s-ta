@@ -15,7 +15,7 @@ document.readyState === "complete" ? setTimeout(kezd, 200) : addEventListener("l
 {VEGE}'''
 UJ = '''const ho = $("regatta"), ev = $("evpRegatta"), lb = $("lbRegatta"), evH = ev.parentNode, lbH = lb.parentNode; new IntersectionObserver((e) => { ben = e[e.length - 1].isIntersecting; }).observe(ho.parentNode);
 const helyek = [{ el: ho, lathat: () => ben && !document.body.classList.contains("walk-on") && !H.classList.contains("evp-lock") && !H.classList.contains("lb-lock") }, { el: lb, lathat: () => van(lbH) && lbH.clientHeight > 0 }, { el: ev, lathat: () => van(evH) }];'''
-SETA = '''const ho = $("regatta"); const helyek = [{ el: ho, lathat: () => H.dataset.device === "pc" && !["walk-on", "world-on", "in-vr"].some((n) => document.body.classList.contains(n)) }];'''
+SETA = '''const ho = $("regatta"); const helyek = [{ el: ho, lathat: () => H.dataset.device === "pc" && !["walk-on", "world-on", "in-vr", "ts-on", "mk-nyitva"].some((n) => document.body.classList.contains(n)) }];'''
 def uj():
     f = os.path.join(W, 'uj/index.html'); s = open(f, encoding='utf-8').read(); m = modul(UJ, valtozat())
     if KEZD in s: s = s[:s.index(KEZD)] + m + s[s.index(VEGE) + len(VEGE):]
