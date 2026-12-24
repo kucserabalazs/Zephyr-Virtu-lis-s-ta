@@ -3,13 +3,6 @@
 Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelző, visszajátszás-javítás – lásd a legfelső pontot); előtte reggel (etalon-mentés, egyetlen Szünet gomb, bemérés csak egyszer, a házak bővítése – lásd a legfelső pontot; a Magyar Ízek Háza és a Természetvédelmi ház valódi fotókkal, a fotórendszer leírása ugyanott); előtte hajnalban (hajómozgás, fotók Claude-hoz); előtte 2026. november 15. este (Balaton Sailing VR verseny-fejlesztés); korábban 2026. november 9. (VR 2.0 – lásd a 0. pontot); korábban: 2026. november 6. hajnal (a `main` ágon; lásd a 23. pontot – VR-javítások, forgás kézzel, teljes foglalás a VR-ben) · Ezt a fájlt olvasd el először egy új munkamenet elején.
 
 
-<<<<<<< /tmp/foly.md
-## 2026-12-24 02:19 – VITORLÁS SAKK 3D Ver 1.0: ÉLES (Balázs 02:16: „mehet”)
-- Feltöltve 17 fájl, hibás 0: `/web/stegjatekok/index.html` (328 360 bájt, sha256 d67829ca7b465fe1…) és az új `/web/stegjatekok/sakk/` (16 fájl, 9,2 MB). Mind a 17 élő fájl ujjlenyomata egyezik a csomaggal. Más élő fájl nem változott.
-- `vendegkezeles` ág: f15c902 (előtte 7fbd407) = az élő állapot; minden új munka ebből induljon. Régebbi `stegjatekok/index.html`-t tartalmazó csomagot NEM szabad feltölteni, mert visszahozza a régi sakkot.
-- Élőben kipróbálva Balázs Chrome-jában, némán: lépések, két harcjelenet (Vezér–Gyalog, Király–Vezér), kilépés a játékválasztóba. Valódi iPhone-on nem próbáltuk.
-- Visszaállítás: Mac `ELIN-FELTOLTES-SAKK-3D-Ver-1-0-2026-12-24/VISSZAALLITO/stegjatekok/index.html` (413 977 bájt) → `/web/stegjatekok/`.
-=======
 ## 2026-12-24 02:25 – MINI VITORLÁSVERSENY Ver 3.0: KÉSZ AZ ELŐNÉZETBEN, NEM ÉLES (Balázs megnézésére és „mehet”-jére vár)
 - A kezdőoldal alján futó dekorációs verseny új, térbeli változata: **25 jelenet**, mind a négy helyen (kezdőoldal, programajánló, képnagyító, 3D bejárás). A képsorokat Balázs jóváhagyta (2026-12-23 20:51 és 23:20).
 - Előnézet: https://claude.ai/artifact/KgmjRcPm8v2KwpUu9YkdkP (slug 975211d4-6cd3-40bb-b62b-97cfb0c6f50c, verzió 1798075229-91b3).
@@ -18,8 +11,11 @@ Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelz
 - Mentés a Mac-en: `BALATONI_UDULES.hu/MINI_VITORLASVERSENY/Mini vitorlasverseny Ver 3.0 - 25 jelenet - 2026-12-24 0221.zip`; az eredeti: `ETALONOK/Etalon Mini vitorlasverseny eredeti Ver 1.0 2026-12-23 2025.zip`.
 - Élesítés csak Balázs „mehet” szavára, előtte összefésülve a `vendegkezeles` akkori legfrissebb állapotával.
 
-## 2026-12-24 02:15 – VITORLÁS SAKK 3D Ver 1.0: KÉSZ, NEM ÉLES (Balázs megbízása 2026-12-23: „Ne kérdezz… akkor szólj, ha minden kész”)
->>>>>>> /tmp/theirs.md
+## 2026-12-24 02:19 – VITORLÁS SAKK 3D Ver 1.0: ÉLES (Balázs 02:16: „mehet”)
+- Feltöltve 17 fájl, hibás 0: `/web/stegjatekok/index.html` (328 360 bájt, sha256 d67829ca7b465fe1…) és az új `/web/stegjatekok/sakk/` (16 fájl, 9,2 MB). Mind a 17 élő fájl ujjlenyomata egyezik a csomaggal. Más élő fájl nem változott.
+- `vendegkezeles` ág: f15c902 (előtte 7fbd407) = az élő állapot; minden új munka ebből induljon. Régebbi `stegjatekok/index.html`-t tartalmazó csomagot NEM szabad feltölteni, mert visszahozza a régi sakkot.
+- Élőben kipróbálva Balázs Chrome-jában, némán: lépések, két harcjelenet (Vezér–Gyalog, Király–Vezér), kilépés a játékválasztóba. Valódi iPhone-on nem próbáltuk.
+- Visszaállítás: Mac `ELIN-FELTOLTES-SAKK-3D-Ver-1-0-2026-12-24/VISSZAALLITO/stegjatekok/index.html` (413 977 bájt) → `/web/stegjatekok/`.
 - A stégjátékok sakkja valódi háromdimenziós lett, a borítókép figuráival (ChatGPT-tervek alapján): gyalog = kikötőbak, huszár = csikóhal, futó = kormánykerék, bástya = világítótorony, vezér = királynő, király = kapitány. **35 különböző harcjelenet**: mind a 30 ütés-párosítás (6 támadó × 5 leüthető figura) és 5 mattjelenet, saját címmel, kamerával, hanggal.
 - Munkaág: `sakk-3d-2026-12-23` (f15c902). A korábbi élő állapothoz (7fbd407) képest a weboldalon csak ez változott: `weboldal/stegjatekok/index.html` és az új `weboldal/stegjatekok/sakk/` mappa (16 fájl, 9,2 MB; csak a sakk megnyitásakor töltődik le). Forrás és próbák: `forras/sakk3d/` (`src`, `gyartas`, `proba`).
 - Előnézet: https://claude.ai/artifact/5MnFSJznrE9CRmrC9YgCdK (slug 234b50cf-92fa-44c8-af2c-3a4028aa360e, verzió 1798074908-120c, 294 fájl).
