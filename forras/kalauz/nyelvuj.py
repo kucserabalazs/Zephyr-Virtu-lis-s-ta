@@ -21,7 +21,7 @@ with sync_playwright() as p:
         for w,h in S:
             c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=True,reduced_motion='reduce'); g=c.new_page(); g.goto(f'http://127.0.0.1:8101/felszereles/?lang={l}#korvett'); g.wait_for_timeout(1500)
             for x in P:
-                g.evaluate('u=>{location.hash="#"+u}',x); g.wait_for_timeout(330)
+                g.evaluate('u=>{location.hash="#"+u}',x); g.wait_for_timeout(420)
                 for e in g.evaluate(JS): R.setdefault((l,w,e),x); T[l]+=1
             c.close()
         print(l,T[l],flush=True)
