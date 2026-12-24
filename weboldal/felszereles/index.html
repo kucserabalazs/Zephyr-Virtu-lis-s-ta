@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="../Zephyr%20Apartman%20Kell%C3%A9kek/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../Zephyr%20Apartman%20Kell%C3%A9kek/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../Zephyr%20Apartman%20Kell%C3%A9kek/apple-touch-icon.png">
+<meta name="theme-color" content="#0b2347">
+<title>Apartmankalauz – Zephyr Apartmanház</title>
+<meta name="description" content="A Zephyr Apartmanház apartmankalauza: felszerelés, használat, Wi-Fi, házirend, éttermek és segítség egy helyen.">
+<!-- ======================================================================================================
+     ZEPHYR APARTMANKALAUZ (2026-12-23) – a régi felszerelési jegyzék helyén, ugyanazon a címen
+       adatok.js        – a tartalom: apartmanok, tárgyak, használat, házirend, környék, segítség (általában csak ezt kell szerkeszteni)
+       kalauz.css       – kinézet            kalauz.js – működés
+       jelek.js         – a tárgyak helye a valódi 360°-os képeken      terkep.js – a környék térképe
+       wifi.js          – a Wi-Fi-adatok titkosítva (a tulajdonos.html készíti)
+       nyelv.js         – fordítómotor (a szótárak: ../nyelv/)
+       img/             – valódi fotók, rajzok (rajz, ikon, zaszlo), polcok (polc), szobaképek (szoba)
+     ====================================================================================================== -->
+<script>
+/* a fájlok 10 percenként új címet kapnak, így a szerkesztés után hamar mindenkinél a friss kalauz látszik */
+window.ZV = "?v=" + Math.floor(Date.now() / 6e5);
+document.write('<link rel="stylesheet" href="kalauz.css' + ZV + '">');
+</script>
+</head>
+<body>
+<a class="ugras" href="#tartalom" onclick="document.getElementById('tartalom').focus();return false">Ugrás a tartalomra</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="ar1" x1="0" x2="1"><stop offset="0" stop-color="#a87722"/><stop offset=".22" stop-color="#fff0bd"/><stop offset=".48" stop-color="#c48c31"/><stop offset=".74" stop-color="#f7d98c"/><stop offset="1" stop-color="#a87722"/></linearGradient>
+  <linearGradient id="ar2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c48c31"/><stop offset=".18" stop-color="#fff0bd"/><stop offset=".42" stop-color="#c48c31"/><stop offset=".66" stop-color="#f7d98c"/><stop offset="1" stop-color="#a87722"/></linearGradient>
+  <linearGradient id="sa2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--f)"/><stop offset=".6" stop-color="var(--m)"/></linearGradient></defs></svg>
+
+<!-- a valódi szoba (vagy a térkép) -->
+<div id="szin">
+  <canvas id="vaszon" tabindex="0" role="img" aria-label="A valódi szoba 360 fokos képen. Húzd el, hogy körbenézz."></canvas>
+  <div id="sima" aria-hidden="true"></div>
+  <div class="szin-arny" aria-hidden="true"></div>
+  <div id="jelek"></div>
+  <div id="szinnev" aria-hidden="true"><b></b></div>
+  <div id="szingomb"><button type="button" id="nagyito2" class="kgomb csak" data-tett="nagyito" aria-label="Keresés"></button><a id="setagomb" class="kgomb"><span>Séta a házban</span></a><button type="button" id="kinagyit" class="kgomb csak" data-tett="kinagyit" aria-label="Kép nagyban"></button></div>
+</div>
+
+<!-- fejléc -->
+<header id="fej">
+  <button type="button" id="visszagomb"></button>
+  <a id="logo" href="../uj/" aria-label="Zephyr Apartmanház"><img src="img/zephyr-logo-s.png" alt=""></a>
+  <button type="button" id="aptvalt" aria-label="Másik apartman"><b data-noi18n></b></button>
+  <span class="koz"></span>
+  <button type="button" id="nagyito" class="fgomb" data-tett="nagyito" aria-label="Keresés"></button>
+  <div id="nyelv"></div>
+  <button type="button" id="bezar" class="fgomb" data-tett="bezar" aria-label="Bezárás"></button>
+</header>
+
+<!-- a lap -->
+<main id="lap">
+  <div class="papir" aria-hidden="true">
+    <div class="lapszin"></div>
+    <svg class="el" viewBox="0 0 400 46" preserveAspectRatio="none">
+      <path d="M0 20C70 1 130 1 204 15S338 33 400 9V46H0Z" fill="var(--m)"/><path d="M0 32C66 12 130 9 204 23S340 42 400 20V47H0Z" fill="var(--papir)"/>
+      <path d="M0 20C70 1 130 1 204 15S338 33 400 9" fill="none" stroke="url(#ar1)" stroke-width="2.500" vector-effect="non-scaling-stroke"/><path d="M0 32C66 12 130 9 204 23S340 42 400 20" fill="none" stroke="url(#ar1)" stroke-width="5" vector-effect="non-scaling-stroke"/></svg>
+    <svg class="vitorla" viewBox="0 0 138 1000" preserveAspectRatio="none">
+      <path d="M110 0C66 150 18 345 18 588 18 770 46 905 74 1000L92 1000C66 900 43 760 44 590 46 350 98 150 138 0Z" fill="url(#sa2)"/>
+      <path d="M110 0C66 150 18 345 18 588 18 770 46 905 74 1000" fill="none" stroke="url(#ar2)" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M138 0C98 150 46 350 44 590 43 760 66 900 92 1000" fill="none" stroke="url(#ar2)" stroke-width="6" vector-effect="non-scaling-stroke"/></svg>
+  </div>
+  <div class="gorgo"><div id="tartalom" tabindex="-1"></div></div>
+</main>
+
+<!-- állomások -->
+<nav id="dokk" aria-label="Állomások">
+  <div class="test" aria-hidden="true"><i></i><svg viewBox="0 0 1440 44" preserveAspectRatio="none"><path d="M0 26C200 2 360 2 580 20S990 42 1190 21 1390 5 1440 12" fill="none" stroke="url(#ar1)" stroke-width="5" vector-effect="non-scaling-stroke"/><path d="M0 38C190 19 380 13 600 32S980 47 1190 34 1400 15 1440 26" fill="none" stroke="url(#ar1)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
+  <ul></ul>
+</nav>
+
+<div id="valaszto" hidden></div>
+<div id="teljes" role="dialog" aria-modal="true" aria-label="QR-kód" hidden></div>
+<div id="uzenet" role="status" aria-live="polite" data-noi18n></div>
+
+<script>
+["nyelv.js", "adatok.js", "jelek.js", "terkep.js", "wifi.js", "kalauz.js"].forEach(function (f) { document.write('<script src="' + f + ZV + '"><\/script>'); });
+</script>
+</body>
+</html>
