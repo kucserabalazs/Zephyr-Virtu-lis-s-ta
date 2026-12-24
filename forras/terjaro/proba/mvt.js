@@ -1,0 +1,5 @@
+const {indit,kapocs,kesz}=require('./kozos');(async()=>{const {b,c,p,log}=await indit({vp:{width:1280,height:720}});await kapocs(c);await p.goto('http://127.0.0.1:8099/virtualis-seta/#korvett-nappali',{waitUntil:'load'});await kesz(p);await p.waitForFunction(()=>window.miniVerseny,null,{timeout:120000});await p.waitForTimeout(6000);
+await p.evaluate(()=>{window.__n=0;const m=window.miniVerseny,r=m.rajzol.bind(m);m.rajzol=()=>{window.__n++;r();};});
+const mer=async(n)=>{const a=await p.evaluate(()=>window.__n);await p.waitForTimeout(6000);console.log(n,'rajzolt képek 6 mp alatt:',await p.evaluate(()=>window.__n)-a);};
+await mer('nyugalomban');await p.screenshot({path:'/tmp/mvt.jpg',type:'jpeg',quality:84});await p.evaluate(()=>document.body.classList.add('ts-on'));await mer('séta közben');await p.evaluate(()=>{document.body.classList.remove('ts-on');document.body.classList.add('mk-nyitva');});await mer('3D alaprajznál');await p.evaluate(()=>document.body.classList.remove('mk-nyitva'));await mer('újra nyugalomban');
+console.log(log.filter(l=>!/GPU stall|fonts.googleapis|ERR_FAILED|useLegacy/.test(l)).slice(0,10).join('\n'));await b.close();})();

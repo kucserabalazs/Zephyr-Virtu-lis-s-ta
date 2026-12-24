@@ -12,7 +12,7 @@ W = os.path.join(E.ROOT, "weboldal"); V = os.path.join(W, "virtualis-seta"); ELO
 def main(ki):
     os.makedirs(ki, exist_ok=True); s = open(os.path.join(V, "index.html"), encoding="utf-8").read()
     s, n = re.subn(r'<script src="\.\./foglalas/zephyr-foglalo\.js[^"]*"></script>', lambda m: "<script>\n" + E.foglalo("../") + "\n</script>", s); assert n == 1
-    for a, b in (('"../nyelv/"', '"nyelv/"'), ('"../uj/"', '"%s"' % ELO), ('"../index.html"', '"%s"' % ELO), ('"../stegjatekok/', '"%sstegjatekok/' % ELO), ('"../felszereles/', '"%sfelszereles/' % ELO), ('"../Zephyr%20', '"%sZephyr%%20' % ELO)): s = s.replace(a, b)
+    for a, b in (('"../nyelv/"', '"nyelv/"'), ('"../uj/"', '"%s"' % ELO), ('"../index.html"', '"%s"' % ELO), ('"../stegjatekok/', '"%sstegjatekok/' % ELO), ('"../felszereles/', '"%sfelszereles/' % ELO), ('"../Zephyr%20', '"%sZephyr%%20' % ELO), ('"../mini-verseny/', '"mini-verseny/'), ('"../virtualis-seta/img/"', '"img/"'), ('"../virtualis-seta/?', '"index.html?')): s = s.replace(a, b)
     s, n = re.subn(r"(<title>[^<]*</title>)", r'\1\n<meta name="claude:search" content="A Zephyr Apartmanház (Zamárdi) 360 fokos, térben bejárható virtuális sétája: a látogató a fotók között valóban végigsétál, vezetett sétát indíthat, és a lakásokat körbeforgatható 3D alaprajzon is megnézheti. Virtuális túra, 3D bejárás, Matterport-szerű alaprajz.">', s, count=1); assert n == 1
     s = s.rstrip() + '\n<script src="meres.js"></script>\n'; shutil.copyfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "meres.js"), os.path.join(ki, "meres.js"))   # mérés valódi gépen: #meres-<lakás>
     open(os.path.join(ki, "index.html"), "w", encoding="utf-8").write(s); db = 2
@@ -23,5 +23,9 @@ def main(ki):
                 c = os.path.join(ki, cel, os.path.relpath(os.path.join(d, f), hon)); os.makedirs(os.path.dirname(c), exist_ok=True); db += 1
                 if not os.path.exists(c) or os.path.getsize(c) != os.path.getsize(os.path.join(d, f)) or open(c, "rb").read() != open(os.path.join(d, f), "rb").read(): shutil.copyfile(os.path.join(d, f), c)
     for f in ("terjaro.js", "makett.js", "csempe.js", "vilag.js", "verzio.json"): shutil.copyfile(os.path.join(V, f), os.path.join(ki, f)); db += 1
+    os.makedirs(os.path.join(ki, "mini-verseny"), exist_ok=True)   # a kis vitorlásverseny (a tömörített modellek elegendők)
+    for f in ("verseny.js", "allokep.webp", "modellek.bin.gz", "modellek2.bin.gz"): shutil.copyfile(os.path.join(W, "mini-verseny", f), os.path.join(ki, "mini-verseny", f)); db += 1
+    G = os.path.join(W, "foglalas", "kep", "galeria"); os.makedirs(os.path.join(ki, "img", "galeria"), exist_ok=True)   # a foglaló lakásképei
+    for f in sorted(os.listdir(G)): shutil.copyfile(os.path.join(G, f), os.path.join(ki, "img", "galeria", f)); db += 1
     print("séta-előnézet:", db, "fájl; index.html", os.path.getsize(os.path.join(ki, "index.html")) // 1024, "kB")
 if __name__ == "__main__": main(sys.argv[1])

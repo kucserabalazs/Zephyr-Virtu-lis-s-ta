@@ -6,9 +6,10 @@ exports.indit=async function(o={}){
  const p=await c.newPage();const log=[];
  p.on('console',m=>{const t=m.type();if(t==='error'||t==='warning')log.push(t+': '+m.text().slice(0,300));});
  p.on('pageerror',e=>log.push('PAGEERROR: '+(e.stack||e.message).slice(0,600)));
- p.on('requestfailed',r=>log.push('REQFAIL: '+r.url().slice(0,160)+' '+(r.failure()||{}).errorText));
+ p.on('requestfailed',r=>/mini-verseny/.test(r.url())&&!process.env.MV?0:log.push('REQFAIL: '+r.url().slice(0,160)+' '+(r.failure()||{}).errorText));
  p.on('response',r=>{if(r.status()>=400)log.push('HTTP'+r.status()+': '+r.url().slice(0,160));});
  await c.route('**/*',(route)=>{const u=route.request().url();
+   if(/\/mini-verseny\//.test(u)&&!process.env.MV)return route.abort();   /* a kis verseny (külön vászon) a gépi rajzolást csak lassítja: MV=1 kapcsolja be */
    if(u.startsWith('http://127.0.0.1')||u.startsWith('data:')||u.startsWith('blob:'))return route.continue();
    if(/aframe/.test(u))return route.fulfill({status:200,contentType:'text/javascript',body:AF,headers:{'Access-Control-Allow-Origin':'*'}});
    return route.abort();});
