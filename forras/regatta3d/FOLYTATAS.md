@@ -1,6 +1,6 @@
 # Vitorlás-regatta (stégjáték, 3D) – itt tartunk
 
-**Ver 1.0 – 2026-12-24.** A játék kész, a weboldalba MÉG NINCS bekötve, élesben a régi regatta fut.
+**Ver 1.0 – 2026-12-24.** A játék kész, a weboldalba bekötve, NEM ÉLES: élesben a régi regatta fut.
 
 - GitHub ág: `regatta-3d` (a `vendegkezeles` ágból indult 2026-12-23-án). Csak ide szabad dolgozni, amíg Balázs nem kéri a beépítést.
 - Próbaoldal (csak Balázs látja): https://claude.ai/artifact/JrD4zc5X4dFLE2jG4yVvnb
@@ -31,8 +31,8 @@
 Élő mérés Balázs Mac minijén (próbaoldal, 12 hajó, 1765×1246 képpont): 60 kép/mp, a leghosszabb képkocka 17,7 ezredmásodperc.
 
 ## Ami még hátravan
-1. Összefésülés az élő ággal (`vendegkezeles`, 2026-12-24-én fejléc Ver 1.3). A betöltő (`weboldal/stegjatekok/regatta.js`) ezen az ágon már a `regatta3d.js`-t indítja, 3D nélküli készüléken a régi, síkban rajzolt regattát (`regatta2d.js`); a VER számot emelni kell. Az előnézet-készítő (`forras/eszkozok/elonezet.py`) még nem viszi be az új képeket, hangokat, alakokat.
-2. Bemutatás a weboldal előnézetében, majd élesítés CSAK Balázs „mehet” szava után.
-3. Csak ha kéri: közös ranglista a szerveren (most mindenkinek a saját készülékén van), 23 nyelv fordítása, valódi tűzijáték-hangfelvétel.
+1. KÉSZ (2026-12-24 02:45): összefésülve az élő állapottal (`vendegkezeles` f15c902, 3D sakk Ver 1.0). A valódi stégjáték-oldal az új regattával a próbaoldalon látható. Építője: `eszkozok/elonezet.py`.
+2. Balázs „mehet” szavára élesítés. Csomag a Mac-en: `BALATONI_UDULES.hu/ELIN-FELTOLTES-REGATTA-3D-Ver-1-0-2026-12-24.zip` (FELTOLTENI: 97 fájl → `/web/stegjatekok/`; VISSZAALLITO: a mostani élő `index.html` és `regatta.js`). Feltöltés előtt ellenőrizni, hogy a `vendegkezeles` még mindig f15c902; ha nem, újra összefésülni és új csomagot készíteni.
+3. Balázs döntésére vár: a kezdőoldal (`weboldal/uj/index.html`) regatta-kártyáján még a régi leírás áll („két ellenfél ellen”); a játék szövegeinek fordítása (kb. 310 szöveg, 8500 betű nyelvenként). Addig a játék minden nyelven magyarul jelenik meg.
 
 A weboldal kezdőképe, fejléce és a „Pizza a kacsáknak” játék tabu: ehhez a munkához egyikhez sem kell hozzányúlni.
