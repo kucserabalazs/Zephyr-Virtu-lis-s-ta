@@ -3,6 +3,12 @@
 Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelző, visszajátszás-javítás – lásd a legfelső pontot); előtte reggel (etalon-mentés, egyetlen Szünet gomb, bemérés csak egyszer, a házak bővítése – lásd a legfelső pontot; a Magyar Ízek Háza és a Természetvédelmi ház valódi fotókkal, a fotórendszer leírása ugyanott); előtte hajnalban (hajómozgás, fotók Claude-hoz); előtte 2026. november 15. este (Balaton Sailing VR verseny-fejlesztés); korábban 2026. november 9. (VR 2.0 – lásd a 0. pontot); korábban: 2026. november 6. hajnal (a `main` ágon; lásd a 23. pontot – VR-javítások, forgás kézzel, teljes foglalás a VR-ben) · Ezt a fájlt olvasd el először egy új munkamenet elején.
 
 
+## 2026-12-24 03:37 – VITORLÁS-REGATTA 3D Ver 1.1: ÉLES – teljes fordítás 23 nyelvre
+- Feltöltve 26 fájl a `/web/stegjatekok/` alá (index.html 328 539 bájt, regatta.js, regatta3d.js, `img/regatta3d/nyelv/` 23 fájl); mind a 26 élő ujjlenyomat egyezik.
+- `vendegkezeles` ág = az élő állapot (9deb7e9); minden új munka ebből induljon, régebbi `stegjatekok/index.html`-t NEM szabad feltölteni. **A mini vitorlásverseny ágát élesítés előtt ezzel újra össze kell fésülni.**
+- A `ZI18N` új tagja: `kesz` (megvárható, hogy az oldal nyelve eldőlt); a közös forrásban (`forras/i18n/zephyr-i18n.js`) is benne van.
+- Visszaállítás: Mac `ELIN-FELTOLTES-REGATTA-3D-Ver-1-1-FORDITAS-2026-12-24/VISSZAALLITO/`. Valódi iPhone-on még nem próbáltuk.
+
 ## 2026-12-24 02:50 – VITORLÁS-REGATTA 3D Ver 1.0: ÉLES (Balázs 02:46: „Minden mehet”)
 - Feltöltve 98 fájl, hibás 0, mind a 98 élő ujjlenyomat egyezik: `/web/stegjatekok/` (index.html 328 340 bájt, regatta.js, regatta2d.js, regatta3d.js, `img/regatta3d/`, `snd/regatta/`) és `/web/uj/index.html` (1 373 219 bájt, sha256 1aaa4ddd26b1cdde…, egyetlen szöveg változott: a regatta-kártya leírása).
 - `vendegkezeles` ág: 1e9066c (előtte f15c902) = az élő állapot; minden új munka ebből induljon. Régebbi `uj/index.html`-t vagy `stegjatekok/index.html`-t tartalmazó csomagot NEM szabad feltölteni. **A mini vitorlásverseny ágát (`mini-verseny-2026-12-23`) élesítés előtt ezzel újra össze kell fésülni.**
