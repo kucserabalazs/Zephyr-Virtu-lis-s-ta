@@ -40,7 +40,8 @@ function epit() {
     const b = hely(el('button', {type: 'button'}, kep('i-' + t[0], {loading: 'lazy'}), el('span')), ...t[3]); b.dataset.k = t[0]; b._i = t[1]; const v = u => f.classList.toggle('be', u || akt === t[0]);
     b.onpointerenter = () => { v(1); if (t[0] === 'jatek') madar && madar.nez(); }; b.onfocus = () => v(1); b.onpointerleave = b.onblur = () => v(0); b.onclick = () => targy(t); gombok.append(b);
   }
-  lemez.append(hatter, viz, hely(kep('eloter', {className: 'ip-p'}), 0, 200, 1916, 220), ...folt, ablak, ...kot, vasz, hely(kep('logo', {className: 'ip-p ip-logo', alt: 'Zephyr Apartman'}), 575, 46, 200, 74), tabla, ...cimkek, toll, ...Object.values(fenyek), hely(kep('kapitany', {className: 'ip-p ip-kap', alt: 'A kalózkapitány a hordóján ül', loading: 'lazy'}), 950, 90, 510, 731), elo, hely(kep('fuggony-b', {className: 'ip-p'}), 0, 0, 250, 821), hely(kep('fuggony-j', {className: 'ip-p'}), 1690, 0, 226, 821), jelzo);
+  const fugg = hely(kep('fuggony-b', {className: 'ip-p'}), 0, 0, 250, 821);
+  lemez.append(hatter, viz, hely(kep('eloter', {className: 'ip-p'}), 0, 200, 1916, 220), ...folt, ablak, ...kot, vasz, hely(kep('logo', {className: 'ip-p ip-logo', alt: 'Zephyr Apartman'}), 575, 46, 200, 74), tabla, ...cimkek, toll, ...Object.values(fenyek), hely(kep('kapitany3', {className: 'ip-p ip-kap', alt: 'A kalózkapitány a hordóján ül', loading: 'lazy'}), 950, 90, 560, 731), elo, fugg, hely(kep('fuggony-j', {className: 'ip-p'}), 1690, 0, 226, 821), jelzo);
   const ujra = el('button', {type: 'button', className: 'ip-ujra', hidden: true}), uz = el('div', {className: 'ip-uzenet', hidden: true}); uz.setAttribute('role', 'status');
   const pult = el('div', {className: 'ip-pult'}, el('div', {className: 'ip-szin'}, lemez), lap, gombok, ujra, uz); S.replaceChildren(pult); S.setAttribute('aria-labelledby', 'ipCim');
 
@@ -49,14 +50,15 @@ function epit() {
   if (panel) {
     lap.append(panel); panel.hidden = false; panel.removeAttribute('role'); $('zkLap').prepend(fej); const ap = panel.querySelector('.zk-apro'); if (ap) $('zkGorg').append(ap);
     mik = el('button', {type: 'button', className: 'ip-mik', innerHTML: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8.5 22h7"/></svg>'}); $('zkAsk').append(mik); adat = el('p', {className: 'zk-apro ip-adat', textContent: sz[21]}); $('zkGorg').append(adat); diktalas();
-    $('zkAsk').addEventListener('submit', () => { panel.classList.remove('ip-targy'); jelol(null); cim(); nyit(); }, true);
-    $('zkQs').addEventListener('click', e => { if (e.isTrusted && e.target.closest('button')) { panel.classList.remove('ip-targy'); jelol(null); cim(); } });
+    $('zkAsk').addEventListener('submit', () => { panel.classList.remove('ip-targy'); jelol(null); cim(); nyit(); setTimeout(() => szol(tema()), 60); }, true); $('zkIn').addEventListener('input', () => hallja());
+    $('zkQs').addEventListener('click', e => { if (e.isTrusted && e.target.closest('button')) { panel.classList.remove('ip-targy'); jelol(null); cim(); szol(tema()); } });
   }
+  const tema = () => { const c = $('zkCats').querySelector('[aria-selected="true"]'); return c ? c.dataset.c : 'kerdes'; };
   const cim = s => { fej.textContent = s || ($('zkCim') ? $('zkCim').textContent : sz[1]); };
   function jelol(k) { akt = k; for (const i in fenyek) fenyek[i].classList.toggle('be', i === k); gombok.querySelectorAll('button').forEach(b => b.classList.toggle('be', b.dataset.k === k)); }
   // ---- egy tárgy megnyomása: a tudástár megfelelő kérdése, magyarul a jóváhagyott mondattal
   function targy(t) {
-    if (madar && t[0] === 'jatek') madar.lep(); nyit(); jelol(t[0]); if (!panel) return;
+    if (madar && t[0] === 'jatek') madar.lep(); nyit(); jelol(t[0]); szol(t[0]); if (!panel) return;
     if (t[2]) { const c = $('zkCats').querySelector(`[data-c="${t[2][0]}"]`), i = KERD[t[2][1]]; c && c.click(); const b = $('zkQs').querySelector(`[data-i="${i}"]`); b && b.click(); }
     panel.classList.toggle('ip-targy', true); jelol(t[0]); cim(HU() ? t[5] : sz[t[1]]);
     if (!t[2]) { $('zkTxt').textContent = HU() ? t[6] : ($('zkHivas') || {}).textContent || ''; $('zkYou').hidden = true; $('zkAct').textContent = ''; }
@@ -101,23 +103,44 @@ function epit() {
   let kap = null, tolt = null, allapot = 'var', tol = 446, elozo = 0, madar = null, hajo = null; const allit = v => { tol = v; lemez.style.setProperty('--tol', v.toFixed(1)); }, vegtol = () => Math.max(0, Math.min(1916, 1273) - pult.clientWidth * 821 / Math.min(pult.clientWidth, 600));
   function kovet(t) { const i = UT.findIndex(u => u[0] > t), c = i < 0 ? 1000 : i ? UT[i - 1][1] + (UT[i][1] - UT[i - 1][1]) * (t - UT[i - 1][0]) / (UT[i][0] - UT[i - 1][0]) : 0, lat = pult.clientWidth * 821 / Math.min(pult.clientWidth, 600); allit(tol + (Math.max(0, Math.min(vegtol(), c - lat / 2)) - tol) * .09); }
   function ujraFel() { ujra.innerHTML = allapot === 'megy' ? '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 2l7 6-7 6zM8 2l7 6-7 6z"/></svg>' : '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 1l12 7-12 7z"/></svg>'; ujra.append(el('span', {textContent: allapot === 'megy' ? sz[15] : sz[14]})); ujra.hidden = allapot === 'tolt' || allapot === 'var'; }
-  function helyen() { allapot = 'kesz'; kap && kap.szunet(); pult.classList.add('ip-all'); allit(vegtol()); jelzo.hidden = true; ujraFel(); nyit(); try { sessionStorage.setItem('ipLatta', '1'); } catch (e) { /* privát mód */ } }
+  // a belépő alatt a kapitány a függönyök mögül jön be; ha már ül, széles képernyőn ő van legelöl, a tábla előtt
+  function reteg() { const f = allapot === 'kesz' && !kicsi(); elo.classList.toggle('ip-elol', f); if (f && elo.parentNode !== pult) lap.after(elo); else if (!f && elo.parentNode !== lemez) lemez.insertBefore(elo, fugg); }
+  function latta() { try { sessionStorage.setItem('ipLatta', '1'); } catch (e) { /* privát mód */ } }
+  function helyen() { allapot = 'kesz'; pult.classList.add('ip-all'); allit(vegtol()); reteg(); jelzo.hidden = true; ujraFel(); nyit(); latta(); if (kap) { const k = kap; k.pihen().then(() => { if (kap === k && allapot === 'kesz') { pult.classList.remove('ip-all'); leult(); } }, () => {}); } else if (!NYUGI && !(navigator.connection && navigator.connection.saveData)) eloben(); }
+
+  // ---- a kapitány élete a hordón. Kérdésre magyaráz (közben néha leesik a kampója), a környékhez illő témáknál a térképét és a távcsövét veszi elő.
+  //      Ha nem szólnak hozzá, elalszik; ha ilyenkor felébresztik, megriad, leesik a hordóról és visszamászik.
+  const TERKEP = new Set(['programok', 'idojaras', 'seta', 'kornyek', 'erkezes', 'korny', 'part']), ELALSZIK = 25;
+  let ul = '', kor = 0, csend = 0, szinLat = false, volt_ = 0;   // ul: '' = nincs itt élőben, 'ul', 'jelenet', 'alszik', 'ebred'
+  const leult = () => { ul = kap ? 'ul' : ''; csend = 0; pult.classList.remove('ip-ebred'); if (kap) { allit(vegtol()); kap.keszit().then(() => { if (kap && kicsi() && allapot === 'kesz' && ul === 'ul' && kap.vanBelepo) kap.konnyit(); }, () => {}); } };
+  const vege = () => { if (allapot === 'kesz') leult(); }, baj = e => { console.error(e); ul = kap ? 'ul' : ''; };
+  function hallja() { csend = 0; if (kap && ul === 'alszik') { ul = 'ebred'; pult.classList.add('ip-ebred'); kap.ebreszt(); } }
+  function szol(tema) { if (kap && ul === 'ul' && allapot === 'kesz' && szinLat) { const n = TERKEP.has(tema) || kor++ % 2 ? 'terkep' : 'mutogat'; csend = 0; ul = 'jelenet'; kap.jatszd(n, vege).catch(baj); } else hallja(); }
+  setInterval(() => { if (kap && ul === 'ul' && allapot === 'kesz' && szinLat && !document.hidden && ++csend >= ELALSZIK) { ul = 'alszik'; kap.elalszik(vege).catch(baj); } }, 1000);
+  pult.addEventListener('pointerdown', hallja);
+  // leeséskor a madarak is megijednek; keskeny képernyőn a kép követi a kapitányt
+  const MJ = [[6.98, 'r', '6'], [7.05, 'h', '6'], [8.3, 'h', '7'], [8.5, 'r', '3']], UA = [[0, 1000], [6.9, 1000], [7.7, 1230], [9.4, 1230], [12.6, 1160], [14.2, 1000], [19, 1000]];
+  function kozben(n, t) { if (n === 'alvas') { if (madar) for (const [q, m, f] of MJ) if (volt_ < q && t >= q) madar.kezd(m, f); if (kicsi() && t > 6) { const i = UA.findIndex(u => u[0] > t), c = i < 1 ? 1000 : UA[i - 1][1] + (UA[i][1] - UA[i - 1][1]) * (t - UA[i - 1][0]) / (UA[i][0] - UA[i - 1][0]), l = pult.clientWidth * 821 / Math.min(pult.clientWidth, 600); allit(tol + (Math.max(vegtol(), Math.min(1916 - l, c - l / 2 + 60)) - tol) * (1 - Math.exp(Math.min(0, volt_ - t) * 7.7))); } } volt_ = t; }
+  const elveszett = () => { pult.classList.add('ip-all'); pult.classList.remove('ip-ebred'); allit(vegtol()); if (allapot === 'megy') { allapot = 'kesz'; ujraFel(); nyit(); latta(); } const k = kap; kap = tolt = null; ul = ''; try { k && k.felszabadit(); } catch (e) { /* a rajzfelület már nincs meg */ } };
+  // visszatérő vendégnél, vagy ha átugorják a belépőt: a kapitány élőben, a belépő adatai nélkül
+  async function eloben() { if (tolt || kap) return; try { tolt = import('./kapitany3.js').then(m => m.kapitany(elo, {mappa: ALAP, belepo: false, kozben, elveszett})); const k = await tolt; await k.pihen(); kap = k; if (allapot === 'kesz') { pult.classList.remove('ip-all'); leult(); } } catch (e) { console.error(e); tolt = kap = null; } }
+
   function idoben(t) { if (allapot !== 'megy') return; if (kicsi()) kovet(t); if (madar) madar.jelenet(elozo, t); elozo = t; if (t > 32.4) nyit(); }
   async function jelenet() {
-    if (allapot === 'tolt') return; pult.classList.remove('ip-all'); allapot = 'tolt'; ujraFel();
-    if (!kap) { jelzo.hidden = false; jelzo.firstChild.textContent = sz[16]; try { tolt = tolt || import('./kapitany.js').then(m => m.kapitany(elo, {mappa: ALAP, halad: x => { jelzo.lastChild.style.width = x * 100 + '%'; }, idoben, vegen: () => { allapot = 'kesz'; ujraFel(); nyit(); if (kicsi()) { pult.classList.add('ip-all'); kap.felszabadit(); kap = tolt = null; } try { sessionStorage.setItem('ipLatta', '1'); } catch (e) { /* privát mód */ } }})); kap = await tolt; } catch (e) { console.error(e); tolt = null; helyen(); return; } jelzo.hidden = true; if (allapot !== 'tolt') return; }
+    if (allapot === 'tolt') return; if (tolt && !kap) await tolt.catch(() => {}); if (kap && !kap.vanBelepo) { kap.felszabadit(); kap = tolt = null; } ul = ''; pult.classList.remove('ip-all', 'ip-ebred'); allapot = 'tolt'; reteg(); ujraFel();
+    if (!kap) { jelzo.hidden = false; jelzo.firstChild.textContent = sz[16]; try { tolt = tolt || import('./kapitany3.js').then(m => m.kapitany(elo, {mappa: ALAP, halad: x => { jelzo.lastChild.style.width = x * 100 + '%'; }, idoben, kozben, elveszett, vegen: () => { allapot = 'kesz'; reteg(); ujraFel(); nyit(); latta(); leult(); }})); kap = await tolt; } catch (e) { console.error(e); tolt = null; helyen(); return; } jelzo.hidden = true; if (allapot !== 'tolt') { if (allapot === 'kesz') helyen(); return; } }
     allapot = 'megy'; elozo = 0; if (kicsi()) allit(0); ujraFel(); kap.lejatszik(0); if (!lat) kap.szunet();
   }
   ujra.onclick = () => allapot === 'megy' ? helyen() : jelenet();
 
   // ---- mi látszik: csak akkor tölt és mozog, amikor a szekció a képernyőn van
-  let lat = false, volt = false; allit(vegtol()); new ResizeObserver(() => { if (allapot === 'kesz') allit(vegtol()); }).observe(pult);
+  let lat = false, volt = false; allit(vegtol()); new ResizeObserver(() => { if (allapot === 'kesz') { allit(vegtol()); reteg(); } }).observe(pult);
   const takar = nyug => { document.documentElement.classList.toggle('ip-itt', nyug); if (nyug && panel && panel.parentNode !== lap) { const x = $('zkZar'); lap.append(panel); panel.hidden = false; const K = $('kapitany'); K && K.classList.remove('zk-nyitva', 'zk-bill'); panel.style.bottom = panel.style.maxHeight = ''; } };
   new IntersectionObserver(([e]) => {
     lat = e.isIntersecting; if (hajo) hajo.fut(lat); if (madar) madar.fut(lat); if (kap && allapot === 'megy') lat ? kap.folytat() : kap.szunet(); if (!lat) takar(false);
   }, {threshold: 0}).observe(pult);
-  new IntersectionObserver(l => { const e = l[l.length - 1]; takar(e.intersectionRatio >= .3); if (e.intersectionRatio >= .45 && !volt) { volt = true; let r = null; try { r = sessionStorage.getItem('ipLatta'); } catch (x) { /* privát mód */ } const sp = navigator.connection && navigator.connection.saveData; if (NYUGI || r || sp) helyen(); else jelenet(); } }, {threshold: [0, .3, .45]}).observe(pult.firstChild);
+  new IntersectionObserver(l => { const e = l[l.length - 1]; szinLat = e.intersectionRatio >= .1; if (kap && allapot === 'kesz') szinLat ? kap.folytat() : kap.szunet(); takar(e.intersectionRatio >= .3); if (e.intersectionRatio >= .45 && !volt) { volt = true; let r = null; try { r = sessionStorage.getItem('ipLatta'); } catch (x) { /* privát mód */ } const sp = navigator.connection && navigator.connection.saveData; if (NYUGI || r || sp) helyen(); else jelenet(); } }, {threshold: [0, .1, .3, .45]}).observe(pult.firstChild);
   import('./elet.js').then(m => { hajo = m.hajok(viz, ALAP, NYUGI); madar = m.madarak(toll, ALAP, NYUGI); hajo.fut(lat); madar.fut(lat); if (nyilik) hajo.takar(!kicsi()); window.ipElet = {hajo, madar}; });
-  nyelv(); window.ipPult = {jelenet, helyen, nyit, get kap() { return kap; }, get allapot() { return allapot; }};
+  nyelv(); window.ipPult = {jelenet, helyen, nyit, get kap() { return kap; }, get allapot() { return allapot; }, get ul() { return ul; }, szol, hallja};
 }
 if (S) epit();
