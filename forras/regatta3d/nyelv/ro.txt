@@ -1,0 +1,306 @@
+Afișarea 3D nu pornește
+Pe acest dispozitiv sau browser grafica 3D nu este disponibilă. Actualizează browserul sau încearcă alt dispozitiv.
+Se pregătește traseul…
+Sunet și muzică
+Adaugă numele și fotografia ta!
+Cursă
+Trasee
+Clasament
+Reluări
+Setări
+Reguli
+Alege traseul
+20 de locații · mereu cel puțin 3 balize de ocolit
+ocoliri
+noduri
+Înapoi
+Nivel
+Numărul bărcilor
+Momentul zilei
+Ajutor la cârmă
+Calitatea imaginii
+OK
+Ce muzică să cânte?
+Pornită
+Da
+Nu
+Nume și fotografie
+Fotografia ta apare pe podium, pe diplomă, în clasament și pe vela bărcii. Imaginea rămâne pe acest dispozitiv.
+Schimbă fotografia
+Încarcă fotografia
+Numele tău
+Scrie aici numele tău
+Personajul tău pe podium
+poartă
+bărci
+Nivel competițional
+Nivel de agrement
+Ordinea balizelor
+Fiecare baliză trebuie ocolită complet prin babord: rămâne în stânga bărcii și întorci spre stânga în jurul ei.
+La poartă se trece printre cele două balize.
+Dacă ratezi una, trebuie să te întorci, altfel sosirea nu contează.
+Reguli:
+bărcile cu vântul din tribord au prioritate și nu ai voie să atingi baliza. Pentru o abatere trebuie să faci o rotație de 360° înainte de sosire.
+Coliziunile sunt permise: fără penalizare, doar încetinești. Echipajul reglează velele, tu doar cârmești.
+§
+La start
+Așteaptă startul în spatele liniei!
+Omite
+Mai departe
+Pornește!
+Pauză
+Continuă
+Reîncepe
+după Regulile de Curse cu Vele
+Vânt din tribord
+vântul vine din partea dreaptă a bărcii.
+Vânt din babord
+vântul vine din partea stângă.
+Penalizare
+conform instrucțiunilor noastre, fiecare abatere costă o rotație completă de 360°, departe de ceilalți. Până nu e făcută, sosirea nu contează.
+fără penalizare, coliziunile sunt permise. Adversarii calculatorului încearcă totuși să te evite.
+Jucător
+Tu
+nu a sosit
+Nu ai ajuns la sosire
+Locul #
+record de traseu!
+Abaterile tale
+Privește
+Înmânarea medaliilor
+Festivitatea de premiere
+Diplomă
+Din nou
+Traseul următor
+cu vântul din tribord
+cu vântul din babord
+Cupa Balaton – pe fiecare traseu contează ultima ta cursă.
+traseu
+Barcă
+Puncte
+Nu ai încă nicio cursă terminată. Începe cu primul traseu!
+Competițional
+Agrement
+Încă nu există record.
+Primii trei primesc medalie.
+Se pregătește diploma…
+Descarcă
+Tipărește
+Închide
+§
+Ștergi?
+Se încarcă înregistrările…
+ultimele tale 30 de curse pe acest dispozitiv
+Șterge
+Încă nu există înregistrări. Fiecare cursă terminată se salvează aici automat și o poți revedea oricând.
+Se pregătește înregistrarea…
+Start
+START!
+start prematur, trebuie să se întoarcă.
+Poartă trecută!
+Baliza # ocolită!
+împotriva:
+O rotație făcută, mai rămân
+Penalizare executată!
+Ai trecut pe partea greșită a balizei!
+Ciocnire!
+Sosire!
+vânt
+viteză
+Stânga
+Dreapta
+Volta
+Spinaker
+Înălțimea vederii
+Timp
+Înapoi 10 secunde
+Redare, pauză
+Înainte 10 secunde
+Viteză
+Barca anterioară
+Barca următoare
+Cameră
+Vedere
+Sunet pornit
+Sunet oprit
+Spinakerul se ridică doar la vânt larg și la vânt din pupă.
+Întâi în apă liberă, apoi ne rotim.
+Start în
+secunde până la start
+Timpul limită a expirat.
+Start prematur!
+Întoarce-te complet în spatele liniei de start și pornește din nou.
+Ai ajuns prea devreme la linie – câteva secunde vei fi mai lent.
+În regulă, acum poți porni!
+Ai trecut linia de start, dă-i drumul!
+Spre sosire!
+Urmează poarta
+§
+baliză
+Baliza #: întoarce-te și ocolește-o prin babord, altfel sosirea ta nu contează.
+Ai atins baliza.
+Nu este o baliză a acestui segment, deci nu primești penalizare.
+Penalizare: rotație de 360°
+Abatere
+Fă o rotație de 360°!
+a comis o abatere față de tine și face o rotație de penalizare.
+Rotație de penalizare de 360°
+Sosirea ta încă nu contează!
+Fă întâi rotația de 360°, apoi treci din nou linia de sosire.
+Ferește-te!
+a sosit primul.
+Înapoi în spatele liniei de start!
+Linia de start
+Sosire
+Poartă
+se întoarce
+a sosit
+START
+SOSIRE
+DIPLOMĂ
+Regata cu vele Zephyr
+LOCUL #
+~
+fără abateri
+Începe festivitatea de premiere…
+Festivitatea de premiere nu poate fi încărcată acum.
+Înmânarea medaliei de aur
+Înmânarea medaliei de argint
+Înmânarea medaliei de bronz
+Cupa este a ta!
+Câștigătorul cupei
+Felicitări
+bărci în cursă
+Rezultate
+§
+Pe volte opuse
+Barca cu vântul din babord se ferește de cea cu vântul din tribord.
+Aceeași voltă, angajate
+Barca din vânt se ferește de cea de sub vânt.
+Aceeași voltă, neangajate
+Barca din spate se ferește de cea din față.
+În timpul voltei
+Cine trece cu prova prin vânt se ferește de toți până ajunge strâns la vânt pe noua voltă.
+Obținerea priorității
+Cine tocmai a obținut prioritatea îi lasă întâi celuilalt loc să se ferească.
+Schimbarea direcției
+Nici barca cu prioritate nu poate vira spre alta astfel încât aceasta să nu se poată feri.
+Loc la baliză
+La mai puțin de 3 lungimi de baliză, barca din exterior sau din spate lasă loc celei din interior.
+Rotație de penalizare, start prematur
+Cine face o penalizare sau se întoarce după un start prematur se ferește de ceilalți.
+După sosire
+Cine a sosit nu are voie să-i încurce pe cei aflați încă în cursă.
+Parcurgerea traseului
+Toate balizele se ocolesc complet, în ordine și pe partea indicată. Cine greșește se poate întoarce să corecteze, iar sosirea contează doar așa.
+Atingerea balizei
+Înainte de start nu ai voie să atingi capetele liniei, apoi balizele segmentului pe care navighezi.
+Tribord!
+Sunt sub vânt!
+Sunt în față!
+Încă virezi, ferește-te!
+Fă-mi loc!
+Ține direcția!
+Loc la baliză!
+Ești cu prova în vânt!
+Abate ca să ieși din vânt!
+Strâns la vânt
+vânt din tribord
+vânt din babord
+Vânt semistrâns
+Vânt travers
+Vânt larg
+Vânt din pupă
+§
+Traseu triunghi
+Triunghi olimpic
+Triunghi dublu
+Triunghi – sus-jos – triunghi
+Traseu sus-jos cu poartă
+Traseu sus-jos, trei ture
+Traseu sus-jos cu baliză de jos
+Traseu sus-jos, sosire cu vânt larg
+Traseu trapez
+Trapez, bucla exterioară
+Trapez, bucla interioară
+Strâns la vânt până la baliza 1, două segmente cu vânt larg prin baliza laterală (2), apoi sosire strâns la vânt.
+Un triunghi, apoi o tură sus-jos – traseul olimpic clasic.
+Două ture complete pe triunghi: în fiecare, un segment strâns și două cu vânt larg.
+Cel mai lung traseu clasic: triunghi, tură sus-jos, încă un triunghi.
+După baliza 1 se ocolește și baliza de degajare 1a, jos se trece prin poartă. Sosire cu vânt din pupă.
+De trei ori contra vântului, baliza de degajare, de două ori poarta. Sosire cu vânt din pupă.
+Două ture în jurul balizei 1, al degajării 1a și al balizei de jos 2, sosire strâns la vânt.
+Două ture cu degajare și poartă; după ultima baliză de jos, un segment rapid cu vânt larg până la sosire.
+Strâns, larg, pupă, apoi sosire cu vânt larg: fiecare segment cere alt reglaj al velelor.
+După balizele 1 și 2 urmează bucla exterioară prin poarta 3, sosire cu vânt larg.
+Întâi bucla interioară prin poarta 4, apoi vânt larg până la 2, pupă până la 3, sosire cu vânt larg.
+§
+Vânt slab și constant sub Kőhegy – încălzirea ideală.
+Fiecare latură a trapezului cere alt reglaj. La vânt larg ridică spinakerul!
+În petele de apă mai închise vântul e mai tare – merită să mergi acolo.
+La baliza de sus cei cu vântul din babord nu au prioritate: vezi cine vine cu vântul din tribord!
+Baliza 2 se ocolește de două ori; între ele e bună orice parte a porții.
+Cursă de noapte în fața portului: balizele clipesc.
+Vânt slab și schimbător – urmărește anemometrul!
+Întâi bucla interioară, abia apoi vine baliza 2.
+După ultima baliză de jos, un segment scurt și rapid duce la sosire.
+Două ture pe triunghi: la baliza laterală trebuie să treci vela pe celălalt bord.
+După triunghi vine o tură completă sus-jos și abia apoi sosirea.
+Vânt proaspăt, cu rafale, după aversă.
+Traseu sus-jos noaptea, sub luminile viaductului.
+Vânt puternic, cu rafale, în fața Szent György-hegy și a Gulács.
+Traseu sus-jos seara, la luminile serbării de vară.
+Traseu lung sub Szépkilátó: opt ocoliri, dozează riscurile!
+Traseu sus-jos la lumina lunii, sub belvederea Óvári.
+Trapez sub capela Sfântul Mihail, cu vânt în creștere.
+Vânt de furtună! Barca e foarte rapidă, dar rafalele sunt puternice.
+Marea finală: cel mai lung traseu, vânt puternic sub faleză.
+§
+Urmează: baliza #
+într-o flotă de #a bărci, traseul #b: #c
+Coliziuni permise, fără penalizare
+Toate regulile, penalizare: rotație de 360°
+Potrivit traseului
+se schimbă și în timpul cursei
+Zori
+Zi
+Apus
+Noapte
+Arată-mi direcția bună
+arc verde pe anemometru
+Nu, mulțumesc
+Automată
+Economică
+Frumoasă
+Cea mai frumoasă
+Sunete
+Muzică
+Bărbat
+Femeie
+Cârmire
+Anemometru
+Următoarea baliză
+Cupa Balaton
+Recorduri
+Medaliile mele
+Transmisie
+În spatele bărcii
+În jur
+Tot traseul
+Punte
+Mai departe
+Melodia Zephyr
+Ukulele vesel
+Marea aventură
+Zbor înalt
+Navigație liniștită
+Cu cele două săgeți mari întorci barca la stânga și la dreapta. Echipajul reglează velele.
+Întoarce barca cu tastele ← și → sau cu cele două săgeți mari. Echipajul reglează velele.
+Săgeata albastră arată de unde bate vântul. În zona roșie, drept în vânt, nu se poate naviga. Întoarce spre unde arată arcul verde!
+Aici vezi locul tău, timpul și următoarea baliză. Ocolește-o pe partea indicată; săgețile de pe apă arată drumul.
+La o apăsare barca trece pe cealaltă voltă.
+De la tastatură: bara de spațiu.
+Când butonul pulsează verde, e timpul să întorci.
+Cu acest cursor îndepărtezi camera: de la punte până vezi tot traseul în față.
+Merge și cu două degete.
+Merge și cu rotița mouse-ului.

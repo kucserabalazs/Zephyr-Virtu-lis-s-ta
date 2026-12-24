@@ -1,0 +1,15 @@
+/* Jelenetenkénti terhelés: háromszögek, rajzolási hívások, egy képkocka ideje (programból számolt képpel). Használat: node teher.js [kiadott mappa] */
+const { chromium } = require('/opt/npm-tools/node_modules/playwright'); const fs = require('fs'), path = require('path'), http = require('http');
+const gy = { '.html': 'text/html', '.js': 'text/javascript', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.css': 'text/css', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.gz': 'application/gzip' };
+(async () => { const D = process.argv[2] || '/home/claude/elon';
+  const s = http.createServer((q, r) => { const p = path.join(D, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(p) && fs.statSync(p).isFile()) { r.writeHead(200, { 'content-type': gy[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); } else { r.writeHead(404); r.end(); } }).listen(0);
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const p = await (await b.newContext({ viewport: { width: 1240, height: 760 }, deviceScaleFactor: 2 })).newPage(); p.on('pageerror', e => console.log('HIBA', e.message.slice(0, 200)));
+  await p.goto(`http://localhost:${s.address().port}/uj/index.html`); await p.waitForFunction('window.miniVerseny', null, { timeout: 60000 }); await p.waitForTimeout(9000);
+  const R = await p.evaluate(async () => { const m = window.miniVerseny, gl = m.mo.gl; m.all(); await new Promise(r => setTimeout(r, 400)); let tri = 0, hiv = 0; for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { const r = gl[n].bind(gl); gl[n] = (...x) => { hiv++; const ab = n.startsWith('drawE') ? x[1] : x[2], inst = n.endsWith('Instanced') ? x[x.length - 1] : 1; tri += ab / 3 * inst; return r(...x); }; }
+    const px = new Uint8Array(4), mer = (n) => { const T = []; for (let i = 0; i < n; i++) { m.v.lep(1 / 60); tri = hiv = 0; const t = performance.now(); m.rajzol(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); T.push(performance.now() - t); } T.sort((a, b) => a - b); return [T[n >> 1], tri, hiv]; };
+    const ki = []; const alap = () => { m.v.jelenetek.length = 0; }; const L = m.v.jelenetlista.map(q => q[0]); m.v.jelenetTiltva = true;
+    alap(); for (let i = 0; i < 60; i++) m.v.lep(1 / 60); ki.push(['(csak a hajók)', ...mer(7)]);
+    for (const n of L) { alap(); const db = m.v.jelenetek.length; m.v.kerjen(n); let i = 0; while (i++ < 60 * 25 && !m.v.jelenetek.some(j => j.nev === n)) m.v.lep(1 / 60); for (let k = 0; k < 60 * 9; k++) m.v.lep(1 / 60); const r = mer(5); ki.push([n + (m.v.jelenetek.some(j => j.nev === n) ? '' : ' (nem fut)'), ...r]); }
+    return ki; });
+  for (const [n, t, tri, hiv] of R) console.log(n.padEnd(24), (t).toFixed(0).padStart(6) + ' ms', (tri / 1000).toFixed(0).padStart(6) + ' ezer háromszög', String(hiv).padStart(5) + ' hívás'); await b.close(); s.close(); })().catch(e => { console.log('HIBA', String(e).slice(0, 900)); process.exit(1); });

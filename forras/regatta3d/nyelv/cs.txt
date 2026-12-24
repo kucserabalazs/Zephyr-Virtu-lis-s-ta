@@ -1,0 +1,306 @@
+3D zobrazení se nespustí
+Na tomto zařízení nebo v prohlížeči není 3D grafika dostupná. Aktualizujte prohlížeč nebo zkuste jiné zařízení.
+Připravuje se trať…
+Zvuk a hudba
+Zadej své jméno a fotku!
+Závod
+Tratě
+Žebříček
+Záznamy
+Nastavení
+Pravidla
+Výběr tratě
+20 míst · vždy nejméně 3 bóje k obeplutí
+obeplutí bójí
+uzlů
+Zpět
+Úroveň
+Počet lodí
+Denní doba
+Pomoc s kormidlováním
+Kvalita obrazu
+OK
+Která hudba má hrát?
+Zapnuto
+Zap.
+Vyp.
+Jméno a fotka
+Tvá fotka se objeví na stupních vítězů, diplomu, v žebříčku i na plachtě. Obrázek zůstává v tomto zařízení.
+Změnit fotku
+Nahrát fotku
+Tvé jméno
+Sem napiš své jméno
+Tvá postava na stupních vítězů
+branka
+lodí
+Závodní úroveň
+Rekreační úroveň
+Pořadí bójí
+Každou bóji je třeba úplně obeplout levobokem: zůstává po levé straně lodi a točíš kolem ní doleva.
+Brankou se proplouvá mezi oběma bójemi.
+Kdo některou vynechá, musí se pro ni vrátit, jinak dojezd neplatí.
+Pravidla:
+lodě s větrem zprava mají přednost a bóje se nesmíš dotknout. Za přestupek musíš před cílem udělat otočku o 360°.
+Narazit se smí: žádný trest, jen zpomalíš. Plachty seřizuje posádka, ty jen kormidluješ.
+§
+Na start
+Čekej na start za čárou!
+Přeskočit
+Dál
+Jedeme!
+Pauza
+Pokračovat
+Začít znovu
+podle Závodních pravidel jachtingu
+Vítr zprava
+vítr přichází z pravé strany lodi.
+Vítr zleva
+vítr přichází z levé strany.
+Trest
+podle našich plachetních směrnic stojí každý přestupek celou otočku o 360°, stranou od ostatních. Dokud není hotová, dojezd neplatí.
+žádné tresty, narazit se smí. Počítačoví soupeři se i tak snaží vyhnout.
+Hráč
+Ty
+nedojel
+Nedojel jsi do cíle
+#. místo
+rekord tratě!
+Tvé přestupky
+Podívat se
+Předání medailí
+Vyhlášení výsledků
+Diplom
+Znovu
+Další trať
+s větrem zprava
+s větrem zleva
+Balatonský pohár – na každé trati se počítá tvůj poslední závod.
+trať
+Loď
+Body
+Zatím nemáš dokončený závod. Začni první tratí!
+Závodní
+Rekreační
+Zatím žádný rekord tratě.
+Medaili dostanou první tři místa.
+Připravuje se diplom…
+Stáhnout
+Vytisknout
+Zavřít
+§
+Smazat?
+Načítají se záznamy…
+tvých posledních 30 závodů v tomto zařízení
+Smazat
+Zatím žádný záznam. Každý dokončený závod se sem uloží sám a můžeš si ho kdykoli přehrát.
+Připravuje se záznam…
+Start
+START!
+předčasný start, musí se vrátit.
+Branka splněna!
+Bóje # obepluta!
+vůči:
+Jedna otočka hotová, zbývá
+Trest splněn!
+Minul jsi bóji ze špatné strany!
+Ťuk!
+Cíl!
+vítr
+rychlost
+Doleva
+Doprava
+Obrat
+Spinakr
+Výška pohledu
+Čas
+O 10 sekund zpět
+Přehrát, pozastavit
+O 10 sekund vpřed
+Rychlost
+Předchozí loď
+Další loď
+Kamera
+Pohled
+Zvuk zapnut
+Zvuk vypnut
+Spinakr lze vytáhnout jen na zadoboční a zadní vítr.
+Nejdřív na volnou vodu, pak se otočíme.
+Start za
+sekund do startu
+Časový limit vypršel.
+Předčasný start!
+Vrať se úplně za startovní čáru a odstartuj znovu.
+Byl jsi u čáry moc brzy – pár sekund pojedeš pomaleji.
+V pořádku, teď můžeš startovat!
+Přejel jsi startovní čáru, jeď!
+Směr cíl!
+Následuje branka
+§
+bóje
+Bóje #: otoč se a obepluj ji levobokem, jinak tvůj dojezd neplatí.
+Dotkl ses bóje.
+Není to bóje tohoto úseku, proto bez trestu.
+Trest: otočka o 360°
+Přestupek
+Udělej otočku o 360°!
+se vůči tobě dopustil přestupku a dělá trestnou otočku.
+Trestná otočka o 360°
+Tvůj dojezd ještě neplatí!
+Nejdřív udělej otočku o 360° a pak dojeď znovu.
+Uhni!
+je v cíli první.
+Zpátky za startovní čáru!
+Startovní čára
+Cíl
+Branka
+zpět
+v cíli
+START
+CÍL
+DIPLOM
+Plachetní regata Zephyr
+#. MÍSTO
+~
+bez přestupku
+Začíná vyhlášení výsledků…
+Vyhlášení výsledků teď nelze načíst.
+Předání zlaté medaile
+Předání stříbrné medaile
+Předání bronzové medaile
+Pohár je tvůj!
+Vítěz poháru
+Gratulujeme
+lodí ve startovním poli
+Výsledky
+§
+Na opačných větrech
+Loď s větrem zleva se vyhýbá lodi s větrem zprava.
+Stejný vítr, v krytí
+Návětrná loď se vyhýbá závětrné.
+Stejný vítr, bez krytí
+Zadní loď se vyhýbá přední.
+Při obratu
+Kdo prochází větrem, vyhýbá se všem, dokud neostří na novém větru.
+Získání přednosti
+Kdo právě získal přednost, dá druhému nejdřív místo k vyhnutí.
+Změna kurzu
+Ani loď s předností nesmí na jinou zatočit tak, aby se nemohla vyhnout.
+Místo u bóje
+Do 3 délek lodi od bóje dává vnější nebo zadní loď místo vnitřní.
+Trestná otočka, předčasný start
+Kdo dělá trest nebo se vrací po předčasném startu, vyhýbá se ostatním.
+Po dojezdu
+Kdo už dojel, nesmí překážet závodícím.
+Projetí tratě
+Všechny bóje je třeba obeplout úplně, popořadě a ze správné strany. Chybu lze napravit, teprve pak dojezd platí.
+Dotyk bóje
+Před startem se nesmíš dotknout konců startovní čáry, potom bójí úseku, který právě pluješ.
+Zprava!
+Jsem v závětří!
+Jsem vepředu!
+Ještě obracíš, uhni!
+Místo, prosím!
+Drž kurz!
+Místo u bóje!
+Stojíš proti větru!
+Odpadni od větru!
+Ostře na vítr
+vítr zprava
+vítr zleva
+Volněji na vítr
+Boční vítr
+Zadoboční vítr
+Zadní vítr
+§
+Trojúhelníková trať
+Olympijský trojúhelník
+Dvojitý trojúhelník
+Trojúhelník – okruh po větru – trojúhelník
+Okruh proti a po větru s brankou
+Okruh proti a po větru, tři kola
+Okruh proti a po větru se spodní bójí
+Okruh s cílem na zadoboční vítr
+Lichoběžníková trať
+Lichoběžník, vnější smyčka
+Lichoběžník, vnitřní smyčka
+Stoupačka k bóji 1, dva úseky na zadoboční vítr přes boční bóji (2), pak stoupačka do cíle.
+Jeden trojúhelník a pak okruh proti a po větru – klasická olympijská trať.
+Dvě celá kola trojúhelníku: v každém stoupačka a dva úseky na zadoboční vítr.
+Nejdelší klasická trať: trojúhelník, okruh po větru a další trojúhelník.
+Po bóji 1 se obeplouvá i rozváděcí bóje 1a, dole se proplouvá brankou. Cíl po větru.
+Třikrát proti větru, rozváděcí bóje, dvakrát branka. Cíl po větru.
+Dvě kola kolem bóje 1, rozváděcí 1a a spodní 2, cíl na stoupačce.
+Dvě kola s rozváděcí bójí a brankou, po poslední spodní bóji rychlý úsek do cíle.
+Stoupačka, zadoboční, zadní vítr a nakonec zadoboční cíl: každý úsek chce jiné plachty.
+Po bójích 1 a 2 vnější smyčka brankou 3, cíl na zadoboční vítr.
+Nejdřív vnitřní smyčka brankou 4, pak zadoboční vítr k 2, zadní k 3 a cíl na zadoboční vítr.
+§
+Slabý, stálý vítr pod Kőhegy – ideální rozcvička.
+Každá strana lichoběžníku chce jiné nastavení plachet. Na zadoboční vítr vytáhni spinakr!
+V tmavších skvrnách na vodě fouká víc – vyplatí se tam jet.
+U horní bóje nemají lodě s větrem zleva přednost: sleduj, kdo má vítr zprava!
+Bóji 2 je třeba obeplout dvakrát, mezitím je dobrá kterákoli strana branky.
+Noční závod před přístavem: bóje blikají.
+Slabý, točivý vítr – sleduj větroměr!
+Nejdřív vnitřní smyčka, teprve potom bóje 2.
+Po poslední spodní bóji vede do cíle krátký, rychlý úsek.
+Dvě kola trojúhelníku: u boční bóje je třeba přehodit plachtu.
+Po trojúhelníku přijde celý okruh proti a po větru, teprve pak cíl.
+Svěží, nárazový vítr po přeháňce.
+Noční okruh pod světly viaduktu.
+Silný, nárazový vítr před Szent György-hegy a Gulácsem.
+Večerní okruh při světlech letní slavnosti.
+Dlouhá trať pod Szépkilátó: osm bójí, rozlož si riziko!
+Okruh za měsíčního svitu pod vyhlídkou Óvári.
+Lichoběžník pod kaplí svatého Michala, vítr sílí.
+Bouřlivý vítr! Loď je velmi rychlá, ale poryvy jsou silné.
+Velké finále: nejdelší trať, silný vítr pod vysokým břehem.
+§
+Následuje bóje #
+v poli #a lodí, trať #b: #c
+Narazit se smí, bez trestu
+Platí všechna pravidla, trest: otočka o 360°
+Podle tratě
+mění se i během závodu
+Svítání
+Den
+Západ slunce
+Noc
+Ukaž mi správný směr
+zelený oblouk na větroměru
+Ne, děkuji
+Automatická
+Úsporná
+Hezká
+Nejhezčí
+Zvuky
+Hudba
+Muž
+Žena
+Kormidlování
+Větroměr
+Další bóje
+Balatonský pohár
+Rekordy tratí
+Moje medaile
+Přenos
+Za lodí
+Dokola
+Celá trať
+Paluba
+Dál
+Melodie Zephyr
+Veselé ukulele
+Velké dobrodružství
+Vzlet
+Klidná plavba
+Dvěma velkými šipkami otáčíš loď doleva a doprava. Plachty seřizuje posádka.
+Loď otáčíš klávesami ← a → nebo dvěma velkými šipkami. Plachty seřizuje posádka.
+Modrá šipka ukazuje, odkud fouká. Do červeného pole, přímo proti větru, se plout nedá. Toč tam, kam ukazuje zelený oblouk!
+Tady vidíš své pořadí, čas a další bóji. Obepluj ji ze správné strany; cestu ukazují šipky na vodě.
+Jedním stiskem loď přejde na druhý vítr.
+Na klávesnici: mezerník.
+Když tlačítko zeleně bliká, je čas se otočit.
+Tímto posuvníkem oddálíš kameru: od paluby až po pohled na celou trať před tebou.
+Jde to i dvěma prsty.
+Jde to i kolečkem myši.

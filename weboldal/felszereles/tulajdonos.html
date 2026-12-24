@@ -69,7 +69,7 @@ h1{font:900 56px/.95 var(--cim);color:#0b2347} h2{font:900 34px/1 var(--cim);col
       const k = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: s, iterations: N }, alap, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
       const d = await crypto.subtle.encrypt({ name: "AES-GCM", iv: i }, k, new TextEncoder().encode(JSON.stringify({ halozat: h, jelszo: j, kulcs: f.kulcs.value.trim() })));
       ki[id] = { s: b64(s), i: b64(i), d: b64(d), n: N }; const sz = kod.slice(0, 4) + "-" + kod.slice(4);
-      kartyak.push(`<section class="kartya" data-apt="${id}" style="--taj:url(../uj/img/tajak/taj-${id}.webp)"><div class="fej"><b>${esc(q.nev)}</b></div><div class="ket"><div><h3>Wi-Fi</h3><img src="${QR.kep(`WIFI:T:WPA;S:${e(h)};P:${e(j)};;`)}" alt=""><p><span>${esc(h)}</span><br>${esc(j)}</p></div><div><h3>Apartmankalauz</h3><img src="${QR.kep(CIM + "#" + id + "&kod=" + sz)}" alt=""><p><span>Kód · Code</span><br>${sz}</p></div></div></section>`);
+      kartyak.push(`<section class="kartya" data-apt="${id}" style="--taj:url(img/tajak/taj-${id}.webp)"><div class="fej"><b>${esc(q.nev)}</b></div><div class="ket"><div><h3>Wi-Fi</h3><img src="${QR.kep(`WIFI:T:WPA;S:${e(h)};P:${e(j)};;`)}" alt=""><p><span>${esc(h)}</span><br>${esc(j)}</p></div><div><h3>Apartmankalauz</h3><img src="${QR.kep(CIM + "#" + id + "&kod=" + sz)}" alt=""><p><span>Kód · Code</span><br>${sz}</p></div></div></section>`);
     }
     if (!kartyak.length) { $("#hiba").textContent = "Legalább egy apartman adatait írd be."; return; }
     const fajl = `/* ZEPHYR APARTMANKALAUZ – A WI-FI-ADATOK, TITKOSÍTVA (a tulajdonos.html készítette) */\nwindow.KALAUZ_WIFI = ${JSON.stringify(ki, null, 2)};\n`;

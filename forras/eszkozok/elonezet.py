@@ -20,9 +20,17 @@ import base64, json, mimetypes, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 UJ = os.path.join(ROOT, "weboldal", "uj")
 
+def kozos_ut(s):
+    """2026-12-24 óta minden oldalrész a saját másolataiból dolgozik (sajat_masolatok.py). Az előnézet 512 fájlos korlátjába a másolatok
+    nem férnek be, ezért itt – csak az előnézetben – visszaállnak az eredeti képek útjára."""
+    for a, b in (('IMG = "img/korkep/"', 'IMG = "../virtualis-seta/img/"'), ('KORKEP = "korkep/"', 'KORKEP = "../virtualis-seta/img/"'), ("url(betu/", "url(../uj/fonts/"),
+                 ('const bkImg = () => ZFD + "kep/korkep/";', 'const bkImg = () => (location.pathname.indexOf("/virtualis-seta") >= 0 ? "img/" : "../virtualis-seta/img/");'),
+                 ('ZFD + "kep/galeria/" + BK_PIC', '(location.pathname.indexOf("/virtualis-seta") >= 0 ? "../img/galeria/" : "img/galeria/") + BK_PIC')): s = s.replace(a, b)
+    return s
+
 def foglalo(ut):
     """A közös foglaló program az előnézethez: beágyazva, a fizetőfelület képeivel együtt. ut: "" = kezdőoldal, "../" = séta."""
-    js = open(os.path.join(ROOT, "weboldal", "foglalas", "zephyr-foglalo.js"), encoding="utf-8").read()
+    js = kozos_ut(open(os.path.join(ROOT, "weboldal", "foglalas", "zephyr-foglalo.js"), encoding="utf-8").read())
     # a fizetőfelület képei (uj/img/fizetes) nem férnek be külön fájlként: a program egy beágyazott képtárból veszi őket
     if "${FZ}" in js:
         K = os.path.join(UJ, "img", "fizetes"); kt = {f[:-5]: "data:image/webp;base64," + base64.b64encode(open(os.path.join(K, f), "rb").read()).decode() for f in sorted(os.listdir(K)) if f.endswith(".webp")}
@@ -87,12 +95,14 @@ def felszereles(kimenet, art):
     import io
     from PIL import Image
     G = os.path.join(ROOT, "weboldal", "felszereles"); W = os.path.join(ROOT, "weboldal"); kt = {}
-    olv = lambda f: open(os.path.join(G, f), encoding="utf-8").read()
+    SAJAT = ("tajak", "kartya", "latnivalo", "szolg", "galeria")   # a kezdőoldal képeinek saját másolatai
+    olv = lambda f: re.sub(r"(?<![\w/.-])img/(%s)/" % "|".join(SAJAT), r"../uj/img/\1/", kozos_ut(open(os.path.join(G, f), encoding="utf-8").read()))
     def kep(ut, hely, meret=None, q=76):
         k = Image.open(hely); k = k.convert("RGBA" if k.mode in ("RGBA", "LA", "P") else "RGB")
         if meret: k.thumbnail(meret)
         b = io.BytesIO(); k.save(b, "WEBP", quality=q); kt[ut] = base64.b64encode(b.getvalue()).decode()
     for d, _, fk in os.walk(os.path.join(G, "img")):
+        if os.path.basename(d) in SAJAT: continue
         for f in sorted(fk): kep(os.path.relpath(os.path.join(d, f), G).replace(os.sep, "/"), os.path.join(d, f), (640, 640), 74)
     js, css = olv("kalauz.js"), olv("kalauz.css")
     kell = set(re.findall(r'\.\./uj/(img/tajak/[\w-]+\.webp)', css))
@@ -131,7 +141,8 @@ window.ZEPHYR_I18N_BASE = "../nyelv/"; window.KALAUZ_MINTA = { halozat: "Zephyr-
 
 def main(lista, kimenet):
     art = set(x.strip() for x in open(lista, encoding="utf-8") if x.strip())
-    s = open(os.path.join(UJ, "index.html"), encoding="utf-8").read()
+    s = kozos_ut(open(os.path.join(UJ, "index.html"), encoding="utf-8").read())
+    s = s.replace("img/jatekok/", "../stegjatekok/img/jatekok/")
 
     # 1. a foglaló beágyazása
     js_tag = re.search(r'<script src="\.\./foglalas/zephyr-foglalo\.js[^"]*"></script>', s)

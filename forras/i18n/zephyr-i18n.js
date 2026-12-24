@@ -177,13 +177,15 @@ html.zi-rtl body { text-align: start; }`;
     return box;
   }
 
+  /* kész: az oldal nyelve eldőlt és a szótára is megjött (a regatta ezt várja meg) */
+  let keszOk; const kesz = new Promise((k) => { keszOk = k; });
   function start() {
     const c = detect();
     observe();
-    if (c !== "hu") setLang(c, false); else if (COLLECT) { busy = true; walk(document.body); mo.takeRecords(); busy = false; }
+    if (c !== "hu") setLang(c, false).then(keszOk, keszOk); else { keszOk(); if (COLLECT) { busy = true; walk(document.body); mo.takeRecords(); busy = false; } }
   }
   window.ZI18N = {
-    langs: LANGS, ready: READY, get lang() { return lang; }, setLang: (c) => setLang(c, true), t: (hu) => tr(hu) ?? hu, mountPicker,
+    langs: LANGS, ready: READY, kesz, get lang() { return lang; }, setLang: (c) => setLang(c, true), t: (hu) => tr(hu) ?? hu, mountPicker,
     collected: () => Array.from(seen).sort((a, b) => a.localeCompare(b, "hu")),
     rescan: () => { busy = true; walk(document.body); mo.takeRecords(); busy = false; }
   };

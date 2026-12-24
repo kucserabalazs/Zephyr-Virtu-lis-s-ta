@@ -78,7 +78,7 @@ window.FELSZERELES = {
       zarva: "Jelenleg nem kiadó",
       fotok: "schooner",   /* belül a Schoonerrel egyezik: annak a képeit mutatja */
       megjegyzes: "A képek a belül azonos Schoonerben készültek.",
-      kepek: { konyha: "schooner-konyha", nappali: "schooner-nappali", halo: "schooner-halo", furdo: "schooner-furdo", terasz: "foto:../uj/img/galeria/kadett-terasz" },
+      kepek: { konyha: "schooner-konyha", nappali: "schooner-nappali", halo: "schooner-halo", furdo: "schooner-furdo", terasz: "foto:img/galeria/kadett-terasz" },
       nincs: ["nappali:armchair", "konyha:broom"],
       plusz: { halo: ["armchair"] },
       hajo: { cim: "A Kadett – az ifjú versenyzők hajója", szoveg: "A Kadett kétszemélyes ifjúsági versenydingi: ebben tanulnak meg a fiatalok csapatban versenyezni." }
@@ -447,34 +447,34 @@ window.FELSZERELES = {
      kep: 360°-os kép · foto: valódi fotó · tudni: rövid mondatok · polc: rajzok a polcon [jel, felirat] */
   haz: [
     {
-      id: "steg", nev: "Napozóstég", kep: "steg", foto: "../uj/img/szolg/szolg-steg-naplemente",
+      id: "steg", nev: "Napozóstég", kep: "steg", foto: "img/szolg/szolg-steg-naplemente",
       tudni: ["Csak a vendégeinké, ingyen", "Az ülőrész felhajtható: benne a napernyő", "Vizesen csúszik, saját felelősségre", "Sekély a víz: fejest ugrani tilos"],
       ut: ["Indulj jobbra, a kis csendes strandig", "Menj végig a strand stégjén", "Onnan a vízben, a nádas fölött balra"],
       polc: [["napernyo", "Napernyő a stégen"], ["beachmat", "Napozógyékény a szekrényben"]],
       szavak: "stég napozás fürdés tó víz strand napernyő"
     },
     {
-      id: "sup", nev: "SUP", kep: "sup", foto: "../uj/img/szolg/szolg-sup-naplemente",
+      id: "sup", nev: "SUP", kep: "sup", foto: "img/szolg/szolg-sup-naplemente",
       tudni: ["Ingyen vihető", "14 éves kortól, úszni tudóknak", "Mentőmellénnyel vagy biztosítókötéllel", "Viharjelzéskor tilos!"],
       utana: "Vidd vissza a helyére.",
       polc: [["sup", "SUP evezővel"], ["lifejacket", "Mentőmellény"]],
       szavak: "deszka evezés állószörf paddle"
     },
     {
-      id: "biciklik", nev: "Kerékpárok", kep: "biciklik", foto: "../uj/img/szolg/kerekpar0",
+      id: "biciklik", nev: "Kerékpárok", kep: "biciklik", foto: "img/szolg/kerekpar0",
       tudni: ["Ingyen vihető", "Lapos a gumi? Kompresszor az udvaron", "Hibás? Válassz másikat, és szólj"],
       utana: "Vidd vissza a helyére.",
       polc: [["bicikli", "Kerékpárok"], ["kompresszor", "Kompresszor"]],
       szavak: "bicikli bringa tekerés pumpa kompresszor"
     },
     {
-      id: "kert", nev: "Kert és grill", kep: "kert", foto: "../uj/img/szolg/grill1",
+      id: "kert", nev: "Kert és grill", kep: "kert", foto: "img/szolg/grill1",
       tudni: ["Tüzet csak itt, és előtte szólj", "Teraszon, bent grillezni tilos", "Csend 22:00-tól"],
       polc: [["grill", "Kerti grill"], ["nyugagy", "Nyugágyak"], ["kertizuhany", "Kerti zuhany"], ["bogracs", "Bogrács: kérésre"], ["faszen", "Faszén: kérésre"]],
       szavak: "grillezés bográcsozás tűz sütögetés udvar nyugágy tűzrakó kerti zuhany homok"
     },
     {
-      id: "kerti-konyha", nev: "Kerti konyha", kep: "kerti-konyha", foto: "../uj/img/szolg/grill2",
+      id: "kerti-konyha", nev: "Kerti konyha", kep: "kerti-konyha", foto: "img/szolg/grill2",
       tudni: ["Meleg víz, közös hűtő", "Halat itt pucolni tilos"],
       polc: [["kertimosogato", "Mosogató"], ["gardenfridge", "Közös hűtő"], ["waterheater", "Meleg víz"]],
       szavak: "mosogató hűtő"

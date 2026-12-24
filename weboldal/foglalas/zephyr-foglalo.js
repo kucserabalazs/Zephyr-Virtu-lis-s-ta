@@ -1016,8 +1016,8 @@ ${zfdTel(kep)}`;
   const BK_PHOTO = { korvett: "korvett-nappali", dingi: "dingi-ulosarok", fregatt: "fregatt-nappali", kaloz: "kaloz-szoba", schooner: "schooner-nappali" };
   /* a fotós listában a kezdőoldal valódi apartmanfotói (változtatás nélkül – a tulajdonos kérése, nov. 9.) */
   const BK_PIC = { korvett: "korvett-nappali", dingi: "dingi-szoba", fregatt: "fregatt-nappali", kaloz: "kaloz-szoba", schooner: "schooner-szoba" };
-  const bkPic = (id) => BK_PIC[id] ? (location.pathname.indexOf("/virtualis-seta") >= 0 ? "../uj/img/galeria/" : "img/galeria/") + BK_PIC[id] + ".jpg" : "";
-  const bkImg = () => (location.pathname.indexOf("/virtualis-seta") >= 0 ? "img/" : "../virtualis-seta/img/");
+  const bkPic = (id) => BK_PIC[id] ? ZFD + "kep/galeria/" + BK_PIC[id] + ".jpg" : "";   /* 2026-12-24: a foglaló minden képe a saját mappájában (foglalas/kep) */
+  const bkImg = () => ZFD + "kep/korkep/";
   /* létszám elosztása: felnőttek, majd gyermekek körforgásban a szabad helyekre */
   function distrib() {
     const as = selApts(), out = as.map((a) => ({ apt: a.id, a, adults: 0, children: 0 }));
@@ -1726,7 +1726,7 @@ ${zfdTel(kep)}`;
      OTP SZÉP: egyenesen a saját elfogadóhelyi oldalunk nyílik meg; MBH és K&H: a bankoktól kért webes fizetés elkészültéig a helyszínen.
      SZÉP-kártya csak magyar nyelvnél látszik (külföldinek nincs), fordítani sem kell. */
   const SZEP_OTP_URL = "https://magan.szepkartya.otpportalok.hu/elfogadohelyek/adatlap/350122/Zephyr%20Apartman%201.%20%202.%20/";
-  const FZ = ((document.currentScript && document.currentScript.src) || "").replace(/foglalas\/[^/]*$/, "") + "uj/img/fizetes/";
+  const FZ = ZFD + "kep/fizetes/";
   const fzCopy = (v) => `<button type="button" class="fz-copy" data-copy="${esc(v)}">Másolás</button>`;
   const fzRow = (k, v, raw, cls) => v ? `<div class="fz-r${cls ? " " + cls : ""}"><span>${k}</span><b${raw ? " data-noi18n" : ""}>${esc(v)}</b>${raw ? fzCopy(raw) : ""}</div>` : "";
   const fzHat = (tr) => !tr || !tr.deadline ? "" : (zxLang() === "hu" ? huDate(tr.deadline) : new Intl.DateTimeFormat(zxLang(), { year: "numeric", month: "long", day: "numeric" }).format(pd(tr.deadline))) + (tr.deadline_hm ? " " + tr.deadline_hm : "");   /* a fizetési határidő a vendég nyelvén */
