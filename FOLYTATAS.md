@@ -3,6 +3,14 @@
 Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelző, visszajátszás-javítás – lásd a legfelső pontot); előtte reggel (etalon-mentés, egyetlen Szünet gomb, bemérés csak egyszer, a házak bővítése – lásd a legfelső pontot; a Magyar Ízek Háza és a Természetvédelmi ház valódi fotókkal, a fotórendszer leírása ugyanott); előtte hajnalban (hajómozgás, fotók Claude-hoz); előtte 2026. november 15. este (Balaton Sailing VR verseny-fejlesztés); korábban 2026. november 9. (VR 2.0 – lásd a 0. pontot); korábban: 2026. november 6. hajnal (a `main` ágon; lásd a 23. pontot – VR-javítások, forgás kézzel, teljes foglalás a VR-ben) · Ezt a fájlt olvasd el először egy új munkamenet elején.
 
 
+## 2026-12-24 02:25 – MINI VITORLÁSVERSENY Ver 3.0: KÉSZ AZ ELŐNÉZETBEN, NEM ÉLES (Balázs megnézésére és „mehet”-jére vár)
+- A kezdőoldal alján futó dekorációs verseny új, térbeli változata: **25 jelenet**, mind a négy helyen (kezdőoldal, programajánló, képnagyító, 3D bejárás). A képsorokat Balázs jóváhagyta (2026-12-23 20:51 és 23:20).
+- Előnézet: https://claude.ai/artifact/KgmjRcPm8v2KwpUu9YkdkP (slug 975211d4-6cd3-40bb-b62b-97cfb0c6f50c, verzió 1798075229-91b3).
+- Balázs 2026-12-24 01:36: jobbra haladva a hajók oldalazva csúsztak; 01:38: a széliránnyal a szebb megjelenésért csalni szabad. Javítva: mérve 27 fokról 0,1 fokra. **A hajótest iránya mindig a haladás iránya, a szélhez mért szög külön jár – ezt nem szabad visszavonni.**
+- Ág: `mini-verseny-2026-12-23`, átadó jegyzet: ott `forras/mini-verseny/ATADO.md`. A `vendegkezeles` 7fbd407 (élő) állapot bele van olvasztva; az élőhöz képest csak ez változik: `weboldal/uj/index.html` (a verseny két része), `weboldal/virtualis-seta/index.html`, új mappa `weboldal/mini-verseny/` (6 fájl).
+- Mentés a Mac-en: `BALATONI_UDULES.hu/MINI_VITORLASVERSENY/Mini vitorlasverseny Ver 3.0 - 25 jelenet - 2026-12-24 0221.zip`; az eredeti: `ETALONOK/Etalon Mini vitorlasverseny eredeti Ver 1.0 2026-12-23 2025.zip`.
+- Élesítés csak Balázs „mehet” szavára, előtte összefésülve a `vendegkezeles` akkori legfrissebb állapotával.
+
 ## 2026-12-24 02:15 – VITORLÁS SAKK 3D Ver 1.0: KÉSZ, NEM ÉLES (Balázs megbízása 2026-12-23: „Ne kérdezz… akkor szólj, ha minden kész”)
 - A stégjátékok sakkja valódi háromdimenziós lett, a borítókép figuráival (ChatGPT-tervek alapján): gyalog = kikötőbak, huszár = csikóhal, futó = kormánykerék, bástya = világítótorony, vezér = királynő, király = kapitány. **35 különböző harcjelenet**: mind a 30 ütés-párosítás (6 támadó × 5 leüthető figura) és 5 mattjelenet, saját címmel, kamerával, hanggal.
 - Ág: `sakk-3d-2026-12-23` (f15c902), a `vendegkezeles` 7fbd407 (élő) állapot már bele van olvasztva. Az élőhöz képest csak ez változik: `weboldal/stegjatekok/index.html` és az új `weboldal/stegjatekok/sakk/` mappa (16 fájl, 9,2 MB; csak a sakk megnyitásakor töltődik le). Forrás és próbák: `forras/sakk3d/` (`src`, `gyartas`, `proba`).
@@ -2099,7 +2107,7 @@ ChatGPT-képek eredetije a Mac-en: BALATONI_UDULES.hu/kepek-chatgpt/ (műszerek,
 
 ---
 
-## 2026-12-23 20:50 – MINI VITORLÁSVERSENY MEGÚJÍTÁSA (a kezdőoldal alján futó dekorációs verseny) – KÉPSOROK KÉSZ, JÓVÁHAGYÁSRA VÁR
+## 2026-12-23 20:50 – MINI VITORLÁSVERSENY MEGÚJÍTÁSA – korábbi állapot (a friss: 2026-12-24 02:25, a fájl elején)
 - **Külön ág:** `mini-verseny-2026-12-23` (a `vendegkezeles` 4bff042 állapotából). Átadó jegyzet: ott `forras/mini-verseny/ATADO.md`, a képsorok mellette (`kepsorok-2026-12-23/`). A Mac-en: `BALATONI_UDULES.hu/kepek-chatgpt/mini-verseny-kepsorok-2026-12-23/`.
 - **Bemutató lap:** https://claude.ai/artifact/DW6fPfqieP8HURUEi85MA4
 - **Etalon az eredetiről:** Mac, `ETALONOK/Etalon Mini vitorlasverseny eredeti Ver 1.0 2026-12-23 2025.zip`.
