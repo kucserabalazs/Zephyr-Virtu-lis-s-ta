@@ -10,15 +10,61 @@ class Jelenet {   /* közös alap: lépések egymás után; sz: hányadik lépé
 /* két jelenet nem futhat együtt, ha ugyanazt a vízsávot használja (sav: e elöl, k a bójáknál, h hátul, f a levegőben), vagy ha külön tiltottuk */
 const utkozik = (V, a, b) => { const p = JEL[a], q = JEL[b], S = (o) => (typeof o.sav === "function" ? o.sav(V) : o.sav || ""); return a === b || (p.tilos || []).includes(b) || (q.tilos || []).includes(a) || [...S(p)].some((c) => S(q).includes(c)); };
 const JEL = {};   /* név -> { suly, cim, oszt, nagy: a fő helyet foglalja, tilos: mivel nem mehet együtt, lehet(V) } */
+/* ---- MŰSOR: a jelenetek sűrűn követik egymást ----
+   Fő szál: a kiemeltek (mentés, polip, vihar) felváltva a többi nagy jelenettel; közben elöl, hátul és a levegőben is történik valami.
+   Egy csoporton belül ismétlés csak akkor van, ha már mind sorra került. */
+const MUSOR = { kiemelt: ["mentes", "szorny", "vihar"], tag: ["kite", "naplemente"], koztes: ["befuto", "rib", "periszkop"], elol: ["kajakosok", "optimist", "horgasz", "szorf", "banan", "joga", "hoballon", "zsuri"], hatul: ["kalozok", "komp", "gozos", "sub"], legi: ["leghajo", "repulo"] };
+/* a jelenetek hossza másodpercben, 85 m félszélességű (1240 képpontos) sávban mérve */
+const HOSSZ = { mentes: 42, szorny: 66, vihar: 59, naplemente: 80, befuto: 76, kite: 22, rib: 62, periszkop: 15, kajakosok: 90, optimist: 98, horgasz: 88, szorf: 37, banan: 42, joga: 75, hoballon: 27, zsuri: 51, kalozok: 52, komp: 57, gozos: 48, sub: 32, leghajo: 66, repulo: 24, zephyr: 22, siralyok: 44 };
+const SZEREP = { mentes: [26, 8, 5], szorny: [32, 22, 4.6], zephyr: [30, 13, 4.6] };   /* a hajóhoz kötött jelenetek: szabad hely mögötte, előtte; a sávja */
+const savok = (V, n) => { const s = JEL[n].sav; return (typeof s === "function" ? s(V) : s) || ""; };
 Object.assign(Verseny.prototype, {
   szervez(dt) {
-    this.veszelyek = []; if (this.varo && this.t > this.varo.t) { const j = this.jelenet(this.varo.n); if (j) { this.varo = null; this.kovJel = this.t + 40; } else this.varo.t = this.t + .5; } for (const j of this.jelenetek.slice()) { j.k += dt; j.lep(dt); } if (this.jelenetTiltva) return; if (this.kovJel == null) this.kovJel = this.t + this.v(16, 28); if (this.t < this.kovJel || this.jelenetek.length >= 2) return;
-    const nagy = this.jelenetek.some((j) => JEL[j.nev].nagy), utobbi = this.utobbi || (this.utobbi = []); const L = Object.keys(JEL).filter((n) => { const q = JEL[n]; return q.suly && !(q.cs2 && !this.cs2) && !(q.nagy && nagy) && !utobbi.includes(n) && !this.jelenetek.some((j) => utkozik(this, n, j.nev)) && (!q.lehet || q.lehet(this)) && !(q.szeles > this.fel); });
-    if (L.length) { let s = L.reduce((a, n) => a + JEL[n].suly, 0) * this.R(); const n = L.find((k) => (s -= JEL[k].suly) < 0) || L[0]; if (!this.jelenet(n)) { this.kovJel = this.t + 2.5; return; } } this.kovJel = this.t + this.v(26, 58) * (this.jelenetek.length > 1 ? 1.6 : 1);
+    this.veszelyek = []; for (const j of this.jelenetek.slice()) { j.k += dt; j.lep(dt); }
+    const w = this.varo; if (w && this.t > w.t) { const j = this.jelenet(w.n); if (j) { this.varo = null; this.elenged(); j.fo = !MUSOR.elol.includes(w.n) && !MUSOR.hatul.includes(w.n) && !MUSOR.legi.includes(w.n); this.melUtan = this.t + 6; } else { w.t = this.t + .4; if (SZEREP[w.n]) this.szereposzt(w.n); } }
+    if (this.jelenetTiltva || w || this.t < (this.kovT || 0)) return; this.kovT = this.t + .3; this.musor();
   },
-  jelenet(n) { if (!JEL[n] || (JEL[n].cs2 && !this.cs2)) return null; const j = new JEL[n].oszt(this); j.nev = n; if (j.nemjo) return null; j.x = j.x || 0; this.jelenetek.push(j); (this.utobbi || (this.utobbi = [])).unshift(n); this.utobbi.length = Math.min(this.utobbi.length, 5); return j; },
+  hossz(n) { const f = this.fel; return n === "optimist" ? 2.5 * f / clamp(f / 38, 1.7, 2.15) : (HOSSZ[n] || 50) * (.1 + .9 * f / 85); },
+  marad(j) { return Math.max(0, this.hossz(j.nev) - (this.t - j.t0)); },
+  /* csoportonként egy-egy megkevert zsák; huzz: a következő belőle */
+  zsak(cs) { const Z = this.zsakok || (this.zsakok = {}); if (!Z[cs] || !Z[cs].length) { const L = MUSOR[cs].slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(this.R() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } if (L.length > 1 && L[0] === Z["_" + cs]) L.push(L.shift()); Z[cs] = L; } return Z[cs]; },
+  huzz(cs) { const n = this.zsak(cs).shift(); this.zsakok["_" + cs] = n; return n; },
+  foSor() {   /* a fő szál sorrendje: először a három kiemelt (a vihar nem elsőnek), aztán felváltva; vihar után olyan jön, amelyik üres vizet kér */
+    const q = this.foS || (this.foS = []); if (!q.length && !this.foUt) { const K = [this.huzz("kiemelt"), this.huzz("kiemelt"), this.huzz("kiemelt")]; if (K[0] === "vihar") K.reverse(); q.push(...K); this.foUt = K[2]; }
+    while (q.length < 5) { this.foVal = !this.foVal; q.push(this.huzz(this.foUt === "vihar" ? "tag" : this.foVal ? "elol" : "koztes")); q.push((this.foUt = this.huzz("kiemelt"))); } return q;
+  },
+  elerheto(n) { const q = JEL[n]; return !!q && !(q.cs2 && !this.cs2) && (!q.lehet || q.lehet(this)) && !(q.szeles > this.fel); },
+  /* kizárja-e egymást egy indulni készülő (n) és egy futó (j) jelenet; a polip végén a mentőcsónak az elülső sávban megy, addigra ott végezni kell */
+  utk(n, j) { const e = this.t - j.t0; return utkozik(this, n, j.nev) || (JEL[n].nagy && JEL[j.nev].nagy) || (n === "szorny" && savok(this, j.nev).includes("e") && this.marad(j) > 22) || (j.nev === "szorny" && savok(this, n).includes("e") && this.hossz(n) > 25 - e); },
+  fer(n) { return this.elerheto(n) && this.jelenetek.every((j) => !this.utk(n, j)); },
+  /* feltartaná-e a most induló n a fő szál soron következő jelenetét (h) */
+  gatolna(n, h, T0) { const m = this.hossz(n); if (h === "szorny" && savok(this, n).includes("e")) return m > T0 + 22; return (utkozik(this, n, h) || (JEL[n].nagy && JEL[h].nagy)) && m > T0 + 3; },
+  indit(n, fo) { if (!this.fer(n)) return null; const j = this.jelenet(n); if (j) { j.fo = !!fo; if (fo) this.elenged(); } return j; },
+  musor() {
+    /* egyszerre a fő szál egy jelenete, és mellette legfeljebb kettő (telefonon egy) másik */
+    const J = this.jelenetek, t = this.t, mel = this.telefon ? 1 : 2, q = this.foSor(); let h = q[0], fo = J.find((j) => j.fo); if (this.foVolt && !fo) this.foUtan = t + this.v(1.2, 3); this.foVolt = !!fo;
+    /* egy elöl haladó, hosszabb jelenet mellett a következő nagy jelenet már elindulhat, ha nem zavarják egymást */ if (fo && MUSOR.elol.includes(fo.nev) && t - fo.t0 > 22 && !this.utk(h, fo)) { fo.fo = false; fo = null; this.foVolt = false; }
+    if (!fo && t > (this.foUtan || 0)) {
+      /* Balázs integetése: a három kiemelt után, amikor a Zephyr éppen jó helyen jár, és rég volt */
+      const z = this.zephyr; if (this.foDb >= 3 && t > (this.zephUtan || 0) && this.fer("zephyr") && z && z.fazis === "fel" && z.x > -this.fel * .75 && z.x < this.fel * .3 && (this.zephVar || 0) < 8) { h = "zephyr"; if (this.indit(h, true)) { this.zephUtan = t + this.v(120, 180); return; } this.zephVar = (this.zephVar || 0) + .3; this.szereposzt(h); }
+      else {
+        let gat = 0; for (const j of J) if (this.utk(h, j)) gat = Math.max(gat, this.marad(j) + .5);
+        if (!gat) { if (this.indit(h, true)) { q.shift(); this.foDb = (this.foDb || 0) + 1; this.zephVar = 0; return; } if (SZEREP[h]) this.szereposzt(h); else if (!this.elerheto(h)) { q.push(q.shift()); return; } } else if (gat > 9) for (let i = 1; i < q.length; i++) if (this.hossz(q[i]) < gat + 7 && this.indit(q[i], true)) { q.splice(i, 1); return; }
+      }
+    }
+    if (J.filter((j) => !j.fo && j.nev !== "siralyok").length < mel && t > (this.melUtan || 0)) { const T0 = fo ? this.marad(fo) + 2 : 0, U = this.csUt || (this.csUt = { elol: 0, hatul: 1, legi: 2 }); for (const cs of ["elol", "hatul", "legi"].sort((a, b) => U[a] - U[b])) { const Z = this.zsak(cs); for (let i = 0; i < Z.length; i++) if (!this.gatolna(Z[i], h, T0) && this.indit(Z[i])) { this.zsakok["_" + cs] = Z[i]; Z.splice(i, 1); U[cs] = t; this.melUtan = t + this.v(4, 8); return; } } }
+    if (t > (this.sirUtan || (this.sirUtan = t + this.v(12, 30))) && this.indit("siralyok")) this.sirUtan = t + this.v(70, 120);
+  },
+  /* SZEREPOSZTÁS: a soron következő jelenethez kiválaszt egy hajót, és helyet csinál neki: a mögötte jövők visszavesznek, az elöl haladók meglépnek, ő a kellő csapásra fordul */
+  szereposzt(n) {
+    const [hat, el, zc] = SZEREP[n], F = this.fel; let f = this.fosz; const jo = (b) => b.fazis === "fel" && !b.kulso && !b.sull && b.x < F * .36; if (f && (f.n !== n || !jo(f.b) || this.t - f.t > 30)) { this.elenged(); f = null; }
+    if (!f) { let b = null, k0 = 1e9; for (const c of this.hajok) { if ((n === "zephyr") !== !!c.zephyr || !jo(c) || c.x < -F * .97 || c.x > F * .2) continue; let k = Math.max(Math.sin(c.sze) > 0 || n === "zephyr" ? 0 : 6, (-F * .5 - c.x) / 2.6); for (const d of this.hajok) if (d !== c && !d.kint && d.z > -3) { const x = c.x - d.x; if (x > 0 && x < hat) k = Math.max(k, (hat - x) / 1.2); else if (x <= 0 && -x < el) k = Math.max(k, (el + x) / .9); } if (k < k0) { k0 = k; b = c; } } if (!b) return; f = this.fosz = { n, b, t: this.t, hat, el }; b.tartz = zc; }
+    const b = f.b; if (b.man) return; if (Math.sin(b.sze) > 0 || n === "zephyr") b.nemfordul = true; else if (b.sz < b.szak.length - 1) { b.nemfordul = false; b.szak[b.sz].x1 = Math.min(b.szak[b.sz].x1, b.x + 4); }
+  },
+  elenged() { const f = this.fosz; if (f) { f.b.nemfordul = false; f.b.tartz = null; this.fosz = null; } },
+  jelenet(n) { if (!JEL[n] || (JEL[n].cs2 && !this.cs2)) return null; const j = new JEL[n].oszt(this); j.nev = n; if (j.nemjo) return null; j.x = j.x || 0; j.t0 = this.t; this.jelenetek.push(j); return j; },
   /* próbapult: egy jelenet azonnali kérése */
-  kerjen(n) { this.jelenetek.filter((j) => JEL[j.nev].nagy || utkozik(this, n, j.nev)).forEach((j) => (j.megszakit ? j.megszakit() : j.vege())); this.varo = { n, t: this.t }; this.kovJel = this.t + 60; }
+  kerjen(n) { this.elenged(); this.jelenetek.filter((j) => JEL[j.nev].nagy || utkozik(this, n, j.nev)).forEach((j) => (j.megszakit ? j.megszakit() : j.vege())); this.varo = { n, t: this.t }; }
 });
 Verseny.prototype.jelnagy = function (w, h, nev) {   /* közeli kamera egy jelenethez */
   const j = this.jelenetek.find((q) => q.nev === nev) || (nev ? null : this.jelenetek[0]); if (!j) return null; const s = Math.min(w / 21, h / 17.5) * (JEL[j.nev].kozel || .8); return { S: s, alap: h * .2 + s * ((j.z || 0) * .1564 - (j.ky || 0)), teto: h * .5, x: j.x }; };

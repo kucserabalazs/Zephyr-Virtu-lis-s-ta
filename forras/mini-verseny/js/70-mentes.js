@@ -1,8 +1,10 @@
 /* ================= MENTÉS: az 5. képsor szerint – vízbe esés, helikopter, csörlőzés, integetés az ajtóból ================= */
 const MENTO = { polo: "#dd3f1c", ujj: 2, nadrag: "#dd3f1c", hosszu: true, cipo: "#15181c", sisak: "#f2d21e", plexi: "#0f1820", heveder: "#23272d", kesztyu: "#1b1e22", nagy: 1.12 };
 class Mentes extends Jelenet {
+  /* alkalmas hajó: bal felől közeledik, a szél a néző felől éri, van mögötte hely */
+  static jelolt(V) { const f = V.fel * .55; return V.hajok.filter((h) => !h.zephyr && !h.kulso && h.fazis === "fel" && !h.man && h.x > -f && h.x < f * .8 && h.tag.length > 3 && Math.sin(h.sze) > .4 && h.z > 2.8 && V.hely(h, 26, 8)).sort((p, q) => Math.abs(p.x) - Math.abs(q.x))[0]; }
   constructor(V) {
-    super(V); const f = V.fel * .55, b = V.hajok.filter((h) => !h.zephyr && !h.kulso && h.fazis === "fel" && !h.man && h.x > -f && h.x < f * .8 && h.tag.length > 3 && Math.sin(h.sze) > .4 && h.z > 2.8 && V.hely(h, 26, 8)).sort((p, q) => Math.abs(p.x) - Math.abs(q.x))[0]; if (!b) { this.nemjo = true; return; }
+    super(V); const b = Mentes.jelolt(V); if (!b) { this.nemjo = true; return; }
     this.b = b; this.p = b.tag[b.tag.length - 1]; this.ruha = { ...this.p.ruha }; this.heli = null; this.ho = 0; this.sw = 0; this.swv = 0;
     this.p.menj([[-1.4, b.oldal() * (FED.b(-1.4) - .2)], [-1.9, b.oldal() * .75], [-4.45, b.oldal() * .25]], 1.7, .25, null); b.kulsoPoz = (p, i, dt) => this.hajon(p, dt);
   }

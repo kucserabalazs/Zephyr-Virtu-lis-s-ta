@@ -1,6 +1,7 @@
 /* ================= A ZEPHYR MEGÁLL, BALÁZS INTEGET: a 10. képsor szerint ================= */
 class ZephyrInt extends Jelenet {
-  constructor(V) { super(V); const z = this.b = V.zephyr, f = V.fel * .62; if (!z || z.kulso || z.man || z.fazis !== "fel" || z.x < -f || z.x > f * .75 || Math.abs(z.sze) < .5 || z.z > 6.6 || !V.hely(z, 30, 13)) { this.nemjo = true; return; } this.q = z.oldal(); z.kulso = (b, dt) => this.mozog(b, dt); this.laza = 0; this.x = z.x; }
+  static jelolt(V) { const z = V.zephyr, f = V.fel * .62; return !z || z.kulso || z.man || z.fazis !== "fel" || z.x < -f || z.x > f * .75 || Math.abs(z.sze) < .5 || z.z > 6.6 || !V.hely(z, 30, 13) ? null : z; }
+  constructor(V) { super(V); const z = this.b = ZephyrInt.jelolt(V); if (!z) { this.nemjo = true; return; } this.q = z.oldal(); z.kulso = (b, dt) => this.mozog(b, dt); this.laza = 0; this.x = z.x; }
   megszakit() { this.vege(); }
   vege() { const z = this.b; z.kulso = null; z.int = 0; z.intesul = false; z.atul = false; z.laza = 0; z.lassit = 1; super.vege(); }
   mozog(b, dt) {   /* a szélnek fordul, elfogy a lendülete, majd újra gyorsít; közben a versenymezőny kikerüli */

@@ -89,7 +89,7 @@ def zsurihajo():
     for x in (-3.8, -1.2, 1.6): z = float(T.b(T.t(x))) + .13; m.ad(nagyit(gomb(.16, 12, 8), (1, 2.4, 1)), '#f4f6f7', 'tomlo', t=(x, .72, z), tukor=True); m.huzal([(x, 1.1, z), (x, 1.35, z - .1)], '#dfe5ea', .8, tukor=True)
     zf = lambda x, y: float(T.pont(T.t(x - .20*(y - .3)*float(sima(.72, 1, T.t(x)))), y)); felirat_oldal(m, 'ZSŰRI', .40, 2.9, .72, zf, '#1d3a78', BOLD); m.pont('zaszlo', xa, 7.3, 0).pont('agyu', 4.70, ya + 1.16, 0).pont('agyus', 3.0, ya, 0).pont('ho', .5, 2.24, 0); return m.kesz(sugar=72, tav=2.2)
 def leghajo():
-    m = Modell('leghajo'); S = [(-8.0, 0, .02, .02, .02), (-7.4, 0, .55, .55, .55), (-6.0, 0, 1.12, 1.12, 1.12), (-3.5, 0, 1.78, 1.78, 1.78), (0, 0, 2.10, 2.10, 2.10), (3.5, 0, 2.02, 2.02, 2.02), (6.0, 0, 1.55, 1.55, 1.55), (7.4, 0, .90, .90, .90), (8.0, 0, .35, .35, .35), (8.15, 0, .02, .02, .02)]; VF = surit(loft(S, 56, 6), .45); fa = lambda P: P[:, 1] + .44; fb = lambda P: .24 - P[:, 1]; f1 = lambda P: np.minimum(fa(P), fb(P)); n16 = 16
+    m = Modell('leghajo'); S = [(-8.0, 0, .02, .02, .02), (-7.4, 0, .55, .55, .55), (-6.0, 0, 1.12, 1.12, 1.12), (-3.5, 0, 1.78, 1.78, 1.78), (0, 0, 2.10, 2.10, 2.10), (3.5, 0, 2.02, 2.02, 2.02), (6.0, 0, 1.55, 1.55, 1.55), (7.4, 0, .90, .90, .90), (8.0, 0, .35, .35, .35), (8.15, 0, .02, .02, .02)]; VF = surit(loft(S, 56, 6), .45); leghajo.V = np.asarray(VF[0] if isinstance(VF, (tuple, list)) else VF, float).reshape(-1, 3); fa = lambda P: P[:, 1] + 1.46; fb = lambda P: -1.02 - P[:, 1]; f1 = lambda P: np.minimum(fa(P), fb(P)); n16 = 16
     def sz(P): return np.where((f1(P) > 0)[:, None], szin('#1f3f86'), szin('#ece7da')), None, None
     m.ad(vag(VF, fa, fb), '#ece7da', 'szovet', el=70, lapszin=sz)
     for k in range(n16): a = (k + .5)*2*np.pi/n16; ut = [(x, 1.004*r*np.sin(a), 1.004*r*np.cos(a)) for x, r in zip(np.linspace(-7.2, 7.8, 24), np.interp(np.linspace(-7.2, 7.8, 24), [s[0] for s in S], [s[2] for s in S]))]; m.huzal(ut, '#8f8a7c', .35)
@@ -132,6 +132,18 @@ def ernyo():   # fehér csipkés napernyő: a nyél alja az origó
     V, F = racs(P); m.ad((V, F), '#f7f3e8', 'vaszon', ao=False, el=50); m.ad((V - A(0, .006, 0), [f[::-1] for f in F]), '#e9e2d0', 'vaszon', ao=False, el=50); m.ad(cso([(0, -.10, 0), (0, 1.06, 0)], .010, 5), '#8a5a31', 'fa', ao=False); m.ad(cso([(.55*np.cos(a), .782, .55*np.sin(a)) for a in np.arange(n)*2*np.pi/n], .010, 4, zart=True), '#ffffff', 'vaszon', ao=False)
     for k in range(8): a = k*np.pi/4; m.ad(cso([(0, .74, 0), (.40*np.cos(a), .885, .40*np.sin(a))], .004, 3), '#b9c0c6', 'fem', ao=False)
     return m.kesz(sugar=0)
+# a léghajó kék csíkja a logó alatt fut (y: -1,46 … -1,02)
+def leghajologo(ar, x0=-3.95, x1=3.65, a0=.16, nx=18, ny=10, ki=.022):   # az eredeti Zephyr logó a léghajó két oldalán, a burok ívére simítva; ar: magasság/szélesség
+    V = leghajo.V; r = np.hypot(V[:, 1], V[:, 2]); X = np.round(V[:, 0], 2); ux = np.unique(X); R = np.array([r[X == u].max() for u in ux]); H = (x1 - x0)*ar; P = []
+    for old in (1, -1):
+        G = np.zeros((nx + 1, ny + 1, 8))
+        for i in range(nx + 1):
+            for j in range(ny + 1):
+                u, v = i/nx, j/ny; x = x0 + (x1 - x0)*(u if old == 1 else 1 - u); q = float(np.interp(x, ux, R)); a = a0 + (v - .5)*H/2.08; dr = float(np.interp(x + .1, ux, R) - np.interp(x - .1, ux, R))/.2; n = np.array([-dr, np.sin(a), np.cos(a)*old]); n /= np.linalg.norm(n); G[i, j] = (x, (q + ki)*np.sin(a), (q + ki)*np.cos(a)*old, *n, u, v)
+        for i in range(nx):
+            for j in range(ny):
+                for a, b in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j), (i + 1, j + 1), (i, j + 1)): P.append(G[a, b])
+    return np.array(P, np.float32)
 def mind(): return [gozos(), tengeralattjaro(), periszkop(), zsurihajo(), leghajo(), repulo(), siraly(), latcso(), irotabla(), ernyo()]
 if __name__ == '__main__':
     import time; t = time.time(); c = Csomag()
