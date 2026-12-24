@@ -11,7 +11,7 @@ Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelz
    - módosult: `index.html`, `verzio.json`, `img/` (115 kép: jobb minőség, eltűnt függőleges varrat; egyik kép iránya sem változott, a rájuk tett jelölések a helyükön maradnak);
    - új: `terjaro.js` + `ter/` (térbeli séta), `makett.js` + `makett/` (3D alaprajz), `csempe.js` + `cs/` (éles kép telefonon), `img/` 15 új fájl (5 új hely: `korvett-bejarat`, `korvett-teraszajto`, `dingi-terasz`, `schooner-bejarat`, `schooner-terasz`);
    - törölve: `img/kapu/k*` (18 fájl) és `hang/` (83 fájl). A weboldalon semmi nem hivatkozik rájuk; a szerveren ott maradhatnak.
-2. `weboldal/nyelv/`: a 24 szótár végére új sorok kerültek (en, de stb.: 18, hu: 11). Meglévő szöveg nem változott.
+2. `weboldal/nyelv/`: a 24 szótár végére új sorok kerültek (hu: 12, a többi nyelven 18). Meglévő szöveg nem változott.
 3. `forras/mini-verseny/beepit.py`: a séta sorában (`SETA`) két új osztálynév, lásd lent.
 
 Máshoz nem nyúl: `uj/` (nyitókép, fejléc), `foglalas/`, `felszereles/`, `stegjatekok/`, `mini-verseny/`, `info-pult/`, admin, `virtualis-seta/api/`.
