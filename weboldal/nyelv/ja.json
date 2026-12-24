@@ -3272,5 +3272,8 @@
  "Teraszajtó": "テラスのドア",
  "Dingi Terasz · udvar": "Dingiテラス · 中庭",
  "Terasz · asztal": "テラス · テーブル",
- "Kijárat": "出口"
+ "Kijárat": "出口",
+ "Lépés: mutass arra, amerre mennél": "移動：行きたい方向を指してください",
+ "megjelenik a hely neve és egy gyűrű a padlón – csippents, és odalépsz": "場所の名前と床のリングが現れます – ピンチするとそこへ移動します",
+ "Arra nincs tovább. Fordulj más irányba.": "そちらへは進めません。別の方向を向いてください。"
 }
