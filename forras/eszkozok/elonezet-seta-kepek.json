@@ -1,0 +1,246 @@
+{
+"sup": [
+"07a62be838e46e006f4b2f5cfe2957e7",
+"d52698411c5a"
+],
+"biciklik": [
+"13dd09ee0f58d0792182dea447acbf08",
+"34499641b6f1"
+],
+"strand-bejarat": [
+"ede7691d2992489d4e798af83561a602",
+"560bbf5f2192"
+],
+"kert": [
+"7924859622277f04f8ba381849c18c66",
+"d5c9fecf10b9"
+],
+"strand-part": [
+"2d2caedee46de6730957c7b9db009642",
+"f992b76ecec1"
+],
+"strand-ut1": [
+"448596bc97ff26f0f6ce8c2c5bf1e393",
+"0e0674e8cea6"
+],
+"strand-ut2": [
+"4ced35a9dc00fd9017874308fc2e1166",
+"ba90a9b6a3b4"
+],
+"strand-pallo": [
+"9d7bf632e1088bd6606505fd9c05b04a",
+"0688c1c75c87"
+],
+"fregatt-erkely2": [
+"4b18efd817818c55abf4c172e3a2cf70",
+"2a6df3680d08"
+],
+"schooner-terasz": [
+"d23378a0bb8af43dac510bb357b54879",
+"af2fd143d1d6"
+],
+"schooner-bejarat": [
+"bbdbbd4154f100f16c8c4ccc35e01ba6",
+"c17d04b1d43f"
+],
+"emeleti-terasz": [
+"5b7e8a237abb348947668043a381a070",
+"da2423f51750"
+],
+"fedett-bejaro": [
+"0e4d7fff2a387c1447d50224f6cb4a37",
+"466a2902c718"
+],
+"fregatt-erkely-halo": [
+"2de5be1c1a4cadf085d06c9e3ef02475",
+"c9a93cf78f8d"
+],
+"schooner-terasz2": [
+"ea844ad0965cbb75db40a471baa7e0d4",
+"a0bfb6963781"
+],
+"dingi-terasz": [
+"fee9f77c4e1a1e7473208a4d752d48c3",
+"90cc7f01cf84"
+],
+"korvett-bejarat": [
+"e63140982fceb546ea80025d0575a8ee",
+"8fe261eac1d4"
+],
+"fregatt-bejarat": [
+"29ea0aca4ae002282d2fae054c8134ce",
+"a49f494d3483"
+],
+"fregatt-erkely": [
+"5fc855f918a8bf86c1b9bd461733ae75",
+"8bb43cec275d"
+],
+"kaloz-bejarat": [
+"d34b2d63ca2421409e4ba26b35c1e03f",
+"d5b078e65ca2"
+],
+"folyoso-kaloz": [
+"d3d9a54c57a09e1fd1b7c85d4193c632",
+"6221d7724cae"
+],
+"lepcsohaz": [
+"d1adb5a8e25341b733738ca8cacd3d40",
+"965a49725418"
+],
+"folyoso-fregatt": [
+"4628370ef28932a76c8fb0a80bb72edd",
+"f619f4fc1f80"
+],
+"korvett-teraszajto": [
+"b7926c5bcb9fec62bfcca03c3f7083fa",
+"484ea94c53a3"
+],
+"strand-lepcso": [
+"24fe54f2c60800c164cf33f676e49a4e",
+"6550ae6f2494"
+],
+"korvett-terasz": [
+"7a357e598f43e2d295261c2b728481b6",
+"2196ce282499"
+],
+"steg": [
+"211210f4aaa0ae66976aa5ee7e5d5c89",
+"0ed5a8661753"
+],
+"emelet": [
+"acc485e95f72f29ac6204a530a4a85d0",
+"f1eb213acd82"
+],
+"fregatt-halo": [
+"968b1236b0118f3184f7d94c479b87d8",
+"9dd7a1be88e9"
+],
+"fregatt-halo2": [
+"e06e5f499688aef608b7a25d4dbafb50",
+"edc04b5998b4"
+],
+"strand-viz": [
+"a81455c723614a894c3a7d14a5936718",
+"098da389ac34"
+],
+"kaloz-eloter": [
+"c1f24f86da3cfb7f70f32b44fbeb405e",
+"66ae0f8b4a1c"
+],
+"kaloz-szoba": [
+"9128089a6ebf1bc16f1e131944167c32",
+"fb68e7489d10"
+],
+"fregatt-halo-ajto": [
+"714c2cfe8c4800816294120fe1fff4c1",
+"21f79e2c2d40"
+],
+"kaloz-konyha": [
+"fcf81cd267380c7029f0268398231e38",
+"59bb5d7291f3"
+],
+"kaloz-asztal": [
+"42830140b69572bc8f549342f88aa4bb",
+"b8f512fa9dd1"
+],
+"steg-viz": [
+"58cb26102b9b1fb1d366f578fe8f44df",
+"045436f562c6"
+],
+"korvett-eloszoba": [
+"4c5b0763d22b362dca132f9d7b659600",
+"405ba9f4a992"
+],
+"fregatt-nappali": [
+"3c3b74b57cca942cb2d77c0018e35a2e",
+"5446bdefd141"
+],
+"dingi-eloter": [
+"9b954fa90353ee8e278e597bca519edc",
+"088db5dbfff6"
+],
+"schooner-nappali": [
+"2f7b97a909cbcd688f7894f3ce5e8bbc",
+"85f7ab3840e0"
+],
+"schooner-nappali2": [
+"64848ec1df1335c76c8a804ca8b65aae",
+"783a087a1374"
+],
+"korvett-konyha": [
+"d9ad187fdf5c08ade48a2afcb4152e8d",
+"a41aa5ad8672"
+],
+"schooner-haloajto": [
+"13d8a7a320e1509f7015fb3d35ae1f09",
+"ba0a736a02d9"
+],
+"dingi-ulosarok": [
+"a0033e34ea032e2355b159871ab2c874",
+"6262352a8db5"
+],
+"korvett-halo": [
+"8585ee9a7c39727a650e3a286d6b31ec",
+"fa891191c7af"
+],
+"fregatt-eloszoba": [
+"67768a4fced61596973ffe49d6e1c830",
+"e5483d502fb9"
+],
+"schooner-halo2": [
+"a5ca24f447df14dbe5ceae7197331c48",
+"66e47f107433"
+],
+"schooner-halo": [
+"914487b46eaaaa2f4a5d81b68d1703a5",
+"82210f389f6a"
+],
+"schooner-konyha": [
+"190dc8cd439bdb1750820faf08fb510e",
+"0ecb8a182c13"
+],
+"fregatt-konyha": [
+"8acdd818e0c206781188a668f6a17e53",
+"9432e0ff643f"
+],
+"korvett-halo2": [
+"7b6b76b092a51fdd78093d710b49dac4",
+"4f2118c93c1a"
+],
+"schooner-eloter": [
+"00cd1aaa75efade85382862ab76f8913",
+"9b8cd5f1d0df"
+],
+"korvett-nappali": [
+"5398d6f9d18bfb4df674f1185338ce80",
+"e8633f0edb4e"
+],
+"kaloz-furdo": [
+"987d109ff245f19db329bb3f290cbf68",
+"19a167f122e7"
+],
+"dingi-ablak": [
+"92465488d7051a0c796df43c5f8592df",
+"b47853701492"
+],
+"schooner-furdo": [
+"bf99a5ad3277bbc3ce876f62668acfe2",
+"29a5e47d5720"
+],
+"dingi-konyha": [
+"853eaf7cb458019ee4581b094c4e239b",
+"1e7b5dff6286"
+],
+"dingi-furdo": [
+"a3a48d33c295d32d4d3393b6061f644b",
+"ad6edb246ac9"
+],
+"korvett-furdo": [
+"30ef0caa72e8d55a81a316e4ccc776ad",
+"4e3658c746e4"
+],
+"fregatt-furdo": [
+"d74bc5ae16abd4fc18d160a3b5d8eff6",
+"7ccdd8668d00"
+]
+}

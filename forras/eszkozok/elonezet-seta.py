@@ -5,7 +5,7 @@
 
 A foglaló beágyazva (elonezet.py), a többi oldalra mutató hivatkozás az élő honlapra visz. A változatlan fájlokat
 nem írja újra. Közzététel: publish_files, legfeljebb 256 fájl és 64 MB hívásonként."""
-import json, os, re, sys, shutil
+import hashlib, json, os, re, sys, shutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import elonezet as E
 W = os.path.join(E.ROOT, "weboldal"); V = os.path.join(W, "virtualis-seta"); ELO = "https://www.balatoni-udules.hu/"
@@ -14,12 +14,17 @@ def main(ki):
     s, n = re.subn(r'<script src="\.\./foglalas/zephyr-foglalo\.js[^"]*"></script>', lambda m: "<script>\n" + E.foglalo("../") + "\n</script>", s); assert n == 1
     for a, b in (('"../nyelv/"', '"nyelv/"'), ('"../uj/"', '"%s"' % ELO), ('"../index.html"', '"%s"' % ELO), ('"../stegjatekok/', '"%sstegjatekok/' % ELO), ('"../felszereles/', '"%sfelszereles/' % ELO), ('"../Zephyr%20', '"%sZephyr%%20' % ELO), ('"../mini-verseny/', '"./mini-verseny/'), ('"../virtualis-seta/img/"', '"img/"'), ('"../virtualis-seta/?', '"index.html?')): s = s.replace(a, b)
     s, n = re.subn(r"(<title>[^<]*</title>)", r'\1\n<meta name="claude:search" content="A Zephyr Apartmanház (Zamárdi) 360 fokos, térben bejárható virtuális sétája: a látogató a fotók között valóban végigsétál, vezetett sétát indíthat, és a lakásokat körbeforgatható 3D alaprajzon is megnézheti. Virtuális túra, 3D bejárás, Matterport-szerű alaprajz.">', s, count=1); assert n == 1
+    # az előnézet egy változata legfeljebb 256 MB lehet: a 61 nagy (8192-es) fotó külön feltöltve él a tárhelyen (upload_asset), itt csak a címük kerül a lapba
+    KP = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "elonezet-seta-kepek.json"))); regi = [k for k, (i, h) in KP.items() if hashlib.sha256(open(os.path.join(V, "img", k + "-8k.jpg"), "rb").read()).hexdigest()[:12] != h]
+    if regi: print("FIGYELEM, megváltozott, újra fel kell tölteni:", " ".join(regi))
+    s, n = re.subn(r"const hiUrl = \(id\) => (`[^`]*`);", lambda m: "const NAGYK = " + json.dumps({k: i for k, (i, h) in KP.items()}) + "; const hiUrl = (id) => { const k = (SCENES[id] && SCENES[id].img) || id; return NAGYK[k] ? \"/_blob/\" + NAGYK[k] : " + m.group(1) + "; };", s); assert n == 1
     s = s.rstrip() + '\n<script src="meres.js"></script>\n'; shutil.copyfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "meres.js"), os.path.join(ki, "meres.js"))   # mérés valódi gépen: #meres-<lakás>
     open(os.path.join(ki, "index.html"), "w", encoding="utf-8").write(s); db = 2
     lista = [("nyelv", os.path.join(W, "nyelv"))] + [(d, os.path.join(V, d)) for d in ("img", "ter", "makett", "cs", "fonts")]
     for cel, hon in lista:
         for d, _, F in os.walk(hon):
             for f in F:
+                if cel == "img" and f.endswith("-8k.jpg") and f[:-7] in KP: continue
                 c = os.path.join(ki, cel, os.path.relpath(os.path.join(d, f), hon)); os.makedirs(os.path.dirname(c), exist_ok=True); db += 1
                 if not os.path.exists(c) or os.path.getsize(c) != os.path.getsize(os.path.join(d, f)) or open(c, "rb").read() != open(os.path.join(d, f), "rb").read(): shutil.copyfile(os.path.join(d, f), c)
     # az előnézet tárhelye a .bin kiterjesztésű képeket visszautasítja: itt a csempefájlok elé 16 bájtos fejléc kerül (cs.json: f = az első csempe helye)
