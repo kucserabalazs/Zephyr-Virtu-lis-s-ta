@@ -41,6 +41,7 @@ Kell hozzá: Python (numpy, scipy, opencv, onnxruntime, scikit-image, shapely, x
      `makett/berendezes.py`-ba kerülnek; az ajtótokok belső élei: `makett/szobak.py` (`AJTO`, `FAJTO`), a padlón, felülnézetben mérve (`meres/siklap.py ki y 0 …`);
    - `ter/modellmelyseg.py` – fotónként a pontos mélység (kb. 3 perc): ami a modellben benne van, sík és egyenes; ami nincs (szék, fotel, növény, kilátás), marad a mért mélység. Itt dől el
      fotónként az ajtólapok szöge is; amelyik ajtó egy fotón máshogy áll, mint a többin (pl. csukva van), az „vitatott” jelet kap: séta közben a másik fotó számít, az ajtó „kinyílik”;
+     a nyitva álló bejárati ajtók zsanérja és nyitási szöge a `ZSANER` táblában van. Aminek a fotón nem látszik a széle, az nem tárgy, hanem mérési hiba: ott a fal számít (`peremnelkuli`).
    - `ter/export3.py` – kiírás a weboldalnak: `ter/ter.json` és `ter/<csoport>.webp` (kb. 2 perc; a végén a `rajz/szinek.py` a két kép színét is összehangolja). A tárgyak szélét a `ter/racs.py`
      igazítja: ahol a modell a mérvadó, ott a modell egyenes élére (`pontosel`), a nem modellezett tárgyaknál a fotó színeihez.
 8. `makett/berendezes.py korvett dingi fregatt kaloz schooner`, majd `makett/makett_ki.py` ugyanígy – a 3D alaprajzok: `makett/<lakás>.bin`, `-b.webp`, `-f.webp`, `makett.json`
@@ -62,7 +63,7 @@ A közös pontok és a helyek eredménye mentve van (`adat/*.pkl.xz`), így a 3�
 
 ## Pontosság (ellenőrzött számok)
 
-- Két szomszédos fotó közös pontjainak eltérése séta közben a lakásokban: középérték 0,29°, az esetek 90 %-ában 0,61° alatt (2026-12-24). Helyesbítés előtt 1,15° volt.
+- Két szomszédos fotó közös pontjainak eltérése séta közben a lakásokban: középérték 0,30°, az esetek 90 %-ában 0,62° alatt (2026-12-24, 39 átjárás). Helyesbítés előtt 1,15° volt.
 - A háromszögeléssel mért pontok és a modell falai: középértékben 0–1,5 cm.
 - Mért és hivatalos méret, Korvett nappali·konyha: 3,31 × 6,15 m a hivatalos 3,30 × 5,90 m helyett (a lakás léptéke a kamera feltételezett 1,6 m-es magasságából jön, nem hivatalos adat;
   a lakáson belüli arányok számítanak). A hivatalos méret mindig az építési tervrajz.
@@ -72,6 +73,8 @@ A közös pontok és a helyek eredménye mentve van (`adat/*.pkl.xz`), így a 3�
 - `rajz/osszes.py <előtag> [szűrő] [vissza]` – minden átsétálás három-három képkockája egy lapon, böngésző nélkül, ugyanazzal a számítással, mint a weboldalon.
 - `meres/elker2.py <kép> <hely>…` – a modell vonalai a fotókon (minden fal-, ajtó- és bútorélnek a fotó élén kell futnia); `meres/siklap.py` – egy fotó kiterítve bármely síkra, 10 cm-es ráccsal
   (innen közvetlenül leolvasható egy bútor helye); `meres/korvonal.py` – a modell körvonalai a fotó kivágatán; `meres/ajtok3.py` – az ajtónyílások és ajtólapok szélei; `meres/mwnez.py <hely>` – zöld: ahol nem a modell, hanem a mért mélység számít; `meres/szellem2.py <régi ter> <új ter>` – kettős kép mértéke párosonként.
+- `meres/butoraudit.py [lakás]` – bútordarabonként és fotónként, mennyire esnek az élek a fotó vonalaira (0–8; sok képponttal 4 alatt: rossz helyen van); `meres/dobozill.py`, `meres/felsoill.py` – a dobozok (pult, hűtő, ágy,
+  faliszekrény) pontos méretének javaslata a fotókból, ezt kell a `makett/berendezes.py`-be átírni; `meres/nyilasell.py` – nem maradt-e fal valahol egy ajtónyílás helyén; `meres/bejk.py` – a bejárati ajtók széle a fotókon.
 - `proba/sok.js <mappa> .25,.5,.75 900 560 "a b" "b a" …` – az átsétálások pillanatképei valódi böngészőben (a `rajz/` gyorsabb, de a képkeverés utolsó finomításait nem tudja).
 - Böngészőben (`proba/`, előbb `node szerver.js <weboldal mappa> 8099`): `setaproba.js` átsétálás képkockánként, `makettproba.js` 3D alaprajz, `mukodes.js` kattintás, billentyűk,
   térkép és vezetett séta, `modok.js` szerkesztők, 2D tartalék, nyelvek, `vr.js` utánzott Quest 2-vel.
