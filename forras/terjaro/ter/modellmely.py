@@ -13,7 +13,7 @@ for _n in ('szek','fotel','kagylofotel','parna','lampa','asztalilampa','vizforra
 for _n in ('noveny','zuhany_iv','gomblampa','haz','kavefozo','puff'): setattr(BE,_n,kozelito(getattr(BE,_n)))
 Szoba.teto=9.
 # nyitott (és egyes fotókon csukott) belső ajtólapok: zsanér (x,z), a csukott lap iránya, a nyílás iránya, szélesség, szög fokban, eltérő szögek fotónként
-AJTOLAP={'korvett':[((1.245,.805),(0,-1),(-1,0),.797,100,{'halo2':0}),((.75,2.76),(0,1),(-1,0),.69,86,{'furdo':0})],'dingi':[((2.875,-1.53),(-1,0),(0,-1),.64,115,{'eloter':79})],
+AJTOLAP={'korvett':[((1.245,.805),(0,-1),(-1,0),.797,100,{'halo2':0}),((.75,2.76),(0,1),(-1,0),.69,86,{'furdo':0})],'dingi':[((2.905,-1.54),(-1,0),(0,-1),.66,81,{'eloter':80,'furdo':81,'konyha':81})],
     'fregatt':[((-1.155,-10.155),(-1,0),(0,-1),.67,97,{}),((-2.055,-9.05),(0,1),(-1,0),.735,85,{'furdo':0})],'kaloz':[((3.125,-1.95),(-1,0),(0,-1),.66,88,{'furdo':0})],
     'schooner':[((-.487,.142),(1,0),(0,-1),.832,110,{'halo':0,'haloajto':126,'nappali2':124}),((-.425,3.528),(0,1),(-1,0),.662,90,{'furdo':0})]}
 # nyitva álló üveges teraszajtók (a zsanér és a szabad él helye, alja, teteje; mely fotókon látszik)

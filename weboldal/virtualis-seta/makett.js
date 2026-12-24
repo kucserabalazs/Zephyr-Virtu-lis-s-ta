@@ -107,10 +107,12 @@
     if (X) J.remove(X.cs); X = x; lak = x.g; J.add(x.cs); x.tex.forEach((t) => R.initTexture(t));
     const [dx, dz] = x.L.d; arnyek.scale.set(dx * 3.1, 1, dz * 3.1); D.nev.textContent = K.lakasNev(lak);
     D.lakasok.textContent = ""; K.lakasok().filter((g) => AD.l[g]).forEach((g) => { const b = document.createElement("button"); b.type = "button"; b.dataset.g = g; b.textContent = K.lakasNev(g); b.setAttribute("aria-pressed", g === lak); D.lakasok.appendChild(b); });
-    /* helyek: gyűrű a padlón, felirat fölötte; az azonos nevűekből csak az első kap feliratot */
+    { const b = D.lakasok.querySelector('[aria-pressed="true"]'); if (b) D.lakasok.scrollLeft = b.offsetLeft - (D.lakasok.clientWidth - b.offsetWidth) / 2; }   /* keskeny telefonon a kiválasztott lakás gombja középre kerül */
+    /* helyek: gyűrű a padlón, felirat fölötte (jel: ha a hely arról kapta a nevét, amit mutat – ágy, konyha –, a felirat oda kerül; a mostani helyé mindig a gyűrű
+       fölé); az azonos nevűekből csak az első kap feliratot */
     D.cimke.textContent = ""; gyuruk.children.forEach((m) => m.material.dispose()); gyuruk.clear(); const volt = new Set(), itt = K.itt(); x.hely = Object.keys(x.L.hely).filter(K.lathato).map((id) => {
       const h = x.L.hely[id], n = K.nev(id), y = Math.max(.02, h[1] - 1.62), m = new T.Mesh(gyuruk.lap || (gyuruk.lap = new T.PlaneGeometry(.42, .42).rotateX(-PI / 2)), new T.MeshBasicMaterial({ map: gyuruk.kep, transparent: true, depthWrite: false, toneMapped: false, color: id === itt ? "#ff6a5e" : "#ffe2a0" }));
-      m.position.set(h[0], y, h[2]); m.renderOrder = 2; gyuruk.add(m); const o = { id, p: new T.Vector3(h[0], h[1], h[2]), q: new T.Quaternion(h[3], h[4], h[5], h[6]), jel: x.L.jel && x.L.jel[id] ? new T.Vector3(...x.L.jel[id]) : new T.Vector3(h[0], y + .03, h[2]), m, b: null };
+      m.position.set(h[0], y, h[2]); m.renderOrder = 2; gyuruk.add(m); const o = { id, p: new T.Vector3(h[0], h[1], h[2]), q: new T.Quaternion(h[3], h[4], h[5], h[6]), jel: id !== itt && x.L.jel && x.L.jel[id] ? new T.Vector3(...x.L.jel[id]) : new T.Vector3(h[0], y + .03, h[2]), m, b: null };
       if (!volt.has(n) || id === itt) { volt.add(n); const b = document.createElement("button"); b.type = "button"; b.dataset.id = id; b.textContent = n; if (id === itt) { b.className = "itt"; b.setAttribute("aria-label", `${n} – ${K.t("itt vagy")}`); } b.addEventListener("pointerenter", () => kijelol(o)); b.addEventListener("pointerleave", () => kijelol(null)); D.cimke.appendChild(b); o.b = b; o.w = 0; }
       return o;
     });

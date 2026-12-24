@@ -1969,7 +1969,7 @@ body.zx-places .lepo, body.nav-edit .lepo { display: none !important; }
 </div>
 
 <script src="../foglalas/zephyr-foglalo.js?v=165f86c60b"></script>
-<script src="terjaro.js?v=f0f688f191"></script>
+<script src="terjaro.js?v=8fbfaaa431"></script>
 <script>
 /* ==========================================================================
    TÚRA ADATOK
@@ -6786,7 +6786,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
 
   /* ---------- 3D ALAPRAJZ (makett.js, 2026-12-23): a lakás körbeforgatható mása a fotókból ----------
      A modul és az adatai csak az első megnyitáskor töltődnek be. */
-  const MAKETT_V = "72a0406ad0", MAKETT_L = ["korvett", "dingi", "fregatt", "kaloz", "schooner"];
+  const MAKETT_V = "cc3ec073ad", MAKETT_L = ["korvett", "dingi", "fregatt", "kaloz", "schooner"];
   let makettP = null, makettAll = false;
   const makettKell = () => makettP || (makettP = new Promise((ok, nem) => { const s = document.createElement("script"); s.src = "makett.js?v=" + MAKETT_V; s.onload = () => { window.ZephyrMakett.v = MAKETT_V; ok(window.ZephyrMakett); }; s.onerror = () => { makettP = null; s.remove(); nem(new Error("makett.js")); }; document.head.appendChild(s); }));
   const makettNyitva = () => !!(window.ZephyrMakett && ZephyrMakett.nyitva), makettVan = (g) => MAKETT_L.includes(g) && !flat;
@@ -9538,7 +9538,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
   /* ---- „ÚJ VÁLTOZAT” GOMB (2026-11-11, tulajdonos a szemüvegből: „nagyon nehezen tudom az új oldalt megnyitni” – a Quest böngészője a régit mutatja) ----
      Az oldal betöltés után (és 3 percenként, valamint visszatéréskor) megnézi a verzio.json-t; ha a szerveren újabb változat van, nagy arany gomb jelenik meg:
      egy koppintás, és a legfrissebb oldal töltődik be – címet gépelni nem kell. */
-  { const BV = "3ca0d17967"; let shown = false; window.ZEPHYR_BV = BV;
+  { const BV = "3ff94322d9"; let shown = false; window.ZEPHYR_BV = BV;
     /* 2026-11-12 01:04: a tulajdonos a szemüvegben órákig a RÉGI változatot látta (VR-ben a gomb nem jelenik meg, és az oldalt nem töltötte újra).
        A TESZTOLDALON (github.io) ezért az oldal MAGÁTÓL frissül, ha a szerveren újabb változat van – VR-en kívül, betöltéskor, visszatéréskor és VR-ből kilépve.
        Az éles oldalon marad a gomb (ott egy vendég foglalás közben lehet). A VR játékok panelje kiírja a futó változat jelét. */
