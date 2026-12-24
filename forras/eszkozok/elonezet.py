@@ -28,6 +28,19 @@ def foglalo(ut):
         K = os.path.join(UJ, "img", "fizetes"); kt = {f[:-5]: "data:image/webp;base64," + base64.b64encode(open(os.path.join(K, f), "rb").read()).decode() for f in sorted(os.listdir(K)) if f.endswith(".webp")}
         js, n = re.subn(r'\n  const FZ = [^\n]*', lambda m: '\n  const FZ = "' + ut + 'img/fizetes/";', js, count=1); assert n == 1, "fizetési képek"
         js = "(() => { const K = " + json.dumps(kt) + ", cs = (t) => typeof t === 'string' && t.includes('img/fizetes/') ? t.replace(/(?:\\.\\.\\/)?img\\/fizetes\\/([a-z0-9-]+)\\.webp/g, (m, k) => K[k] || m) : t; for (const [P, n] of [[Element.prototype, 'innerHTML'], [HTMLImageElement.prototype, 'src']]) { const d = Object.getOwnPropertyDescriptor(P, n); Object.defineProperty(P, n, Object.assign({}, d, { set(v) { d.set.call(this, cs(v)); } })); } })();\n" + js
+    # a foglaló saját képei és talpas címbetűje (foglalas/kep, foglalas/betu, 2026-12-23) szintén beágyazva
+    if "const zfdF = " in js:
+        F = os.path.join(ROOT, "weboldal", "foglalas"); kt = {}
+        for d, m in (("kep", "image/webp"), ("betu", "font/woff2")):
+            for f in sorted(os.listdir(os.path.join(F, d))):
+                if f.endswith((".webp", ".woff2")): kt[d + "/" + f] = "data:" + m + ";base64," + base64.b64encode(open(os.path.join(F, d, f), "rb").read()).decode()
+        js, n = re.subn(r"\n  const zfdF = [^\n]*", lambda m: "\n  const zfdF = (n) => (" + json.dumps(kt) + ")[n] || n;", js, count=1); assert n == 1, "a foglaló képei"
+    # a címkitöltés adatai (irányítószám, település, a 6 nagyváros utcái, 2026-12-23): az élesben a szerver adja (api/index.php?r=irsz), az előnézet mögött nincs szerver
+    if "function cimGet(f) {" in js:
+        A = os.path.join(ROOT, "weboldal", "virtualis-seta", "api", "irsz")
+        kt = {k: open(os.path.join(A, f + ".json"), encoding="utf-8").read() for k, f in [("t", "telepulesek")] + [(v, "utcak-" + v) for v in ("budapest", "debrecen", "gyor", "miskolc", "pecs", "szeged")]}
+        js, n = re.subn(r'\n    const u = apiUrl\("/irsz\?f=" \+ f\);', lambda m: '\n    if (IRSZ_MINTA[f]) return Promise.resolve(JSON.parse(IRSZ_MINTA[f]));' + m.group(0), js, count=1); assert n == 1, "címlista"
+        js = "const IRSZ_MINTA = " + json.dumps(kt, ensure_ascii=False) + ";\n" + js
     js = js.replace("</script", "<\\/script")
     return js
 
