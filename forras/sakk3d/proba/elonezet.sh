@@ -6,7 +6,7 @@ for f in mahjong-balaton.webp mahjong-kezdokep-mobil.webp mahjong-kezdokep.webp 
 python3 - <<'P'
 p='/home/claude/munka/elonezet/index.html'; s=open(p,encoding='utf-8').read()
 m='<meta name="claude:search" content="Vitorlás sakk: háromdimenziós tengerészeti sakkjáték naplementés balatoni stégen, ezüst és arany figurákkal (kapitány, királynő, világítótorony, kormánykerék, csikóhal, kikötőbak). Gép ellen 24 szinten vagy két játékossal játszható; minden ütés külön harcjelenet. 3D chess game, battle chess.">'
-i=s.index('</title>')+8; s=s[:i]+'\n'+m+'\n<script>(()=>{ const h=location.hash; if(/sakkteszt/.test(h)) { window.ZSAKK_PROBA=/nema/.test(h)?2:1; const l=/lista_([a-z_-]+)/.exec(h); if(l) window.ZSAKK_LISTA=l[1].split("_").join(" "); } if(!/jatek/.test(h)) location.hash="#jatek=chess"; })();</script>'+s[i:]
+i=s.index('</title>')+8; s=s[:i]+'\n'+m+'\n<script>(()=>{ const h=location.hash; if(/sakkteszt/.test(h)) { window.ZSAKK_PROBA=/nema/.test(h)?2:1; if(/merj/.test(h)) window.__merj=1; const l=/lista_([a-z_-]+)/.exec(h); if(l) window.ZSAKK_LISTA=l[1].split("_").join(" "); } if(!/jatek/.test(h)) location.hash="#jatek=chess"; })();</script>'+s[i:]
 open(p,'w',encoding='utf-8').write(s)
 P
 find $E -type f | wc -l; du -sh $E

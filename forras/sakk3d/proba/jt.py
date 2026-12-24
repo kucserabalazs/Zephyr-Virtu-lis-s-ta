@@ -6,7 +6,7 @@ ELO='''(()=>{ let t=1000; const q=new Map(); let id=0; window.__rajzol=0; perfor
  window.__ora=(ms)=>{ t+=ms; const L=[...q.values()]; q.clear(); L.forEach((f)=>{ try{ f(t); }catch(e){ console.error("raf "+e.stack); } }); }; window.__fut=(mp,lep=50)=>{ let n=Math.ceil(mp*1000/lep); while(n-->0) __ora(lep); return t; }; })();'''
 class Jatek:
     def __init__(s,W=1280,H=800,dpr=1,mobil=False,lep=0,mentes=None,beall=None,nyelv=None):
-        s.l=Lap(W,H,oldal=None,ki=GY,mobil=mobil,dpr=dpr); s.o=s.l.o; s.o.add_init_script(ELO); b={'harc':1,'hang':1}; b.update(beall or {}); b['lep']={'l':lep}
+        s.l=Lap(W,H,oldal=None,ki=GY,mobil=mobil,dpr=dpr); s.o=s.l.o; s.o.add_init_script(ELO); b={'harc':1,'hang':1}; b.update(beall or {}); b['lep']={'l':lep,'v':2}
         s.o.add_init_script("localStorage.setItem('zephyr-sakk-beall',JSON.stringify(Object.assign(%s,{lepT:Date.now()})));"%json.dumps(b)+("localStorage.setItem('zephyr-sakk',JSON.stringify(%s));"%json.dumps(mentes) if mentes else "")+("localStorage.setItem('zephyr-lang','%s');"%nyelv if nyelv else ""))
         s.o.goto('http://127.0.0.1:%d/%s?sakkteszt%s#jatek=chess'%(s.l.port,UT,('&lang='+nyelv) if nyelv else ''))
         s.o.wait_for_function("()=>window.__sakk")

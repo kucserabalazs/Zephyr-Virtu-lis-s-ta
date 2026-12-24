@@ -36,9 +36,10 @@ export class Vilag {
     this.kam = { p: new THREE.Vector3(0, 9, 9), l: new THREE.Vector3(), fov: 32, r: 0 }; this.ray = new THREE.Raycaster(); this.minoseg(o.minoseg || 2);
   }
   /* 0: takarékos, 1: közepes, 2: legszebb */
-  minoseg(q) { this.q = q; const s = [1024, 1536, 2048][q]; if (this.nap.shadow.mapSize.x !== s) { this.nap.shadow.mapSize.set(s, s); if (this.nap.shadow.map) { this.nap.shadow.map.dispose(); this.nap.shadow.map = null; } } this.tukorBe = q > 0; this.bT.uTukE.value = this.tukorBe ? 1 : 0; if (this.W) this.meret(this.W, this.H, this.dpr0); }
-  meret(W, H, dpr) {
-    this.W = W; this.H = H; this.dpr0 = dpr; const q = this.q, d = Math.min(dpr, [1.5, 2, 2][q]); let w = Math.round(W * d), h = Math.round(H * d); const mx = [1.3e6, 2.3e6, 3.4e6][q], k = Math.min(1, Math.sqrt(mx / (w * h))); w = Math.max(8, Math.round(w * k)); h = Math.max(8, Math.round(h * k)); this.pw = w; this.ph = h;
+  minoseg(q) { this.q = q; const s = [1024, 1536, 2048][q]; if (this.nap.shadow.mapSize.x !== s) { this.nap.shadow.mapSize.set(s, s); if (this.nap.shadow.map) { this.nap.shadow.map.dispose(); this.nap.shadow.map = null; } } this.tukorBe = q > 0; this.bT.uTukE.value = this.tukorBe ? 1 : 0; if (this.W) this.meret(this.W, this.H, this.dpr0, this.sz0); }
+  /* sz: a lépcső képpontszorzója; a felső határ (mx) után érvényesül, így nagy ablakban és sűrű képernyőn is hat */
+  meret(W, H, dpr, sz = 1) {
+    this.W = W; this.H = H; this.dpr0 = dpr; this.sz0 = sz; const q = this.q, d = Math.min(dpr, [1.5, 2, 2][q]); let w = Math.round(W * d), h = Math.round(H * d); const mx = [1.3e6, 2.3e6, 3.4e6][q], k = Math.min(1, Math.sqrt(mx / (w * h))) * sz; w = Math.max(8, Math.round(w * k)); h = Math.max(8, Math.round(h * k)); this.pw = w; this.ph = h;
     this.R.setPixelRatio(1); this.R.setSize(w, h, false); this.cam.aspect = w / h; const T = this.hdr ? THREE.HalfFloatType : THREE.UnsignedByteType; const ms = this.msTilt ? 0 : [2, 4, 4][q];
     if (this.rt) { this.rt.dispose(); this.rtT.dispose(); this.bl.forEach((b) => b.dispose()); this.rtD.dispose(); }
     this.rt = new THREE.WebGLRenderTarget(w, h, { type: T, samples: ms, depthBuffer: true, stencilBuffer: false, resolveDepthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
