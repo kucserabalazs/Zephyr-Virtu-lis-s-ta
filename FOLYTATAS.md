@@ -3,6 +3,34 @@
 Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelző, visszajátszás-javítás – lásd a legfelső pontot); előtte reggel (etalon-mentés, egyetlen Szünet gomb, bemérés csak egyszer, a házak bővítése – lásd a legfelső pontot; a Magyar Ízek Háza és a Természetvédelmi ház valódi fotókkal, a fotórendszer leírása ugyanott); előtte hajnalban (hajómozgás, fotók Claude-hoz); előtte 2026. november 15. este (Balaton Sailing VR verseny-fejlesztés); korábban 2026. november 9. (VR 2.0 – lásd a 0. pontot); korábban: 2026. november 6. hajnal (a `main` ágon; lásd a 23. pontot – VR-javítások, forgás kézzel, teljes foglalás a VR-ben) · Ezt a fájlt olvasd el először egy új munkamenet elején.
 
 
+## 2026-12-24 16:15 – 3D BEJÁRÁS: KÉSZ AZ ELŐNÉZETBEN, NEM ÉLES (Balázs „mehet”-jére vár) – LEÍRÁS A PÁRHUZAMOS MUNKÁKNAK
+**Ág:** `bejaras-3d-2026-12-23` (3fac057). Benne van az élő állapot (`vendegkezeles` 4388a52): a régi versenykód kikerült a séta oldaláról, a `mini-verseny` jelek közti rész maradt. A `vendegkezeles` ágba most ütközés nélkül beolvad. Előnézet: https://claude.ai/artifact/QGp2khF2dr55mgQ3FhjFd2 (Balázs fiókjából; a foglalás ott nem működik, mert nincs mögötte szerver).
+
+**Az élőhöz képest CSAK ez változik:**
+1. `weboldal/virtualis-seta/`
+   - módosult: `index.html`, `verzio.json`, `img/` (115 kép: jobb minőség, eltűnt függőleges varrat; egyik kép iránya sem változott, a rájuk tett jelölések a helyükön maradnak);
+   - új: `terjaro.js` + `ter/` (térbeli séta), `makett.js` + `makett/` (3D alaprajz), `csempe.js` + `cs/` (éles kép telefonon), `img/` 15 új fájl (5 új hely: `korvett-bejarat`, `korvett-teraszajto`, `dingi-terasz`, `schooner-bejarat`, `schooner-terasz`);
+   - törölve: `img/kapu/k*` (18 fájl) és `hang/` (83 fájl). A weboldalon semmi nem hivatkozik rájuk; a szerveren ott maradhatnak.
+2. `weboldal/nyelv/`: a 24 szótár végére új sorok kerültek (en, de stb.: 18, hu: 11). Meglévő szöveg nem változott.
+3. `forras/mini-verseny/beepit.py`: a séta sorában (`SETA`) két új osztálynév, lásd lent.
+
+Máshoz nem nyúl: `uj/` (nyitókép, fejléc), `foglalas/`, `felszereles/`, `stegjatekok/`, `mini-verseny/`, `info-pult/`, admin, `virtualis-seta/api/`.
+
+**Amire a többi munkának figyelnie kell:**
+- A `weboldal/virtualis-seta/index.html`, `terjaro.js`, `makett.js`, `csempe.js`, `ter/`, `makett/`, `cs/`, `img/` és a `forras/terjaro/` ennek a munkának a területe. Ha a séta oldalán kell valamit javítani, ezen az ágon készüljön.
+- A `ter/`, `makett/` és `cs/` a fotókból számolt adat. Ha egy fotót kicseréltek az `img/`-ben, ezeket is újra kell számolni (`forras/terjaro/OLVASS-EL.md`), különben a séta torzul.
+- Mini verseny: séta közben és nyitott 3D alaprajznál áll. Ehhez a `lathat` feltételben a `ts-on` és `mk-nyitva` body-osztály is szerepel; a `beepit.py` is így írja. A `#regatta` vászon, a `html[data-device="pc"]`, a `walk-on`, `world-on`, `in-vr` megmaradt.
+- Szótárak: ha ti is a fájl végére írtok, összefésüléskor mindkét új rész maradjon meg.
+- Változatszám minden módosítás után, kétszer: `python3 forras/tools/foglalo_verzio.py` (a kezdőoldal és a séta foglaló-hivatkozását és a séta új fájljait is írja).
+- Amint ez él, régebbi `virtualis-seta/index.html`-t tartalmazó csomagot feltölteni TILOS.
+
+**Élesítéskor (az összefésülő ablaknak):** 245 fájl, 421 MB. Sorrend: előbb `ter/`, `makett/`, `cs/`, `img/`, `terjaro.js`, `makett.js`, `csempe.js`, `nyelv/`; legutoljára `index.html`, végül `verzio.json`. A `sajat_masolatok.py` 84 másolatot frissítene (153 MB: `felszereles/korkep` 55, `uj/img/korkep` 29); ez külön, később is mehet, addig a mostani másolatok jók.
+**Mentés a Mac-en:** `BALATONI_UDULES.hu/3D_BEJARAS_2026-12-24/` (21 zip, 418 MB; ugyanezek a fájlok, a weboldal mappaszerkezetében).
+
+**Balázs kérései, amelyeket nem szabad visszavonni:** a lakásokon belül nincsenek feliratos táblák (03:13); kint, a lépcsőházban, a folyosón és a szemüvegben megvannak. A 3D alaprajzon a bútorok egyenesek (03:13). Élesbe csak az ő „mehet”-je után.
+**Nyitott kérdések Balázshoz:** a `korvett-konyha` fotón az ajtóban álló kék pólós ember és a `korvett-halo2` fotón az ágyon álló állvány kikerüljön-e; megvan-e 5 régi fotó eredetije (utca, kapu, parkoló, oldalbejárat, hátsó lépcső).
+**Még nem próbáltuk:** valódi telefonon és Quest szemüvegben. Balázs Mac-jén mérve a séta 59–60 kép/másodperc.
+
 ## 2026-12-24 11:05 – ÖSSZEFÉSÜLT OLDAL ÉLES (mini verseny Ver 3.1 + kapitány Ver 0.3.1 + szétválasztás) – AZ ÖSSZEFÉSÜLŐ ABLAK VÉGEZTE
 - **Élő állapot = `vendegkezeles` = 4388a52** (`osszefesules-2026-12-24` ág). 280 fájl ment fel (267 új, 13 módosult), mind bájtra ellenőrizve az élő oldalon. Balázs a tesztoldalon (github.io, `weboldal/uj/`) átnézte, „mehet a feltöltés”: 10:55.
 - **Az élő oldalra csak az összefésülő ablak tölt fel.** A többi ablak a saját ágára ment, és beszámolót ad.
