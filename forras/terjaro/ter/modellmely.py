@@ -9,13 +9,19 @@ def kozelito(f):
     """a függvény által rajzolt testek alakja csak közelítő"""
     def g(s,*a,**k): n=len(s.L); s.kbdb=getattr(s,'kbdb',0)+1; m=s.kbdb; r=f(s,*a,**k); [q.__setitem__('kb',m) for q in s.L[n:]]; return r      # a közelítő test sorszáma
     return g
-for _n in ('szek','fotel','kagylofotel','parna','lampa','asztalilampa','vizforralo','papirtorlo','orchidea','wc','szarito','bojler'): setattr(Szoba,_n,kozelito(getattr(Szoba,_n)))
+for _n in ('szek','fotel','kagylofotel','parna','asztalilampa','vizforralo','papirtorlo','orchidea','wc','szarito'): setattr(Szoba,_n,kozelito(getattr(Szoba,_n)))
+def biztos(f):
+    """pontosan bemért test, amely előtt nem áll semmi: a mélysége mindig a modellé"""
+    def g(s,*a,**k): n=len(s.L); r=f(s,*a,**k); [q.__setitem__('bz',1) for q in s.L[n:]]; return r
+    return g
+for _n in ('fali','ferdetv','bojler','lampa','menlampa'): setattr(Szoba,_n,biztos(getattr(Szoba,_n)))
+BE.felso=biztos(BE.felso)
 for _n in ('noveny','zuhany_iv','gomblampa','haz','kavefozo','puff'): setattr(BE,_n,kozelito(getattr(BE,_n)))
 Szoba.teto=9.
 # nyitott (és egyes fotókon csukott) belső ajtólapok: zsanér (x,z), a csukott lap iránya, a nyílás iránya, szélesség, szög fokban, eltérő szögek fotónként
-AJTOLAP={'korvett':[((1.245,.805),(0,-1),(-1,0),.797,100,{'halo2':0}),((.75,2.76),(0,1),(-1,0),.69,86,{'furdo':0})],'dingi':[((2.905,-1.54),(-1,0),(0,-1),.66,81,{'eloter':80,'furdo':81,'konyha':81})],
-    'fregatt':[((-1.155,-10.155),(-1,0),(0,-1),.67,97,{}),((-2.055,-9.05),(0,1),(-1,0),.735,85,{'furdo':0})],'kaloz':[((3.125,-1.95),(-1,0),(0,-1),.66,88,{'furdo':0})],
-    'schooner':[((-.487,.142),(1,0),(0,-1),.832,110,{'halo':0,'haloajto':126,'nappali2':124}),((-.425,3.528),(0,1),(-1,0),.662,90,{'furdo':0})]}
+AJTOLAP={'korvett':[((1.32,.828),(0,-1),(-1,0),.82,100,{'halo2':0,'nappali':101}),((.82,2.777),(0,1),(-1,0),.696,86,{'furdo':0})],'dingi':[((2.913,-1.495),(-1,0),(0,-1),.66,81,{'eloter':80,'furdo':81,'konyha':81})],
+    'fregatt':[((-1.155,-10.145),(-1,0),(0,-1),.67,97,{'eloszoba':87,'halo-ajto':90,'bejarat':88}),((-2.02,-9.0),(0,1),(-1,0),.673,85,{'furdo':0})],'kaloz':[((3.138,-1.932),(-1,0),(0,-1),.698,88,{'furdo':0})],
+    'schooner':[((-.475,.172),(1,0),(0,-1),.84,110,{'halo':0,'haloajto':126,'nappali2':124}),((-.39,3.526),(0,1),(-1,0),.70,90,{'furdo':0})]}
 # nyitva álló üveges teraszajtók (a zsanér és a szabad él helye, alja, teteje; mely fotókon látszik)
 UVEG={'korvett':[((1.5415,-2.726),(1.724,-2.026),.06,2.045,('teraszajto','nappali'))]}
 def uveglapok(nev,k,ym): return np.array([[(a[0],ym+y0,a[1]),(b[0],ym+y0,b[1]),(b[0],ym+y1,b[1]),(a[0],ym+y1,a[1])] for a,b,y0,y1,h in UVEG.get(nev,()) if k.split('-',1)[1] in h],float).reshape(-1,4,3)
@@ -27,14 +33,25 @@ def ajtolapok(nev,k,ym):
         for o in (-.02,.02): p,q=A+n*o,A+n*o+d*w; P=[(p[0],y0,p[1]),(q[0],y0,q[1]),(q[0],y1,q[1]),(p[0],y1,p[1])]; T+=[[P[0],P[1],P[2]],[P[0],P[2],P[3]]]; E+=[(P[1],P[2]),(P[2],P[3]),(P[0],P[1]),(P[0],P[3])]
         p,q=A+n*.02+d*w,A-n*.02+d*w; P=[(p[0],y0,p[1]),(q[0],y0,q[1]),(q[0],y1,q[1]),(p[0],y1,p[1])]; T+=[[P[0],P[1],P[2]],[P[0],P[2],P[3]]]
     return np.array(T,float),[(np.array(a,float),np.array(b,float)) for a,b in E]
-def nyilaselek(Aj,ym,mag=None):
+def nyilaselek(Aj,ym,mag=None,n=0):
     """az ajtónyílások két oldalfala (háromszögek) és az igazítandó élei"""
     J=[]; E=[]
-    for (a,b,c,d),m in zip(Aj,mag or [AJTOM]*len(Aj)):
+    for i,((a,b,c,d),m) in enumerate(zip(Aj,mag or [AJTOM]*len(Aj))):
+        E_=E; E=E if not(i<2*n and i%2) else []      # a szélesebb falnyílás élei nem vesznek részt az igazításban
         y0,ya=ym,ym+m; s=[((a,c),(b,c)),((a,d),(b,d))] if b-a<d-c else [((a,c),(a,d)),((b,c),(b,d))]
         for P,Q in s: J+=[[(P[0],y0,P[1]),(Q[0],y0,Q[1]),(Q[0],ya,Q[1])],[(P[0],y0,P[1]),(Q[0],ya,Q[1]),(P[0],ya,P[1])]]; E+=[((P[0],y0,P[1]),(P[0],ya,P[1])),((Q[0],y0,Q[1]),(Q[0],ya,Q[1]))]
         E+=[((a,ya,c),(b,ya,c)),((a,ya,d),(b,ya,d))] if b-a>d-c else [((a,ya,c),(a,ya,d)),((b,ya,c),(b,ya,d))]
+        E=E_
     return np.array(J,float).reshape(-1,3,3),E
+TOKM,FALC=.08,.035      # a belső ajtók tokja az előoldaltól 8 cm mély, mögötte a falnyílás körben 3,5 cm-rel szélesebb
+def falcok(Aj,mag,n):
+    """az első n nyílás (belső ajtók) két részben: a tok, és mögötte a szélesebb falnyílás; vissza: nyílások, magasságok, a lépcső lapjai"""
+    A=[];M=[];L=[]
+    for i,((a,b,c,d),m) in enumerate(zip(Aj,mag)):
+        if i>=n: A.append((a,b,c,d)); M.append(m); continue
+        vx=b-a>d-c; lo,hi,f0,f1=(a,b,c,d) if vx else (c,d,a,b); fm=max(f0+.012,f1-TOKM); ki=lambda u,v,s,t:(u,v,s,t) if vx else (s,t,u,v); A+=[ki(lo,hi,fm,f1),ki(lo-FALC,hi+FALC,f0,fm)]; M+=[m,m+FALC]; P=(lambda s,y:(s,y,fm)) if vx else (lambda s,y:(fm,y,s))
+        for s0,s1,y0,y1 in ((lo-FALC,lo,0,m+FALC),(hi,hi+FALC,0,m+FALC),(lo,hi,m,m+FALC)): L.append([P(s0,y0),P(s1,y0),P(s1,y1),P(s0,y1)])
+    return A,M,L
 def kulsok(nev,m=.12):
     """a bejárati ajtó (és a Korvett teraszajtaja) nyílása a falban: (x0, x1, z0, z1), magasság"""
     ki=[]
@@ -50,7 +67,7 @@ def lakas(nev,Aj_=None,mag=None):
     """a lakás felületei: háromszögek, fajtájuk (0 fal, 1 padló, 2 bútor teteje, 3 bútor, 4 közelítő test) és az igazítandó egyenes élek; Aj_, mag: egy fotóhoz pontosított ajtónyílások"""
     ids,R,p,ym,Sz,Aj=pozok(nev)
     if Aj_ is None: q=kulsok(nev); Aj_,mag=list(Aj)+[a for a,_ in q],[AJTOM]*len(Aj)+[h for _,h in q]
-    Aj=Aj_; S_=Szoba(ym); S_.menny=Z.MENNYEZET[nev]; S_.melyseghez=True; BE.B[nev](S_); mind=S_.L; S_.L=[q for q in mind if not q.get('kb')]; T,C=haromszogek(S_,Sz,Aj,ym,mag); J,E=nyilaselek(Aj,ym,mag)
+    Aj=Aj_; S_=Szoba(ym); S_.menny=Z.MENNYEZET[nev]; S_.melyseghez=True; BE.B[nev](S_); mind=S_.L; S_.L=[q for q in mind if not q.get('kb')]; Aj2,mag2,Lf=falcok(Aj,mag,len(pozok(nev)[5])); T,C=haromszogek(S_,Sz,Aj2,ym,mag2); J,E=nyilaselek(Aj2,ym,mag2,len(pozok(nev)[5])); Lf=np.array([[(p[0],p[1]+ym,p[2]) for p in q] for q in Lf]).reshape(-1,4,3); J=np.concatenate([J,Lf[:,[0,1,2]],Lf[:,[0,2,3]]])
     F=felek(Sz,ym,Z.MENNYEZET[nev])
     for q in S_.L:
         if 'P0' in q: P0,U,V_=q['P0'],q['U'],q['V']; E+=[(P0,P0+U),(P0+U,P0+U+V_),(P0+U+V_,P0+V_),(P0+V_,P0)]
@@ -177,10 +194,22 @@ def kilatas(nev,r,t,DM):
     d=dir_uv(*np.meshgrid((np.arange(W_)+.5)/W_,(np.arange(H_)+.5)/H_))@r.T; P=t+d*DM[...,None]; m=np.zeros(DM.shape,bool)
     for z,a,b in KILATO.get(nev,()): m|=(np.abs(P[...,2]-z)<.12)&(P[...,0]>a)&(P[...,0]<b)
     return m
-def egyesit(DP,DM,f,lap,sik,kilat=None):
+def helyiseg(Sz,x,z):
+    """melyik helyiségben van a pont (sorszám, -1: egyikben sem)"""
+    o=np.full(np.shape(x),-1,np.int16)
+    for i,P in enumerate(Sz.values()):
+        P=np.asarray(P,float); b=np.zeros(np.shape(x),bool)
+        for (x0,z0),(x1,z1) in zip(P,np.roll(P,-1,0)): b^=((z0>z)!=(z1>z))&(x<(x1-x0)*(z-z0)/((z1-z0) if z1!=z0 else 1e-9)+x0)
+        o[b]=i
+    return o
+def messze(r,t,DM,f,Sz):
+    """a másik helyiségben lévő (nyíláson át látszó) és a messzi falak, padlók, bútorfrontok: itt a gépi mélység a legpontatlanabb, a szabadon álló tárgyak pedig mind szerepelnek a modellben"""
+    d=dir_uv(*np.meshgrid((np.arange(W_)+.5)/W_,(np.arange(H_)+.5)/H_))@r.T; P=t+d*(DM*.985)[...,None]; m=helyiseg(Sz,P[...,0],P[...,2]); sajat=int(helyiseg(Sz,np.array([t[0]]),np.array([t[2]]))[0]); kb=cv2.dilate(np.hstack([(f==4)[:,-16:],f==4,(f==4)[:,:16]]).astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(17,17)))[:,16:-16]>0
+    return ((f==0)|(f==1)|(f==3))&~kb&((DM>2.6)|((m>=0)&(m!=sajat)))
+def egyesit(DP,DM,f,lap,sik,kilat=None,messzi=None):
     """a mért és a modellből számolt mélység egyesítése: laponként előbb a mért mélység lassan változó hibája (a gépi mélység egy sima falnál, mennyezetnél akár
     10 cm-t is téved, és meg is görbíti), majd ami ehhez tartozik, az a modell pontos síkjára kerül; a lap előtt álló tárgyak megmaradnak"""
-    d=dir_uv(*np.meshgrid((np.arange(W_)+.5)/W_,(np.arange(H_)+.5)/H_)); N,c=sik; j=np.maximum(lap,0); q=np.maximum((d*N[j]).sum(-1),.02); e=DP*q-c[j]; sa=(np.sin(np.pi*(np.arange(H_)+.5)/H_)[:,None]*np.ones((1,W_))); pontos=(f>=0)&(f<=3)&(lap>=0); v=pontos&(np.abs(e)<.24); E=np.zeros(DP.shape,np.float32)
+    bz=f==5; f=np.where(bz,3,f); d=dir_uv(*np.meshgrid((np.arange(W_)+.5)/W_,(np.arange(H_)+.5)/H_)); N,c=sik; j=np.maximum(lap,0); q=np.maximum((d*N[j]).sum(-1),.02); e=DP*q-c[j]; sa=(np.sin(np.pi*(np.arange(H_)+.5)/H_)[:,None]*np.ones((1,W_))); pontos=(f>=0)&(f<=3)&(lap>=0); v=pontos&(np.abs(e)<.24); E=np.zeros(DP.shape,np.float32)
     ld=np.log(np.maximum(DP,.05)/np.maximum(DM,.05)); fl=lap[pontos]; hol=np.flatnonzero(pontos.ravel()); o=np.argsort(fl,kind='stable'); fl,hol=fl[o],hol[o]; u,i0,n=np.unique(fl,return_index=True,return_counts=True); rn=np.random.default_rng(0)
     for g,i,m in zip(u,i0,n):
         if m<150: continue
@@ -193,7 +222,7 @@ def egyesit(DP,DM,f,lap,sik,kilat=None):
         for kor in range(14): r_=zi-Bi@w0; w=wi/(1+(r_/sk_)**2)**2; A=(Bi*w[:,None]).T@Bi+np.diag(pr**2)*.012**2*w.sum()/20; w0=np.linalg.solve(A,(Bi*w[:,None]).T@zi); sk_=max(.014,sk_*.82)
         E.ravel()[id_]=np.clip(Bz@w0,-.17,.17)
     DE=np.where(pontos,DM*np.exp(E),DM).astype(np.float32); ab=lambda a,fv,n:fv(np.hstack([a[:,-16:],a,a[:,:16]]),np.ones((n,n),np.uint8))[:,16:-16]; l,u=ab(DE,cv2.erode,23),ab(DE,cv2.dilate,23); r=DP/DE; u=np.minimum(u,DE*2.2); el=(u/l>1.10); tur=np.maximum(.03/np.maximum(DP*q,.3),.030)
-    use=pontos&np.where(el,(DP>l*.955)&(DP<u*1.045),np.abs(r-1)<np.clip(tur,.030,.07)); use|=pontos&(f==3)&(r>.90)&(r<1.6); use|=pontos&(f==2)&(r>.935)&(r<1.22); use|=pontos&(f==0)&(DM<1.15)      # üvegajtó, tükör: a bútor síkja számít; a karnyújtásnyira lévő falaknál a gépi mélység megbízhatatlan
+    use=pontos&np.where(el,(DP>l*.955)&(DP<u*1.045),np.abs(r-1)<np.clip(tur,.030,.07)); use|=pontos&(f==3)&(r>.90)&(r<1.6); use|=pontos&(f==2)&(r>.935)&(r<1.22); use|=bz&pontos; use|=pontos&messzi&~(kilat if kilat is not None else False) if messzi is not None else False; use|=pontos&(f==0)&(DM<1.15)      # üvegajtó, tükör: a bútor síkja számít; a karnyújtásnyira lévő falaknál a gépi mélység megbízhatatlan
     # a padló alatt és a fal mögött nincs semmi: ami a mérés szerint kicsit mögötte van, az maga a fal (a nyitott ajtón, ablakon kilátó rész messze van, az marad)
     use|=pontos&(f==1)&(r>.97)&(r<2.); mg=pontos&(f==0)&~use&(r>.985); kilat=np.zeros(DP.shape,bool) if kilat is None else kilat; use|=mg&~kilat&(r<2.6); mg&=kilat; nn,cc,st,_=cv2.connectedComponentsWithStats(mg.astype(np.uint8),connectivity=4)
     for i in range(1,nn):
@@ -221,8 +250,17 @@ def egyesit(DP,DM,f,lap,sik,kilat=None):
                 S2=np.roll(S,(-dy,-dx),(0,1)); L2=np.roll(L,(-dy,-dx),(0,1)); v=m&S2; n1+=v.sum(); ug=np.abs(L2-L)[v]>.028; n2+=ug.sum(); n3+=(ug&np.roll(lat[y0:y1,x0:x1],(-dy,-dx),(0,1))[v]).sum()
             # egész falszakasz mérése csúszott el: a pereme nem a falon belül, hanem a fal széleinél ugrik
             if n1>12 and ((kicsi and n2<.30*n1) or (st[i,4]>.30*ossz_ and st[i,4]>2500 and n3<.9*np.sqrt(st[i,4]))): s[y0:y1,x0:x1]|=m
-    return np.where(s,DM,DP).astype(np.float32),s
+    s|=bz&pontos; s|=pontos&messzi&~kilat if messzi is not None else False; return np.where(s,DM,DP).astype(np.float32),s
 
+def peremnelkuli(k,D,DM,f,s):
+    """sima falon, padlón a gépi mélység néha „tárgyat” lát ott, ahol semmi sincs: aminek a fotón nem látszik a széle, az nem tárgy – ott a modell a mérvadó"""
+    im=cv2.resize(cv2.imread('/home/claude/zephyr-virtu-lis-s-ta/weboldal/virtualis-seta/img/'+k+'-8k.jpg'),(W_,H_),interpolation=cv2.INTER_AREA); L=cv2.GaussianBlur(cv2.cvtColor(im,cv2.COLOR_BGR2LAB).astype(np.float32),(0,0),1.); g=cv2.dilate(np.sqrt((cv2.Sobel(L,-1,1,0,ksize=3,scale=.125)**2+cv2.Sobel(L,-1,0,1,ksize=3,scale=.125)**2).sum(2)),np.ones((9,9),np.uint8)); s=s.copy(); db=0
+    n,cc,st,_=cv2.connectedComponentsWithStats((((f>=0)&(f<=3))&~s).astype(np.uint8),connectivity=4)
+    for i in range(1,n):
+        if st[i,4]<60: continue
+        x,y,w,h=st[i,:4]; o=(slice(max(0,y-1),y+h+1),slice(max(0,x-1),x+w+1)); m=(cc[o]==i).astype(np.uint8); per=(m&~cv2.erode(m,np.ones((3,3),np.uint8),borderValue=1))>0
+        if per.sum()>12 and (g[o][per]>3.).mean()<.55: s[o]|=m>0; db+=1
+    return np.where(s&(f>=0)&(f<=3),DM,D).astype(np.float32),s,db
 def targyak(nev,k,r,t,T,C,DP,D,s,ir=None):
     """a székek, fotelek, kis tárgyak gépi mélysége fotónként más-más arányban téved: a közelítő test helyéhez igazítja, így két fotóról ugyanott áll a tárgy;
     csak a mért mélységű képpontokat mozdítja, és azok közül is azokat, amelyek mélysége a tárgyéhoz van közelebb, nem a mögötte lévő falhoz, padlóhoz"""

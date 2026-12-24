@@ -1,4 +1,4 @@
-# a lakások pontos alaprajza a mért falhelyekből (a lakás saját tengelyein, méterben) – a felülnézeti rajz (felulrol.py) és a fotók sarkai alapján
+# a lakások pontos alaprajza a mért falhelyekből (a lakás saját tengelyein, méterben) – a felülnézeti rajz (meres/siklap.py) és a fotók sarkai alapján
 # szoba: belső falsíkok sokszöge; ajto: (x0,x1,z0,z1) nyílás a falban, 2,05 m magasságig; furdo: a fürdőszoba fotójának helye és a doboz
 from furdok import old
 SZOG={'korvett':-82.4,'dingi':10.4,'kaloz':10.4,'fregatt':100.4,'schooner':4.0}
@@ -12,7 +12,7 @@ SZOBA={
             'nappali':[(-1.965,.272),(3.475,.272),(3.475,4.415),(-.29,4.415),(-.29,2.43),(.315,2.43),(.315,2.15),(-.42,2.15),(-.42,2.26),(-1.965,2.26)]},
  'dingi':{'szoba':[(-.8,-3.03),(.71,-3.03),(.71,-2.085),(1.63,-2.085),(1.63,-1.393),(3.027,-1.393),(3.027,2.25),(-.8,2.25)]},
  'kaloz':{'szoba':[(-.682,-3.487),(.88,-3.487),(.88,-2.555),(1.775,-2.555),(1.775,-1.832),(3.262,-1.832),(3.262,1.97),(-.682,1.97)]}}
-AJTO={'korvett':('z',.008,.805),'fregatt':('x',-1.825,-1.155),'schooner':('x',-.487,.345)}      # a háló ajtónyílása: melyik irányban fut, és a tok belső élei között mérve; a két falsíkot a szobák adják
+AJTO={'korvett':('z',0.,.828),'fregatt':('x',-1.825,-1.155),'schooner':('x',-.475,.355)}      # a háló ajtónyílása: melyik irányban fut, és a tok belső élei között mérve; a két falsíkot a szobák adják
 # bejárati ajtó (és a Korvett teraszajtaja): a nyílás iránya, két széle, a fal síkja (a szobából), melyik oldalon van a szoba, magasság
 def kulso(nev):
     S=SZOBA[nev]; n=S.get('nappali') or S['szoba']; x1=max(q[0] for q in n); z0,z1=min(q[1] for q in n),max(q[1] for q in n)
@@ -29,7 +29,8 @@ def furdo(nev):
     else:
         A,B,C,D=[float(t)*m for t in q[1:5]]; p=[(X-C,Z-D),(X+A,Z-D),(X+A,Z+B),(X-C,Z+B)]; tengely=-q[0]       # q0: az ajtófal iránya a képen -> jobbra (0 fok)
     return [(round(a,3),round(b,3)) for a,b in p],(X,Z),float(tengely),1.6*m
-FAJTO={'korvett':(None,None,2.76,3.45),'fregatt':(None,None,-9.05,-8.315),'schooner':(None,None,3.528,4.19),'dingi':(2.25,2.875,None,None),'kaloz':(2.465,3.125,None,None)}
+# a fürdőajtók tokjának belső élei, a padlón mérve (ter/siklap.py felülnézetben: a tok talpa a járólapon)
+FAJTO={'korvett':(None,None,2.777,3.453),'fregatt':(None,None,-9.0,-8.347),'schooner':(None,None,3.526,4.212),'dingi':(2.262,2.913,None,None),'kaloz':(2.46,3.138,None,None)}
 FURDOSZOBA={'korvett':[(-.685,1.878),(.76,1.878),(.76,3.622),(-.685,3.622)],
     'dingi':[(.821,-3.035),(3.027,-3.035),(3.027,-1.537),(1.73,-1.537),(1.73,-2.22),(.821,-2.22)],
     'kaloz':[(1.024,-3.487),(3.262,-3.487),(3.262,-1.956),(1.936,-1.956),(1.936,-2.66),(1.024,-2.66)],

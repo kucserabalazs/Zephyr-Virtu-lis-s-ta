@@ -13,6 +13,7 @@ import numpy as np
 from PIL import Image
 ALAP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "weboldal", "virtualis-seta")
 O, S, S0, S1, M, Q = 16, 8, 1, 6, 512, 80
+SOK, QK = 1.9e6, 66      # a lombos, kavicsos kinti képek 80-as minőségen sokszoros méretűek; ott a 66-os sem látszik gyengébbnek
 
 def helyek():
     """azok a fotók, amelyekből van nagy felbontású a sétában (index.html, HI8K_LIST)"""
@@ -24,11 +25,14 @@ def egy(k):
     im = np.asarray(Image.open(f).convert("RGB"))
     assert im.shape == (S * M, O * M, 3), (k, im.shape)
     im = np.concatenate([im[:, -1:], im, im[:, :1]], 1)
-    def cs(os_):
+    def cs(os_, q=Q):
         o, s = os_
-        b = io.BytesIO(); Image.fromarray(im[s * M - 1:(s + 1) * M + 1, o * M:(o + 1) * M + 2].copy()).save(b, "WEBP", quality=Q, method=5)
+        b = io.BytesIO(); Image.fromarray(im[s * M - 1:(s + 1) * M + 1, o * M:(o + 1) * M + 2].copy()).save(b, "WEBP", quality=q, method=5)
         return b.getvalue()
-    with ThreadPoolExecutor(os.cpu_count()) as ex: L = list(ex.map(cs, [(o, s) for o in range(O) for s in range(S0, S1 + 1)]))
+    H = [(o, s) for o in range(O) for s in range(S0, S1 + 1)]
+    with ThreadPoolExecutor(os.cpu_count()) as ex:
+        L = list(ex.map(cs, H))
+        if sum(map(len, L)) > SOK: L = list(ex.map(lambda h: cs(h, QK), H))
     open(os.path.join(ALAP, "cs", k + ".bin"), "wb").write(b"".join(L))
     return [len(b) for b in L]
 

@@ -1,4 +1,4 @@
-# A 3D alaprajz bútorai tiszta testekből (egyenes pult, szekrény, ágy, asztal, szék…), a helyük és a méretük a fotókból mérve (terkep.py),
+# A 3D alaprajz bútorai tiszta testekből (egyenes pult, szekrény, ágy, asztal, szék…), a helyük és a méretük a fotókból mérve (meres/siklap.py),
 # a felületük a 360°-os fotókból. Így semmi nem hajlik el, és nincsenek rongyos szélek.
 from alap import *
 RS=.005      # a makett képeinek felbontása: méter / képpont
@@ -126,11 +126,16 @@ class Szoba:
             for g in (45,-45): s.doboz(x-.27,x+.27,zc-.018,zc+.018,.012,.045,vas,'','',g)
         s.maszk(x0+.06,x1-.06,zc-.24,zc+.24,0,h-.03)
     def lampa(s,x,z,H=1.55,r=.19,mag=.26,ernyo=(222,204,178),rud=(70,66,62),talp=.14):
-        s.maszk(x-r-.05,x+r+.05,z-r-.05,z+r+.05,H-mag-.06,H+.06); s.maszk(x-.07,x+.07,z-.07,z+.07,0,H); s.henger(x,z,talp,0,.025,rud,'',20); s.henger(x,z,.012,.025,H-mag,rud,'',8,None,False); s.henger(x,z,r,H-mag,H,ernyo,'',24,r*.92)
+        s.maszk(x-r-.05,x+r+.05,z-r-.05,z+r+.05,H-mag-.06,H+.06); s.maszk(x-.07,x+.07,z-.07,z+.07,0,H); s.henger(x,z,talp,0,.025,rud,'',20); s.henger(x,z,.012,.025,H-mag,rud,'',8,None,False); s.henger(x,z,r,H-mag,H,ernyo,'',32)
     def fali(s,tengely,fal,ir,c,y,w,h,d,szin):
         """falra szerelt doboz (klíma, biztosítékszekrény): fal: a fal síkja, ir: merre áll ki belőle, c, y: a közepe"""
         a,b=sorted((fal,fal+ir*d)); y0,y1=y-h/2,min(y+h/2,s.teto); s.doboz(a,b,c-w/2,c+w/2,y0,y1,szin,'*') if tengely=='x' else s.doboz(c-w/2,c+w/2,a,b,y0,y1,szin,'*')
     def tv(s,x,z,irany,w=.90,h=.52,y=1.25,vast=.05,szin=(18,20,24),foto='b'): s._d(x,z,irany,-vast,0,-w/2,w/2,y,y+h,szin,foto)
+    def ferdetv(s,x,y,z,yaw,pit,rol,w=.735,h=.431,vast=.045,szin=(18,20,24)):
+        """falikaron álló, lefelé billentett tévé: a középpontja, az iránya, a dőlése és a csavarodása fokban (ter/tevek.py méri a fotókból)"""
+        a,b,c=np.radians([yaw,pit,rol]); U=np.array([-np.sin(a),0,np.cos(a)]); N=np.array([np.cos(a),0,np.sin(a)]); Y=np.array([0,1.,0]); V=Y*np.cos(b)+N*np.sin(b); U2=U*np.cos(c)+V*np.sin(c); V2=V*np.cos(c)-U*np.sin(c); n=np.cross(V2,U2); n=n if n@N>0 else -n; C=np.array([x,y,z],float); cs=len(s.S); s.S.append(szin)
+        q=lambda i,j,k:C+U2*(i*w/2)+V2*(j*h/2)-n*(vast*k); L=lambda A,B,D,m,f:s.lap(A,B-A,D-A,m,f,szin,cs)
+        L(q(-1,1,0),q(1,1,0),q(-1,-1,0),n,True); L(q(1,1,1),q(-1,1,1),q(1,-1,1),-n,False); L(q(-1,1,1),q(1,1,1),q(-1,1,0),V2,False); L(q(1,-1,1),q(-1,-1,1),q(1,-1,0),-V2,False); L(q(-1,1,1),q(-1,1,0),q(-1,-1,1),-U2,False); L(q(1,1,0),q(1,1,1),q(1,-1,0),U2,False)
     def parnak(s,x0,x1,z0,z1,y,n=4,sor=1,szin=(150,134,120),m=.14):
         """szekrény tetején sorakozó párnák"""
         rn=np.random.default_rng(n*7+sor); w=(x1-x0)/n
@@ -143,11 +148,12 @@ class Szoba:
             q0,q1=sorted((o*(w/2-.065),o*(w/2-.10))); cs=len(s.S); s.S.append(szin); k=np.array(W(e*.4,(q0+q1)/2,y-h*.4)); [s._negy([W(0,q,y),W(e,q,y),W(e,q,y-h*.30),W(0,q,y-h)],k,szin,cs) for q in (q0,q1)]; s._negy([W(e,q0,y),W(e,q1,y),W(e,q1,y-h*.30),W(e,q0,y-h*.30)],k,szin,cs); s._negy([W(e,q0,y-h*.30),W(e,q1,y-h*.30),W(0,q1,y-h),W(0,q0,y-h)],k,szin,cs)
     def wc(s,x,z,irany,szin=(244,244,242)): D=lambda *a,**k:s._d(x,z,irany,*a,**k); D(-.36,-.18,-.20,.20,.42,.84,szin); D(-.30,-.24,-.03,.03,.10,.42,szin); D(-.20,.02,-.15,.15,.0,.38,szin); p=s._hely(x,z,irany); c=p(.06,0); s.henger(c[0],c[1],.15,0,.36,szin,'',20,.19); s.henger(c[0],c[1],.195,.36,.405,szin,'',24)
     def mosdo(s,x,z,irany,w=.50,d=.40,h=.84,szin=(244,244,242)): D=lambda *a,**k:s._d(x,z,irany,*a,**k); D(0,d,-w/2,w/2,h-.15,h,szin,'f'); D(.02,.18,-.09,.09,0,h-.15,szin)
-    def bojler(s,x,z,irany,w=.50,d=.29,y0=1.69,y1=2.46,r=.11):
-        """lapos fali vízmelegítő lekerekített sarkokkal, alul ezüst burkolattal; (x,z) a fal pontja, irany: merre néz"""
-        f=s._hely(x,z,irany); t=np.linspace(0,np.pi/2,6); P=[f(.01,-w/2),f(.01,w/2)]+[f(d-r+r*np.sin(a),w/2-r+r*np.cos(a)) for a in t]+[f(d-r+r*np.cos(a),-w/2+r-r*np.sin(a)) for a in t]; y1=min(y1,s.teto); k=y0+.16
-        s.hasab(P,y0,k,(196,199,203),False); s.hasab(P,k,y1,(244,243,241),False); P=np.array(P); [s.L.append(dict(poly=Polygon(P),y=y+s.ym,n=np.array([0,-1.,0]),foto=False,szin=(150,152,155),cs=None)) for y in (y0,k)]
-        q=np.array([f(a,b_) for a in (0,d+.03) for b_ in (-w/2-.03,w/2+.03)]); s.maszk(q[:,0].min(),q[:,0].max(),q[:,1].min(),q[:,1].max(),y0-.10,y1+.03)
+    def bojler(s,x,z,irany,d=.265,y0=1.69,w=.506,h=.776,r=.045,hat=.035):
+        """lapos fali vízmelegítő (Ariston Velis): kissé domború előlap, lekerekített sarkok, alul ezüst sáv; (x,z) a fal síkjának pontja a készülék közepénél, irany: merre néz,
+        d: az előlap közepe a faltól – a helyüket a ter/bojlerek.py méri a fekete kezelőlapból"""
+        f=s._hely(x,z,irany); e=w/2-r; dm=lambda b:d-.030*(b/e)**2; B=np.linspace(-e,e,9); a=np.linspace(0,np.pi/2,5)[1:]; P=[f(hat,-w/2)]+[f(dm(e)-r*1.3+r*1.3*np.sin(q),-e-r*np.cos(q)) for q in np.linspace(0,np.pi/2,5)[:-1]]+[f(dm(b),b) for b in B]+[f(dm(e)-r*1.3+r*1.3*np.cos(q),e+r*np.sin(q)) for q in a]+[f(hat,w/2)]
+        y1=min(y0+h,s.teto); k=y0+.150; s.hasab(P,y0,k,(188,191,195),True); s.hasab(P,k,y1,(244,243,241),True); P=np.array(P); s.L.append(dict(poly=Polygon(P),y=y0+s.ym,n=np.array([0,-1.,0]),foto=False,szin=(150,152,155),cs=None))
+        q=np.array([f(a,b_) for a in (0,d+.03) for b_ in (-w/2-.03,w/2+.03)]); s.maszk(q[:,0].min(),q[:,0].max(),q[:,1].min(),q[:,1].max(),y0-.04,y1+.03)
     def szarito(s,x,z,irany,w=.5,y0=.82,y1=1.95,szin=(247,247,246)):
         """törölközőszárító radiátor: két álló cső, csoportokban sorakozó, kifelé ívelt keresztrudak"""
         n=int(round((y1-y0-.14)/.053)); hol=[i for i in range(n) if i not in (round(n*.30),round(n*.55),round(n*.78))]

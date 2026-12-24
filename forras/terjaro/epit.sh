@@ -8,8 +8,8 @@ for f in "$I"/adat/*.pkl.xz; do n=$(basename "$f" .xz); [ -f $B/ter/$n ] || xz -
 [ -f $B/elemzes/adat.json ] || xz -dkc "$I"/adat/adat.json.xz > $B/elemzes/adat.json
 O="-O3 -march=native -ffast-math -shared -fPIC"
 gcc $O $B/ter/szel.c -o $B/ter/libszel.so -lm
-gcc $O $B/makett/fuzio.c -o $B/makett/libfuzio.so -lm
+gcc $O $B/makett/sugar.c -o $B/makett/libsugar.so -lm
 gcc $O $B/makett/haromszog.c -o $B/makett/libharom.so -lm
 gcc $O $B/makett/sut.c -o $B/makett/libsut.so -lm
 gcc $O $B/rajz/rajz.c -o $B/rajz/librajz.so -lm
-echo "kész: $B – ezután a mélységtérképek kellenek (mely770l.py), utána melykorr.py és a kiírók futtathatók"
+echo "kész: $B – ezután a gépi mélységtérképek kellenek (mely770l.py), utána melykorr.py, modellmelyseg.py és a kiírók futtathatók (sorrend: OLVASS-EL.md)"

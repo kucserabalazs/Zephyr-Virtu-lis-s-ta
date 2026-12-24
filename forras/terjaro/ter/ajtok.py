@@ -4,11 +4,14 @@ import sys; import pontosit as PO; from pontosit import *
 def tok(ny,x,ym):
     """a tok lapjai: ny: (x0,x1,z0,z1) nyílás; x: [lo, hi, f0, f1, magasság, borítás]"""
     lo,hi,f0,f1,h,c=x; vx=ny[1]-ny[0]>ny[3]-ny[2]; P=(lambda s,y,f:(s,y+ym,f)) if vx else (lambda s,y,f:(f,y+ym,s)); V=(lambda a,b:(a,0.,b)) if vx else (lambda a,b:(b,0.,a)); Q=[]; N=[]
-    for f,ir in ((f0,-1.),(f1,1.)):
-        for a,b in ((lo-c,lo),(hi,hi+c)): Q.append([P(a,0,f),P(b,0,f),P(b,h,f),P(a,h,f)]); N.append(V(0,ir))
-        Q.append([P(lo-c,h,f),P(hi+c,h,f),P(hi+c,h+c,f),P(lo-c,h+c,f)]); N.append(V(0,ir))
-    for s,ir in ((lo,1.),(hi,-1.)): Q.append([P(s,0,f0),P(s,0,f1),P(s,h,f1),P(s,h,f0)]); N.append(V(ir,0))
-    Q.append([P(lo,h,f0),P(hi,h,f0),P(hi,h,f1),P(lo,h,f1)]); N.append((0,-1.,0)); return np.array(Q,float),np.array(N,float)
+    fm=max(f0+.012,f1-.08); e=.035      # a tok 8 cm mély, mögötte a falnyílás körben 3,5 cm-rel szélesebb
+    for f,ir,c_ in ((fm,-1.,e),(f1,1.,c)):
+        for a,b in ((lo-c_,lo),(hi,hi+c_)): Q.append([P(a,0,f),P(b,0,f),P(b,h,f),P(a,h,f)]); N.append(V(0,ir))
+        Q.append([P(lo-c_,h,f),P(hi+c_,h,f),P(hi+c_,h+c_,f),P(lo-c_,h+c_,f)]); N.append(V(0,ir))
+    for a0,a1,k0,k1,y1 in ((lo,hi,fm,f1,h),(lo-e,hi+e,f0,fm,h+e)):
+        for s,ir in ((a0,1.),(a1,-1.)): Q.append([P(s,0,k0),P(s,0,k1),P(s,y1,k1),P(s,y1,k0)]); N.append(V(ir,0))
+        Q.append([P(a0,y1,k0),P(a1,y1,k0),P(a1,y1,k1),P(a0,y1,k1)]); N.append((0,-1.,0))
+    return np.array(Q,float),np.array(N,float)
 def lap(hz,za,ny,x,ym,vast=.02):
     """az ajtólap két oldala: x: [szög, szélesség, magasság, a zsanér eltolása a fal síkjában, és rá merőlegesen]"""
     a=np.radians(x[0]); za,ny=np.array(za,float),np.array(ny,float); d=np.cos(a)*za+np.sin(a)*ny; n=np.array([-d[1],d[0]]); A=np.array(hz)+za*x[3]+ny*x[4]; Q=[]; N=[]

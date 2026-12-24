@@ -90,11 +90,11 @@
     }
   }
   const SR = "vec3 sr(vec3 c){ return mix(c * 12.92, 1.055 * pow(max(c, vec3(0.)), vec3(1. / 2.4)) - .055, step(vec3(.0031308), c)); }";
-  const TER_V = `in vec2 racs; uniform highp sampler2D mely; uniform vec2 ml; uniform float finom; out vec2 vUv, vIr; out vec3 vP; out float vT, vPe;
+  const TER_V = `in vec2 racs; uniform highp sampler2D mely; uniform vec2 ml; uniform float finom; out vec2 vUv, vIr; out vec3 vP; out float vT, vPe, vZ;
     vec4 pont(ivec2 p, ivec2 m){ return floor(texelFetch(mely, ivec2((p.x + m.x) % m.x, clamp(p.y, 0, m.y - 1)), 0) * 255. + .5); }
     float tav(ivec2 p, ivec2 m){ vec4 c = pont(p, m); return c.g * 4. + floor(c.r / 64.); }
     void main(){
-      ivec2 m = textureSize(mely, 0), p = ivec2(int(racs.x) % m.x, int(racs.y)); vec4 c = pont(p, m); float k = c.g * 4. + floor(c.r / 64.), r = exp(ml.x + k * ml.y); int l = finom > .5 ? 1 : 2;
+      ivec2 m = textureSize(mely, 0), p = ivec2(int(racs.x) % m.x, int(racs.y)); vec4 c = pont(p, m); float k = c.g * 4. + floor(c.r / 64.), r = exp(ml.x + k * ml.y); vZ = mod(floor(c.r / 32.), 2.); int l = finom > .5 ? 1 : 2;
       /* közvetlenül egy közelebbi tárgy széle mellett a fotón még a tárgy színe látszik (1-2 képpont): ott a másik fotó a megbízhatóbb */
       vec4 sz = vec4(tav(p + ivec2(l, 0), m), tav(p - ivec2(l, 0), m), tav(p + ivec2(0, l), m), tav(p - ivec2(0, l), m));
       vPe = smoothstep(.07, .16, (k - min(min(sz.x, sz.y), min(sz.z, sz.w))) * ml.y); vIr = vec2(sz.x - sz.y, sz.w - sz.z) * ml.y;   /* vIr: a fotón merre van a távolabbi felület */
@@ -103,7 +103,7 @@
       vP = vec3(cos(f) * sin(t), cos(t), sin(f) * sin(t)) * r; vec4 q = modelViewMatrix * vec4(vP, 1.); vT = length(q.xyz); gl_Position = projectionMatrix * q; }`;
   /* az átlátszóság-csatorna itt a megbízhatóság: ahol a felület két különböző távolságú dolog között „kifeszül”
      (pl. ajtófélfa és a mögötte lévő szoba közt), ott a másik hely képe veszi át a szerepet */
-  const TER_F = `precision highp float; uniform sampler2D map; uniform float kozel; in vec2 vUv, vIr; in vec3 vP; in float vT, vPe; layout(location = 0) out vec4 ki0; layout(location = 1) out vec4 ki1;
+  const TER_F = `precision highp float; uniform sampler2D map; uniform float kozel; in vec2 vUv, vIr; in vec3 vP; in float vT, vPe, vZ; layout(location = 0) out vec4 ki0; layout(location = 1) out vec4 ki1;
     ${SR}
     void main(){
       vec3 px = dFdx(vP), py = dFdy(vP), n = cross(px, py); float l = length(n), c = l > 0. ? abs(dot(n / l, normalize(vP))) : 0., j = mix(1., smoothstep(.05, .15, c), kozel);
@@ -114,7 +114,7 @@
       /* egyenesen lefelé a fotón az állvány helye van kipótolva: út közben ott is a másik fotó számít */
       /* mennyire részletes itt a fotó: egy képernyőpontra a fotó mekkora darabja jut (a legjobban széthúzott irányban) */
       float si = sin(3.14159265 * vUv.y); vec2 g1 = vec2(ux.x * 2. * si, ux.y), g2 = vec2(uy.x * 2. * si, uy.y); float q = abs(g1.x * g2.y - g1.y * g2.x) / sqrt(dot(g1, g1) + dot(g2, g2) + 1e-20);
-      ki0 = vec4(sr(sz), max(j * (1. - .8 * vPe * kozel) * mix(1., smoothstep(.06, .13, vUv.y), kozel), .012)); ki1 = vec4(clamp(log2(max(vT, .15) / .15) / 8., 0., 1.), clamp(log2(q + 1e-9) / 16. + 1., 0., 1.), 0., 1.); }`;
+      ki0 = vec4(sr(sz), max(j * (1. - .8 * vPe * kozel) * mix(1., smoothstep(.06, .13, vUv.y), kozel), .012)); ki1 = vec4(clamp(log2(max(vT, .15) / .15) / 8., 0., 1.), clamp(log2(q + 1e-9) / 16. + 1., 0., 1.), vZ * kozel, 1.); }`;
   const keszlet = [];
   function felulet(d, tex) {
     kozosRacs(); let m = keszlet.pop();
@@ -158,6 +158,8 @@
       float r = (B.a - A.a) * pontos; k = mix(k, step(0., r), smoothstep(.04, .34, abs(r)));
       /* amit egyik sem látott, az biztosan a távolabbi kifeszülő felület mögött van: annak a háttere illik oda */
       k = mix(k, step(0., d), (1. - smoothstep(.06, .3, max(A.a, B.a))) * ut);
+      /* olyan ajtólap, amely a többi fotón máshogy áll (pl. itt csukva, ott nyitva): út közben a másik fotó a mérvadó, az ajtó így „kinyílik” */
+      k = mix(mix(k, 1., clamp(Ta.b - Tb.b, 0., 1.) * pontos), 0., clamp(Tb.b - Ta.b, 0., 1.) * pontos);
       /* .008 alatti megbízhatóság: csak a háttérgömb látszik – az csak akkor kell, ha egyik felület sem takarja a képpontot */
       float wa = step(.008, A.a) * mix(1., A.a, pontos) * (1. - k), wb = step(.008, B.a) * mix(1., B.a, pontos) * k, w = wa + wb; gl_FragColor = vec4(w > 1e-5 ? (A.rgb * wa + B.rgb * wb) / w : mix(A.rgb, B.rgb, m), 1.); }`;
   function epit() {
