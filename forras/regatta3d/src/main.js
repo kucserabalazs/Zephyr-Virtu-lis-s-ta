@@ -15,6 +15,7 @@ import { Store, PTS } from "./store.js";
 import { Sound, TRACKS } from "./sound.js";
 import { makeCert, certPDF } from "./cert.js";
 import { Gala, alakOf } from "./dij/gala.js";
+import { loadPack } from "./dij/alak.js";
 import { Recorder, Shelf, Replay, Director } from "./replay.js";
 import PARTOK from "../../../weboldal/stegjatekok/img/regatta3d/partok.json";
 const STRIPS = [{ y: 4, h: 90 }, { y: 98, h: 90 }, { y: 192, h: 80 }];
@@ -36,11 +37,13 @@ export class Game {
   async load() {
     const pr = (v) => { const b = this.$(".load b"); if (b) b.style.width = v + "%"; }; try {
       pr(8); const q = this.q = this.pickQ();
-      await Promise.race([Promise.all(["600", "700", "800"].map((w) => document.fonts ? document.fonts.load(w + " 24px Manrope", "Aőű1") : 0)).catch(() => 0), new Promise((k) => setTimeout(k, 2500))]); this.E = new Engine(this.cv, q); this.el.classList.toggle("lite", !!this.E.Q.lite); pr(30); const [fd, fn, logo] = await Promise.all([this.tex("tavol.webp"), this.tex("tavol_n.webp"), this.im(this.env.src("img/zephyr-logo-s.png"))]); this.pj = PARTOK; this.logo = logo; this.E.shore.setFar({ day: fd, night: fn, w: 1672, h: 272 }, STRIPS); pr(55);
+      await Promise.race([Promise.all(["600", "700", "800"].map((w) => document.fonts ? document.fonts.load(w + " 24px Manrope", "Aőű1") : 0)).catch(() => 0), new Promise((k) => setTimeout(k, 2500))]); this.E = new Engine(this.cv, q); this.el.classList.toggle("lite", !!this.E.Q.lite); pr(30); const [fd, fn, logo, leg] = await Promise.all([this.tex("tavol.webp"), this.tex("tavol_n.webp"), this.im(this.env.src("img/zephyr-logo-s.png")), this.crewPack()]); this.E.leg = this.leg = leg; this.pj = PARTOK; this.logo = logo; this.E.shore.setFar({ day: fd, night: fn, w: 1672, h: 272 }, STRIPS); pr(55);
       await this.setPlace(this.P); pr(80); this.newRace(true); pr(92); await new Promise((k) => setTimeout(k, 30)); this.E.light(this.hr(), this.P.sky, 0, true); this.ready = true; pr(100); if (this.mode === "load") this.title(false);
     } catch (e) { console.error(e); this.fail(e); }
   }
   fail(e) { this.mode = "fail"; this.show(`<div class="scr sh on"><div class="pan" style="--w:560px"><h2>${T("A 3D megjelenítés nem indul")}</h2><div class="bd"><p style="font-size:18px;line-height:1.45">${T("Ezen a készüléken vagy böngészőben a 3D rajzolás nem érhető el. Frissítsd a böngészőt, vagy próbáld másik készüléken.")}</p></div></div></div>`); }
+  /* a legénység alakjai; ha elsőre nem sikerül letölteni, még kétszer próbálja */
+  async crewPack() { for (let i = 0; i < 3; i++) try { return await loadPack(this.img("ember/legeny.bin")); } catch (e) { console.warn(e); await new Promise((k) => setTimeout(k, 500)); } return null; }
   async setPlace(P) { this.P = P; const m = this.pj[P.id]; if (this.hid === P.id) return; const [d, n] = await Promise.all([this.tex("p" + P.id + ".webp"), this.tex("n" + P.id + ".webp")]); const o = this.htx; this.hid = P.id; this.htx = [d, n]; this.E.shore.setHero({ day: d, night: n, w: m.w, h: m.h, b: m.b }, 0); if (o) o.forEach((t) => t && t.dispose()); }
   hr() { const t = TODS[this.rp ? this.rp.tod : this.set.tod] || this.P.tod, S = this.race, k = S ? clamp(S.t / (S.C.lenTot / 4.3 + 30), 0, 1) : 0; return lerp(t[0], t[1], k); }
   sky() { const n = this.rp ? this.rp.tod : this.set.tod, t = TODS[n], P = this.P; if (!t) return P.sky; return n === "ejszaka" ? "csillag" : n === "naplemente" ? (P.sky === "csillag" ? "este" : P.sky) : P.sky === "csillag" || P.sky === "este" ? "gomoly" : P.sky; }
@@ -134,7 +137,7 @@ export class Game {
   warm() { const m = this.mode, b = this.busy; this.mode = "brief"; this.busy = false; const a = this.mk.am2, v = a.visible; try { this.E.gl.compile(this.E.sc, this.E.cam); this.draw(); a.visible = true; this.E.render(); } catch (e) { console.warn(e); } a.visible = v; this.mode = m; this.busy = b; }
   /* minőségi fokozat: kézzel választott, vagy a gép ereje szerint (ha egy futamban a legkisebb felbontás is kevés volt, a következő már egy fokozattal lejjebb indul) */
   pickQ() { if (this.set.q !== "auto") return +this.set.q; const ph = isTouch() && small(); let q = ph ? 1 : (navigator.hardwareConcurrency || 4) >= 8 ? 3 : 2; if (this.st.d.aq != null) q = Math.min(q, this.st.d.aq); return q; }
-  async load2(P) { const q = this.q = this.pickQ(); this.E = new Engine(this.cv, q); this.el.classList.toggle("lite", !!this.E.Q.lite); this.bindCv(); const [fd, fn] = await Promise.all([this.tex("tavol.webp"), this.tex("tavol_n.webp")]); this.E.shore.setFar({ day: fd, night: fn, w: 1672, h: 272 }, STRIPS); await this.setPlace(P); }
+  async load2(P) { const q = this.q = this.pickQ(); this.E = new Engine(this.cv, q); this.el.classList.toggle("lite", !!this.E.Q.lite); this.bindCv(); const [fd, fn] = await Promise.all([this.tex("tavol.webp"), this.tex("tavol_n.webp")]); this.E.shore.setFar({ day: fd, night: fn, w: 1672, h: 272 }, STRIPS); this.E.leg = this.leg || (this.leg = await this.crewPack()); await this.setPlace(P); }
   /* ---------------- visszanézés ---------------- */
   /* a mentett futamok listája */
   async reps(keep) {
