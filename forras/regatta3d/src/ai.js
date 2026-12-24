@@ -9,7 +9,7 @@ export function think(S, b, dt) {
   const a = b.ai, T = S.t;
   if (b.fin) { parkIt(S, b, dt); return; }
   if (S.lv === "v" && b.pen > 0 && T > 0) {
-    if (!b.spin && T > (a.penAt || 0)) { let cl = 1e9; for (const o of S.boats) { if (o === b || o.gone) continue; const c = S.cpa(b, o); cl = Math.min(cl, hyp(o.x - b.x, o.z - b.z) * .8, c.t < 7 ? c.d + 4 + c.t * .4 : 99); } let mk = 1e9; for (const m of S.obst) mk = Math.min(mk, hyp(m.x - b.x, m.z - b.z)); const w8 = T - a.penAt; if (cl > 15 - w8 * .3 && mk > 17 - w8 * .3) { b.spin = b.twa > 0 ? -1 : 1; if (Math.abs(b.twa) > 95 * R) b.spin *= -1; b.acc = 0; S.say("penStart", { b }); } }
+    if (!b.spin && T > (a.penAt || 0)) { let cl = 1e9; for (const o of S.boats) { if (o === b || o.gone) continue; const c = S.cpa(b, o); cl = Math.min(cl, hyp(o.x - b.x, o.z - b.z) * .8, c.t < 7 ? c.d + 4 + c.t * .4 : 99); } let mk = 1e9; for (const m of S.obst) mk = Math.min(mk, hyp(m.x - b.x, m.z - b.z)); /* a rajt- és célhajó mellett sem kezd büntetőfordulóba */ for (const o of S.cb) for (let i = -1; i <= 1; i++) mk = Math.min(mk, hyp(o.x + fx(o.h) * 4.6 * i - b.x, o.z + fz(o.h) * 4.6 * i - b.z) - 5); const w8 = T - a.penAt; if (cl > 15 - w8 * .3 && mk > 17 - w8 * .3) { b.spin = b.twa > 0 ? -1 : 1; if (Math.abs(b.twa) > 95 * R) b.spin *= -1; b.acc = 0; S.say("penStart", { b }); } }
     if (b.spin) { b.rudT = b.spin; b.easeT = .42; b.spT = 0; a.cmd = b.h; return; }
   }
   a.next -= dt; if (a.next <= 0 || a.cmd == null) { a.dt = .15; a.next = .13 + S.r() * .04; decide(S, b); }
@@ -103,5 +103,7 @@ function decide(S, b) {
         des = Math.abs(b.twa) < 90 * R || T - b.tackT < 4 ? b.twd - b.side * UA : b.twd - nt * UA; const past = (b.x - q.x) * q.d2[0] + (b.z - q.z) * q.d2[1]; if (past < 0 && hyp(b.x - q.x, b.z - q.z) > rr * 1.9 && T - b.tackT > 3) des = b.twd + b.side * UA; }
       else des = beat(S, b, brg(q.x + q.n1[0] * rr - b.x + q.d1[0] * 3, q.z + q.n1[1] * rr - b.z + q.d1[1] * 3), Math.max(4, hyp(q.x + q.n1[0] * rr - b.x, q.z + q.n1[1] * rr - b.z)), q); } else des = h; }
   else if (A < UA) des = beat(S, b, h, D, q); else if (A > DA) des = run(S, b, h, D); else { des = h + (A < 100 * R ? 2.6 * R * -b.side * -1 : 0); a.run = 0; }
+  /* ha szélbe állva elakadt (például a célhajó mellett), 75 fokra kifordul a szélből a szabad oldal felé, amíg fel nem gyorsul */
+  a.slow = b.v < .9 ? (a.slow || 0) + a.dt : b.v > 2.6 ? 0 : a.slow || 0; if (a.slow > 5) { let m = null, d = 1e9; for (const o of [...S.cb, ...S.obst]) { const q = hyp(o.x - b.x, o.z - b.z); if (q < d) { d = q; m = o; } } const k = m && d < 22 && angd(brg(b.x - m.x, b.z - m.z) - b.twd) < 0 ? -1 : m && d < 22 ? 1 : -b.side; a.cmd = b.twd + (a.esc || (a.esc = k)) * 75 * R; a.ease = 0; return; } a.esc = 0;
   a.cmd = best(S, b, des, 0); a.ease = a.es;
 }
