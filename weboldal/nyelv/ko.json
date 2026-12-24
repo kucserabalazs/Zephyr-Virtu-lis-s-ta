@@ -3272,5 +3272,8 @@
  "Teraszajtó": "테라스 문",
  "Dingi Terasz · udvar": "Dingi 테라스 · 마당",
  "Terasz · asztal": "테라스 · 테이블",
- "Kijárat": "출구"
+ "Kijárat": "출구",
+ "Lépés: mutass arra, amerre mennél": "이동: 가고 싶은 쪽을 가리키세요",
+ "megjelenik a hely neve és egy gyűrű a padlón – csippents, és odalépsz": "장소 이름과 바닥의 고리가 나타나요 – 집으면 그곳으로 이동해요",
+ "Arra nincs tovább. Fordulj más irányba.": "그쪽으로는 더 갈 수 없습니다. 다른 방향으로 돌아보세요."
 }

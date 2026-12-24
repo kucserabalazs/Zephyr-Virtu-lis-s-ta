@@ -78,6 +78,15 @@ A közös pontok és a helyek eredménye mentve van (`adat/*.pkl.xz`), így a 3�
 - `proba/sok.js <mappa> .25,.5,.75 900 560 "a b" "b a" …` – az átsétálások pillanatképei valódi böngészőben (a `rajz/` gyorsabb, de a képkeverés utolsó finomításait nem tudja).
 - Böngészőben (`proba/`, előbb `node szerver.js <weboldal mappa> 8099`): `setaproba.js` átsétálás képkockánként, `makettproba.js` 3D alaprajz, `mukodes.js` kattintás, billentyűk,
   térkép és vezetett séta, `modok.js` szerkesztők, 2D tartalék, nyelvek, `vr.js` utánzott Quest 2-vel.
+- A képen nincs közlekedési tábla (2026-12-24), ezért minden változtatás után: `mind.js <gep|tel>` minden helyről minden szomszédba valódi kattintással vagy koppintással, oda és vissza;
+  `mindvr.js` ugyanez utánzott Quest 2-ben (rámutatás, csippentés); `tablanelkul.js <gep|tel>` gyors ellenőrzés (8 mp): van-e hely, ahonnan kattintással vagy az „Előre” gombbal nem lehet továbbjutni.
+
+## Közlekedés tábla nélkül
+
+- **Gép, táblagép, telefon:** `terjaro.js` → `celpont()` dönti el, hová visz egy kattintás: a ponthoz legközelebbi hely, különben az abba az irányba eső szomszéd (a távoli is: kapu, hátsó kert);
+  a lépcsőfokokra kattintva `lepcso()` a lépcső túlsó végére; másik szinten lévő hely csak akkor jön szóba, ha a kattintott pont is azon a szinten van.
+- **Szemüveg:** a jelzők felépülnek, de rejtve vannak; `index.html` → `vrnArra()`: amerre a kéz mutat, ott gyullad ki a hely neve és a padlókarika, csippentésre (`xrSelect`) odalép.
+- **Tulajdonosi szerkesztő:** ott minden jelző látszik és húzható. Az irányok adatai (`l`, `pl`, `wl`) ezért maradnak a kódban.
 
 ## Fájlformátumok
 
