@@ -1,4 +1,4 @@
-# MINI VITORLÁSVERSENY MEGÚJÍTÁSA – átadó jegyzet (2026-12-23 20:50)
+# MINI VITORLÁSVERSENY MEGÚJÍTÁSA – átadó jegyzet (2026-12-24 02:35)
 
 ## Balázs kérése (2026-12-23 20:06, a lényege)
 A Zephyr Apartman dekorációs mini vitorlásversenye legyen sokkal részletgazdagabb és látványosabb: hajók, vitorlák, spinakkerek; forduláskor ne legyen kétdimenziós hatás; szebb bóják, tengeri szörny, kajakosok, rendőrhajó, helikopter, mentés (az ember most nem élethű), víz, felhő, vihar; esetleg több érdekes jelenet. Teljes átnézés, minden apró részlet szépen kidolgozva. Legnagyobb fokozat.
@@ -9,11 +9,13 @@ A Zephyr Apartman dekorációs mini vitorlásversenye legyen sokkal részletgazd
 - Próba: a cím végére írt `#regatta=police` (police, plane, blimp, steam, rescue, storm, kayak, buoy, sub, monster, race).
 - A „lapos” fordulás oka: a hajó egyetlen oldalnézeti rajz, amelyet a program vízszintesen összenyom (`b.fx`).
 
-## Állás
-- KÉSZ: átnézés; etalon az eredetiről a Mac-en: `ETALONOK/Etalon Mini vitorlasverseny eredeti Ver 1.0 2026-12-23 2025.zip`.
-- KÉSZ: ChatGPT-képsorok (ebben a mappában: `kepsorok-2026-12-23/`), vitorlás szempontból ellenőrizve és javíttatva. A szél mindenhol jobbról balra fúj.
-- „MEHET” megvan (2026-12-23 20:51). Az építés elkezdődött: saját mappa `weboldal/mini-verseny/`, források `forras/mini-verseny/`.
-- ÉLESÍTVE SEMMI.
+## Állás (2026-12-24 02:35)
+- KÉSZ, ELŐNÉZETBEN, ÉLESEN SEMMI: mind a 25 jelenet (a régiek + a 12 új + a polip új vége), mind a négy helyen (kezdőoldal, programajánló, képnagyító, 3D bejárás).
+- Élő előnézet: https://claude.ai/artifact/KgmjRcPm8v2KwpUu9YkdkP („Nézd meg közelről”, „Jelenetek”, bal felül képfrissítés-kiírás; ezek a gombok csak az előnézetben vannak).
+- 2026-12-24 01:36, Balázs: „Jobbra haladva a hajók oldalazva csúsznak a vízen és nem orral előre”; 01:38: „itt csalhatsz a széliránnyal a szebb megjelenés érdekében”. JAVÍTVA: a hajótest iránya (`th`) mindig a tényleges haladás iránya; a szélhez mért szög (`sze`) külön jár, abból dolgozik a vitorla, a dőlés, a legénység és a sebesség. Ezt a szétválasztást nem szabad visszavonni.
+- Mérő: `node proba/csusz.js '[[1240,130,7.3,5,6,0]]' | python3 proba/csusz.py` (oldalazás fokban, minden testre); ütközés: `proba/szim2.js … | python3 proba/szk.py`; indulási esélyek: `proba/indul.js`; képsor: `proba/film.py`.
+- Kiadás: `bash kiad.sh` (modellekkel) vagy `bash kiad.sh gyors`. Az ág a `vendegkezeles` 7fbd407 (élő) állapotával össze van fésülve; csak a verseny kódrésze különbözik: `weboldal/uj/index.html` (2 hely), `weboldal/virtualis-seta/index.html`, új mappa `weboldal/mini-verseny/`.
+- KÖVETKEZŐ LÉPÉS: Balázs „mehet”-je az élesítésre. Előtte újra össze kell fésülni a `vendegkezeles` akkori legfrissebb állapotával.
 
 ## Balázs döntései (2026-12-23 20:48 és 20:51)
 1. A képsorok MEHETNEK (minden jelenet, 02–10).
