@@ -1,5 +1,7 @@
-/* Szövegek egy helyen; a T() a weboldal szótárából fordít, ha más nyelv van kiválasztva */
-export const T = (s) => { try { return window.ZI18N && ZI18N.lang !== "hu" && ZI18N.t ? ZI18N.t(s) : s; } catch (e) { return s; } };
+/* Szövegek egy helyen. A játék saját szótárból fordít: SZOTAR[nyelv] = { magyar szöveg: fordítás }. Amíg egy nyelv szótára nincs kész, végig magyarul jelenik meg
+   (a weboldal közös szótárában csak néhány általános szó van meg, abból félig idegen, félig magyar képernyők lennének) */
+export const SZOTAR = {};
+export const T = (s) => { try { const d = window.ZI18N && SZOTAR[ZI18N.lang]; return d && d[s] || s; } catch (e) { return s; } };
 /* szabályok: [név, magyarázat] */
 export const RULE = {
   10: ["Ellentétes csapáson", "A balcsapáson haladó hajó tér ki a jobbcsapáson haladó elől."],
