@@ -17,7 +17,7 @@ export function think(S, b, dt) {
   if (!b.started || b.ocs) b.spT = 0; else S.spinSet(b, null);
 }
 function parkIt(S, b, dt) {      /* befutás után a pálya szélén megáll */
-  const a = b.ai, C = S.C; if (!a.park) { const s = (b.x - C.cx) * Math.cos(C.ax) + (b.z - C.cz) * Math.sin(C.ax) >= 0 ? 1 : -1, n = b.fin; const p = C.W(s * (C.U * .62 + 46 + (n % 3) * 15), C.U * (.25 + .085 * n)); a.park = p; }
+  const a = b.ai, C = S.C; if (!a.park) { const s = (b.x - C.cx) * Math.cos(C.ax) + (b.z - C.cz) * Math.sin(C.ax) >= 0 ? 1 : -1, n = b.fin; const lo = C.finish.dir > 80, p = lo ? C.W(s * (C.L / 2 + 62 + (n % 3) * 15), -46 - 11 * n) : C.W(s * (C.U * .62 + 46 + (n % 3) * 15), C.U * (.25 + .085 * n)); a.park = p; }
   const d = hyp(a.park[0] - b.x, a.park[1] - b.z); if (d < 16) b.gone = true; let h = brg(a.park[0] - b.x, a.park[1] - b.z); if (Math.abs(angd(h - b.twd)) < UA) h = b.twd + (angd(h - b.twd) >= 0 ? UA : -UA); if (b.gone) h = b.twd - 62 * R;
   a.next -= dt; if (a.next <= 0) { a.next = .2; near(S, b); const r = best(S, b, h, 0); a.cmd = r; } b.rudT = clamp(angd(a.cmd - b.h) * 2.4 - b.w * .8, -1, 1); b.easeT = b.gone ? .97 : .3; b.spT = 0;
 }
@@ -74,7 +74,7 @@ function beat(S, b, h, D, q) {
     const sh = angd(b.twd - S.C.ax) / R * b.side; let s = -1.75; s += -sh * .23;                       /* sh < 0: orrszélre fordult */
     S.W.at(b.x + fx(hs) * 48, b.z + fz(hs) * 48, G1); S.W.at(b.x + fx(hp) * 48, b.z + fz(hp) * 48, G2); s += ((b.side > 0 ? G2.s - G1.s : G1.s - G2.s) / S.W.spd) * 3.2;
     if (b.dirty < .87) s += 1.5; if (since < 15) s -= (15 - since) * .16; if (cur < .2 * (cur + oth)) s += .7;
-    const u = ((b.x - S.C.cx) * Math.cos(S.C.ax) + (b.z - S.C.cz) * Math.sin(S.C.ax)) / S.C.U, want = a.pref * .34 * clamp(D / 170, 0, 1); s += (b.side > 0 ? want - u : u - want) * 2.1; s += (S.r() - .5) * .8 * (1.4 - b.sk);
+    const g = q || S.C.route[0], u = ((b.x - (g.px + g.x) / 2) * Math.cos(S.C.ax) + (b.z - (g.pz + g.z) / 2) * Math.sin(S.C.ax)) / S.C.U, want = a.pref * .34 * clamp(D / 170, 0, 1); s += (b.side > 0 ? want - u : u - want) * 2.1; s += (S.r() - .5) * .8 * (1.4 - b.sk);
     go = s > 0;
   }
   if (go && Math.abs(b.twa) < 75 * R) { const nh = side > 0 ? hp : hs; const c = risk(S, b, nh, 0, true); if (c < .5 || cur < -18) { side = -side; a.hold = T + 3.6; a.err = S.r.r(-.5, 1.5) + (1 - b.sk) * S.r.r(-3, 7); } else a.wait = T; }

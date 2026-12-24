@@ -5,11 +5,13 @@ import { R, brg, angd, clamp } from "./util.js";
 /* A pályaformák a pályaversenyzés szabványos pályái (háromszög, olimpiai, fel-le, trapéz belső/külső kör). Balázs, 2026-12-23: „a pályaverseny
    szabályainak megfelelően legyenek kiépítve” – ezért nincs csillag, nyolcas, pillangó, szlalom. Minden bóját balkézről kerülünk (bal oldalon hagyjuk),
    a rajtvonal merőleges a szélre és az alsó bója alatt van, a felső bója a rajtvonallal szemben, a befutót kék zászlós célhajó és célbója jelzi.
+   A befutó sehol nem eshet a rajt utáni mezőny útjába: a cirkálva befutós pályákon fent, a felső bója mellett van; a többin a rajtvonal végén túl, a rajt után
+   jobbcsapáson (balra) vagy balcsapáson (jobbra) 44 fokban induló hajók útján kívül.
    marks: [u, v, felirat]; route: bóják sorrendben, ["G", bal, jobb] = kapu; fin: [u, v, átlépés iránya fokban a széliránytól: 0 = szélbe, 180 = hátszélben, 90 = jobbra raumban] */
 const LV = 62, H = (U) => U - LV;
 const tri = (U) => [[0, U, "1"], [-.5 * H(U), LV + H(U) / 2, "2"], [0, LV, "3"]], fel = (U) => [.30 * U, LV + .80 * H(U), 0];
-const wl = (U) => [[0, U, "1"], [-50, U - 7, "1a"]], G2 = [[24, LV + 4, "2s"], [-24, LV + 4, "2p"]], le = (U) => [.34 * U, LV + 16, 180];
-const trp = (U) => [[.2 * U, U, "1"], [-.4 * U, LV + .8 * H(U), "2"]];
+const wl = (U) => [[0, U, "1"], [-50, U - 7, "1a"]], G2 = [[24, LV + 4, "2s"], [-24, LV + 4, "2p"]], le = (U, L) => [L / 2 + 47, 14, 180];
+const trp = (U) => [[.2 * U, U, "1"], [-.4 * U, LV + .8 * H(U), "2"]], TX = .62, tf = (U, L) => [-(L / 2 + 40), 6, 109];
 export const TYPES = {
   haromszog: { n: "Háromszögpálya", d: "Cirkálás az 1-es bójáig, két raum szakasz a szárnybóján (2) át, majd cirkálva a befutó.", marks: tri, route: [0, 1, 2], fin: fel },
   olimpiai: { n: "Olimpiai háromszög", d: "Egy háromszög, utána egy fel-le kör – a klasszikus olimpiai pálya.", marks: tri, route: [0, 1, 2, 0, 2], fin: fel },
@@ -18,10 +20,10 @@ export const TYPES = {
   felle: { n: "Fel-le pálya kapuval", d: "Az 1-es bója után az 1a terelőbóját is meg kell kerülni, alul a kapun kell átmenni. Befutó hátszélben.", marks: (U) => [...wl(U), ...G2], route: [0, 1, ["G", 2, 3], 0, 1], fin: le },
   felle3: { n: "Fel-le pálya, három kör", d: "Háromszor fel a szélbe, terelőbója, kétszer kapu. Befutó hátszélben.", marks: (U) => [...wl(U), ...G2], route: [0, 1, ["G", 2, 3], 0, 1, ["G", 2, 3], 0, 1], fin: le },
   felleb: { n: "Fel-le pálya alsó bójával", d: "Két kör az 1-es bója, az 1a terelőbója és a 2-es alsó bója körül, befutó cirkálva.", marks: (U) => [...wl(U), [0, LV, "2"]], route: [0, 1, 2, 0, 1, 2], fin: fel },
-  feller: { n: "Fel-le pálya raum befutóval", d: "Két kör terelőbójával és kapuval, az utolsó alsó bója után gyors raum szakasz a célig.", marks: (U) => [...wl(U), ...G2], route: [0, 1, ["G", 2, 3], 0, 1, 3], fin: (U) => [.36 * U, LV + 10, 90] },
-  trapez: { n: "Trapézpálya", d: "Cirkálás, raum, hátszél, végül raum befutó: minden szakaszon más vitorlaállás kell.", marks: (U) => [...trp(U), [-.4 * U, LV, "3"]], route: [0, 1, 2], fin: (U) => [.06 * U, LV + 16, 90] },
-  trapezk: { n: "Trapézpálya, külső kör", d: "Az 1-es és a 2-es bója után a külső fel-le kör következik a 3-as kapun át, befutó raumban.", marks: (U) => [...trp(U), [-.4 * U + 24, LV + 4, "3s"], [-.4 * U - 24, LV + 4, "3p"]], route: [0, 1, ["G", 2, 3], 1, 3], fin: (U) => [.08 * U, LV + 18, 90] },
-  trapezb: { n: "Trapézpálya, belső kör", d: "Először a belső fel-le kör a 4-es kapun át, azután a raum szakasz a 2-esig, hátszél a 3-asig, befutó raumban.", marks: (U) => [...trp(U), [-.4 * U, LV, "3"], [.2 * U + 24, LV + 4, "4s"], [.2 * U - 24, LV + 4, "4p"]], route: [0, ["G", 3, 4], 0, 1, 2], fin: (U) => [-.02 * U, LV + 16, 90] }
+  feller: { n: "Fel-le pálya raum befutóval", d: "Két kör terelőbójával és kapuval, az utolsó alsó bója után gyors raum szakasz a célig.", marks: (U) => [...wl(U), ...G2], route: [0, 1, ["G", 2, 3], 0, 1, 3], fin: (U, L) => [L / 2 + 67, 36, 103] },
+  trapez: { n: "Trapézpálya", d: "Cirkálás, raum, hátszél, végül raum befutó: minden szakaszon más vitorlaállás kell.", marks: (U) => [...trp(U), [-TX * U, 34, "3"]], route: [0, 1, 2], fin: tf },
+  trapezk: { n: "Trapézpálya, külső kör", d: "Az 1-es és a 2-es bója után a külső fel-le kör következik a 3-as kapun át, befutó raumban.", marks: (U) => [...trp(U), [-TX * U + 24, 36, "3s"], [-TX * U - 24, 36, "3p"]], route: [0, 1, ["G", 2, 3], 1, 3], fin: tf },
+  trapezb: { n: "Trapézpálya, belső kör", d: "Először a belső fel-le kör a 4-es kapun át, azután a raum szakasz a 2-esig, hátszél a 3-asig, befutó raumban.", marks: (U) => [...trp(U), [-TX * U, 34, "3"], [.2 * U + 24, LV + 4, "4s"], [.2 * U - 24, LV + 4, "4p"]], route: [0, ["G", 3, 4], 0, 1, 2], fin: tf }
 };
 
 /* 20 helyszín. id: a kép száma; ty: pályaforma; U: a felső bója távolsága a rajtvonaltól (m); kn: szél; sh: szélforgás (fok); g: pöffösség 0–4;
@@ -57,7 +59,7 @@ export function buildCourse(P, n) {
   const marks = T.marks(U).map((q, i) => { const w = W(q[0], q[1]); return { i, x: w[0], z: w[1], n: q[2], k: "kerulo" }; });
   const L = Math.max(66, n * 5.7 + 12);
   const pin = W(-L / 2, 0), rc = W(L / 2, 0);
-  const f = T.fin(U), FL = 19, fd = f[2] * R, fc = W(f[0], f[1]), fx0 = Math.sin(ax + fd), fz0 = -Math.cos(ax + fd), fa = [fc[0] + fz0 * FL, fc[1] - fx0 * FL], fb = [fc[0] - fz0 * FL, fc[1] + fx0 * FL];
+  const f = T.fin(U, L), FL = 19, fd = f[2] * R, fc = W(f[0], f[1]), fx0 = Math.sin(ax + fd), fz0 = -Math.cos(ax + fd), fa = [fc[0] + fz0 * FL, fc[1] - fx0 * FL], fb = [fc[0] - fz0 * FL, fc[1] + fx0 * FL];
   const C = { P, T, U, ax, marks, L, W, wdir: ax, start: { a: { x: pin[0], z: pin[1] }, b: { x: rc[0], z: rc[1] }, dx: Math.sin(ax), dz: -Math.cos(ax) }, finish: { a: { x: fa[0], z: fa[1] }, b: { x: fb[0], z: fb[1] }, dx: fx0, dz: fz0, dir: f[2], up: f[2] === 0 } };
   /* útvonal */
   const rt = T.route.map((q) => q[0] === "G" ? { gate: [marks[q[1]], marks[q[2]]], x: (marks[q[1]].x + marks[q[2]].x) / 2, z: (marks[q[1]].z + marks[q[2]].z) / 2 } : { m: marks[q], x: marks[q].x, z: marks[q].z, s: 1 });
@@ -67,6 +69,7 @@ export function buildCourse(P, n) {
     const nx = rt[i + 1]; r.i = i; r.px = prev.x; r.pz = prev.z; let dx = r.x - prev.x, dz = r.z - prev.z; const l = Math.hypot(dx, dz); dx /= l; dz /= l; r.len = l; r.d1 = [dx, dz];
     if (nx) { let ex = nx.x - r.x, ez = nx.z - r.z; const q = Math.hypot(ex, ez); ex /= q; ez /= q; r.d2 = [ex, ez]; r.turn = angd(brg(ex, ez) - brg(dx, dz)); }
     if (r.m) { r.n1 = [-dz * r.s, dx * r.s]; r.n2 = [-r.d2[1] * r.s, r.d2[0] * r.s]; r.turnOk = r.s > 0 ? -r.turn : r.turn; if (r.turnOk < -15 * R) r.turnOk += 2 * Math.PI; r.pass = false; }
+    if (r.gate) { /* a kapu vonalára merőleges irány, az átmenés felé */ const [a, b] = r.gate, l1 = Math.hypot(b.x - a.x, b.z - a.z), gx = (b.z - a.z) / l1, gz = -(b.x - a.x) / l1, k = gx * dx + gz * dz < 0 ? -1 : 1; r.gn = [gx * k, gz * k]; }
     r.h = brg(dx, dz); r.twa = Math.abs(angd(ax - r.h)); prev = r;
   });
   C.route = rt; C.rounds = T.route.length;

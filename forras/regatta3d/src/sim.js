@@ -108,7 +108,7 @@ export class Race {
          oldalról, teljesen megkerülte: 90° az érkezés oldalába, plusz a két szakasz közti szög. Rossz oldalról elmenve vissza kell fordulni. */
       const a = brg(b.x - q.x, b.z - q.z); if (b.swl !== b.leg) { b.swl = b.leg; b.sw = angd(a - brg(-q.d1[0], -q.d1[1])); b.wrong = false; } else b.sw += angd(a - b.sa); b.sa = a; const g = -b.sw * q.s, need = Math.PI / 2 + q.turnOk;
       b.st = g >= Math.PI / 2 ? 1 : 0; if (g < -Math.PI / 2 && !b.wrong) { b.wrong = true; this.say("wrong", { b, m: q.m }); } else if (g > 0) b.wrong = false; if (g >= need) this.nextLeg(b);
-    } else if (q.gate) { /* kapu: a hajótest közepének kell a két bója között átmennie */ const G = { a: q.gate[0], b: q.gate[1], dx: q.d1[0], dz: q.d1[1] }, cx = b.cx == null ? b.x : b.cx, cz = b.cx == null ? b.z : b.cz; if (this.crossSeg(cx, cz, b.x, b.z, G) > 0) this.nextLeg(b); }
+    } else if (q.gate) { /* kapu: a hajótest közepének kell a két bója között átmennie */ const G = { a: q.gate[0], b: q.gate[1], dx: q.gn[0], dz: q.gn[1] }, cx = b.cx == null ? b.x : b.cx, cz = b.cx == null ? b.z : b.cz; if (this.crossSeg(cx, cz, b.x, b.z, G) > 0) this.nextLeg(b); }
     else if (q.fin) { if (this.crossSeg(x0, z0, x1, z1, C.finish) > 0) { if (b.pen > 0 && this.lv === "v") { if ((b.fpT || -9) < T - 4) { b.fpT = T; this.say("finPen", { b }); } } else { b.fin = ++this.nf; b.finT = T; b.pl = b.fin; if (!this.first) this.first = T; this.say("finish", { b, pl: b.fin }); if (this.nf === this.boats.length) { this.over = true; this.say("over"); } } } }
   }
   nextLeg(b) { b.leg++; b.st = 0; b.legT = this.t; this.say("round", { b, leg: b.leg }); }
@@ -212,7 +212,7 @@ function C_route(R0, b) { const q = R0.C.route[b.leg], n = R0.C.route[b.leg + 1]
    ha nincs ilyen (a célhajó mellől vagy a vonal mögül jön), előbb a vonal elé, szükség esetén a célhajó orra előtt vagy a bója mellett */
 function toLine(R0, b, F, o) {
   const ux = F.b.x - F.a.x, uz = F.b.z - F.a.z, l = hyp(ux, uz), ex = ux / l, ez = uz / l, s = (b.x - F.a.x) * ex + (b.z - F.a.z) * ez, f = -((b.x - F.a.x) * F.dx + (b.z - F.a.z) * F.dz), P = (k, m) => ({ x: F.a.x + ex * k - F.dx * m, z: F.a.z + ez * k - F.dz * m, k: k / l }), ox = fx(o.h) * o.L, oz = fz(o.h) * o.L;
-  const free = (p) => segDist(b.x, b.z, p.x, p.z, o.x - ox, o.z - oz, o.x + ox, o.z + oz)[0] > o.r + HB + 2.6 && segDist(b.x, b.z, p.x, p.z, F.a.x, F.a.z, F.a.x + .01, F.a.z)[0] > HB + 1.9;
+  const free = (p) => segDist(b.x, b.z, p.x, p.z, o.x - ox, o.z - oz, o.x + ox, o.z + oz)[0] > o.r + HB + 2.6 && segDist(b.x, b.z, p.x, p.z, F.a.x, F.a.z, F.a.x + .01, F.a.z)[0] > HB + 3.2;
   if (f > -.5 && Math.abs(angd(brg(F.dx, F.dz) - b.twd)) < 60 * R && Math.abs(b.twa) < 80 * R) { const hc = b.twd - b.side * UA, w = fx(hc) * F.dx + fz(hc) * F.dz, a = (fx(hc) * ex + fz(hc) * ez) / w, k = s + f * a; if (w > .3 && k > l * .13 && k < l * .82) { const p = P(k + 9 * a, -9); if (free(p)) return p; } }
   if (f > -.5) { const k0 = clamp(s, l * .16, l * (b.me && !b.auto ? .8 : .66)); for (let d = 0; d < l; d += 1.5) for (const k of d ? [k0 - d, k0 + d] : [k0]) { if (k < l * .14 || k > l * .82) continue; const p = P(k, -9); if (free(p)) return p; } }
   const near = s > l * .72 ? [[l * .5, 17], [l * .6, 27], [l + 9, 25], [l + 21, 15], [l + 24, -4], [-10, 15], [-12, -4]] : [[l * .5, 17], [-9, 15], [-12, -4], [l + 9, 25], [l + 21, 15]]; for (const [k, m] of near) { if (f < 0 && m > 0 && k > 0 && k < l) continue; const p = P(k, m); if (free(p) && hyp(p.x - b.x, p.z - b.z) > 5) return p; }
@@ -220,14 +220,14 @@ function toLine(R0, b, F, o) {
 }
 /* a javasolt irány nem vezethet neki a rajt- vagy célhajónak, sem egy útba eső másik bójának: a legkisebb kitérés, amellyel mellettük szabadon elfér */
 function dodge(R0, b, h, own) {
-  const L = R0._dl || (R0._dl = []); L.length = 0; for (const o of R0.cb) if (hyp(o.x - b.x, o.z - b.z) < 48) for (let i = -1; i <= 1; i += .5) L.push([o.x + fx(o.h) * o.L * i - b.x, o.z + fz(o.h) * o.L * i - b.z, o.r + HB + 2.2]); for (const m of R0.obst) if (!own.includes(m) && hyp(m.x - b.x, m.z - b.z) < 26) L.push([m.x - b.x, m.z - b.z, HB + 2]);
+  const L = R0._dl || (R0._dl = []); L.length = 0; for (const o of R0.cb) if (hyp(o.x - b.x, o.z - b.z) < 48) for (let i = -1; i <= 1; i += .5) L.push([o.x + fx(o.h) * o.L * i - b.x, o.z + fz(o.h) * o.L * i - b.z, o.r + HB + 2.2]); for (const m of R0.obst) if (!own.includes(m) && hyp(m.x - b.x, m.z - b.z) < 26) L.push([m.x - b.x, m.z - b.z, HB + 3]);
   if (!L.length) { b._ds = 0; return h; } const bad = (k) => { const X = fx(k), Z = fz(k); for (const [x, z, r] of L) { const al = x * X + z * Z; if (al > -1 && Math.abs(x * Z - z * X) < Math.min(r, hyp(x, z) * .92)) return true; } return false; };
   if (!bad(h)) { b._ds = 0; return h; } const go = (s) => { for (let d = 3; d <= 130; d += 3) { const k = h + s * d * R; if (Math.abs(angd(k - b.twd)) > UA - 3 * R && !bad(k)) return d; } return 999; }, dl = go(-1) - (b._ds === -1 ? 14 : 0), dr = go(1) - (b._ds === 1 ? 14 : 0); if (Math.min(dl, dr) > 900) return h; const s = dl <= dr ? -1 : 1; const d = (s < 0 ? dl : dr) + (b._ds === s ? 14 : 0); b._ds = s; return h + s * d * R;
 }
 /* célpont egy szakaszhoz: a bóját a jó oldalról, érintő mentén közelítjük; közel érve köríven megyünk körbe */
 export function aim(R0, b, q, rr) {
   if (q.fin) return toLine(R0, b, R0.C.finish, R0.fc);
-  if (q.gate) { const [g0, g1] = q.gate, u = b.ai.gate == null ? .5 : b.ai.gate, past = (b.x - q.x) * q.d1[0] + (b.z - q.z) * q.d1[1] > 1; if (past) return { x: g0.x - q.d1[0] * 20 - (g1.x - g0.x) * .5, z: g0.z - q.d1[1] * 20 - (g1.z - g0.z) * .5 }; return { x: lerp(g0.x, g1.x, u) + q.d1[0] * 8, z: lerp(g0.z, g1.z, u) + q.d1[1] * 8 }; }
+  if (q.gate) { const [g0, g1] = q.gate, u = b.ai.gate == null ? .5 : b.ai.gate, n = q.gn, past = (b.x - q.x) * n[0] + (b.z - q.z) * n[1] > 1; if (past) { const s = hyp(b.x - g0.x, b.z - g0.z) < hyp(b.x - g1.x, b.z - g1.z) ? 1 : -1, g = s > 0 ? g0 : g1; return { x: g.x - n[0] * 20 - (g1.x - g0.x) * .5 * s, z: g.z - n[1] * 20 - (g1.z - g0.z) * .5 * s }; } return { x: lerp(g0.x, g1.x, u) + n[0] * 8, z: lerp(g0.z, g1.z, u) + n[1] * 8 }; }
   const px = q.x - b.x, pz = q.z - b.z, D = hyp(px, pz), B = brg(px, pz), s = q.s;
   const al = -(px * q.d1[0] + pz * q.d1[1]), on = (-px) * q.n1[0] + (-pz) * q.n1[1];       /* al > 0: már túl a bóján; on > 0: a jó oldalon */
   if (b.st === 0 && al > 0 && on < 0) return { x: q.x - q.d1[0] * 14 + q.n1[0] * 12, z: q.z - q.d1[1] * 14 + q.n1[1] * 12, back: true };   /* rossz oldalon ment el: vissza elé */
