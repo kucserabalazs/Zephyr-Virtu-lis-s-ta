@@ -5,6 +5,15 @@ from kozos import *
 import pickle,sys,time
 XG=cv2.ximgproc
 SZABAD={'kert','utca','biciklik','sup','kapu','steg','steg-viz','emelet'}     # kinti, sík falak nélküli helyek és a lépcső felső fotója: marad a mért mélység
+BELM=2.555      # belmagasság (m): 13 szobasarokból mérve; a gépi becslés a sima mennyezetet 5–25%-kal magasabbra tette
+BELMAG={'folyoso-fregatt':[2.92],'folyoso-kaloz':[2.92],'emeleti-terasz':[2.92],'fregatt-bejarat':[BELM,2.92],'kaloz-bejarat':[BELM,2.92],'korvett-terasz':[2.65],'korvett-teraszajto':[BELM,2.65],'fregatt-erkely':[2.563-.02],'fregatt-erkely2':[2.563-.02],'fregatt-erkely-halo':[2.563-.02],'lepcsohaz':[],'oldal-bejaro':[],'hatso-lepcso':[]}
+def mennyezetek(k,h,CS):
+    """a talált mennyezetsíkok a ház ismert belmagasságára igazítva"""
+    M=BELMAG.get(k,[BELM]); ki={}
+    for s,m in CS:
+        t=[b-h for b in M if abs(np.log(s/(b-h)))<.42]; c=min(t,key=lambda x:abs(np.log(s/x))) if t else s; ki[c]=ki.get(c,0)+m
+    if k not in BELMAG and k in SC and not ki: ki[BELM-h]=.004
+    return sorted(ki.items(),key=lambda q:-q[1])
 def gomb(W,H): u,v=np.meshgrid((np.arange(W)+.5)/W,(np.arange(H)+.5)/H); return dir_uv(u,v).astype(np.float32),np.sin(np.pi*v).astype(np.float32)
 def normalis(D,W=512,H=256,q=3):
     L=cv2.resize(np.log(D),(W,H),interpolation=cv2.INTER_AREA); L=cv2.GaussianBlur(np.hstack([L[:,-16:],L,L[:,:16]]),(0,0),1.0)[:,16:-16]; d,s=gomb(W,H); P=d*np.exp(L)[...,None]
@@ -29,10 +38,10 @@ def sikjai(k,D,c,R,h):
     for nev,w in (('padló',-up),('mennyezet',up),('fal0',a0),('fal180',-a0),('fal90',a1),('fal270',-a1)):
         ag=-(n@w); s=P@w; ww=np.where((ag>.9)&(s>.12),sa*np.clip((ag-.9)/.06,0,1),0)
         if nev=='padló': CS=[(h,float(ww[np.abs(np.log(np.maximum(s,.05)/h))<.07].sum()))]+[('b',*q) for q in csucsok(s,np.where((s>.80*h)&(s<1.35*h),0,ww),.0025,.09,(.06,.05,.04),5) if not .78*h<q[0]<1.38*h]
-        elif nev=='mennyezet': CS=csucsok(s,ww,.004,.22,(.15,.12,.10),2)
+        elif nev=='mennyezet': CS=mennyezetek(k,h,csucsok(s,ww,.004,.22,(.15,.12,.10),2))
         else: CS=csucsok(s,ww,.003)
         for q in CS:
-            butor=len(q)==3; s0,m=q[-2:]; S.append((w,s0,'bútorlap' if butor else nev,m,.042 if butor else .10 if nev in('mennyezet','padló') else .07)); szabad&=~((ag>.80)&(np.abs(np.log(np.maximum(s,.05)/s0))<.12))
+            butor=len(q)==3; s0,m=q[-2:]; S.append((w,s0,'bútorlap' if butor else nev,m,.042 if butor else .16 if nev=='mennyezet' else .10 if nev=='padló' else .07)); szabad&=~((ag>.80)&(np.abs(np.log(np.maximum(s,.05)/s0))<.12))
     # ferde függőleges síkok: nyitott ajtólap, kihajtott ablak
     f=np.abs(n@up)<.2; w=np.where(szabad&f&(np.linalg.norm(P,axis=-1)<9),sa,0)
     for _ in range(5):
@@ -84,7 +93,7 @@ def pontos(S,lab,T,h):
     d=T[:,:3]; z=np.exp(T[:,3]); u,v=uv_dir(d); H,W=lab.shape; l=lab[np.clip((v*H).astype(int),0,H-1),(u*W).astype(int)%W]; ki=[]
     for i,q in enumerate(S):
         w,s0,nev,m,tu=q; c=d@w; g=(l==i+1)&(c>.12); 
-        if nev=='padló' or g.sum()<10: ki.append(q); continue
+        if nev in('padló','mennyezet') or g.sum()<10: ki.append(q); continue
         s=np.log(np.maximum(z[g]*c[g],.05)/s0); wt=np.minimum(T[g,4],np.percentile(T[g,4],80))*c[g]**2
         for t in (.25,.12,.07):
             j=np.abs(s)<t
@@ -147,14 +156,52 @@ def osszevon(k,D,X,S,lab,T,g,Q=None):
         q=c2==j; r=np.abs(np.log(Dp[i][q]/X[q]))
         if np.median(r)<.30: X[q]=np.where(r<.5,Dp[i][q],X[q]); valt+=int(q.sum())
     return X,valt
+def szelek(k,E,lab,D,X,S):
+    """a felületek közti elmosódott átmenet („lebegő” pontok, pl. az ajtótok szélén): minden pont az egyik vagy a másik felülethez kerül; a határ a mélységugrás legmeredekebb, a fotón is látható vonala"""
+    from skimage.segmentation import watershed
+    H,W=lab.shape; p=48; pol=lambda a:np.concatenate([a[:,-p:],a,a[:,:p]],1); L=cv2.GaussianBlur(pol(np.log(D).astype(np.float32)),(0,0),1.2); gx=cv2.Sobel(L,cv2.CV_32F,1,0)/8; gy=cv2.Sobel(L,cv2.CV_32F,0,1)/8; g=np.hypot(gx,gy)
+    I=cv2.resize(cv2.imread(IMG+k+'.jpg'),(W,H),interpolation=cv2.INTER_AREA); Q=cv2.cvtColor(I,cv2.COLOR_BGR2LAB).astype(np.float32); e=np.zeros_like(g)
+    for c in range(3): x=cv2.GaussianBlur(pol(Q[...,c]),(0,0),1.); e=np.maximum(e,np.hypot(cv2.Sobel(x,cv2.CV_32F,1,0),cv2.Sobel(x,cv2.CV_32F,0,1))/8*(1 if c==0 else 1.4))
+    e=np.clip(e/6,0,1); l=pol(lab).astype(np.int32); n=len(S); K=np.ones((3,3),np.uint8)
+    atm=(l==0)&(cv2.dilate((g>.011).astype(np.uint8),K,iterations=2)>0)                       # átmeneti (meredek) pontok a nem sík részen
+    targy=((l==0)&~atm).astype(np.uint8); targy=cv2.morphologyEx(targy,cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(5,5))); z,cc,st,_=cv2.connectedComponentsWithStats(targy,connectivity=4)
+    M=np.zeros_like(l); 
+    for i in range(1,n+1):
+        m=(l==i).astype(np.uint8)
+        if m.any(): M[cv2.erode(m,K,iterations=2)>0]=i
+    big=np.r_[False,st[1:,4]>=90]; t=big[cc]; M[t]=n+cc[t]
+    R=watershed(g*(1+1.5*e)+.004*e,M); uj=np.where(l>0,l,R)                                     # a már síkhoz sorolt pontok maradnak
+    ki=E.copy(); d,_=gomb(W,H)
+    # síkba zárt keskeny folt (pl. az ajtólap közepén): ha közel esik a síkhoz, oda tartozik
+    hv=[(uj[:,:-1],uj[:,1:]),(uj[:,1:],uj[:,:-1]),(uj[:-1],uj[1:]),(uj[1:],uj[:-1])]; tab=np.zeros((z,n+1),np.int64)
+    for a,b in hv: q=(a>n)&(b<=n)&(b>0); np.add.at(tab,(a[q]-n,b[q]),1)
+    ter=np.bincount((uj[uj>n]-n).ravel(),minlength=z)
+    for j in np.nonzero((ter>0)&(ter<30000))[0]:
+        t_=tab[j]; i=int(t_.argmax())
+        if i==0 or t_[i]<.72*max(1,t_.sum()): continue
+        yy,xx=np.nonzero(uj[:,p:-p]==n+j)
+        if not len(yy): continue
+        r=np.abs(np.log(S[i-1][1]/np.maximum(d[yy,xx]@S[i-1][0].astype(np.float32),.02)/X[yy,xx]))
+        if np.median(r)<.17: uj[uj==n+j]=i; t=t&~(cc==j)
+    u=uj[:,p:-p]; v=(lab==0)
+    for i in range(1,n+1):
+        m=v&(u==i)
+        if m.any(): c=d[m]@S[i-1][0].astype(np.float32); Dp=S[i-1][1]/np.maximum(c,.02); jo=(c>.03)&(np.abs(np.log(Dp/X[m]))<1.1); y=np.nonzero(m); ki[y[0][jo],y[1][jo]]=Dp[jo]; lab=lab.copy() if not lab.flags.writeable else lab; lab[y[0][jo],y[1][jo]]=i
+    # tárgyakhoz sorolt átmeneti pontok: a tárgy legközelebbi biztos pontjának távolsága
+    tm=t[:,p:-p]; m=v&(u>n)&~tm
+    if tm.any() and m.any():
+        Xp=pol(X); _,lb=cv2.distanceTransformWithLabels((~t).astype(np.uint8),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL); ert=np.zeros(lb.max()+1,np.float32); ert[lb[t]]=Xp[t]; ki[m]=ert[lb][:,p:-p][m]
+    return ki,lab
 def szamol(k,D,G,V,T=None,korok=5):
+    import vonalas as VO; VG=VO.vilagos(k)
     c=V[k][0]; L0=np.log(D).astype(np.float32); X=D; g=elkep(k); T=np.zeros((0,5)) if T is None else T
     for kor in range(korok):
-        S=sikjai(k,X,c,G[k]['R'],G[k]['h']); E,lab=simit(k,X,S); S=pontos(S,lab,T,G[k]['h']); E,lab=simit(k,X,S)
+        S=sikjai(k,X,c,G[k]['R'],G[k]['h']); E,lab=simit(k,X,S); S=pontos(S,lab,T,G[k]['h']); S,naplo=VO.merd(k,S,lab,T,G[k]['R'],G[k]['h'],VG); E,lab=simit(k,X,S)
         r=np.log(E)-L0; f,b=kiterjeszt(np.clip(r,-.8,.8),(lab>0).astype(np.float32),L0); X=np.where(lab>0,E,np.exp(L0+f)).astype(np.float32); Z=X
         if kor==korok-1: break
         X,valt=osszevon(k,D,X,S,lab.copy(),T,g)
         if kor and valt<400: break
+    Z,lab=szelek(k,Z,lab.copy(),D,Z,S)
     return Z,lab,S
 def szinek(S):
     """padló zöld, mennyezet kék, bútorlap sárga, falak irányonként más színárnyalat (távolság szerint világosabb), ferde szárny lila"""

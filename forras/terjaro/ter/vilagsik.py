@@ -1,6 +1,7 @@
 # Ugyanaz a fal, mennyezet, pult több fotón: a közös térben egyetlen síkra hozva (a közelebbi, pontosabban mért fotó számít többet).
 # Így átmenetnél a két kép fala egybeesik, és a 3D alaprajz bútorai sem csúsznak el egymáson.
 from sikok import *
+SL,MS=('siklabe','melye') if os.path.isdir('melye') else ('siklab','melys')      # az egyenesített élű változat (fuggoleges.py)
 def tengelyek(G,V):
     """részenként (lakás / közös tér) a falak iránya a közös térben (fok, 0–90)"""
     cs={}
@@ -9,7 +10,7 @@ def tengelyek(G,V):
     return {g:float(np.degrees(np.angle(sum(w*np.exp(4j*np.radians(a)) for a,w in L)))/4%90) for g,L in cs.items()}
 def felmeres(k,G,B):
     """a k fotó síkjainak helye a közös térben"""
-    z=np.load(f'siklab/{k}.npz'); lab=z['lab']; E=np.load(f'melys/{k}.npy'); H,W=lab.shape; d,sa=gomb(W,H); st=3; l=lab[::st,::st]; X=(d[::st,::st]*E[::st,::st,None])@G[k]['R'].T.astype(np.float32)+G[k]['p'].astype(np.float32); sa=np.broadcast_to(sa[::st,::st],l.shape); b=np.radians(B[SC[k]['g']]); ki=[]
+    z=np.load(f'{SL}/{k}.npz'); lab=z['lab']; E=np.load(f'{MS}/{k}.npy'); H,W=lab.shape; d,sa=gomb(W,H); st=3; l=lab[::st,::st]; X=(d[::st,::st]*E[::st,::st,None])@G[k]['R'].T.astype(np.float32)+G[k]['p'].astype(np.float32); sa=np.broadcast_to(sa[::st,::st],l.shape); b=np.radians(B[SC[k]['g']]); ki=[]
     for i,(w,s,nev) in enumerate(zip(z['w'],z['s'],z['nev'])):
         if nev=='padló' or 'ferde' in nev: continue
         m=l==i+1
@@ -50,10 +51,10 @@ def egyeztet(L):
         for i in K: U[(L[i]['k'],L[i]['i'])]=L[i]['s']+X-L[i]['x']; el.append(abs(X-L[i]['x']))
     return U,cs,el
 if __name__=='__main__':
-    G=pickle.load(open('helyek3.pkl','rb')); V=pickle.load(open('vonalirany.pkl','rb')); B=tengelyek(G,V); print('falirány részenként',{g:round(b,2) for g,b in B.items()}); K=[f[:-4] for f in sorted(os.listdir('siklab')) if f.endswith('.npz') and f[:-4] in G]; L=[q for k in K for q in felmeres(k,G,B)]; U,cs,el=egyeztet(L); os.makedirs('melyv',exist_ok=True)
+    G=pickle.load(open('helyek3.pkl','rb')); V=pickle.load(open('vonalirany.pkl','rb')); B=tengelyek(G,V); print('falirány részenként',{g:round(b,2) for g,b in B.items()}); K=[f[:-4] for f in sorted(os.listdir(SL)) if f.endswith('.npz') and f[:-4] in G]; L=[q for k in K for q in felmeres(k,G,B)]; U,cs,el=egyeztet(L); os.makedirs('melyv',exist_ok=True)
     print('síkok',len(L),'közös (több fotón látszó)',len(U),'eltolás medián %.1f cm, 90%%: %.1f cm, legnagyobb %.1f cm'%(100*np.median(el),100*np.percentile(el,90),100*max(el)))
     for k in K:
-        z=np.load(f'siklab/{k}.npz'); lab=z['lab']; E=np.load(f'melys/{k}.npy').copy()
+        z=np.load(f'{SL}/{k}.npz'); lab=z['lab']; E=np.load(f'{MS}/{k}.npy').copy()
         for i,s in enumerate(z['s']):
             if (k,i) in U and U[(k,i)]>.05: m=lab==i+1; E[m]*=np.float32(U[(k,i)]/s)
         np.save(f'melyv/{k}.npy',E.astype(np.float32))

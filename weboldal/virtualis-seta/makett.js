@@ -95,7 +95,6 @@
       const cs = new T.Group(), H = L.h, geo = (e) => { const x = new T.BufferGeometry(); x.setAttribute("position", new T.BufferAttribute(new Int16Array(bin, e.p, e.v * 3), 3, true)); if (e.u != null) x.setAttribute("uv", new T.BufferAttribute(new Uint16Array(bin, e.u, e.v * 2), 2, true)); x.setIndex(new T.BufferAttribute(new Uint16Array(bin, e.f, e.i), 1)); return x; };
       const lap = (k, o) => { const m = new T.Mesh(geo(H[k]), new T.MeshBasicMaterial({ toneMapped: false, ...o })); m.scale.setScalar(L.s); cs.add(m); return m; };
       const tb = tex(ib), tf = tex(iF); lap("f", { map: tf }); lap("b", { map: tb }); lap("t", { color: "#f3eee4", side: T.DoubleSide }); if (H.a) lap("a", { color: "#cfc6b8", side: T.DoubleSide });
-      if (H.s) H.s.c.forEach((sz, i) => { const m = lap("s", { color: `rgb(${sz.join()})`, side: T.DoubleSide }); m.geometry.setDrawRange(i * 6, 6); });
       cs.elveszt = () => { cs.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); tb.dispose(); tf.dispose(); };
       return { L, cs, tex: [tb, tf], g };
     })();

@@ -10,9 +10,17 @@ G=pickle.load(open('helyek3.pkl','rb')); E=pickle.load(open('graf2.pkl','rb')); 
 _,TF,FF=pickle.load(open('tajolas.pkl','rb'))
 from racs import racs
 SURU={'lepcsohaz':(27,21),'emelet':(27,21)}      # a lépcsőkorlát pálcái a mögöttük lévő felületre kerülnek
-import ajtomodell as AM
+import ajtomodell as AM, erkelymodell as EM, belsoajto as BA
 AJT=json.load(open('ajtomodell.json'))      # nyitott ajtóban álló fotók: az ajtótok, az ajtólap és a falmélyedés pontos síkjai (ajtomodell.py)
-def melyseg(k): D=np.load(f'melyk/{k}.npy'); return AM.beilleszt(k,D,AJT[k])[0] if k in AJT else D
+def melyseg0(k):
+    f=f'melyv/{k}.npy'; D=np.load(f if os.path.exists(f) else f'melyk/{k}.npy')          # síkokra illesztett (sikok.py, vilagsik.py); ahol nincs ilyen, a helyesbített mélység
+    return AM.beilleszt(k,D,AJT[k])[0] if k in AJT else EM.beilleszt(k,D)[0] if k in EM.KAM else BA.beilleszt(k,D)[0] if k in BA.KAM else D
+def melyseg(k): f=f'melyw/{k}.npy'; return np.load(f) if os.path.exists(f) else melyseg0(k)          # a lakásokban a berendezett 3D alaprajz pontos felületeivel (modellmelyseg.py)
+MH=pickle.load(open('modellhely.pkl','rb')) if os.path.exists('modellhely.pkl') else {}      # a lakásbeli fotók helye és iránya a 3D alaprajzhoz igazítva (pontosit.py): {hely: (forgatás, hely)}
+MM=pickle.load(open('modellmag.pkl','rb')) if MH else {}      # {hely: (lakás, kameramagasság)}
+def viszony(a,b):
+    """b tájolása és helye az a terében; egy lakáson belül a 3D alaprajzból, máshol a fotók közös pontjaiból"""
+    (Ra,pa),(Rb,pb)=(MH[a],MH[b]) if a in MM and b in MM and MM[a][0]==MM[b][0] else ((G[a]['R'],G[a]['p']),(G[b]['R'],G[b]['p'])); return Ra.T@Rb,Ra.T@(pb-pa)
 def tile(k): return racs(melyseg(k),*SURU.get(k,(17,17)),kep=k)
 def d_at(D,d):
     u,v=uv_dir(d); return float(cv2.remap(np.log(D),np.array([[u*W]],np.float32),np.array([[v*(H-1)]],np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_WRAP)[0,0])
@@ -25,12 +33,18 @@ AJTO={}   # 2026-12-24 óta minden lakásba nyitott ajtón álló fotón át vez
 pont=lambda u,L:np.array([L*np.cos(2*np.pi*u),0.,L*np.sin(2*np.pi*u)])
 # nagyon távoli kinti képpárok: a program lerövidíti az utat, és középen egyenletesen átúsztat (ok = 3)
 UGRO={('biciklik','kert'),('hatso-lepcso','kert'),('hatso-lepcso','schooner-terasz2'),('kert','schooner-terasz2'),('kert','schooner-terasz'),('kert','sup')}
-KIHAGY={('korvett-terasz','utca'),('fregatt-furdo','fregatt-halo-ajto'),('fedett-bejaro','korvett-eloszoba'),('korvett-nappali','korvett-terasz'),('schooner-eloter','schooner-terasz2'),('schooner-eloter','schooner-terasz'),('kert','schooner-terasz'),('hatso-lepcso','schooner-terasz'),('hatso-lepcso','schooner-bejarat'),('dingi-terasz','korvett-bejarat')}      # sövényen, falon át vezetne: a séta a kapun, illetve az előszobán keresztül megy
+KIHAGY={('korvett-terasz','utca'),('fregatt-furdo','fregatt-halo-ajto'),('fedett-bejaro','korvett-eloszoba'),('korvett-nappali','korvett-terasz'),('schooner-eloter','schooner-terasz2'),('schooner-eloter','schooner-terasz'),('kert','schooner-terasz'),('hatso-lepcso','schooner-terasz'),('hatso-lepcso','schooner-bejarat'),('dingi-terasz','korvett-bejarat'),('fregatt-halo-ajto','fregatt-nappali'),('fregatt-halo-ajto','fregatt-konyha')}      # sövényen, falon át vezetne: a séta a kapun, illetve az előszobán keresztül megy
 # fürdők, ahol a belső fotón csukva van az ajtó: a kép az ajtó síkján túl vált át
-KOZEP={('schooner-halo','schooner-haloajto'):.6,
+KOZEP={('schooner-halo','schooner-haloajto'):.6,('fregatt-erkely','fregatt-nappali'):.19,('fregatt-erkely-halo','fregatt-halo'):.24,('fregatt-erkely-halo','fregatt-halo2'):.24,
     # ajtóban álló fotók: odáig a távolabbi kép visz, és közvetlenül az ajtó előtt vált (közelről nézve az ajtótok szélei így nem torzulnak; a csukott ajtó „kinyílik”)
     ('fedett-bejaro','korvett-bejarat'):.70,('korvett-terasz','korvett-teraszajto'):.74,('korvett-nappali','korvett-teraszajto'):.78,('schooner-bejarat','schooner-terasz2'):.25,('schooner-bejarat','schooner-terasz'):.30,('dingi-terasz','fedett-bejaro'):.5}   # az egyik fotón csukva van az ajtó: odáig a csukott ajtóhoz sétálunk, és az nyílik át a másik képbe
 FURDOAJTO={('korvett-eloszoba','korvett-furdo'):.47,('fregatt-eloszoba','fregatt-furdo'):.49,('schooner-eloter','schooner-furdo'):.65,('kaloz-eloter','kaloz-furdo'):.52}
+def atjaro():
+    """az erkélyajtókon át vezető út közbenső pontja: a nyitott ajtólap és a függöny között, a nyílás közepén"""
+    p=lambda k,x,D:EM.tengely(k)[0]*(D-EM.KAM[k]['D'])+EM.tengely(k)[1]*(x-EM.KAM[k]['x']); return {('fregatt-erkely','fregatt-nappali'):p('fregatt-erkely',.08,.35),('fregatt-erkely-halo','fregatt-halo'):p('fregatt-erkely-halo',1.0,.45),('fregatt-erkely-halo','fregatt-halo2'):p('fregatt-erkely-halo',1.0,.45)}
+def nappali_erkely():
+    """a Fregatt nappalijának helye az erkélyajtóban álló fotóhoz képest: az ajtónyílás a nappali fotóján is mérhető (2,60 m-re a redőnysínektől)"""
+    n,e=EM.tengely('fregatt-erkely'); return n*2.90-e*.87+np.array([0,-.005,0])
 def tajol():
     """a panoráma 0 irányának szöge az alaprajzon, fokban: részenként és lakásonként egységes negyed"""
     O={}
@@ -62,7 +76,7 @@ if __name__=='__main__':
         for i,k in enumerate(L):
             lo=float(T[k].min()*.999);hi=float(min(np.percentile(T[k],99.8)*1.05,T[k].max(),70)*1.001); q=np.clip(np.round(np.log(np.clip(T[k],lo,hi)/lo)/np.log(hi/lo)*1023),0,1023).astype(np.int32); dx,dy=TT[k][1:]
             e=np.clip(np.round(dx*7.5),-7,7).astype(int)+8; f=np.clip(np.round(dy*7.5),-7,7).astype(int)+8; im[i*H:(i+1)*H,:,1]=q>>2; im[i*H:(i+1)*H,:,2]=(q&3)<<6; im[i*H:(i+1)*H,:,0]=(e<<4)|f
-            h=G[k]['h'] if k in G else 1.6; J['h'][k]={'cs':g,'i':i,'lo':round(lo,4),'hi':round(hi,4),'m':round(float(h),3)}
+            h=MM[k][1] if k in MM else G[k]['h'] if k in G else 1.6; J['h'][k]={'cs':g,'i':i,'lo':round(lo,4),'hi':round(hi,4),'m':round(float(h),3)}
             if k in O: J['h'][k]['t']=round(float(np.radians((O[k]+180)%360-180)),3)
             if k=='emelet': J['h'][k]['at']=1
         f=f'{g}.webp'; cv2.imwrite(OUTD+f,im,[cv2.IMWRITE_WEBP_QUALITY,101]); J['cs'][g]={'f':f}; b=cv2.imread(OUTD+f); assert (b==im).all(); print(g,len(L),'hely',os.path.getsize(OUTD+f)//1024,'kB')
@@ -72,24 +86,25 @@ if __name__=='__main__':
         q=Rot.from_matrix(Rel).as_quat(); kr=lambda v,n:[round(float(y),n) for y in v]; J['e'].append([a,b,kr(t,4),kr(q,5),ok,0 if via is None else kr(via,3),kozep or 0,0])
     for a,b in itertools.combinations(sorted(G),2):
         if G[a]['resz']!=G[b]['resz']: continue
-        Ra,Rb=G[a]['R'],G[b]['R']; t=Ra.T@(G[b]['p']-G[a]['p']); l=np.linalg.norm(t); ti=-(Ra.T@Rb).T@t
+        Rel,t=viszony(a,b); t=nappali_erkely() if (a,b)==('fregatt-erkely','fregatt-nappali') else t; l=np.linalg.norm(t); ti=-Rel.T@t
         if abs(t[1])>.45 and not({a,b}&LEPCSO): continue                  # két szint között csak a lépcsőn át
         if 'emelet' in (a,b) and not({a,b}-{'emelet'}<={'lepcsohaz','folyoso-fregatt','folyoso-kaloz'}): continue
         if 'lepcsohaz' in (a,b) and {a,b}-{'lepcsohaz'}&FENT: continue
         if l>(16 if KINTI(a) and KINTI(b) else 5.2) or l<.02: continue
-        if 'emelet' in (a,b): el(a,b,Ra.T@Rb,t,1,VIA.get((a,b))); continue
+        if 'emelet' in (a,b): el(a,b,Rel,t,1,VIA.get((a,b))); continue
         if (a,b) in KIHAGY: continue
         la,lb=np.exp(d_at(T[a],t/l)),np.exp(d_at(T[b],ti/l)); lat=la>.86*l and lb>.86*l; ny=u_of(a,b) is not None or u_of(b,a) is not None; kint=KINTI(a) and KINTI(b)
         if kint:
             if (a,b) in KIHAGY: continue
-            if lat or (ny and ((a,b) in E or (a,b) in UGRO)): el(a,b,Ra.T@Rb,t,3 if (a,b) in UGRO else 1,None,KOZEP.get((a,b))); HOSSZ[(a,b)]=l
+            if lat or (ny and ((a,b) in E or (a,b) in UGRO)): el(a,b,Rel,t,3 if (a,b) in UGRO else 1,None,KOZEP.get((a,b))); HOSSZ[(a,b)]=l
             continue
-        if l<.35: el(a,b,Ra.T@Rb,t); continue
+        if l<.35: el(a,b,Rel,t); continue
         HOSSZ[(a,b)]=l
-        v,mg=U.keres(a,b,Ra.T@Rb,t); egy=v is None
+        v,mg=U.keres(a,b,Rel,t); egy=v is None; ATJ=atjaro()
+        if (a,b) in ATJ: v,mg,egy=ATJ[(a,b)],.2,False
         # közvetlen átjárás: ha átlátni, vagy ha nyíl köti össze és van köztük bejárható út
         if isinstance(v,str) or not(lat or ny) or (not egy and not ny): ki.append((a,b,round(l,2),'nincs út' if isinstance(v,str) else 'takarva',mg)); continue
-        el(a,b,Ra.T@Rb,t,1,None if egy else v,KOZEP.get((a,b),FURDOAJTO.get((a,b)))); jel.append((a,b,round(l,2),'egyenes' if egy else 'íves '+str(np.round(v,2).tolist()),mg,'' if lat else 'nem lát át','nyíl' if ny else ''))
+        el(a,b,Rel,t,1,None if egy else v,KOZEP.get((a,b),FURDOAJTO.get((a,b)))); jel.append((a,b,round(l,2),'egyenes' if egy else 'íves '+str(np.round(v,2).tolist()),mg,'' if lat else 'nem lát át','nyíl' if ny else ''))
     # a nem belátható, hosszú átjárás csak akkor marad, ha nincs hozzá hasonló hosszú út a többi helyen át (közbenső képekkel szebb a séta)
     HB={(q[0],q[1]):q[2] for q in jel if q[5]}
     def rovid(a,b,ki_):
