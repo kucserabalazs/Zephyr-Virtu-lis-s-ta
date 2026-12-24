@@ -1,0 +1,13 @@
+<!DOCTYPE html><meta charset="utf-8"><canvas id="c"></canvas><script type="module">
+import * as V from "./verseny.js"; const { Motor, Csomag, RAD, Verseny } = V;
+/* milyen gyakran teljesülnek a hajóhoz kötött jelenetek indulási feltételei; hajók elosztása */
+window.csusz = async (w, h, S, mag, perc, telefon) => {
+  const c = document.getElementById("c"), mo = new Motor(c, { w, h, dpr: .25, telefon }), cs = new Csomag(await (await fetch("modellek.bin")).arrayBuffer()); mo.kamera(S, 9 * RAD, 22, 0); const v = new Verseny(mo, cs, { telefon, mag }); await v.kesz; v.kezdes(); v.jelenetTiltva = true;
+  const dt = 1 / 30, N = Math.round(perc * 60 / dt), f = v.fel * .55, E = { fel: 0, seb_fel: 0, seb_hat: 0, nf: 0, nh: 0, sz_alap: 0, sz_z: 0, sz_hely: 0, sz_mind: 0, m_alap: 0, m_mind: 0, z_alap: 0, z_mind: 0, var: 0, res: [] }; let n = 0, ut = { sz: 0, m: 0, z: 0 }, mx = { sz: 0, m: 0, z: 0 };
+  for (let i = 0; i < N; i++) { v.lep(dt); if (i % 10) continue; n++; const H = v.hajok; E.fel += H.filter((b) => b.fazis === "fel").length; for (const b of H) { if (b.fazis === "fel") { E.seb_fel += b.v; E.nf++; } if (b.fazis === "hat") { E.seb_hat += b.v; E.nh++; } }
+    const A = H.filter((q) => !q.zephyr && !q.man && q.fazis === "fel" && q.x > -f && q.x < f * .75); if (A.length) E.sz_alap++; if (A.some((q) => Math.sin(q.sze) > 0 && q.z < 6.5)) E.sz_z++; if (A.some((q) => v.hely(q, 32, 22))) E.sz_hely++; const sz = A.some((q) => Math.sin(q.sze) > 0 && q.z < 6.5 && v.hely(q, 32, 22)); if (sz) E.sz_mind++;
+    const B = H.filter((q) => !q.zephyr && !q.man && q.fazis === "fel" && q.x > -f && q.x < f * .8); const m = B.some((q) => Math.sin(q.sze) > .4 && q.z > 2.8 && v.hely(q, 26, 8)); if (B.length) E.m_alap++; if (m) E.m_mind++;
+    const z = v.zephyr, g = v.fel * .62, za = z && !z.man && z.fazis === "fel" && z.x > -g && z.x < g * .75 && Math.abs(z.sze) > .5 && z.z < 6.6; if (za) E.z_alap++; const zm = za && v.hely(z, 30, 13); if (zm) E.z_mind++;
+    for (const [k, q] of [["sz", sz], ["m", m], ["z", zm]]) { if (q) ut[k] = v.t; else mx[k] = Math.max(mx[k], v.t - (ut[k] || v.t)); } }
+  const o = {}; for (const k of ["fel", "sz_alap", "sz_z", "sz_hely", "sz_mind", "m_alap", "m_mind", "z_alap", "z_mind"]) o[k] = +(E[k] / n).toFixed(3); o.seb_fel = +(E.seb_fel / E.nf).toFixed(2); o.seb_hat = +(E.seb_hat / E.nh).toFixed(2); o.leghosszabb_varakozas = mx; o.xa = v.xa; o.xf = v.xf; return o; }; window.kesz = 1;
+</script>
