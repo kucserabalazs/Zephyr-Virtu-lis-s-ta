@@ -21,7 +21,7 @@ export class Harc {
     this.jel = (o.jel && J[o.jel]) || J[o.a.t + "-" + o.b.t] || J.alap; const s = this.sc = this.jel(this); this.d = s.d; this.hat = s;
     /* a kellékek már a bevezetés alatt is a jelenet nulladik pillanatának állapotában legyenek (semmi ne lógjon ki előre) */
     if (s.f && !s.elo && !s.nemNulla) { const m = [this.A.G, this.B.G].map((g) => [g, g.position.clone(), g.quaternion.clone(), g.scale.clone(), g.visible]); s.f(0, 1e-4); m.forEach(([g, p, q, k, v2]) => { g.position.copy(p); g.quaternion.copy(q); g.scale.copy(k); g.visible = v2; }); this.raztr = 0; }
-    return this;
+    v.elokell = 1; return this;
   }
   szerep(t, cs) { const f = this.mu.uj(t, cs, this.v.q > 0 ? 0 : 1, {}); this.T.add(f.G); f.t = t; f.minden = (g) => { for (const n in f.hat) g(f.hat[n], n); }; f.G.traverse((q) => { q.frustumCulled = false; }); return f; }
   /* alap nézési irányok: a mellszobrok fejfordulata miatt mindkét arc látszik */

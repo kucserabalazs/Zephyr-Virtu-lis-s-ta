@@ -173,8 +173,15 @@ void main(){ vec2 u=v; if(uD>0.) u+=(texture2D(d,v).rg)*uD; vec3 c;
     const k = this.kam, c = this.cam; c.position.copy(k.p); c.up.set(Math.sin(k.r || 0), Math.cos(k.r || 0), 0); c.lookAt(k.l); if (this.razP) { c.position.add(this.razP); c.quaternion.multiply(this.razQ); } c.fov = k.fov; c.aspect = this.pw / this.ph; if (k.elt && (k.elt[0] || k.elt[1])) c.setViewOffset(this.pw, this.ph, k.elt[0] * this.pw, k.elt[1] * this.ph, this.pw, this.ph); else if (c.view) c.clearViewOffset(); else c.updateProjectionMatrix(); c.updateMatrixWorld(true);
     this.egU.uPi.value.copy(c.projectionMatrixInverse); this.egU.uVi.value.copy(c.matrixWorld);
   }
+  /* a harc kellékeinek első kirajzolása előre, egyetlen képpontnyi ablakba (a még rejtetteké is): a videokártya így a jelenet elején készül fel rájuk, menet közben nem akad meg a kép */
+  elorajz() {
+    this.elokell = 0; const R = this.R, c = this.cam, V0 = [], F0 = [], L = []; for (const G of [this.fxk, this.torzSc]) G.traverse((o) => { if (!o.visible) { V0.push(o); o.visible = true; } if (o.frustumCulled) { F0.push(o); o.frustumCulled = false; } });
+    for (const o of this.sc.children) if (o !== this.fxk && !o.isLight) { L.push([o, o.visible]); o.visible = false; } const so = R.sortObjects; R.sortObjects = false; R.autoClear = false;
+    const ide = (t, s) => { t.scissorTest = true; t.scissor.set(0, 0, 1, 1); R.setRenderTarget(t); R.render(s, c); t.scissorTest = false; t.scissor.set(0, 0, t.width, t.height); };
+    try { ide(this.rt, this.sc); R.shadowMap.autoUpdate = false; if (this.tukorBe) ide(this.rtT, this.sc); if (this.torzSc.children.length) ide(this.rtD, this.torzSc); } finally { R.shadowMap.autoUpdate = true; R.sortObjects = so; V0.forEach((o) => { o.visible = false; }); F0.forEach((o) => { o.frustumCulled = true; }); L.forEach(([o, v]) => { o.visible = v; }); R.setRenderTarget(null); }
+  }
   rajz() {
-    const R = this.R, c = this.cam; R.info.reset(); this.kamera(); R.autoClear = false; this.nap.intensity = this.napE * (1 - .0);
+    const R = this.R, c = this.cam; R.info.reset(); this.kamera(); if (this.elokell) this.elorajz(); R.autoClear = false; this.nap.intensity = this.napE * (1 - .0);
     if (this.elo) this.elo.forEach((f) => f(c));
     /* 1. tükörkép: a bábuk és a hatások fejjel lefelé, tükrözött fénnyel */
     if (this.tukorBe) {
