@@ -3,6 +3,15 @@
 Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelző, visszajátszás-javítás – lásd a legfelső pontot); előtte reggel (etalon-mentés, egyetlen Szünet gomb, bemérés csak egyszer, a házak bővítése – lásd a legfelső pontot; a Magyar Ízek Háza és a Természetvédelmi ház valódi fotókkal, a fotórendszer leírása ugyanott); előtte hajnalban (hajómozgás, fotók Claude-hoz); előtte 2026. november 15. este (Balaton Sailing VR verseny-fejlesztés); korábban 2026. november 9. (VR 2.0 – lásd a 0. pontot); korábban: 2026. november 6. hajnal (a `main` ágon; lásd a 23. pontot – VR-javítások, forgás kézzel, teljes foglalás a VR-ben) · Ezt a fájlt olvasd el először egy új munkamenet elején.
 
 
+## 2026-12-24 11:05 – ÖSSZEFÉSÜLT OLDAL ÉLES (mini verseny Ver 3.1 + kapitány Ver 0.3.1 + szétválasztás) – AZ ÖSSZEFÉSÜLŐ ABLAK VÉGEZTE
+- **Élő állapot = `vendegkezeles` = 4388a52** (`osszefesules-2026-12-24` ág). 280 fájl ment fel (267 új, 13 módosult), mind bájtra ellenőrizve az élő oldalon. Balázs a tesztoldalon (github.io, `weboldal/uj/`) átnézte, „mehet a feltöltés”: 10:55.
+- **Az élő oldalra csak az összefésülő ablak tölt fel.** A többi ablak a saját ágára ment, és beszámolót ad.
+- **Szétválasztás (Balázs, 04:18):** minden rész saját képekből, betűkből, zenéből dolgozik: `felszereles/korkep`, `felszereles/betu`, `felszereles/img/{tajak,kartya,latnivalo,szolg,galeria}`, `uj/img/korkep`, `uj/img/jatekok`, `foglalas/kep/{korkep,galeria,fizetes}`, `stegjatekok/betu`, `stegjatekok/snd/regatta/zephyr-zene.mp3`. Ha egy eredeti kép változik: `python3 forras/eszkozok/sajat_masolatok.py`, és a kiírt másolatokat is fel kell tölteni. Közös marad: `foglalas` (program), `nyelv`, Kellékek, `virtualis-seta/api` (szándékosan maradt a helyén).
+- Nyitókép: a kis címfelirat (`hero-note`) törölve, a „Brush Script MT” kikerült (Balázs 03:16 és 04:36).
+- **A 3D bejárás (`bejaras-3d-2026-12-23`) még nincs benne.** Összefésüléskor a séta oldalán a régi versenykód kikerül, a `mini-verseny` jelek közti rész marad; utána `sajat_masolatok.py` a javított körképek miatt.
+- A régi `info-pult/kapitany.js`, `kep/kapitany.webp`, `belepo2.bin` 2027. január 7-ig maradjon fent a szerveren.
+- Visszaállítás: Mac `ELIN-FELTOLTES-OSSZEFESULT-2026-12-24/VISSZAALLITO` (13 fájl, a 3ac4aa0 állapot). Régebbi csomagból index.html-t feltölteni TILOS.
+
 ## 2026-12-24 03:47 – MINI VITORLÁSVERSENY Ver 3.1: KÉSZ AZ ELŐNÉZETBEN, NEM ÉLES (Balázs „mehet”-jére vár) – LEÍRÁS A PÁRHUZAMOS MUNKÁKNAK
 **Ág:** `mini-verseny-2026-12-23` (ecc6318), benne van az élő állapot (`vendegkezeles` 9deb7e9), ütközés nélkül összefésülve. Előnézet: https://claude.ai/artifact/KgmjRcPm8v2KwpUu9YkdkP
 
