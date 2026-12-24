@@ -32,7 +32,7 @@
 
 ## Állapot
 1. Ver 1.0 ÉLES 2026-12-24 02:50 óta (`vendegkezeles` 1e9066c): 98 fájl, ujjlenyomattal ellenőrizve; a kezdőoldal regatta-kártyájának szövege is új.
-2. Ver 1.1: a játék mind a 23 idegen nyelven. Szövegek: `nyelv/xx.txt` (299 sor, `src/kulcs.json` sorrendjében); ellenőrzés és átalakítás: `python3 eszkozok/szotar.py` → `weboldal/stegjatekok/img/regatta3d/nyelv/xx.json`. Új magyar szöveghez a kulcsot és mind a 23 sort is pótolni kell. Arab és urdu: a lapok tükrözve, a kormány és a műszerek a helyükön.
+2. Ver 1.1 ÉLES 2026-12-24 03:37 óta (26 fájl, ujjlenyomattal ellenőrizve; visszaállító a Mac-en: `ELIN-FELTOLTES-REGATTA-3D-Ver-1-1-FORDITAS-2026-12-24/VISSZAALLITO`): a játék mind a 23 idegen nyelven. Szövegek: `nyelv/xx.txt` (299 sor, `src/kulcs.json` sorrendjében); ellenőrzés és átalakítás: `python3 eszkozok/szotar.py` → `weboldal/stegjatekok/img/regatta3d/nyelv/xx.json`. Új magyar szöveghez a kulcsot és mind a 23 sort is pótolni kell. Arab és urdu: a lapok tükrözve, a kormány és a műszerek a helyükön.
 3. A címkép „Vitorlás-regatta” felirata a képbe van rajzolva, minden nyelven magyar. A hajók és a helyek neve szándékosan magyar.
 
 A weboldal kezdőképe, fejléce és a „Pizza a kacsáknak” játék tabu: ehhez a munkához egyikhez sem kell hozzányúlni.
