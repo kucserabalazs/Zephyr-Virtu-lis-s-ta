@@ -1,4 +1,4 @@
-# MINI VITORLÁSVERSENY MEGÚJÍTÁSA – átadó jegyzet (2026-12-24 02:35)
+# MINI VITORLÁSVERSENY MEGÚJÍTÁSA – átadó jegyzet (2026-12-24 02:21)
 
 ## Balázs kérése (2026-12-23 20:06, a lényege)
 A Zephyr Apartman dekorációs mini vitorlásversenye legyen sokkal részletgazdagabb és látványosabb: hajók, vitorlák, spinakkerek; forduláskor ne legyen kétdimenziós hatás; szebb bóják, tengeri szörny, kajakosok, rendőrhajó, helikopter, mentés (az ember most nem élethű), víz, felhő, vihar; esetleg több érdekes jelenet. Teljes átnézés, minden apró részlet szépen kidolgozva. Legnagyobb fokozat.
@@ -9,7 +9,7 @@ A Zephyr Apartman dekorációs mini vitorlásversenye legyen sokkal részletgazd
 - Próba: a cím végére írt `#regatta=police` (police, plane, blimp, steam, rescue, storm, kayak, buoy, sub, monster, race).
 - A „lapos” fordulás oka: a hajó egyetlen oldalnézeti rajz, amelyet a program vízszintesen összenyom (`b.fx`).
 
-## Állás (2026-12-24 02:35)
+## Állás (2026-12-24 02:21)
 - KÉSZ, ELŐNÉZETBEN, ÉLESEN SEMMI: mind a 25 jelenet (a régiek + a 12 új + a polip új vége), mind a négy helyen (kezdőoldal, programajánló, képnagyító, 3D bejárás).
 - Élő előnézet: https://claude.ai/artifact/KgmjRcPm8v2KwpUu9YkdkP („Nézd meg közelről”, „Jelenetek”, bal felül képfrissítés-kiírás; ezek a gombok csak az előnézetben vannak).
 - 2026-12-24 01:36, Balázs: „Jobbra haladva a hajók oldalazva csúsznak a vízen és nem orral előre”; 01:38: „itt csalhatsz a széliránnyal a szebb megjelenés érdekében”. JAVÍTVA: a hajótest iránya (`th`) mindig a tényleges haladás iránya; a szélhez mért szög (`sze`) külön jár, abból dolgozik a vitorla, a dőlés, a legénység és a sebesség. Ezt a szétválasztást nem szabad visszavonni.
