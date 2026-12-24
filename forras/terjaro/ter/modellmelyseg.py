@@ -6,11 +6,18 @@ def fulke(ir,x,sik,ym):
     """a fülke oldalai és a tok síkja; x: [lo, hi, magasság, mélység]"""
     lo,hi,h,m=x; P=(lambda s,y,f:(s,y+ym,f)) if ir=='x' else (lambda s,y,f:(f,y+ym,s)); V=(lambda a,b:(a,0.,b)) if ir=='x' else (lambda a,b:(b,0.,a)); f0,f1=sik,sik+m
     return np.array([[P(lo,0,f0),P(lo,0,f1),P(lo,h,f1),P(lo,h,f0)],[P(hi,0,f0),P(hi,0,f1),P(hi,h,f1),P(hi,h,f0)],[P(lo,h,f0),P(hi,h,f0),P(hi,h,f1),P(lo,h,f1)],[P(lo,0,f1),P(hi,0,f1),P(hi,h,f1),P(lo,h,f1)]],float),np.array([V(1.,0),V(-1.,0),(0,-1.,0),V(0,-1.)],float)
+def falban(Sz,ir,sik,lo,hi,r=.012):
+    """a nyílás a saját falszakaszán belül marad (ha túlnyúlik a sarkon, a fal vágása elmarad, és fal lenne az ajtó helyén)"""
+    a=0 if ir=='x' else 1; k=(lo+hi)/2
+    for Q in Sz.values():
+        for A,B in zip(Q,list(Q[1:])+[Q[0]]):
+            if abs(A[1-a]-sik)<.05 and abs(B[1-a]-sik)<.05 and min(A[a],B[a])<k<max(A[a],B[a]): return max(lo,min(A[a],B[a])+r),min(hi,max(A[a],B[a])-r)
+    return lo,hi
 def bejaro(nev,k,r,t,ym,De,DP):
     """a bejárati ajtó fülkéje a fotóhoz pontosítva; csukott ajtónál az ajtólap síkja is"""
     ir,lo,hi,sik,ol_,_=Z.kulso(nev)[0]; m=.14; g=[(r,t,ELK(k),De*1.20)]; rn=np.random.default_rng(2); x0=np.array([lo,hi,2.13,m]); f=lambda x,sz:(lambda e:e[0]*min(1,e[1]/150))(ertek(fulke(ir,x,sik,ym),g,sz)); x=kereso(f,x0,[.06,.06,.05,.04],rn); e0,e1=ertek(fulke(ir,x0,sik,ym),g,0),ertek(fulke(ir,x,sik,ym),g,0)
     if not(e1[1]>120 and e1[0]>3.5 and e1[0]>e0[0]*1.03): x=x0
-    lo,hi,h,m=x; ny=(lo,hi,sik,sik+m) if ir=='x' else (sik,sik+m,lo,hi); a,b=np.meshgrid(np.linspace(lo+.12,hi-.12,14),np.linspace(ym+.5,ym+1.9,14)); S=np.zeros((196,3)); S[:,0 if ir=='x' else 2]=a.ravel(); S[:,1]=b.ravel(); S[:,2 if ir=='x' else 0]=sik+m; u,v,z=vet(S,r,t); ui,vi=np.round(u).astype(int)%W_,np.clip(np.round(v).astype(int),0,H_-1); d_=(S-t)/z[:,None]; o=2 if ir=='x' else 0; zf=(sik-t[o])/np.where(np.abs(d_[:,o])<.02,.02,d_[:,o]); lat=(zf>0)&(zf<z)&(De[vi,ui]>zf*.96)      # a fal síkjáig szabad a rálátás
+    x=np.array(x,float); x[0],x[1]=falban(pozok(nev)[4],ir,sik,x[0],x[1]); lo,hi,h,m=x; ny=(lo,hi,sik,sik+m) if ir=='x' else (sik,sik+m,lo,hi); a,b=np.meshgrid(np.linspace(lo+.12,hi-.12,14),np.linspace(ym+.5,ym+1.9,14)); S=np.zeros((196,3)); S[:,0 if ir=='x' else 2]=a.ravel(); S[:,1]=b.ravel(); S[:,2 if ir=='x' else 0]=sik+m; u,v,z=vet(S,r,t); ui,vi=np.round(u).astype(int)%W_,np.clip(np.round(v).astype(int),0,H_-1); d_=(S-t)/z[:,None]; o=2 if ir=='x' else 0; zf=(sik-t[o])/np.where(np.abs(d_[:,o])<.02,.02,d_[:,o]); lat=(zf>0)&(zf<z)&(De[vi,ui]>zf*.96)      # a fal síkjáig szabad a rálátás
     q=float(np.median(np.log(DP[vi,ui]/z)[lat])) if lat.sum()>15 else 9.; zart=abs(q)<.085; L=fulke(ir,x,sik,ym)[0][3:] if zart else np.zeros((0,4,3)); ny=ny if zart or q>=9 else (lo,hi,sik,sik+m+.11) if ir=='x' else (sik,sik+m+.11,lo,hi); szog=0. if zart else None
     if not zart and q<9:
         Q,szog,ev,eg=bejlap(nev,k,r,t,ym,De,DP,ny,float(h)); jo=ev[1]>40; L=Q if jo else L; szog=szog if jo else 90.; ibe='  ajtólap %.0f° jóság %.1f egyezés %.2f%s'%(szog,ev[0],eg,'' if jo else ' (kihagyva)')

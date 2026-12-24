@@ -190,7 +190,7 @@ def epulet(Q,ym,Sz,Aj,T,C,r=RS):
         d=(B-A)/l; ny=[]
         for q in Aj:
             c=np.array([[q[0],q[2]],[q[1],q[3]]]); h=sorted([(c[0]-A)@d,(c[1]-A)@d]); s=sorted([(c[0]-A)@w,(c[1]-A)@w])
-            if s[0]<.02 and s[1]>-.02 and h[1]>.05 and h[0]<l-.05 and (s[1]-s[0])<.3: ny.append((max(0,h[0]),min(l,h[1])))
+            if s[0]<.02 and s[1]>-.02 and h[1]>.05 and h[0]<l-.05 and (s[1]-s[0])<.45: ny.append((max(0,h[0]),min(l,h[1])))
         ny.sort(); x=0.; dar=[]
         for a,b in ny: dar+=[(x,a,y0,y1)] if a-x>.02 else []; dar.append((a,b,ya,y1)); x=b
         if l-x>.02: dar.append((x,l,y0,y1))
@@ -221,7 +221,7 @@ def haromszogek(S_,Sz,Aj,ym,mag=None):
         d=(B-A)/l; ny=[]
         for q,m in zip(Aj,mag):
             c=np.array([[q[0],q[2]],[q[1],q[3]]]); h=sorted([(c[0]-A)@d,(c[1]-A)@d]); s=sorted([(c[0]-A)@w,(c[1]-A)@w])
-            if s[0]<.02 and s[1]>-.02 and h[1]>.05 and h[0]<l-.05 and (s[1]-s[0])<.3: ny.append((max(0,h[0]),min(l,h[1]),ym+m))
+            if s[0]<.02 and s[1]>-.02 and h[1]>.05 and h[0]<l-.05 and (s[1]-s[0])<.45: ny.append((max(0,h[0]),min(l,h[1]),ym+m))
         ny.sort(); x=0.; dar=[]
         for a,b,ya in ny: dar+=[(x,a,y0,y1(nev))] if a-x>.02 else []; dar.append((a,b,ya,y1(nev))); x=b
         if l-x>.02: dar.append((x,l,y0,y1(nev)))
