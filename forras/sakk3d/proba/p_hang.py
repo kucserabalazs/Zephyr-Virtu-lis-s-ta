@@ -14,6 +14,7 @@ with sync_playwright() as p:
         o.goto('http://127.0.0.1:%d/stegjatekok/index.html?sakkteszt#jatek=chess'%port); o.wait_for_function("()=>window.__sakk")
         if eset!='toltes': o.wait_for_function("()=>window.__sakk.kesz",timeout=120000); time.sleep(3.0)
         else: time.sleep(1.2)
+        print('érintés előtt',o.evaluate("()=>[__szint(),__el.size]")); o.mouse.click(200,120); time.sleep(3)
         if eset in('harc','sor'): o.evaluate("(e)=>{ if(e==='sor'){ __sakk.PR.sorozat=['p-n','k-q','r-r']; __sakk.PR.cs='w'; } __sakk.bemutat('k-q','w'); }",eset); time.sleep(6)
         if eset=='veszt': o.evaluate("()=>{ window.__r=__sakk.v; __sakk.v.R.forceContextLoss(); }"); o.wait_for_function("()=>__sakk.kesz&&__sakk.v!==window.__r",timeout=120000); time.sleep(4)
         if eset=='rejtett': o.evaluate("()=>{ Object.defineProperty(document,'hidden',{get:()=>true,configurable:true}); document.dispatchEvent(new Event('visibilitychange')); }"); time.sleep(3); print('háttérben',o.evaluate("()=>[__szint(),__el.size]")); o.evaluate("()=>{ Object.defineProperty(document,'hidden',{get:()=>false,configurable:true}); document.dispatchEvent(new Event('visibilitychange')); }"); time.sleep(3)
