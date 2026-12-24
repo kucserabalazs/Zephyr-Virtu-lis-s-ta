@@ -1,0 +1,306 @@
+Widok 3D nie uruchamia się
+Na tym urządzeniu lub w tej przeglądarce grafika 3D jest niedostępna. Zaktualizuj przeglądarkę albo spróbuj na innym urządzeniu.
+Przygotowanie trasy…
+Dźwięk i muzyka
+Podaj swoje imię i zdjęcie!
+Wyścig
+Trasy
+Ranking
+Powtórki
+Ustawienia
+Przepisy
+Wybór trasy
+20 akwenów · zawsze co najmniej 3 boje do okrążenia
+okrążenia boi
+węzłów
+Wstecz
+Poziom
+Liczba łodzi
+Pora dnia
+Pomoc w sterowaniu
+Jakość obrazu
+OK
+Jaka muzyka ma grać?
+Włączona
+Wł.
+Wył.
+Imię i zdjęcie
+Twoje zdjęcie pojawi się na podium, dyplomie, w rankingu i na żaglu. Obraz pozostaje na tym urządzeniu.
+Zmień zdjęcie
+Dodaj zdjęcie
+Twoje imię
+Wpisz tu swoje imię
+Twoja postać na podium
+bramka
+łodzi
+Poziom regatowy
+Poziom rekreacyjny
+Kolejność boi
+Każdą boję trzeba w pełni okrążyć lewą burtą: boja zostaje po lewej stronie łodzi, a ty skręcasz wokół niej w lewo.
+Przez bramkę przepływa się między dwiema bojami.
+Kto ominie boję, musi po nią wrócić, inaczej finisz się nie liczy.
+Przepisy:
+łódź na prawym halsie ma pierwszeństwo, a boi nie wolno dotknąć. Za przewinienie trzeba przed metą wykonać obrót o 360°.
+Zderzenia są dozwolone: nie ma kary, tylko zwalniasz. Załoga ustawia żagle, ty tylko sterujesz.
+§
+Na start
+Czekaj na start za linią!
+Pomiń
+Dalej
+Płyniemy!
+Pauza
+Wznów
+Od nowa
+według Przepisów Regatowych Żeglarstwa
+Prawy hals
+wiatr wieje z prawej strony łodzi.
+Lewy hals
+wiatr wieje z lewej strony.
+Kara
+według naszej instrukcji żeglugi każde przewinienie kosztuje pełny obrót o 360°, z dala od innych. Dopóki go nie ma, finisz się nie liczy.
+brak kar, zderzenia są dozwolone. Przeciwnicy komputerowi i tak starają się ustępować.
+Gracz
+Ty
+nie ukończył
+Nie dopłynąłeś do mety
+#. miejsce
+rekord trasy!
+Twoje przewinienia
+Obejrzyj
+Wręczenie medali
+Ogłoszenie wyników
+Dyplom
+Jeszcze raz
+Następna trasa
+prawym halsem
+lewym halsem
+Puchar Balatonu – na każdej trasie liczy się twój ostatni wyścig.
+trasa
+Łódź
+Punkty
+Nie masz jeszcze ukończonego wyścigu. Zacznij od pierwszej trasy!
+Regatowy
+Rekreacyjny
+Nie ma jeszcze rekordu.
+Medal dostają trzy pierwsze miejsca.
+Przygotowanie dyplomu…
+Pobierz
+Drukuj
+Zamknij
+§
+Usunąć?
+Wczytywanie nagrań…
+30 twoich ostatnich wyścigów na tym urządzeniu
+Usuń
+Nie ma jeszcze nagrań. Każdy ukończony wyścig zapisuje się tu sam i możesz go obejrzeć w każdej chwili.
+Przygotowanie nagrania…
+Start
+START!
+falstart, musi wrócić.
+Bramka zaliczona!
+Boja # okrążona!
+wobec:
+Jeden obrót wykonany, zostało
+Kara odbyta!
+Minąłeś boję po złej stronie!
+Stuknięcie!
+Meta!
+wiatr
+prędkość
+Lewo
+Prawo
+Zwrot
+Spinaker
+Wysokość widoku
+Czas
+10 sekund wstecz
+Odtwórz, wstrzymaj
+10 sekund naprzód
+Prędkość
+Poprzednia łódź
+Następna łódź
+Kamera
+Widok
+Dźwięk włączony
+Dźwięk wyłączony
+Spinaker można stawiać tylko w baksztagu i fordewindzie.
+Najpierw na wolną wodę, potem obrót.
+Start za
+sekund do startu
+Limit czasu minął.
+Falstart!
+Wróć całkowicie za linię startu i wystartuj ponownie.
+Byłeś na linii za wcześnie – przez kilka sekund płyniesz wolniej.
+W porządku, teraz możesz startować!
+Przekroczyłeś linię startu, naprzód!
+Kurs na metę!
+Teraz bramka
+§
+boja
+Boja #: zawróć i okrąż ją lewą burtą, inaczej twój finisz się nie liczy.
+Dotknąłeś boi.
+To nie jest boja tego odcinka, więc nie ma kary.
+Kara: obrót o 360°
+Przewinienie
+Wykonaj obrót o 360°!
+naruszył przepisy wobec ciebie i wykonuje obrót karny.
+Obrót karny o 360°
+Twój finisz jeszcze się nie liczy!
+Najpierw wykonaj obrót o 360°, potem finiszuj ponownie.
+Ustąp!
+jest pierwszy na mecie.
+Wracaj za linię startu!
+Linia startu
+Meta
+Bramka
+wraca
+na mecie
+START
+META
+DYPLOM
+Regaty żeglarskie Zephyr
+#. MIEJSCE
+~
+bez przewinień
+Zaczyna się ogłoszenie wyników…
+Ogłoszenia wyników nie można teraz wczytać.
+Wręczenie złotego medalu
+Wręczenie srebrnego medalu
+Wręczenie brązowego medalu
+Puchar jest twój!
+Zdobywca pucharu
+Gratulacje
+łodzi w stawce
+Wyniki
+§
+Na przeciwnych halsach
+Łódź na lewym halsie ustępuje łodzi na prawym halsie.
+Ten sam hals, w kryciu
+Łódź nawietrzna ustępuje zawietrznej.
+Ten sam hals, bez krycia
+Łódź z tyłu ustępuje łodzi z przodu.
+Podczas zwrotu
+Kto przechodzi linię wiatru, ustępuje wszystkim, aż popłynie bajdewindem na nowym halsie.
+Uzyskanie pierwszeństwa
+Kto właśnie uzyskał pierwszeństwo, najpierw daje drugiemu miejsce na ustąpienie.
+Zmiana kursu
+Nawet łódź z prawem drogi nie może skręcić na inną tak, by ta nie mogła ustąpić.
+Miejsce przy boi
+W promieniu 3 długości łodzi od boi łódź zewnętrzna lub z tyłu daje miejsce wewnętrznej.
+Obrót karny, falstart
+Kto wykonuje karę lub wraca po falstarcie, ustępuje pozostałym.
+Po finiszu
+Kto już finiszował, nie może przeszkadzać ścigającym się.
+Pokonanie trasy
+Wszystkie boje trzeba w pełni okrążyć, po kolei i z właściwej strony. Błąd można naprawić, ale dopiero wtedy finisz się liczy.
+Dotknięcie boi
+Przed startem nie wolno dotknąć końców linii startu, potem boi odcinka, którym właśnie płyniesz.
+Prawy!
+Jestem na zawietrznej!
+Jestem z przodu!
+Jeszcze robisz zwrot, ustąp!
+Miejsca!
+Trzymaj kurs!
+Miejsce przy boi!
+Stoisz w linii wiatru!
+Odpadnij od wiatru!
+Bajdewind
+prawy hals
+lewy hals
+Pełny bajdewind
+Półwiatr
+Baksztag
+Fordewind
+§
+Trasa trójkątna
+Trójkąt olimpijski
+Podwójny trójkąt
+Trójkąt – śledź – trójkąt
+Góra-dół z bramką
+Góra-dół, trzy okrążenia
+Góra-dół z dolną boją
+Góra-dół, meta w baksztagu
+Trasa trapezowa
+Trapez, pętla zewnętrzna
+Trapez, pętla wewnętrzna
+Halsówka do boi 1, dwa baksztagi przez boję boczną (2), potem halsówka do mety.
+Jeden trójkąt, potem okrążenie góra-dół – klasyczna trasa olimpijska.
+Dwa pełne okrążenia trójkąta: w każdym halsówka i dwa baksztagi.
+Najdłuższa klasyczna trasa: trójkąt, góra-dół i jeszcze jeden trójkąt.
+Po boi 1 trzeba okrążyć też boję rozprowadzającą 1a, a na dole przepłynąć przez bramkę. Meta z wiatrem.
+Trzy razy pod wiatr, boja rozprowadzająca, dwa razy bramka. Meta z wiatrem.
+Dwa okrążenia boi 1, rozprowadzającej 1a i dolnej 2, meta na halsówce.
+Dwa okrążenia z boją rozprowadzającą i bramką, po ostatniej dolnej boi szybki baksztag do mety.
+Halsówka, baksztag, fordewind, na koniec baksztag do mety: każdy odcinek wymaga innych żagli.
+Po bojach 1 i 2 pętla zewnętrzna przez bramkę 3, meta w baksztagu.
+Najpierw pętla wewnętrzna przez bramkę 4, potem baksztag do 2, fordewind do 3 i meta w baksztagu.
+§
+Słaby, równy wiatr pod Kőhegy – idealna rozgrzewka.
+Każdy bok trapezu wymaga innego ustawienia żagli. W baksztagu postaw spinaker!
+Na ciemniejszych plamach wody wieje mocniej – warto tam płynąć.
+Przy górnej boi łodzie na lewym halsie nie mają pierwszeństwa: patrz, kto płynie prawym!
+Boję 2 trzeba okrążyć dwa razy; pomiędzy można wybrać dowolną stronę bramki.
+Nocny wyścig przed portem: boje migają.
+Słaby, kręcący wiatr – obserwuj wiatromierz!
+Najpierw pętla wewnętrzna, dopiero potem boja 2.
+Po ostatniej dolnej boi krótki, szybki baksztag prowadzi do mety.
+Dwa okrążenia trójkąta: przy bocznej boi trzeba zrobić rufę.
+Po trójkącie pełne okrążenie góra-dół, dopiero potem meta.
+Świeży, porywisty wiatr po ulewie.
+Nocne góra-dół pod światłami wiaduktu.
+Silny, porywisty wiatr przed Szent György-hegy i Gulácsem.
+Wieczorne góra-dół przy światłach letniego festynu.
+Długa trasa pod Szépkilátó: osiem boi, rozłóż ryzyko!
+Góra-dół w świetle księżyca pod wieżą widokową Óvári.
+Trapez pod kaplicą św. Michała, przy rosnącym wietrze.
+Sztormowy wiatr! Łódź jest bardzo szybka, ale szkwały są silne.
+Wielki finał: najdłuższa trasa, silny wiatr pod wysokim brzegiem.
+§
+Teraz: boja #
+w stawce #a łodzi, trasa #b: #c
+Zderzenia dozwolone, bez kary
+Wszystkie przepisy, kara: obrót o 360°
+Odpowiednia do trasy
+zmienia się też w trakcie wyścigu
+Świt
+Dzień
+Zachód słońca
+Noc
+Pokaż właściwy kierunek
+zielony łuk na wiatromierzu
+Nie, dziękuję
+Automatyczna
+Oszczędna
+Ładna
+Najładniejsza
+Dźwięki
+Muzyka
+Mężczyzna
+Kobieta
+Sterowanie
+Wiatromierz
+Następna boja
+Puchar Balatonu
+Rekordy tras
+Moje medale
+Transmisja
+Za łodzią
+Dookoła
+Cała trasa
+Pokład
+Dalej
+Melodia Zephyr
+Wesołe ukulele
+Wielka przygoda
+Szybowanie
+Spokojne żeglowanie
+Dwiema dużymi strzałkami skręcasz łódź w lewo i w prawo. Załoga ustawia żagle.
+Łódź skręcasz klawiszami ← i → albo dwiema dużymi strzałkami. Załoga ustawia żagle.
+Niebieska strzałka pokazuje, skąd wieje wiatr. W czerwonym polu, prosto pod wiatr, nie da się żeglować. Skręć tam, gdzie wskazuje zielony łuk!
+Tu widzisz swoje miejsce, czas i następną boję. Okrąż ją z właściwej strony; drogę pokazują strzałki na wodzie.
+Jedno naciśnięcie i łódź przechodzi na drugi hals.
+Na klawiaturze: spacja.
+Gdy przycisk pulsuje na zielono, czas na zwrot.
+Tym suwakiem oddalasz kamerę: od pokładu aż do widoku całej trasy przed tobą.
+Można też dwoma palcami.
+Można też kółkiem myszy.

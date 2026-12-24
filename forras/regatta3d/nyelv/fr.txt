@@ -1,0 +1,306 @@
+L'affichage 3D ne démarre pas
+Le rendu 3D n'est pas disponible sur cet appareil ou ce navigateur. Mettez le navigateur à jour ou essayez un autre appareil.
+Préparation du parcours…
+Son et musique
+Ajoute ton nom et ta photo !
+Course
+Parcours
+Classement
+Rediffusions
+Réglages
+Règles
+Choix du parcours
+20 plans d'eau · toujours au moins 3 bouées à contourner
+contournements
+nœuds
+Retour
+Niveau
+Nombre de bateaux
+Moment de la journée
+Aide au pilotage
+Qualité d'image
+OK
+Quelle musique jouer ?
+Activée
+Oui
+Non
+Nom et photo
+Ta photo apparaît sur le podium, le diplôme, le classement et ta voile. L'image reste sur cet appareil.
+Changer la photo
+Ajouter une photo
+Ton nom
+Écris ton nom ici
+Ton personnage sur le podium
+porte
+bateaux
+Niveau compétition
+Niveau loisir
+Ordre des bouées
+Chaque bouée doit être entièrement contournée à bâbord : elle reste à gauche du bateau et tu tournes à gauche autour d'elle.
+À la porte, il faut passer entre les deux bouées.
+Si tu en manques une, tu dois y retourner, sinon ton arrivée ne compte pas.
+Règles :
+les bateaux tribord amures sont prioritaires et tu ne dois pas toucher la bouée. Une faute se répare par un tour de 360° avant l'arrivée.
+Les collisions sont permises : pas de pénalité, tu ralentis seulement. L'équipage règle les voiles, tu n'as qu'à barrer.
+§
+Au départ
+Attends le départ derrière la ligne !
+Passer
+Suivant
+C'est parti !
+Pause
+Reprendre
+Recommencer
+selon les Règles de course à la voile
+Tribord amures
+le vent vient du côté droit du bateau.
+Bâbord amures
+le vent vient du côté gauche.
+Pénalité
+selon nos instructions de course, chaque faute coûte un tour complet de 360°, à l'écart des autres. Tant qu'il n'est pas fait, l'arrivée ne compte pas.
+pas de pénalité, les collisions sont permises. Les adversaires essaient quand même de t'éviter.
+Joueur
+Toi
+pas arrivé
+Tu n'es pas arrivé
+place : #
+record du parcours !
+Tes fautes
+Regarder
+Remise des médailles
+Remise des prix
+Diplôme
+Encore
+Parcours suivant
+tribord amures
+bâbord amures
+Coupe du Balaton – ta dernière course compte sur chaque parcours.
+parcours
+Bateau
+Points
+Tu n'as encore terminé aucune course. Commence par le premier parcours !
+Compétition
+Loisir
+Pas encore de record.
+Une médaille récompense les trois premiers.
+Préparation du diplôme…
+Télécharger
+Imprimer
+Fermer
+§
+Supprimer ?
+Chargement des enregistrements…
+tes 30 dernières courses sur cet appareil
+Supprimer
+Pas encore d'enregistrement. Chaque course terminée est gardée ici automatiquement et peut être revue à tout moment.
+Préparation de l'enregistrement…
+Départ
+PARTEZ !
+départ anticipé, doit revenir.
+Porte franchie !
+Bouée # contournée !
+contre :
+Un tour fait, il en reste
+Pénalité effectuée !
+Tu es passé du mauvais côté de la bouée !
+Choc !
+Arrivée !
+vent
+vitesse
+Gauche
+Droite
+Virer
+Spinnaker
+Hauteur de vue
+Temps
+Reculer de 10 secondes
+Lecture, pause
+Avancer de 10 secondes
+Vitesse
+Bateau précédent
+Bateau suivant
+Caméra
+Vue
+Son activé
+Son coupé
+Le spinnaker ne se hisse qu'au largue et au vent arrière.
+D'abord en eau libre, puis on tourne.
+Départ dans
+secondes avant le départ
+Temps limite dépassé.
+Départ anticipé !
+Reviens entièrement derrière la ligne de départ et repars.
+Tu es arrivé trop tôt sur la ligne – tu seras plus lent quelques secondes.
+C'est bon, tu peux partir !
+Tu as franchi la ligne de départ, vas-y !
+Cap sur l'arrivée !
+Ensuite : la porte
+§
+bouée
+Bouée # : fais demi-tour et contourne-la à bâbord, sinon ton arrivée ne compte pas.
+Tu as touché la bouée.
+Ce n'est pas une bouée de ce bord, donc pas de pénalité.
+Pénalité : tour de 360°
+Faute
+Fais un tour de 360° !
+a commis une faute envers toi et fait un tour de pénalité.
+Tour de pénalité de 360°
+Ton arrivée ne compte pas encore !
+Fais d'abord le tour de 360°, puis franchis à nouveau l'arrivée.
+Écarte-toi !
+arrive premier.
+Retourne derrière la ligne de départ !
+Ligne de départ
+Arrivée
+Porte
+retour
+arrivé
+DÉPART
+ARRIVÉE
+DIPLÔME
+Régate de voile Zephyr
+PLACE : #
+~
+sans aucune faute
+La remise des prix va commencer…
+La remise des prix ne peut pas être chargée pour le moment.
+Remise de la médaille d'or
+Remise de la médaille d'argent
+Remise de la médaille de bronze
+La coupe est à toi !
+Vainqueur de la coupe
+Félicitations
+bateaux en course
+Résultats
+§
+Sur des bords opposés
+Le bateau bâbord amures s'écarte du bateau tribord amures.
+Même bord, engagés
+Le bateau au vent s'écarte du bateau sous le vent.
+Même bord, non engagés
+Le bateau derrière s'écarte du bateau devant.
+Pendant le virement
+Celui qui passe le vent debout s'écarte de tous jusqu'à être au près sur le nouveau bord.
+Acquisition de la priorité
+Celui qui vient d'obtenir la priorité laisse d'abord à l'autre la place de s'écarter.
+Changement de route
+Même prioritaire, un bateau ne doit pas virer sur un autre au point qu'il ne puisse plus s'écarter.
+Place à la bouée
+À moins de 3 longueurs de la bouée, le bateau extérieur ou en arrière laisse la place au bateau intérieur.
+Tour de pénalité, départ anticipé
+Celui qui effectue une pénalité ou revient d'un départ anticipé s'écarte des autres.
+Après l'arrivée
+Un bateau arrivé ne doit pas gêner ceux encore en course.
+Effectuer le parcours
+Toutes les bouées doivent être contournées dans l'ordre et du bon côté. On peut revenir corriger une erreur, et c'est alors seulement que l'arrivée compte.
+Toucher une bouée
+Avant le départ, il ne faut pas toucher les extrémités de la ligne, ensuite les bouées du bord en cours.
+Tribord !
+Je suis sous le vent !
+Je suis devant !
+Tu vires encore, écarte-toi !
+De la place !
+Garde ton cap !
+De la place à la bouée !
+Tu es face au vent !
+Abats pour sortir du vent !
+Au près
+tribord amures
+bâbord amures
+Petit largue
+Travers
+Largue
+Vent arrière
+§
+Parcours en triangle
+Triangle olympique
+Double triangle
+Triangle – banane – triangle
+Banane avec porte
+Banane, trois tours
+Banane avec bouée sous le vent
+Banane, arrivée au largue
+Parcours trapézoïdal
+Trapèze, boucle extérieure
+Trapèze, boucle intérieure
+Près jusqu'à la bouée 1, deux bords de largue par la bouée d'empannage (2), puis arrivée au près.
+Un triangle puis une banane – le parcours olympique classique.
+Deux tours complets du triangle : un près et deux largues à chaque tour.
+Le plus long parcours classique : triangle, banane, encore un triangle.
+Après la bouée 1, il faut aussi contourner la bouée de dégagement 1a, puis passer la porte en bas. Arrivée au vent arrière.
+Trois fois face au vent, bouée de dégagement, deux fois la porte. Arrivée au vent arrière.
+Deux tours autour de la bouée 1, de la 1a et de la bouée sous le vent 2, arrivée au près.
+Deux tours avec dégagement et porte, puis un largue rapide jusqu'à l'arrivée.
+Près, largue, vent arrière, puis arrivée au largue : chaque bord demande un autre réglage.
+Après les bouées 1 et 2, boucle extérieure par la porte 3, arrivée au largue.
+D'abord la boucle intérieure par la porte 4, puis largue vers la 2, vent arrière vers la 3, arrivée au largue.
+§
+Vent faible et régulier sous le Kőhegy – l'échauffement idéal.
+Chaque côté du trapèze demande un autre réglage. Au largue, hisse le spinnaker !
+Le vent est plus fort dans les taches d'eau sombres – mieux vaut y aller.
+À la bouée au vent, les bateaux bâbord amures n'ont pas la priorité : regarde qui est tribord amures !
+La bouée 2 se contourne deux fois ; entre les deux, n'importe quel côté de la porte convient.
+Course de nuit devant le port : les bouées clignotent.
+Vent faible et changeant – surveille l'anémomètre !
+D'abord la boucle intérieure, ensuite seulement la bouée 2.
+Après la dernière bouée sous le vent, un largue court et rapide mène à l'arrivée.
+Deux tours du triangle : il faut empanner à la bouée 2.
+Après le triangle vient une banane complète, puis seulement l'arrivée.
+Vent frais et rafales après l'averse.
+Banane de nuit sous les lumières du viaduc.
+Vent fort et rafales devant le Szent György-hegy et le Gulács.
+Banane en soirée aux lumières de la fête d'été.
+Long parcours sous le Szépkilátó : huit contournements, gère tes risques !
+Banane au clair de lune sous le belvédère Óvári.
+Parcours en trapèze sous la chapelle Saint-Michel, vent forcissant.
+Vent de tempête ! Le bateau file, mais les rafales sont fortes.
+La grande finale : le plus long parcours, vent fort sous la falaise.
+§
+Ensuite : bouée #
+dans une flotte de #a bateaux, parcours #b : #c
+Collisions permises, pas de pénalité
+Toutes les règles, pénalité : tour de 360°
+Selon le parcours
+change aussi pendant la course
+Aube
+Jour
+Coucher de soleil
+Nuit
+Montre-moi la bonne direction
+arc vert sur l'anémomètre
+Non merci
+Automatique
+Économique
+Belle
+La plus belle
+Sons
+Musique
+Homme
+Femme
+Barrer
+Anémomètre
+La prochaine bouée
+Coupe du Balaton
+Records
+Mes médailles
+Retransmission
+Derrière le bateau
+Autour
+Tout le parcours
+Pont
+Plus loin
+Mélodie Zephyr
+Ukulélé joyeux
+Grande aventure
+Envol
+Navigation paisible
+Avec les deux grandes flèches, tu fais tourner le bateau à gauche et à droite. L'équipage règle les voiles.
+Tourne le bateau avec les touches ← et → ou les deux grandes flèches. L'équipage règle les voiles.
+La flèche bleue montre d'où vient le vent. On ne peut pas naviguer dans la zone rouge, face au vent. Tourne là où pointe l'arc vert !
+Ici tu vois ta place, le temps et la prochaine bouée. Contourne-la du bon côté ; des flèches sur l'eau montrent le chemin.
+Une pression et le bateau passe sur l'autre bord.
+Au clavier : barre d'espace.
+Quand le bouton clignote en vert, c'est le moment de tourner.
+Ce curseur éloigne la caméra : du pont jusqu'à voir tout le parcours devant toi.
+Avec deux doigts aussi.
+Avec la molette de la souris aussi.

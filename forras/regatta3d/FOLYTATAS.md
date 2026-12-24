@@ -30,9 +30,9 @@
 
 Élő mérés Balázs Mac minijén (próbaoldal, 12 hajó, 1765×1246 képpont): 60 kép/mp, a leghosszabb képkocka 17,7 ezredmásodperc.
 
-## Ami még hátravan
-1. KÉSZ (2026-12-24 02:45): összefésülve az élő állapottal (`vendegkezeles` f15c902, 3D sakk Ver 1.0). A valódi stégjáték-oldal az új regattával a próbaoldalon látható. Építője: `eszkozok/elonezet.py`.
-2. Balázs „mehet” szavára élesítés. Csomag a Mac-en: `BALATONI_UDULES.hu/ELIN-FELTOLTES-REGATTA-3D-Ver-1-0-2026-12-24.zip` (FELTOLTENI: 97 fájl → `/web/stegjatekok/`; VISSZAALLITO: a mostani élő `index.html` és `regatta.js`). Feltöltés előtt ellenőrizni, hogy a `vendegkezeles` még mindig f15c902; ha nem, újra összefésülni és új csomagot készíteni.
-3. Balázs döntésére vár: a kezdőoldal (`weboldal/uj/index.html`) regatta-kártyáján még a régi leírás áll („két ellenfél ellen”); a játék szövegeinek fordítása (kb. 310 szöveg, 8500 betű nyelvenként). Addig a játék minden nyelven magyarul jelenik meg.
+## Állapot
+1. Ver 1.0 ÉLES 2026-12-24 02:50 óta (`vendegkezeles` 1e9066c): 98 fájl, ujjlenyomattal ellenőrizve; a kezdőoldal regatta-kártyájának szövege is új.
+2. Ver 1.1 ÉLES 2026-12-24 03:37 óta (26 fájl, ujjlenyomattal ellenőrizve; visszaállító a Mac-en: `ELIN-FELTOLTES-REGATTA-3D-Ver-1-1-FORDITAS-2026-12-24/VISSZAALLITO`): a játék mind a 23 idegen nyelven. Szövegek: `nyelv/xx.txt` (299 sor, `src/kulcs.json` sorrendjében); ellenőrzés és átalakítás: `python3 eszkozok/szotar.py` → `weboldal/stegjatekok/img/regatta3d/nyelv/xx.json`. Új magyar szöveghez a kulcsot és mind a 23 sort is pótolni kell. Arab és urdu: a lapok tükrözve, a kormány és a műszerek a helyükön.
+3. A címkép „Vitorlás-regatta” felirata a képbe van rajzolva, minden nyelven magyar. A hajók és a helyek neve szándékosan magyar.
 
 A weboldal kezdőképe, fejléce és a „Pizza a kacsáknak” játék tabu: ehhez a munkához egyikhez sem kell hozzányúlni.

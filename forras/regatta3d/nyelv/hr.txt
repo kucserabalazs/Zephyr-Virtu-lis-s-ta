@@ -1,0 +1,306 @@
+3D prikaz se ne pokreće
+Na ovom uređaju ili pregledniku 3D grafika nije dostupna. Ažuriraj preglednik ili pokušaj na drugom uređaju.
+Priprema staze…
+Zvuk i glazba
+Upiši svoje ime i dodaj fotografiju!
+Utrka
+Staze
+Ljestvica
+Snimke
+Postavke
+Pravila
+Odabir staze
+20 lokacija · uvijek najmanje 3 oznake za obilazak
+obilazaka oznaka
+čvorova
+Natrag
+Razina
+Broj jedrilica
+Doba dana
+Pomoć pri kormilarenju
+Kvaliteta slike
+U redu
+Koja glazba da svira?
+Uključeno
+Uklj.
+Isklj.
+Ime i fotografija
+Tvoja se fotografija pojavljuje na postolju, diplomi, ljestvici i jedru. Slika ostaje na ovom uređaju.
+Promijeni fotografiju
+Učitaj fotografiju
+Tvoje ime
+Ovdje upiši svoje ime
+Tvoj lik na postolju
+vrata
+jedrilica
+Natjecateljska razina
+Rekreativna razina
+Redoslijed oznaka
+Svaku oznaku treba potpuno obići lijevim bokom: ostaje s lijeve strane broda i okrećeš ulijevo oko nje.
+Kroz vrata se prolazi između dviju oznaka.
+Tko jednu propusti, mora se vratiti po nju, inače završetak ne vrijedi.
+Pravila:
+brodovi na desnim uzdama imaju prednost, a oznaku ne smiješ dodirnuti. Za prekršaj moraš prije cilja napraviti okret od 360°.
+Sudari su dopušteni: nema kazne, samo usporiš. Posada namješta jedra, ti samo kormilariš.
+§
+Na start
+Čekaj start iza startne linije!
+Preskoči
+Dalje
+Kreni!
+Pauza
+Nastavi
+Počni ispočetka
+prema Regatnim pravilima jedrenja
+Desne uzde
+vjetar dolazi s desne strane broda.
+Lijeve uzde
+vjetar dolazi s lijeve strane.
+Kazna
+prema našim uputama za jedrenje svaki prekršaj stoji puni okret od 360°, dalje od ostalih. Dok nije napravljen, završetak ne vrijedi.
+nema kazne, sudari su dopušteni. Računalni protivnici i ovdje se nastoje ukloniti.
+Igrač
+Ti
+nije završio
+Nisi stigao na cilj
+#. mjesto
+rekord staze!
+Tvoji prekršaji
+Pogledaj
+Dodjela medalja
+Proglašenje rezultata
+Diploma
+Ponovno
+Sljedeća staza
+na desnim uzdama
+na lijevim uzdama
+Balatonski kup – na svakoj stazi vrijedi tvoja posljednja utrka.
+staza
+Brod
+Bodovi
+Još nemaš završenu utrku. Kreni s prvom stazom!
+Natjecateljska
+Rekreativna
+Još nema rekorda staze.
+Medalju dobivaju prva tri mjesta.
+Priprema diplome…
+Preuzmi
+Ispiši
+Zatvori
+§
+Izbrisati?
+Učitavanje snimki…
+tvojih posljednjih 30 utrka na ovom uređaju
+Izbriši
+Još nema snimki. Svaka završena utrka sama se sprema ovamo i možeš je pogledati bilo kada.
+Priprema snimke…
+Start
+START!
+prerani start, mora se vratiti.
+Vrata prođena!
+Oznaka # obiđena!
+prema:
+Jedan okret gotov, preostalo
+Kazna odrađena!
+Prošao si oznaku s pogrešne strane!
+Kuc!
+Cilj!
+vjetar
+brzina
+Lijevo
+Desno
+Okret
+Spinaker
+Visina pogleda
+Vrijeme
+10 sekundi natrag
+Reproduciraj, zaustavi
+10 sekundi naprijed
+Brzina
+Prethodni brod
+Sljedeći brod
+Kamera
+Pogled
+Zvuk uključen
+Zvuk isključen
+Spinaker se diže samo niz vjetar i u krmu.
+Najprije na slobodnu vodu, zatim okret.
+Start za
+sekundi do starta
+Vremensko ograničenje je isteklo.
+Prerani start!
+Vrati se potpuno iza startne linije i startaj ponovno.
+Prerano si stigao na liniju – nekoliko sekundi bit ćeš sporiji.
+U redu, sada možeš startati!
+Prešao si startnu liniju, naprijed!
+Prema cilju!
+Slijede vrata
+§
+oznaka
+Oznaka #: vrati se i obiđi je lijevim bokom, inače tvoj završetak ne vrijedi.
+Dodirnuo si oznaku.
+To nije oznaka ove stranice, pa nema kazne.
+Kazna: okret od 360°
+Prekršaj
+Napravi okret od 360°!
+napravio je prekršaj prema tebi i radi kazneni okret.
+Kazneni okret od 360°
+Tvoj završetak još ne vrijedi!
+Najprije napravi okret od 360°, zatim ponovno prođi cilj.
+Ukloni se!
+prvi je stigao na cilj.
+Natrag iza startne linije!
+Startna linija
+Cilj
+Vrata
+natrag
+na cilju
+START
+CILJ
+DIPLOMA
+Jedriličarska regata Zephyr
+#. MJESTO
+~
+bez prekršaja
+Počinje proglašenje rezultata…
+Proglašenje rezultata trenutačno se ne može učitati.
+Uručenje zlatne medalje
+Uručenje srebrne medalje
+Uručenje brončane medalje
+Pehar je tvoj!
+Pobjednik kupa
+Čestitamo
+jedrilica u floti
+Rezultati
+§
+Na suprotnim uzdama
+Brod na lijevim uzdama uklanja se brodu na desnim uzdama.
+Iste uzde, u preklapanju
+Brod u privjetrini uklanja se brodu u zavjetrini.
+Iste uzde, bez preklapanja
+Brod straga uklanja se brodu sprijeda.
+Tijekom letanja
+Tko prolazi kroz vjetar, uklanja se svima dok ne zajedri oštro na novim uzdama.
+Stjecanje prednosti
+Tko je upravo stekao prednost, najprije drugome daje prostor da se ukloni.
+Promjena kursa
+Ni brod s prednošću ne smije skrenuti na drugoga tako da se ovaj ne može ukloniti.
+Prostor kod oznake
+Unutar 3 duljine broda od oznake vanjski ili stražnji brod daje prostor unutarnjem.
+Kazneni okret, prerani start
+Tko radi kaznu ili se vraća nakon preranog starta, uklanja se ostalima.
+Nakon cilja
+Tko je završio, ne smije smetati onima koji se još natječu.
+Jedrenje staze
+Sve oznake treba potpuno obići, redom i s propisane strane. Pogreška se može ispraviti i tek tada završetak vrijedi.
+Dodir oznake
+Prije starta ne smiješ dodirnuti krajeve startne linije, a poslije oznake stranice kojom jedriš.
+Desne!
+U zavjetrini sam!
+Ispred sam!
+Još letaš, ukloni se!
+Prostora, molim!
+Drži kurs!
+Prostor kod oznake!
+Stojiš u vjetru!
+Otpadni od vjetra!
+Oštro uz vjetar
+desne uzde
+lijeve uzde
+Uz vjetar malo punije
+Bočni vjetar
+Niz vjetar
+Vjetar u krmu
+§
+Trokutna staza
+Olimpijski trokut
+Dvostruki trokut
+Trokut – gore-dolje – trokut
+Gore-dolje s vratima
+Gore-dolje, tri kruga
+Gore-dolje s donjom oznakom
+Gore-dolje, cilj niz vjetar
+Trapezna staza
+Trapez, vanjska petlja
+Trapez, unutarnja petlja
+Orcanje do oznake 1, dvije stranice niz vjetar preko bočne oznake (2), zatim orcanje do cilja.
+Jedan trokut pa krug gore-dolje – klasična olimpijska staza.
+Dva puna kruga trokuta: u svakom orcanje i dvije stranice niz vjetar.
+Najduža klasična staza: trokut, krug gore-dolje i još jedan trokut.
+Nakon oznake 1 treba obići i razdjelnu oznaku 1a, a dolje proći kroz vrata. Cilj u krmu.
+Tri puta uz vjetar, razdjelna oznaka, dvaput vrata. Cilj u krmu.
+Dva kruga oko oznake 1, razdjelne 1a i donje 2, cilj orcanjem.
+Dva kruga s razdjelnom oznakom i vratima, nakon zadnje donje oznake brza stranica do cilja.
+Orcanje, niz vjetar, krma pa cilj niz vjetar: svaka stranica traži drukčija jedra.
+Nakon oznaka 1 i 2 slijedi vanjska petlja kroz vrata 3, cilj niz vjetar.
+Najprije unutarnja petlja kroz vrata 4, zatim niz vjetar do 2, u krmu do 3 i cilj niz vjetar.
+§
+Slab, ravnomjeran vjetar ispod Kőhegyja – idealno zagrijavanje.
+Svaka strana trapeza traži drukčija jedra. Niz vjetar digni spinaker!
+Na tamnijim mrljama vode vjetar je jači – isplati se ići onamo.
+Kod gornje oznake brodovi na lijevim uzdama nemaju prednost: gledaj tko je na desnima!
+Oznaku 2 treba obići dvaput, a između toga dobra je bilo koja strana vrata.
+Noćna utrka ispred luke: oznake trepere.
+Slab, promjenjiv vjetar – prati vjetromjer!
+Najprije unutarnja petlja, tek onda oznaka 2.
+Nakon zadnje donje oznake kratka, brza stranica vodi do cilja.
+Dva kruga trokuta: kod bočne oznake treba kružiti.
+Nakon trokuta dolazi puni krug gore-dolje i tek onda cilj.
+Svjež vjetar s naletima nakon pljuska.
+Noćna staza gore-dolje pod svjetlima vijadukta.
+Jak vjetar s naletima ispred Szent György-hegyja i Gulácsa.
+Večernja staza gore-dolje uz svjetla ljetne svečanosti.
+Duga staza ispod Szépkilátóa: osam oznaka, rasporedi rizik!
+Staza gore-dolje na mjesečini ispod vidikovca Óvári.
+Trapez ispod kapele svetog Mihovila, uz sve jači vjetar.
+Olujni vjetar! Brod je vrlo brz, ali naleti su snažni.
+Veliko finale: najduža staza, jak vjetar ispod visoke obale.
+§
+Slijedi oznaka #
+u floti od #a jedrilica, staza #b: #c
+Sudari dopušteni, bez kazne
+Vrijede sva pravila, kazna: okret od 360°
+Prema stazi
+mijenja se i tijekom utrke
+Zora
+Dan
+Zalazak sunca
+Noć
+Pokaži mi pravi smjer
+zeleni luk na vjetromjeru
+Ne, hvala
+Automatska
+Štedljiva
+Lijepa
+Najljepša
+Zvukovi
+Glazba
+Muškarac
+Žena
+Kormilarenje
+Vjetromjer
+Sljedeća oznaka
+Balatonski kup
+Rekordi staza
+Moje medalje
+Prijenos
+Iza broda
+Ukrug
+Cijela staza
+Paluba
+Dalje
+Melodija Zephyr
+Veseli ukulele
+Velika pustolovina
+Uzlet
+Mirno jedrenje
+S dvije velike strelice okrećeš brod ulijevo i udesno. Posada namješta jedra.
+Brod okrećeš tipkama ← i → ili dvjema velikim strelicama. Posada namješta jedra.
+Plava strelica pokazuje odakle puše vjetar. U crveno polje, ravno u vjetar, ne može se jedriti. Okreni kamo pokazuje zeleni luk!
+Ovdje vidiš svoje mjesto, vrijeme i sljedeću oznaku. Obiđi je s propisane strane; put pokazuju strelice na vodi.
+Jednim pritiskom brod prelazi na druge uzde.
+Na tipkovnici: razmaknica.
+Kad gumb pulsira zeleno, vrijeme je za okret.
+Ovim klizačem udaljavaš kameru: od palube do pogleda na cijelu stazu pred tobom.
+Može i s dva prsta.
+Može i kotačićem miša.

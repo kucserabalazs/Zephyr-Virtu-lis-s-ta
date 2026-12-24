@@ -1,0 +1,306 @@
+La vista 3D non si avvia
+Su questo dispositivo o browser la grafica 3D non è disponibile. Aggiorna il browser o prova un altro dispositivo.
+Preparazione del percorso…
+Suoni e musica
+Inserisci il tuo nome e la foto!
+Regata
+Percorsi
+Classifica
+Replay
+Impostazioni
+Regole
+Scelta del percorso
+20 località · sempre almeno 3 boe da girare
+giri di boa
+nodi
+Indietro
+Livello
+Numero di barche
+Ora del giorno
+Aiuto al timone
+Qualità dell'immagine
+OK
+Quale musica vuoi?
+Attiva
+Sì
+No
+Nome e foto
+La tua foto appare sul podio, sul diploma, in classifica e sulla tua vela. L'immagine resta su questo dispositivo.
+Cambia foto
+Carica foto
+Il tuo nome
+Scrivi qui il tuo nome
+La tua figura sul podio
+cancello
+barche
+Livello agonistico
+Livello amatoriale
+Ordine delle boe
+Ogni boa va girata completamente lasciandola a sinistra: resta sul lato sinistro della barca e le giri intorno verso sinistra.
+Al cancello si passa tra le due boe.
+Se ne salti una devi tornare indietro, altrimenti l'arrivo non è valido.
+Regole:
+chi naviga mure a dritta ha la precedenza e non puoi toccare la boa. Per ogni infrazione devi fare un giro di 360° prima dell'arrivo.
+Gli urti sono permessi: nessuna penalità, rallenti soltanto. L'equipaggio regola le vele, tu devi solo timonare.
+§
+Alla partenza
+Aspetta il via dietro la linea!
+Salta
+Avanti
+Via!
+Pausa
+Riprendi
+Ricomincia
+secondo il Regolamento di Regata
+Mure a dritta
+il vento arriva dal lato destro della barca.
+Mure a sinistra
+il vento arriva dal lato sinistro.
+Penalità
+secondo le nostre istruzioni di regata ogni infrazione costa un giro completo di 360°, lontano dagli altri. Finché non è fatto, l'arrivo non è valido.
+nessuna penalità, gli urti sono permessi. Gli avversari del computer cercano comunque di evitarti.
+Giocatore
+Tu
+non arrivato
+Non sei arrivato
+#° posto
+record del percorso!
+Le tue infrazioni
+Guarda
+Consegna delle medaglie
+Premiazione
+Diploma
+Di nuovo
+Prossimo percorso
+mure a dritta
+mure a sinistra
+Coppa del Balaton – su ogni percorso conta la tua ultima regata.
+percorso
+Barca
+Punti
+Non hai ancora concluso una regata. Parti dal primo percorso!
+Agonistico
+Amatoriale
+Nessun record ancora.
+I primi tre ricevono una medaglia.
+Preparazione del diploma…
+Scarica
+Stampa
+Chiudi
+§
+Eliminare?
+Caricamento delle registrazioni…
+le tue ultime 30 regate su questo dispositivo
+Elimina
+Ancora nessuna registrazione. Ogni regata conclusa viene salvata qui da sola e puoi rivederla quando vuoi.
+Preparazione della registrazione…
+Partenza
+VIA!
+partenza anticipata, deve tornare indietro.
+Cancello superato!
+Boa # girata!
+contro:
+Un giro fatto, ne restano
+Penalità scontata!
+Hai passato la boa dal lato sbagliato!
+Urto!
+Arrivo!
+vento
+velocità
+Sinistra
+Destra
+Virata
+Spinnaker
+Altezza della vista
+Tempo
+Indietro di 10 secondi
+Riproduci, pausa
+Avanti di 10 secondi
+Velocità
+Barca precedente
+Barca successiva
+Telecamera
+Vista
+Suoni attivati
+Suoni disattivati
+Lo spinnaker si issa solo al lasco e in poppa.
+Prima in acque libere, poi giriamo.
+Partenza tra
+secondi alla partenza
+Tempo limite scaduto.
+Partenza anticipata!
+Torna completamente dietro la linea di partenza e riparti.
+Sei arrivato presto sulla linea: per qualche secondo sarai più lento.
+Bene, ora puoi partire!
+Hai tagliato la linea di partenza, vai!
+Verso l'arrivo!
+Ora: il cancello
+§
+boa
+Boa #: torna indietro e girala lasciandola a sinistra, altrimenti l'arrivo non è valido.
+Hai toccato la boa.
+Non è una boa di questo lato, quindi nessuna penalità.
+Penalità: giro di 360°
+Infrazione
+Fai un giro di 360°!
+ha commesso un'infrazione contro di te e fa un giro di penalità.
+Giro di penalità di 360°
+Il tuo arrivo non è ancora valido!
+Fai prima il giro di 360°, poi taglia di nuovo l'arrivo.
+Spostati!
+è arrivato primo.
+Torna dietro la linea di partenza!
+Linea di partenza
+Arrivo
+Cancello
+rientro
+arrivato
+PARTENZA
+ARRIVO
+DIPLOMA
+Regata velica Zephyr
+#° POSTO
+~
+senza infrazioni
+La premiazione sta per iniziare…
+La premiazione non può essere caricata ora.
+Consegna della medaglia d'oro
+Consegna della medaglia d'argento
+Consegna della medaglia di bronzo
+La coppa è tua!
+Vincitore della coppa
+Congratulazioni
+barche in regata
+Risultati
+§
+Su mure opposte
+La barca mure a sinistra si tiene discosta da quella mure a dritta.
+Stesse mure, ingaggiate
+La barca sopravvento si tiene discosta da quella sottovento.
+Stesse mure, non ingaggiate
+La barca dietro si tiene discosta da quella davanti.
+Durante la virata
+Chi passa la prua al vento si tiene discosto da tutti finché non è di bolina sulle nuove mure.
+Acquisire la precedenza
+Chi ha appena ottenuto la precedenza deve prima dare all'altro lo spazio per scostarsi.
+Cambio di rotta
+Anche chi ha la precedenza non può virare addosso a un altro impedendogli di scostarsi.
+Spazio alla boa
+Entro 3 lunghezze dalla boa, la barca esterna o dietro dà spazio a quella interna.
+Giro di penalità, partenza anticipata
+Chi fa una penalità o rientra dopo una partenza anticipata si tiene discosto dagli altri.
+Dopo l'arrivo
+Chi è già arrivato non deve ostacolare chi è ancora in regata.
+Compiere il percorso
+Tutte le boe vanno girate completamente, in ordine e dal lato indicato. Chi sbaglia può tornare a correggere, e solo così l'arrivo è valido.
+Toccare una boa
+Prima della partenza non si toccano le estremità della linea, poi le boe del lato che stai navigando.
+Dritta!
+Sono sottovento!
+Sono davanti!
+Stai ancora virando, spostati!
+Acqua!
+Tieni la rotta!
+Acqua alla boa!
+Sei prua al vento!
+Poggia per uscire dal vento!
+Bolina
+mure a dritta
+mure a sinistra
+Bolina larga
+Traverso
+Lasco
+Poppa
+§
+Percorso a triangolo
+Triangolo olimpico
+Doppio triangolo
+Triangolo – bastone – triangolo
+Bastone con cancello
+Bastone, tre giri
+Bastone con boa di poppa
+Bastone con arrivo al lasco
+Percorso a trapezio
+Trapezio, giro esterno
+Trapezio, giro interno
+Bolina fino alla boa 1, due lati al lasco passando per la boa di strambata (2), poi arrivo di bolina.
+Un triangolo e poi un bastone: il classico percorso olimpico.
+Due giri completi del triangolo: a ogni giro una bolina e due laschi.
+Il percorso classico più lungo: triangolo, bastone, ancora un triangolo.
+Dopo la boa 1 va girata anche la boa di disimpegno 1a, in basso si passa dal cancello. Arrivo in poppa.
+Tre volte controvento, disimpegno, due volte il cancello. Arrivo in poppa.
+Due giri intorno alla boa 1, al disimpegno 1a e alla boa di poppa 2, arrivo di bolina.
+Due giri con disimpegno e cancello; dopo l'ultima boa di poppa un lasco veloce fino al traguardo.
+Bolina, lasco, poppa e arrivo al lasco: ogni lato vuole una regolazione diversa.
+Dopo le boe 1 e 2 c'è il giro esterno dal cancello 3, arrivo al lasco.
+Prima il giro interno dal cancello 4, poi lasco fino alla 2, poppa fino alla 3 e arrivo al lasco.
+§
+Vento leggero e costante sotto il Kőhegy: riscaldamento ideale.
+Ogni lato del trapezio vuole una regolazione diversa. Al lasco issa lo spinnaker!
+Nelle macchie d'acqua più scure c'è più vento: conviene andarci.
+Alla boa di bolina chi arriva mure a sinistra non ha la precedenza: guarda chi è mure a dritta!
+La boa 2 va girata due volte; nel mezzo va bene qualsiasi lato del cancello.
+Regata notturna davanti al porto: le boe lampeggiano.
+Vento leggero e ballerino: osserva l'anemometro!
+Prima il giro interno, solo dopo arriva la boa 2.
+Dopo l'ultima boa di poppa un lasco breve e veloce porta al traguardo.
+Due giri del triangolo: alla boa laterale bisogna strambare.
+Dopo il triangolo c'è un bastone completo e solo poi l'arrivo.
+Vento fresco e rafficato dopo l'acquazzone.
+Bastone notturno sotto le luci del viadotto.
+Vento forte e rafficato davanti al Szent György-hegy e al Gulács.
+Bastone serale tra le luci della festa d'estate.
+Percorso lungo sotto lo Szépkilátó: otto boe, dosa i rischi!
+Bastone al chiaro di luna sotto il belvedere Óvári.
+Trapezio sotto la cappella di San Michele, con vento in aumento.
+Vento di burrasca! La barca vola, ma le raffiche sono forti.
+La finalissima: il percorso più lungo, vento forte sotto la scogliera.
+§
+Ora: boa #
+in una flotta di #a barche, percorso #b: #c
+Urti permessi, nessuna penalità
+Tutte le regole, penalità: giro di 360°
+Secondo il percorso
+cambia anche durante la regata
+Alba
+Giorno
+Tramonto
+Notte
+Mostrami la direzione giusta
+arco verde sull'anemometro
+No, grazie
+Automatica
+Risparmio
+Bella
+La più bella
+Suoni
+Musica
+Uomo
+Donna
+Timone
+Anemometro
+La prossima boa
+Coppa del Balaton
+Record
+Le mie medaglie
+Diretta TV
+Dietro la barca
+Intorno
+Tutto il percorso
+Ponte
+Più lontano
+Melodia Zephyr
+Ukulele allegro
+Grande avventura
+In volo
+Navigazione tranquilla
+Con le due grandi frecce giri la barca a sinistra e a destra. L'equipaggio regola le vele.
+Gira la barca con i tasti ← e → o con le due grandi frecce. L'equipaggio regola le vele.
+La freccia blu mostra da dove soffia il vento. Nella zona rossa, dritto controvento, non si può navigare. Gira dove indica l'arco verde!
+Qui vedi la tua posizione, il tempo e la prossima boa. Girala dal lato indicato; le frecce sull'acqua mostrano la strada.
+Con una pressione la barca passa sulle altre mure.
+Da tastiera: barra spaziatrice.
+Quando il pulsante lampeggia in verde è ora di virare.
+Con questo cursore allontani la telecamera: dal ponte fino a vedere tutto il percorso davanti a te.
+Anche con due dita.
+Anche con la rotella del mouse.
