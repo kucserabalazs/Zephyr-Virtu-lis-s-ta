@@ -21,3 +21,5 @@ class Szalag {
 }
 /* szalmakalap a fejen */
 const kalapol = (V, k, M, dol = -.05) => raultet(V, k, 4, M, "szalmakalap", { T: [M4.tol(-.005, .128, 0), M4.fz(dol), M4.nagy(1.04)] });
+/* egy ember mozgás-emlékezetének átszámítása másik viszonyítási rendszerbe (Ma → Mb), hogy átszálláskor, leeséskor ne ugorjon */
+function athelyez(em, Ma, Mb) { if (!em.G) return; const I = M4.szor(M4.inv(Mb), Ma), o = M4.pont(I, [0, 0, 0]); em.h = M4.pont(I, em.h); for (let i = 0; i < 57; i++) em.G.set(egys(kul(M4.pont(I, [em.G[i * 3], em.G[i * 3 + 1], em.G[i * 3 + 2]]), o)), i * 3); }

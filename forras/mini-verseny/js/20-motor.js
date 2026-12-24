@@ -11,7 +11,7 @@ class Motor {
     this.ubo = gl.createBuffer(); gl.bindBuffer(gl.UNIFORM_BUFFER, this.ubo); gl.bufferData(gl.UNIFORM_BUFFER, this.k.byteLength, gl.DYNAMIC_DRAW); gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, this.ubo);
     this.egy = [1, 1, 1]; this.R0 = new Float32Array(160); for (let i = 0; i < 10; i++) this.R0.set(M4.egy(), i * 16);
     this.negyzet = this.vao([[new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), [[0, 2, gl.FLOAT, false, 8, 0]]]]);
-    this.prog("test", VS_TEST, FS_TEST); this.prog("testM", VS_TEST.replace("#ifdef MELYSEG", "#if 1"), FS_MELY); this.prog("huzal", VS_HUZAL, FS_HUZAL); this.prog("vaszon", VS_VASZON, FS_VASZON); this.prog("vaszonM", VS_VASZON.replace("#ifdef MELYSEG", "#if 1"), FS_MELY); this.prog("viz", VS_VIZ, FS_VIZ); this.prog("matrica", VS_VASZON, FS_MATRICA); this.matricak = []; this.prog('korong', VS_KORONG, FS_KORONG); this.korongok = []; this.vA = new Float32Array(8 * 2 * 400); this.vN = 0; { const q = this.vao([[this.vA, [[0, 3, gl.FLOAT, false, 32, 0], [1, 4, gl.FLOAT, false, 32, 12], [2, 1, gl.FLOAT, false, 32, 28]], true]]); this.vV = q.v; this.vB = q.B[0]; } this.M0 = M4.egy();
+    this.prog("test", VS_TEST, FS_TEST); this.prog("testM", VS_TEST.replace("#ifdef MELYSEG", "#if 1"), FS_MELY); this.prog("huzal", VS_HUZAL, FS_HUZAL); this.prog("vaszon", VS_VASZON, FS_VASZON); this.prog("vaszonM", VS_VASZON.replace("#ifdef MELYSEG", "#if 1"), FS_MELY); this.prog("viz", VS_VIZ, FS_VIZ); this.prog("matrica", VS_VASZON, FS_MATRICA); this.matricak = []; this.prog('korong', VS_KORONG, FS_KORONG); this.korongok = []; this.vA = new Float32Array(8 * 2 * 1200); this.vN = 0; { const q = this.vao([[this.vA, [[0, 3, gl.FLOAT, false, 32, 0], [1, 4, gl.FLOAT, false, 32, 12], [2, 1, gl.FLOAT, false, 32, 28]], true]]); this.vV = q.v; this.vB = q.B[0]; } this.M0 = M4.egy();
     this.arnyW = this.telefon ? 2048 : 4096; this.arnyH = this.telefon ? 256 : 512; this.arny = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.arny); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, this.arnyW, this.arnyH);
     for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
     this.arnyF = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.arnyF); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.arny, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
@@ -69,7 +69,7 @@ class Motor {
   }
   matrica(g, M, kep, mt) { this.matricak.push({ g, M, kep, mt: mt || [.22, 0, 1, 0] }); }
   /* kötél, drót két vagy több pont között (sRGB szín 0..1) */
-  vonal(pts, c = [.9, .92, .95], a = .8) { const A = this.vA; for (let i = 0; i < pts.length - 1 && this.vN < 796; i++) for (const p of [pts[i], pts[i + 1]]) { const o = this.vN++ * 8; A[o] = p[0]; A[o + 1] = p[1]; A[o + 2] = p[2]; A[o + 3] = c[0]; A[o + 4] = c[1]; A[o + 5] = c[2]; A[o + 6] = a; A[o + 7] = 0; } }
+  vonal(pts, c = [.9, .92, .95], a = .8) { const A = this.vA; for (let i = 0; i < pts.length - 1 && this.vN < 2396; i++) for (const p of [pts[i], pts[i + 1]]) { const o = this.vN++ * 8; A[o] = p[0]; A[o + 1] = p[1]; A[o + 2] = p[2]; A[o + 3] = c[0]; A[o + 4] = c[1]; A[o + 5] = c[2]; A[o + 6] = a; A[o + 7] = 0; } }
   /* gyorsan forgó légcsavar: M a tengely (helyi y) iránya és helye, R sugár, n lapátszám */
   korong(M, R, n, fazis, a = 1, c = [.09, .10, .11], veg = [.9, .75, .1]) { this.korongok.push({ M, R, n, f: fazis, a, c, veg }); }
   _korongok() { if (!this.korongok.length) return; const gl = this.gl, P = this.P.korong, u = P.u; gl.useProgram(P.p); gl.bindVertexArray(this.negyzet.v); for (const q of this.korongok) { gl.uniformMatrix4fv(u.uM, false, q.M); gl.uniform4f(u.uP, q.R, q.n, q.f, q.a); gl.uniform3fv(u.uC, q.c); gl.uniform3fv(u.uV2, q.veg); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
@@ -89,9 +89,9 @@ class Motor {
     /* 3. fő kép */
     this.kozos(f, false); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.W, this.H); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); this._reteg(this.eg, false);
     this._testek(this.P.test); this._vasznak(this.P.vaszon); this._matricak(); if (this.emberek) this.emberek.rajz(this, "kep"); if (this.polip) this.polip.rajz(this, "kep");
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); this._huzalok(this.P.huzal); gl.depthMask(true);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     { const P = this.P.viz, u = P.u; gl.useProgram(P.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex.hul); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, this.tukT); gl.uniform1i(u.uHul, 0); gl.uniform1i(u.uTuk, 6); const zk = this.alap / (this.S * this.sinp) + .5, zt = -(f.vizTeto - this.alap) / (this.S * this.sinp); gl.uniform4f(u.uTer, this.cx - this.fel - 1, this.cx + this.fel + 1, zk, zt); gl.uniform4f(u.uP, f.hullam, f.csx, f.csw, f.halv); gl.uniform4fv(u.uSz, f.lokes || [0, 0, 1, 0]); gl.bindVertexArray(this.negyzet.v); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
-    gl.depthMask(false); this._korongok(); this._reteg(this.utan, false); gl.depthMask(true); gl.disable(gl.BLEND); if (this._bub) this._bub();
+    gl.depthMask(false); this._huzalok(this.P.huzal); this._korongok(); this._reteg(this.utan, false); gl.depthMask(true); gl.disable(gl.BLEND); if (this._bub) this._bub();
   }
   _reteg(l, tukor) { for (const f of l) f(this, tukor); }
 }
