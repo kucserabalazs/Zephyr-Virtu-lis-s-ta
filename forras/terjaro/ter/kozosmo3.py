@@ -66,7 +66,7 @@ def solve(E,ids,verb=True):
     return {k:dict(R=Rs[i],p=X[i,3:6].copy(),h=float(np.exp(X[i,6])),psi=float(X[i,0]),tilt=np.degrees(X[i,1:3])) for k,i in ix.items()},rep
 def umeyama2(P,Q):
     mp,mq=P.mean(0),Q.mean(0); A=(P-mp)[:,0]+1j*(P-mp)[:,1]; B=(Q-mq)[:,0]+1j*(Q-mq)[:,1]; z=(np.conj(A)@B)/(np.conj(A)@A).real; return abs(z),np.angle(z),mp,mq
-GYENGE={('strand-ut1','utca'),('fedett-bejaro','korvett-eloszoba'),('korvett-nappali','korvett-terasz'),('schooner-eloter','schooner-terasz2'),('fedett-bejaro','oldal-bejaro')}
+GYENGE={('strand-ut1','utca')}
 ROSSZ={('schooner-furdo','schooner-konyha'),('kert','schooner-terasz2'),('korvett-konyha','korvett-terasz'),('kert','sup'),('schooner-halo','schooner-nappali2')}
 if __name__=='__main__':
     E=pickle.load(open('graf2.pkl','rb')); G={}; REP=[]

@@ -1969,7 +1969,7 @@ body.zx-places .lepo, body.nav-edit .lepo { display: none !important; }
 </div>
 
 <script src="../foglalas/zephyr-foglalo.js?v=165f86c60b"></script>
-<script src="terjaro.js?v=4610e75816"></script>
+<script src="terjaro.js?v=1884208de0"></script>
 <script>
 /* ==========================================================================
    TÚRA ADATOK
@@ -2011,6 +2011,7 @@ const SCENES = {
                       sign: [.355, .589, [["hatso-lepcso", "Kert és parkoló", 0, ["parking", "grill", "sup", "bike"]], ["schooner-terasz2", "Schooner", 0, ["bed"], [5]], ["fedett-bejaro", "Korvett · Dingi", 90, ["bed"], [1, 2]], ["folyoso-fregatt", "Fregatt · Kalóz", 45, ["bed", "stairs"], [3, 4], "up"]]],
                       l: [["kapu", .76, .6, "Kapu felé", 0, "gate"]], pl: [["hatso-lepcso", .245, .575, "Tovább hátra: kert, parkoló, Schooner, Kadett", 0, "combo:parking,grill|sup,bike"], ["fedett-bejaro", .475, .58, "Lakások 1–4", 0, "combo:apt1,apt2|apt3,apt4"]], wl: [["hatso-lepcso", .245, .575, ""], ["schooner-terasz2", .273, .575, ""], ["fedett-bejaro", .475, .58, "Lakások 1–4"]] },   /* 2026-11-10 (a tulajdonos kérése): a lépcsőház felé EGYETLEN belépő jelző („Lakások 1–4”) – a Dingi teraszon állva már egyértelmű, merre a Korvett, a Dingi és fel a Fregatt, Kalóz; a külön „Kalóz terasz” és „Lépcső” jelző innen kikerült */
   "fedett-bejaro":  { g: "haz", nomap: 1, n: "Dingi Terasz", s: .815, m: [5.6, 18.9], t: [[.055, .555, "Mentőmellények"]], l: [["dingi-eloter", .752, .6, "Apartman 2\nDingi", 0, "apt2"], ["korvett-eloszoba", .234, .581, "Apartman 1\nKorvett", 0, "apt1"], ["oldal-bejaro", .489, .546, "Ki", 0, "exit"], ["folyoso-fregatt", .921, .562, "Lépcső fel a Kalóz és Fregatt apartmanokhoz", 55, "combo:stairs,apt3,apt4"]] },
+  "dingi-terasz":   { g: "haz", nomap: 1, n: "Dingi Terasz · udvar", s: .235, m: [2.9, 18.9], l: [["fedett-bejaro", .249, .6, "Dingi Terasz"], ["dingi-eloter", .151, .585, "Apartman 2\nDingi", 0, "apt2"], ["korvett-eloszoba", .345, .585, "Apartman 1\nKorvett", 0, "apt1"], ["oldal-bejaro", .769, .62, "Ki", 0, "exit"]] },   /* 2026-12-24: a tulajdonos eredeti felvételeiből */
   "lepcsohaz":      { g: "haz", nomap: 1, n: "Lépcső", s: .72, m: [7.53, 18.89], l: [["folyoso-fregatt", .775, .47, "Fel az emeletre"], ["fedett-bejaro", .9, .62, "Lépcsőház"]] },
   /* a „Lépcső teteje” megálló (emelet) 2026-11-10-én a tulajdonos kérésére kikerült a sétából (fölösleges megálló volt): a lépcsőn felfelé egyenesen a Kalóz Apartman teraszra, lefelé a Dingi teraszra lépünk. A képei (img/emelet*.jpg) megmaradtak. */
   "folyoso-fregatt":{ g: "haz", nomap: 1, n: "Kalóz Apartman terasz", s: .27, m: [6.81, 18.89], up: 1, t: [[.345, .53, "Közös hűtő"]], l: [["fregatt-bejarat", .27, .6, "Apartman 3\nFregatt", 0, "apt3"], ["folyoso-kaloz", .77, .6, "Apartman 4\nKalóz"], ["emeleti-terasz", .5, .62, "Emeleti terasz"], ["fedett-bejaro", .1, .75, "Lépcső le"]] },
@@ -2023,6 +2024,7 @@ const SCENES = {
   "sup":            { g: "haz", n: "SUP és kerékpár", s: 0.751, m: [4.16, -10.26], l: [["kert", .5, .62, "Grillező", 0, "grill"], ["biciklik", .25, .66, "Kerékpárok, hűtőszekrény, kompresszor", 0, "combo:bike,fridge,compressor"]] },
 
   /* ---- 1 · Korvett (Földszint) ---- */
+  "korvett-bejarat":   { g: "korvett", n: "Bejárat", s: .275, m: [2.25, 6.6], l: [["korvett-eloszoba", .245, .62, "Be"], ["fedett-bejaro", .685, .62, "Ki"]] },   /* 2026-12-24: nyitott ajtóval – ezen át lép be a séta */
   "korvett-eloszoba":  { g: "korvett", n: "Előszoba", s: .61, m: [2.2, 5.3], l: [["korvett-furdo", .26, .6, "Fürdőszoba"], ["korvett-nappali", .55, .62, "Nappali"], ["korvett-konyha", .78, .66, "Konyha"], ["fedett-bejaro", .93, .62, "Ki"]] },
   "korvett-furdo":     { g: "korvett", n: "Fürdőszoba", s: .306, m: [0.85, 5.35], l: [["korvett-eloszoba", .45, .6, "Előszoba"]] },
   "korvett-konyha":    { g: "korvett", n: "Konyha", s: .635, m: [3.6, 4.7], l: [["korvett-eloszoba", .519, .635, "Előszoba"], ["korvett-terasz", .73, .557, "Terasz"], ["fedett-bejaro", .41, .55, "Ki"], ["korvett-furdo", .47, .56, "Fürdőszoba"], ["korvett-nappali", .75, .66, "Nappali"], ["korvett-halo", .645, .6, "Hálószoba"]] },
@@ -2030,6 +2032,7 @@ const SCENES = {
                          t: [[.64, .64, "Franciaággyá\nnyitható"]], l: [["korvett-halo", .25, .58, "Hálószoba"], ["korvett-terasz", .469, .581, "Terasz"], ["korvett-furdo", .1, .55, "Fürdőszoba"], ["fedett-bejaro", .059, .544, "Ki"], ["korvett-konyha", .95, .65, "Konyha"]] },
   "korvett-halo":      { g: "korvett", n: "Hálószoba", s: .529, m: [1.3, 2.75], l: [["korvett-nappali", .8, .62, "Nappali"], ["korvett-halo2", .06, .72, "Másik nézet"]] },
   "korvett-halo2":     { g: "korvett", n: "Hálószoba · ablak", s: .755, m: [1.6, 1.3], l: [["korvett-nappali", .665, .6, "Nappali"], ["korvett-halo", .781, .746, "Ágy felől"]] },
+  "korvett-teraszajto":{ g: "korvett", n: "Teraszajtó", s: .235, m: [3.2, -.4], l: [["korvett-nappali", .235, .62, "Nappali"], ["korvett-terasz", .772, .64, "Terasz"]] },
   "korvett-terasz":    { g: "korvett", n: "Korvett Apartman terasz", s: .354, m: [2.5, -0.75], t: [[.693, .57, "Kerti csap"]], l: [["korvett-nappali", .255, .62, "Korvett Apartman"], ["kapu", .94, .68, "Kapu"]] },
 
   /* ---- 2 · Dingi (Földszint) ---- */
@@ -2068,14 +2071,16 @@ const SCENES = {
   "schooner-nappali2": { g: "schooner", n: "Szoba · étkező", s: 0.05, m: [2.4, 3.6], l: [["schooner-eloter", .76, .62, "Bejárat"], ["schooner-haloajto", .1, .6, "Hálószoba"], ["schooner-konyha", .65, .66, "Étkező"]] },   /* 2026-11-11 02:39 tulajdonos: az „Ágy” felirat „Étkező” lett, a „Konyha” felirat törölve (eredeti: ["schooner-nappali", .35, .72, "Konyha"]) */
   "schooner-haloajto": { g: "schooner", n: "Hálószoba ajtaja", s: .889, m: [1.55, 1.75], l: [["schooner-nappali2", .25, .66, "Szoba"], ["schooner-halo", .8, .66, "Hálószoba"]] },
   "schooner-halo":     { g: "schooner", n: "Hálószoba", s: .756, m: [2.95, 1.0], l: [["schooner-haloajto", .15, .6, "Szoba"]] },   /* 2026-11-13 tulajdonos: a „Hálószoba · ajtó” kép (schooner-halo2) törölve a Schoonerből */
-  "schooner-terasz2":  { g: "schooner", n: "Schooner Apartman Terasz", s: .33, m: [3.0, 6.95], l: [["schooner-eloter", .33, .6, "Apartman 5\nSchooner"], ["kert", .72, .62, "Parkoló és\nGrillterasz"], ["hatso-lepcso", .5, .6, "Vissza a járdára"], ["kadett-eloter", .86, .55, "Lépcső fel\nApartman 6 Kadett", 0, "apt6"]] }
+  "schooner-bejarat":  { g: "schooner", n: "Bejárat", s: .745, m: [3.4, 6.7], l: [["schooner-eloter", .74, .62, "Be"], ["schooner-terasz2", .315, .62, "Terasz"], ["hatso-lepcso", .045, .59, "Vissza a járdára"]] },
+  "schooner-terasz":   { g: "schooner", n: "Terasz · asztal", s: .42, m: [2.6, 7.75], l: [["schooner-eloter", .335, .585, "Apartman 5\nSchooner"], ["schooner-terasz2", .756, .64, "Terasz"], ["hatso-lepcso", .468, .585, "Vissza a járdára"]] },
+  "schooner-terasz2":  { g: "schooner", n: "Schooner Apartman Terasz", s: .33, m: [2.6, 8.5], l: [["schooner-eloter", .33, .6, "Apartman 5\nSchooner"], ["kert", .72, .62, "Parkoló és\nGrillterasz"], ["hatso-lepcso", .5, .6, "Vissza a járdára"], ["kadett-eloter", .86, .55, "Lépcső fel\nApartman 6 Kadett", 0, "apt6"]] }
 };
 
 /* Feliratozott helyek az alaprajzon/házvázlaton: "helyszín|felirat sorszáma": [x, y] méterben.
    A pontra kattintva a túra a helyszínre ugrik, és a feliratra néz. */
 /* Kadett (6): a Schooner pontos mása az emeleten – ugyanazokat a panorámaképeket és beállításokat használja */
-/* A terasz nem azonos, ezért azt nem másoljuk; a "Ki" nyíl a lépcsőn lefelé a Schooner teraszára vezet */
-Object.keys(SCENES).filter((k) => SCENES[k].g === "schooner" && k !== "schooner-terasz2").forEach((k) => {
+/* A terasz és a bejárat nem azonos, ezért azt nem másoljuk; a "Ki" nyíl a lépcsőn lefelé a Schooner teraszára vezet */
+Object.keys(SCENES).filter((k) => SCENES[k].g === "schooner" && !/terasz|bejarat/.test(k)).forEach((k) => {
   const c = JSON.parse(JSON.stringify(SCENES[k]));
   c.g = "kadett"; c.img = SCENES[k].img || k; c.priv = 1;  /* saját használatú lakás: elhomályosított képek */
   c.l = (c.l || []).map((a) => [a[0] === "schooner-terasz2" ? "schooner-terasz2" : a[0].startsWith("schooner-") ? a[0].replace("schooner-", "kadett-") : a[0]].concat(a.slice(1)).map((v) => typeof v === "string" ? v.replace("Schooner", "Kadett").replace("Apartman 5", "Apartman 6") : v));
@@ -4123,7 +4128,6 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     e.addEventListener("mouseenter", () => e.object3D.scale.setScalar(spotScale * 1.18));
     e.addEventListener("mouseleave", () => e.object3D.scale.setScalar(e === editSel ? spotScale * 1.35 : spotScale));
     e._arr = link; e._ix = 1; e._label = label;
-    try { if ((inVR || nav2dOn()) && e.object3D) { e.object3D.visible = false; VRN.hidden.push(e.object3D); } } catch (err) {}   /* a régi nyíl már születésekor rejtve, ha az új útjelzők élnek */
     e.addEventListener("click", () => { if (EDIT) { lastSpotClick = performance.now(); pick(e); return; } if (link[6] && WALKS[link[6]]) walk(WALKS[link[6]]); else go(to, false, arriveLook(to)); });
     return e;
   }
@@ -4245,7 +4249,6 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     root.setAttribute("position", `${p.x} ${p.y} ${p.z}`);
     root.setAttribute("rotation", `0 ${Math.atan2(-p.x, -p.z) * 180 / Math.PI} 0`);
     root._arr = sign; root._ix = 0; root._label = "Irányjelző tábla";
-    try { if ((inVR || nav2dOn()) && root.object3D) { root.object3D.visible = false; VRN.hidden.push(root.object3D); } } catch (err) {}
     const H = 4.6, W = H * SIGN_W / SIGN_H, k = H / SIGN_H;
     const plane = (canvas, w, h, x, y, z) => {
       const e = document.createElement("a-entity");
@@ -5767,17 +5770,57 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
 
   const imgUrl = (id) => `img/${(SCENES[id] && SCENES[id].img) || id}.jpg`;
   const thumbUrl = (id) => `img/${(SCENES[id] && SCENES[id].img) || id}-t.jpg`;
-  const warm = {};
-  function preload(id) { if (!warm[id]) { const i = new Image(); i.src = imgUrl(id); warm[id] = i; } }
+  /* Letöltött fotók (tömörítve, kb. 1 MB darabja): a szomszédos helyek képe már itt van, mire a vendég odalép */
+  const blobok = new Map();
+  function kepBlob(url) {
+    let p = blobok.get(url); if (p) { blobok.delete(url); blobok.set(url, p); return p; }
+    p = fetch(url).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }); p.catch(() => blobok.delete(url)); blobok.set(url, p);
+    if (blobok.size > (device === "pc" ? 36 : 14)) blobok.delete(blobok.keys().next().value); return p;
+  }
+  const preload = (id) => { kepBlob(imgUrl(id)).catch(() => {}); };
   /* A képet előbb letöltjük (fetch → blob), így a WebGL mindig "tiszta", saját forrású képet kap. */
   function imageFromBlob(url) {
-    return fetch(url).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then((b) => new Promise((res, rej) => {
+    return kepBlob(url).then((b) => new Promise((res, rej) => {
       const u = URL.createObjectURL(b), i = new Image();
       i.onload = () => { res(i); setTimeout(() => URL.revokeObjectURL(u), 0); }; i.onerror = () => { URL.revokeObjectURL(u); rej(); }; i.src = u;
     }));
   }
   function imageDirect(url) {
     return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+  }
+  /* ---------- Fotók kicsomagolása háttérszálon (2026-12-24) ----------
+     Egy 4096 × 2048-as fotó kicsomagolása és feltöltése 50–100 ezredmásodpercre megállította a képet – épp séta közben. Most külön szál csomagolja ki,
+     és csíkokban, képkockánként egy csíkkal kerül a videokártyára. Induláskor egy apró próbakép eldönti, hogy a böngésző tudja-e (fejjel lefelé fordítva
+     is jól adja-e vissza); ahol nem, ott marad a régi, egyszerű betöltés. */
+  const kepSzal = (() => {
+    let w = null, n = 0; const varok = new Map();
+    const MUNKA = `onmessage = async (e) => { const { n, blob, csik, szel } = e.data; try {
+      const o = { imageOrientation: "flipY", premultiplyAlpha: "none", colorSpaceConversion: "none" }; if (szel) { o.resizeWidth = szel; o.resizeHeight = szel / 2; o.resizeQuality = "medium"; }
+      const b = await createImageBitmap(blob, o), W = b.width, H = b.height, db = csik ? Math.max(1, Math.round(H / csik)) : 1, m = H / db, ki = [];
+      if (db === 1) ki.push(b); else { for (let k = 0; k < db; k++) ki.push(await createImageBitmap(b, 0, k * m, W, m)); b.close(); }
+      postMessage({ n, ki, W, H }, ki); } catch (x) { postMessage({ n, hiba: String(x) }); } };`;
+    const kep = (blob, csik, szel, ido) => new Promise((ok, nem) => { const k = ++n, t = setTimeout(() => { varok.delete(k); nem(new Error("idő")); }, ido || 20000); varok.set(k, (d) => { clearTimeout(t); d.hiba ? nem(new Error(d.hiba)) : ok(d); }); w.postMessage({ n: k, blob, csik, szel }); });
+    const kesz = (async () => {
+      try {
+        if (typeof Worker !== "function" || typeof createImageBitmap !== "function") return false;
+        w = new Worker(URL.createObjectURL(new Blob([MUNKA], { type: "text/javascript" }))); w.onmessage = (e) => { const f = varok.get(e.data.n); if (f) { varok.delete(e.data.n); f(e.data); } };
+        const c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true }); c.width = 8; c.height = 8; g.fillStyle = "#f00"; g.fillRect(0, 0, 8, 4); g.fillStyle = "#00f"; g.fillRect(0, 4, 8, 4);
+        const r = await kep(await new Promise((q) => c.toBlob(q, "image/png")), 4, 0, 2500); g.clearRect(0, 0, 8, 8); g.drawImage(r.ki[0], 0, 0); const p = g.getImageData(4, 2, 1, 1).data; r.ki.forEach((b) => b.close());
+        return r.ki.length === 2 && r.H === 8 && p[2] > 200 && p[0] < 60;   /* az első csík a kép alja (kék) */
+      } catch (e) { return false; }
+    })();
+    return { kesz, kep };
+  })();
+  /* fotó → kész textúra a videokártyán (mip: kicsinyített változatokkal is, hogy távolabbról ne szikrázzon) */
+  async function kepFel(blob, mip) {
+    const r = await kepSzal.kep(blob, 512), R = sceneEl.renderer, t = new THREE.Texture({ width: r.W, height: r.H }), hova = new THREE.Vector2(); let kesz = 0;
+    try {
+      t.colorSpace = THREE.SRGBColorSpace; t.flipY = t.generateMipmaps = false; t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.source.dataReady = false; t.needsUpdate = true;
+      if (mip) for (let a = r.W, b = r.H; ; a >>= 1, b >>= 1) { t.mipmaps.push({ width: a || 1, height: b || 1 }); if (a < 2 && b < 2) break; }   /* csak a hely foglalása, minden mérethez */
+      R.initTexture(t); t.mipmaps = [];
+      for (const b of r.ki) { hova.y = kesz * r.H / r.ki.length; kesz++; t.generateMipmaps = mip && kesz === r.ki.length; R.copyTextureToTexture(hova, { image: b }, t); b.close(); if (kesz < r.ki.length) await new Promise(xrRaf); }
+    } catch (e) { r.ki.forEach((b) => b.close()); t.dispose(); throw e; }
+    t.userData.blob = blob; return t;
   }
   /* Elhomályosítás: kicsinyítés, majd lágy visszanagyítás (minden böngészőben működik) */
   function blurImage(img) {
@@ -5789,11 +5832,17 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     const oc = out.getContext("2d"); oc.imageSmoothingQuality = "high"; oc.drawImage(mid, 0, 0, 2048, 1024);
     return out;
   }
+  /* fotó (blob) → textúra; ha a háttérszál nem használható, az egyszerű úton */
+  async function kepKesz(blob, mip) {
+    if (await kepSzal.kesz) return kepFel(blob, !!mip);
+    const u = URL.createObjectURL(blob); try { const t = new THREE.Texture(await imageDirect(u)); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; } finally { URL.revokeObjectURL(u); }
+  }
   async function loadTexture(id) {
-    let img = null;
+    let img = null; const priv = !!(SCENES[id] && SCENES[id].priv);
+    if (!priv && await kepSzal.kesz) try { return await kepFel(await kepBlob(imgUrl(id)), true); } catch (e) {}
     try { img = await imageFromBlob(imgUrl(id)); } catch (e) { try { img = await imageDirect(imgUrl(id)); } catch (e2) {} }
     if (!img) return null;
-    if (SCENES[id] && SCENES[id].priv) img = blurImage(img);
+    if (priv) img = blurImage(img);
     const t = new THREE.Texture(img);
     t.colorSpace = THREE.SRGBColorSpace;
     t.needsUpdate = true;
@@ -6317,7 +6366,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
   const TURA = {
     haz: ["utca", "kapu", "oldal-bejaro", "fedett-bejaro", "folyoso-fregatt", "emeleti-terasz", "hatso-lepcso", "kert", "biciklik", "sup"],
     strand: ["strand-ut1", "strand-ut2", "strand-bejarat", "strand-part", "strand-pallo", "strand-lepcso", "strand-viz", "steg-viz", "steg"],
-    korvett: ["korvett-eloszoba", "korvett-furdo", "korvett-konyha", "korvett-nappali", "korvett-halo", "korvett-halo2", "korvett-terasz"],
+    korvett: ["korvett-bejarat", "korvett-eloszoba", "korvett-furdo", "korvett-konyha", "korvett-nappali", "korvett-halo", "korvett-halo2", "korvett-terasz"],
     dingi: ["dingi-eloter", "dingi-furdo", "dingi-konyha", "dingi-ulosarok", "dingi-ablak"],
     fregatt: ["fregatt-bejarat", "fregatt-eloszoba", "fregatt-furdo", "fregatt-konyha", "fregatt-nappali", "fregatt-erkely", "fregatt-erkely2", "fregatt-erkely-halo", "fregatt-halo"],
     kaloz: ["kaloz-bejarat", "kaloz-eloter", "kaloz-furdo", "kaloz-konyha", "kaloz-szoba", "kaloz-asztal"],
@@ -6449,13 +6498,12 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     const sc = SCENES[id];
     while (spots.firstChild) spots.removeChild(spots.firstChild);
     spotTex.forEach((t) => t.dispose()); spotTex = [];
-    const shownLinks = sceneLinks(sc).filter((l) => isVisible(l[0])), xs = spreadLinks(shownLinks);
     spotScene = id;
-    shownLinks.forEach((l) => spots.appendChild(makeSpot(l, xs.get(l))));
+    /* a kézzel húzható nyilak és az irányjelző tábla csak a helyszín-szerkesztőé (#szerkesztes); a sétában és a szemüvegben az útjelzők (VRN) élnek */
+    if (EDIT) { const L = sceneLinks(sc).filter((l) => isVisible(l[0])), xs = spreadLinks(L); L.forEach((l) => spots.appendChild(makeSpot(l, xs.get(l)))); if (sceneSign(sc)) spots.appendChild(makeSign(sceneSign(sc))); }
     /* 2026-11-13: a sárga jelzések a szerkesztőben áthelyezhetők, törölhetők, újak tehetők ki (tjList) */
     let TL = null; try { TL = tjList(id); } catch (e) {}
     if (TL) TL.forEach((q) => { const e = makeInfo(q.info); e._tj = q.ref; e._tjInfo = q.info; try { tjWire(e); } catch (e2) {} spots.appendChild(e); }); else (sc.t || []).forEach((t) => spots.appendChild(makeInfo(t)));
-    if (sceneSign(sc)) spots.appendChild(makeSign(sceneSign(sc)));
   }
   /* opt: { szabad: a cél beállított nézete helyett a haladási irányban maradunk (padlóra kattintás, „Előre”), hatra, tart, kovetkezo – lásd terjaro.js } */
   async function go(id, first, lookX, opt) {
@@ -6476,7 +6524,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     const mesh = sky.getObject3D("mesh");
     if (tex && mesh) {
       const old = skyTex;
-      mesh.material.map = tex; mesh.material.color.set(0xffffff); mesh.material.needsUpdate = true; skyTex = tex; if (cube3d) setTimeout(() => cube3d && cube3d.env(tex), 60);
+      mesh.material.map = tex; mesh.material.color.set(0xffffff); mesh.material.needsUpdate = true; skyTex = tex; kockaFeny(id, tex);
       if (old) old.dispose();
     } else if (!tex) {
       busy = false;
@@ -6530,10 +6578,20 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     megerkezes(id, tex);
     return true;
   }
+  /* a menükocka üvegén a mostani hely tükröződik: nyugalomban, a fotó negyed akkora másából (séta közben nem számolunk vele) */
+  let kockaT = 0;
+  function kockaFeny(id, tex) {
+    clearTimeout(kockaT); if (!cube3d || !tex) return;
+    kockaT = setTimeout(async () => {
+      if (!cube3d || current !== id) return; if (busy || walking || (TER && TER.megy)) return kockaFeny(id, tex);
+      if (!tex.userData.blob) return cube3d.env(tex.image, true);
+      try { const r = await kepSzal.kep(tex.userData.blob, 0, 2048); if (cube3d && current === id) cube3d.env(r.ki[0], false); r.ki[0].close(); } catch (e) {}
+    }, 350);
+  }
   /* közös befejezés minden helyszínváltás végén: jelzők, felirat, térkép, szomszédos képek előtöltése, nagy felbontás */
   function megerkezes(id, tex) {
     const sc = SCENES[id];
-    if (cube3d) setTimeout(() => cube3d && cube3d.env(tex), 60);
+    kockaFeny(id, tex);
     editSel = null; buildSpots(id); spots.object3D.visible = true;
     current = id; updateUI(id); renderEdit();
     if (cam && !walking) cam.setAttribute("camera", "fov", deviceFov());
@@ -6548,7 +6606,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
      2026-11: Mesterfelvételek (8192 × 4096) gépen és VR-ben, lágy átmenet, VR mód (WebXR, Meta Quest)
      ================================================================================================== */
   /* ---------- Nagy felbontás: előbb a 4096-os kép, gépen/VR-ben utána észrevétlenül a 8192-es ---------- */
-  const HI8K = new Set(/*HI8K_LIST*/["biciklik", "dingi-ablak", "dingi-eloter", "dingi-furdo", "dingi-konyha", "dingi-ulosarok", "emelet", "emeleti-terasz", "fedett-bejaro", "folyoso-fregatt", "folyoso-kaloz", "fregatt-bejarat", "fregatt-eloszoba", "fregatt-erkely", "fregatt-erkely-halo", "fregatt-erkely2", "fregatt-furdo", "fregatt-halo", "fregatt-halo-ajto", "fregatt-halo2", "fregatt-konyha", "fregatt-nappali", "kaloz-asztal", "kaloz-bejarat", "kaloz-eloter", "kaloz-furdo", "kaloz-konyha", "kaloz-szoba", "kert", "korvett-eloszoba", "korvett-furdo", "korvett-halo", "korvett-halo2", "korvett-konyha", "korvett-nappali", "korvett-terasz", "lepcsohaz", "schooner-eloter", "schooner-furdo", "schooner-halo", "schooner-halo2", "schooner-haloajto", "schooner-konyha", "schooner-nappali", "schooner-nappali2", "schooner-terasz2", "steg", "steg-viz", "strand-bejarat", "strand-lepcso", "strand-pallo", "strand-part", "strand-ut1", "strand-ut2", "strand-viz", "sup"]);
+  const HI8K = new Set(/*HI8K_LIST*/["biciklik", "dingi-ablak", "dingi-eloter", "dingi-furdo", "dingi-konyha", "dingi-terasz", "dingi-ulosarok", "emelet", "emeleti-terasz", "fedett-bejaro", "folyoso-fregatt", "folyoso-kaloz", "fregatt-bejarat", "fregatt-eloszoba", "fregatt-erkely", "fregatt-erkely-halo", "fregatt-erkely2", "fregatt-furdo", "fregatt-halo", "fregatt-halo-ajto", "fregatt-halo2", "fregatt-konyha", "fregatt-nappali", "kaloz-asztal", "kaloz-bejarat", "kaloz-eloter", "kaloz-furdo", "kaloz-konyha", "kaloz-szoba", "kert", "korvett-bejarat", "korvett-eloszoba", "korvett-furdo", "korvett-halo", "korvett-halo2", "korvett-konyha", "korvett-nappali", "korvett-terasz", "korvett-teraszajto", "lepcsohaz", "schooner-bejarat", "schooner-eloter", "schooner-furdo", "schooner-halo", "schooner-halo2", "schooner-haloajto", "schooner-konyha", "schooner-nappali", "schooner-nappali2", "schooner-terasz", "schooner-terasz2", "steg", "steg-viz", "strand-bejarat", "strand-lepcso", "strand-pallo", "strand-part", "strand-ut1", "strand-ut2", "strand-viz", "sup"]);
   const hiUrl = (id) => `img/${(SCENES[id] && SCENES[id].img) || id}-8k.jpg`;
   const hiKey = (id) => (SCENES[id] && SCENES[id].img) || id;
   let HI_OK = null, hiTex = null, hiFor = null, hiJob = 0, hiLow = null;
@@ -6570,14 +6628,14 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       /* ne séta / áttűnés közben (akadna) – a letöltés is csak utána indul */
       while ((busy || walking) && job === hiJob && current === id) await sleep(250);
       if (job !== hiJob || current !== id || walking) return;
-      let img = null;
-      try { img = await imageFromBlob(hiUrl(id)); if (img.decode) await img.decode(); } catch (e) { return; }
+      let t = null;
+      try {
+        const b = await fetch(hiUrl(id)).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }); if (job !== hiJob || current !== id) return;
+        t = await kepKesz(b, !inVR);
+      } catch (e) { return; }
       while (busy && job === hiJob && current === id) await sleep(150);
-      if (job !== hiJob || current !== id) return;
-      const t = new THREE.Texture(img);
-      t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter;
+      if (job !== hiJob || current !== id) { t.dispose(); return; }
       try { t.anisotropy = Math.min(4, sceneEl.renderer.capabilities.getMaxAnisotropy()); } catch (e) {}
-      t.needsUpdate = true;
       if (hiTex && hiTex !== t) { const o = hiTex; hiTex = null; if (o !== skyTex) o.dispose(); }
       hiTex = t; hiFor = hiKey(id);
       applyHi(id, t);
@@ -6599,6 +6657,15 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       const u = hiUrl(k); if (hiWarm[u]) return; hiWarm[u] = 1;
       setTimeout(() => { try { fetch(u, { priority: "low" }).then((r) => r.blob()).catch(() => {}); } catch (e) {} }, 1500 + i * 1200);
     });
+  }
+  /* Telefonon, táblagépen a 8192-es kép egyben nem fér el: ott csempékben jön, és csak az a része, amerre a vendég néz (csempe.js, cs/) */
+  const CSEMPE_V = "e42630c060"; let csempe = null;
+  function csempeIndit() {
+    if (EDIT || flat || hiAllowed() || (navigator.connection && navigator.connection.saveData)) return;
+    const s = document.createElement("script"); s.src = "csempe.js?v=" + CSEMPE_V;
+    s.onload = () => { ZephyrCsempe.indit({ THREE, v: CSEMPE_V, alap: "cs/", kep: hiKey, hely: () => current, lehet: (id) => !inVR && !SCENES[id].priv, eg: () => sky.getObject3D("mesh"), sugar: () => SKY_R,
+      jelenet: () => sceneEl.object3D, kamera: camObj, kepFel: kepKesz, ebred: (ms) => zvWake(ms) }).then((ok) => { if (ok) csempe = ZephyrCsempe; }); };
+    document.head.appendChild(s);
   }
   /* jelenetváltáskor a régi 8K textúra eldobása (a memória miatt) */
   function hiDrop() {
@@ -6686,8 +6753,9 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       lathato: isVisible, telefon: () => device !== "pc", kepkocka: xrRaf,
       jelenet: () => sceneEl.object3D, rig: () => rig.object3D,
       csokkentett: () => matchMedia("(prefers-reduced-motion: reduce)").matches,
-      egTex: () => skyTex, kepTolt: loadTexture, elore: (t) => { try { sceneEl.renderer.initTexture(t); } catch (e) {} },
-      eg: (be) => { sky.object3D.visible = be; }, rejtve: () => busy || !nezSzabad(),
+      egTex: () => skyTex, rajzolo: () => sceneEl.renderer, kamera: camObj, kepTolt: loadTexture,
+      nyugi: () => !busy && !walking && !inVR && !document.hidden && !NEZ.u.size && Math.abs(NEZ.vx) + Math.abs(NEZ.vy) < .01 && !/OculusBrowser|Quest|Pico/i.test(navigator.userAgent), elore: (t) => { try { sceneEl.renderer.initTexture(t); } catch (e) {} },
+      eg: (be) => { sky.object3D.visible = be; if (csempe) csempe.lathato(be); }, rejtve: () => busy || !nezSzabad(),
       fej: terFej, irany: () => rig.object3D.rotation.y + terFej(), huz: () => !!(NEZ.fog && NEZ.fog.huz),
       doles: (v) => { const lc = terLook(); if (!lc || !lc.pitchObject) return 0; if (v != null && !gyroOn) lc.pitchObject.rotation.x = v; return lc.pitchObject.rotation.x; },
       fov: () => { const c = camObj(); return c ? c.fov : deviceFov(); }, fovBe: setFov, fovCel: deviceFov,
@@ -6708,6 +6776,12 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     if (!tex) return;
     if (old && old !== tex) old.dispose();
     megerkezes(id, tex);
+  }
+
+  /* ha a rendszer közben elvette a videokártyát (pl. telefonon, háttérből visszatérve), a mostani fotót újra feltöltjük, ugyanazzal a nézési iránnyal */
+  function kepUjra() {
+    const id = current; if (!id || flat) return;
+    loadTexture(id).then((t) => { if (!t) return; if (current !== id || busy) return t.dispose(); hiDrop(); const lc = terLook(); atvesz(id, t, rig.object3D.rotation.y + terFej(), lc ? lc.pitchObject.rotation.x : 0); });
   }
 
   /* ---------- 3D ALAPRAJZ (makett.js, 2026-12-23): a lakás körbeforgatható mása a fotókból ----------
@@ -6756,6 +6830,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
   }
   function nezWire() {
     const cv = sceneEl && sceneEl.canvas; if (!cv || nezWire.ok) return; nezWire.ok = true; cv.style.touchAction = "none";
+    cv.addEventListener("webglcontextrestored", kepUjra);
     const kepSzog = () => { const c = camObj(); return 2 * Math.tan((c ? c.fov : 75) * Math.PI / 360) / (cv.clientHeight || innerHeight); };
     const lehet = () => { const lc = terLook(); return nezSzabad() && lc && lc.data.enabled && !EDIT_FOG(); };
     const tav = () => { const a = [...NEZ.u.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1; };
@@ -6818,6 +6893,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       NEZ.mut = szab && !!(mk || NEZ.eger); TER.lep(dt);
     }
     if (!ITT.seta) ittLep();
+    if (csempe && !busy && !walking) csempe.lep(dt);
   }
 
   /* bent vagyunk-e egy apartmanban (és melyikben). A lakások terasza KINT van: az üdvözlés a lakás ajtajánál történik.
@@ -6862,6 +6938,8 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     try { let on = true; try { on = localStorage.getItem("zephyr-vr-eles") !== "0"; } catch (e) {} const xr = sceneEl.renderer && sceneEl.renderer.xr; if (xr && on) { if (!xr.isPresenting && xr.setFramebufferScaleFactor) xr.setFramebufferScaleFactor(1.25); if (xr.setFoveation) xr.setFoveation(.4); } } catch (e) {}
     inVR = true;
     if (flat) return;
+    if (TER) TER.elenged();   /* a 2D séta célképei VR-ben nem kellenek: több memória marad a szemüvegnek */
+    vrnClear();   /* a szemüvegben saját (a szemmagassághoz igazított) útjelzők épülnek – a lakásokban is, mert ott ezekkel lehet továbblépni */
     document.body.classList.add("in-vr");
     VRS.hands = [];
     xrStart();   /* kéz vagy kontroller: sugár + csippentés/ravasz; ha egyik sincs, fejjel nézés (1,5 mp) */
@@ -6969,7 +7047,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     const hu = !(window.ZI18N && ZI18N.lang && ZI18N.lang !== "hu");
     const raw = String(link[3] || "").replace(/\n/g, " · ").trim(), sc = SCENES[link[0]];
     if (hu) { const sh = vrnShort(raw); if (sh && sh.length <= 16) return { t: sh, sub: "" }; const sn = sc ? vrnShort(String(sc.n || "").replace(/\n/g, " ")) : ""; if (sn && sn.length <= 16) return { t: sn, sub: raw }; }
-    const lb = vT(raw), nm = sc ? vT(String(sc.n || "").replace(/\n/g, " ")) : "";   /* a választott nyelven */
+    const lb = vT(raw === "Ki" ? "Kijárat" : raw === "Be" ? "Bejárat" : raw), nm = sc ? vT(String(sc.n || "").replace(/\n/g, " ")) : "";   /* a választott nyelven */
     if (lb && lb.length <= 24) return { t: lb, sub: "" };
     return { t: nm && nm.length <= 26 ? nm : lb.slice(0, 22) + "…", sub: lb };
   }
@@ -7056,9 +7134,12 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     /* a betűtípus később töltődhet be: akkor újrarajzoljuk a címkéket */
     try { if (document.fonts && !VRN.fontOk) document.fonts.load(ZT.font(650, 64), "Á").then(() => { VRN.fontOk = true; VRN.list.forEach((q) => { q.fill = vrnLabelDraw(q.cvs, q.tt.t, q.tt.sub, q.kind, q.hot > .5); q.lt.needsUpdate = true; }); }); } catch (e) {}
   }
+  /* a lakások belső terei (szobák, nyitott ajtóban álló képek, erkély); a földszinti teraszokról több felé is el lehet indulni, ott marad az útjelző */
+  const bentVan = (sc) => { const g = GROUPS.find((q) => q.id === sc.g); return !!(g && g.no) && !/^\w+-terasz\d?$/.test(Object.keys(SCENES).find((k) => SCENES[k] === sc) || ""); };
   function vrnLinks(sc) {
     /* minden kimenő irány: nyilak (l), telefonos nyilak (pl – a tábla sorai pontos helyen), séta-irányok (wl) */
     const out = [], seen = new Set();
+    if (!inVR && bentVan(sc)) return out;   /* 2026-12-24 (Balázs): a lakásokban nincs tábla a képen – oda lépsz, ahová kattintasz */
     /* 2026-11-13: a szerkesztőben törölt (D) és újonnan létrehozott (A) táblák */
     let D = {}, A = {}; try { const id = sc === SCENES[current] ? current : Object.keys(SCENES).find((k) => SCENES[k] === sc); D = tbGet("del", id); A = tbGet("add", id); } catch (e) {}
     [].concat(sc.l || [], sc.pl || [], sc.wl || []).forEach((l) => { if (!l || !isVisible(l[0]) || seen.has(l[0])) return; seen.add(l[0]); if (D[l[0]]) return; out.push(l); });
@@ -7071,7 +7152,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     /* 2026-11-11: a régi táblák/nyilak csak akkor jönnek vissza, ha tényleg kellenek (pl. kilépés VR-ből) – jelenetváltáskor NEM villannak fel */
     VRN.hidden = VRN.hidden.filter((o) => { const el = o.el; if (el && el.isConnected && vrnOldHide(el)) return true; o.visible = true; return false; });
   }
-  function vrnOldHide(el) { return (inVR || nav2dOn()) && !worldOn() && (el._ix === 1 || (el._ix === 0 && (inVR || el._label === "Irányjelző tábla"))); }
+  function vrnOldHide(el) { return inVR && !worldOn() && el._ix === 0; }
   function vrnGo(mk) {
     if (busy) return; const link = mk.link; tsSzunet();
     try { Object.keys(XRP.src).forEach((k) => xrPulse(XRP.src[k].src, .5, 30)); } catch (e) {}
@@ -7175,8 +7256,8 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
   function nav2dOn() { return !inVR && NAV2D && !EDIT && !flat; }
   function vrnTick() {
     if ((!inVR && !nav2dOn()) || worldOn() || !spots) { if (VRN.g) vrnClear(); return; }
-    /* a régi jelzések (nyilak, irányjelző tábla) VR-ben rejtve */
-    Array.from(spots.children || []).forEach((el) => { if ((el._ix === 1 || (el._ix === 0 && (inVR || el._label === "Irányjelző tábla"))) && el.object3D && el.object3D.visible) { el.object3D.visible = false; VRN.hidden.push(el.object3D); } });
+    /* a sárga jelzések a szemüvegben rejtve */
+    if (inVR) Array.from(spots.children || []).forEach((el) => { if (el._ix === 0 && el.object3D && el.object3D.visible) { el.object3D.visible = false; VRN.hidden.push(el.object3D); } });
     if (busy || VRN.trans) { if (VRN.g) VRN.g.visible = false; return; }
     if (!VRN.g || VRN.scene !== current) vrnBuild();
     if (!inVR) vrn2dWire();
@@ -9024,7 +9105,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     try { vrAudioScene(); } catch (e) {}
   }
   function vrStepForward() {
-    /* a nézési irányodhoz legközelebb eső nyíl (±40°-on belül) – mintha rákattintanál */
+    /* a nézési irányodhoz legközelebb eső útjelző (±45°-on belül) – mintha rákattintanál */
     if (!spots) return false;
     const h = headPos(new THREE.Vector3()), f = new THREE.Vector3();
     headDir(f); f.y = 0; if (f.lengthSq() < 1e-6) return false; f.normalize();
@@ -9033,13 +9114,6 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       VRN.list.forEach((mk) => { const p = mk.m.position.clone().sub(h); p.y = 0; if (p.lengthSq() < 1e-4) return; p.normalize(); const dd = p.dot(f); if (dd > bdm) { bdm = dd; bm = mk; } });
       if (bm) { vrnGo(bm); return true; }
     }
-    let best = null, bd = Math.cos(40 * Math.PI / 180);
-    spots.querySelectorAll(".hotspot").forEach((el) => {
-      if (el._ix !== 1 || !el.object3D || !isShown(el.object3D)) return;
-      const p = el.object3D.getWorldPosition(new THREE.Vector3()).sub(h); p.y = 0; if (p.lengthSq() < 1e-4) return; p.normalize();
-      const dd = p.dot(f); if (dd > bd) { bd = dd; best = el; }
-    });
-    if (best) { best.emit("click", { intersection: null, cursorEl: null }); return true; }
     Object.keys(XRP.src).forEach((k) => xrPulse(XRP.src[k].src, .15, 40));
     return false;
   }
@@ -9221,7 +9295,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     else if (ev === "tap") locoJump(key);
     locoDraw(key, S0, U, true);
   }
-  function locoExit(key, S0) { if (S0.lc) { S0.lc.mode = false; S0.lc.openT = 0; } const U = XRP.loco && XRP.loco[key]; if (U) { U.g.visible = false; if (U.best && U.best.el) { try { U.best.el.emit("mouseleave"); } catch (e) {} } U.best = null; } }
+  function locoExit(key, S0) { if (S0.lc) { S0.lc.mode = false; S0.lc.openT = 0; } const U = XRP.loco && XRP.loco[key]; if (U) { U.g.visible = false; U.best = null; delete VRN.hov["ív" + key]; } }
   function worldOn() { return !!(window.ZephyrWorld && ZephyrWorld.active); }
   /* teleportfelületek a 3D-világban: amelyik tárgyat a világ „tp”-nek jelölte */
   function tpSurfaces() { const a = []; XRP.extra.forEach((o) => { const t = o.userData && o.userData.tp; if (t && (typeof t !== "function" || t()) && isShown(o)) a.push(o); }); return a; }
@@ -9249,18 +9323,17 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     const fyaw = Math.atan2(-(hitP.x - h.x), -(hitP.z - h.z)); U.tgt.rotation.y = fyaw; U.name.rotation.y = 0;
     U.name.lookAt(h); U.name.rotation.x = 0; U.name.rotation.z = 0;
     if (worldOn()) { const ok = !!hitObj; U.target = ok ? { hit: hitObj } : null; U.r1.material.color.setHex(ok ? 0xffd166 : 0xff6b6b); locoLabel(U, ok ? "Koppints: odaugrasz" : "Ide nem lehet"); return; }
-    /* a sétában: az ív végéhez (a fejedből nézve) legközelebbi sétapont-nyíl, legfeljebb 35°-ra */
+    /* a sétában: az ív végéhez (a fejedből nézve) legközelebbi útjelző, legfeljebb 35°-ra */
     let best = null, bd = Math.cos(35 * Math.PI / 180);
     const dv = hitP.clone().sub(h); dv.y = 0; dv.normalize();
-    if (spots) spots.querySelectorAll(".hotspot").forEach((el) => { if (el._ix !== 1 || !el.object3D || !isShown(el.object3D)) return; const p = el.object3D.getWorldPosition(new THREE.Vector3()).sub(h); p.y = 0; if (p.lengthSq() < 1e-4) return; p.normalize(); const dd = p.dot(dv); if (dd > bd) { bd = dd; best = el; } });
-    if ((U.best && U.best.el) !== best) { if (U.best && U.best.el) { try { U.best.el.emit("mouseleave"); } catch (e) {} } if (best) { try { best.emit("mouseenter"); } catch (e) {} xrPulse(S0.src, .2, 12); } U.best = best ? { el: best } : null; }
-    U.target = best ? { el: best } : null; U.r1.material.color.setHex(best ? 0xffd166 : 0x9aa4ad);
-    const nm = best ? (best._label || "Sétapont") : null;
-    locoLabel(U, best ? "→ " + nm : "Nincs erre sétapont");
+    if (!VRN.trans) VRN.list.forEach((mk) => { const p = mk.m.position.clone().sub(h); p.y = 0; if (p.lengthSq() < 1e-4) return; p.normalize(); const dd = p.dot(dv); if (dd > bd) { bd = dd; best = mk; } });
+    if (U.best !== best) { U.best = best; VRN.hov["ív" + key] = best; if (best) xrPulse(S0.src, .2, 12); }
+    U.target = best ? { mk: best } : null; U.r1.material.color.setHex(best ? 0xffd166 : 0x9aa4ad);
+    locoLabel(U, best ? "→ " + best.tt.t : "Nincs erre sétapont");
   }
   function locoJump(key) {
     const U = XRP.loco && XRP.loco[key]; if (!U || !U.target) { Object.keys(XRP.src).forEach((k) => xrPulse(XRP.src[k].src, .15, 40)); return; }
-    if (U.target.el) { const el = U.target.el; try { el.emit("mouseleave"); } catch (e) {} U.best = null; el.emit("click", { intersection: null, cursorEl: null }); }
+    if (U.target.mk) { const mk = U.target.mk; U.best = U.target = null; delete VRN.hov["ív" + key]; vrnGo(mk); }
     else if (U.target.hit) { const o = U.target.hit.object; for (let q = o; q; q = q.parent) { if (q.userData && q.userData.xr && q.userData.xr.click) { q.userData.xr.click(U.target.hit); break; } } }
   }
   /* egy lépés előre (vagy vissza) */
@@ -9465,7 +9538,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
   /* ---- „ÚJ VÁLTOZAT” GOMB (2026-11-11, tulajdonos a szemüvegből: „nagyon nehezen tudom az új oldalt megnyitni” – a Quest böngészője a régit mutatja) ----
      Az oldal betöltés után (és 3 percenként, valamint visszatéréskor) megnézi a verzio.json-t; ha a szerveren újabb változat van, nagy arany gomb jelenik meg:
      egy koppintás, és a legfrissebb oldal töltődik be – címet gépelni nem kell. */
-  { const BV = "6290e6cbde"; let shown = false; window.ZEPHYR_BV = BV;
+  { const BV = "e058577fae"; let shown = false; window.ZEPHYR_BV = BV;
     /* 2026-11-12 01:04: a tulajdonos a szemüvegben órákig a RÉGI változatot látta (VR-ben a gomb nem jelenik meg, és az oldalt nem töltötte újra).
        A TESZTOLDALON (github.io) ezért az oldal MAGÁTÓL frissül, ha a szerveren újabb változat van – VR-en kívül, betöltéskor, visszatéréskor és VR-ből kilépve.
        Az éles oldalon marad a gomb (ott egy vendég foglalás közben lehet). A VR játékok panelje kiírja a futó változat jelét. */
@@ -11186,9 +11259,9 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
         setYaw(ry, instant, rx) { rx = rx || 0; target = ry + (rx ? 0 : CUBE_OFF); ptarget = -rx; if (instant) { yaw = target; vel = 0; pit = ptarget; pvel = 0; need = true; } kick(); },
         press() { pressT = performance.now(); kick(); },
         plate() { const p = panels.find((q) => q.f === 1); if (!p) return; DRAW[1](p.c.getContext("2d")); p.tex.needsUpdate = true; need = true; kick(); },   /* csak a helyszín-lapra (korábban tévesen a SETTINGS lapra rajzolt) */
-        env(tex) {
-          if (!tex || !tex.image) return;
-          try { const t = new T.Texture(tex.image); t.mapping = T.EquirectangularReflectionMapping; if ("colorSpace" in t) t.colorSpace = T.SRGBColorSpace; t.needsUpdate = true;
+        env(kep, flip) {
+          if (!kep) return;
+          try { const t = new T.Texture(kep); t.flipY = flip; t.mapping = T.EquirectangularReflectionMapping; if ("colorSpace" in t) t.colorSpace = T.SRGBColorSpace; t.needsUpdate = true;
             const nrt = pm.fromEquirectangular(t); if (envRT) envRT.dispose(); envRT = nrt; scene.environment = nrt.texture; t.dispose(); need = true; kick(); } catch (e) {}
         }
       };
@@ -11199,7 +11272,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
       try { new MutationObserver(() => { panels.forEach((p) => { DRAW[p.f](p.c.getContext("2d"), p.c.width, p.c.height); p.tex.needsUpdate = true; }); need = true; kick(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] }); } catch (e) {}
       cube3d.setYaw(cubeSt.ry, true, cubeSt.rx);
       if (document.fonts && document.fonts.load) document.fonts.load('800 100px "Big Shoulders Display"').then(() => { panels.forEach((p) => { DRAW[p.f](p.c.getContext("2d"), p.c.width, p.c.height); p.tex.needsUpdate = true; }); need = true; kick(); }).catch(() => {});
-      if (typeof skyTex !== "undefined" && skyTex) cube3d.env(skyTex);
+      if (typeof skyTex !== "undefined" && skyTex) kockaFeny(current, skyTex);
     } catch (e) { cube3d = null; stage.classList.remove("is3d"); const c = stage.querySelector(".cube3d"); if (c) c.remove(); }
   }
 
@@ -11223,7 +11296,7 @@ PLANS.kadett.marks = PLANS.kadett.marks.concat([["sun", 3.8, 6.8, "Nyitott, nem 
     try {
       await Promise.race([buildScene(), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 12000))]);
       await go(firstId, true);
-      try { terIndit(); } catch (e) {}
+      try { terIndit(); csempeIndit(); } catch (e) {}
       wireEdit3D();
       try { initCube3D(); } catch (e) {}
     } catch (e) { switchToFlat(firstId); try { initCube3D(); } catch (e2) {} return; }

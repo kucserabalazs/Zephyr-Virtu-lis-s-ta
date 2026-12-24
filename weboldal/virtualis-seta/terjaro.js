@@ -53,31 +53,50 @@
     p.catch(() => csomagok.delete(cs));
     csomagok.set(cs, p); return p;
   }
-  /* egy hely mélységtérképe méterben (W × H, az első és az utolsó sor a két pólus). A képpont zöld csatornája a felső 8, a piros az alsó 2 bit
-     (logaritmikus lépték lo és hi között), a kék a rácspont kis eltolása: így a rács pontosan a tárgyak szélére illeszkedik, sima a körvonal */
+  /* egy hely mélységtérképe: a csomag nyers képpontjai (W × H, az első és az utolsó sor a két pólus). A képpont zöld csatornája a felső 8, a piros az
+     alsó 2 bit (logaritmikus lépték lo és hi között), a kék a rácspont kis eltolása: így a rács pontosan a tárgyak szélére illeszkedik, sima a körvonal.
+     A számokat a videokártya fejti meg (TER_V), ezért egy új hely elővétele nem akasztja meg a képet; a kurzorhoz és a takaráshoz kellő néhány pontot a
+     tavolsag() olvassa ki. gomb: a rács 16 × 8 lapjának befoglaló gömbjei – a látómezőn kívüli lapokat ki sem rajzoljuk */
+  const OSZ = 16, SOR = 8;
   async function melyseg(id) {
-    const kulcs = K.kep(id); if (melyek.has(kulcs)) return melyek.get(kulcs);
-    const h = AD && AD.h[kulcs]; if (!h) return null;
-    const g = await csomag(h.cs), px = g.getImageData(0, h.i * H, W, H).data, n = W * H, d = new Float32Array(n), t = new Float32Array(1024), L = Math.log(h.hi / h.lo) / 1023, sz = [];
-    for (let k = 0; k < 1024; k++) t[k] = h.lo * Math.exp(k * L);
-    for (let k = 0, p = 0; k < n; k++, p += 4) { d[k] = t[(px[p + 1] << 2) | (px[p] >> 6)]; const b = px[p + 2]; if (b !== 136) sz.push(k, ((b >> 4) - 8) / 7.5, ((b & 15) - 8) / 7.5); }
-    d.szel = new Float32Array(sz);
-    if (melyek.size > (K.telefon() ? 10 : 24)) melyek.delete(melyek.keys().next().value);
+    const kulcs = K.kep(id), h = AD && AD.h[kulcs]; let d = melyek.get(kulcs); if (d) { melyek.delete(kulcs); melyek.set(kulcs, d); return d; }
+    if (!h) return null;
+    const g = await csomag(h.cs); if (melyek.has(kulcs)) return melyek.get(kulcs);
+    const px = new Uint8Array(g.getImageData(0, h.i * H, W, H).data.buffer), tx = new T.DataTexture(px, W, H, T.RGBAFormat, T.UnsignedByteType);
+    tx.magFilter = tx.minFilter = T.NearestFilter; tx.generateMipmaps = false; tx.needsUpdate = true;
+    d = { px, tx, ln: Math.log(h.lo), L: Math.log(h.hi / h.lo) / 1023, gomb: [] };
+    const lw = W / OSZ, lh = H / SOR, ir = (u, v) => new T.Vector3(Math.cos(PI2 * u) * Math.sin(Math.PI * v), Math.cos(Math.PI * v), Math.sin(PI2 * u) * Math.sin(Math.PI * v));
+    for (let b = 0; b < SOR; b++) for (let a = 0; a < OSZ; a++) {
+      let k0 = 1023, k1 = 0; for (let y = b * lh; y <= Math.min(H - 1, (b + 1) * lh); y += 2) for (let x = a * lw; x <= (a + 1) * lw; x += 2) { const p = (y * W + x % W) * 4, k = (px[p + 1] << 2) | (px[p] >> 6); if (k < k0) k0 = k; if (k > k1) k1 = k; }
+      const r0 = Math.exp(d.ln + k0 * d.L), r1 = Math.exp(d.ln + k1 * d.L), u0 = a / OSZ, v0 = b / SOR, kz = ir(u0 + .5 / OSZ, v0 + .5 / SOR), m = (r0 + r1) / 2; let c = 1;
+      for (let q = 0; q <= 4; q++) for (let w = 0; w <= 4; w++) c = Math.min(c, kz.dot(ir(u0 + q / 4 / OSZ, v0 + w / 4 / SOR)));
+      d.gomb.push([kz.multiplyScalar(m), Math.sqrt(Math.max(r0 * r0 + m * m - 2 * r0 * m * c, r1 * r1 + m * m - 2 * r1 * m * c)) * 1.04 + .05]);
+    }
+    if (melyek.size > (K.telefon() ? 10 : 24)) { const e = melyek.keys().next().value; melyek.get(e).tx.dispose(); melyek.delete(e); }
     melyek.set(kulcs, d); return d;
   }
 
-  /* ---------- Térbeli felület: gömbrács, a pontjai a mélységtérkép szerinti távolságban ---------- */
-  let IRANY = null, UV = null, IDX = null;
+  /* ---------- Térbeli felület: egyetlen közös gömbrács, 16 × 8 lapra osztva; a pontok távolságát a videokártya olvassa ki a mélységtérképből ---------- */
+  let LAPOK = null;
   function kozosRacs() {
-    if (IRANY) return;
-    const n = (GW + 1) * GH, dir = new Float32Array(n * 3), uv = new Float32Array(n * 2), ix = new Uint32Array(GW * (GH - 1) * 6);
-    for (let j = 0, k = 0; j < GH; j++) { const v = j / (GH - 1), th = Math.PI * v, s = Math.sin(th), c = Math.cos(th);
-      for (let i = 0; i <= GW; i++, k++) { const f = PI2 * i / GW; dir[k * 3] = Math.cos(f) * s; dir[k * 3 + 1] = c; dir[k * 3 + 2] = Math.sin(f) * s; uv[k * 2] = i / GW; uv[k * 2 + 1] = 1 - v; } }
-    for (let j = 0, q = 0; j < GH - 1; j++) for (let i = 0; i < GW; i++) { const a = j * (GW + 1) + i, b = a + 1, c = a + GW + 1, d = c + 1; ix[q++] = a; ix[q++] = c; ix[q++] = b; ix[q++] = b; ix[q++] = c; ix[q++] = d; }
-    IRANY = dir; UV = uv; IDX = new T.BufferAttribute(ix, 1);
+    if (LAPOK) return;
+    const r = new Uint16Array((GW + 1) * GH * 2), ix = new Uint32Array(GW * (GH - 1) * 6), f = W / GW;
+    for (let j = 0, k = 0; j < GH; j++) { const s = Math.round(j / (GH - 1) * (H - 1)); for (let i = 0; i <= GW; i++) { r[k++] = i * f; r[k++] = s; } }
+    const racs = new T.BufferAttribute(r, 2), idx = new T.BufferAttribute(ix, 1); LAPOK = [];
+    for (let b = 0, q = 0; b < SOR; b++) for (let a = 0; a < OSZ; a++) {
+      const q0 = q, j1 = Math.min(GH - 1, (b + 1) * GH / SOR), i1 = (a + 1) * GW / OSZ;
+      for (let j = b * GH / SOR; j < j1; j++) for (let i = a * GW / OSZ; i < i1; i++) { const p = j * (GW + 1) + i, t = p + GW + 1; ix[q++] = p; ix[q++] = t; ix[q++] = p + 1; ix[q++] = p + 1; ix[q++] = t; ix[q++] = t + 1; }
+      const g = new T.BufferGeometry(); g.setAttribute("racs", racs); g.setIndex(idx); g.setDrawRange(q0, q - q0); LAPOK.push(g);
+    }
   }
   const SR = "vec3 sr(vec3 c){ return mix(c * 12.92, 1.055 * pow(max(c, vec3(0.)), vec3(1. / 2.4)) - .055, step(vec3(.0031308), c)); }";
-  const TER_V = "out vec2 vUv; out vec3 vP; out float vT; void main(){ vUv = uv; vP = position; vec4 q = modelViewMatrix * vec4(position, 1.); vT = length(q.xyz); gl_Position = projectionMatrix * q; }";
+  const TER_V = `in vec2 racs; uniform highp sampler2D mely; uniform vec2 ml; uniform float finom; out vec2 vUv; out vec3 vP; out float vT;
+    void main(){
+      ivec2 m = textureSize(mely, 0); vec4 c = floor(texelFetch(mely, ivec2(int(racs.x) % m.x, int(racs.y)), 0) * 255. + .5);
+      float r = exp(ml.x + (c.g * 4. + floor(c.r / 64.)) * ml.y);
+      vec2 g = racs + finom * (vec2(floor(c.b / 16.), mod(c.b, 16.)) - 8.) / 7.5;   /* a tárgyak szélén a rácspont a pontos határra csúszik */
+      vUv = vec2(g.x / float(m.x), 1. - g.y / float(m.y - 1)); float f = 6.28318530718 * fract(vUv.x), t = 3.14159265359 * (1. - vUv.y);
+      vP = vec3(cos(f) * sin(t), cos(t), sin(f) * sin(t)) * r; vec4 q = modelViewMatrix * vec4(vP, 1.); vT = length(q.xyz); gl_Position = projectionMatrix * q; }`;
   /* az átlátszóság-csatorna itt a megbízhatóság: ahol a felület két különböző távolságú dolog között „kifeszül”
      (pl. ajtófélfa és a mögötte lévő szoba közt), ott a másik hely képe veszi át a szerepet */
   const TER_F = `precision highp float; uniform sampler2D map; uniform float kozel; in vec2 vUv; in vec3 vP; in float vT; layout(location = 0) out vec4 ki0; layout(location = 1) out vec4 ki1;
@@ -91,27 +110,17 @@
       }
       ki0 = vec4(sr(texture(map, u, mip).rgb), max(j, .012)); ki1 = vec4(clamp(log2(max(vT, .15) / .15) / 8., 0., 1.), 0., 0., 1.); }`;
   const keszlet = [];
-  function felulet() {
-    let m = keszlet.pop(); if (m) return m;
-    kozosRacs();
-    const g = new T.BufferGeometry(), pos = new T.BufferAttribute(new Float32Array((GW + 1) * GH * 3), 3);
-    pos.setUsage(T.DynamicDrawUsage); g.setAttribute("position", pos); g.setAttribute("uv", new T.BufferAttribute(UV.slice(), 2)); g.setIndex(IDX);
-    m = new T.Mesh(g, new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: { map: { value: null }, kozel: { value: 1 } }, vertexShader: TER_V, fragmentShader: TER_F, side: T.DoubleSide, blending: T.NoBlending }));
-    m.frustumCulled = false; m.matrixAutoUpdate = false; m.visible = false; belso.add(m); return m;
-  }
-  function feszit(m, d) {
-    const a = m.geometry.attributes.position, p = a.array, f = W / GW, ua = m.geometry.attributes.uv, uv = ua.array;
-    for (let j = 0, k = 0; j < GH; j++) { const sor = Math.round(j / (GH - 1) * (H - 1)) * W; for (let i = 0; i <= GW; i++, k += 3) { const r = d[sor + (i === GW ? 0 : i * f)]; p[k] = IRANY[k] * r; p[k + 1] = IRANY[k + 1] * r; p[k + 2] = IRANY[k + 2] * r; } }
-    /* a tárgyak szélén a rácspontok a pontos határra csúsznak (csak a teljes sűrűségű rácson) */
-    if (m.szel) { m.szel.forEach((v) => { uv[v * 2] = UV[v * 2]; uv[v * 2 + 1] = UV[v * 2 + 1]; }); m.szel = null; ua.needsUpdate = true; }
-    const sz = d.szel; if (GW === W && sz && sz.length) {
-      const v = []; const tesz = (vi, u, w, r) => { const fi = PI2 * u / W, th = Math.PI * w / (H - 1), s = Math.sin(th) * r; p[vi * 3] = Math.cos(fi) * s; p[vi * 3 + 1] = Math.cos(th) * r; p[vi * 3 + 2] = Math.sin(fi) * s; uv[vi * 2] = u / W; uv[vi * 2 + 1] = 1 - w / (H - 1); v.push(vi); };
-      for (let q = 0; q < sz.length; q += 3) { const k = sz[q], j = (k / W) | 0, i = k - j * W, r = d[k]; tesz(j * (W + 1) + i, i + sz[q + 1], j + sz[q + 2], r); if (!i) tesz(j * (W + 1) + W, W + sz[q + 1], j + sz[q + 2], r); }
-      m.szel = v; ua.needsUpdate = true;
+  function felulet(d, tex) {
+    kozosRacs(); let m = keszlet.pop();
+    if (!m) {
+      m = new T.Group(); m.matrixAutoUpdate = false; m.visible = false;
+      m.anyag = new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: { map: { value: null }, mely: { value: null }, ml: { value: new T.Vector2() }, finom: { value: 0 }, kozel: { value: 1 } }, vertexShader: TER_V, fragmentShader: TER_F, side: T.DoubleSide, blending: T.NoBlending });
+      LAPOK.forEach((g) => { const l = new T.Mesh(g, m.anyag); l.matrixAutoUpdate = false; l.boundingSphere = new T.Sphere(); m.add(l); }); belso.add(m);
     }
-    a.needsUpdate = true;
+    const u = m.anyag.uniforms; u.map.value = tex; u.mely.value = d.tx; u.ml.value.set(d.ln, d.L); u.finom.value = GW === W ? 1 : 0;
+    m.children.forEach((l, k) => l.boundingSphere.set(d.gomb[k][0], d.gomb[k][1])); return m;
   }
-  function vissza(m) { m.visible = false; m.material.uniforms.map.value = null; keszlet.push(m); }
+  function vissza(m) { m.visible = false; m.anyag.uniforms.map.value = m.anyag.uniforms.mely.value = null; keszlet.push(m); }
 
   /* ---------- A két hely képének összeúsztatása (külön-külön kirajzolva, képpontonként keverve) ---------- */
   let belso = null, vaszon = null; const RT = [null, null]; let parA = null, parB = null;
@@ -137,12 +146,13 @@
         void main(){ vec3 d = normalize(v); ki0 = vec4(sr(textureLod(map, vec2(atan(d.z, d.x) / 6.28318531, 1. - acos(clamp(d.y, -1., 1.)) / 3.14159265), 2.).rgb), .004); ki1 = vec4(1., 0., 0., 1.); }` }));
     hatter.frustumCulled = false; hatter.matrixAutoUpdate = false; hatter.visible = false; belso.add(hatter);
     const meret = new T.Vector2(), szin = new T.Color(), _kp = _v(), _ko = _v();
-    /* a képernyő felbontásában rajzolunk; ha a gép nem győzi, séta közben kisebben (lásd minosegMeres) */
+    /* séta közben legfeljebb KEPPONT képponton rajzolunk: a 4096-os fotóban a látómezőben ennél több részlet nincs, egy 4K-s képernyőn viszont harmadára
+       csökken a munka. Ha a gép így sem győzi, még kisebben (lásd minosegMeres) */
     vaszon.onBeforeRender = (r, jelenet, kam) => {
-      r.getDrawingBufferSize(meret); const w = Math.max(2, Math.round(meret.x * minoseg)), h = Math.max(2, Math.round(meret.y * minoseg));
-      for (let k = 0; k < 2; k++) { if (!RT[k]) RT[k] = new T.WebGLRenderTarget(w, h, { count: 2, samples: K.telefon() ? 2 : 4, generateMipmaps: false }); else if (RT[k].width !== w || RT[k].height !== h) RT[k].setSize(w, h); }
+      r.getDrawingBufferSize(meret); const kis = Math.min(1, Math.sqrt((K.telefon() ? 1.5e6 : 2.6e6) / (meret.x * meret.y))) * minoseg, w = Math.max(2, Math.round(meret.x * kis)), h = Math.max(2, Math.round(meret.y * kis));
+      for (let k = 0; k < 2; k++) { if (!RT[k]) RT[k] = new T.WebGLRenderTarget(w, h, { count: 2, samples: K.telefon() || (window.devicePixelRatio || 1) >= 1.5 ? 2 : 4, generateMipmaps: false, resolveDepthBuffer: false }); else if (RT[k].width !== w || RT[k].height !== h) RT[k].setSize(w, h); }
       const cel = r.getRenderTarget(), xr = r.xr.enabled, ac = r.autoClear, al = r.getClearAlpha(); r.getClearColor(szin); r.xr.enabled = false; r.autoClear = true; r.setClearColor(0, 0);
-      [parA, parB].forEach((m, k) => { [parA, parB].forEach((q) => { if (q) q.visible = false; }); if (m) { m.visible = true; m.material.uniforms.kozel.value = ss(.02, .3, _kp.setFromMatrixPosition(m.matrix).distanceTo(_ko.setFromMatrixPosition(kam.matrixWorld))); hatter.material.uniforms.map.value = m.material.uniforms.map.value; hatter.matrix.copy(m.matrix).setPosition(_ko); hatter.matrixWorldNeedsUpdate = true; } hatter.visible = !!m; r.setRenderTarget(RT[k]); r.render(belso, kam); if (m) m.visible = false; hatter.visible = false; });
+      [parA, parB].forEach((m, k) => { [parA, parB].forEach((q) => { if (q) q.visible = false; }); if (m) { m.visible = true; m.anyag.uniforms.kozel.value = ss(.02, .3, _kp.setFromMatrixPosition(m.matrix).distanceTo(_ko.setFromMatrixPosition(kam.matrixWorld))); hatter.material.uniforms.map.value = m.anyag.uniforms.map.value; hatter.matrix.copy(m.matrix).setPosition(_ko); hatter.matrixWorldNeedsUpdate = true; } hatter.visible = !!m; r.setRenderTarget(RT[k]); r.render(belso, kam); if (m) m.visible = false; hatter.visible = false; });
       r.setRenderTarget(cel); r.xr.enabled = xr; r.autoClear = ac; r.setClearColor(szin, al);
       const u = vaszon.material.uniforms; u.a.value = RT[0].textures[0]; u.b.value = RT[1].textures[0]; u.ta.value = RT[0].textures[1]; u.tb.value = RT[1].textures[1];
     };
@@ -163,14 +173,15 @@
   const el = (a, b) => (szomszed.get(a) || []).find((e) => e.to === b) || null;
   function hossz(ut) { let s = 0; for (let k = 1; k < ut.length; k++) s += el(ut[k - 1], ut[k]).len; return s; }
 
-  /* gyengébb gépen a séta akkor is folyamatos legyen: ha az átlagos képkocka 1/32 mp-nél lassabb, a következő sétát kisebb felbontásban,
-     utána fele olyan sűrű ráccsal rajzoljuk */
-  let minoseg = 1;
-  function minosegMeres(ido, db) {
-    if (ZT.rogzitett || db < 24 || ido / db < 1 / 32) return;
-    if (minoseg > .55) { minoseg = Math.max(.5, minoseg * .75); return; }
-    if (GW > 512) { GW /= 2; GH /= 2; IRANY = null; keszlet.splice(0).forEach((m) => { belso.remove(m); m.geometry.dispose(); m.material.dispose(); }); }
+  /* gyengébb gépen a séta akkor is folyamatos legyen: ha a képkockák jóval ritkábbak, mint nyugalomban (alap), már séta közben kisebb felbontásban
+     rajzolunk; ha a legkisebb sem elég, a következő séta fele olyan sűrű ráccsal megy. Az idők közepét (mediánját) nézzük: egy-egy megakadás nem számít */
+  let minoseg = 1, alap = 1 / 60; const idok = [];
+  function minosegMeres(dt) {
+    idok.push(dt); if (ZT.rogzitett || idok.length < 15) return; const m = idok.sort((a, b) => a - b)[7]; idok.length = 0;
+    if (m > Math.max(Math.min(alap, 1 / 30) * 1.35, 1 / 55)) { if (minoseg > .5) minoseg = Math.max(.5, minoseg * .8); else ritkit = true; }
   }
+  let ritkit = false;
+  function racsRitkit() { ritkit = false; if (GW <= 512) return; GW /= 2; GH /= 2; LAPOK.forEach((g) => g.dispose()); LAPOK = null; keszlet.splice(0).forEach((m) => { belso.remove(m); m.anyag.dispose(); }); }
 
   /* ---------- A séta ---------- */
   let S = null;                                   /* a folyamatban lévő séta állapota */
@@ -182,7 +193,7 @@
         const [d, t] = await Promise.all([melyseg(c.id), tex || K.kepTolt(c.id)]);
         if (!d || !t) throw new Error("nincs adat");
         if (!S || S.vege) { if (!tex) t.dispose(); return; }
-        c.tex = t; c.m = felulet(); feszit(c.m, d); c.m.material.uniforms.map.value = t;
+        c.tex = t; c.m = felulet(d, t);
         c.m.matrix.compose(c.p, c.q, new T.Vector3(1, 1, 1)); c.m.matrixWorldNeedsUpdate = true;
         if (!tex) K.elore(t);                     /* a kép feltöltése a videokártyára még a séta előtt – így nem akad meg közben */
         c.kesz = true;
@@ -215,7 +226,7 @@
   async function setal(ut, o) {
     o = o || {};
     if (S || !AD || ut.length < 2) return false;
-    if (!belso) epit();
+    if (!belso) epit(); meleg = true;
     const rig = K.rig(), csk = K.csokkentett();
     S = { cs: [csomo(ut[0], new T.Quaternion(), _v())], ut: [], h: [0], s: 0, v: 0, om: 0, vege: false, o };
     const st = S;
@@ -226,13 +237,13 @@
     /* induláshoz a mostani hely felülete és a következő hely képe kell; addig a cél felé fordulunk */
     let th = K.irany(), fej = K.fej(), dol = K.doles(); const fov0 = K.fov(), poz = _v(), cel = _v(), elore = _v();
     K.kezd();
-    let ut1 = performance.now(), mIdo = 0, mDb = 0, varas = 0, lepes = 0, regiLab = 0, fazis = "fordul";
+    let ut1 = performance.now(), varas = 0, lepes = 0, regiLab = 0, fazis = "fordul";
     const iranyFele = (p) => Math.atan2(-(p.x - poz.x), -(p.z - poz.z));
     const vegIr = () => { const c = st.cs[st.cs.length - 1]; if (o.veg == null) return null; const f = PI2 * o.veg, d = new T.Vector3(Math.cos(f), 0, Math.sin(f)).applyQuaternion(c.q); return Math.atan2(-d.x, -d.z); };
     const sikerult = await new Promise((kesz) => {
       const kepkocka = () => {
         if (st.vege) return kesz(false);
-        const most = performance.now(), dt = Math.min(.05, (most - ut1) / 1000); if (fazis === "megy") { mIdo += (most - ut1) / 1000; mDb++; } ut1 = most; varas += dt;
+        const most = performance.now(), dt = Math.min(.05, (most - ut1) / 1000); if (fazis === "megy") minosegMeres((most - ut1) / 1000); ut1 = most; varas += dt;
         const cs = st.cs, h = st.h, n = cs.length - 1, L = h[n];
         if (cs.some((c) => c.hiba)) return kesz(false);
         /* meddig mehetünk: amíg a következő kép nincs kész, a szakasz elejénél megállunk */
@@ -283,7 +294,7 @@
     } else { K.megszakadt(th); }
     vaszon.visible = false; parA = parB = null; K.eg(true);
     st.cs.forEach((q, k) => { const t = q.tex; if (q.m) vissza(q.m); q.m = null; q.tex = null; if (t && k > 0) t.dispose(); });
-    S = null; minosegMeres(mIdo, mDb); return sikerult;
+    S = null; idok.length = 0; if (ritkit) racsRitkit(); return sikerult;
   }
 
   /* a panoráma 0 irányának szöge az alaprajzon (a térképen látszó nézési irányhoz) */
@@ -292,12 +303,21 @@
   /* ---------- A felület egy pontja a mostani helyről nézve (kurzor, kattintás, takarás) ---------- */
   function tavolsag(d, x, y, z) {
     const u = ((Math.atan2(z, x) / PI2) % 1 + 1) % 1 * W, v = Math.acos(clamp(y, -1, 1)) / Math.PI * (H - 1), i = Math.floor(u), j = Math.min(H - 2, Math.floor(v)), fu = u - i, fv = v - j, i0 = i % W, i1 = (i + 1) % W;
-    return (d[j * W + i0] * (1 - fu) + d[j * W + i1] * fu) * (1 - fv) + (d[(j + 1) * W + i0] * (1 - fu) + d[(j + 1) * W + i1] * fu) * fv;
+    const r = (k) => Math.exp(d.ln + ((d.px[k * 4 + 1] << 2) | (d.px[k * 4] >> 6)) * d.L);
+    return (r(j * W + i0) * (1 - fu) + r(j * W + i1) * fu) * (1 - fv) + (r((j + 1) * W + i0) * (1 - fu) + r((j + 1) * W + i1) * fu) * fv;
   }
-  let itt = null, ittId = null;                    /* a mostani hely mélységtérképe */
+  /* az első séta se akadjon meg: a rács, a rajzolóprogramok és a célképek előkészítése nyugalomban, egy láthatatlan próbarajzolással */
+  let meleg = false;
+  function bemelegit() {
+    if (meleg) return; if (S || !itt || !K.nyugi()) { setTimeout(bemelegit, 700); return; } meleg = true;
+    try { if (!belso) epit(); parA = felulet(itt, K.egTex()); const r = K.rajzolo(), k = K.kamera(); r.compile(vaszon, k, K.jelenet()); vaszon.onBeforeRender(r, null, k); } catch (e) {}
+    if (parA) vissza(parA); parA = null;
+  }
+  let itt = null, ittId = null, melegT = 0;        /* a mostani hely mélységtérképe */
   async function erkezes(id) {
     ittId = id; itt = null; if (!AD || !AD.h[K.kep(id)]) return;
     try { const d = await melyseg(id); if (ittId === id) itt = d; } catch (e) {}
+    if (!meleg && !melegT) melegT = setTimeout(bemelegit, 900);
     /* a szomszédos helyek mélységcsomagja előre */
     const cs = new Set((szomszed.get(id) || []).filter((e) => e.ok).map((e) => (AD.h[K.kep(e.to)] || {}).cs).filter(Boolean)); cs.forEach((c) => csomag(c).catch(() => {}));
   }
@@ -400,9 +420,9 @@
   const ZT = window.ZephyrTer = {
     indit(k) { K = k; T = k.THREE; return fetch(K.alap + "ter.json" + VER).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((j) => { adatok(j); return true; }).catch(() => false); },
     get kesz() { return !!AD; }, get megy() { return !!S; }, get itt() { return itt ? ittId : null; },
-    mutat, lep: mutatoLep, koppan() { if (MU) MU.koppan = 1; }, iranyban, get cel() { return MU && MU.cel; },
+    mutat, lep(dt) { if (!S && dt < .05) alap += (dt - alap) * .05; mutatoLep(dt); }, koppan() { if (MU) MU.koppan = 1; }, iranyban, get cel() { return MU && MU.cel; },
     van: (a, b) => { const e = el(a, b); return !!(e && e.ok); }, el, utvonal, hossz, setal, erkezes, pont, celpont, kornyek, takart,
     magassag: (id) => { const h = AD && AD.h[K.kep(id || ittId)]; return h ? h.m : 1.5; },
-    tajolas, megall() { if (S) S.vege = true; }
+    tajolas, megall() { if (S) S.vege = true; }, elenged() { RT.forEach((r) => r && r.dispose()); RT[0] = RT[1] = null; }
   };
 })();

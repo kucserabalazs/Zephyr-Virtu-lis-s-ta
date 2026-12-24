@@ -10,20 +10,26 @@ G=pickle.load(open('helyek3.pkl','rb')); E=pickle.load(open('graf2.pkl','rb')); 
 _,TF,FF=pickle.load(open('tajolas.pkl','rb'))
 from racs import racs
 SURU={'lepcsohaz':(27,21),'emelet':(27,21)}      # a lépcsőkorlát pálcái a mögöttük lévő felületre kerülnek
-def tile(k): return racs(np.load(f'melyk/{k}.npy'),*SURU.get(k,(17,17)),kep=k)
+import ajtomodell as AM
+AJT=json.load(open('ajtomodell.json'))      # nyitott ajtóban álló fotók: az ajtótok, az ajtólap és a falmélyedés pontos síkjai (ajtomodell.py)
+def melyseg(k): D=np.load(f'melyk/{k}.npy'); return AM.beilleszt(k,D,AJT[k])[0] if k in AJT else D
+def tile(k): return racs(melyseg(k),*SURU.get(k,(17,17)),kep=k)
 def d_at(D,d):
     u,v=uv_dir(d); return float(cv2.remap(np.log(D),np.array([[u*W]],np.float32),np.array([[v*(H-1)]],np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_WRAP)[0,0])
-KINTI=lambda k: SC.get(k,{'g':'haz'})['g'] in('haz','strand') or k in('korvett-terasz','schooner-terasz2')
+KINTI=lambda k: SC.get(k,{'g':'haz'})['g'] in('haz','strand') or k in('korvett-terasz','schooner-terasz','schooner-terasz2')
 LEPCSO={'lepcsohaz','emelet'}; FENT={'folyoso-fregatt','folyoso-kaloz','emeleti-terasz'}
 VIA={('emelet','folyoso-fregatt'):np.array([-.15,.72,1.30]),('emelet','folyoso-kaloz'):np.array([-.15,.72,1.30])}   # (a,b): közbenső pont a saját terében – a felső lépcsőkar teteje, hogy a kamera ne menjen át a korláton
 # ajtók, ahol a két fotó közös pontjai kevesen vannak: a cél iránya a panorámán (u) és távolsága (m) – None: a mért marad; közbenső pont (u, m) az ajtónyílásban; az áttűnés közepe az úton (0–1)
-AJTO={('fedett-bejaro','korvett-eloszoba'):dict(cel=(.234,3.0),kozep=.55),('korvett-nappali','korvett-terasz'):dict(cel=None,via=(.470,2.55),kozep=.66),('schooner-eloter','schooner-terasz2'):dict(cel=None,via=(.978,1.05),kozep=.5)}
+ZSAK={'schooner-terasz'}
+AJTO={}   # 2026-12-24 óta minden lakásba nyitott ajtón álló fotón át vezet az út (korvett-bejarat, korvett-teraszajto, schooner-bejarat)
 pont=lambda u,L:np.array([L*np.cos(2*np.pi*u),0.,L*np.sin(2*np.pi*u)])
 # nagyon távoli kinti képpárok: a program lerövidíti az utat, és középen egyenletesen átúsztat (ok = 3)
-UGRO={('biciklik','kert'),('hatso-lepcso','kert'),('hatso-lepcso','schooner-terasz2'),('kert','schooner-terasz2'),('kert','sup')}
-KIHAGY={('korvett-terasz','utca'),('fregatt-furdo','fregatt-halo-ajto')}      # sövényen, falon át vezetne: a séta a kapun, illetve az előszobán keresztül megy
+UGRO={('biciklik','kert'),('hatso-lepcso','kert'),('hatso-lepcso','schooner-terasz2'),('kert','schooner-terasz2'),('kert','schooner-terasz'),('kert','sup')}
+KIHAGY={('korvett-terasz','utca'),('fregatt-furdo','fregatt-halo-ajto'),('fedett-bejaro','korvett-eloszoba'),('korvett-nappali','korvett-terasz'),('schooner-eloter','schooner-terasz2'),('schooner-eloter','schooner-terasz'),('kert','schooner-terasz'),('hatso-lepcso','schooner-terasz'),('hatso-lepcso','schooner-bejarat'),('dingi-terasz','korvett-bejarat')}      # sövényen, falon át vezetne: a séta a kapun, illetve az előszobán keresztül megy
 # fürdők, ahol a belső fotón csukva van az ajtó: a kép az ajtó síkján túl vált át
-KOZEP={('schooner-halo','schooner-haloajto'):.6}   # az egyik fotón csukva van az ajtó: odáig a csukott ajtóhoz sétálunk, és az nyílik át a másik képbe
+KOZEP={('schooner-halo','schooner-haloajto'):.6,
+    # ajtóban álló fotók: odáig a távolabbi kép visz, és közvetlenül az ajtó előtt vált (közelről nézve az ajtótok szélei így nem torzulnak; a csukott ajtó „kinyílik”)
+    ('fedett-bejaro','korvett-bejarat'):.70,('korvett-terasz','korvett-teraszajto'):.74,('korvett-nappali','korvett-teraszajto'):.78,('schooner-bejarat','schooner-terasz2'):.25,('schooner-bejarat','schooner-terasz'):.30,('dingi-terasz','fedett-bejaro'):.5}   # az egyik fotón csukva van az ajtó: odáig a csukott ajtóhoz sétálunk, és az nyílik át a másik képbe
 FURDOAJTO={('korvett-eloszoba','korvett-furdo'):.47,('fregatt-eloszoba','fregatt-furdo'):.49,('schooner-eloter','schooner-furdo'):.65,('kaloz-eloter','kaloz-furdo'):.52}
 def tajol():
     """a panoráma 0 irányának szöge az alaprajzon, fokban: részenként és lakásonként egységes negyed"""
@@ -76,7 +82,7 @@ if __name__=='__main__':
         la,lb=np.exp(d_at(T[a],t/l)),np.exp(d_at(T[b],ti/l)); lat=la>.86*l and lb>.86*l; ny=u_of(a,b) is not None or u_of(b,a) is not None; kint=KINTI(a) and KINTI(b)
         if kint:
             if (a,b) in KIHAGY: continue
-            if lat or (ny and (a,b) in E): el(a,b,Ra.T@Rb,t,3 if (a,b) in UGRO else 1); HOSSZ[(a,b)]=l
+            if lat or (ny and ((a,b) in E or (a,b) in UGRO)): el(a,b,Ra.T@Rb,t,3 if (a,b) in UGRO else 1,None,KOZEP.get((a,b))); HOSSZ[(a,b)]=l
             continue
         if l<.35: el(a,b,Ra.T@Rb,t); continue
         HOSSZ[(a,b)]=l
@@ -93,6 +99,7 @@ if __name__=='__main__':
             if u==b: return d
             for e in J['e']:
                 if (e[0],e[1])==ki_ or (e[0],e[1]) in torol: continue
+                if u in ZSAK and u!=a: continue                             # az asztalon álló fotón át nem vezet tovább út
                 for x,y in((e[0],e[1]),(e[1],e[0])):
                     if x==u:
                         n=d+float(np.linalg.norm(e[2]))+.15

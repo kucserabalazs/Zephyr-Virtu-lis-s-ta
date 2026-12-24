@@ -55,7 +55,7 @@ def merge(ds,lo=.2,hi=80):
     for q in range(n):
         c=x[q]; l=L[q]+c[0]+c[1]*nx[q]+c[2]*ny[q]+c[3]*(nx[q]**2+ny[q]**2); w=Wt[q]**2; X+=np.where(w>0,l*w,0);Z+=w
     return np.exp(X/np.maximum(Z,1e-9)).astype(np.float32),x
-OUT={'utca','kapu','oldal-bejaro','hatso-lepcso','kert','biciklik','sup','steg','steg-viz','korvett-terasz','parkolo','kerti-konyha','fregatt-erkely','fregatt-erkely2','fregatt-erkely-halo','schooner-terasz2'}
+OUT={'utca','kapu','oldal-bejaro','hatso-lepcso','kert','biciklik','sup','steg','steg-viz','korvett-terasz','parkolo','kerti-konyha','fregatt-erkely','fregatt-erkely2','fregatt-erkely-halo','schooner-terasz2','dingi-terasz','schooner-terasz'}
 if __name__=='__main__':
     ids=sys.argv[1:] or [k for k in SC if not k.startswith('kadett')]+['emelet']
     os.makedirs('mely',exist_ok=True); sin=ort.InferenceSession(M+'da2s-in.onnx',so,providers=['CPUExecutionProvider']);sout=None

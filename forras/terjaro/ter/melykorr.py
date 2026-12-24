@@ -2,7 +2,7 @@
 from kozos import *; import pickle,sys
 import leptek as LP, kozosmo3 as KM
 sys.path.append('/home/claude/build/makett')
-KINTI=lambda k: SC.get(k,{'g':'haz'})['g'] in('haz','strand') and k not in('fedett-bejaro','lepcsohaz','emelet','folyoso-fregatt','folyoso-kaloz','emeleti-terasz') or k in('korvett-terasz','schooner-terasz2') or k in LP.ERK
+KINTI=lambda k: SC.get(k,{'g':'haz'})['g'] in('haz','strand') and k not in('fedett-bejaro','lepcsohaz','emelet','folyoso-fregatt','folyoso-kaloz','emeleti-terasz') or k in('korvett-terasz','korvett-teraszajto','schooner-terasz','schooner-terasz2') or k in LP.ERK
 def forras(k): return 'mely3' if os.path.exists(f'mely3/{k}.npy') else 'mely'
 _D={}
 def mely(k):
@@ -102,6 +102,15 @@ def tukorsik(G,D1):
 if __name__=='__main__':
     E=pickle.load(open('graf2.pkl','rb')); G=pickle.load(open('helyek3.pkl','rb'))
     for k in G: G[k]['s']=G[k]['h']/(LP.PAD[k][0]*(1 if forras(k)=='mely' else np.exp(np.median(mely(k)))/np.median(np.load(f'mely/{k}.npy'))))
+    from padlotav import padlo
+    for k in ('korvett-bejarat','korvett-teraszajto','dingi-terasz','schooner-bejarat','schooner-terasz'): G[k]['s']=G[k]['h']/padlo(k)[1]   # az új (ajtóban, asztalon álló) helyeken a padlót a mélységtérképből keressük meg
+    # a belső+kinti hálózatból összefűzött mélységű helyek léptéke a háromszögelt pontokból
+    HP=pickle.load(open('haromszogelt.pkl','rb')) if os.path.exists('haromszogelt.pkl') else {}
+    for k in [f[:-10] for f in os.listdir('kulso') if f.endswith('-mely3.npy')]+['korvett-teraszajto']:
+        if k.startswith('fregatt-erkely'):          # erkély: a kamera alatti padló a biztos támpont (a közös pontok zöme a messzi kertben van)
+            X=np.exp(mely(k)); H_,W_=X.shape; j=slice(int(.90*H_),int(.94*H_)); y=-np.cos(np.pi*(np.arange(H_)+.5)/H_)[j,None]; G[k]['s']=float(G[k]['h']/np.median(X[j]*y)); print('   lépték',k,'a kamera alatti padlóból %.3f'%G[k]['s']); continue
+        if k in G and len(HP.get(k,()))>40:
+            T=HP[k]; q=T[:,3]-minta(mely(k),T[:,:3]); g=np.exp(T[:,3])<9; o=np.argsort(q[g]); c=np.cumsum(np.minimum(T[g,4],np.percentile(T[g,4],80))[o]); s=float(np.exp(q[g][o][np.searchsorted(c,c[-1]/2)])); print('   lépték',k,'padlóból %.3f'%G[k]['s'],'háromszögelésből %.3f'%s,int(g.sum())); G[k]['s']=s
     S=mintak(E,G); F={}; D0={};D1={}; CSAK=sys.argv[1:]
     if CSAK: G={k:v for k,v in G.items() if any(k.startswith(c) for c in CSAK)}
     for k in G:
