@@ -1,0 +1,7 @@
+import * as THREE from "three"; import { Engine } from "../src/gfx/engine.js"; import { PLACES, buildCourse } from "../src/courses.js"; import { Wind } from "../src/wind.js"; import { R } from "../src/util.js";
+window.go = async (o) => {
+  const cv = document.querySelector("canvas"), E = window.E = window.E || new Engine(cv, o.q == null ? 2 : o.q); E.size(o.w || 1280, o.h || 720, o.d || 1); const L = (u) => new Promise((k) => new THREE.TextureLoader().load(u, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; k(t); }, null, () => k(null)));
+  const P = PLACES[o.p || 0], C = buildCourse(P, 12), W = new Wind({ kn: o.kn || P.kn, dir: C.ax, sh: 0, gust: P.g, box: C.box, seed: 5 }); W.step(20); const J = await (await fetch("/tex/partok.json")).json(), m = J[P.id];
+  E.shore.setHero({ day: await L("/tex/p" + P.id + ".webp"), night: (await L("/tex/n" + P.id + ".webp")), w: m.w, h: m.h, b: m.b }, 0); E.shore.setFar({ day: await L("/tex/tavol.webp"), night: await L("/tex/tavol_n.webp"), w: 1672, h: 272 }, [{ y: 4, h: 90 }, { y: 98, h: 90 }, { y: 192, h: 80 }]);
+  E.water.setWind(o.kn || P.kn, W.dir); const t = o.t || 12; const s = E.light(o.hr == null ? P.tod[0] : o.hr, o.sky || P.sky, t, true); E.gust(W, C.box, 1); const c = o.cam || [0, 6, 60, 0, 3, 0]; E.cam.fov = o.fov || 45; E.cam.position.set(c[0], c[1], c[2]); E.cam.lookAt(c[3], c[4], c[5]); E.cam.updateProjectionMatrix(); E.water.update(t, c[0], c[2], E.sky); E.wx = c[0]; E.wz = c[2]; E.setShadow(c[3], c[5]); E.render(); return [E.exp, s.sunEl].join(" ");
+};
