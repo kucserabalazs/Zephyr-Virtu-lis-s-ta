@@ -6,7 +6,7 @@ const D = "snd/regatta/";
 /* folyamatos hangok: a hurok hossza (mp) – a fájl elején és végén van ráhagyás */
 const LOOP = { viz: 9, viz_gyors: 7, szel: 11, hajo: 13, csattog: 4.15 };
 const ONE = ["koppan", "sip_rovid", "kurt_rovid", "koccan", "harang", "csorlo", "spi_fel", "spi_telik", "spi_le", "sip", "kurt", "taps", "eljenzes"];
-export const TRACKS = [["zephyr", "Zephyr-dallam", "../virtualis-seta/img/zephyr-zene.mp3"], ["vidam", "Vidám ukulele", D + "z_vidam.mp3"], ["kaland", "Nagy kaland", D + "z_kaland.mp3"], ["repules", "Szárnyalás", D + "z_repules.mp3"], ["hajozas", "Nyugodt hajózás", D + "z_hajozas.mp3"]];
+export const TRACKS = [["zephyr", "Zephyr-dallam", D + "zephyr-zene.mp3"], ["vidam", "Vidám ukulele", D + "z_vidam.mp3"], ["kaland", "Nagy kaland", D + "z_kaland.mp3"], ["repules", "Szárnyalás", D + "z_repules.mp3"], ["hajozas", "Nyugodt hajózás", D + "z_hajozas.mp3"]];
 export class Sound {
   constructor(env, set) { this.env = env; this.set = set; this.a = null; this.buf = {}; this.wait = {}; this.on = false; this.duck = 1; this.dT = 0; }
   /* a hangkeltő csak az első érintés után indulhat el (a böngészők így engedik) */
