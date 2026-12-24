@@ -10,7 +10,7 @@ class Zephyr extends Hajo {
   rajz(mo) { super.rajz(mo); mo.matrica(this.matr, this.M, this.logo); const z = M4.pont(this.M, this.V.M.zephyr.p.zaszlo), sz = this.V.szel; mo.test(this.V.M.zaszloHU, M4.lanc(M4.tol(z[0], z[1], z[2]), M4.fy(Math.PI + .25 + Math.sin(this.V.t * .7) * .12), M4.fz(-.1), M4.nagy(this.nagy * 1.25)), { haj: [8.5, 6.2, .085 * sz, 0], huz: 0 }); }
   /* a kormányos: ül és kormányoz a rúddal, vagy feláll és integet (a 10. képsor szerint) */
   legenyseg(dt) {
-    const V = this.V, t = V.t, q = this.oldal(), aa = Math.abs(szogkul(this.th, 0)); if (this.ql == null) this.ql = q; if (this.ql !== q && (!this.man || this.man.k > .35) && !this.int) this.ql = q; const p = this.int, o = this.ql;
+    const V = this.V, t = V.t, q = this.oldal(), aa = Math.abs(szogkul(this.sze, 0)); if (this.ql == null) this.ql = q; if (this.ql !== q && (!this.man || this.man.k > .35) && !this.int) this.ql = q; const p = this.int, o = this.ql;
     this.rudsz = kozelit(this.rudsz || 0, clamp(this.kor * .6 - o * .16, -.55, .55), 3.5, dt); const rv = [-3.83 + Math.cos(this.rudsz) * 1.3, 1.14, -Math.sin(this.rudsz) * 1.3]; let P;
     if (!p) {   /* ül a szél felőli padon, keze a rúdon */
       const x = -3.0, z = o * .62, w = Math.sin(t * .9) * .02, hat = aa > 1.8; P = { h: [x, .945, z], yaw: o * .45 + w, dol: -.08, hajl: .2 + w, old: -this.heel * .5, kJ: null, kB: null, lJ: { c: [x + .42, .55, z - o * .36 + .1], p: [.6, 1, -o * .4] }, lB: { c: [x + .30, .55, z - o * .42 - .08], p: [.6, 1, -o * .4] }, nez: hat ? [8, 6, 1] : [12, 4.6, o * 2], seb: 5, sebh: 4 };

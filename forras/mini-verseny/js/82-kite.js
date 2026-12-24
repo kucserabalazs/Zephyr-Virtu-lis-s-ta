@@ -16,8 +16,8 @@ class Kite extends Jelenet {
   ki(x, xe, zo) { return lerp(this.b.z, zo, sima(xe, xe - this.L, x)); }
   /* hol lesz egy versenyhajó q másodperc múlva */
   jovo(h, q) {
-    const V = this.V; if (h.kulso) return [h.x, h.z, h.th]; if (h.fazis === "fbo" || h.fazis === "abo") { const rem = h.man ? h.man.T - h.man.t : 0, m = Math.max(0, q - rem * .55), k = clamp(q / (rem + .1)), f = h.fazis === "fbo"; return [h.x + (f ? -3.2 : 2.6) * m, lerp(h.z, f ? -6.6 : 3, k), lerp(h.th, f ? 2.8 : TAU - .72, k)]; }
-    const vx = Math.cos(h.th) * h.v, vz = -Math.sin(h.th) * h.v - (h.vzk || 0); let x = h.x + vx * q; if (h.fazis === "hat") x = Math.max(x, V.xa + 1); return [x, h.z + clamp(vz * q, -2.2, 2.2), h.th];
+    const V = this.V; if (h.kulso) return [h.x, h.z, h.th]; const m = h.man; if (m && m.tip === "boja") { /* a bója körül: végig az íven */ let x = h.x, z = h.z, k = m.k, th = h.th; const N = 10, d = Math.max(1, h.v) * q / N; for (let i = 0; i < N; i++) { k = Math.min(1, k + d / m.L); th = m.th0 + (m.th1 - m.th0) * V.gorbe(k, "boja"); x += Math.cos(th) * d; z -= Math.sin(th) * d; } return [x, z, th]; }
+    const vx = Math.cos(h.th) * h.v, vz = -Math.sin(h.th) * h.v; let x = h.x + vx * q; if (h.fazis === "hat") x = Math.max(x, V.xa + 1); return [x, h.z + clamp(vz * q, -2.2, 2.2), h.th];
   }
   /* a legkisebb távolság a versenyhajóktól egy útszakaszon, v sebességgel */
   res(v, x0, x1, x2, zf) { let m = 99; for (let i = 0; i < 12; i++) { const x = lerp(x1, x2, i / 11), z = zf(x), q = Math.max(0, x0 - x) / v; for (const h of this.V.hajok) { const [hx, hz, th] = this.jovo(h, q); if (Math.abs(hx - x) > 22) continue; const c = Math.cos(th), s = Math.sin(th); for (const p of h.fazis === "hat" ? [-3.6, 0, 3.6, 6] : [-3.6, 0, 3.6]) { const X = hx + c * p - x, Z = hz - s * p - z; m = Math.min(m, Math.hypot(X, Z), Math.hypot(X + 4.2, Z) + .9); } } } return m; }

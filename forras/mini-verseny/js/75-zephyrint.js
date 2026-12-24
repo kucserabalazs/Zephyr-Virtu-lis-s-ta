@@ -1,10 +1,10 @@
 /* ================= A ZEPHYR MEGÁLL, BALÁZS INTEGET: a 10. képsor szerint ================= */
 class ZephyrInt extends Jelenet {
-  constructor(V) { super(V); const z = this.b = V.zephyr, f = V.fel * .62; if (!z || z.kulso || z.man || z.fazis !== "fel" || z.x < -f || z.x > f * .75 || Math.sin(z.th) < .2 || z.z > 6.6 || !V.hely(z, 30, 13)) { this.nemjo = true; return; } this.q = z.oldal(); this.th0 = z.th; z.kulso = (b, dt) => this.mozog(b, dt); this.laza = 0; this.x = z.x; }
+  constructor(V) { super(V); const z = this.b = V.zephyr, f = V.fel * .62; if (!z || z.kulso || z.man || z.fazis !== "fel" || z.x < -f || z.x > f * .75 || Math.abs(z.sze) < .5 || z.z > 6.6 || !V.hely(z, 30, 13)) { this.nemjo = true; return; } this.q = z.oldal(); z.kulso = (b, dt) => this.mozog(b, dt); this.laza = 0; this.x = z.x; }
   megszakit() { this.vege(); }
   vege() { const z = this.b; z.kulso = null; z.int = 0; z.intesul = false; z.atul = false; z.laza = 0; z.lassit = 1; super.vege(); }
   mozog(b, dt) {   /* a szélnek fordul, elfogy a lendülete, majd újra gyorsít; közben a versenymezőny kikerüli */
-    const V = this.V, all = this.sz >= 1 && this.sz < 5, thc = this.q * (all ? .56 : .73); const t0 = b.th; b.th = kozelit(b.th, thc + .02 * Math.sin(V.t * .5), all ? .55 : .8, dt); b.v = kozelit(b.v, all ? .16 : this.sz === 0 ? 1.4 : V.polar(b), all ? .62 : .45, dt); b.x += Math.cos(b.th) * b.v * dt; b.z += clamp(4.2 - b.z, -.3, .3) * dt * .5; b.w = szogkul(b.th, t0) / Math.max(dt, .001); b.vzk = 0; b.kor = kozelit(b.kor, clamp(b.w * 1.9 + (all ? .15 * Math.sin(V.t * .6) : 0), -1, 1), 4, dt); b.spiFel = false; b.fockFel = true; b.laza = kozelit(b.laza || 0, all && this.sz < 4 ? 1 : 0, this.sz >= 4 ? 1.6 : 1.3, dt);
+    const V = this.V, all = this.sz >= 1 && this.sz < 5, thc = this.q * (all ? .56 : .73); const s0 = b.sze; b.sze = kozelit(b.sze, thc + .02 * Math.sin(V.t * .5), all ? .55 : .8, dt); b.v = kozelit(b.v, all ? .16 : this.sz === 0 ? 1.4 : V.polar(b), all ? .62 : .45, dt); /* megálláskor enyhén elfordul, hogy a kormányos felőli vége legyen közelebb a nézőhöz */ V.vezet(b, all || this.sz === 0 ? .30 : V.savra(b, 4.2, 16, .2), dt); V.halad(b, dt, szogkul(b.sze, s0) / Math.max(dt, .001)); b.spiFel = false; b.fockFel = true; b.laza = kozelit(b.laza || 0, all && this.sz < 4 ? 1 : 0, this.sz >= 4 ? 1.6 : 1.3, dt);
   }
   lep(dt) {
     const V = this.V, z = this.b; this.x = z.x; this.z = z.z; void dt;
