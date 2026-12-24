@@ -1,4 +1,4 @@
-# MINI VITORLÁSVERSENY MEGÚJÍTÁSA – átadó jegyzet (2026-12-24 03:31)
+# MINI VITORLÁSVERSENY MEGÚJÍTÁSA – átadó jegyzet (2026-12-24 03:40)
 
 ## Balázs kérése (2026-12-23 20:06, a lényege)
 A Zephyr Apartman dekorációs mini vitorlásversenye legyen sokkal részletgazdagabb és látványosabb: hajók, vitorlák, spinakkerek; forduláskor ne legyen kétdimenziós hatás; szebb bóják, tengeri szörny, kajakosok, rendőrhajó, helikopter, mentés (az ember most nem élethű), víz, felhő, vihar; esetleg több érdekes jelenet. Teljes átnézés, minden apró részlet szépen kidolgozva. Legnagyobb fokozat.
@@ -9,7 +9,7 @@ A Zephyr Apartman dekorációs mini vitorlásversenye legyen sokkal részletgazd
 - Próba: a cím végére írt `#regatta=police` (police, plane, blimp, steam, rescue, storm, kayak, buoy, sub, monster, race).
 - A „lapos” fordulás oka: a hajó egyetlen oldalnézeti rajz, amelyet a program vízszintesen összenyom (`b.fx`).
 
-## Állás (2026-12-24 03:31, Ver 3.1)
+## Állás (2026-12-24 03:40, Ver 3.1)
 - KÉSZ, ELŐNÉZETBEN, ÉLESEN SEMMI: mind a 24 választható jelenet (13 régi + 11 új) és a polip új befejezése, mind a négy helyen (kezdőoldal, programajánló, képnagyító, 3D bejárás).
 - Élő előnézet: https://claude.ai/artifact/KgmjRcPm8v2KwpUu9YkdkP („Nézd meg közelről”, „Jelenetek”, bal felül kép/mp és a futó jelenetek nevei; ezek csak az előnézetben vannak, forrásuk `probapult.html`). Pontosan 1111 képpont széles ablakban rejtett akadásmérő is látszik (45 ms-nál hosszabb kockák, jelenetindítások).
 - 01:36, 01:38, Balázs: a hajók ne oldalazva csússzanak; a széliránnyal csalni szabad. JAVÍTVA: a hajótest iránya (`th`) mindig a tényleges haladás iránya; a szélhez mért szög (`sze`) külön jár, abból dolgozik a vitorla, a dőlés, a legénység és a sebesség. Ezt a szétválasztást nem szabad visszavonni.
@@ -19,6 +19,8 @@ A Zephyr Apartman dekorációs mini vitorlásversenye legyen sokkal részletgazd
 - 03:16, Balázs: a „8621 Zamárdi, Gáspár András utca 58.” kis felirat kerüljön le a nyitóképről. KÉSZ: a `hero-note` HTML- és CSS-sorai törölve; a lap alján, a biztonsági résznél a cím megmaradt. Az elrendezés nem mozdult (hat képméreten mérve).
 - Mérők: oldalazás `node proba/csusz.js '[[1240,130,7.3,5,6,0]]' | python3 proba/csusz.py`; minden vízi test ütközése `node proba/testek.js '[[1240,130,7.3,5,20,false]]' | python3 proba/testek.py`; műsor idővonala `proba/musor.js | proba/musor.py`; kimenők aránya `proba/arany.js`; képsor `proba/film.py`; egész oldal `proba/seta.js`.
 - Mac-en mérve (a Claude app böngészője, 1111×760): átlag 16,8 ms kockánként (60 kép/mp), 65 mp alatt nem volt 45 ms-nál hosszabb kocka.
+- Minőségtartás (`90-indit.js` `merleg`): ha lassú a gép, kisebb felbontást próbál, de csak akkor marad annál, ha tényleg gyorsabb lett; ha van tartalék, később visszapróbálja az éleset. (Korábban egy átmeneti lassulás, pl. háttérbe tett ablak után a sáv végig homályos maradt volna.) Próbája kitalált gépekkel: 12 eset, mind jó.
+- A jelenetek saját rajzolóprogramjai a nyitó felirat alatt, a háttérben elkészülnek (`Motor.elore`), így a vihar, a polip, a repülő, a tűzijáték indulása nem akaszthatja meg az oldalt. Új rajzolóprogramnál az `elore()` listájába is fel kell venni.
 - Kiadás: `bash kiad.sh` (modellekkel) vagy `bash kiad.sh gyors`. Az ág a `vendegkezeles` 1e9066c (élő) állapotával össze van fésülve; különbség: `weboldal/uj/index.html` (a verseny kódja, betűkészlet, címfelirat), `weboldal/virtualis-seta/index.html` (a verseny kódja), új mappa `weboldal/mini-verseny/`.
 - KÖVETKEZŐ LÉPÉS: Balázs „mehet”-je az élesítésre. Előtte újra össze kell fésülni a `vendegkezeles` akkori legfrissebb állapotával.
 
