@@ -118,7 +118,7 @@ def felszereles(kimenet, art):
     css = re.sub(r"url\(\.\./uj/fonts/", "url(../fonts/", css)
     iranyito = """<script>
 /* csak az előnézetben: a beágyazott képek kiosztása */
-window.ZEPHYR_I18N_BASE = "../nyelv/"; window.KALAUZ_MINTA = { halozat: "Zephyr-{apt}", jelszo: "minta-jelszo-2026" }; window.KALAUZ_ELO_MINTA = { viz: 24.6, lev: 29, szel: 14, irany: 310, vihar: 0 };
+window.ZEPHYR_I18N_BASE = "../nyelv/"; window.KALAUZ_MINTA = { halozat: "Zephyr-{apt}", jelszo: "minta-jelszo-2026" };
 (() => {
   const K = %s, C = {}, cim = (p) => C[p] || (C[p] = URL.createObjectURL(new Blob([Uint8Array.from(atob(K[p]), (c) => c.charCodeAt(0))], { type: "image/webp" })));
   const at = (h) => String(h).replace(/(?:\\.\\.\\/(?:uj|virtualis-seta)\\/)?img\\/[\\w\\/.-]+\\.(?:webp|jpg|png)/g, (p) => K[p] ? cim(p) : p.replace("../uj/img/", "../img/"));

@@ -51,6 +51,7 @@ document.write('<link rel="stylesheet" href="kalauz.css' + ZV + '">');
   <button type="button" id="nagyito" class="fgomb" data-tett="nagyito" aria-label="Keresés"></button>
   <div id="nyelv"></div>
   <button type="button" id="bezar" class="fgomb" data-tett="bezar" aria-label="Bezárás"></button>
+  <nav id="szobasav" aria-label="Helyiségek"></nav>
 </header>
 
 <!-- a lap -->
@@ -66,6 +67,9 @@ document.write('<link rel="stylesheet" href="kalauz.css' + ZV + '">');
   </div>
   <div class="gorgo"><div id="tartalom" tabindex="-1"></div></div>
 </main>
+
+<!-- telefonon a kiválasztott tárgy neve, helye, tudnivalója -->
+<div id="targylap" role="status" aria-live="polite" data-noi18n hidden></div>
 
 <!-- állomások -->
 <nav id="dokk" aria-label="Állomások">

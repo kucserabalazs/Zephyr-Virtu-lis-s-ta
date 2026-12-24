@@ -29,7 +29,7 @@
   const IK = {
     nagyito: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.800"/><path d="m20.500 20.500-5-5"/></svg>',
     nyil: '<svg class="ny" viewBox="0 0 11 19" aria-hidden="true"><path d="m1.500 1.500 8 8-8 8"/></svg>',
-    nyil: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H4M11 4.500 3.500 12l7.500 7.500"/></svg>',
+    visszanyil: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H4M11 4.500 3.500 12l7.500 7.500"/></svg>',
     balra: '<svg viewBox="0 0 12 20" aria-hidden="true"><path d="m10 2-8 8 8 8"/></svg>',
     le: '<svg viewBox="0 0 22 14" aria-hidden="true"><path d="m2 2 9 9 9-9"/></svg>',
     x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>',
@@ -117,6 +117,8 @@
      A VALÓDI SZOBA – 360°-os kép, amely odafordul a keresett tárgyhoz
      ====================================================================================================== */
   const MERET = { tv: 54, ac: 48, wardrobe: 78, blanket: 78, beachmat: 78, hangers: 78, bedding: 84, dining: 74, armchair: 66, terraceset: 84, heater: 56, boiler: 56, shower: 70, towelrad: 76, fridgefreezer: 62, washer: 62, hob: 48, coffee: 42, kettle: 40, toaster: 40, microwave: 46, balatonmap: 60, cushions: 58, shutter: 72, walldecor: 52, sailphoto: 52, konyvek: 66, biztositek: 48, vizelzaro: 66, floorlamp: 64, rack: 62, steg: 84, sup: 76, bicikli: 84, kozoshuto: 60, highchair: 60, barometer: 40 };
+  const szalag = document.createElement("i"); szalag.style.cssText = "position:fixed;left:-9px;top:0;width:1px;visibility:hidden;pointer-events:none"; document.body.appendChild(szalag);
+  const meret = (v) => { szalag.style.height = `var(${v})`; return szalag.offsetHeight; };
   const SZIN = (() => {
     const el = $("#szin"), cv = $("#vaszon"), jl = $("#jelek"), sima = $("#sima"), DEG = Math.PI / 180;
     let gl = null, w2 = true;
@@ -163,13 +165,16 @@
     function takarit() { const n = innerWidth < 1000 ? 3 : 5; let nagyok = [...KEPEK.values()].filter((k) => k.szint >= 2); for (const k of nagyok) { if (nagyok.length <= n) break; if ((A_ && A_.k === k) || (B_ && B_.k === k)) continue; gl.deleteTexture(k.t.t); if (k.elozo) gl.deleteTexture(k.elozo.t); KEPEK.delete(k.nev); nagyok = nagyok.filter((q) => q !== k); } }
 
     /* nézet: irány, magasság (fok), látószög – a látható rész rövidebb oldalára */
-    const n = { y: 0, p: 0, f: 80 }; let A_ = null, B_ = null, kev = 1, ut = null, lend = null, huz = null, raf = 0, elozoT = 0, sodr = 0, sodrTol = 0, W = 1, H_ = 1, lr = { x: 0, y: 0, w: 1, h: 1 }, dpr = 1, nev = "", jelek = [], valasztott = "", nyugtaTol = 0, felir = false;
-    const szog = (a) => ((a + 180) % 360 + 360) % 360 - 180, simit = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2), fok = (f) => .5 * Math.min(lr.w, lr.h) / Math.tan(f * DEG / 2);
-    function meretez() {
+    const n = { y: 0, p: 0, f: 80 }; let A_ = null, B_ = null, kev = 1, ut = null, lend = null, huz = null, raf = 0, elozoT = 0, sodr = 0, sodrTol = 0, W = 1, H_ = 1, lr = { x: 0, y: 0, w: 1, h: 1 }, dpr = 1, nev = "", jelek = [], valasztott = "", nyugtaTol = 0, felir = false, lrc = null, mert = false;
+    const szog = (a) => ((a + 180) % 360 + 360) % 360 - 180, simit = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2), fok = (f) => .5 * Math.min(lr.w, H.dataset.elrendezes === "szeles" ? lr.h : Math.max(lr.h, lr.w * .62)) / Math.tan(f * DEG / 2);
+    function meretez(azonnal) {
       const r = el.getBoundingClientRect(); W = Math.max(1, r.width); H_ = Math.max(1, r.height); dpr = Math.min(2, devicePixelRatio || 1);
       if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H_ * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H_ * dpr); }
       const sz = H.dataset.elrendezes === "szeles", cs = getComputedStyle(H), iv = parseFloat(cs.getPropertyValue("--iv")) || 0, dk = parseFloat(cs.getPropertyValue("--dokk")) || 0, nagy = H.classList.contains("nagyszin");
-      lr = sz ? { x: 0, y: 70, w: W - iv * .72, h: H_ - 70 - dk } : nagy ? { x: 0, y: 60, w: W, h: H_ - 130 } : { x: 0, y: 50, w: W, h: H_ - 82 }; if (sz && H.dir === "rtl") lr.x = iv * .72; indit();
+      const szobas = !sz && H.classList.contains("szobas"), nezos = szobas && H.classList.contains("nezos") && H.classList.contains("kepes");
+      const c = sz ? { x: 0, y: 70, w: W - iv * .72, h: H_ - 70 - dk } : nagy ? { x: 0, y: 60, w: W, h: H_ - 130 } : szobas ? { x: 0, y: 0, w: W, h: Math.min(H_, meret(nezos ? "--nezoh" : "--csik")) } : { x: 0, y: 50, w: W, h: H_ - 82 }; if (sz && H.dir === "rtl") c.x = iv * .72;
+      H.classList.toggle("lapos", !sz && !nagy && !nezos && c.h < 150);
+      if (azonnal === true || sz || !mert || NYUGI.matches || Math.abs(c.w - lr.w) > 2) { lr = c; lrc = null; } else lrc = c; mert = true; indit();
     }
     const kozep = () => [lr.x + lr.w / 2, lr.y + lr.h / 2];
     function rajzolKep(k, v, a) {
@@ -183,6 +188,7 @@
     }
     function kor(t) {
       raf = 0; const dt = Math.min(50, t - (elozoT || t)); elozoT = t; let megy = false; if (document.hidden) { elozoT = 0; return; }
+      if (lrc) { const k = 1 - Math.exp(-dt / 95); let d = 0; for (const x of ["x", "y", "w", "h"]) { const e = lrc[x] - lr[x]; lr[x] += e * k; d += Math.abs(e); } if (d < 1) { lr = lrc; lrc = null; } megy = true; }
       if (ut) { const e = Math.min(1, (t - ut.t0) / ut.ms), s = simit(e); n.y = ut.a.y + ut.dy * s; n.p = ut.a.p + (ut.b.p - ut.a.p) * s; n.f = Math.exp(Math.log(ut.a.f) + (Math.log(ut.b.f) - Math.log(ut.a.f)) * s) + ut.pup * Math.sin(Math.PI * s); if (e >= 1) { n.y = szog(ut.b.y); n.p = ut.b.p; n.f = ut.b.f; ut = null; } megy = true; }
       else if (lend) { n.y += lend.y * dt; n.p = hat(n.p + lend.p * dt); const f = Math.exp(-dt / 260); lend.y *= f; lend.p *= f; if (Math.abs(lend.y) + Math.abs(lend.p) < .0012) lend = null; megy = true; }
       else if (sodr && !huz && t > sodrTol) { n.y += sodr * dt * Math.min(1, (t - sodrTol) / 2500); if (t > sodrTol + 45000) sodr = 0; megy = true; }
@@ -230,7 +236,7 @@
       const be = NYUGI.matches || !A_ ? { ...cel } : { y: cel.y - 26, p: cel.p, f: Math.min(96, cel.f + 12) }; if (A_) { A_ = { k: (B_ || A_).k, v: { ...n } }; B_ = { k }; kev = 0; } else A_ = { k };
       Object.assign(n, be); ut = null; lend = null; fordul(cel, A_ && B_ ? 1300 : 0);
     }
-    function nezet(hely, t) { const j = J[hely]; if (!j) return { y: 0, p: 0, f: 80 }; const q = t && jelHelye(hely, t); if (q) { const f = MERET[t] || 46; return { y: q[0], p: hat(q[1]), f }; } return { y: j.nezet[0], p: j.nezet[1], f: j.nezet[2] }; }
+    function nezet(hely, t) { const j = J[hely]; if (!j) return { y: 0, p: 0, f: 80 }; const q = t && jelHelye(hely, t); if (q) { const f = MERET[t] || 46; return { y: q[0], p: hat(q[1]), f }; } const m = (lrc || lr).h, le = H.dataset.elrendezes === "szeles" || H.classList.contains("nagyszin") ? 0 : 15 * Math.max(0, Math.min(1, (300 - m) / 210)); return { y: j.nezet[0], p: j.nezet[1] - le, f: j.nezet[2] }; }
 
     /* ---- kézzel körbenézés ---- */
     const ujj = new Map(); let csip = 0;
@@ -239,7 +245,7 @@
       if (ujj.size >= 2) { const [a, b] = [...ujj.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); n.f = Math.max(26, Math.min(100, (huz.f || n.f) * csip / Math.max(30, d))); indit(); return; }
       const f = fok(n.f), t = performance.now(), dt = Math.max(4, t - huz.t), dy = -(e.clientX - huz.x) / f / DEG / Math.max(.45, Math.cos(n.p * DEG)), dp = (e.clientY - huz.y) / f / DEG; n.y += dy; n.p = hat(n.p + dp); huz.vy = huz.vy * .6 + dy / dt * .4; huz.vp = huz.vp * .6 + dp / dt * .4; huz.ut += Math.abs(e.clientX - huz.x) + Math.abs(e.clientY - huz.y); huz.x = e.clientX; huz.y = e.clientY; huz.t = t; indit(); });
     const el_ = (e) => { if (!ujj.delete(e.pointerId)) return; if (ujj.size) { const [a] = [...ujj.values()]; huz = { x: a[0], y: a[1], t: performance.now(), vy: 0, vp: 0, ut: 99 }; return; } cv.classList.remove("fogja"); if (huz && performance.now() - huz.t < 70 && !NYUGI.matches) lend = { y: Math.max(-.32, Math.min(.32, huz.vy)), p: Math.max(-.2, Math.min(.2, huz.vp)) }; huz = null; indit(); };
-    cv.addEventListener("pointerup", el_); cv.addEventListener("pointercancel", el_);
+    cv.addEventListener("pointerup", (e) => { const kopp = huz && ujj.size === 1 && huz.ut < 8; el_(e); if (kopp && H.classList.contains("lapos")) TETT.kinagyit(); }); cv.addEventListener("pointercancel", el_);
     cv.addEventListener("wheel", (e) => { e.preventDefault(); sodr = 0; ut = null; n.f = Math.max(26, Math.min(100, n.f * Math.exp(e.deltaY * .0011))); indit(); }, { passive: false });
     cv.addEventListener("keydown", (e) => { const q = { ArrowLeft: [-14, 0], ArrowRight: [14, 0], ArrowUp: [0, 10], ArrowDown: [0, -10] }[e.key]; if (!q) return; e.preventDefault(); fordul({ y: n.y + q[0], p: hat(n.p + q[1]), f: n.f }, 320); });
     new ResizeObserver(() => { jelek.forEach((j) => { j.w = 0; }); utolso = 0; meretez(); }).observe(el); document.addEventListener("visibilitychange", () => { if (!document.hidden) indit(); });
@@ -339,30 +345,82 @@
     return `<ul class="nap" aria-label="A nap rendje"><svg viewBox="0 0 600 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 11${"q12.500-10 25 0t25 0".repeat(12)}" fill="none" stroke="var(--f)" stroke-width="4" vector-effect="non-scaling-stroke"/></svg>${o > 7.5 && o < 24 ? `<img class="most" style="inset-inline-start:${x(o)}%" src="img/kartya/hajo-${S.id}.webp" alt="">` : ""}${l.map(([h, k, b, s]) => `<li style="inset-inline-start:${x(h)}%"><img src="${kepUt(k)}" alt=""><b data-noi18n>${b}</b><span>${s}</span></li>`).join("")}</ul>`;
   }
   const MIK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.500" y="2.500" width="7" height="12" rx="3.500"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500v3M8.500 21.500h7"/></svg>';
+  /* ======================================================================================================
+     A JEGYZÉK TELEFONON – helyiségsáv (mindig fent), rekeszek (a helyiség egy képernyőn), tárgy nézet (fent a kép, alatta a tudnivaló)
+     ====================================================================================================== */
+  const szobaKep = (x) => { const q = A().kepek[x]; return q.startsWith("foto:") ? q.slice(5) + "-k.jpg" : `img/szoba/${q}.webp`; };
+  const szobaLinkek = (h) => szobai().map((x) => `<a href="${cim(x)}"${x === h ? ' aria-current="page"' : ""}><i style="background-image:url('${szobaKep(x)}')"></i><b>${esc(F.helyisegek[x].rovid || F.helyisegek[x].nev)}</b></a>`).join("");
+  const SAVH = $("#szobasav"), TL = $("#targylap"), NYIT = new Map(), nyitKulcs = (h) => S.id + "/" + h;
+  function szobaSav(h) { if (SAVH.dataset.apt !== S.id) { SAVH.dataset.apt = S.id; SAVH.innerHTML = szobaLinkek(h); } $$("a", SAVH).forEach((a, i) => (szobai()[i] === h ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"))); }
+  /* a rekesz rövid neve, és hogy melyik tárgyak rajza látszik rajta elöl */
+  const RNEV = { "Bekészítve, a szekrényben": "Bekészítve", "A beépített szekrényben": "Beépített szekrény" };
+  const ELOL = new Set("plates cutlery glasses kidset bowls cuttingboard citrus sponge pot pan grater corkscrew dishrack dishsoap bin pods tvremote konyvek floorlamp acremote mosquito towel nightlamp charger toothbrush comb handsoap showergel mop broom".split(" "));
+  function rekeszHtml(P, [nev, l], i, n) {
+    const szel = n % 2 === 1 && i === n - 1, nagy = n <= 4, f = l.filter((x) => foto(x)), fo = f.length > 1 || f.length === l.length;
+    const m = fo ? f.slice(0, szel ? 5 : nagy ? 4 : 3) : l.filter((x) => !foto(x)).sort((a, b) => ELOL.has(b) - ELOL.has(a)).slice(0, szel || nagy ? 8 : 4);
+    return `<button type="button" class="rekesz${szel ? " szel" : ""}" data-tett="rekesz" data-k="${i}" aria-expanded="false" aria-controls="nyitott"><span class="fulke ${fo ? "fo" : P.polc}${!fo && nagy && !szel && m.length > 4 ? ` ketto" style="--o:${Math.ceil(m.length / 2)}` : ""}" aria-hidden="true">${m.map((x) => (fo ? `<i style="background-image:url('${foto(x)}')"></i>` : `<img src="${rajz(x)}" alt="" style="--n:${NAGY[x] || .92}" decoding="async">`)).join("")}</span><b>${esc(RNEV[nev] || nev)}</b></button>`;
+  }
+  function nyitottHtml(h, i, t) {
+    const P = F.helyisegek[h], [nev, l] = tetelei(h)[i], f = l.filter((x) => foto(x)), p = l.filter((x) => !foto(x));
+    return `<section class="nyitott" id="nyitott" aria-label="${esc(T(nev))}"><div>${f.length ? `<div class="nyfoto${f.length % 2 ? " ptl" : ""}">${f.map((x) => `<a class="mz${x === t ? " on" : ""}" data-j="${x}" href="${cim(h, x)}"><img src="${foto(x)}" alt="" decoding="async"><b>${esc(F.tetelek[x].nev)}</b></a>`).join("")}</div>` : ""}${p.length ? `<div class="polc ${P.polc}">${p.map((x) => dologHtml(x, F.tetelek[x].nev, { href: cim(h, x), db: F.tetelek[x].db, on: x === t })).join("")}</div>` : ""}</div></section>`;
+  }
+  const dokkTeteje = () => Math.min(innerHeight - 8, $("#dokk").getBoundingClientRect().top + 1), ablakTeteje = () => meret("--keret") + (H.classList.contains("nezos") ? meret("--nh") + TL.offsetHeight : 0);
+  /* egy elem a fenti sáv (vagy a tárgy nézet) és a dokk közötti ablakba kerül, a lehető legkisebb mozgással */
+  function ablakba(e, azonnal, magas) { const q = e.getBoundingClientRect(), nev = $(".c b", e), fent = ablakTeteje() + 8, al = magas || Math.max(q.bottom, nev ? nev.getBoundingClientRect().bottom + 2 : 0), lent = dokkTeteje(); let d = 0; if (q.top < fent) d = q.top - fent; else if (al > lent) d = Math.min(al - lent, q.top - fent); if (Math.abs(d) > 2) window.scrollBy({ top: d, behavior: azonnal || NYUGI.matches ? "auto" : "smooth" }); }
+  /* kinyitja az i. rekeszt (–1: mind csukva); egyszerre egy van nyitva, és a megkoppintott rekesz a helyén marad a képernyőn */
+  function nyit(h, i, azonnal) {
+    const k = $$(".rekesz", tart), b = k[i], y0 = b ? b.getBoundingClientRect().top : 0, regi = $(".nyitott", tart); if (regi) regi.remove(); NYIT.set(nyitKulcs(h), b ? i : -1); k.forEach((x) => x.setAttribute("aria-expanded", x === b)); if (!b) return;
+    let v = b; for (let n = i + 1; n < k.length && k[n].offsetTop === b.offsetTop; n++) v = k[n]; const uj = document.createElement("div"); uj.innerHTML = nyitottHtml(h, i, S.ut[1]); v.after(uj.firstElementChild);
+    const ny = $(".nyitott", tart), r1 = b.getBoundingClientRect(), r2 = ny.getBoundingClientRect(); ny.style.setProperty("--nx", (r1.left + r1.width / 2 - r2.left).toFixed(1) + "px"); if (!azonnal) ny.classList.add("nyilik"); rendez(ny);
+    if (azonnal) return; const d = b.getBoundingClientRect().top - y0; if (Math.abs(d) > 1) window.scrollBy(0, d); ablakba(b, false, ny.getBoundingClientRect().bottom);
+  }
+  function racsKesz(h, t) {
+    const cs = tetelei(h), kl = nyitKulcs(h); let i = t ? cs.findIndex(([, l]) => l.includes(t)) : NYIT.has(kl) ? NYIT.get(kl) : -1;
+    /* ha a képernyőre úgy is minden rekesz ráfér, az első eleve nyitva van */
+    if (i < 0 && !t && !NYIT.has(kl)) { nyit(h, 0, true); const u = $(".racs", tart).lastElementChild, lap = $("#lap"); if (meret("--keret") + meret("--csik") + u.getBoundingClientRect().bottom - lap.getBoundingClientRect().top > dokkTeteje() + 4) nyit(h, -1); NYIT.delete(kl); }
+    if (i >= 0) nyit(h, i, true); rekeszIlleszt(); nezo(h, t, true);
+  }
+  /* a kiválasztott tárgy: ha a fényképen megmutatható, előjön a kép; alatta a neve, a helye és a tudnivaló. A lista a helyén marad. */
+  function nezo(h, t, azonnal) {
+    const be = !!t && !szeles(), y0 = tart.getBoundingClientRect().top;
+    if (be) { const E = F.tetelek[t], q = kisKep(t), hol = holRejtve(t, true); TL.innerHTML = `<img class="${q.fo ? "fo" : ""}" src="${q.src}" alt=""><div><button type="button" class="bz" data-tett="zar" aria-label="${esc(T("Bezárás"))}">${IK.x}</button><b>${esc(torheto(T(E.nev)))}</b>${hol}${E.rovid ? `<p>${esc(torheto(T(E.rovid)))}</p>` : ""}</div>`; TL.hidden = false; TL.classList.remove("rajztalan"); } else TL.hidden = true;
+    H.classList.toggle("kepes", be && !!jelHelye(A().kepek[h], t)); H.classList.toggle("nezos", be); if (be && TL.offsetHeight > 140) TL.classList.add("rajztalan");   /* hosszabb szövegnél a rajz helyét is a szöveg kapja */ H.style.setProperty("--tlh", (be ? TL.offsetHeight : 0) + "px"); SZIN.meretez(azonnal);
+    if (azonnal) return; const d = tart.getBoundingClientRect().top - y0; if (Math.abs(d) > 1) window.scrollBy(0, d); const e = be && $(".racs .on", tart); if (e) ablakba(e);
+  }
+  function kijelol(h, t) {
+    const kl = nyitKulcs(h), most = $$(".rekesz", tart).findIndex((e) => e.getAttribute("aria-expanded") === "true"), i = t ? tetelei(h).findIndex(([, l]) => l.includes(t)) : NYIT.has(kl) ? NYIT.get(kl) : most;
+    if (t && i >= 0 && most !== i) nyit(h, i, true); $$(".racs .on", tart).forEach((e) => e.classList.remove("on")); const e = t && $(`.nyitott [data-j="${t}"]`, tart); if (e) e.classList.add("on"); nezo(h, t); if (!t && most !== i) nyit(h, i);
+  }
+  /* új oldal azonnal, a koppintás pillanatában (így iPhone-on a billentyűzet is előjön) · a tárgy nézet bezárása a vissza gombbal egyenértékű */
+  const helyben = (c) => { history.replaceState(history.state, "", c); verem.pop(); rajzol(); };
+  function zar() { if (!S.ut[1]) return; if (verem[verem.length - 2] === nyitKulcs(S.ut[0])) history.back(); else helyben(cim(S.ut[0])); }
+
   const LAPOK = {
     kezdo() {
-      const a = A(), van = new Set(szobai().flatMap((h) => lapos(h))), gy = [...F.gyors.filter((t) => van.has(t)), "microwave", "shower", "towelrad"].filter((t, i, l) => van.has(t) && l.indexOf(t) === i).slice(0, 6), z = F.hazirend.zaszlok;
+      const a = A(), van = new Set(szobai().flatMap((h) => lapos(h))), gy = [...F.gyors.filter((t) => van.has(t)), "microwave", "shower", "towelrad"].filter((t, i, l) => van.has(t) && l.indexOf(t) === i).slice(0, 6), z = F.hazirend.zaszlok, n = szobai().length;
       return { cim: a.udv, hely: a.kepek.nappali || a.kepek.szoba, h: a.kepek.nappali ? "nappali" : "szoba", sodr: true, html: `
         <header class="udv"><div><h1 class="cim">${esc(a.udv)}</h1>${a.zarva ? `<span class="meg">${esc(a.zarva)}</span>` : ""}</div><div class="viz" aria-hidden="true"><img class="hajo" src="img/kartya/hajo-${S.id}.webp" alt=""></div></header>
         <div class="kereso">${IK.nagyito}<input type="search" id="keres" placeholder=" " aria-label="Mit keresel?" enterkeyhint="search" autocomplete="off"><span class="kerd" aria-hidden="true" data-noi18n>${esc(T("Mit keresel?")).replace(/\s*[?？؟]/, (q) => `<b>${q}</b>`)}</span><button type="button" class="mik" data-tett="hang" aria-label="Keresés hanggal" aria-pressed="false">${MIK}</button></div><div id="talalat" hidden></div>
-        <div id="otthon">${wifiKartya()}${napSor()}
+        <div id="otthon">
+          <h2 class="csop elso">Felszerelési jegyzék</h2><nav class="szobaracs n${n}" style="--n:${n}" aria-label="Helyiségek">${szobai().map((x) => `<a href="${cim(x)}"><i style="background-image:url('${szobaKep(x)}')"></i><b>${esc(F.helyisegek[x].rovid || F.helyisegek[x].nev)}</b></a>`).join("")}</nav>
+          ${wifiKartya()}${napSor()}
+          <h2 class="csop">Hol találom?</h2><div class="polc tolgy">${F.holvan.filter((t) => van.has(t)).map((t) => dologHtml(t, F.tetelek[t].nev, { href: cim(holVan(t), t) })).join("")}</div>
           <h2 class="csop">Így működik</h2>${mozaik(gy)}
-          <div id="elohely" hidden><h2 class="csop">Most a Balatonon</h2><ul class="elo"></ul></div>
           <div class="kapuk"><a class="kapu" href="${cim("hazirend")}"><b>Házirend</b><span class="kp"><img src="${kepUt("zaszlo/" + z[0].zaszlo)}" alt=""><img src="${kepUt("zaszlo/" + z[2].zaszlo)}" alt=""></span></a>
             <a class="kapu" href="${cim("indulas")}"><b>Indulás előtt</b><span class="kp"><img src="${rajz("borond")}" alt=""></span></a>
             <a class="kapu" href="${cim("keresre")}"><b>Külön kérésre</b><span class="kp"><img src="${rajz("crib")}" alt=""></span></a>
             <button type="button" class="kapu" data-tett="oszt"><b>Küldd el a társaidnak</b><span class="kp"><img src="${kepUt("ikon/telefon")}" alt=""></span></button></div>
           <section class="nevado"><img src="img/kartya/hajo-${S.id}.webp" alt="" loading="lazy"><div><b>${esc(a.hajo.cim)}</b><p>${esc(a.hajo.szoveg)}</p></div></section>
-        </div>`, kesz: elo };
+        </div>`, kesz: udvIlleszt };
     },
     helyiseg(h, t) {
       const P = F.helyisegek[h], a = A(), cs = tetelei(h), E = t && F.tetelek[t];
       if (E && E.lepesek && lapos(h).includes(t)) return LAPOK.keszulek(h, t);
-      const kep = (x) => a.kepek[x];
-      const szobak = `<nav class="szobak" aria-label="Helyiségek">${szobai().map((x) => { const q = kep(x), fo = q.startsWith("foto:"), v = J[q] && J[q].nezet; return `<a href="${cim(x)}"${x === h ? ' aria-current="true"' : ""} style="background-image:url('${fo ? q.slice(5) + "-k.jpg" : `img/szoba/${q}.webp`}');${fo ? "background-size:cover" : ""}"><b>${esc(F.helyisegek[x].rovid || F.helyisegek[x].nev)}</b></a>`; }).join("")}</nav>`;
-      return { cim: P.nev, hely: kep(h), h, targy: t, html: `${szobak}<h1 class="cim">${esc(P.nev)}</h1>${a.megjegyzes && !kep(h).startsWith("foto:") ? `<p class="alcim">${esc(a.megjegyzes)}</p>` : ""}${cs.map(([nev, l], i) => {
-        const f = l.filter((x) => foto(x)), r = l.filter((x) => !foto(x)); return `${i ? `<h2 class="csop">${esc(nev)}</h2>` : `<h2 class="csop" style="margin-top:20px">${esc(nev)}</h2>`}${f.length ? mozaik(f, h) : ""}${f.length && r.length ? '<div style="height:14px"></div>' : ""}${r.length ? `<div class="polc ${P.polc}">${r.map((x) => dologHtml(x, F.tetelek[x].nev, { href: cim(h, x), db: F.tetelek[x].db, on: x === t })).join("")}${r.includes(t) ? tudniHtml(t) : ""}</div>` : ""}${f.includes(t) && t ? `<div class="polc-tudni">${tudniHtml(t)}</div>` : ""}`; }).join("")}
-        <a class="kapu" style="margin-top:34px" href="${cim("keresre")}"><b>Külön kérésre</b><span class="kp"><img src="${rajz("crib")}" alt=""><img src="${rajz("iron")}" alt=""></span></a>` };
+      const kep = (x) => a.kepek[x], alja = `<a class="kapu alja" href="${cim("keresre")}"><b>Külön kérésre</b><span class="kp"><img src="${rajz("crib")}" alt=""><img src="${rajz("iron")}" alt=""></span></a>`, meg = a.megjegyzes && !kep(h).startsWith("foto:") ? `<p class="alcim">${esc(a.megjegyzes)}</p>` : "";
+      if (!szeles()) return { cim: P.nev, hely: kep(h), h, targy: t, html: `<h1 class="sr">${esc(P.nev)}</h1><div class="racs${cs.length <= 4 ? " nagy" : ""}" style="--n:${cs.length}">${cs.map((c, i) => rekeszHtml(P, c, i, cs.length)).join("")}</div>${meg}${alja}`, kesz: () => racsKesz(h, t) };
+      const szobak = `<nav class="szobak" aria-label="Helyiségek">${szobaLinkek(h)}</nav>`;
+      return { cim: P.nev, hely: kep(h), h, targy: t, html: `${szobak}<h1 class="cim">${esc(P.nev)}</h1>${meg}${cs.map(([nev, l], i) => {
+        const f = l.filter((x) => foto(x)), r = l.filter((x) => !foto(x)); return `${i ? `<h2 class="csop">${esc(nev)}</h2>` : `<h2 class="csop" style="margin-top:20px">${esc(nev)}</h2>`}${f.length ? mozaik(f, h) : ""}${f.length && r.length ? '<div style="height:14px"></div>' : ""}${r.length ? `<div class="polc ${P.polc}">${r.map((x) => dologHtml(x, F.tetelek[x].nev, { href: cim(h, x), db: F.tetelek[x].db, on: x === t })).join("")}${r.includes(t) ? tudniHtml(t) : ""}</div>` : ""}${f.includes(t) && t ? `<div class="polc-tudni">${tudniHtml(t)}</div>` : ""}`; }).join("")}${alja}` };
     },
     keszulek(h, t) {
       const E = keszulek(t), k = foto(t), P = F.helyisegek[h];
@@ -414,7 +472,7 @@
         <ul class="pipak">${F.indulas.map((q, i) => `<li><button type="button" data-tett="pipa" data-k="${i}" data-t="${q.jel}" aria-pressed="${v.has(i)}"><span class="kp"><img src="${rajz(KEPERE[q.jel] || q.jel)}" alt=""></span><span>${esc(q.nev)}</span><i>${IK.pipa}</i></button></li>`).join("")}</ul><div id="kesz"></div>`, kesz: pipaRajz };
     }
   };
-  function holRejtve(t) { const h = szobai().find((x) => location.hash.includes("/" + x)) || holVan(t), q = h && jelHelye(A().kepek[h], t); return q && q[2] && !(F.tetelek[t].rovid || "").startsWith(q[2]) ? `<span class="holvan">${esc(q[2])}</span>` : ""; }
+  function holRejtve(t, ford) { const h = szobai().find((x) => location.hash.includes("/" + x)) || holVan(t), q = h && jelHelye(A().kepek[h], t); return q && q[2] && !(F.tetelek[t].rovid || "").startsWith(q[2]) ? `<span class="holvan">${esc(ford ? T(q[2]) : q[2])}</span>` : ""; }
   function tudniHtml(t) { const E = F.tetelek[t], q = kisKep(t); return `<div class="tudni" role="status">${q.fo ? "" : `<img src="${q.src}" alt="">`}<p><b>${esc(E.nev)}</b>${holRejtve(t)}${esc(E.rovid || "")}</p></div>`; }
 
   /* a zászlósor kötelei: minden sor fölött egy, enyhén belógva */
@@ -433,24 +491,6 @@
     const uj = !k.innerHTML; k.innerHTML = `<p>${l.map((q) => `<span>${esc(q.nev)}</span>`).join(", ")}</p><div class="gombsor"><a class="gomb arany" href="sms:${F.kapcsolat.hivo}?&body=${encodeURIComponent(sz)}">${IK.sms}<span>SMS</span></a><a class="gomb vil" href="mailto:${F.kapcsolat.email}?subject=${encodeURIComponent("Kérés – " + A().nev)}&body=${encodeURIComponent(sz)}">${IK.level}<span>E-mail</span></a></div>`; if (uj && !elso) lathato(k);
   }
   function pipaRajz() { const v = PIPAK(), n = F.indulas.length, u = $(".ut"), k = $("#kesz"); if (u) u.style.setProperty("--e", v.size / n); if (k) k.innerHTML = v.size === n ? `<div class="keszvan">Jó szelet hazafelé!<span>Köszönjük, hogy nálunk pihentél.</span></div>` : ""; }
-
-  /* ---------- élő adatok: víz, levegő, szél, viharjelzés (csak ami elérhető) ---------- */
-  const ELO = { t: 0, l: null };
-  async function eloTolt() {
-    if (window.KALAUZ_ELO_MINTA) return window.KALAUZ_ELO_MINTA; if (ELO.l && Date.now() - ELO.t < 6e5) return ELO.l; if (!/^https?:$/.test(location.protocol)) return {};
-    const api = window.ZEPHYR_API || "/virtualis-seta/api/index.php", j = (u) => fetch(u, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    const [v, b, m] = await Promise.all([j(api + "?r=vihar"), j(api + "?r=balaton"), j("https://api.open-meteo.com/v1/forecast?latitude=46.886&longitude=17.951&current=temperature_2m,wind_speed_10m,wind_direction_10m&timezone=auto")]); const l = {}, s = b && b.ok && b.lake && b.lake.st;
-    if (s) { const w = s.siofok && s.siofok.wt != null ? s.siofok.wt : s.tihany && s.tihany.wt; if (w != null) l.viz = w; } if (m && m.current) { l.lev = m.current.temperature_2m; l.szel = m.current.wind_speed_10m; l.irany = m.current.wind_direction_10m; } if (v && v.ok && v.basins && v.basins.keleti != null) l.vihar = v.basins.keleti;
-    ELO.l = l; ELO.t = Date.now(); return l;
-  }
-  async function elo() {
-    const l = await eloTolt(), h = $("#elohely"); if (!h || !Object.keys(l).length) return; const sz = (x, d = 0) => Number(x).toLocaleString(H.lang || "hu", { maximumFractionDigits: d }), r = [];
-    if (l.viz != null) r.push(`<li><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M17 6a4 4 0 0 1 8 0v17a8 8 0 1 1-8 0z" fill="#fff" stroke="#2a78b8" stroke-width="2.600"/><circle cx="21" cy="30" r="5" fill="#2a78b8"/><path d="M21 12v18" stroke="#2a78b8" stroke-width="4" stroke-linecap="round"/><path d="M2 38q4.800-4 9.500 0t9.500 0 9.500 0 9.500 0" fill="none" stroke="#2a78b8" stroke-width="2.600" stroke-linecap="round"/></svg><b data-noi18n>${sz(l.viz, 1)} °C</b><span>a víz</span></li>`);
-    if (l.lev != null) r.push(`<li><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="8.500" fill="#ffc53d" stroke="#d98a00" stroke-width="2.400"/><path d="M21 3v6M21 33v6M3 21h6M33 21h6M8.300 8.300l4.200 4.200M29.500 29.500l4.200 4.200M33.700 8.300l-4.200 4.200M12.500 29.500l-4.200 4.200" stroke="#d98a00" stroke-width="3" stroke-linecap="round"/></svg><b data-noi18n>${sz(l.lev)} °C</b><span>a levegő</span></li>`);
-    if (l.szel != null) r.push(`<li><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="18" fill="#fff" stroke="var(--f)" stroke-width="2.400"/><g transform="rotate(${(l.irany || 0) + 180} 21 21)"><path d="M21 5l7 25-7-5-7 5z" fill="var(--f)"/></g></svg><b data-noi18n>${sz(l.szel)} km/h</b><span>a szél</span></li>`);
-    if (l.vihar != null) r.push(`<li class="vihar v${l.vihar}"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M13 38h16l-2.500-14h-11z" fill="#6b5426"/><rect x="11" y="20" width="20" height="5" rx="2" fill="#3a2a10"/><circle class="lampa" cx="21" cy="12" r="8.500" fill="${l.vihar ? "#ffb300" : "#d9d2c2"}" stroke="#3a2a10" stroke-width="2.400"/></svg><b>${["Nincs viharjelzés", "I. fokú viharjelzés", "II. fokú viharjelzés"][l.vihar]}</b><span>${["Jó fürdőzést!", "A SUP-ot most tilos használni.", "Fürdeni és vízre menni tilos!"][l.vihar]}</span></li>`);
-    $(".elo", h).innerHTML = r.join(""); if (window.KALAUZ_ELO_MINTA && !$(".megj", h)) h.insertAdjacentHTML("beforeend", `<p class="megj">Minta: az éles oldalon a mért adatok látszanak.</p>`); h.hidden = false;
-  }
 
   /* ======================================================================================================
      KERESŐ – tárgyak, tudnivalók, helyek egyben; arra is válaszol, ami nincs
@@ -506,6 +546,7 @@
   function qrZar() { const t = $("#teljes"); if (t.hidden) return false; t.hidden = true; t.innerHTML = ""; if (ebren) { ebren.release().catch(() => {}); ebren = null; } if (qrElozo && qrElozo.isConnected) qrElozo.focus({ preventScroll: true }); return true; }
   const kalauzCim = () => { const d = NYITOTT[S.id]; return location.origin.replace(/^null$/, "https://www.balatoni-udules.hu") + location.pathname + "#" + S.id + (d && d.kod ? "&kod=" + d.kod.slice(0, 4) + "-" + d.kod.slice(4) : ""); };
   const TETT = {
+    rekesz(b) { const h = S.ut[0], k = b.getAttribute("aria-expanded") !== "true" ? +b.dataset.k : -1; if (S.ut[1]) { NYIT.set(nyitKulcs(h), k); zar(); } else nyit(h, k); }, zar,
     hang() { hang(); },
     lejjebb() { (szeles() ? gorgo : window).scrollBy({ top: innerHeight * .55, behavior: NYUGI.matches ? "auto" : "smooth" }); },
     qr() { const d = wifiAdat(); if (d) teljes({ cim: "Wi-Fi", al: d.halozat, szoveg: wifiSzoveg(d), lab: "Irányítsd rá egy másik telefon kameráját.", gombok: `<button type="button" class="gomb" data-tett="jelszo">${IK.masol}<span>Jelszó másolása</span></button>` }); },
@@ -520,7 +561,7 @@
     pipa(b) { const v = PIPAK(), k = +b.dataset.k, t = b.dataset.t; v.has(k) ? v.delete(k) : v.add(k); b.setAttribute("aria-pressed", v.has(k)); mentes("zephyr-kalauz-pipa-", v); pipaRajz(); if (v.has(k)) { const h = F.tetelek[t] && holVan(t); if (h) szinre(A().kepek[h], h, t); if (v.size === F.indulas.length) $("#kesz").scrollIntoView({ block: "center", behavior: NYUGI.matches ? "auto" : "smooth" }); } },
     wifihez(b, e) { e.preventDefault(); const i = $("#keres"); i.value = ""; keres(""); i.blur(); $("#wifi").scrollIntoView({ block: "center", behavior: NYUGI.matches ? "auto" : "smooth" }); },
     kinagyit() { const be = H.classList.toggle("nagyszin"); $("#kinagyit").innerHTML = be ? IK.x : IK.nagyit; $("#kinagyit").setAttribute("aria-label", T(be ? "Bezárás" : "Kép nagyban")); },
-    nagyito() { if (S.hely) location.hash = cim(); setTimeout(() => { const i = $("#keres"); if (i) { i.focus({ preventScroll: true }); tetejere(0); } }, S.hely ? 60 : 0); if (!S.hely) { const i = $("#keres"); if (i) i.focus(); } },
+    nagyito() { if (S.ut.length) { history.pushState({ zk: ++mely }, "", cim()); rajzol(); } const i = $("#keres"); if (i) { tetejere(0); i.focus({ preventScroll: true }); } },
     bezar
   };
 
@@ -554,14 +595,49 @@
      ====================================================================================================== */
   const gorgo = $(".gorgo"), tart = $("#tartalom"), szeles = () => H.dataset.elrendezes === "szeles";
   const hol = () => (szeles() ? gorgo.scrollTop : scrollY); function tetejere(y) { if (szeles()) gorgo.scrollTop = y || 0; else window.scrollTo(0, y || 0); }
-  function elrendez() { const w = innerWidth, h = innerHeight, e = w >= 1000 || (w > h * 1.15 && w >= 640) ? "szeles" : "allo"; if (H.dataset.elrendezes !== e) H.dataset.elrendezes = e; }
-  elrendez(); addEventListener("resize", () => { elrendez(); $$(".polc").forEach((p) => { p.dataset.n = ""; }); rendez(); zsinor(document); SZIN.meretez(); });
+  function elrendez() { const w = innerWidth, h = innerHeight, e = w >= 1000 || (w > h * 1.15 && w >= 640) ? "szeles" : "allo"; if (H.dataset.elrendezes === e) return false; H.dataset.elrendezes = e; return true; }
+  elrendez(); addEventListener("resize", () => { if (elrendez() && S.id) { SZIN.meretez(true); rajzolUjra(); } $$(".polc").forEach((p) => { p.dataset.n = ""; }); rendez(); zsinor(document); SZIN.meretez(); });
 
   /* hosszabb idegen feliratok: amelyik szó nem fér ki, annak a betűje addig kisebb, amíg kifér (magyarul nem változtat semmin) */
-  const ILLESZT = ".szobak a b,.szurok button span,.szamok span,.szamok b,.zaszlo b,.kapu b,.dolog .c b,.baj span,.mz b,.cim,.sos .cim span,#dokk a span,#szinnev b";
-  function tulLog(e) { const p = e.closest("#dokk a,.szurok button,.szamok a,.baj,.dolog,.kapu,.szobak a,.mz") || e.parentElement, r = document.createRange(); r.selectNodeContents(e); const a = r.getBoundingClientRect(), b = p.getBoundingClientRect(); return a.width > 0 && (a.right > b.right + .5 || a.left < b.left - .5 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline"); }
-  function illeszt() { if (H.lang === "hu") return; $$(ILLESZT).forEach((e) => { e.style.fontSize = ""; if (!e.offsetWidth || !tulLog(e)) return; let m = parseFloat(getComputedStyle(e).fontSize); const also = Math.max(10.5, m * .58); while (m > also && tulLog(e)) { m *= .95; e.style.fontSize = m.toFixed(1) + "px"; } }); }
-  let illK = 0; const illesztKesobb = () => { clearTimeout(illK); illK = setTimeout(illeszt, 70); };
+  const ILLESZT = ".szurok button span,.szamok span,.szamok b,.zaszlo b,.kapu b,.baj span,.mz b,.cim,.sos .cim span,[data-elrendezes=szeles] #dokk a span,#szinnev b";
+  function tulLog(e) { const p = e.closest("#szobasav a,.szobaracs a,#dokk a,.szurok button,.szamok a,.baj,.dolog,.kapu,.szobak a,.mz") || e.parentElement, r = document.createRange(); r.selectNodeContents(e); const a = r.getBoundingClientRect(), b = p.getBoundingClientRect(); return a.width > 0 && (a.right > b.right + .5 || a.left < b.left - .5 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline"); }
+  function rekeszIlleszt() { $$(".rekesz b").forEach((e) => { e.style.fontSize = ""; e.classList.remove("ket"); if (!e.offsetWidth) return; let m = parseFloat(getComputedStyle(e).fontSize); const also = m * .74; while (m > also && e.scrollWidth > e.clientWidth + .5) { m -= .5; e.style.fontSize = m + "px"; } if (e.scrollWidth > e.clientWidth + .5) { e.style.fontSize = ""; e.classList.add("ket"); } }); }
+  /* a köszöntés telefonon egy sorba kerül, ha kis kicsinyítéssel elfér (idegen nyelven legfeljebb kettőbe); ha a helyiségek gombjai így sem férnek az első képernyőre, a kép lesz alacsonyabb */
+  function udvIlleszt() {
+    const k = $(".kereso .kerd"); if (k) { k.style.fontSize = ""; let q = parseFloat(getComputedStyle(k).fontSize); while (q > 13 && k.scrollWidth > k.clientWidth + .5) { q -= .5; k.style.fontSize = q + "px"; } }
+    const e = $(".udv .cim"); if (!e) return; e.style.fontSize = ""; e.style.whiteSpace = ""; if (szeles() || innerWidth >= 700) return; const alap = parseFloat(getComputedStyle(e).fontSize); let m = alap; e.style.whiteSpace = "nowrap";
+    while (m > alap * .84 && e.scrollWidth > e.clientWidth + .5) { m -= .5; e.style.fontSize = m + "px"; }
+    if (e.scrollWidth > e.clientWidth + .5) { e.style.whiteSpace = ""; m = alap; e.style.fontSize = m + "px"; while (m > alap * .68 && (e.offsetHeight > parseFloat(getComputedStyle(e).lineHeight) * 2.4 || e.scrollWidth > e.clientWidth + .5)) { m -= .5; e.style.fontSize = m + "px"; } }
+    const g = $(".szobaracs"); H.style.removeProperty("--szinh"); if (!g || !g.offsetWidth) return; const tul = g.getBoundingClientRect().bottom + scrollY - $("#dokk").getBoundingClientRect().top + 5; if (tul > 0) H.style.setProperty("--szinh", Math.max(100, Math.round(meret("--szinh") - tul)) + "px");
+  }
+  /* egy sor gombjai (helyiségsáv): ha nem férnek el, mind egyformán lesznek kisebbek */
+  function sorIlleszt(c, legkisebb) {
+    const l = c ? $$("a b", c) : []; if (!l.length || !c.offsetWidth) return; l.forEach((e) => { e.style.fontSize = ""; }); let m = parseFloat(getComputedStyle(l[0]).fontSize); const q = document.createRange(), cs = getComputedStyle(l[0]), koz = (parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)) * l.length + (parseFloat(getComputedStyle(c).columnGap) || 0) * (l.length - 1) + 10;
+    const szel = () => l.reduce((s, e) => { q.selectNodeContents(e); return s + q.getBoundingClientRect().width; }, koz); while (m > legkisebb && szel() > c.clientWidth) { m -= .25; l.forEach((e) => { e.style.fontSize = m + "px"; }); }
+  }
+  const savIlleszt = () => { sorIlleszt(SAVH, 11); if (szeles()) { const c = $(".szobak"); if (c && innerHeight <= 560) sorIlleszt(c, 10.5); else if (c) { const l = $$("b", c); l.forEach((e) => { e.style.fontSize = ""; }); let m = parseFloat(getComputedStyle(l[0]).fontSize); while (m > 11 && l.some((e) => e.scrollWidth > e.parentNode.clientWidth)) { m -= .5; l.forEach((e) => { e.style.fontSize = m + "px"; }); } } } };
+  /* hol törhet ketté egy hosszú szó: magyarul az összetétel határán (elválasztójellel), japánul a ragok után */
+  const OSSZETETT = new Map("Napozó|gyékény szemetes|zsák Kapcsoló|szekrény Elsősegély|csomag Klíma|távirányító Törölköző|szárító vasaló|deszka Mosogató|szivacs Felmosó|folyadék Mikro|hullámú Palacsinta|sütő Törölgető|rongy Gyermek|ágynemű Citrom|facsaró Pipere|készlet táv|irányító Kenyér|pirító Hűtő|szekrény Edény|szárító Konzerv|nyitó Varró|készlet Mosogató|szer Mosó|kapszula Tányér|alátét Szúnyog|csapó Étkező|asztal Felmosó|szett Zuhany|kilépő Mentő|mellény Kenyér|kosár Fog|piszkáló Tészta|szűrő Sajt|reszelő Édesítő|szer Szúnyog|háló Olvasni|való Lég|frissítő Ruha|szárító Baba|fürdető Víz|forraló Kocka|cukor Papír|törlő Vágó|deszka Mobil|tartó Dísz|párnák Haj|szárító Kerék|párok szekrény|ben".split(" ").map((x) => [x.replace("|", ""), x.replace("|", "\u00ad")]));
+  const torheto = (s) => (H.lang === "hu" ? s.replace(/[^\s,:–\u00ad-]{9,}/g, (w) => OSSZETETT.get(w) || w) : H.lang === "ja" ? s.replace(/([とのや、・式])(?=[^\u200b])/g, "$1\u200b") : s);
+  /* polcfelirat: legfeljebb két sor; idegen nyelven előbb kicsit kisebb betűvel, hogy ne kelljen szót törni, és csak aztán választ el */
+  function polcIlleszt() {
+    $$(".dolog .c b").forEach((e) => {
+      e.style.fontSize = ""; e.classList.remove("egyben"); if (!e.offsetWidth) return; const n = e.firstChild; if (n && n.nodeType === 3) { const u = torheto(n.data); if (u !== n.data) n.data = u; }
+      const c = e.parentNode, mag = c.offsetHeight + 10, alap = parseFloat(getComputedStyle(e).fontSize), szel = () => e.scrollWidth > e.clientWidth + 1 || e.offsetWidth > c.offsetWidth + 1; let m = alap; const le = () => { m -= .5; e.style.fontSize = m + "px"; };
+      if (!/^(hu|ja|zh)$/.test(H.lang)) { e.classList.add("egyben"); while (m > 13 && szel()) le(); if (szel()) { e.classList.remove("egyben"); m = alap; e.style.fontSize = ""; } }
+      while ((m > 10.5 && e.offsetHeight > mag) || (m > 10 && szel())) le();
+    });
+  }
+  /* alsó sáv telefonon: a hosszabb szó szélesebb helyet kap; ha így sem fér ki mind az öt, együtt kisebbek */
+  function dokkIlleszt() { const u = $("#dokk ul"), l = $$("a", u); l.forEach((a) => { a.style.fontSize = ""; }); if (szeles() || !l.length) return; let m = parseFloat(getComputedStyle(l[0]).fontSize); while (m > 10.5 && u.scrollWidth > u.clientWidth + .5) { m -= .25; l.forEach((a) => { a.style.fontSize = m + "px"; }); } }
+  /* a kezdőlap helyiséggombjai: a hosszabb név kisebb, vagy két sorba törik; széles nézetben ilyenkor háromoszlopos a sor */
+  function csempeIlleszt() {
+    const g = $(".szobaracs"); if (!g || !g.offsetWidth) return; g.classList.remove("harom"); const l = $$("b", g), kint = (e, k = 1) => e.scrollWidth > e.clientWidth * k + .5; l.forEach((e) => { e.style.fontSize = ""; e.classList.remove("ket"); });
+    if (szeles() && l.some((e) => kint(e, H.lang === "hu" ? 1 : 1.25))) g.classList.add("harom");
+    l.forEach((e) => { const a = parseFloat(getComputedStyle(e).fontSize); let m = a; const le = (also) => { while (m > also && kint(e)) { m -= .5; e.style.fontSize = m + "px"; } }; le(a * .8); if (kint(e) && /\S\s+\S/.test(e.textContent)) { e.classList.add("ket"); m = a * .84; e.style.fontSize = m + "px"; } le(12.5); });
+  }
+  function illeszt() { rekeszIlleszt(); udvIlleszt(); polcIlleszt(); dokkIlleszt(); csempeIlleszt(); savIlleszt(); if (H.lang === "hu") return; const kicsi = !szeles() && innerWidth < 700; $$(ILLESZT).forEach((e) => { if (kicsi && e.closest(".udv")) return; e.style.fontSize = ""; if (!e.offsetWidth || !tulLog(e)) return; let m = parseFloat(getComputedStyle(e).fontSize); const also = Math.max(10.5, m * .58); while (m > also && tulLog(e)) { m *= .95; e.style.fontSize = m.toFixed(1) + "px"; } }); }
+  let illK = 0; const illesztKesobb = () => { if (!illK) illK = requestAnimationFrame(() => { illK = 0; illeszt(); }); };
   new MutationObserver(illesztKesobb).observe(document.body, { subtree: true, childList: true, characterData: true }); addEventListener("resize", illesztKesobb); if (document.fonts) { document.fonts.ready.then(illesztKesobb); document.fonts.addEventListener("loadingdone", illesztKesobb); }
 
   /* jól látható görgetősáv + lefelé mutató gomb; a kezdőlap magától lassan lejjebb megy egy kicsit, majd vissza – az első mozdulatra megáll */
@@ -584,29 +660,36 @@
   const csorgott = new Set();
 
   const ALLOMAS = { kezdo: "", wifi: "", indulas: "", keresre: "", haz: "haz", hazirend: "haz", kornyek: "kornyek", segitseg: "segitseg" };
-  const verem = [], hely0 = {}; let elso = true;
+  const verem = [], hely0 = {}; let elso = true, ujra = false;
+  /* telefonon a fejléc háttere: amint a lap alá csúszik, sötét sávot kap, hogy a gombok mögött ne látszódjon át semmi */
+  const fejSav = () => H.classList.toggle("gorgult", !szeles() && $("#lap").getBoundingClientRect().top < 44); addEventListener("scroll", fejSav, { passive: true });
   function rajzol() {
     const u = olvas(), kulcs = [u.id, ...u.ut].join("/");
     if (u.kod) { history.replaceState(history.state, "", location.pathname + location.search + "#" + kulcs + farok); if (u.id) wifiNyit(u.id, u.kod).then((d) => { if (d && S.id === u.id) ujWifi(); }); }
     const elozoKulcs = [S.id, ...S.ut].join("/"); if (!elso) hely0[elozoKulcs] = hol();
     const visszafele = verem.length > 1 && verem[verem.length - 2] === kulcs; if (visszafele) verem.pop(); else if (verem[verem.length - 1] !== kulcs) verem.push(kulcs); if (verem.length > 60) verem.shift();
-    const ujApt = S.id !== u.id; S.id = u.id; S.ut = u.ut; H.classList.remove("nagyszin"); $("#kinagyit").innerHTML = IK.nagyit; qrZar();
-    if (!u.id) { valaszto(); elso = false; return; }
+    const ujApt = S.id !== u.id; S.id = u.id; S.ut = u.ut; H.classList.remove("nagyszin"); H.style.removeProperty("--szinh"); $("#kinagyit").innerHTML = IK.nagyit; qrZar();
+    if (!u.id) { H.classList.remove("szobas", "gepes", "nezos", "kepes", "gorgult"); delete H.dataset.lap; TL.hidden = true; valaszto(); elso = false; return; }
     H.classList.remove("valasztos"); document.body.classList.remove("valaszt"); $("#valaszto").hidden = true; H.dataset.apt = u.id; const a = A();
     if (ujApt) { $("#aptvalt b").textContent = a.nev; dokk(); if (!NYITOTT[u.id] && !u.kod && WF[u.id]) { const k = tar.get("zephyr-kalauz-kod-" + u.id); if (k) wifiNyit(u.id, k).then((d) => { if (d && S.id === u.id) ujWifi(); }); } }
     const [p, q] = u.ut; let L; S.hely = p || "";
+    const szob = !!(p && F.helyisegek[p] && a.kepek[p]), gep = szob && !!(q && F.tetelek[q] && F.tetelek[q].lepesek && lapos(p).includes(q)), telefon = !szeles();
+    H.dataset.lap = szob ? "jegyzek" : LAPOK[p] ? p : "kezdo"; H.classList.toggle("szobas", szob); H.classList.toggle("gepes", gep); if (szob) szobaSav(p); if (!szob || gep || !telefon) { H.classList.remove("nezos", "kepes"); TL.hidden = true; }
     if (!p) L = LAPOK.kezdo(); else if (F.helyisegek[p] && a.kepek[p]) L = LAPOK.helyiseg(p, q); else if (LAPOK[p] && !["helyiseg", "keszulek", "kezdo"].includes(p)) L = LAPOK[p](q); else { S.hely = ""; L = LAPOK.kezdo(); }
     /* ugyanazon a lapon belüli lépésnél (polcon tárgy, zászló, ház egyik helye) a görgetés helyben marad */
-    const belul = !elso && !ujApt && elozoKulcs.split("/")[1] === p && p && ((F.helyisegek[p] && !(q && F.tetelek[q] && F.tetelek[q].lepesek) && !(F.tetelek[elozoKulcs.split("/")[2]] || {}).lepesek) || p === "haz" || p === "hazirend"), y = hol();
-    document.title = `${T(L.cim)} – ${a.nev} | Zephyr`; tart.innerHTML = L.html; rendez(tart); if (L.kesz) L.kesz(tart);
+    const belul = !elso && !ujra && !ujApt && elozoKulcs.split("/")[1] === p && p && ((F.helyisegek[p] && !(q && F.tetelek[q] && F.tetelek[q].lepesek) && !(F.tetelek[elozoKulcs.split("/")[2]] || {}).lepesek) || p === "haz" || p === "hazirend"), y = hol();
+    document.title = `${T(L.cim)} – ${a.nev} | Zephyr`; const csere = belul && telefon && szob && !!$(".racs", tart);
+    if (csere) kijelol(p, q); else {
+    SZIN.meretez(true); tart.innerHTML = L.html; rendez(tart); if (L.kesz) L.kesz(tart);
     if (!belul) { tart.classList.remove("valt"); void tart.offsetWidth; if (!elso) tart.classList.add("valt"); }
-    if (visszafele && hely0[kulcs] != null) tetejere(hely0[kulcs]); else if (belul) { tetejere(y); const c = $(".tudni, .hely.nyit", tart); if (c) requestAnimationFrame(() => lathato(c)); } else { tetejere(0); const c = $(".polc .tudni, .polc-tudni" + (szeles() ? ", .hely.nyit" : ""), tart); if (c) requestAnimationFrame(() => lathato(c)); }
+    if (telefon && szob && !gep) { tetejere(visszafele && hely0[kulcs] != null ? hely0[kulcs] : 0); const e = q && $(".racs .on", tart); if (e) ablakba(e, true); } else if (visszafele && hely0[kulcs] != null) tetejere(hely0[kulcs]); else if (belul) { tetejere(y); const c = $(".tudni, .hely.nyit", tart); if (c) requestAnimationFrame(() => lathato(c)); } else { tetejere(0); const c = $(".polc .tudni, .polc-tudni" + (szeles() ? ", .hely.nyit" : ""), tart); if (c) requestAnimationFrame(() => lathato(c)); }
     if (!elso && !belul) tart.focus({ preventScroll: true });
+    }
     if (!belul) SAV.ujlap(); if (!p && !csorgott.has(u.id)) { csorgott.add(u.id); SAV.csorog(); }
     const all = p && a.kepek[p] ? "jegyzek" : ALLOMAS[p || "kezdo"] || ""; if (p && a.kepek[p]) { S.szoba = p; $('#dokk a[data-a="jegyzek"]').href = cim(p); } $$("#dokk a").forEach((x) => { x.dataset.a === all ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"); });
     /* a valódi szoba */
     const nev = $("#szinnev b"), st = $("#setagomb"); if (L.terkep) { TERKEP.mutat(...L.terkep); nev.textContent = ""; st.hidden = true; } else { szinre(L.hely, L.h, L.targy, elso); if (L.sodr) SZIN.sodrodj(); const h = L.h && F.helyisegek[L.h]; nev.textContent = L.targy || !h ? "" : h.nev; st.hidden = L.hely.startsWith("foto:"); st.href = SETA + "#" + L.hely; }
-    $("#kinagyit").hidden = !!L.terkep; if (elso) { requestAnimationFrame(() => H.classList.add("indul")); setTimeout(() => H.classList.remove("indul"), 1500); } elso = false;
+    $("#kinagyit").hidden = !!L.terkep; if (elso) { requestAnimationFrame(() => H.classList.add("indul")); setTimeout(() => H.classList.remove("indul"), 1500); } elso = false; fejSav();
     if (ujApt && innerWidth >= 1000) setTimeout(() => { if (S.id === u.id) SZIN.elore(a.kepek.konyha); }, 2500);
   }
   function lathato(e) { const r = e.getBoundingClientRect(), f = szeles() ? 90 : 0, al = innerHeight - (parseFloat(getComputedStyle(H).getPropertyValue("--dokk")) || 100) - 10; let d = 0; if (r.top < f + 60) d = r.top - f - 110; else if (r.bottom > al) d = Math.min(r.bottom - al, r.top - f - 110); if (Math.abs(d) < 8) return; (szeles() ? gorgo : window).scrollBy({ top: d, behavior: NYUGI.matches ? "auto" : "smooth" }); }
@@ -625,11 +708,17 @@
   document.addEventListener("input", (e) => { if (e.target.id === "keres") keres(e.target.value); else if (e.target.name === "kod") { const k = kodTiszta(e.target.value).slice(0, 8); e.target.value = k.length > 4 ? k.slice(0, 4) + "-" + k.slice(4) : k; } });
   document.addEventListener("keydown", (e) => { if (e.key !== "Escape" || $(".zi-pick.open")) return; if (qrZar()) return; if (H.classList.contains("nagyszin")) { TETT.kinagyit(); return; } if (S.ut.length > 1) location.hash = cim(S.ut[0]); else if (S.ut.length) location.hash = cim(); });
   addEventListener("hashchange", rajzol);
+  /* a tárgy nézetben a következő tárgy a helyére lép (egyetlen vissza bezárja); ugyanarra koppintva bezárul · a már nyitott helyiség gombja a lap tetejére visz */
+  tart.addEventListener("click", (e) => { const l = e.target.closest(".racs a"); if (!l || szeles() || !S.ut[1] || e.ctrlKey || e.metaKey || e.shiftKey || F.tetelek[l.dataset.j].lepesek) return; e.preventDefault(); if (l.dataset.j === S.ut[1]) zar(); else helyben(l.getAttribute("href")); });
+  SAVH.addEventListener("click", (e) => { const l = e.target.closest("a"); if (l && l.getAttribute("href") === location.hash) { e.preventDefault(); window.scrollTo({ top: 0, behavior: NYUGI.matches ? "auto" : "smooth" }); } });
+  new ResizeObserver(() => { if (!TL.hidden) H.style.setProperty("--tlh", TL.offsetHeight + "px"); }).observe(TL);
+  /* telefonon a kereső a képernyő tetejére ugrik, hogy a billentyűzet fölött is férjen el találat */
+  document.addEventListener("focusin", (e) => { if (e.target.id === "keres" && !szeles()) setTimeout(() => { const q = $(".kereso"); if (q) window.scrollBy({ top: q.getBoundingClientRect().top - $("#fej").offsetHeight - 8, behavior: NYUGI.matches ? "auto" : "smooth" }); }, 30); });
   addEventListener("zephyr-lang", () => { if (S.id) { S.ujra = true; const y = hol(); rajzolUjra(); tetejere(y); } SZIN.meretez(); });
-  function rajzolUjra() { const e = elso; elso = false; const k = verem[verem.length - 1]; rajzol(); if (verem[verem.length - 1] !== k) verem.push(k); elso = e; }
+  function rajzolUjra() { const e = elso; elso = false; ujra = true; delete SAVH.dataset.apt; const k = verem[verem.length - 1]; rajzol(); ujra = false; if (verem[verem.length - 1] !== k) verem.push(k); elso = e; }
 
   /* fejléc */
-  { const f = $("#fej"); { const b = $("#visszagomb"), n = vissza ? vissza.felirat : "Vissza"; b.innerHTML = `${IK.nyil}<span>${esc(n)}</span>`; b.setAttribute("aria-label", n); b.addEventListener("click", visszaOda); const mer = () => { const l = $("#logo").getBoundingClientRect(); if (l.width) H.style.setProperty("--cimbal", Math.round(document.documentElement.dir === "rtl" ? innerWidth - l.left : l.right) + 26 + "px"); }; mer(); addEventListener("resize", mer); if (window.ResizeObserver) new ResizeObserver(mer).observe(b); } $("#nagyito").innerHTML = $("#nagyito2").innerHTML = IK.nagyito; $("#bezar").innerHTML = IK.x; $("#aptvalt").insertAdjacentHTML("beforeend", IK.le); $("#aptvalt").addEventListener("click", () => { location.hash = farok ? "#" + farok : "#"; }); if (window.ZI18N) ZI18N.mountPicker($("#nyelv")); $("#setagomb").insertAdjacentHTML("afterbegin", IK.seta); }
+  { const f = $("#fej"); { const b = $("#visszagomb"), n = vissza ? vissza.felirat : "Vissza"; b.innerHTML = `${IK.visszanyil}<span>${esc(n)}</span>`; b.setAttribute("aria-label", n); b.addEventListener("click", visszaOda); const mer = () => { const l = $("#logo").getBoundingClientRect(); if (l.width) H.style.setProperty("--cimbal", Math.round(document.documentElement.dir === "rtl" ? innerWidth - l.left : l.right) + 26 + "px"); }; mer(); addEventListener("resize", mer); if (window.ResizeObserver) new ResizeObserver(mer).observe(b); } $("#nagyito").innerHTML = $("#nagyito2").innerHTML = IK.nagyito; $("#bezar").innerHTML = IK.x; $("#aptvalt").insertAdjacentHTML("beforeend", IK.le); $("#aptvalt").addEventListener("click", () => { location.hash = farok ? "#" + farok : "#"; }); if (window.ZI18N) ZI18N.mountPicker($("#nyelv")); $("#setagomb").insertAdjacentHTML("afterbegin", IK.seta); }
   SZIN.meretez(); rajzol();
   window.Kalauz = { SZIN, TERKEP, S, keresSor };
 })();

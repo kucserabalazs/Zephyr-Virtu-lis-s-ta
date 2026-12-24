@@ -392,7 +392,7 @@ window.FELSZERELES = {
       ],
       fontos: ["Bekapcsolva forró! Figyelj a gyerekekre.", "Műszálas ruhát, strandjátékot ne tegyél rá."]
     },
-    amenity: { nev: "Sampon és testápoló", rovid: "Kis kiszerelésben, de nem minden esetben.", szavak: "hajmosó krém bekészítés" },
+    amenity: { nev: "Sampon és testápoló", rovid: "Kis kiszerelésben, mindig bekészítve.", szavak: "hajmosó krém bekészítés" },
     showergel: { nev: "Tusfürdő", rovid: "A zuhanyzóban, a kis polcon.", szavak: "szappan fürdés tusolás zuhany" },
     handsoap: { nev: "Kézmosó folyadék", rovid: "A mosdókagylón, pumpás adagolóban.", szavak: "szappan" },
     toothbrush: { nev: "Fogkefe", rovid: "Bekészített fogkefe – frissen bontható csomagolásban." },
@@ -417,6 +417,8 @@ window.FELSZERELES = {
 
   /* ---------- ELSŐKÉNT EZEK ÉRDEKLIK A VENDÉGET (a kezdőlap képei, sorrendben) ---------- */
   gyors: ["coffee", "ac", "boiler", "washer", "tv", "hob"],
+  /* kezdőlap, „Hol találom?”: amit a vendégek a legtöbbször keresnek (6 tárgy) */
+  holvan: ["hairdryer", "toiletpaper", "binbag", "corkscrew", "blanket", "broom"],
 
   /* ---------- KÜLÖN KÉRÉSRE (kiválasztás után kész üzenetet ír a házigazdának) ---------- */
   keresre: [
