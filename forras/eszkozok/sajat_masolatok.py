@@ -52,6 +52,7 @@ def terv():
     be("virtualis-seta/img", "foglalas/kep/korkep", [n + "-g.jpg" for n in nev("BK_PHOTO")])
     be("uj/img/galeria", "foglalas/kep/galeria", [n + ".jpg" for n in nev("BK_PIC")])
     be("uj/img/fizetes", "foglalas/kep/fizetes", sorted(os.listdir(os.path.join(W, "uj/img/fizetes"))))
+    be("virtualis-seta/api/irsz", "foglalas/cim", ["telepulesek.json"] + ["utcak-%s.json" % v for v in ("budapest", "debrecen", "gyor", "miskolc", "pecs", "szeged")])   # 2026-12-26: címkitöltés szerverprogram nélkül is
 
     # ---- stégjátékok (stegjatekok): a regatta betűi és a Zephyr-dallam
     be("uj/fonts", "stegjatekok/betu", ["manrope-%s-%d-normal.woff2" % (t, w) for t in ("latin", "latin-ext") for w in (600, 700, 800)])
