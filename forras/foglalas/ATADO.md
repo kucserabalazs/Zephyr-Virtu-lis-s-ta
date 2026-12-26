@@ -14,12 +14,14 @@ Cél: a kezdőoldalon, a sétán, a fordításokon vagy a foglalón dolgozó tö
 4. Címkitöltés: irányítószám ↔ település oda-vissza, a nagyvárosokban utcalista. A később beírt adat a mérvadó. 2026-12-26 óta a listák a foglaló saját mappájából jönnek (`weboldal/foglalas/cim/`), szerverprogram nélkül is működik.
    **KÖTELEZŐ minden átadás és feltöltés előtt** (Balázs: „Most már ne kelljen miatta többször szólnom”): `forras/foglalas/probak/cim.py`, `cim.py teszt`, `cim.py hiba`, majd a valódi oldalon: 7634 → Pécs, az utca mezőben 190 utca.
 5. A végén „Sikeres foglalás!” és „Hátralévő teendők” (előleg, határidő, vendégbejelentő lap, érkezés, fennmaradó összeg).
+6. 2026-12-26 (Balázs): a három SZÉP-kártya képe a helyén – a fizetés SZÉP-kártya részében (OTP: a saját lépései fölött; MBH és K&H: „érkezéskor, a helyszínen”), és a kezdőoldal láblécében a „SZÉP-kártya elfogadóhely” alatt. Képek: `weboldal/uj/img/fizetes/szep-{otp,mbh,kh}.webp` (a foglaló saját másolata: `foglalas/kep/fizetes/`), nagyobb eredetik: `forras/foglalas/szep-kartyak/`. Az OTP és az MBH képét Balázs küldte (az OTP-ről a rárajzolt piros karika lekerült), a K&H-é a bank elfogadóhelyeknek kiadott képe (www.kh.hu). A „Széchenyi KÁRTYA” feliratú kép NEM SZÉP-kártya, hanem vállalkozói hitelkártya: nem kerülhet ki.
 
 ## Mely fájlokban van
 | Fájl | Mi van benne | Szabály |
 |---|---|---|
 | `weboldal/foglalas/zephyr-foglalo.js` | a teljes foglaló, az új stílusokkal együtt | más munkából ne módosuljon |
 | `weboldal/foglalas/kep/` (5), `weboldal/foglalas/betu/` (6) | a foglaló képei és címbetűje | ne törlődjön |
+| `weboldal/uj/img/fizetes/szep-*.webp` (3) és `weboldal/foglalas/kep/fizetes/szep-*.webp` (3) | a SZÉP-kártyák képe | ne törlődjön; csere: az `uj/img/fizetes` mappában, utána `forras/eszkozok/sajat_masolatok.py` |
 | `weboldal/foglalas/cim/` (7) | a települések és a 6 nagyváros utcái (Posta-jegyzék) | ne törlődjön; frissítés: `forras/eszkozok/sajat_masolatok.py` |
 | `weboldal/nyelv/*.json` (23 idegen nyelv) | 65 új foglaló-szöveg nyelvenként | KÖZÖS: csak hozzáadni szabad; régebbi fájllal felülírni vagy újragenerálni tilos |
 | `weboldal/uj/index.html`, `weboldal/virtualis-seta/index.html` | a foglaló behívása (`zephyr-foglalo.js?v=165f86c60b`) és az alapstílusa (`.zfb`, `.zad`, `.zbl`, `.zfl` kezdetű sorok) | KÖZÖS: ezek a sorok maradjanak |
