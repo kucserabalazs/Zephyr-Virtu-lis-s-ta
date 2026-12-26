@@ -1244,7 +1244,7 @@ ${zfdTel(kep)}`;
     const bl = el.querySelector(".zfb-back span"); if (bl) { if (!bl.dataset.orig) bl.dataset.orig = bl.textContent; bl.textContent = st.step === 2 && !direct ? "Vissza a tóhoz" : bl.dataset.orig; }
     if (st.step === 1) { paint(viewCal(), barHtml()); return lakeAnim(); }
     if (st.step === 2) return paint(viewAptCal(), barHtml());
-    if (st.step === 3) { paint(viewForm()); el.querySelectorAll(".zxt-scroll").forEach((sc) => { const c = sc.querySelector(".zxt-c.s") || sc.querySelector(".zxt-c.o"); if (c && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = Math.max(0, c.offsetLeft - sc.clientWidth / 3); }); return; }
+    if (st.step === 3) { paint(viewForm()); cimKezd(); el.querySelectorAll(".zxt-scroll").forEach((sc) => { const c = sc.querySelector(".zxt-c.s") || sc.querySelector(".zxt-c.o"); if (c && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = Math.max(0, c.offsetLeft - sc.clientWidth / 3); }); return; }
     if (st.step === 4) return paint(viewDone());
   }
   const PROBA = (() => { try { return (new URLSearchParams(location.search).get("proba") || "").replace(/[^a-f0-9]/g, ""); } catch (e) { return ""; } })();
@@ -1531,21 +1531,34 @@ ${zfdTel(kep)}`;
      Szeged) az utca első betűire lenyíló utcalista. CSAK JAVASOL: a kézzel beírt szöveg (pl. „Darázs dűlő 22/1.”) mindig marad,
      átírható, és így is elfogadjuk. 2026-12-23: ha az irányítószám és a település ellentmond egymásnak (pl. 7634 és Zamárdi), a később beírt
      a mérvadó, a másik hozzá igazodik – így akkor is működik, ha a mezőkben egy félbehagyott foglalás korábbi adatai állnak. Amit a lista
-     nem ismer (pl. „Siófok-Széplak”), ahhoz nem nyúlunk. Adat: api/index.php?r=irsz (Posta-lista). */
+     nem ismer (pl. „Siófok-Széplak”), ahhoz nem nyúlunk.
+     2026-12-26 (Balázs: „most már ne kelljen miatta többször szólnom”): a listák (Posta) a foglaló saját mappájában vannak (foglalas/cim), ezért
+     szerverprogram nélkül is működik (tesztoldal, előnézet), és egy elakadt válasz sem némítja el (cimGet). Az irányítószám első számjegyeire
+     a lehetséges települések jönnek, a nagyvárosok elöl; a település mezőbe lépve a nagyvárosok; az utca mezőbe lépve az irányítószám utcái.
+     KÖTELEZŐ PRÓBA minden átadás előtt: forras/foglalas/probak/cim.py (szerverrel, szerver nélkül, szerverhibával). */
   const CIM_MEZOK = ["bill_zip", "bill_city", "bill_addr", "bill_country"];
   function cimS() { return cimS.s || (cimS.s = { T: null, Tw: null, U: {}, Uw: {}, n: {}, BIG: { budapest: 1, debrecen: 1, gyor: 1, miskolc: 1, pecs: 1, szeged: 1 } }); }
   function cimNz(s) { s = String(s || "").toLowerCase().trim(); try { s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {} return s; }
   function cimGet(f) {
-    const u = apiUrl("/irsz?f=" + f); if (!u) return Promise.resolve(null);
-    return fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const u = apiUrl("/irsz?f=" + f);
+    /* sorban: saját fájl, még egyszer, a szerver, megint a saját fájl, megint a szerver – amíg egy ép listát nem kapunk */
+    const s = ZFD ? ZFD + "cim/" + (f === "t" ? "telepulesek" : "utcak-" + f) + ".json" : "", H = [[s, 0], [s && s + "?u=1", 250], [u, 250], [s && s + "?u=2", 1200], [u, 3000]].filter((x) => x[0]);
+    const egy = (i) => i >= H.length ? null : new Promise((ok) => setTimeout(ok, H[i][1])).then(() => {
+      const ac = window.AbortController ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), 9000) : 0;
+      return fetch(H[i][0], ac ? { signal: ac.signal } : undefined).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((a) => { clearTimeout(tm); return Array.isArray(a) && a.length ? a : egy(i + 1); });
+    });
+    return Promise.resolve(egy(0));
   }
+  /* a nagyobb városok nagyság szerint – csak a javaslatok sorrendjéhez; az első 26: a főváros és a megyei jogú városok */
+  const CIM_NAGY = "Budapest|Debrecen|Szeged|Miskolc|Pécs|Győr|Nyíregyháza|Kecskemét|Székesfehérvár|Szombathely|Érd|Tatabánya|Szolnok|Sopron|Kaposvár|Békéscsaba|Veszprém|Zalaegerszeg|Eger|Nagykanizsa|Dunaújváros|Hódmezővásárhely|Baja|Salgótarján|Szekszárd|Esztergom|Dunakeszi|Szigetszentmiklós|Cegléd|Vác|Gödöllő|Mosonmagyaróvár|Ózd|Hajdúböszörmény|Budaörs|Pápa|Gyöngyös|Kiskunfélegyháza|Gyula|Ajka|Orosháza|Jászberény|Szentes|Kiskunhalas|Siófok|Szentendre|Kazincbarcika|Tata|Gyál|Nagykőrös|Vecsés|Dunaharaszti|Hatvan|Törökszentmiklós|Göd|Karcag|Keszthely|Várpalota|Komló|Békés|Makó|Hajdúszoboszló|Komárom|Monor|Dombóvár|Paks|Oroszlány|Mohács|Tiszaújváros|Mezőtúr|Százhalombatta|Csongrád|Mezőkövesd|Balassagyarmat|Sárvár|Kisvárda|Mátészalka|Tapolca|Balatonfüred|Bonyhád|Kőszeg|Körmend|Szigetvár|Barcs|Marcali|Nagyatád|Siklós|Kalocsa|Szarvas|Sárospatak|Mór|Bicske|Csorna|Kapuvár|Celldömölk|Sümeg|Lenti|Hévíz|Fonyód|Balatonboglár|Balatonlelle|Tab|Tamási|Bátaszék|Pécsvárad|Harkány".split("|");
   function cimT() {   /* településlista: irányítószám → települések, település → irányítószámok */
     const S = cimS(); if (S.T) return Promise.resolve(S.T);
     if (!S.Tw) S.Tw = cimGet("t").then((a) => {
       if (!Array.isArray(a)) { S.Tw = null; return null; }
       const bz = {}, bc = {}, names = [];
       for (const r of a) { const z = String(r[0]), c = r[1], k = cimNz(c); (bz[z] = bz[z] || []).push(c); if (!bc[k]) { bc[k] = []; names.push(c); } bc[k].push(z); }
-      return (S.T = { bz, bc, names });
+      const rg = {}; CIM_NAGY.forEach((c, i) => { rg[c] = i; });
+      return (S.T = { bz, bc, names, rang: (c) => (c in rg ? rg[c] : 999) });
     });
     return S.Tw;
   }
@@ -1555,6 +1568,7 @@ ${zfdTel(kep)}`;
       if (!Array.isArray(a)) { delete S.Uw[k]; return null; }
       const m = {}, names = [];
       for (const r of a) { const kk = cimNz(r[0]); if (!m[kk]) { m[kk] = { n: r[0], k: kk, z: [] }; names.push(m[kk]); } if (m[kk].z.indexOf(String(r[1])) < 0) m[kk].z.push(String(r[1])); }
+      const abc = window.Intl && Intl.Collator ? new Intl.Collator("hu").compare : (x, y) => (x < y ? -1 : 1); names.sort((x, y) => abc(x.n, y.n));
       return (S.U[k] = { m, names });
     });
     return S.Uw[k];
@@ -1575,14 +1589,14 @@ ${zfdTel(kep)}`;
     inp.value = v; inp.dataset.auto = "1"; st.form[inp.name] = v;
     const l = inp.closest("label"); if (l) { l.classList.remove("bad"); const er = l.querySelector(".zfb-ferr"); if (er) er.remove(); }
   }
-  function cimList(inp, vals) { if (!inp) return; inp._o = vals.slice(0, 40); if (document.activeElement === inp) cimShow(inp); else cimHide(inp); }
+  function cimList(inp, vals) { if (!inp) return; inp._o = vals.slice(0, 900); if (document.activeElement === inp) cimShow(inp); else cimHide(inp); }
   function cimHide(inp) { const l = inp && inp.closest && inp.closest("label"), S = l && l.querySelector(".zfb-sug"); if (S) S.remove(); }
   function cimShow(inp) {
     const o = inp._o || [], l = inp.closest("label"); if (!l) return;
     let S = l.querySelector(".zfb-sug"); if (!o.length) { cimHide(inp); return; }
     if (!S) { S = document.createElement("div"); S.className = "zfb-sug"; S.setAttribute("role", "listbox"); S.addEventListener("mousedown", (e) => e.preventDefault()); l.appendChild(S); }
-    S.innerHTML = o.map((x) => { const v = typeof x === "string" ? x : x[0], lb = typeof x === "string" ? "" : x[1]; return `<button type="button" role="option" data-sv="${esc(v)}">${esc(v)}${lb ? `<small>${esc(lb)}</small>` : ""}</button>`; }).join("");
-    cimLat(l, S);
+    S.innerHTML = o.map((x) => { const v = typeof x === "string" ? x : x[0], lb = typeof x === "string" ? "" : x[1]; return `<button type="button" role="option" data-sv="${esc(v)}"${x[2] === "t" ? ' data-sk="t"' : ""}>${esc(v)}${lb ? `<small>${esc(lb)}</small>` : ""}</button>`; }).join("");
+    S.scrollTop = 0; cimLat(l, S);
   }
   /* 2026-12-23: a lista mindig látszódjon – ha a mező alatt nem fér el, a lap feljebb gördül (telefonon a billentyűzet fölé); ami még így sem fér ki, a listán belül görgethető */
   function cimLat(l, S) {
@@ -1591,6 +1605,16 @@ ${zfdTel(kep)}`;
     S.style.maxHeight = ""; const kell = Math.min(S.getBoundingClientRect().bottom - lent, l.getBoundingClientRect().top - fent);
     if (kell > 1) { B.style.scrollBehavior = "auto"; B.scrollTop += kell; B.style.scrollBehavior = ""; }
     const r = S.getBoundingClientRect(); if (r.bottom > lent + 1) S.style.maxHeight = Math.max(110, lent - r.top) + "px";
+  }
+  /* település választása az irányítószám mezőben (2026-12-26): a település beíródik; ha az irányítószám még nem egyértelmű, a város számai közül lehet választani */
+  function cimPickT(zi, v) {
+    const ci = cimF("bill_city"), z = zi.value.replace(/\D/g, ""); cimHide(zi); zi._o = []; if (!ci) return;
+    cimPut(ci, v); delete ci.dataset.auto;
+    cimT().then((T) => {
+      if (!T) return; const jo = (T.bc[cimNz(v)] || []).filter((x) => x.indexOf(z) === 0);
+      if (z.length < 4) { if (jo.length === 1) cimPut(zi, jo[0]); else cimList(zi, jo); }
+      cimStreet(false);
+    });
   }
   function cimPick(inp, v) {
     const utca = inp.name === "bill_addr"; inp.value = utca ? v + " " : v; if (utca) delete inp.dataset.auto; else inp.dataset.auto = "1"; st.form[inp.name] = inp.value;   /* a listából választott irányítószám és település később is igazodhat */
@@ -1604,11 +1628,12 @@ ${zfdTel(kep)}`;
     cimU(k).then((U) => {
       if (!U) return;
       const q = cimNz(a.value), zi = cimF("bill_zip"), z = zi ? zi.value.replace(/\D/g, "") : "", ki = [];
-      if (q) for (const s of U.names) {   /* elöl az a találat, amelyik a beírt irányítószámhoz tartozik */
+      if (!q) return cimList(a, z.length === 4 ? U.names.filter((s) => s.z.indexOf(z) >= 0).map((s) => s.n) : []);   /* üres mezőnél az irányítószámhoz tartozó összes utca, ábécérendben */
+      for (const s of U.names) {   /* elöl az a találat, amelyik a beírt irányítószámhoz tartozik */
         const e = s.k.indexOf(q) === 0 ? 0 : q.length >= 3 && s.k.indexOf(" " + q) > 0 ? 1 : 9;
         if (e < 9) ki.push([(s.z.indexOf(z) >= 0 ? 0 : 2) + e, s]);
       }
-      const out = ki.sort((x, y) => x[0] - y[0]).slice(0, 40).map(([, s]) => [s.n, s.z.length === 1 ? s.z[0] : s.z.slice(0, 3).join(", ") + (s.z.length > 3 ? "…" : "")]);
+      const out = ki.sort((x, y) => x[0] - y[0]).slice(0, 300).map(([, s]) => [s.n, s.z.length === 1 ? s.z[0] : s.z.slice(0, 3).join(", ") + (s.z.length > 3 ? "…" : "")]);
       if (out.length === 1 && cimNz(out[0][0]) === q) out.length = 0;   /* már pontosan be van írva */
       cimList(a, out);
       if (fill) {   /* az utcához tartozó irányítószám, ha egyértelmű */
@@ -1621,7 +1646,7 @@ ${zfdTel(kep)}`;
     if (byUser && !fin) delete t.dataset.auto;   /* amit a vendég maga írt, az az övé */
     if (t.name === "bill_country") { if (!cimHU()) ["bill_zip", "bill_city", "bill_addr"].forEach((n) => { const f = cimF(n); if (f) { cimHide(f); f._o = []; } }); return; }
     const S = cimS(), zi = cimF("bill_zip"), ci = cimF("bill_city"), zam = () => zi.value.replace(/\D/g, ""); if (!zi || !ci || !cimHU()) return;
-    clearTimeout(S.var);
+    clearTimeout(S.var); clearTimeout(S.zv);
     /* egy találatnál beírjuk, többnél (közös irányítószámú falvak, több irányítószámú városok) kiürítjük, és a mezőbe lépve kínáljuk a listát */
     const igazit = (f, jok, szabad) => { if (szabad && jok.length === 1) return cimPut(f, jok[0]); if (szabad && f.value) cimPut(f, ""); cimList(f, jok); };
     if (t.name === "bill_zip") {
@@ -1629,37 +1654,66 @@ ${zfdTel(kep)}`;
       cimT().then((T) => {
         if (!T || zam() !== z) return;
         const cs = T.bz[z], k = cimNz(ci.value);
-        cimList(zi, z.length < 4 && ci.dataset.auto !== "1" ? cimZk(T, k, z) : []);   /* gépelés közben a beírt város irányítószámai közül szűkít */
-        if (z.length !== 4 || !cs) return;
-        if (!cs.some((c) => cimNz(c) === k)) igazit(ci, cs, cimSzabad(ci, T, z, k));
+        if (z.length < 4) {   /* gépelés közben: a beírt város irányítószámai; ha nincs (vagy más) város, a számjegyekkel kezdődő települések, a nagyvárosok elöl */
+          cimStreet(false); const sajat = ci.dataset.auto !== "1" ? cimZk(T, k, z) : [], l = sajat.length ? sajat : cimVar(T, z, "t"), S0 = zi.closest("label").querySelector(".zfb-sug");
+          if (!l.length || S0 || sajat.length) return cimList(zi, l);
+          zi._o = []; S.zv = setTimeout(() => { if (zam() === z) cimList(zi, l); }, 260); return;   /* aki egyben beírja a négy számot, annak ne ugráljon a lista */
+        }
+        if (z.length !== 4 || !cs) return cimList(zi, []);
+        const uj = !cs.some((c) => cimNz(c) === k), sz = uj && cimSzabad(ci, T, z, k);
+        if (uj) igazit(ci, cs, sz);
+        cimList(zi, sz && cs.length > 1 ? cs.map((c) => [c, z, "t"]) : []);   /* több település egy irányítószámon: rögtön itt kínáljuk */
         cimStreet(false);
       });
     } else if (t.name === "bill_city") {
       cimT().then((T) => {
         if (!T) return;
         const q = cimNz(t.value);
-        if (q.length >= 2 && !fin) {
+        if (q.length >= (zxLang() === "hu" ? 1 : 2) && !fin) {   /* sorrend: a pontos név, a nagyvárosok nagyság szerint, majd az ékezettel is egyezők ábécérendben */
           const raw = t.value.toLowerCase().trim(), hit = [];
-          for (const nm of T.names) if (cimNz(nm).indexOf(q) === 0) hit.push([nm.toLowerCase().indexOf(raw) === 0 ? (nm.toLowerCase() === raw ? 0 : 1) : 2, nm]);
-          hit.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1], "hu"));
+          for (const nm of T.names) if (cimNz(nm).indexOf(q) === 0) hit.push([nm.toLowerCase() === raw ? 0 : T.rang(nm) < 999 ? 1 : nm.toLowerCase().indexOf(raw) === 0 ? 2 : 3, nm]);
+          hit.sort((a, b) => a[0] - b[0] || T.rang(a[1]) - T.rang(b[1]) || a[1].localeCompare(b[1], "hu"));
           const out = hit.slice(0, 40).map((h) => { const zz = T.bc[cimNz(h[1])]; return [h[1], zz.length === 1 ? zz[0] : zz.length + " irányítószám"]; });
           if (out.length === 1 && cimNz(out[0][0]) === q) out.length = 0;
           cimList(t, out);
-        } else if (q.length < 2) cimList(t, []);
-        const zs = T.bc[q]; if (!zs) return;
+        } else if (!q && !fin) { t._o = []; cimHide(t); cimUres(t); }   /* kitörölte: újra a lehetséges városok */
+        else if (q.length < 2) cimList(t, []);
+        const zs = T.bc[q]; if (!zs) return cimStreet(false);   /* az előző város utcái ne maradjanak ott */
         if (fin) cimList(t, []);   /* megvan a település: a lista nem takarja tovább a következő mezőt */
         else S.var = setTimeout(() => { if (cimNz(t.value) === q) cimIn(t, true, false); }, 800);   /* a gépelés megállt; a vendég saját irányítószámát is csak ekkor cseréljük (Bár… → Bárdudvarnok) */
         if (zs.indexOf(zam()) < 0) { if (fin || cimMienk(zi)) igazit(zi, zs, cimSzabad(zi, T, zam(), q)); if (zs.length > 25) zi._o = []; }
-        if (cimBigKey()) cimU(cimBigKey());   /* a nagyváros utcái előre betöltődnek */
+        cimStreet(false);   /* a nagyváros utcái előre betöltődnek */
       });
     } else if (t.name === "bill_addr") cimStreet(fin);
   }
   /* a beírt város irányítószámai a már beírt számjegyekkel szűkítve; a hosszú listát (Budapest: 161) csak az első számjegy után mutatjuk */
   const cimZk = (T, k, z) => { const l = (T.bc[k] || []).filter((x) => x.indexOf(z) === 0); return z || l.length <= 25 ? l : []; };
-  /* üres mezőbe lépve a másik adatból ajánlunk (pl. félbehagyott foglalás után, vagy ha a vendég kitörölte) */
+  /* a beírt számjegyekkel kezdődő irányítószámú települések, a nagyvárosok elöl; jel: „t” = az irányítószám mezőben kínált település (cimPickT).
+     Csak magyar nyelvű oldalon: a külföldi vendég irányítószámára ne magyar városok jöjjenek. */
+  function cimVar(T, z, jel) {
+    if (!z || zxLang() !== "hu") return []; const m = {}, l = [];
+    for (const zz in T.bz) if (zz.indexOf(z) === 0) for (const c of T.bz[zz]) { if (!m[c]) { m[c] = []; l.push(c); } m[c].push(zz); }
+    return l.sort((a, b) => T.rang(a) - T.rang(b) || a.localeCompare(b, "hu")).slice(0, 60).map((c) => { const zz = m[c].sort(); return [c, zz.length === 1 ? zz[0] : zz[0] + "–" + zz[zz.length - 1], jel || ""]; });
+  }
+  /* üres mezőbe lépve a másik adatból ajánlunk (pl. félbehagyott foglalás után, vagy ha a vendég kitörölte); 2026-12-26: a település mezőben,
+     ha még nincs irányítószám, a nagyvárosok; az utca mezőben az irányítószám utcái */
   function cimUres(t) {
     if (t.value.trim() || !cimHU()) return;
-    cimT().then((T) => { const zi = cimF("bill_zip"), ci = cimF("bill_city"); if (!T || !zi || !ci || t.value.trim() || (t._o && t._o.length)) return; const l = t === zi ? cimZk(T, cimNz(ci.value), "") : t === ci ? T.bz[zi.value.replace(/\D/g, "")] : null; if (l) cimList(t, l); });
+    if (t.name === "bill_addr") return cimStreet(false);
+    cimT().then((T) => {
+      const zi = cimF("bill_zip"), ci = cimF("bill_city"); if (!T || !zi || !ci || t.value.trim() || (t._o && t._o.length)) return; const z = zi.value.replace(/\D/g, "");
+      const l = t === zi ? cimZk(T, cimNz(ci.value), "") : t === ci ? T.bz[z] || (z ? cimVar(T, z) : zxLang() === "hu" ? CIM_NAGY.slice(0, 26) : null) : null; if (l) cimList(t, l);
+    });
+  }
+  /* az űrlap megnyílásakor: a listák előre betöltődnek, és ami egy félbehagyott foglalásból hiányzik, magától kitöltődik (pl. 7634 megvan, a település üres) */
+  function cimKezd() {
+    if (!cimF("bill_zip") || !cimHU()) return;
+    cimT().then((T) => {
+      const zi = cimF("bill_zip"), ci = cimF("bill_city"), o = document.activeElement; if (!T || !zi || !ci || !cimHU()) return;
+      const cs = T.bz[zi.value.replace(/\D/g, "")], zs = T.bc[cimNz(ci.value)];
+      if (cs && cs.length === 1 && !ci.value.trim() && o !== ci) cimPut(ci, cs[0]); else if (zs && zs.length === 1 && !zi.value.trim() && o !== zi) cimPut(zi, zs[0]);
+      cimStreet(false);
+    });
   }
   function cimBind() {
     if (!document.getElementById("zfb-sug-css")) {   /* a lenyíló lista kinézete a foglaló mezőihez igazítva; telefonon nagyobb betű */
@@ -1840,7 +1894,7 @@ ${zfdTel(kep)}`;
   }
   async function onClick(e) {
     const sv = e.target.closest(".zfb-sug [data-sv]");
-    if (sv) { const inp = sv.closest("label").querySelector("input"); if (inp) cimPick(inp, sv.dataset.sv); return; }
+    if (sv) { const inp = sv.closest("label").querySelector("input"); if (inp) (sv.dataset.sk === "t" ? cimPickT : cimPick)(inp, sv.dataset.sv); return; }
     const cp = e.target.closest("[data-copy]");
     if (cp) {
       const v = cp.dataset.copy; let ok = false;
