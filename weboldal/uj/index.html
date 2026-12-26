@@ -619,7 +619,8 @@ html.intro-on body { overflow: hidden; }
 .foot a { color: #fff; text-decoration: none; } .foot a:hover { text-decoration: underline; }
 .foot p { margin: 0 0 6px; }
 .foot-logo { width: 220px; height: auto; filter: drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 0 6px rgba(255,255,255,.35)); margin-bottom: 14px; }
-.szep { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; } .szep span { padding: 5px 9px; border-radius: 6px; background: #fff; color: var(--sea); font: 800 12px/1 var(--body); }
+.szep { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 348px; margin-top: 10px; } .szep span { display: grid; gap: 7px; justify-items: center; font: 750 14px/1 var(--body); }
+.szep img { display: block; box-sizing: border-box; width: 100%; height: auto; aspect-ratio: 420 / 265; border-radius: 4.5px; box-shadow: 0 0 0 1px rgba(201,162,90,.75), 0 5px 12px rgba(0,0,0,.38); }
 .soc { display: flex; gap: 10px; margin-top: 10px; } .soc a { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.1); }
 .soc svg { width: 19px; height: 19px; fill: #fff; }
 .foot-bot { margin-top: 36px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.12); display: flex; flex-wrap: wrap; gap: 10px 20px; justify-content: space-between; font-size: 13px; color: #8fa6bb; }
@@ -782,7 +783,7 @@ body { background-image: var(--grain); }
 .foot h4::after { content: ""; position: absolute; left: 0; bottom: 0; width: 34px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--brass), rgba(255,217,120,.15)); }
 .foot h4::before { content: ""; position: absolute; left: 40px; bottom: -2px; width: 6px; height: 6px; border-radius: 50%; background: var(--brass); box-shadow: 0 0 6px rgba(255,217,120,.6); }
 .foot-bot { border-top-style: dashed; }
-.szep span { box-shadow: inset 0 0 0 1px #c9a25a, 0 2px 6px rgba(0,0,0,.25); }
+
 .soc a { transition: background .2s, transform .3s; } .soc a:hover { background: var(--red); transform: translateY(-3px) rotate(-6deg); }
 
 /* galéria: üveges vezérlők */
@@ -3272,7 +3273,7 @@ html.zdoc-lock, html.zdoc-lock body { overflow: hidden; }
         <p>Adószám: 63529076-1-22</p>
         <p>K&amp;H: 10402427-50526955-87681005</p>
         <p style="margin-top:10px">SZÉP-kártya elfogadóhely:</p>
-        <div class="szep"><span>OTP</span><span>MBH</span><span>K&amp;H</span></div>
+        <div class="szep"><span><img src="img/fizetes/szep-otp.webp" alt="" width="420" height="265" loading="lazy" decoding="async">OTP</span><span><img src="img/fizetes/szep-mbh.webp" alt="" width="420" height="265" loading="lazy" decoding="async">MBH</span><span><img src="img/fizetes/szep-kh.webp" alt="" width="420" height="265" loading="lazy" decoding="async">K&amp;H</span></div>
       </div>
     </div>
     <div class="foot-bot"><span>Kucsera Balázs © <span id="year">2026</span>. Minden jog fenntartva.</span><span class="foot-docs"><a href="../Zephyr%20Apartman%20Kell%C3%A9kek/hazirend.pdf" target="_blank" rel="noopener" data-doc="A Zephyr Apartmanház házirendje">Házirend</a> · <a href="../Zephyr%20Apartman%20Kell%C3%A9kek/adatkezelesi-tajekoztato.pdf" target="_blank" rel="noopener" data-doc="Adatkezelési tájékoztató">Adatkezelési tájékoztató</a> · <button type="button" id="ownerFoot">Tulajdonosi belépés</button></span></div>
@@ -5708,7 +5709,7 @@ if (/^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent
 })();
 
 </script>
-<script src="../foglalas/zephyr-foglalo.js?v=5cd71b2510"></script>
+<script src="../foglalas/zephyr-foglalo.js?v=23c86ca436"></script>
 <script>/* árak az apartmankártyákon – ugyanabból a forrásból, mint a foglalóban */
 (function () { const B = window.ZephyrBooking; if (!B || !B.arak) return;
   B.arak().then((c) => { if (!c) return; c.apartments.forEach((a) => { const e = document.querySelector('[data-ar="' + a.id + '"]'); if (e && a.price) { e.querySelector("b").textContent = String(a.price).replace(/\B(?=(\d{3})+$)/g, "\u00a0") + " Ft-tól"; e.hidden = false; } });
