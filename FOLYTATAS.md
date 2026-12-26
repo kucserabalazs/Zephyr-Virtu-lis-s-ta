@@ -3,6 +3,27 @@
 Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelző, visszajátszás-javítás – lásd a legfelső pontot); előtte reggel (etalon-mentés, egyetlen Szünet gomb, bemérés csak egyszer, a házak bővítése – lásd a legfelső pontot; a Magyar Ízek Háza és a Természetvédelmi ház valódi fotókkal, a fotórendszer leírása ugyanott); előtte hajnalban (hajómozgás, fotók Claude-hoz); előtte 2026. november 15. este (Balaton Sailing VR verseny-fejlesztés); korábban 2026. november 9. (VR 2.0 – lásd a 0. pontot); korábban: 2026. november 6. hajnal (a `main` ágon; lásd a 23. pontot – VR-javítások, forgás kézzel, teljes foglalás a VR-ben) · Ezt a fájlt olvasd el először egy új munkamenet elején.
 
 
+## 2026-12-26 20:05 – FOGLALÓ: LÉTSZÁMSZABÁLY, GÖMBÖK AZ AJÁNLATOKON, CÍMKITÖLTÉS SZERVER NÉLKÜL IS – TESZTOLDALON, NEM ÉLES (Balázs „mehet”-jére vár)
+**KÖTELEZŐ MINDEN ABLAKNAK (Balázs, 19:27: „Most már ne kelljen miatta többször szólnom”):** a címkitöltést minden átadás, tesztoldal-frissítés és élesítés előtt végig kell próbálni:
+`python3 forras/foglalas/probak/cim.py` (helyi szerverrel), `cim.py teszt` (tesztoldal, szerver nélkül), `cim.py hiba` (elakadó válaszok). Utána a valódi oldalon is: 7634 → Pécs, az utca mezőbe lépve 190 utca.
+
+**Ágak:** `foglalas-javitas-2026-12-26` (4ff822a, az élő 4388a52-ből indul: csak a foglaló javítása, önállóan is feltölthető) és `osszefesules-2-2026-12-24` (6dadeb8: ugyanez + a tábla nélküli 3D bejárás). Tesztoldal: main 1cc415f.
+
+**Mi változott a foglalóban:**
+- **Létszám:** ha a társaság elfér egyetlen szabad apartmanban (3–4 fő), a 2 fős Dingi és Kalóz elsüllyed, besötétül, nem választható („MAX. 2” zászló). 5 főtől, vagy ha minden 4 fős foglalt, újra választhatók egy másikkal együtt. (A 12-23-i javítás óta 3–4 főnél is választhatók maradtak.)
+- **360°-os gömb** az „Ajánlatunk” kártyák képein is, koppintásra a séta nyílik.
+- **Címkitöltés:** a hiba oka: a települések és utcák listáját csak a szerverprogram adta (`api/index.php?r=irsz`), a tesztoldalon viszont nincs szerverprogram. Most a foglaló saját mappájából jön (`weboldal/foglalas/cim/`, 7 fájl), hiba esetén ötször próbálja, a szerver csak tartalék.
+  Új: az irányítószám első számjegyeire a lehetséges települések (nagyvárosok elöl), az üres település mezőben a 26 nagyváros, az utca mezőbe lépve az irányítószám összes utcája; félbehagyott foglalásnál a hiányzó település magától kitöltődik. Külföldi nyelvű oldalon nem kínál magyar városokat.
+- Utcalista csak 6 városhoz van (Budapest, Debrecen, Győr, Miskolc, Pécs, Szeged), mert a Posta jegyzéke csak ezekhez ad utcát.
+
+**Kipróbálva:** cim.py 105/105, cim.py teszt 102/102, cim.py hiba 6/6, teljes foglalás 31/31 (vegig.py), létszámszabály minden esete (kicsi.py). A valódi tesztoldalon a Mac beépített böngészőjében is jó. Valódi telefonon NEM próbáltuk.
+
+**Élőben talált, még nyitott hiba:** a foglaló megnyitásakor 5 párhuzamos kérésből egyszer 520-as hibát adott a tárhely, erre a foglaló azt írta: „A foglalás most nem elérhető”. Ma 1 ilyen volt kb. 290 olvasó kérésből. Javaslat: hiba esetén magától próbálja újra. Balázs döntésére vár, nincs megcsinálva.
+
+**Élesítéskor feltöltendő:** csak a foglalóhoz: `foglalas/cim/` (7), `foglalas/zephyr-foglalo.js`, `uj/index.html`, `virtualis-seta/index.html`, végül `virtualis-seta/verzio.json`. A 3D bejárással együtt ezen felül: `virtualis-seta/terjaro.js`, `makett.js`, `csempe.js` és a 24 szótár (`nyelv/`).
+**Ami már fent van az élő szerveren (12-24 19:20):** a 3D bejárás 300 kép- és adatfájlja, bájtra ellenőrizve; az új séta nincs bekapcsolva. A Mac-en a `BALATONI_UDULES.hu/ELIN-FELTOLTES-3D-BEJARAS-2026-12-24/` mappában a `3-SETA-OLDAL` és a `4-VEGUL` RÉGI, feltöltés előtt a friss ágból kell újra kitenni.
+**Balázs válaszára vár:** „MAX. 2” vagy „FOGLALT” legyen a zászlón; mehet-e élesre a foglaló; mehet-e a tábla nélküli 3D bejárás.
+
 ## 2026-12-24 18:05 – 3D BEJÁRÁS: A TÁBLÁK KINT ÉS A SZEMÜVEGBEN IS LEVÉVE – ELŐNÉZETBEN, NEM ÉLES (Balázs „mehet”-jére vár)
 **Ág:** `bejaras-3d-2026-12-23`, utolsó mentés `e1803fa` – egyetlen mentés a már összefésült `78a8944` után. Előnézet: https://claude.ai/artifact/QGp2khF2dr55mgQ3FhjFd2
 **Balázs kérése (16:15, 16:18):** kintről is kerüljön le minden közlekedési tábla, és ha nem muszáj, a szemüvegben se legyenek ott.
