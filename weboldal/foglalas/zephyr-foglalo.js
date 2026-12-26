@@ -862,6 +862,21 @@ html.zi-rtl .zfd .zfd-bi span{unicode-bidi:isolate}
 html.zi-rtl .zfd .dn-fiz strong{direction:ltr;unicode-bidi:isolate;justify-self:start}
 .zfd .dn-tt .dn-mail{display:flex;align-items:center;border-top:2px dashed #D9C48C;font-family:Inter,Manrope,sans-serif;font-weight:500;line-height:1.42;color:#26343F}.zfd .dn-mail b{font-weight:750}
 .zfd .fz{scroll-margin-top:16px}
+/* SZÉP-kártyák: melyik kártyával hol lehet fizetni */
+.zfd .fz-szk{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:20px;border-radius:18px;font-family:Inter,Manrope,sans-serif;text-align:start}
+.zfd .fz-szk img,.zfd .fz-szk i{display:block;box-sizing:border-box;width:var(--szk);height:auto;aspect-ratio:420/265;border-radius:calc(var(--szk)*.0405);filter:drop-shadow(0 6px 8px rgba(7,29,56,.30))}
+.zfd .fz-szk i{display:grid;place-items:center;font:800 calc(var(--szk)*.2)/1 Inter,sans-serif;color:#0B2F5E;background:linear-gradient(160deg,#fff,#EEF3F9);box-shadow:inset 0 0 0 1.5px #D9B467}
+.zfd .fz-szk p{margin:0}.zfd .fz-szk b{display:block;font-weight:750;line-height:1.2;color:#0A2140}.zfd .fz-szk em{font-style:normal;white-space:nowrap}
+.zfd .fz-p .fz-way{margin-bottom:26px}
+.zfd .fz-szk span{display:block;margin-top:4px;font-weight:550;line-height:1.4;color:#3A4A5E;text-wrap:balance}
+.zfd .fz-szk.most{--szk:190px;margin-bottom:26px;padding:16px 22px 16px 16px;background:linear-gradient(180deg,#FFFDF6,#F8F1DF);box-shadow:0 0 0 1px #DCCB9F}
+.zfd .fz-szk.most b{font-size:25px}.zfd .fz-szk.most span{font-size:18px}
+.zfd .fz-szl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0 0;padding:0;list-style:none}.zfd .fz-szl.n1{grid-template-columns:minmax(0,1fr)}
+.zfd .fz-szl .fz-szk{--szk:128px;gap:16px;padding:14px;background:#EEF4FA}
+.zfd .fz-szl b{font-size:18px}.zfd .fz-szl span{font-size:16px}
+@media (max-width:700px){
+.zfd .fz-szk.most{--szk:112px;gap:12px;margin-bottom:22px;padding:12px}.zfd .fz-szk.most b{font-size:18.5px}.zfd .fz-szk.most span{font-size:17px}
+.zfd .fz-szl{grid-template-columns:minmax(0,1fr);gap:10px}.zfd .fz-szl .fz-szk{--szk:112px;gap:12px;padding:12px}.zfd .fz-szl b{font-size:18.5px}.zfd .fz-szl span{font-size:17px}}
 .zfd .zfd-wave{flex:none;background:${kep("hullam")} center bottom/100% 100% no-repeat;pointer-events:none}
 /* alsó sáv */
 .zfd .zfb-card>.zfb-selbar{position:relative;bottom:auto;z-index:5;flex:none;margin:0;border:0;border-top:2px solid var(--ar);border-radius:0;background:var(--kr);box-shadow:0 -10px 26px rgba(11,47,94,.10);backdrop-filter:none;-webkit-backdrop-filter:none;color:#0A2140;font-family:Inter,Manrope,sans-serif}
@@ -1789,6 +1804,9 @@ ${zfdTel(kep)}`;
      SZÉP-kártya csak magyar nyelvnél látszik (külföldinek nincs), fordítani sem kell. */
   const SZEP_OTP_URL = "https://magan.szepkartya.otpportalok.hu/elfogadohelyek/adatlap/350122/Zephyr%20Apartman%201.%20%202.%20/";
   const FZ = ZFD + "kep/fizetes/";
+  /* 2026-12-26 (Balázs): a SZÉP-kártyák képe a saját helyén (a K&H képe a bank elfogadóhelyeknek kiadott képe; a „Széchenyi Kártya” vállalkozói hitelkártya, az nem ide való). Kép nélküli kibocsátónál kártya alakú felirat áll. */
+  const SZK = { "OTP": "szep-otp.webp", "MBH": "szep-mbh.webp", "K&H": "szep-kh.webp" };
+  const szkSor = (n, t, o) => `<${o ? "div" : "li"} class="fz-szk${o ? " most" : ""}">${SZK[n] ? `<img src="${FZ}${SZK[n]}" alt="" width="420" height="265">` : `<i aria-hidden="true" data-noi18n>${esc(n)}</i>`}<p><b>${esc(n)} <em>SZÉP-kártya</em></b><span>${t}</span></p></${o ? "div" : "li"}>`;
   const fzCopy = (v) => `<button type="button" class="fz-copy" data-copy="${esc(v)}">Másolás</button>`;
   const fzRow = (k, v, raw, cls) => v ? `<div class="fz-r${cls ? " " + cls : ""}"><span>${k}</span><b${raw ? " data-noi18n" : ""}>${esc(v)}</b>${raw ? fzCopy(raw) : ""}</div>` : "";
   const fzHat = (tr) => !tr || !tr.deadline ? "" : (zxLang() === "hu" ? huDate(tr.deadline) : new Intl.DateTimeFormat(zxLang(), { year: "numeric", month: "long", day: "numeric" }).format(pd(tr.deadline))) + (tr.deadline_hm ? " " + tr.deadline_hm : "");   /* a fizetési határidő a vendég nyelvén */
@@ -1810,14 +1828,14 @@ ${zfdTel(kep)}`;
         ${tr.account ? fzRow("Számlaszám", tr.account, tr.account) : demo ? fzRow("Számlaszám", teszt ? "(teszt – ne utaljon)" : "(bemutató)") : ""}${tr.bank ? `<div class="fz-r"><span>Bank</span><b data-noi18n>${esc(tr.bank)}</b></div>` : ""}
         ${tr.iban ? fzRow("IBAN", tr.iban, tr.iban) + (tr.swift ? fzRow("SWIFT/BIC", tr.swift, tr.swift) : "") : ""}
         ${fzRow("Határidő", fzHat(tr) || (cfg.pay_days ? cfg.pay_days + " napon belül" : ""), "", "due")}</div>`,
-      szep: () => `${otp ? `<ol class="fz-way">
+      szep: () => `${otp ? `${szkSor("OTP", "Most, online fizethet vele.", 1)}<ol class="fz-way">
           <li><img src="${FZ}lepes-1.webp" alt="" width="150" height="150"><b>Megnyílik az oldalunk az OTP-nél</b><small>Nyomja meg ott az „Előlegfizetés” gombot, és lépjen be.</small></li>
           <li><img src="${FZ}lepes-2.webp" alt="" width="150" height="150"><b>Írja be az összeget</b><small>Utána a kártyája hátulján lévő 3 számjegyű kódot.</small></li>
           <li><img src="${FZ}lepes-3.webp" alt="" width="150" height="150"><b>Küldje el a visszaigazolást</b><small>A „Visszaigazolás küldése” gombbal mi is értesülünk a fizetésről.</small></li></ol>
         <div class="fz-slip kis"><h4><span>Ezt kell beírnia</span></h4>${fzRow("Összeg (előleg)", money(dep), String(Math.round(dep)), "sum")}${fzRow("Megjegyzésbe a foglalási szám", ref, ref)}</div>
         ${teszt ? `<button type="button" class="zfb-btn fz-go" data-fzdemo="1">Fizetés OTP SZÉP-kártyával ›</button><p class="fz-demo" hidden>${nemMegy}</p>` : `<a class="zfb-btn fz-go" href="${SZEP_OTP_URL}" target="_blank" rel="noopener">Fizetés OTP SZÉP-kártyával ›</a>`}
         <p class="fz-note">A befizetést személyesen ellenőrizzük, utána küldjük a visszaigazoló levelet.</p>` : ""}
-        ${rest.length ? `<p class="fz-more"><b>${esc(rest.join(" és "))} SZÉP-kártya:</b> érkezéskor, a helyszínen fizethet vele.</p>` : ""}`
+        ${rest.length ? `<ul class="fz-szl n${rest.length}">${rest.map((n) => szkSor(n, "Érkezéskor, a\u00a0helyszínen fizethet vele.")).join("")}</ul>` : ""}`
     };
     return `<section class="zfb-pay fz" data-fz-on="${st.fz}" style="--fz-hatter:url('${FZ}fejlec.webp')">
       <header class="fz-h"><h3>Fizetés most</h3>
