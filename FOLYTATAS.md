@@ -3,6 +3,15 @@
 Utolsó mentés: 2026. november 16. este (futó kerülési nyíl, nagyobb kijelző, visszajátszás-javítás – lásd a legfelső pontot); előtte reggel (etalon-mentés, egyetlen Szünet gomb, bemérés csak egyszer, a házak bővítése – lásd a legfelső pontot; a Magyar Ízek Háza és a Természetvédelmi ház valódi fotókkal, a fotórendszer leírása ugyanott); előtte hajnalban (hajómozgás, fotók Claude-hoz); előtte 2026. november 15. este (Balaton Sailing VR verseny-fejlesztés); korábban 2026. november 9. (VR 2.0 – lásd a 0. pontot); korábban: 2026. november 6. hajnal (a `main` ágon; lásd a 23. pontot – VR-javítások, forgás kézzel, teljes foglalás a VR-ben) · Ezt a fájlt olvasd el először egy új munkamenet elején.
 
 
+## 2026-12-26 20:55 – SZÉP-KÁRTYÁK KÉPE A FIZETÉSNÉL ÉS A LÁBLÉCBEN – TESZTOLDALON, NEM ÉLES (Balázs „mehet”-jére vár)
+**Balázs kérése (20:02):** „Ezek a szépkártyák fajtái! Építsd be őket a megfelelő helyükre” (3 kép).
+- **A fizetésnél** (SZÉP-kártya rész): az OTP-kártya a saját három lépése fölött („Most, online fizethet vele.”), alul az MBH- és a K&H-kártya („Érkezéskor, a helyszínen fizethet vele.”). **A kezdőoldal láblécében** az OTP / MBH / K&H feliratok helyén a három kártya, alattuk a nevük.
+- **A harmadik küldött kép NEM SZÉP-kártya**, hanem a vállalkozói „Széchenyi KÁRTYA” (hitelkártya, KAVOSZ), ezért nem került be. Helyette a K&H saját, elfogadóhelyeknek kiadott képe van (www.kh.hu, „SZÉP kártya.png”; az oldalt Balázs engedélyezte).
+- Az OTP-képről a rárajzolt piros karika lekerült, a kártyák egyforma méretűek, átlátszó sarokkal. A három lépés szövege hozzáért az alatta lévő dobozhoz, most van köztük hely.
+- **Ágak:** `foglalas-javitas-2026-12-26` = aea5888 (önállóan is feltölthető), `osszefesules-2-2026-12-24` = 8b4ae90 (ugyanez + a tábla nélküli 3D bejárás). Tesztoldal: main f755dca. A foglaló jele: 23c86ca436.
+- **Kipróbálva:** kártyák 9 kijelzőszélességen (320–1920) fizetésnél és láblécben 18/18; a sétából nyitott foglalóban gépen és telefonméretben; német, arab, kínai lábléc; teljes foglalás 31/31; cim.py 105/105, teszt 102/102, hiba 6/6; a valódi tesztoldalon a Mac beépített böngészőjében végig a fizetésig (7634 → Pécs, 190 utca). Valódi telefonon NEM próbáltuk.
+- **Élesítéskor a lenti listán felül feltöltendő:** `foglalas/kep/fizetes/szep-{otp,mbh,kh}.webp` és `uj/img/fizetes/szep-{otp,mbh,kh}.webp`, a két index.html ELŐTT.
+
 ## 2026-12-26 20:05 – FOGLALÓ: LÉTSZÁMSZABÁLY, GÖMBÖK AZ AJÁNLATOKON, CÍMKITÖLTÉS SZERVER NÉLKÜL IS – TESZTOLDALON, NEM ÉLES (Balázs „mehet”-jére vár)
 **KÖTELEZŐ MINDEN ABLAKNAK (Balázs, 19:27: „Most már ne kelljen miatta többször szólnom”):** a címkitöltést minden átadás, tesztoldal-frissítés és élesítés előtt végig kell próbálni:
 `python3 forras/foglalas/probak/cim.py` (helyi szerverrel), `cim.py teszt` (tesztoldal, szerver nélkül), `cim.py hiba` (elakadó válaszok). Utána a valódi oldalon is: 7634 → Pécs, az utca mezőbe lépve 190 utca.
