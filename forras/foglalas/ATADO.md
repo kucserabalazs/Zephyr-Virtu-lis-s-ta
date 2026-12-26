@@ -11,7 +11,8 @@ Cél: a kezdőoldalon, a sétán, a fordításokon vagy a foglalón dolgozó tö
 1. Létszám: mindig a ház férőhelyéig (16 fő) állítható, apartman lapjáról indulva is. A szabad apartman nem kap téves FOGLALT zászlót.
 2. A dátum és a létszám jóváhagyása után kész ajánlatok, teljes árral. Ha nincs elég hely: másik időpont, másik apartman vagy párosítás.
 3. Új kinézet a ChatGPT-vel készült látványterv szerint, gépre és telefonra külön.
-4. Címkitöltés: irányítószám ↔ település oda-vissza, a nagyvárosokban utcalista. A később beírt adat a mérvadó.
+4. Címkitöltés: irányítószám ↔ település oda-vissza, a nagyvárosokban utcalista. A később beírt adat a mérvadó. 2026-12-26 óta a listák a foglaló saját mappájából jönnek (`weboldal/foglalas/cim/`), szerverprogram nélkül is működik.
+   **KÖTELEZŐ minden átadás és feltöltés előtt** (Balázs: „Most már ne kelljen miatta többször szólnom”): `forras/foglalas/probak/cim.py`, `cim.py teszt`, `cim.py hiba`, majd a valódi oldalon: 7634 → Pécs, az utca mezőben 190 utca.
 5. A végén „Sikeres foglalás!” és „Hátralévő teendők” (előleg, határidő, vendégbejelentő lap, érkezés, fennmaradó összeg).
 
 ## Mely fájlokban van
@@ -19,6 +20,7 @@ Cél: a kezdőoldalon, a sétán, a fordításokon vagy a foglalón dolgozó tö
 |---|---|---|
 | `weboldal/foglalas/zephyr-foglalo.js` | a teljes foglaló, az új stílusokkal együtt | más munkából ne módosuljon |
 | `weboldal/foglalas/kep/` (5), `weboldal/foglalas/betu/` (6) | a foglaló képei és címbetűje | ne törlődjön |
+| `weboldal/foglalas/cim/` (7) | a települések és a 6 nagyváros utcái (Posta-jegyzék) | ne törlődjön; frissítés: `forras/eszkozok/sajat_masolatok.py` |
 | `weboldal/nyelv/*.json` (23 idegen nyelv) | 65 új foglaló-szöveg nyelvenként | KÖZÖS: csak hozzáadni szabad; régebbi fájllal felülírni vagy újragenerálni tilos |
 | `weboldal/uj/index.html`, `weboldal/virtualis-seta/index.html` | a foglaló behívása (`zephyr-foglalo.js?v=165f86c60b`) és az alapstílusa (`.zfb`, `.zad`, `.zbl`, `.zfl` kezdetű sorok) | KÖZÖS: ezek a sorok maradjanak |
 | `weboldal/virtualis-seta/vilag.js` | a `ZephyrBooking` hívásai | a hívások neve ne változzon |
